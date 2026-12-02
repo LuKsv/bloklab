@@ -104,7 +104,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `UnicodeFormatter` → `G₁G₂/(1 + G₁G₂H₁)`, `s² + 2s + 4`, „−” zamiast „-”, indeksy i potęgi znakami Unicode (gdy brak znaku: `_` / `^`).
   Gotowe, gdy: 15 przypadków.
 
-- [ ] **ALG-026** Formatowanie LaTeX — M1 — po: ALG-024
+- [x] **ALG-026** Formatowanie LaTeX — M1 — po: ALG-024
   Zrób: `LatexFormatter` → `\frac{G_{1} G_{2}}{1 + G_{1} G_{2} H_{1}}`, greckie litery (`\omega_{n}`), `\cdot` tylko między liczbami.
   Gotowe, gdy: 15 przypadków (porównanie napisów).
 
