@@ -8,7 +8,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `readonly struct BigRational` (licznik i mianownik `BigInteger`), konstruktor normalizujący (NWD, mianownik > 0, zero = 0/1), `Zero`, `One`, konwersja z `int`/`long`/`BigInteger`, `IsZero`, `IsInteger`, równość, hash, `ToString()` („3”, „-2/5”).
   Gotowe, gdy: testy: 2/4 → 1/2; 3/−6 → −1/2; 0/5 → 0; 1/2 = 2/4 (także hash); mianownik 0 → `ArgumentException`.
 
-- [ ] **ALG-002** BigRational: działania i porównania — M1 — po: ALG-001
+- [x] **ALG-002** BigRational: działania i porównania — M1 — po: ALG-001
   Zrób: operatory `+ − * /` (dzielenie przez zero → `DivideByZeroException`), minus jednoargumentowy, porównania, `IComparable<BigRational>`, `Abs`, `Sign`, `Inverse`, `Pow(int)` (także ujemny wykładnik).
   Gotowe, gdy: testy przykładowe + własnościowe (500 losowych par, stałe ziarno): przemienność, łączność, rozdzielność, (a/b)·b = a.
 
