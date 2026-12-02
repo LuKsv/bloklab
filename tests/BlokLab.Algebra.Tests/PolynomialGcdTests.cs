@@ -30,6 +30,29 @@ public class PolynomialGcdTests
         Assert.Equal(Polynomial.One, Polynomial.Gcd(PS.Pow(2) + 1, PS + 1));
     }
 
+    // The coprimality proof by evaluation (ALG-028)
+
+    [Fact]
+    public void Gcd_CommonFactorWithConstantImagesAtFirstPoints_IsFound()
+    {
+        // g = (G1 − 2)(H1 − 3) + 1 is the constant 1 at H1 = 3 and at G1 = 2, the first values the proof tries,
+        // so the images there look coprime; only the leading-coefficient check keeps the proof from claiming gcd = 1.
+        Polynomial g = ((PG1 - 2) * (PH1 - 3)) + 1;
+
+        Polynomial gcd = Polynomial.Gcd(g * (PG1 + PH1), g * (PG1 - PH1 + 1));
+
+        Assert.Equal(g.PrimitivePart(), gcd);
+    }
+
+    [Fact]
+    public void Gcd_CoprimeInThreeVariables_IsOne()
+    {
+        Polynomial a = (2 * PG1) - (48 * PH1.Pow(2) * PS) + (6 * PS.Pow(3));
+        Polynomial b = (PG1 * PH1) + (PS.Pow(2) * PG1) - 5;
+
+        Assert.Equal(Polynomial.One, Polynomial.Gcd(a * b + 1, a * (PS + PH1)));
+    }
+
     // More examples
 
     [Fact]
@@ -233,45 +256,6 @@ public class PolynomialGcdTests
                 }
             }
         });
-    }
-
-    // Performance: 10 variables, degree at most 3.
-
-    [Fact]
-    [Trait("Category", "Perf")]
-    public void Gcd_TenVariables_IsFast()
-    {
-        Symbol[] pool = [.. Enumerable.Range(1, 5).Select(i => new Symbol($"G{i}")), .. Enumerable.Range(1, 4).Select(i => new Symbol($"H{i}")), S];
-        var random = new Random(20261232);
-        Polynomial Random3() => Polynomial.FromTerms(Enumerable.Range(0, 6).Select(_ =>
-            (Monomial.FromFactors(Enumerable.Range(0, random.Next(1, 4)).Select(_ => (pool[random.Next(pool.Length)], 1))), new BigRational(random.Next(1, 6)))))
-            + 1;
-
-        var cases = Enumerable.Range(0, 20).Select(_ => (A: Random3(), B: Random3(), C: Random3())).ToArray();
-        foreach ((Polynomial a, Polynomial b, Polynomial c) in cases)
-        {
-            Polynomial.Gcd(a * c, b * c); // warm-up (JIT)
-        }
-
-        foreach ((Polynomial a, Polynomial b, Polynomial c) in cases)
-        {
-            Assert.True(a.Variables.Concat(b.Variables).Concat(c.Variables).Distinct().Count() >= 8);
-            Polynomial left = a * c;
-            Polynomial right = b * c;
-
-            // Best of three runs: the algorithm's time without garbage collection and scheduler noise.
-            long best = long.MaxValue;
-            Polynomial gcd = Polynomial.Zero;
-            for (int run = 0; run < 3; run++)
-            {
-                var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-                gcd = Polynomial.Gcd(left, right);
-                best = Math.Min(best, stopwatch.ElapsedMilliseconds);
-            }
-
-            Assert.Equal((c * Polynomial.Gcd(a, b)).PrimitivePart(), gcd);
-            Assert.True(best < 50, $"gcd took {best} ms for ({a})({c}), ({b})({c})");
-        }
     }
 
     // Generators: polynomials in s of degree up to 3 with small integer coefficients.

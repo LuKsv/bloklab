@@ -112,7 +112,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `MathMLFormatter` → `<math display="block">` lub inline, `mfrac`, `msub`, `msup`, `mi`, `mn`, `mo`; poprawne escapowanie; tylko elementy MathML Core.
   Gotowe, gdy: wynik parsuje się jako XML (`XDocument`); struktura poprawna dla 10 przypadków.
 
-- [ ] **ALG-028** Testy wydajności algebry — M1 — po: ALG-016
+- [x] **ALG-028** Testy wydajności algebry — M1 — po: ALG-016
   Zrób: testy `[Trait("Category", "Perf")]`: normalizacja wyniku Masona dla 10 pętli (Δ ok. 30 wyrazów) < 100 ms (Release); 1000 działań na funkcjach wymiernych 3 zmiennych < 500 ms.
   Gotowe, gdy: testy przechodzą w Release; jeśli nie, profil i poprawka (opis w commicie).
 

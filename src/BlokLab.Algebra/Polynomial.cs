@@ -480,6 +480,11 @@ public sealed class Polynomial : IEquatable<Polynomial>
             return One;
         }
 
+        if (ProvablyCoprime(a, b))
+        {
+            return One;
+        }
+
         Symbol x = ChooseGcdVariable(a, b);
         if (a.Degree(x) == 0)
         {
@@ -541,8 +546,63 @@ public sealed class Polynomial : IEquatable<Polynomial>
                 return One;
             }
 
-            (a, b) = (b, DivideExactly(remainder, GcdWithCoefficients(Zero, remainder, x)));
+            (a, b) = (b, DivideExactly(remainder, GcdWithCoefficients(Zero, remainder, x)).PrimitivePart());
         }
+    }
+
+    // Fast exact proof that gcd(a, b) is a constant, for the common case of coprime multivariate arguments (the
+    // remainder sequences of the general algorithm are slow there). For each variable x common to a and b, the other
+    // variables get fixed small integer values. When the leading coefficient of a in x does not vanish there and the
+    // two univariate images have a constant gcd, then deg_x gcd(a, b) = 0: with a = g·h, lc_x(g) divides lc_x(a), so
+    // the image of g keeps its degree in x and divides both images. When this holds for every common variable, the
+    // gcd is free of all of them, hence constant (a variable in only one argument cannot occur in the gcd).
+    // False means only "not proven"; the general algorithm then decides.
+    private static bool ProvablyCoprime(Polynomial a, Polynomial b)
+    {
+        List<Symbol> common = [.. a.Variables.Intersect(b.Variables).Order(SymbolOrder.Comparer)];
+        if (common.Count < 2)
+        {
+            return false;
+        }
+
+        List<Symbol> all = [.. a.Variables.Union(b.Variables).Order(SymbolOrder.Comparer)];
+        foreach (Symbol x in common)
+        {
+            if (!ImagesCoprimeIn(a, b, x, all))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool ImagesCoprimeIn(Polynomial a, Polynomial b, Symbol x, List<Symbol> all)
+    {
+        const int Attempts = 3;
+        int degree = a.Degree(x);
+        for (int attempt = 0; attempt < Attempts; attempt++)
+        {
+            var values = new Dictionary<Symbol, BigRational>();
+            for (int k = 0; k < all.Count; k++)
+            {
+                if (all[k] != x)
+                {
+                    values[all[k]] = 2 + k + (attempt * all.Count);
+                }
+            }
+
+            Polynomial imageA = a.PartialEvaluate(values);
+            if (imageA.Degree(x) != degree)
+            {
+                continue; // The leading coefficient vanishes here; try other values.
+            }
+
+            Polynomial imageB = b.PartialEvaluate(values);
+            return imageB.IsZero ? false : Gcd(imageA, imageB).Degree(x) == 0;
+        }
+
+        return false;
     }
 
     // A variable occurring in only one argument (the first in SymbolOrder) if there is one, because then the
