@@ -3,10 +3,9 @@
 Cel: rozwiązanie .NET, projekty, testy i CI gotowe do pracy krokami GO.
 Dokumenty: docs/ARCHITECTURE.md §1, docs/DEV.md, AGENTS.md §4.
 
-- [!] **SET-001** Sprawdź środowisko — M0
+- [x] **SET-001** Sprawdź środowisko — M0
   Zrób: uruchom `dotnet --version` (wymagane ≥ 10.0.100), `git --version`, `dotnet run tools/plan.cs -- check`. Jeśli brakuje .NET 10 SDK: oznacz krok `[!]`, podaj użytkownikowi link z docs/DEV.md i zatrzymaj się.
   Gotowe, gdy: wszystkie trzy polecenia działają; w odpowiedzi podajesz wersje .NET i Git.
-  Blokada: brak .NET SDK (są tylko środowiska uruchomieniowe 8.0.11; Git 2.56.1 jest). Potrzebna instalacja .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0
 
 - [ ] **SET-002** Utwórz rozwiązanie i projekty — M0 — po: SET-001
   Zrób: w katalogu głównym: `dotnet new sln -n BlokLab` (powstaje BlokLab.slnx); `dotnet new classlib` dla `src/BlokLab.Algebra` i `src/BlokLab.Engine`; `dotnet new console` dla `src/BlokLab.Cli`; `dotnet new blazorwasm -e` dla `src/BlokLab.Web` (standalone, bez przykładowych stron). Referencje jak w docs/ARCHITECTURE.md §1 (Engine → Algebra, Web → Engine + Algebra, Cli → Engine). Dodaj wszystko do slnx, usuń `Class1.cs`. Cli wypisuje „BlokLab”.
