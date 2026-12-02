@@ -64,7 +64,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `+ − * /` (dzielenie przez zero → wyjątek), `Negate`, `Inverse`, `Pow(int)` (także ujemny), działania z `Polynomial`, `BigRational`, `int`; przy dodawaniu wspólny mianownik przez NWW.
   Gotowe, gdy: 1/(s+1) + 1/(s+2) = (2s+3)/(s²+3s+2); G·(1 + G·H)⁻¹ = G/(1 + GH); własnościowe: (a/b)·(b/a) = 1, a + b − b = a (200 przypadków).
 
-- [ ] **ALG-016** Funkcja wymierna: wartość, podstawianie, równoważność — M1 — po: ALG-015, ALG-008
+- [x] **ALG-016** Funkcja wymierna: wartość, podstawianie, równoważność — M1 — po: ALG-015, ALG-008
   Zrób: `Evaluate` (dokładnie; zerowy mianownik → wyjątek), `Substitute(Symbol, RationalFunction)`, `SubstituteAll`, `IsEquivalent` (dokładnie: N1·D2 − N2·D1 = 0), `ProbablyEqual(a, b, seed, points)` (losowe ułamki, pomija punkty zerujące mianowniki).
   Gotowe, gdy: podstawienie G1 = 1/(s+1), G2 = 2/s do G1G2/(1 + G1G2) daje 2/(s² + s + 2); `ProbablyEqual` zgodne z `IsEquivalent` na 300 losowych parach.
 

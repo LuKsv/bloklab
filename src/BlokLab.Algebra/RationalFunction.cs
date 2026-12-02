@@ -160,6 +160,161 @@ public sealed class RationalFunction : IEquatable<RationalFunction>
         return exponent == 0 ? One : new RationalFunction(Numerator.Pow(exponent), Denominator.Pow(exponent), reduced: true);
     }
 
+    /// <summary>The symbols of the numerator and the denominator, in <see cref="SymbolOrder"/>.</summary>
+    public IReadOnlyList<Symbol> Variables =>
+        [.. Numerator.Variables.Union(Denominator.Variables).Order(SymbolOrder.Comparer)];
+
+    /// <summary>Exact value for the given values of all symbols.</summary>
+    /// <exception cref="KeyNotFoundException">A symbol has no value.</exception>
+    /// <exception cref="DivideByZeroException">The denominator is zero at this point.</exception>
+    public BigRational Evaluate(IReadOnlyDictionary<Symbol, BigRational> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        BigRational denominator = Denominator.Evaluate(values);
+        if (denominator.IsZero)
+        {
+            throw new DivideByZeroException($"The denominator {Denominator} is zero at this point.");
+        }
+
+        return Numerator.Evaluate(values) / denominator;
+    }
+
+    /// <summary>Replaces every occurrence of <paramref name="symbol"/> by <paramref name="value"/>.</summary>
+    public RationalFunction Substitute(Symbol symbol, RationalFunction value)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        ArgumentNullException.ThrowIfNull(value);
+        return SubstituteAll(new Dictionary<Symbol, RationalFunction> { [symbol] = value });
+    }
+
+    /// <summary>
+    /// Replaces the symbols simultaneously (a value may contain replaced symbols; they are not replaced again).
+    /// Symbols without a value stay.
+    /// </summary>
+    /// <exception cref="DivideByZeroException">The result has a zero denominator.</exception>
+    public RationalFunction SubstituteAll(IReadOnlyDictionary<Symbol, RationalFunction> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        (Polynomial topN, Polynomial topD) = SubstituteInto(Numerator, values);
+        (Polynomial bottomN, Polynomial bottomD) = SubstituteInto(Denominator, values);
+
+        // (topN/topD) / (bottomN/bottomD)
+        if (bottomN.IsZero)
+        {
+            throw new DivideByZeroException("After the substitution the denominator is zero.");
+        }
+
+        return new RationalFunction(topN * bottomD, topD * bottomN);
+    }
+
+    /// <summary>Exact equivalence by cross-multiplication: N1·D2 − N2·D1 = 0.</summary>
+    public static bool IsEquivalent(RationalFunction a, RationalFunction b)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        return ((a.Numerator * b.Denominator) - (b.Numerator * a.Denominator)).IsZero;
+    }
+
+    /// <summary>
+    /// Fast probabilistic equality test (Schwartz–Zippel): compares the values at <paramref name="points"/> random rational
+    /// points (from <paramref name="seed"/>), skipping points where a denominator is zero. Different functions agree at a
+    /// random point only with a tiny probability; equal functions always pass.
+    /// </summary>
+    public static bool ProbablyEqual(RationalFunction a, RationalFunction b, int seed, int points = 3)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        ArgumentOutOfRangeException.ThrowIfLessThan(points, 1);
+        Symbol[] symbols = [.. a.Variables.Union(b.Variables).Order(SymbolOrder.Comparer)];
+        var random = new Random(seed);
+        var values = new Dictionary<Symbol, BigRational>();
+        int checkedPoints = 0;
+        for (int attempt = 0; checkedPoints < points; attempt++)
+        {
+            if (attempt >= MaxAttemptsPerPoint * points)
+            {
+                throw new InvalidOperationException("Could not find points where the denominators are not zero.");
+            }
+
+            foreach (Symbol symbol in symbols)
+            {
+                values[symbol] = new BigRational(random.Next(-RandomRange, RandomRange + 1), random.Next(1, RandomRange + 1));
+            }
+
+            BigRational denominatorA = a.Denominator.Evaluate(values);
+            BigRational denominatorB = b.Denominator.Evaluate(values);
+            if (denominatorA.IsZero || denominatorB.IsZero)
+            {
+                continue;
+            }
+
+            // a.N/a.D = b.N/b.D  ⇔  a.N·b.D = b.N·a.D (both denominators are non-zero here).
+            if (a.Numerator.Evaluate(values) * denominatorB != b.Numerator.Evaluate(values) * denominatorA)
+            {
+                return false;
+            }
+
+            checkedPoints++;
+        }
+
+        return true;
+    }
+
+    private const int RandomRange = 1000;
+    private const int MaxAttemptsPerPoint = 50;
+
+    // p with the symbols replaced, as numerator/denominator polynomials: for each replaced x = n/d of degree k in p,
+    // p is multiplied by d^k, so every term c·x^e·rest becomes c·n^e·d^(k−e)·rest (a polynomial); the denominator is Π d^k.
+    private static (Polynomial Numerator, Polynomial Denominator) SubstituteInto(Polynomial p, IReadOnlyDictionary<Symbol, RationalFunction> values)
+    {
+        var replaced = new List<(Symbol Symbol, int Degree, List<Polynomial> NumeratorPowers, List<Polynomial> DenominatorPowers)>();
+        Polynomial denominator = Polynomial.One;
+        foreach (Symbol symbol in p.Variables)
+        {
+            if (values.TryGetValue(symbol, out RationalFunction? value))
+            {
+                ArgumentNullException.ThrowIfNull(value, nameof(values));
+                int degree = p.Degree(symbol);
+                List<Polynomial> numeratorPowers = Powers(value.Numerator, degree);
+                List<Polynomial> denominatorPowers = Powers(value.Denominator, degree);
+                replaced.Add((symbol, degree, numeratorPowers, denominatorPowers));
+                denominator *= denominatorPowers[degree];
+            }
+        }
+
+        if (replaced.Count == 0)
+        {
+            return (p, Polynomial.One);
+        }
+
+        Polynomial numerator = Polynomial.Zero;
+        foreach ((Monomial monomial, BigRational coefficient) in p.Terms)
+        {
+            Polynomial term = Polynomial.FromTerms([(Monomial.FromFactors(monomial.Factors.Where(f => !values.ContainsKey(f.Symbol))), coefficient)]);
+            foreach ((Symbol symbol, int degree, List<Polynomial> numeratorPowers, List<Polynomial> denominatorPowers) in replaced)
+            {
+                int exponent = monomial.DegreeOf(symbol);
+                term *= numeratorPowers[exponent] * denominatorPowers[degree - exponent];
+            }
+
+            numerator += term;
+        }
+
+        return (numerator, denominator);
+    }
+
+    // [1, p, p², ..., p^n]
+    private static List<Polynomial> Powers(Polynomial p, int n)
+    {
+        var powers = new List<Polynomial>(n + 1) { Polynomial.One };
+        for (int k = 1; k <= n; k++)
+        {
+            powers.Add(powers[^1] * p);
+        }
+
+        return powers;
+    }
+
     private static (Polynomial Numerator, Polynomial Denominator) Normalize(Polynomial numerator, Polynomial denominator, bool reduced)
     {
         if (numerator.IsZero)
