@@ -84,7 +84,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: rekordy `MathNode`: Number (wartość + styl), Symbol (litera + indeks), Sum (wyrazy ze znakami), Product (czynniki), Fraction, Power, Group (nawias), Equation (a = b = c), Text, Row; pomocnicze metody budowania.
   Gotowe, gdy: testy budowy i równości strukturalnej.
 
-- [ ] **ALG-021** Wielomian → MathNode — M1 — po: ALG-020, ALG-009
+- [x] **ALG-021** Wielomian → MathNode — M1 — po: ALG-020, ALG-009
   Zrób: `DisplayBuilder.FromPolynomial` wg docs/MATH.md §7: symbolicznie stała, potem rosnący stopień, porządek symboli; z `s`: malejące potęgi s, współczynnik-suma w nawiasie (`(T1 + T2)s`); współczynnik ±1 pomijany, minusy jako odejmowanie.
   Gotowe, gdy: 1 + G2H2 + G1G2H1 (z nieuporządkowanego wejścia), s³ + 3s² + 2s + 5, Ts + 1, (T1 + T2)s + 1, 1 − G1G2H1.
 
