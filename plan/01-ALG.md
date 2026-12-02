@@ -44,7 +44,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `TryDivideExact(a, b, out q)` dla wielu zmiennych (rekurencyjnie względem zmiennej głównej, sukces tylko przy reszcie 0), `PseudoRemainder(a, b, x)`.
   Gotowe, gdy: (x²−1)/(x−1) = x+1; (G1G2 + G1H1)/G1 = G2 + H1; x²+1 przez x+1 → false; własnościowy: (a·b)/b = a dla 200 losowych par.
 
-- [ ] **ALG-011** Wielomian: zawartość i część pierwotna — M1 — po: ALG-010
+- [x] **ALG-011** Wielomian: zawartość i część pierwotna — M1 — po: ALG-010
   Zrób: `NumericContent` (NWD liczników / NWW mianowników), `MonomialContent`, `PrimitivePart` (współczynniki całkowite, względnie pierwsze; znak wg reguły z docs/MATH.md §7).
   Gotowe, gdy: (2/3)x + 4/3 → zawartość 2/3, część pierwotna x + 2; zawartość jednomianowa G1²H1 + G1H1² → G1H1.
 

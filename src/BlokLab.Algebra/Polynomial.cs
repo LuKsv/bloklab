@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using System.Text;
 
 namespace BlokLab.Algebra;
@@ -342,6 +343,71 @@ public sealed class Polynomial : IEquatable<Polynomial>
 
         return divisorLeading.Pow(unusedFactors) * remainder;
     }
+
+    /// <summary>
+    /// Positive rational content: gcd of the coefficients' numerators over lcm of their denominators, so that
+    /// every coefficient divided by it is an integer and these integers are coprime. 0 for <see cref="Zero"/>.
+    /// </summary>
+    public BigRational NumericContent
+    {
+        get
+        {
+            BigInteger numeratorGcd = BigInteger.Zero;
+            BigInteger denominatorLcm = BigInteger.One;
+            foreach ((_, BigRational coefficient) in _terms)
+            {
+                numeratorGcd = BigInteger.GreatestCommonDivisor(numeratorGcd, coefficient.Numerator);
+                denominatorLcm = denominatorLcm / BigInteger.GreatestCommonDivisor(denominatorLcm, coefficient.Denominator) * coefficient.Denominator;
+            }
+
+            return IsZero ? BigRational.Zero : new BigRational(numeratorGcd, denominatorLcm);
+        }
+    }
+
+    /// <summary>The greatest monomial dividing every term (<see cref="Monomial.One"/> for constants and zero).</summary>
+    public Monomial MonomialContent
+    {
+        get
+        {
+            if (IsZero)
+            {
+                return Monomial.One;
+            }
+
+            Monomial result = _terms[0].Monomial;
+            for (int i = 1; i < _terms.Length && !result.IsOne; i++)
+            {
+                result = Monomial.Gcd(result, _terms[i].Monomial);
+            }
+
+            return result;
+        }
+    }
+
+    /// <summary>
+    /// Primitive part: integer, coprime coefficients with the sign of docs/MATH.md §7 (when the polynomial
+    /// depends on <c>s</c>, the coefficient of the highest power of <c>s</c> is normalized the same way and must be
+    /// positive; otherwise the constant term, or when there is none the first term, is positive).
+    /// <see cref="Zero"/> for zero.
+    /// </summary>
+    public Polynomial PrimitivePart() => PrimitivePart(out _);
+
+    /// <summary>Like <see cref="PrimitivePart()"/>; <paramref name="factor"/> satisfies <c>this = factor · result</c> (0 for zero).</summary>
+    public Polynomial PrimitivePart(out BigRational factor)
+    {
+        if (IsZero)
+        {
+            factor = BigRational.Zero;
+            return Zero;
+        }
+
+        factor = NormalSign() < 0 ? -NumericContent : NumericContent;
+        return factor == BigRational.One ? this : this * factor.Inverse();
+    }
+
+    // Sign that the normalized form must make positive (docs/MATH.md §7).
+    private int NormalSign() =>
+        Degree(Symbol.S) > 0 ? LeadingCoefficient(Symbol.S).NormalSign() : _terms[0].Coefficient.Sign;
 
     // symbol^exponent as a polynomial.
     private static Polynomial Power(Symbol symbol, int exponent) => new([(Monomial.Of(symbol, exponent), BigRational.One)]);
