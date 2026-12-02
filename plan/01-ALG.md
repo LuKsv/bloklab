@@ -96,7 +96,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: wyświetlanie wartości bloku tak, jak ją wpisano (bez upraszczania): ułamki, potęgi, indeksy; nawiasy wokół całego licznika lub mianownika ułamka usuwane.
   Gotowe, gdy: struktura drzewa dla 15 wyrażeń, np. `1/(s+2)`, `K/(Ts+1)`, `10/(s(s+1))`.
 
-- [ ] **ALG-024** Formatowanie tekstowe (ASCII) — M1 — po: ALG-022, ALG-023
+- [x] **ALG-024** Formatowanie tekstowe (ASCII) — M1 — po: ALG-022, ALG-023
   Zrób: `TextFormatter.Format(MathNode)` → `G1*G2/(1 + G1*G2*H1)`, `s^2 + 2*s + 4`, `K_p`; wynik zawsze da się wczytać parserem ALG-019.
   Gotowe, gdy: round-trip na 200 losowych funkcjach wymiernych: Parse(Format(f)) ≡ f.
 

@@ -1,0 +1,116 @@
+namespace BlokLab.Algebra.Display;
+
+/// <summary>
+/// Plain text form of a <see cref="MathNode"/> that <c>ExprParser</c> reads back to the same value:
+/// <c>G1*G2/(1 + G1*G2*H1)</c>, <c>s^2 + 2*s + 4</c>, <c>K_p</c>, <c>-H1/(1 + G1*G2*H1)</c>.
+/// Explicit <c>*</c> between factors, spaces only around <c>+</c>, <c>-</c> and <c>=</c>, ASCII operators and decimal point;
+/// Greek letters stay as they are (<c>ω_n</c>), because the parser reads them. Parentheses are added only where the
+/// parser's precedence needs them.
+/// </summary>
+public static class TextFormatter
+{
+    // Binding strength of a formatted piece, weakest first; a piece is wrapped in parentheses when its context needs more.
+    private enum Level
+    {
+        Loose,          // equation, row, text: never inside an operation
+        Sum,            // a + b
+        Negation,       // -a
+        Multiplicative, // a*b, a/b, 3/4
+        Power,          // a^2
+        Atom,           // 2, 0.5, G1, (…)
+    }
+
+    /// <summary>The text of <paramref name="node"/>.</summary>
+    public static string Format(MathNode node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        return Write(node).Text;
+    }
+
+    private static (string Text, Level Level) Write(MathNode node) => node switch
+    {
+        MathNode.Number n => WriteNumber(n),
+        MathNode.Symbol s => (SymbolName(s), Level.Atom),
+        MathNode.Sum sum => WriteSum(sum),
+        MathNode.Product p => (string.Join("*", p.Factors.Select((f, i) => Wrapped(f, i == 0 ? Level.Multiplicative : Level.Power))), Level.Multiplicative),
+        MathNode.Fraction f => ($"{Wrapped(f.Numerator, Level.Multiplicative)}/{Wrapped(f.Denominator, Level.Power)}", Level.Multiplicative),
+        MathNode.Power p => ($"{Wrapped(p.Base, Level.Atom)}^{Exponent(p.Exponent)}", Level.Power),
+        MathNode.Group g => ($"({Write(g.Inner).Text})", Level.Atom),
+        MathNode.Equation e => (string.Join(" = ", e.Sides.Select(side => Write(side).Text)), Level.Loose),
+        MathNode.Text t => (t.Value, Level.Loose),
+        MathNode.Row r => (string.Join(" ", r.Items.Select(item => Write(item).Text)), Level.Loose),
+        _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
+    };
+
+    private static (string Text, Level Level) WriteNumber(MathNode.Number number)
+    {
+        BigRational value = number.Value;
+        if (value.IsInteger)
+        {
+            return (NumberText.Integer(value.Numerator), Level.Atom);
+        }
+
+        return number.Style == NumberStyle.Decimal
+            ? (NumberText.Decimal(value, '.'), Level.Atom)
+            : ($"{NumberText.Integer(value.Numerator)}/{NumberText.Integer(value.Denominator)}", Level.Multiplicative);
+    }
+
+    private static (string Text, Level Level) WriteSum(MathNode.Sum sum)
+    {
+        if (sum.Terms is [{ Negative: false } single])
+        {
+            return Write(single.Node);
+        }
+
+        var text = new System.Text.StringBuilder();
+        for (int i = 0; i < sum.Terms.Count; i++)
+        {
+            MathNode.SumTerm term = sum.Terms[i];
+            text.Append((i, term.Negative) switch
+            {
+                (0, false) => "",
+                (0, true) => "-",
+                (_, false) => " + ",
+                (_, true) => " - ",
+            });
+            text.Append(Wrapped(term.Node, Level.Multiplicative));
+        }
+
+        return (text.ToString(), sum.Terms.Count == 1 ? Level.Negation : Level.Sum);
+    }
+
+    // The exponent the parser accepts: an integer, a negative one in parentheses (s^(-1)); anything else in parentheses.
+    private static string Exponent(MathNode exponent) => exponent switch
+    {
+        MathNode.Number { Value.IsInteger: true } n => NumberText.Integer(n.Value.Numerator),
+        _ => $"({Write(exponent).Text})",
+    };
+
+    // The text of node, in parentheses when it binds weaker than its place needs.
+    private static string Wrapped(MathNode node, Level needed)
+    {
+        (string text, Level level) = Write(node);
+        return level < needed ? $"({text})" : text;
+    }
+
+    // Back from the displayed subscript to the name (MathNode.FromSymbol): G with 1 → G1, K with p → K_p,
+    // G with z1 → G_z1, H with "2,a" → H2_a.
+    private static string SymbolName(MathNode.Symbol symbol)
+    {
+        string? subscript = symbol.Subscript;
+        if (subscript is null)
+        {
+            return symbol.Letter;
+        }
+
+        if (subscript.All(char.IsAsciiDigit))
+        {
+            return symbol.Letter + subscript;
+        }
+
+        int comma = subscript.IndexOf(',', StringComparison.Ordinal);
+        return comma >= 0
+            ? $"{symbol.Letter}{subscript[..comma]}_{subscript[(comma + 1)..]}"
+            : $"{symbol.Letter}_{subscript}";
+    }
+}
