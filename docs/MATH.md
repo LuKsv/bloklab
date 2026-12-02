@@ -87,7 +87,7 @@ Schemat: `U → S1 → S2 → G1 → S3 → G2 → P1 → G3 → P2 → Y`, sprz
 - Ścieżki: `P1 = G1G2G3`.
 - Pętle: `L1 = G1G2H1`, `L2 = −G2G3H2`, `L3 = −G1G2G3`. Wszystkie stykają się (wspólny sygnał za `G2`).
 - `Δ = 1 − (L1 + L2 + L3) = 1 − G1G2H1 + G2G3H2 + G1G2G3`, `Δ1 = 1`.
-- Wynik: `Y/U = G1G2G3 / (1 − G1G2H1 + G2G3H2 + G1G2G3)`.
+- Wynik: `Y/U = G1G2G3 / (1 + G1G2G3 − G1G2H1 + G2G3H2)` (wyrazy w kolejności z §7).
 
 ## 5. Metoda równań (podstawianie i Cramer)
 
@@ -105,7 +105,7 @@ Schemat: `U → S1 → S2 → G1 → S3 → G2 → P1 → G3 → P2 → Y`, sprz
 
 ## 7. Postać wyniku (konwencje wyświetlania)
 - Wynik zawsze skrócony: licznik i mianownik bez wspólnego czynnika.
-- **Symbolicznie**: mianownik zaczyna się od wyrazu wolnego, np. `1 + G1G2H1 + G2H2`. Kolejność wyrazów: stała, potem rosnący stopień, w obrębie stopnia porządek symboli.
+- **Symbolicznie**: mianownik zaczyna się od wyrazu wolnego, np. `1 + G2H2 + G1G2H1`. Kolejność wyrazów: stała, potem rosnący stopień, w obrębie stopnia porządek symboli.
 - **Porządek symboli**: `G` przed `H`, potem pozostałe litery alfabetycznie, łacińskie przed greckimi; numery rosnąco liczbowo (`G2 < G10`); symbol z indeksem po symbolu bez indeksu (`K < K_p`); zmienna `s` zawsze na końcu.
 - Iloczyny bez kropki: `G1G2H1` (w zapisie tekstowym `G1*G2*H1`).
 - Gdy cały licznik jest ujemny, minus stoi przed ułamkiem: `−G1/(1 + G1H1)`.

@@ -31,3 +31,8 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Wybór:** projekty testów (xUnit v3) mają `IsTestingPlatformApplication=false` i działają przez `xunit.runner.visualstudio` + `Microsoft.NET.Test.Sdk` (VSTest). Każdy nowy projekt testów dostaje to samo ustawienie.
 - **Dlaczego:** xUnit v3 4.x bez tego ustawienia przechodzi na Microsoft Testing Platform, a .NET 10 SDK wtedy odrzuca `dotnet test` w trybie VSTest. Polecenia z docs/TESTING.md, docs/DEV.md i CI (`dotnet test BlokLab.slnx --filter "Category!=Perf"`) działają bez zmian.
 - **Odrzucone (na razie):** nowy tryb `dotnet test` (Microsoft Testing Platform, `"test": {"runner": ...}` w global.json): inna składnia filtrów (`--filter-not-trait`) i wybór rozwiązania (`--solution`), czyli zmiany w dokumentach i CI.
+
+## D8 (2026-12-02) Kolejność wyrazów w przykładach z docs/MATH.md §7
+- **Wybór:** obowiązuje reguła „stała, potem rosnący stopień, w obrębie stopnia porządek symboli”. Przykłady niezgodne z nią poprawiono: `1 + G2H2 + G1G2H1` (MATH.md §7 i krok ALG-021) oraz wynik przykładu Ogaty `1 + G1G2G3 − G1G2H1 + G2G3H2` (MATH.md §4.4).
+- **Dlaczego:** przykład `1 + G1G2H1 + G2H2` stawiał wyraz stopnia 3 przed wyrazem stopnia 2, co przeczyło regule tuż obok. Reguła decyduje też o znaku („pierwszy wyraz w porządku wyświetlania”), więc musi być jednoznaczna. Decyzja użytkownika.
+- Linie `oczekiwane` w `examples/` zostają bez zmian: porównujemy funkcje wymierne przez równoważność, nie napisy.
