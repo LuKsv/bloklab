@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,6 +23,13 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Pamięć podręczna NuGet
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
       - name: Plan (spójność)
         run: dotnet run tools/plan.cs -- check
 
@@ -28,4 +39,33 @@ jobs:
 
       - name: Testy
         if: hashFiles('BlokLab.slnx') != ''
-        run: dotnet test BlokLab.slnx -c Release --no-build --filter "Category!=Perf"
+        run: dotnet test BlokLab.slnx -c Release --no-build --filter "Category!=Perf" --logger trx --results-directory TestResults
+
+      - name: Podsumowanie testów
+        if: ${{ !cancelled() && hashFiles('TestResults/**/*.trx') != '' }}
+        shell: pwsh
+        run: |
+          $lines = @('## Testy', '', '| Projekt | Łącznie | Zaliczone | Niezaliczone | Pominięte |', '|---|---:|---:|---:|---:|')
+          $failures = @()
+          foreach ($file in Get-ChildItem TestResults -Filter *.trx -Recurse | Sort-Object Name) {
+            [xml]$trx = Get-Content $file.FullName -Raw
+            $c = $trx.TestRun.ResultSummary.Counters
+            $project = [IO.Path]::GetFileNameWithoutExtension(@($trx.TestRun.TestDefinitions.UnitTest)[0].TestMethod.codeBase)
+            if (-not $project) { $project = $file.BaseName }
+            $skipped = [int]$c.total - [int]$c.executed
+            $lines += "| $project | $($c.total) | $($c.passed) | $($c.failed) | $skipped |"
+            foreach ($r in @($trx.TestRun.Results.UnitTestResult) | Where-Object { $_.outcome -eq 'Failed' }) {
+              $message = "$($r.Output.ErrorInfo.Message)" -replace '\r?\n', ' ' -replace '\|', '\|'
+              $failures += "- ``$($r.testName)``: $message"
+            }
+          }
+          if ($failures.Count -gt 0) { $lines += @('', '### Niezaliczone', '') + $failures }
+          $lines -join "`n" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Wyniki testów (TRX)
+        if: ${{ !cancelled() && hashFiles('TestResults/**/*.trx') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: wyniki-testow
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore

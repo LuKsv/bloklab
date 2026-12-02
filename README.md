@@ -1,5 +1,7 @@
 # BlokLab
 
+[![CI](https://github.com/LuKsv/bloklab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LuKsv/bloklab/actions/workflows/ci.yml)
+
 **Rysujesz schemat blokowy jak w Simulinku, a BlokLab przekształca go krok po kroku tak, jak na zajęciach z automatyki, i liczy transmitancję dokładnie, symbolicznie.**
 
 > Status: start budowy (grudzień 2026). Postęp: `dotnet run tools/plan.cs -- status`
