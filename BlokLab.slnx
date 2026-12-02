@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BlokLab.Algebra/BlokLab.Algebra.csproj" />
+    <Project Path="src/BlokLab.Cli/BlokLab.Cli.csproj" />
+    <Project Path="src/BlokLab.Engine/BlokLab.Engine.csproj" />
+    <Project Path="src/BlokLab.Web/BlokLab.Web.csproj" />
+  </Folder>
+</Solution>
