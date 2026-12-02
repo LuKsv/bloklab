@@ -1,3 +1,5 @@
+using BlokLab.Algebra.Parsing;
+
 namespace BlokLab.Algebra.Display;
 
 /// <summary>Builds <see cref="MathNode"/> display trees from polynomials and rational functions (docs/MATH.md §7).</summary>
@@ -39,6 +41,65 @@ public static class DisplayBuilder
         MathNode fraction = new MathNode.Fraction(FromPolynomial(negative ? -numerator : numerator), FromPolynomial(function.Denominator));
         return negative ? MathNode.Negate(fraction) : fraction;
     }
+
+    /// <summary>
+    /// A formula as the user typed it, without simplification (e.g. the value of a block): fractions, powers and subscripts
+    /// as written. The parser keeps no parentheses, so they are put back only where precedence needs them; never around a
+    /// whole numerator or denominator (the fraction bar groups them). A non-integer number was typed as a decimal and is
+    /// shown as one (<c>0,5</c>).
+    /// </summary>
+    public static MathNode FromExpr(Expr expr)
+    {
+        ArgumentNullException.ThrowIfNull(expr);
+        return expr switch
+        {
+            Expr.Number n => MathNode.FromNumber(n.Value, n.Value.IsInteger || !MathNode.HasFiniteDecimal(n.Value) ? NumberStyle.Fraction : NumberStyle.Decimal),
+            Expr.Symbol s => MathNode.FromSymbol(s.Value),
+            Expr.Add or Expr.Sub => new MathNode.Sum(new ValueList<MathNode.SumTerm>(SumTerms(expr))),
+            Expr.Neg n => MathNode.Negate(GroupIfSigned(n.Operand)),
+            Expr.Mul => MathNode.ProductOf(Factors(expr).Select(GroupIfSigned)),
+            Expr.Div d => new MathNode.Fraction(FromExpr(d.Left), FromExpr(d.Right)),
+            Expr.Pow p => new MathNode.Power(
+                p.Base is Expr.Symbol || (p.Base is Expr.Number { Value.Sign: >= 0 }) ? FromExpr(p.Base) : new MathNode.Group(FromExpr(p.Base)),
+                MathNode.FromNumber(p.Exponent)),
+            _ => throw new InvalidOperationException($"Unknown expression node {expr.GetType().Name}."),
+        };
+    }
+
+    // Terms of a chain of + and −, left to right; a negated or summed right operand gets parentheses (a − (b + c), a + (−b)).
+    private static List<MathNode.SumTerm> SumTerms(Expr expr)
+    {
+        switch (expr)
+        {
+            case Expr.Add or Expr.Sub:
+                var binary = (Expr.Binary)expr;
+                List<MathNode.SumTerm> terms = SumTerms(binary.Left);
+                terms.Add(new MathNode.SumTerm(expr is Expr.Sub, GroupIfSigned(binary.Right)));
+                return terms;
+            case Expr.Neg n:
+                // A leading minus: −a + b.
+                return [new MathNode.SumTerm(true, GroupIfSigned(n.Operand))];
+            default:
+                return [new MathNode.SumTerm(false, FromExpr(expr))];
+        }
+    }
+
+    // Factors of a chain of products (explicit and implicit), left to right.
+    private static List<Expr> Factors(Expr expr)
+    {
+        if (expr is not Expr.Mul m)
+        {
+            return [expr];
+        }
+
+        List<Expr> factors = Factors(m.Left);
+        factors.AddRange(Factors(m.Right));
+        return factors;
+    }
+
+    // Sums and negations need parentheses inside a product, after a sign, or after another minus.
+    private static MathNode GroupIfSigned(Expr expr) =>
+        expr is Expr.Add or Expr.Sub or Expr.Neg ? new MathNode.Group(FromExpr(expr)) : FromExpr(expr);
 
     // Terms in the canonical order of Polynomial, which is the symbolic display order: constant, then by degree,
     // within a degree by the order of symbols.

@@ -154,7 +154,7 @@ public abstract record MathNode
     public static SumTerm Minus(MathNode node) => new(true, node);
 
     // A rational number has a finite decimal expansion when its denominator has no prime factors other than 2 and 5.
-    private static bool HasFiniteDecimal(BigRational value)
+    internal static bool HasFiniteDecimal(BigRational value)
     {
         BigInteger denominator = value.Denominator;
         foreach (int prime in (ReadOnlySpan<int>)[2, 5])

@@ -92,7 +92,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `DisplayBuilder.FromRational`: ułamek; mianownik 1 → sam licznik; ujemny licznik → minus przed ułamkiem; mianownik „1 + …”.
   Gotowe, gdy: 15 przypadków, w tym G1/(1 − G1H1), −H1/(1 + G1G2H1), 2/(s² + s + 2), (G1 + G2)/(1 + G1H1 + G2H1).
 
-- [ ] **ALG-023** Wyrażenie użytkownika → MathNode — M1 — po: ALG-020, ALG-019
+- [x] **ALG-023** Wyrażenie użytkownika → MathNode — M1 — po: ALG-020, ALG-019
   Zrób: wyświetlanie wartości bloku tak, jak ją wpisano (bez upraszczania): ułamki, potęgi, indeksy; nawiasy wokół całego licznika lub mianownika ułamka usuwane.
   Gotowe, gdy: struktura drzewa dla 15 wyrażeń, np. `1/(s+2)`, `K/(Ts+1)`, `10/(s(s+1))`.
 
