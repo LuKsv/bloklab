@@ -108,7 +108,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `LatexFormatter` → `\frac{G_{1} G_{2}}{1 + G_{1} G_{2} H_{1}}`, greckie litery (`\omega_{n}`), `\cdot` tylko między liczbami.
   Gotowe, gdy: 15 przypadków (porównanie napisów).
 
-- [ ] **ALG-027** Formatowanie MathML — M1 — po: ALG-024
+- [x] **ALG-027** Formatowanie MathML — M1 — po: ALG-024
   Zrób: `MathMLFormatter` → `<math display="block">` lub inline, `mfrac`, `msub`, `msup`, `mi`, `mn`, `mo`; poprawne escapowanie; tylko elementy MathML Core.
   Gotowe, gdy: wynik parsuje się jako XML (`XDocument`); struktura poprawna dla 10 przypadków.
 
