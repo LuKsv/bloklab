@@ -19,7 +19,7 @@ Dokumenty: docs/ARCHITECTURE.md §1, docs/DEV.md, AGENTS.md §4.
   Zrób: `Directory.Packages.props` (`ManagePackageVersionsCentrally`), aktualne stabilne wersje: `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`. Projekty `tests/BlokLab.Algebra.Tests` i `tests/BlokLab.Engine.Tests` zgodnie z dokumentacją xUnit v3 (projekt testów jest programem: `OutputType` Exe), referencje do testowanych projektów, dodane do slnx; po jednym teście „dymnym”.
   Gotowe, gdy: `dotnet test` uruchamia 2 testy i oba przechodzą.
 
-- [ ] **SET-005** CI na GitHub Actions — M0 — po: SET-004
+- [x] **SET-005** CI na GitHub Actions — M0 — po: SET-004
   Zrób: sprawdź `.github/workflows/ci.yml` (sprawdza plan, a gdy istnieje BlokLab.slnx: build i testy). Dodaj pamięć podręczną NuGet i publikowanie wyników testów (np. podsumowanie w kroku). Wypchnij zmiany i sprawdź wynik w zakładce Actions (`gh run list`, jeśli jest `gh`; inaczej poproś użytkownika o sprawdzenie).
   Gotowe, gdy: CI na main jest zielone; w README.md jest odznaka statusu CI.
 
