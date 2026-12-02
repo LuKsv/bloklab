@@ -12,7 +12,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: operatory `+ − * /` (dzielenie przez zero → `DivideByZeroException`), minus jednoargumentowy, porównania, `IComparable<BigRational>`, `Abs`, `Sign`, `Inverse`, `Pow(int)` (także ujemny wykładnik).
   Gotowe, gdy: testy przykładowe + własnościowe (500 losowych par, stałe ziarno): przemienność, łączność, rozdzielność, (a/b)·b = a.
 
-- [ ] **ALG-003** BigRational: parsowanie i konwersje — M1 — po: ALG-002
+- [x] **ALG-003** BigRational: parsowanie i konwersje — M1 — po: ALG-002
   Zrób: `Parse`/`TryParse` dla „3”, „-2/5”, „0.25”, „0,5” (przecinek dziesiętny), znak „−”; `ToDouble()` poprawne także dla bardzo dużych liczników i mianowników (skalowanie).
   Gotowe, gdy: „0,125” → 1/8; „−3/9” → −1/3; 1/3 → 0.333…; (10^400+1)/10^400 → 1.0; „1/0”, „abc”, „” → `TryParse` zwraca false.
 

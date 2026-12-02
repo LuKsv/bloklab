@@ -161,6 +161,122 @@ public readonly struct BigRational : IEquatable<BigRational>, IComparable<BigRat
             ? Numerator.CompareTo(other.Numerator)
             : (Numerator * other.Denominator).CompareTo(other.Numerator * Denominator);
 
+    /// <summary>
+    /// Parses "3", "-2/5", "0.25", "0,5" (decimal comma), "−3/9" (Unicode minus), "+1.5/0.5".
+    /// Grammar: optional sign (<c>+</c>, <c>-</c>, <c>−</c>), a decimal number, optionally <c>/</c> and a decimal number;
+    /// a decimal number is ASCII digits with an optional <c>.</c> or <c>,</c> between digits.
+    /// Whitespace is allowed around the whole text and around <c>/</c>.
+    /// </summary>
+    /// <exception cref="FormatException">The text is not a number in this form, or the denominator is zero.</exception>
+    public static BigRational Parse(string text) =>
+        TryParse(text, out BigRational value) ? value : throw new FormatException($"'{text}' is not a valid number.");
+
+    /// <summary>Like <see cref="Parse"/>, but returns false instead of throwing.</summary>
+    public static bool TryParse(string? text, out BigRational value)
+    {
+        value = Zero;
+        if (text is null)
+        {
+            return false;
+        }
+
+        ReadOnlySpan<char> span = text.AsSpan().Trim();
+        bool negative = false;
+        if (!span.IsEmpty && span[0] is '+' or '-' or '−')
+        {
+            negative = span[0] != '+';
+            span = span[1..];
+        }
+
+        int slash = span.IndexOf('/');
+        ReadOnlySpan<char> numeratorText = slash < 0 ? span : span[..slash].TrimEnd();
+        ReadOnlySpan<char> denominatorText = slash < 0 ? "1" : span[(slash + 1)..].TrimStart();
+
+        if (!TryParseDecimal(numeratorText, out BigRational numerator)
+            || !TryParseDecimal(denominatorText, out BigRational denominator)
+            || denominator.IsZero)
+        {
+            return false;
+        }
+
+        value = numerator / denominator;
+        if (negative)
+        {
+            value = -value;
+        }
+
+        return true;
+    }
+
+    // Digits, optionally followed by '.' or ',' and more digits (ASCII only, no sign, no whitespace).
+    private static bool TryParseDecimal(ReadOnlySpan<char> text, out BigRational value)
+    {
+        value = Zero;
+        int separator = text.IndexOfAny('.', ',');
+        ReadOnlySpan<char> integerPart = separator < 0 ? text : text[..separator];
+        ReadOnlySpan<char> fractionPart = separator < 0 ? [] : text[(separator + 1)..];
+
+        if (!IsAsciiDigits(integerPart) || (separator >= 0 && !IsAsciiDigits(fractionPart)))
+        {
+            return false;
+        }
+
+        BigInteger digits = BigInteger.Parse(string.Concat(integerPart, fractionPart), NumberStyles.None, CultureInfo.InvariantCulture);
+        value = new BigRational(digits, BigInteger.Pow(10, fractionPart.Length));
+        return true;
+    }
+
+    private static bool IsAsciiDigits(ReadOnlySpan<char> text) =>
+        !text.IsEmpty && !text.ContainsAnyExceptInRange('0', '9');
+
+    /// <summary>
+    /// Nearest <see cref="double"/> (correctly rounded in the normal range), also when the numerator and
+    /// denominator are far outside the <see cref="double"/> range; values beyond it give ±infinity or 0.
+    /// For display and numerical work only (milestone M6); exact computations never use it.
+    /// </summary>
+    public double ToDouble()
+    {
+        if (IsZero)
+        {
+            return 0.0;
+        }
+
+        // Scale so that the integer quotient has about 64 significant bits, then undo the scaling exactly.
+        BigInteger numerator = BigInteger.Abs(Numerator);
+        BigInteger denominator = Denominator;
+        long shift = 64 - (numerator.GetBitLength() - denominator.GetBitLength());
+        if (shift > 0)
+        {
+            numerator <<= (int)shift;
+        }
+        else
+        {
+            denominator <<= (int)-shift;
+        }
+
+        // Sticky bit: a non-zero remainder sets the lowest bit, so an exact tie stays distinguishable below.
+        BigInteger quotient = BigInteger.DivRem(numerator, denominator, out BigInteger remainder);
+        if (!remainder.IsZero)
+        {
+            quotient |= BigInteger.One;
+        }
+
+        // Round to 53 significant bits (to nearest, ties to even) ourselves: the BigInteger to double
+        // conversion truncates. A value below 2^54 converts to double exactly.
+        int excess = (int)quotient.GetBitLength() - 53;
+        BigInteger mantissa = quotient >> excess;
+        BigInteger dropped = quotient - (mantissa << excess);
+        BigInteger half = BigInteger.One << (excess - 1);
+        if (dropped > half || (dropped == half && !mantissa.IsEven))
+        {
+            mantissa += BigInteger.One;
+        }
+
+        long exponent = excess - shift;
+        double magnitude = Math.ScaleB((double)mantissa, (int)Math.Clamp(exponent, int.MinValue, int.MaxValue));
+        return Numerator.Sign < 0 ? -magnitude : magnitude;
+    }
+
     /// <summary>Converts an <see cref="int"/> exactly.</summary>
     public static implicit operator BigRational(int value) => new(value);
 
