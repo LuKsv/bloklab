@@ -1,0 +1,28 @@
+namespace BlokLab.Web;
+
+/// <summary>All user-facing texts of the web app (Polish). Components never contain literal UI strings.</summary>
+public static class Ui
+{
+    // Application
+    public const string AppName = "BlokLab";
+    public const string HomeLinkLabel = "BlokLab: strona główna";
+    public const string MainMenuLabel = "Menu główne";
+
+    // Home page ("/")
+    public const string HomePageTitle = "BlokLab: schematy blokowe krok po kroku";
+    public const string HomeHeading = "Schematy blokowe krok po kroku";
+    public const string HomeLead =
+        "Narysuj schemat blokowy, a BlokLab przekształci go krok po kroku, tak jak na zajęciach z automatyki, " +
+        "i policzy transmitancję dokładnie, symbolicznie.";
+    public const string HomeFeaturesHeading = "Co znajdziesz w BlokLab";
+    public const string HomeFeatureSteps = "Przekształcenia schematu z nazwą reguły, wzorem i rysunkiem po każdym kroku.";
+    public const string HomeFeatureCheck = "Wynik sprawdzony niezależnie: wzorem Masona i metodą równań.";
+    public const string HomeFeatureBrowser = "Wszystko w przeglądarce, bez instalacji i bez serwera.";
+    public const string HomeStatus = "Aplikacja jest w budowie. Edytor schematów pojawi się w kolejnych wersjach.";
+
+    // Not found page
+    public const string NotFoundPageTitle = "Nie ma takiej strony · BlokLab";
+    public const string NotFoundHeading = "Nie ma takiej strony";
+    public const string NotFoundText = "Sprawdź adres albo wróć na stronę główną.";
+    public const string NotFoundHomeLink = "Wróć na stronę główną";
+}

@@ -1,3 +1,17 @@
 @inherits LayoutComponentBase
 
-@Body
+<div class="app">
+    <header class="topbar">
+        <a class="brand" href="" aria-label="@Ui.HomeLinkLabel">
+            <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path d="M2 16h7M23 16h7M27 12l4 4-4 4" />
+                <rect x="9" y="9" width="14" height="14" rx="2" />
+            </svg>
+            <span class="brand-name">@Ui.AppName</span>
+        </a>
+        <nav class="topbar-menu" aria-label="@Ui.MainMenuLabel"></nav>
+    </header>
+    <main class="content">
+        @Body
+    </main>
+</div>

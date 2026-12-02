@@ -5,7 +5,7 @@ Dokumenty: docs/UX.md, docs/ARCHITECTURE.md §7.
 Projekt: `src/BlokLab.Web`, testy komponentów: `tests/BlokLab.Web.Tests` (bUnit).
 Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odpowiedzi (`dotnet watch --project src/BlokLab.Web`).
 
-- [ ] **WEB-001** Szkielet aplikacji — M0 — po: SET-002
+- [x] **WEB-001** Szkielet aplikacji — M0 — po: SET-002
   Zrób: uprzątnij szablon, `MainLayout` z paskiem górnym (logo „BlokLab”, miejsce na menu), `lang="pl"`, tytuł strony, ikona; strona „/” z krótkim opisem projektu.
   Gotowe, gdy: build bez ostrzeżeń. Sprawdź: strona się otwiera, pasek górny widoczny.
 
