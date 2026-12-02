@@ -165,6 +165,89 @@ public sealed class Polynomial : IEquatable<Polynomial>
         return result;
     }
 
+    /// <summary>Value for the given values of all symbols that occur.</summary>
+    /// <exception cref="KeyNotFoundException">A symbol that occurs has no value; the message names it.</exception>
+    public BigRational Evaluate(IReadOnlyDictionary<Symbol, BigRational> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        BigRational sum = BigRational.Zero;
+        foreach ((Monomial monomial, BigRational coefficient) in _terms)
+        {
+            BigRational term = coefficient;
+            foreach ((Symbol symbol, int exponent) in monomial.Factors)
+            {
+                if (!values.TryGetValue(symbol, out BigRational value))
+                {
+                    throw new KeyNotFoundException($"No value for symbol '{symbol.Name}'.");
+                }
+
+                term *= value.Pow(exponent);
+            }
+
+            sum += term;
+        }
+
+        return sum;
+    }
+
+    /// <summary>Replaces the symbols that have a value; the other symbols stay.</summary>
+    public Polynomial PartialEvaluate(IReadOnlyDictionary<Symbol, BigRational> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        var terms = new List<(Monomial, BigRational)>(_terms.Length);
+        foreach ((Monomial monomial, BigRational coefficient) in _terms)
+        {
+            BigRational newCoefficient = coefficient;
+            var remaining = new List<(Symbol, int)>();
+            foreach ((Symbol symbol, int exponent) in monomial.Factors)
+            {
+                if (values.TryGetValue(symbol, out BigRational value))
+                {
+                    newCoefficient *= value.Pow(exponent);
+                }
+                else
+                {
+                    remaining.Add((symbol, exponent));
+                }
+            }
+
+            terms.Add((remaining.Count == monomial.Factors.Count ? monomial : Monomial.FromFactors(remaining), newCoefficient));
+        }
+
+        return FromTerms(terms);
+    }
+
+    /// <summary>Replaces every occurrence of <paramref name="symbol"/> by <paramref name="replacement"/>.</summary>
+    public Polynomial Substitute(Symbol symbol, Polynomial replacement)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        ArgumentNullException.ThrowIfNull(replacement);
+
+        // Powers of the replacement, computed once each: powers[k] = replacement^k.
+        var powers = new List<Polynomial> { One };
+        Polynomial result = Zero;
+        var unchanged = new List<(Monomial, BigRational)>();
+        foreach ((Monomial monomial, BigRational coefficient) in _terms)
+        {
+            int exponent = monomial.DegreeOf(symbol);
+            if (exponent == 0)
+            {
+                unchanged.Add((monomial, coefficient));
+                continue;
+            }
+
+            while (powers.Count <= exponent)
+            {
+                powers.Add(powers[^1] * replacement);
+            }
+
+            Monomial rest = Monomial.FromFactors(monomial.Factors.Where(f => f.Symbol != symbol));
+            result += new Polynomial([(rest, coefficient)]) * powers[exponent];
+        }
+
+        return result + FromTerms(unchanged);
+    }
+
     // Merges two sorted term lists in linear time.
     private static Polynomial Combine(Polynomial left, Polynomial right, bool negateRight)
     {

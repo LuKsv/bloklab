@@ -32,7 +32,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: operatory `+ − *` (także z `BigRational` i `int`), minus jednoargumentowy, `Pow(int n ≥ 0)` przez podnoszenie do kwadratu.
   Gotowe, gdy: (x+1)(x−1) = x²−1; (G1+H1)² = G1² + 2G1H1 + H1²; własnościowe (300 losowych wielomianów, stałe ziarno): rozdzielność, łączność, p − p = 0.
 
-- [ ] **ALG-008** Wielomian: wartość i podstawianie — M1 — po: ALG-007
+- [x] **ALG-008** Wielomian: wartość i podstawianie — M1 — po: ALG-007
   Zrób: `Evaluate(słownik symbol → BigRational)` (brak wartości → wyjątek z nazwą symbolu), `PartialEvaluate` (część zmiennych), `Substitute(Symbol, Polynomial)`.
   Gotowe, gdy: (G1H1 + 1) dla G1=2, H1=3 → 7; s → (s+1) w s² daje s² + 2s + 1; własnościowy: podstawienie i wartość są zgodne.
 
