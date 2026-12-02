@@ -1,0 +1,10 @@
+tytuł: Ścieżka równoległa omijająca pętlę
+# źródło: przykład podstawowy (własny)
+wejścia: U
+wyjścia: Y
+
+U -> P1 -> S1 -> G1 -> G2 -> S2 -> P2 -> Y
+P1 -> G3 -> +S2
+P2 -> H1 -> -S1
+
+oczekiwane Y/U = (G1*G2 + G3)/(1 + G1*G2*H1)

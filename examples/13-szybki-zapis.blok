@@ -1,0 +1,9 @@
+tytuł: Szybki zapis z wartościami w nawiasach
+# źródło: przykład podstawowy (własny); bloki anonimowe dostają nazwy G1, G2, G3
+wejścia: U
+wyjścia: Y
+
+U -> S1 -> [10/(s+1)] -> [1/s] -> P1 -> Y
+P1 -> [0,5] -> -S1
+
+oczekiwane Y/U = 10/(s^2 + s + 5)

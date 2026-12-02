@@ -1,0 +1,46 @@
+# Środowisko programisty
+
+## 1. Wymagane
+- **.NET 10 SDK** (10.0.100 lub nowszy): https://dotnet.microsoft.com/download/dotnet/10.0 (sprawdzenie: `dotnet --version`).
+- **Git** (sprawdzenie: `git --version`).
+- **VS Code** z rozszerzeniem **C# Dev Kit** (albo Visual Studio 2026 / Rider).
+- Agent AI do pracy krokami „GO”: GitHub Copilot (tryb Agent), Codex albo Claude Code.
+
+## 2. Pierwsze uruchomienie
+```
+git clone https://github.com/LuKsv/bloklab.git
+cd bloklab
+dotnet run tools/plan.cs -- status     # postęp planu
+dotnet build                           # od kroku SET-002 (gdy powstanie rozwiązanie)
+dotnet test
+```
+Aplikacja (od kamienia M3):
+```
+dotnet watch --project src/BlokLab.Web     # otwiera przeglądarkę, odświeża po zmianach
+```
+Narzędzie konsolowe (od kamienia M2):
+```
+dotnet run --project src/BlokLab.Cli -- solve examples/07-ogata-zazebione.blok
+```
+
+## 3. Praca z agentem AI
+1. Otwórz folder repozytorium w VS Code.
+2. Otwórz czat agenta:
+   - **Copilot**: okno Chat, tryb **Agent**. Instrukcje z `AGENTS.md` i `.github/copilot-instructions.md` wczytują się same (ustawienie `chat.useAgentsMdFile` jest w `.vscode/settings.json`). Możesz też wpisać `/go`.
+   - **Codex** (rozszerzenie lub CLI): czyta `AGENTS.md` automatycznie.
+   - **Claude Code**: czyta `CLAUDE.md` (który wczytuje `AGENTS.md`); możesz wpisać `/go`.
+3. Wpisz **GO**. Agent zrobi jeden krok, uruchomi testy, zrobi commit i napisze, co dalej.
+4. Pozostałe polecenia (`GO 3`, `GO EDI`, `STATUS`, `PLAN`, `SPRAWDŹ`, `NAPRAW`, `POMYSŁ: …`) są opisane w `AGENTS.md` §2.
+
+Agent będzie prosił o zgodę na uruchamianie poleceń w terminalu (`dotnet build`, `dotnet test`, `git commit`). Możesz zezwalać za każdym razem albo dodać je do automatycznie dozwolonych w ustawieniach swojego agenta.
+Jeśli agent działa w piaskownicy bez internetu (np. Codex), pierwsze `dotnet restore` może wymagać Twojej zgody na dostęp do sieci (pobranie pakietów NuGet).
+
+## 4. Przydatne polecenia
+| Polecenie | Co robi |
+|---|---|
+| `dotnet run tools/plan.cs -- next` | następny krok planu |
+| `dotnet run tools/plan.cs -- next --n 10` | kolejka 10 kroków |
+| `dotnet run tools/plan.cs -- status` | postęp |
+| `dotnet run tools/plan.cs -- check` | spójność planu |
+| `dotnet test --filter "Category!=Perf"` | testy bez wydajnościowych |
+| `dotnet format` | formatowanie kodu wg `.editorconfig` |

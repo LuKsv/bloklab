@@ -1,0 +1,13 @@
+tytuł: Obiekt drugiego rzędu z regulatorem P
+# źródło: przykład podstawowy (własny)
+wejścia: U
+wyjścia: Y
+
+U -> S1 -> K_p -> G1 -> P1 -> Y
+P1 -> -S1
+
+G1 = 1/(s*(s+2))
+K_p = 4
+
+oczekiwane Y/U = K_p*G1/(1 + K_p*G1)
+oczekiwane Y/U = 4/(s^2 + 2*s + 4)

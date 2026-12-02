@@ -1,0 +1,10 @@
+tytuł: Pętle zagnieżdżone
+# źródło: przykład podstawowy (własny)
+wejścia: U
+wyjścia: Y
+
+U -> S1 -> G1 -> S2 -> G2 -> P1 -> G3 -> P2 -> Y
+P1 -> H2 -> -S2
+P2 -> H1 -> -S1
+
+oczekiwane Y/U = G1*G2*G3/(1 + G2*H2 + G1*G2*G3*H1)

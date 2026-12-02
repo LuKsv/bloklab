@@ -1,0 +1,11 @@
+# Normalizacja końców linii w repozytorium (LF), lokalnie zgodnie z systemem.
+* text=auto
+*.cs text diff=csharp
+*.razor text
+*.md text
+*.blok text
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

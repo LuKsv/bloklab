@@ -1,0 +1,28 @@
+# Decyzje projektowe
+
+Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje dopisuj na końcu (kroki oznaczone „(decyzja)” w planie).
+
+## D1 (2026-12-02) C# i .NET 10, Blazor WebAssembly standalone
+- **Wybór:** .NET 10 (LTS), Blazor WebAssembly bez serwera, hosting na GitHub Pages.
+- **Dlaczego:** cała logika w C# (projekt na studia z C#), działa offline w przeglądarce, darmowy hosting, jeden link do udostępnienia.
+- **Odrzucone:** Blazor Server (wymaga serwera), MAUI / WPF (trzeba instalować), JavaScript (to ma być projekt C#).
+
+## D2 (2026-12-02) Własny silnik algebry zamiast gotowej biblioteki
+- **Wybór:** własne `BigRational`, wielomiany wielu zmiennych i funkcje wymierne z NWD (`BlokLab.Algebra`).
+- **Dlaczego:** pełna kontrola nad postacią wyniku i kolejnością wyrazów (jak w zeszycie), dokładność, mały rozmiar w przeglądarce, brak zależności o niepewnym wsparciu. Schematy blokowe potrzebują tylko funkcji wymiernych, więc zakres jest ograniczony.
+- **Odrzucone:** AngouriMath, MathNet.Symbolics (słaba kontrola formy wyniku, rozmiar, niepewne utrzymanie).
+
+## D3 (2026-12-02) Rdzeń bez AI
+- **Wybór:** rozwiązywanie jest deterministyczne (Mason, równania, reguły przekształceń). AI tylko opcjonalnie do rozpoznawania zdjęć (M8).
+- **Dlaczego:** pewność wyniku, działanie offline, zero kosztów na użytkownika, przewaga nad „zapytaj czat”.
+
+## D4 (2026-12-02) Wzory w MathML, rysunki w SVG, bez bibliotek JS
+- **Wybór:** MathML generowany w C#, schematy i wykresy jako SVG z komponentów Blazora.
+- **Dlaczego:** mniej zależności, mniejszy rozmiar, pełna kontrola; MathML działa we wszystkich nowych przeglądarkach.
+
+## D5 (2026-12-02) Plan krokowy i protokół GO
+- **Wybór:** plan w `plan/*.md` (kategorie, kamienie milowe, zależności), agent AI robi jeden krok na polecenie „GO”, jeden krok = jeden commit.
+- **Dlaczego:** małe, sprawdzalne porcje pracy; łatwy podział między kilka osób; postęp widać w repozytorium.
+
+## D6 (2026-12-02) Licencja: do decyzji
+- Na razie brak pliku licencji (wszystkie prawa zastrzeżone). Decyzja w kroku DEP-007 przed wydaniem 1.0.

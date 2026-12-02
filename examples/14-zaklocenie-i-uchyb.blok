@@ -1,0 +1,14 @@
+tytuł: Zakłócenie na wyjściu obiektu i uchyb
+# źródło: przykład podstawowy (własny); dwa wejścia, dwa wyjścia
+wejścia: U, Z
+wyjścia: Y, E
+
+U -> S1 -> G1 -> G2 -> S2 -> P1 -> Y
+S1 -> E
+Z -> +S2
+P1 -> H1 -> -S1
+
+oczekiwane Y/U = G1*G2/(1 + G1*G2*H1)
+oczekiwane Y/Z = 1/(1 + G1*G2*H1)
+oczekiwane E/U = 1/(1 + G1*G2*H1)
+oczekiwane E/Z = -H1/(1 + G1*G2*H1)
