@@ -1,0 +1,71 @@
+name: Pages
+
+# Publikuje aplikację (Blazor WebAssembly) na GitHub Pages: https://luksv.github.io/bloklab/
+# Wymaga: Settings → Pages → Source: „GitHub Actions”.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Jedno wdrożenie naraz; trwające wdrożenie kończy się przed następnym.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  BASE_HREF: /bloklab/
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Pamięć podręczna NuGet
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Publikacja (Release)
+        run: dotnet publish src/BlokLab.Web/BlokLab.Web.csproj -c Release -o publish
+
+      - name: Przygotowanie strony
+        working-directory: publish/wwwroot
+        run: |
+          sed -i "s|<base href=\"/\" />|<base href=\"${BASE_HREF}\" />|" index.html
+          grep -q "<base href=\"${BASE_HREF}\" />" index.html || { echo "Nie udało się ustawić base href w index.html"; exit 1; }
+          # Skompresowane kopie mają stary base href; GitHub Pages ich nie używa.
+          rm -f index.html.br index.html.gz
+          # Odświeżenie podstrony (np. /bloklab/pomoc) trafia na 404.html, który uruchamia aplikację.
+          cp index.html 404.html
+          # Bez Jekylla (foldery zaczynające się od „_”, np. _framework).
+          touch .nojekyll
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: publish/wwwroot
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

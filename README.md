@@ -5,7 +5,8 @@
 **Rysujesz schemat blokowy jak w Simulinku, a BlokLab przekształca go krok po kroku tak, jak na zajęciach z automatyki, i liczy transmitancję dokładnie, symbolicznie.**
 
 > Status: start budowy (grudzień 2026). Postęp: `dotnet run tools/plan.cs -- status`
-> Strona: https://luksv.github.io/bloklab/ (działa od kroku DEP-001)
+>
+> **Aplikacja:** [luksv.github.io/bloklab](https://luksv.github.io/bloklab/) (wersja z gałęzi `main`, aktualizuje się po każdym kroku)
 
 ## Co będzie umiał
 - **Szybki edytor schematów** w przeglądarce: bloki, węzły sumacyjne i zaczepowe, sprzężenia; ikony z podpisami i skróty klawiszowe (`U`, `S`, `G`, `G`, `Y` buduje tor w pięciu klawiszach), przewody prowadzone automatycznie.
