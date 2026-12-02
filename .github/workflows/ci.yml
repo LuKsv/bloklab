@@ -48,7 +48,8 @@ jobs:
           $lines = @('## Testy', '', '| Projekt | Łącznie | Zaliczone | Niezaliczone | Pominięte |', '|---|---:|---:|---:|---:|')
           $failures = @()
           foreach ($file in Get-ChildItem TestResults -Filter *.trx -Recurse | Sort-Object Name) {
-            [xml]$trx = Get-Content $file.FullName -Raw
+            # -LiteralPath: nazwy plików TRX mogą mieć nawiasy, np. "..._net10.0[1].trx".
+            [xml]$trx = Get-Content -LiteralPath $file.FullName -Raw
             $c = $trx.TestRun.ResultSummary.Counters
             $project = [IO.Path]::GetFileNameWithoutExtension(@($trx.TestRun.TestDefinitions.UnitTest)[0].TestMethod.codeBase)
             if (-not $project) { $project = $file.BaseName }
