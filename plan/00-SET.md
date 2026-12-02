@@ -15,7 +15,7 @@ Dokumenty: docs/ARCHITECTURE.md §1, docs/DEV.md, AGENTS.md §4.
   Zrób: `Directory.Build.props` w katalogu głównym: `Nullable` enable, `ImplicitUsings` enable, `LangVersion` latest, `TreatWarningsAsErrors` true, `EnforceCodeStyleInBuild` true, `Deterministic` true, `Version` 0.1.0. Usuń powtórzenia z plików csproj. W Web i Cli: `InvariantGlobalization` true. Uwaga: `tools/plan.cs` też dziedziczy te ustawienia, ma się kompilować bez ostrzeżeń.
   Gotowe, gdy: `dotnet build` daje 0 ostrzeżeń; `dotnet run tools/plan.cs -- status` dalej działa.
 
-- [ ] **SET-004** Projekty testów (xUnit v3) — M0 — po: SET-003
+- [x] **SET-004** Projekty testów (xUnit v3) — M0 — po: SET-003
   Zrób: `Directory.Packages.props` (`ManagePackageVersionsCentrally`), aktualne stabilne wersje: `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`. Projekty `tests/BlokLab.Algebra.Tests` i `tests/BlokLab.Engine.Tests` zgodnie z dokumentacją xUnit v3 (projekt testów jest programem: `OutputType` Exe), referencje do testowanych projektów, dodane do slnx; po jednym teście „dymnym”.
   Gotowe, gdy: `dotnet test` uruchamia 2 testy i oba przechodzą.
 

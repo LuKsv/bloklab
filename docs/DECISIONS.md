@@ -26,3 +26,8 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 
 ## D6 (2026-12-02) Licencja: do decyzji
 - Na razie brak pliku licencji (wszystkie prawa zastrzeżone). Decyzja w kroku DEP-007 przed wydaniem 1.0.
+
+## D7 (2026-12-02) `dotnet test` w trybie VSTest
+- **Wybór:** projekty testów (xUnit v3) mają `IsTestingPlatformApplication=false` i działają przez `xunit.runner.visualstudio` + `Microsoft.NET.Test.Sdk` (VSTest). Każdy nowy projekt testów dostaje to samo ustawienie.
+- **Dlaczego:** xUnit v3 4.x bez tego ustawienia przechodzi na Microsoft Testing Platform, a .NET 10 SDK wtedy odrzuca `dotnet test` w trybie VSTest. Polecenia z docs/TESTING.md, docs/DEV.md i CI (`dotnet test BlokLab.slnx --filter "Category!=Perf"`) działają bez zmian.
+- **Odrzucone (na razie):** nowy tryb `dotnet test` (Microsoft Testing Platform, `"test": {"runner": ...}` w global.json): inna składnia filtrów (`--filter-not-trait`) i wybór rozwiązania (`--solution`), czyli zmiany w dokumentach i CI.

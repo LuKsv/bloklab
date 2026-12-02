@@ -5,4 +5,8 @@
     <Project Path="src/BlokLab.Engine/BlokLab.Engine.csproj" />
     <Project Path="src/BlokLab.Web/BlokLab.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BlokLab.Algebra.Tests/BlokLab.Algebra.Tests.csproj" />
+    <Project Path="tests/BlokLab.Engine.Tests/BlokLab.Engine.Tests.csproj" />
+  </Folder>
 </Solution>
