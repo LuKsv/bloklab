@@ -60,7 +60,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `RationalFunction` (licznik i mianownik `Polynomial`), normalizacja: skrócenie przez NWD, mianownik o całkowitych, względnie pierwszych współczynnikach i znaku wg docs/MATH.md §7; `Zero`, `One`, `FromPolynomial`, `Of(Symbol)`; mianownik zerowy → wyjątek.
   Gotowe, gdy: (2G1)/(4G1H1) → 1/(2H1); (s²−1)/(s−1) → s+1; −1/(−s) → 1/s; G1/(1 − G1H1) zostaje w tej postaci (dodatni wyraz wolny); równość po normalizacji.
 
-- [ ] **ALG-015** Funkcja wymierna: działania — M1 — po: ALG-014
+- [x] **ALG-015** Funkcja wymierna: działania — M1 — po: ALG-014
   Zrób: `+ − * /` (dzielenie przez zero → wyjątek), `Negate`, `Inverse`, `Pow(int)` (także ujemny), działania z `Polynomial`, `BigRational`, `int`; przy dodawaniu wspólny mianownik przez NWW.
   Gotowe, gdy: 1/(s+1) + 1/(s+2) = (2s+3)/(s²+3s+2); G·(1 + G·H)⁻¹ = G/(1 + GH); własnościowe: (a/b)·(b/a) = 1, a + b − b = a (200 przypadków).
 

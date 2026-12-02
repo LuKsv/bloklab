@@ -30,7 +30,13 @@ public sealed class RationalFunction : IEquatable<RationalFunction>
             throw new DivideByZeroException("A rational function with a zero denominator.");
         }
 
-        (Numerator, Denominator) = Normalize(numerator, denominator);
+        (Numerator, Denominator) = Normalize(numerator, denominator, reduced: false);
+    }
+
+    // For results that are known to be reduced already (no common factor): only the integer scale and sign are fixed.
+    private RationalFunction(Polynomial numerator, Polynomial denominator, bool reduced)
+    {
+        (Numerator, Denominator) = Normalize(numerator, denominator, reduced);
     }
 
     /// <summary>The zero function, 0/1.</summary>
@@ -57,7 +63,104 @@ public sealed class RationalFunction : IEquatable<RationalFunction>
     /// <summary>A constant.</summary>
     public static RationalFunction Constant(BigRational value) => FromPolynomial(Polynomial.Constant(value));
 
-    private static (Polynomial Numerator, Polynomial Denominator) Normalize(Polynomial numerator, Polynomial denominator)
+    /// <summary>The polynomial as a rational function.</summary>
+    public static implicit operator RationalFunction(Polynomial polynomial) => FromPolynomial(polynomial);
+
+    /// <summary>The constant as a rational function.</summary>
+    public static implicit operator RationalFunction(BigRational value) => Constant(value);
+
+    /// <summary>The integer as a rational function.</summary>
+    public static implicit operator RationalFunction(int value) => Constant(value);
+
+    /// <summary>−f.</summary>
+    public static RationalFunction operator -(RationalFunction value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return value.Negate();
+    }
+
+    /// <summary>Sum over the least common multiple of the denominators.</summary>
+    public static RationalFunction operator +(RationalFunction left, RationalFunction right)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        if (left.IsZero)
+        {
+            return right;
+        }
+
+        if (right.IsZero)
+        {
+            return left;
+        }
+
+        // a/b + c/d with g = gcd(b, d): (a·(d/g) + c·(b/g)) / lcm(b, d), where lcm(b, d) = (b/g)·d.
+        Polynomial gcd = Polynomial.Gcd(left.Denominator, right.Denominator);
+        Polynomial leftRest = Quotient(left.Denominator, gcd);
+        Polynomial rightRest = Quotient(right.Denominator, gcd);
+        Polynomial numerator = (left.Numerator * rightRest) + (right.Numerator * leftRest);
+        return new RationalFunction(numerator, leftRest * right.Denominator);
+    }
+
+    /// <summary>Difference, <c>left + (−right)</c>.</summary>
+    public static RationalFunction operator -(RationalFunction left, RationalFunction right)
+    {
+        ArgumentNullException.ThrowIfNull(right);
+        return left + right.Negate();
+    }
+
+    /// <summary>Product; common factors are cancelled crosswise before multiplying.</summary>
+    public static RationalFunction operator *(RationalFunction left, RationalFunction right)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        if (left.IsZero || right.IsZero)
+        {
+            return Zero;
+        }
+
+        // (a/b)·(c/d) with a, b coprime and c, d coprime: cancel gcd(a, d) and gcd(c, b); the result is reduced.
+        Polynomial gcdAD = Polynomial.Gcd(left.Numerator, right.Denominator);
+        Polynomial gcdCB = Polynomial.Gcd(right.Numerator, left.Denominator);
+        Polynomial numerator = Quotient(left.Numerator, gcdAD) * Quotient(right.Numerator, gcdCB);
+        Polynomial denominator = Quotient(left.Denominator, gcdCB) * Quotient(right.Denominator, gcdAD);
+        return new RationalFunction(numerator, denominator, reduced: true);
+    }
+
+    /// <summary>Quotient, <c>left · right⁻¹</c>.</summary>
+    /// <exception cref="DivideByZeroException"><paramref name="right"/> is zero.</exception>
+    public static RationalFunction operator /(RationalFunction left, RationalFunction right)
+    {
+        ArgumentNullException.ThrowIfNull(right);
+        return left * right.Inverse();
+    }
+
+    /// <summary>−f.</summary>
+    public RationalFunction Negate() => IsZero ? this : new RationalFunction(-Numerator, Denominator, reduced: true);
+
+    /// <summary>1/f.</summary>
+    /// <exception cref="DivideByZeroException">The function is zero.</exception>
+    public RationalFunction Inverse() =>
+        IsZero
+            ? throw new DivideByZeroException("The inverse of the zero function.")
+            : new RationalFunction(Denominator, Numerator, reduced: true);
+
+    /// <summary>f^exponent; a negative exponent gives the power of the inverse (f must not be zero then); f^0 = 1.</summary>
+    /// <exception cref="DivideByZeroException">A negative exponent of the zero function.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="exponent"/> is <see cref="int.MinValue"/>.</exception>
+    public RationalFunction Pow(int exponent)
+    {
+        ArgumentOutOfRangeException.ThrowIfEqual(exponent, int.MinValue);
+        if (exponent < 0)
+        {
+            return Inverse().Pow(-exponent);
+        }
+
+        // Powers of coprime polynomials are coprime.
+        return exponent == 0 ? One : new RationalFunction(Numerator.Pow(exponent), Denominator.Pow(exponent), reduced: true);
+    }
+
+    private static (Polynomial Numerator, Polynomial Denominator) Normalize(Polynomial numerator, Polynomial denominator, bool reduced)
     {
         if (numerator.IsZero)
         {
@@ -65,7 +168,7 @@ public sealed class RationalFunction : IEquatable<RationalFunction>
         }
 
         // 1. Reduce by the gcd (skipped when one side is a constant: then the gcd is 1).
-        if (!numerator.IsConstant && !denominator.IsConstant)
+        if (!reduced && !numerator.IsConstant && !denominator.IsConstant)
         {
             Polynomial gcd = Polynomial.Gcd(numerator, denominator);
             if (gcd != Polynomial.One)
@@ -102,7 +205,7 @@ public sealed class RationalFunction : IEquatable<RationalFunction>
     }
 
     private static Polynomial Quotient(Polynomial dividend, Polynomial divisor) =>
-        Polynomial.TryDivideExact(dividend, divisor, out Polynomial? quotient)
+        divisor == Polynomial.One ? dividend : Polynomial.TryDivideExact(dividend, divisor, out Polynomial? quotient)
             ? quotient
             : throw new InvalidOperationException($"Internal error: the gcd {divisor} does not divide {dividend}.");
 
