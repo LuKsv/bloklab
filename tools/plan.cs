@@ -245,9 +245,9 @@ static int CmdStatus(Plan plan)
 
 static string Bar(int done, int total)
 {
-    const int width = 20;
-    int filled = total == 0 ? 0 : (int)Math.Round(width * (double)done / total);
-    return "[" + new string('#', filled) + new string('.', width - filled) + "]";
+    const int Width = 20;
+    int filled = total == 0 ? 0 : (int)Math.Round(Width * (double)done / total);
+    return "[" + new string('#', filled) + new string('.', Width - filled) + "]";
 }
 
 static int Percent(int done, int total) => total == 0 ? 0 : (int)Math.Round(100.0 * done / total);

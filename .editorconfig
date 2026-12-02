@@ -20,6 +20,8 @@ indent_size = 4
 [*.cs]
 # Przestrzenie nazw w zakresie pliku (wymagane)
 csharp_style_namespace_declarations = file_scoped:warning
+# Przestrzeń nazw zgodna z folderem (wymagane)
+dotnet_style_namespace_match_folder = true:warning
 
 # using poza przestrzenią nazw, System na początku
 csharp_using_directive_placement = outside_namespace:suggestion
@@ -72,10 +74,13 @@ dotnet_naming_rule.private_static_readonly_pascal.style = pascal_case
 dotnet_naming_rule.private_static_readonly_pascal.severity = suggestion
 dotnet_naming_rule.private_fields_underscore.symbols = private_fields
 dotnet_naming_rule.private_fields_underscore.style = underscore_camel
-dotnet_naming_rule.private_fields_underscore.severity = suggestion
+dotnet_naming_rule.private_fields_underscore.severity = warning
 dotnet_naming_rule.types_pascal.symbols = types
 dotnet_naming_rule.types_pascal.style = pascal_case
 dotnet_naming_rule.types_pascal.severity = suggestion
 dotnet_naming_rule.public_members_pascal.symbols = public_members
 dotnet_naming_rule.public_members_pascal.style = pascal_case
 dotnet_naming_rule.public_members_pascal.severity = suggestion
+
+# Build z wiersza poleceń zgłasza IDE1006 tylko z tą linią; wtedy każda reguła nazw (dotnet_naming_rule.*) jest błędem buildu.
+dotnet_diagnostic.IDE1006.severity = warning

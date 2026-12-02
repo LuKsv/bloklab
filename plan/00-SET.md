@@ -23,6 +23,6 @@ Dokumenty: docs/ARCHITECTURE.md §1, docs/DEV.md, AGENTS.md §4.
   Zrób: sprawdź `.github/workflows/ci.yml` (sprawdza plan, a gdy istnieje BlokLab.slnx: build i testy). Dodaj pamięć podręczną NuGet i publikowanie wyników testów (np. podsumowanie w kroku). Wypchnij zmiany i sprawdź wynik w zakładce Actions (`gh run list`, jeśli jest `gh`; inaczej poproś użytkownika o sprawdzenie).
   Gotowe, gdy: CI na main jest zielone; w README.md jest odznaka statusu CI.
 
-- [ ] **SET-006** Styl kodu i formatowanie — M0 — po: SET-003
+- [x] **SET-006** Styl kodu i formatowanie — M0 — po: SET-003
   Zrób: przejrzyj `.editorconfig` (już jest), dopasuj reguły do AGENTS.md §4 (przestrzenie nazw w zakresie pliku, nazwy pól `_camelCase`, `var` gdy typ widać), uruchom `dotnet format`.
   Gotowe, gdy: `dotnet format --verify-no-changes` przechodzi, build bez ostrzeżeń.
