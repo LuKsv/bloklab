@@ -1,0 +1,143 @@
+using System.Numerics;
+
+namespace BlokLab.Algebra;
+
+/// <summary>
+/// Exact rational function: a quotient of two <see cref="Polynomial"/>s, always kept in canonical form, so that two
+/// equal functions have equal numerators and equal denominators.
+/// </summary>
+/// <remarks>
+/// Canonical form (docs/MATH.md §7):
+/// <list type="number">
+/// <item>reduced: the numerator and the denominator have no common factor (divided by <see cref="Polynomial.Gcd"/>);</item>
+/// <item>all coefficients of the numerator and of the denominator are integers without a common divisor
+/// (so <c>(2G1)/(4G1H1)</c> becomes <c>1/(2H1)</c>, not <c>(1/2)/H1</c>);</item>
+/// <item>the sign of the denominator follows the rule of <see cref="Polynomial.PrimitivePart()"/>: with <c>s</c>, the
+/// coefficient of its highest power is positive, otherwise the constant term (or the first term) is positive;</item>
+/// <item>zero is <c>0/1</c>.</item>
+/// </list>
+/// </remarks>
+public sealed class RationalFunction : IEquatable<RationalFunction>
+{
+    /// <summary>Creates <paramref name="numerator"/> / <paramref name="denominator"/> in canonical form.</summary>
+    /// <exception cref="DivideByZeroException">The denominator is zero.</exception>
+    public RationalFunction(Polynomial numerator, Polynomial denominator)
+    {
+        ArgumentNullException.ThrowIfNull(numerator);
+        ArgumentNullException.ThrowIfNull(denominator);
+        if (denominator.IsZero)
+        {
+            throw new DivideByZeroException("A rational function with a zero denominator.");
+        }
+
+        (Numerator, Denominator) = Normalize(numerator, denominator);
+    }
+
+    /// <summary>The zero function, 0/1.</summary>
+    public static RationalFunction Zero { get; } = new(Polynomial.Zero, Polynomial.One);
+
+    /// <summary>The constant 1, 1/1.</summary>
+    public static RationalFunction One { get; } = new(Polynomial.One, Polynomial.One);
+
+    /// <summary>The numerator (canonical form, see the remarks of the type).</summary>
+    public Polynomial Numerator { get; }
+
+    /// <summary>The denominator (canonical form, see the remarks of the type); never zero.</summary>
+    public Polynomial Denominator { get; }
+
+    /// <summary>True for the zero function.</summary>
+    public bool IsZero => Numerator.IsZero;
+
+    /// <summary>The polynomial as a rational function (denominator 1 up to the integer normalization).</summary>
+    public static RationalFunction FromPolynomial(Polynomial polynomial) => new(polynomial, Polynomial.One);
+
+    /// <summary>A single symbol, e.g. <c>G1</c> or <c>s</c>.</summary>
+    public static RationalFunction Of(Symbol symbol) => FromPolynomial(Polynomial.Of(symbol));
+
+    /// <summary>A constant.</summary>
+    public static RationalFunction Constant(BigRational value) => FromPolynomial(Polynomial.Constant(value));
+
+    private static (Polynomial Numerator, Polynomial Denominator) Normalize(Polynomial numerator, Polynomial denominator)
+    {
+        if (numerator.IsZero)
+        {
+            return (Polynomial.Zero, Polynomial.One);
+        }
+
+        // 1. Reduce by the gcd (skipped when one side is a constant: then the gcd is 1).
+        if (!numerator.IsConstant && !denominator.IsConstant)
+        {
+            Polynomial gcd = Polynomial.Gcd(numerator, denominator);
+            if (gcd != Polynomial.One)
+            {
+                numerator = Quotient(numerator, gcd);
+                denominator = Quotient(denominator, gcd);
+            }
+        }
+
+        // 2. Common integer scale: divide both by the joint content gcd(content(N), content(D)), with the sign
+        //    that makes the denominator normal.
+        denominator.PrimitivePart(out BigRational denominatorFactor);
+        BigRational scale = RationalGcd(numerator.NumericContent, denominator.NumericContent);
+        if (denominatorFactor.Sign < 0)
+        {
+            scale = -scale;
+        }
+
+        if (scale == BigRational.One)
+        {
+            return (numerator, denominator);
+        }
+
+        BigRational inverse = scale.Inverse();
+        return (numerator * inverse, denominator * inverse);
+    }
+
+    // gcd of two positive rationals in lowest terms: gcd of the numerators over lcm of the denominators.
+    private static BigRational RationalGcd(BigRational a, BigRational b)
+    {
+        BigInteger numerator = BigInteger.GreatestCommonDivisor(a.Numerator, b.Numerator);
+        BigInteger denominator = a.Denominator / BigInteger.GreatestCommonDivisor(a.Denominator, b.Denominator) * b.Denominator;
+        return new BigRational(numerator, denominator);
+    }
+
+    private static Polynomial Quotient(Polynomial dividend, Polynomial divisor) =>
+        Polynomial.TryDivideExact(dividend, divisor, out Polynomial? quotient)
+            ? quotient
+            : throw new InvalidOperationException($"Internal error: the gcd {divisor} does not divide {dividend}.");
+
+    /// <inheritdoc/>
+    public bool Equals(RationalFunction? other) =>
+        other is not null && Numerator == other.Numerator && Denominator == other.Denominator;
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => Equals(obj as RationalFunction);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Numerator, Denominator);
+
+    /// <summary>Structural equality of the canonical forms (equal functions are equal).</summary>
+    public static bool operator ==(RationalFunction? left, RationalFunction? right) => left is null ? right is null : left.Equals(right);
+
+    /// <summary>Negation of <see cref="op_Equality"/>.</summary>
+    public static bool operator !=(RationalFunction? left, RationalFunction? right) => !(left == right);
+
+    /// <summary>Plain text such as <c>G1/(1 - G1*H1)</c>, for debugging and test messages.</summary>
+    public override string ToString()
+    {
+        if (Denominator == Polynomial.One)
+        {
+            return Numerator.ToString();
+        }
+
+        return $"{Wrap(Numerator)}/{Wrap(Denominator)}";
+    }
+
+    private static string Wrap(Polynomial p)
+    {
+        string text = p.ToString();
+        return p.Terms.Count > 1 || (p.Terms.Count == 1 && !p.Terms[0].Monomial.IsOne && p.Terms[0].Coefficient != BigRational.One) || text.Contains('/', StringComparison.Ordinal)
+            ? $"({text})"
+            : text;
+    }
+}

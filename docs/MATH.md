@@ -110,7 +110,7 @@ Schemat: `U → S1 → S2 → G1 → S3 → G2 → P1 → G3 → P2 → Y`, sprz
 - Iloczyny bez kropki: `G1G2H1` (w zapisie tekstowym `G1*G2*H1`).
 - Gdy cały licznik jest ujemny, minus stoi przed ułamkiem: `−G1/(1 + G1H1)`.
 - **Liczbowo**: wielomiany w `s` malejąco (`s³ + 3s² + 2s + 5`), współczynniki całkowite i względnie pierwsze, dodatni współczynnik przy najwyższej potędze `s` w mianowniku.
-- **Znak mianownika (normalizacja)**: współczynniki mianownika są całkowite i względnie pierwsze. Gdy mianownik zależy od `s`, dodatni jest wyraz przy najwyższej potędze `s` (jego współczynnik wiodący). Gdy nie zależy od `s`, dodatni jest wyraz wolny, a jeśli go nie ma: pierwszy wyraz w porządku wyświetlania. Dlatego `G1/(1 − G1H1)` zostaje w tej postaci, a nie `−G1/(G1H1 − 1)`.
+- **Znak mianownika (normalizacja)**: współczynniki licznika i mianownika są całkowite i wszystkie razem nie mają wspólnego dzielnika (`1/(2H1)`, a nie `(1/2)/H1`). Gdy mianownik zależy od `s`, dodatni jest wyraz przy najwyższej potędze `s` (jego współczynnik wiodący). Gdy nie zależy od `s`, dodatni jest wyraz wolny, a jeśli go nie ma: pierwszy wyraz w porządku wyświetlania. Dlatego `G1/(1 − G1H1)` zostaje w tej postaci, a nie `−G1/(G1H1 − 1)`.
 - **Postać iloczynowa** (opcja): `s(s + 1)(s + 2)`, gdy pierwiastki są wymierne.
 - Nazwy bloków zastępczych: `G_z1`, `G_z2`, … (wyświetlane jako G z indeksem z1), numerowane w kolejności powstawania. Gdy nazwa jest zajęta, bierzemy następny numer.
 

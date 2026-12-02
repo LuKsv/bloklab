@@ -65,7 +65,7 @@ public sealed class Polynomial : IEquatable<Polynomial>  // rzadki: Monomial -> 
 }
 
 public sealed class RationalFunction : IEquatable<RationalFunction>
-{   // zawsze skrócona; mianownik: całkowite współczynniki, względnie pierwsze, dodatni wiodący
+{   // zawsze skrócona; licznik i mianownik: całkowite współczynniki, razem bez wspólnego dzielnika; znak mianownika wg MATH.md §7
     public Polynomial Numerator { get; } public Polynomial Denominator { get; }
     // + - * / Pow, Inverse, Evaluate, Substitute, IsZero
     public static bool ProbablyEqual(RationalFunction a, RationalFunction b, int seed, int points = 3);

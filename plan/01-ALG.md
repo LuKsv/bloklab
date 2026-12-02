@@ -56,7 +56,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: algorytm rekurencyjny z pierwotnym ciągiem reszt (zmienna główna, zawartości współczynników przez rekurencję, pseudo-reszty), szybkie ścieżki (stała, jednomian, wspólny jednomian). Opis algorytmu w komentarzu.
   Gotowe, gdy: gcd(G1G2 + G1H1, G1G3) = G1; gcd((1 + G1H1)(G2 + H2), (1 + G1H1)G3) = 1 + G1H1; własnościowy jak w ALG-012 dla 2–4 zmiennych; test Perf: 10 zmiennych, stopień ≤ 3, < 50 ms.
 
-- [ ] **ALG-014** Funkcja wymierna: postać kanoniczna — M1 — po: ALG-013
+- [x] **ALG-014** Funkcja wymierna: postać kanoniczna — M1 — po: ALG-013
   Zrób: `RationalFunction` (licznik i mianownik `Polynomial`), normalizacja: skrócenie przez NWD, mianownik o całkowitych, względnie pierwszych współczynnikach i znaku wg docs/MATH.md §7; `Zero`, `One`, `FromPolynomial`, `Of(Symbol)`; mianownik zerowy → wyjątek.
   Gotowe, gdy: (2G1)/(4G1H1) → 1/(2H1); (s²−1)/(s−1) → s+1; −1/(−s) → 1/s; G1/(1 − G1H1) zostaje w tej postaci (dodatni wyraz wolny); równość po normalizacji.
 

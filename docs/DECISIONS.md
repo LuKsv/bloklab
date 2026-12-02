@@ -36,3 +36,7 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Wybór:** obowiązuje reguła „stała, potem rosnący stopień, w obrębie stopnia porządek symboli”. Przykłady niezgodne z nią poprawiono: `1 + G2H2 + G1G2H1` (MATH.md §7 i krok ALG-021) oraz wynik przykładu Ogaty `1 + G1G2G3 − G1G2H1 + G2G3H2` (MATH.md §4.4).
 - **Dlaczego:** przykład `1 + G1G2H1 + G2H2` stawiał wyraz stopnia 3 przed wyrazem stopnia 2, co przeczyło regule tuż obok. Reguła decyduje też o znaku („pierwszy wyraz w porządku wyświetlania”), więc musi być jednoznaczna. Decyzja użytkownika.
 - Linie `oczekiwane` w `examples/` zostają bez zmian: porównujemy funkcje wymierne przez równoważność, nie napisy.
+
+## D9 (2026-12-02) Współczynniki całkowite w liczniku i mianowniku razem
+- **Wybór:** postać kanoniczna funkcji wymiernej ma całkowite współczynniki w liczniku i mianowniku, które wszystkie razem nie mają wspólnego dzielnika; znak ustala mianownik (MATH.md §7). Przykład: `(2G1)/(4G1H1) = 1/(2H1)`.
+- **Dlaczego:** MATH.md §7 mówiło „współczynniki mianownika są całkowite i względnie pierwsze”, co dla `1/(2H1)` dawałoby `(1/2)/H1`, sprzeczne z przykładem kroku ALG-014. Postać bez ułamków w liczniku jest bliższa temu, co pisze student. Zgoda użytkownika na poprawki dokumentacji.
