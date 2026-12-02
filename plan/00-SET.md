@@ -11,7 +11,7 @@ Dokumenty: docs/ARCHITECTURE.md §1, docs/DEV.md, AGENTS.md §4.
   Zrób: w katalogu głównym: `dotnet new sln -n BlokLab` (powstaje BlokLab.slnx); `dotnet new classlib` dla `src/BlokLab.Algebra` i `src/BlokLab.Engine`; `dotnet new console` dla `src/BlokLab.Cli`; `dotnet new blazorwasm -e` dla `src/BlokLab.Web` (standalone, bez przykładowych stron). Referencje jak w docs/ARCHITECTURE.md §1 (Engine → Algebra, Web → Engine + Algebra, Cli → Engine). Dodaj wszystko do slnx, usuń `Class1.cs`. Cli wypisuje „BlokLab”.
   Gotowe, gdy: `dotnet build` przechodzi; `dotnet run --project src/BlokLab.Cli` wypisuje „BlokLab”.
 
-- [ ] **SET-003** Wspólne ustawienia kompilacji — M0 — po: SET-002
+- [x] **SET-003** Wspólne ustawienia kompilacji — M0 — po: SET-002
   Zrób: `Directory.Build.props` w katalogu głównym: `Nullable` enable, `ImplicitUsings` enable, `LangVersion` latest, `TreatWarningsAsErrors` true, `EnforceCodeStyleInBuild` true, `Deterministic` true, `Version` 0.1.0. Usuń powtórzenia z plików csproj. W Web i Cli: `InvariantGlobalization` true. Uwaga: `tools/plan.cs` też dziedziczy te ustawienia, ma się kompilować bez ostrzeżeń.
   Gotowe, gdy: `dotnet build` daje 0 ostrzeżeń; `dotnet run tools/plan.cs -- status` dalej działa.
 
