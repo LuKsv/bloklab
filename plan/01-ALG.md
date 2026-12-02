@@ -80,7 +80,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `ExprParser.Parse(text)` → wynik albo lista błędów. Gramatyka: `suma := iloczyn ((+|−) iloczyn)*`, `iloczyn := unarny ((*|/) unarny)*`, `unarny := (−|+) unarny | sąsiedztwo`, `sąsiedztwo := potęga potęga*` (mnożenie domyślne wiąże mocniej niż `/`, więc `1/2s` = 1/(2s)), `potęga := atom (^ wykładnik)?` (wykładnik: liczba całkowita ze znakiem, także w nawiasie), `atom := liczba | symbol | (suma)`. Błędy z pozycją: brak nawiasu, nieoczekiwany znak, wykładnik niecałkowity, puste wyrażenie.
   Gotowe, gdy: ≥ 40 testów: `1/2s`, `K/(T*s+1)`, `-s^2` (= −(s²)), `(s+1)(s+2)`, `s^-1`, `ω_n^2/(s^2+2ζω_n s+ω_n^2)`, błędne „1/(s+”, „s^1.5”, „2++”, „)”.
 
-- [ ] **ALG-020** Drzewo wyświetlania MathNode — M1 — po: ALG-004
+- [x] **ALG-020** Drzewo wyświetlania MathNode — M1 — po: ALG-004
   Zrób: rekordy `MathNode`: Number (wartość + styl), Symbol (litera + indeks), Sum (wyrazy ze znakami), Product (czynniki), Fraction, Power, Group (nawias), Equation (a = b = c), Text, Row; pomocnicze metody budowania.
   Gotowe, gdy: testy budowy i równości strukturalnej.
 
