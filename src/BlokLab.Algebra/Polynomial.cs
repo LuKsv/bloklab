@@ -67,6 +67,153 @@ public sealed class Polynomial : IEquatable<Polynomial>
         return new Polynomial([.. sums.Where(t => !t.Value.IsZero).Select(t => (t.Key, t.Value))]);
     }
 
+    /// <summary>Negation.</summary>
+    public static Polynomial operator -(Polynomial value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return new Polynomial([.. value._terms.Select(t => (t.Monomial, -t.Coefficient))]);
+    }
+
+    /// <summary>Exact sum.</summary>
+    public static Polynomial operator +(Polynomial left, Polynomial right) => Combine(left, right, negateRight: false);
+
+    /// <summary>Exact difference.</summary>
+    public static Polynomial operator -(Polynomial left, Polynomial right) => Combine(left, right, negateRight: true);
+
+    /// <summary>Exact product.</summary>
+    public static Polynomial operator *(Polynomial left, Polynomial right)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        if (left.IsZero || right.IsZero)
+        {
+            return Zero;
+        }
+
+        if (left._terms.Length == 1 && left._terms[0].Monomial.IsOne)
+        {
+            return left._terms[0].Coefficient * right;
+        }
+
+        if (right._terms.Length == 1 && right._terms[0].Monomial.IsOne)
+        {
+            return left * right._terms[0].Coefficient;
+        }
+
+        var sums = new Dictionary<Monomial, BigRational>(left._terms.Length * right._terms.Length);
+        foreach ((Monomial leftMonomial, BigRational leftCoefficient) in left._terms)
+        {
+            foreach ((Monomial rightMonomial, BigRational rightCoefficient) in right._terms)
+            {
+                Monomial monomial = leftMonomial * rightMonomial;
+                sums[monomial] = sums.GetValueOrDefault(monomial) + (leftCoefficient * rightCoefficient);
+            }
+        }
+
+        // Sorting by monomial order makes the result independent of the dictionary's order.
+        return new Polynomial([.. sums.Where(t => !t.Value.IsZero).Select(t => (t.Key, t.Value)).OrderBy(t => t.Key)]);
+    }
+
+    /// <summary>Adds a constant.</summary>
+    public static Polynomial operator +(Polynomial left, BigRational right) => left + Constant(right);
+
+    /// <summary>Adds a constant.</summary>
+    public static Polynomial operator +(BigRational left, Polynomial right) => Constant(left) + right;
+
+    /// <summary>Subtracts a constant.</summary>
+    public static Polynomial operator -(Polynomial left, BigRational right) => left - Constant(right);
+
+    /// <summary>Subtracts from a constant.</summary>
+    public static Polynomial operator -(BigRational left, Polynomial right) => Constant(left) - right;
+
+    /// <summary>Multiplies every coefficient by a constant.</summary>
+    public static Polynomial operator *(Polynomial left, BigRational right)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        if (right.IsZero)
+        {
+            return Zero;
+        }
+
+        return right == BigRational.One ? left : new Polynomial([.. left._terms.Select(t => (t.Monomial, t.Coefficient * right))]);
+    }
+
+    /// <summary>Multiplies every coefficient by a constant.</summary>
+    public static Polynomial operator *(BigRational left, Polynomial right) => right * left;
+
+    /// <summary>this^<paramref name="exponent"/> by repeated squaring; p^0 = 1 (also 0^0).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The exponent is negative.</exception>
+    public Polynomial Pow(int exponent)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(exponent);
+        Polynomial result = One;
+        Polynomial power = this;
+        while (exponent > 0)
+        {
+            if ((exponent & 1) == 1)
+            {
+                result *= power;
+            }
+
+            exponent >>= 1;
+            if (exponent > 0)
+            {
+                power *= power;
+            }
+        }
+
+        return result;
+    }
+
+    // Merges two sorted term lists in linear time.
+    private static Polynomial Combine(Polynomial left, Polynomial right, bool negateRight)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        if (right.IsZero)
+        {
+            return left;
+        }
+
+        if (left.IsZero)
+        {
+            return negateRight ? -right : right;
+        }
+
+        var result = ImmutableArray.CreateBuilder<(Monomial, BigRational)>(left._terms.Length + right._terms.Length);
+        int i = 0;
+        int j = 0;
+        while (i < left._terms.Length || j < right._terms.Length)
+        {
+            int order = i == left._terms.Length ? 1
+                : j == right._terms.Length ? -1
+                : left._terms[i].Monomial.CompareTo(right._terms[j].Monomial);
+            if (order < 0)
+            {
+                result.Add(left._terms[i++]);
+                continue;
+            }
+
+            (Monomial monomial, BigRational coefficient) = right._terms[j++];
+            if (negateRight)
+            {
+                coefficient = -coefficient;
+            }
+
+            if (order == 0)
+            {
+                coefficient += left._terms[i++].Coefficient;
+            }
+
+            if (!coefficient.IsZero)
+            {
+                result.Add((monomial, coefficient));
+            }
+        }
+
+        return new Polynomial(result.DrainToImmutable());
+    }
+
     /// <inheritdoc />
     public bool Equals(Polynomial? other) =>
         other is not null && (ReferenceEquals(this, other) || (_hashCode == other._hashCode && _terms.SequenceEqual(other._terms)));

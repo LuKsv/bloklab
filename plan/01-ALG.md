@@ -28,7 +28,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: rzadki, niezmienny `Polynomial` (jednomian → `BigRational`, bez zerowych współczynników, posortowany), `Zero`, `One`, `Constant`, `Of(Symbol)`, `IsZero`, `IsConstant`, `Terms`, `Variables`, równość, hash, diagnostyczne `ToString()`.
   Gotowe, gdy: testy tworzenia; kolejność dodawania wyrazów nie wpływa na równość ani hash.
 
-- [ ] **ALG-007** Wielomian: dodawanie, odejmowanie, mnożenie — M1 — po: ALG-006
+- [x] **ALG-007** Wielomian: dodawanie, odejmowanie, mnożenie — M1 — po: ALG-006
   Zrób: operatory `+ − *` (także z `BigRational` i `int`), minus jednoargumentowy, `Pow(int n ≥ 0)` przez podnoszenie do kwadratu.
   Gotowe, gdy: (x+1)(x−1) = x²−1; (G1+H1)² = G1² + 2G1H1 + H1²; własnościowe (300 losowych wielomianów, stałe ziarno): rozdzielność, łączność, p − p = 0.
 
