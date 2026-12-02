@@ -16,7 +16,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `Parse`/`TryParse` dla „3”, „-2/5”, „0.25”, „0,5” (przecinek dziesiętny), znak „−”; `ToDouble()` poprawne także dla bardzo dużych liczników i mianowników (skalowanie).
   Gotowe, gdy: „0,125” → 1/8; „−3/9” → −1/3; 1/3 → 0.333…; (10^400+1)/10^400 → 1.0; „1/0”, „abc”, „” → `TryParse` zwraca false.
 
-- [ ] **ALG-004** Symbol i porządek symboli — M1 — po: SET-004
+- [x] **ALG-004** Symbol i porządek symboli — M1 — po: SET-004
   Zrób: `Symbol` z walidacją nazwy (docs/DSL.md §3: litera łacińska lub grecka, cyfry, opcjonalnie `_indeks`), części `Letter`, `Number`, `Subscript`; stała `Symbol.S`; `SymbolOrder.Comparer` wg docs/MATH.md §7.
   Gotowe, gdy: sortowanie [s, H1, G10, K_p, G2, K, ω_n, A] → [G2, G10, H1, A, K, K_p, ω_n, s]; nazwy „Gp”, „1G”, „G_”, „” odrzucone z komunikatem po polsku.
 
