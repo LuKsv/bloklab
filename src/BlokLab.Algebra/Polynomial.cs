@@ -405,6 +405,58 @@ public sealed class Polynomial : IEquatable<Polynomial>
         return factor == BigRational.One ? this : this * factor.Inverse();
     }
 
+    /// <summary>
+    /// Greatest common divisor in primitive form (<see cref="PrimitivePart()"/>): gcd(0, 0) = 0, gcd(a, 0) = pp(a),
+    /// and 1 when either argument is a non-zero constant.
+    /// </summary>
+    /// <remarks>
+    /// One variable: Euclid's algorithm with primitive parts (primitive polynomial remainder sequence):
+    /// a ← pp(a), b ← pp(b); while b ≠ 0: (a, b) ← (b, pp(prem(a, b))). Pseudo-remainders need no fractions and
+    /// taking primitive parts keeps the coefficients small; over Q the last non-zero element is the gcd up to a constant.
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The arguments have more than one variable together (milestone ALG-013).</exception>
+    public static Polynomial Gcd(Polynomial a, Polynomial b)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        if (a.IsZero)
+        {
+            return b.PrimitivePart();
+        }
+
+        if (b.IsZero)
+        {
+            return a.PrimitivePart();
+        }
+
+        if (a.IsConstant || b.IsConstant)
+        {
+            return One;
+        }
+
+        Symbol[] variables = [.. a.Variables.Union(b.Variables).Order(SymbolOrder.Comparer)];
+        if (variables.Length > 1)
+        {
+            throw new NotSupportedException("The GCD of polynomials in several variables is not implemented yet.");
+        }
+
+        return UnivariateGcd(a, b, variables[0]);
+    }
+
+    private static Polynomial UnivariateGcd(Polynomial a, Polynomial b, Symbol x)
+    {
+        a = a.PrimitivePart();
+        b = b.PrimitivePart();
+        while (!b.IsZero)
+        {
+            Polynomial remainder = PseudoRemainder(a, b, x);
+            a = b;
+            b = remainder.PrimitivePart();
+        }
+
+        return a.PrimitivePart();
+    }
+
     // Sign that the normalized form must make positive (docs/MATH.md §7).
     private int NormalSign() =>
         Degree(Symbol.S) > 0 ? LeadingCoefficient(Symbol.S).NormalSign() : _terms[0].Coefficient.Sign;

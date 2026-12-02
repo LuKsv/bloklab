@@ -48,7 +48,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `NumericContent` (NWD liczników / NWW mianowników), `MonomialContent`, `PrimitivePart` (współczynniki całkowite, względnie pierwsze; znak wg reguły z docs/MATH.md §7).
   Gotowe, gdy: (2/3)x + 4/3 → zawartość 2/3, część pierwotna x + 2; zawartość jednomianowa G1²H1 + G1H1² → G1H1.
 
-- [ ] **ALG-012** NWD wielomianów jednej zmiennej — M1 — po: ALG-011
+- [x] **ALG-012** NWD wielomianów jednej zmiennej — M1 — po: ALG-011
   Zrób: `Polynomial.Gcd` dla wielomianów jednej zmiennej nad Q (Euklides z częściami pierwotnymi), wynik w postaci pierwotnej.
   Gotowe, gdy: gcd((s+1)(s+2), (s+1)(s+3)) = s+1; gcd(s²+1, s+1) = 1; własnościowy: gcd(a·c, b·c) dzieli się przez c (200 przypadków).
 
