@@ -20,7 +20,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `Symbol` z walidacją nazwy (docs/DSL.md §3: litera łacińska lub grecka, cyfry, opcjonalnie `_indeks`), części `Letter`, `Number`, `Subscript`; stała `Symbol.S`; `SymbolOrder.Comparer` wg docs/MATH.md §7.
   Gotowe, gdy: sortowanie [s, H1, G10, K_p, G2, K, ω_n, A] → [G2, G10, H1, A, K, K_p, ω_n, s]; nazwy „Gp”, „1G”, „G_”, „” odrzucone z komunikatem po polsku.
 
-- [ ] **ALG-005** Jednomian — M1 — po: ALG-004
+- [x] **ALG-005** Jednomian — M1 — po: ALG-004
   Zrób: niezmienny `Monomial` (posortowane pary symbol → wykładnik > 0), `One`, mnożenie, `TryDivide`, `Degree`, `DegreeOf(Symbol)`, `Gcd` (minimum wykładników), porządek (stopień całkowity, potem leksykograficznie wg `SymbolOrder`), równość, hash.
   Gotowe, gdy: G1·G1 = G1²; G1²H1 / G1 = G1H1; G1 / H1 → brak; Gcd(G1²H1, G1H1³) = G1H1; sortowanie deterministyczne.
 
