@@ -3,7 +3,7 @@
 Cel: aplikacja pod jednym linkiem (GitHub Pages) od pierwszego kamienia milowego, potem wydanie 1.0.
 Kroki z „(decyzja)” wymagają wyboru użytkownika: przedstaw opcje z rekomendacją i poczekaj na odpowiedź (AGENTS.md §6).
 
-- [ ] **DEP-001** Wdrożenie na GitHub Pages — M0 — po: WEB-001, SET-005
+- [x] **DEP-001** Wdrożenie na GitHub Pages — M0 — po: WEB-001, SET-005
   Zrób: workflow `.github/workflows/pages.yml` (push na main): publikacja Web (Release), `<base href="/bloklab/">` w opublikowanym `index.html`, plik `.nojekyll`, kopia `index.html` jako `404.html` (odświeżanie podstron), aktualne wersje akcji `actions/upload-pages-artifact` i `actions/deploy-pages`. Poproś użytkownika o włączenie: Settings → Pages → Source: „GitHub Actions”.
   Gotowe, gdy: strona działa pod https://luksv.github.io/bloklab/ (potwierdza użytkownik); link w README.md.
 
