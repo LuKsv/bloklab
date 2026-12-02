@@ -40,7 +40,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `Degree(Symbol)`, `LeadingCoefficient(Symbol)` (wielomian pozostałych zmiennych), `CoefficientsIn(Symbol)` (od najwyższej potęgi), `FromCoefficients(Symbol, …)`, `MainVariable` (najwyższy stopień, remis wg `SymbolOrder`).
   Gotowe, gdy: testy dla 1–3 zmiennych; `FromCoefficients(x, p.CoefficientsIn(x)) == p`.
 
-- [ ] **ALG-010** Wielomian: dzielenie dokładne i pseudo-reszta — M1 — po: ALG-009
+- [x] **ALG-010** Wielomian: dzielenie dokładne i pseudo-reszta — M1 — po: ALG-009
   Zrób: `TryDivideExact(a, b, out q)` dla wielu zmiennych (rekurencyjnie względem zmiennej głównej, sukces tylko przy reszcie 0), `PseudoRemainder(a, b, x)`.
   Gotowe, gdy: (x²−1)/(x−1) = x+1; (G1G2 + G1H1)/G1 = G2 + H1; x²+1 przez x+1 → false; własnościowy: (a·b)/b = a dla 200 losowych par.
 

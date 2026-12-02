@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace BlokLab.Algebra;
@@ -244,6 +245,124 @@ public sealed class Polynomial : IEquatable<Polynomial>
 
             return best;
         }
+    }
+
+    /// <summary>
+    /// Exact division: true and <paramref name="quotient"/> = <paramref name="dividend"/> / <paramref name="divisor"/>
+    /// when the remainder is zero; otherwise false.
+    /// </summary>
+    /// <remarks>
+    /// Algorithm: a single-term divisor divides term by term. Otherwise long division with respect to the
+    /// divisor's main variable x: the leading coefficient (in x) of the dividend is divided exactly by the
+    /// divisor's leading coefficient, recursively (they have fewer variables), until the degree in x drops
+    /// below the divisor's. In Q[x1..xn] (a unique factorization domain) b | a implies lc(b) | lc(a),
+    /// so a failure at any point means b does not divide a.
+    /// </remarks>
+    /// <exception cref="DivideByZeroException">The divisor is zero.</exception>
+    public static bool TryDivideExact(Polynomial dividend, Polynomial divisor, [NotNullWhen(true)] out Polynomial? quotient)
+    {
+        ArgumentNullException.ThrowIfNull(dividend);
+        ArgumentNullException.ThrowIfNull(divisor);
+        if (divisor.IsZero)
+        {
+            throw new DivideByZeroException("Division of a polynomial by zero.");
+        }
+
+        quotient = null;
+        if (dividend.IsZero)
+        {
+            quotient = Zero;
+            return true;
+        }
+
+        if (divisor._terms.Length == 1)
+        {
+            return TryDivideByTerm(dividend, divisor._terms[0].Monomial, divisor._terms[0].Coefficient, out quotient);
+        }
+
+        Symbol x = divisor.MainVariable!;
+        int divisorDegree = divisor.Degree(x);
+        Polynomial divisorLeading = divisor.LeadingCoefficient(x);
+        Polynomial remainder = dividend;
+        Polynomial result = Zero;
+        while (!remainder.IsZero && remainder.Degree(x) >= divisorDegree)
+        {
+            if (!TryDivideExact(remainder.LeadingCoefficient(x), divisorLeading, out Polynomial? leadingQuotient))
+            {
+                return false;
+            }
+
+            Polynomial step = leadingQuotient * Power(x, remainder.Degree(x) - divisorDegree);
+            result += step;
+            remainder -= step * divisor;
+        }
+
+        if (!remainder.IsZero)
+        {
+            return false;
+        }
+
+        quotient = result;
+        return true;
+    }
+
+    /// <summary>
+    /// Pseudo-remainder of <paramref name="dividend"/> by <paramref name="divisor"/> with respect to <paramref name="symbol"/>:
+    /// the remainder of <c>lc(divisor)^(n − m + 1) · dividend</c> divided by <c>divisor</c>, where n and m are the degrees in
+    /// <paramref name="symbol"/> and lc is the leading coefficient in it. Needs no division of coefficients.
+    /// When n &lt; m the result is the dividend.
+    /// </summary>
+    /// <exception cref="DivideByZeroException">The divisor is zero.</exception>
+    public static Polynomial PseudoRemainder(Polynomial dividend, Polynomial divisor, Symbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(dividend);
+        ArgumentNullException.ThrowIfNull(divisor);
+        ArgumentNullException.ThrowIfNull(symbol);
+        if (divisor.IsZero)
+        {
+            throw new DivideByZeroException("Pseudo-division of a polynomial by zero.");
+        }
+
+        int divisorDegree = divisor.Degree(symbol);
+        int dividendDegree = dividend.Degree(symbol);
+        if (dividendDegree < divisorDegree)
+        {
+            return dividend;
+        }
+
+        Polynomial divisorLeading = divisor.LeadingCoefficient(symbol);
+        Polynomial remainder = dividend;
+        int unusedFactors = dividendDegree - divisorDegree + 1;
+        while (!remainder.IsZero && remainder.Degree(symbol) >= divisorDegree)
+        {
+            Polynomial step = remainder.LeadingCoefficient(symbol) * Power(symbol, remainder.Degree(symbol) - divisorDegree);
+            remainder = (divisorLeading * remainder) - (step * divisor);
+            unusedFactors--;
+        }
+
+        return divisorLeading.Pow(unusedFactors) * remainder;
+    }
+
+    // symbol^exponent as a polynomial.
+    private static Polynomial Power(Symbol symbol, int exponent) => new([(Monomial.Of(symbol, exponent), BigRational.One)]);
+
+    private static bool TryDivideByTerm(Polynomial dividend, Monomial monomial, BigRational coefficient, out Polynomial? quotient)
+    {
+        quotient = null;
+        var terms = ImmutableArray.CreateBuilder<(Monomial, BigRational)>(dividend._terms.Length);
+        foreach ((Monomial m, BigRational c) in dividend._terms)
+        {
+            if (!m.TryDivide(monomial, out Monomial? q))
+            {
+                return false;
+            }
+
+            terms.Add((q, c / coefficient));
+        }
+
+        // Dividing every monomial by the same monomial keeps their order (a monomial order), so the terms stay sorted.
+        quotient = new Polynomial(terms.DrainToImmutable());
+        return true;
     }
 
     /// <summary>Value for the given values of all symbols that occur.</summary>
