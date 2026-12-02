@@ -100,7 +100,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `TextFormatter.Format(MathNode)` → `G1*G2/(1 + G1*G2*H1)`, `s^2 + 2*s + 4`, `K_p`; wynik zawsze da się wczytać parserem ALG-019.
   Gotowe, gdy: round-trip na 200 losowych funkcjach wymiernych: Parse(Format(f)) ≡ f.
 
-- [ ] **ALG-025** Formatowanie Unicode — M1 — po: ALG-024
+- [x] **ALG-025** Formatowanie Unicode — M1 — po: ALG-024
   Zrób: `UnicodeFormatter` → `G₁G₂/(1 + G₁G₂H₁)`, `s² + 2s + 4`, „−” zamiast „-”, indeksy i potęgi znakami Unicode (gdy brak znaku: `_` / `^`).
   Gotowe, gdy: 15 przypadków.
 
