@@ -24,7 +24,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: niezmienny `Monomial` (posortowane pary symbol → wykładnik > 0), `One`, mnożenie, `TryDivide`, `Degree`, `DegreeOf(Symbol)`, `Gcd` (minimum wykładników), porządek (stopień całkowity, potem leksykograficznie wg `SymbolOrder`), równość, hash.
   Gotowe, gdy: G1·G1 = G1²; G1²H1 / G1 = G1H1; G1 / H1 → brak; Gcd(G1²H1, G1H1³) = G1H1; sortowanie deterministyczne.
 
-- [ ] **ALG-006** Wielomian: reprezentacja — M1 — po: ALG-002, ALG-005
+- [x] **ALG-006** Wielomian: reprezentacja — M1 — po: ALG-002, ALG-005
   Zrób: rzadki, niezmienny `Polynomial` (jednomian → `BigRational`, bez zerowych współczynników, posortowany), `Zero`, `One`, `Constant`, `Of(Symbol)`, `IsZero`, `IsConstant`, `Terms`, `Variables`, równość, hash, diagnostyczne `ToString()`.
   Gotowe, gdy: testy tworzenia; kolejność dodawania wyrazów nie wpływa na równość ani hash.
 
