@@ -24,13 +24,14 @@ internal static class DisplayText
             (i > 0 && f is MathNode.Number ? "·" : "") + Render(f))),
         MathNode.Power p => $"{Render(p.Base)}^{Render(p.Exponent)}",
         MathNode.Group g => $"({Render(g.Inner)})",
-        MathNode.Fraction f => $"{Wrap(f.Numerator)}/{Wrap(f.Denominator)}",
+        MathNode.Fraction f => $"{Wrap(f.Numerator, denominator: false)}/{Wrap(f.Denominator, denominator: true)}",
         MathNode.Equation e => string.Join(" = ", e.Sides.Select(Render)),
         MathNode.Text t => t.Value,
         MathNode.Row r => string.Join(" ", r.Items.Select(Render)),
         _ => throw new InvalidOperationException(node.GetType().Name),
     };
 
-    private static string Wrap(MathNode node) =>
-        node is MathNode.Sum or MathNode.Product or MathNode.Fraction ? $"({Render(node)})" : Render(node);
+    // Parentheses around sums and fractions, and around products only below the bar: G1G2/(1 + …), 1/(2H1).
+    private static string Wrap(MathNode node, bool denominator) =>
+        node is MathNode.Sum or MathNode.Fraction || (denominator && node is MathNode.Product) ? $"({Render(node)})" : Render(node);
 }

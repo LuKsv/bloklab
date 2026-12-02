@@ -21,6 +21,25 @@ public static class DisplayBuilder
         return terms is [{ Negative: false } single] ? single.Node : new MathNode.Sum(new ValueList<MathNode.SumTerm>(terms));
     }
 
+    /// <summary>
+    /// A rational function in display form: a fraction of <see cref="FromPolynomial"/> forms (so the denominator starts with
+    /// its constant term, <c>1 + …</c>); denominator 1 gives the numerator alone; when every term of the numerator is
+    /// negative, the minus stands before the fraction (<c>−H1/(1 + G1G2H1)</c>, <c>−(G1 + G2)/(1 + G1H1)</c>).
+    /// </summary>
+    public static MathNode FromRational(RationalFunction function)
+    {
+        ArgumentNullException.ThrowIfNull(function);
+        Polynomial numerator = function.Numerator;
+        if (function.Denominator == Polynomial.One)
+        {
+            return FromPolynomial(numerator);
+        }
+
+        bool negative = !numerator.IsZero && numerator.Terms.All(t => t.Coefficient.Sign < 0);
+        MathNode fraction = new MathNode.Fraction(FromPolynomial(negative ? -numerator : numerator), FromPolynomial(function.Denominator));
+        return negative ? MathNode.Negate(fraction) : fraction;
+    }
+
     // Terms in the canonical order of Polynomial, which is the symbolic display order: constant, then by degree,
     // within a degree by the order of symbols.
     private static List<MathNode.SumTerm> SymbolicTerms(Polynomial polynomial) =>

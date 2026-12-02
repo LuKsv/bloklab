@@ -88,7 +88,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `DisplayBuilder.FromPolynomial` wg docs/MATH.md §7: symbolicznie stała, potem rosnący stopień, porządek symboli; z `s`: malejące potęgi s, współczynnik-suma w nawiasie (`(T1 + T2)s`); współczynnik ±1 pomijany, minusy jako odejmowanie.
   Gotowe, gdy: 1 + G2H2 + G1G2H1 (z nieuporządkowanego wejścia), s³ + 3s² + 2s + 5, Ts + 1, (T1 + T2)s + 1, 1 − G1G2H1.
 
-- [ ] **ALG-022** Funkcja wymierna → MathNode — M1 — po: ALG-021, ALG-014
+- [x] **ALG-022** Funkcja wymierna → MathNode — M1 — po: ALG-021, ALG-014
   Zrób: `DisplayBuilder.FromRational`: ułamek; mianownik 1 → sam licznik; ujemny licznik → minus przed ułamkiem; mianownik „1 + …”.
   Gotowe, gdy: 15 przypadków, w tym G1/(1 − G1H1), −H1/(1 + G1G2H1), 2/(s² + s + 2), (G1 + G2)/(1 + G1H1 + G2H1).
 
