@@ -72,7 +72,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: rekordy `Expr` (Number, Symbol, Add, Sub, Mul z flagą „domyślne”, Div, Neg, Pow) z pozycją w tekście, `ToRationalFunction()`, `Symbols()`.
   Gotowe, gdy: ręcznie zbudowane drzewa dają poprawne funkcje wymierne; ujemny wykładnik działa.
 
-- [ ] **ALG-018** Wyrażenia: tokenizer — M1 — po: ALG-017
+- [x] **ALG-018** Wyrażenia: tokenizer — M1 — po: ALG-017
   Zrób: liczby (kropka lub przecinek między cyframi), symbole wg reguł nazw (`Gp` → `G`, `p`), operatory `+ - * / ^` i Unicode (`−`, `·`, `×`, `²`, `³`), nawiasy; `ParseError(int Position, string Message)` po polsku.
   Gotowe, gdy: testy tokenów dla 20 napisów, w tym „2s”, „G1G2”, „Ts”, „ω_n²”, „0,5s”, „K_p”.
 
