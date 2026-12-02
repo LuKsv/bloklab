@@ -52,7 +52,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `Polynomial.Gcd` dla wielomianów jednej zmiennej nad Q (Euklides z częściami pierwotnymi), wynik w postaci pierwotnej.
   Gotowe, gdy: gcd((s+1)(s+2), (s+1)(s+3)) = s+1; gcd(s²+1, s+1) = 1; własnościowy: gcd(a·c, b·c) dzieli się przez c (200 przypadków).
 
-- [ ] **ALG-013** NWD wielomianów wielu zmiennych — M1 — po: ALG-012
+- [x] **ALG-013** NWD wielomianów wielu zmiennych — M1 — po: ALG-012
   Zrób: algorytm rekurencyjny z pierwotnym ciągiem reszt (zmienna główna, zawartości współczynników przez rekurencję, pseudo-reszty), szybkie ścieżki (stała, jednomian, wspólny jednomian). Opis algorytmu w komentarzu.
   Gotowe, gdy: gcd(G1G2 + G1H1, G1G3) = G1; gcd((1 + G1H1)(G2 + H2), (1 + G1H1)G3) = 1 + G1H1; własnościowy jak w ALG-012 dla 2–4 zmiennych; test Perf: 10 zmiennych, stopień ≤ 3, < 50 ms.
 

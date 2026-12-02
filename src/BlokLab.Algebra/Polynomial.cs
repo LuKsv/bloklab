@@ -201,8 +201,24 @@ public sealed class Polynomial : IEquatable<Polynomial>
     /// <summary>The coefficient of the highest power of <paramref name="symbol"/>; <see cref="Zero"/> for zero.</summary>
     public Polynomial LeadingCoefficient(Symbol symbol)
     {
-        IReadOnlyList<Polynomial> coefficients = CoefficientsIn(symbol);
-        return coefficients.Count == 0 ? Zero : coefficients[0];
+        int degree = Degree(symbol);
+        return degree < 0 ? Zero : CoefficientOf(symbol, degree);
+    }
+
+    // The coefficient of symbol^exponent (a polynomial in the other symbols), without building the others.
+    private Polynomial CoefficientOf(Symbol symbol, int exponent)
+    {
+        var terms = ImmutableArray.CreateBuilder<(Monomial, BigRational)>();
+        foreach ((Monomial monomial, BigRational coefficient) in _terms)
+        {
+            if (monomial.DegreeOf(symbol) == exponent)
+            {
+                terms.Add((exponent == 0 ? monomial : Monomial.FromFactors(monomial.Factors.Where(f => f.Symbol != symbol)), coefficient));
+            }
+        }
+
+        // Removing the same power of one symbol keeps distinct monomials distinct, but not their order.
+        return exponent == 0 ? new Polynomial(terms.ToImmutable()) : FromTerms(terms);
     }
 
     /// <summary><c>Σ c[i]·symbol^(n−i)</c> with <c>n = coefficients.Count − 1</c> (highest power first).</summary>
@@ -286,16 +302,18 @@ public sealed class Polynomial : IEquatable<Polynomial>
         Polynomial divisorLeading = divisor.LeadingCoefficient(x);
         Polynomial remainder = dividend;
         Polynomial result = Zero;
-        while (!remainder.IsZero && remainder.Degree(x) >= divisorDegree)
+        int remainderDegree = remainder.Degree(x);
+        while (!remainder.IsZero && remainderDegree >= divisorDegree)
         {
-            if (!TryDivideExact(remainder.LeadingCoefficient(x), divisorLeading, out Polynomial? leadingQuotient))
+            if (!TryDivideExact(remainder.CoefficientOf(x, remainderDegree), divisorLeading, out Polynomial? leadingQuotient))
             {
                 return false;
             }
 
-            Polynomial step = leadingQuotient * Power(x, remainder.Degree(x) - divisorDegree);
+            Polynomial step = leadingQuotient * Power(x, remainderDegree - divisorDegree);
             result += step;
             remainder -= step * divisor;
+            remainderDegree = remainder.Degree(x);
         }
 
         if (!remainder.IsZero)
@@ -334,10 +352,12 @@ public sealed class Polynomial : IEquatable<Polynomial>
         Polynomial divisorLeading = divisor.LeadingCoefficient(symbol);
         Polynomial remainder = dividend;
         int unusedFactors = dividendDegree - divisorDegree + 1;
-        while (!remainder.IsZero && remainder.Degree(symbol) >= divisorDegree)
+        int remainderDegree = dividendDegree;
+        while (!remainder.IsZero && remainderDegree >= divisorDegree)
         {
-            Polynomial step = remainder.LeadingCoefficient(symbol) * Power(symbol, remainder.Degree(symbol) - divisorDegree);
+            Polynomial step = remainder.CoefficientOf(symbol, remainderDegree) * Power(symbol, remainderDegree - divisorDegree);
             remainder = (divisorLeading * remainder) - (step * divisor);
+            remainderDegree = remainder.Degree(symbol);
             unusedFactors--;
         }
 
@@ -407,14 +427,25 @@ public sealed class Polynomial : IEquatable<Polynomial>
 
     /// <summary>
     /// Greatest common divisor in primitive form (<see cref="PrimitivePart()"/>): gcd(0, 0) = 0, gcd(a, 0) = pp(a),
-    /// and 1 when either argument is a non-zero constant.
+    /// and 1 when either argument is a non-zero constant. Works for any number of variables.
     /// </summary>
     /// <remarks>
-    /// One variable: Euclid's algorithm with primitive parts (primitive polynomial remainder sequence):
-    /// a ← pp(a), b ← pp(b); while b ≠ 0: (a, b) ← (b, pp(prem(a, b))). Pseudo-remainders need no fractions and
-    /// taking primitive parts keeps the coefficients small; over Q the last non-zero element is the gcd up to a constant.
+    /// <para>Recursive algorithm with primitive polynomial remainder sequences, over Q[x1..xn] (constants are units):</para>
+    /// <list type="number">
+    /// <item>Fast paths: zero, constants, and the common monomial content gcd(mc(a), mc(b)) is taken out first, so a
+    /// single-term argument finishes immediately.</item>
+    /// <item>Pick a variable x (one that occurs in only one argument if any, otherwise a common one of the lowest degree).
+    /// View a and b as polynomials in x with coefficients in the other variables.</item>
+    /// <item>The content in x, cont_x(p), is the gcd of these coefficients, computed recursively (they have fewer
+    /// variables). Then gcd(a, b) = gcd(cont_x(a), cont_x(b)) · gcd(pp_x(a), pp_x(b)) with pp_x(p) = p / cont_x(p)
+    /// (Gauss's lemma). When x occurs in only one argument, say b, simply gcd(a, b) = gcd(a, coefficients of b),
+    /// which usually reaches 1 after a few coefficients.</item>
+    /// <item>gcd of the primitive parts: Euclid's algorithm with pseudo-remainders, each made primitive in x:
+    /// (a, b) ← (b, pp_x(prem(a, b, x))). Pseudo-remainders need no fractions; it stops at zero (the gcd is the last
+    /// non-zero element) or at a non-zero element free of x (then the gcd is 1).</item>
+    /// </list>
+    /// <para>The result is normalized with <see cref="PrimitivePart()"/>, so it is unique.</para>
     /// </remarks>
-    /// <exception cref="NotSupportedException">The arguments have more than one variable together (milestone ALG-013).</exception>
     public static Polynomial Gcd(Polynomial a, Polynomial b)
     {
         ArgumentNullException.ThrowIfNull(a);
@@ -434,28 +465,114 @@ public sealed class Polynomial : IEquatable<Polynomial>
             return One;
         }
 
-        Symbol[] variables = [.. a.Variables.Union(b.Variables).Order(SymbolOrder.Comparer)];
-        if (variables.Length > 1)
-        {
-            throw new NotSupportedException("The GCD of polynomials in several variables is not implemented yet.");
-        }
-
-        return UnivariateGcd(a, b, variables[0]);
+        Monomial contentA = a.MonomialContent;
+        Monomial contentB = b.MonomialContent;
+        Monomial commonMonomial = Monomial.Gcd(contentA, contentB);
+        Polynomial rest = GcdOfNonZero(DivideByMonomial(a, contentA), DivideByMonomial(b, contentB));
+        return (rest * new Polynomial([(commonMonomial, BigRational.One)])).PrimitivePart();
     }
 
-    private static Polynomial UnivariateGcd(Polynomial a, Polynomial b, Symbol x)
+    // gcd of non-zero polynomials, up to a constant factor.
+    private static Polynomial GcdOfNonZero(Polynomial a, Polynomial b)
     {
-        a = a.PrimitivePart();
-        b = b.PrimitivePart();
-        while (!b.IsZero)
+        if (a.IsConstant || b.IsConstant)
+        {
+            return One;
+        }
+
+        Symbol x = ChooseGcdVariable(a, b);
+        if (a.Degree(x) == 0)
+        {
+            return GcdWithCoefficients(a, b, x);
+        }
+
+        if (b.Degree(x) == 0)
+        {
+            return GcdWithCoefficients(b, a, x);
+        }
+
+        Polynomial contentA = GcdWithCoefficients(Zero, a, x);
+        Polynomial contentB = GcdWithCoefficients(Zero, b, x);
+        Polynomial content = Gcd(contentA, contentB);
+        Polynomial primitiveA = DivideExactly(a, contentA);
+        Polynomial primitiveB = DivideExactly(b, contentB);
+        if (primitiveA.Degree(x) == 0 || primitiveB.Degree(x) == 0)
+        {
+            return content;
+        }
+
+        return content * PrimitiveRemainderSequenceGcd(primitiveA, primitiveB, x);
+    }
+
+    // gcd(g, c1, c2, ...) over the coefficients ci of p in x (the smallest first, so that it reaches 1 early).
+    // With g = 0 this is the content of p in x; with g free of x it is gcd(g, p).
+    private static Polynomial GcdWithCoefficients(Polynomial g, Polynomial p, Symbol x)
+    {
+        foreach (Polynomial coefficient in p.CoefficientsIn(x).Where(c => !c.IsZero).OrderBy(c => c._terms.Length))
+        {
+            g = Gcd(g, coefficient);
+            if (g.IsConstant)
+            {
+                return One;
+            }
+        }
+
+        return g;
+    }
+
+    // Euclid's algorithm for polynomials primitive in x, both of positive degree in x.
+    private static Polynomial PrimitiveRemainderSequenceGcd(Polynomial a, Polynomial b, Symbol x)
+    {
+        if (a.Degree(x) < b.Degree(x))
+        {
+            (a, b) = (b, a);
+        }
+
+        while (true)
         {
             Polynomial remainder = PseudoRemainder(a, b, x);
-            a = b;
-            b = remainder.PrimitivePart();
+            if (remainder.IsZero)
+            {
+                return b;
+            }
+
+            if (remainder.Degree(x) == 0)
+            {
+                return One;
+            }
+
+            (a, b) = (b, DivideExactly(remainder, GcdWithCoefficients(Zero, remainder, x)));
+        }
+    }
+
+    // A variable occurring in only one argument (the first in SymbolOrder) if there is one, because then the
+    // recursion goes straight to the contents; otherwise the common variable of the lowest degree.
+    private static Symbol ChooseGcdVariable(Polynomial a, Polynomial b)
+    {
+        Symbol? best = null;
+        int bestDegree = int.MaxValue;
+        foreach (Symbol symbol in a.Variables.Union(b.Variables).Order(SymbolOrder.Comparer))
+        {
+            int degreeA = a.Degree(symbol);
+            int degreeB = b.Degree(symbol);
+            int degree = degreeA == 0 || degreeB == 0 ? 0 : Math.Max(degreeA, degreeB);
+            if (degree < bestDegree)
+            {
+                best = symbol;
+                bestDegree = degree;
+            }
         }
 
-        return a.PrimitivePart();
+        return best!;
     }
+
+    private static Polynomial DivideByMonomial(Polynomial p, Monomial monomial) =>
+        monomial.IsOne ? p : DivideExactly(p, new Polynomial([(monomial, BigRational.One)]));
+
+    private static Polynomial DivideExactly(Polynomial dividend, Polynomial divisor) =>
+        divisor == One ? dividend : TryDivideExact(dividend, divisor, out Polynomial? quotient)
+            ? quotient
+            : throw new InvalidOperationException($"Internal error: {divisor} does not divide {dividend}.");
 
     // Sign that the normalized form must make positive (docs/MATH.md §7).
     private int NormalSign() =>
