@@ -76,7 +76,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: liczby (kropka lub przecinek między cyframi), symbole wg reguł nazw (`Gp` → `G`, `p`), operatory `+ - * / ^` i Unicode (`−`, `·`, `×`, `²`, `³`), nawiasy; `ParseError(int Position, string Message)` po polsku.
   Gotowe, gdy: testy tokenów dla 20 napisów, w tym „2s”, „G1G2”, „Ts”, „ω_n²”, „0,5s”, „K_p”.
 
-- [ ] **ALG-019** Wyrażenia: parser — M1 — po: ALG-018
+- [x] **ALG-019** Wyrażenia: parser — M1 — po: ALG-018
   Zrób: `ExprParser.Parse(text)` → wynik albo lista błędów. Gramatyka: `suma := iloczyn ((+|−) iloczyn)*`, `iloczyn := unarny ((*|/) unarny)*`, `unarny := (−|+) unarny | sąsiedztwo`, `sąsiedztwo := potęga potęga*` (mnożenie domyślne wiąże mocniej niż `/`, więc `1/2s` = 1/(2s)), `potęga := atom (^ wykładnik)?` (wykładnik: liczba całkowita ze znakiem, także w nawiasie), `atom := liczba | symbol | (suma)`. Błędy z pozycją: brak nawiasu, nieoczekiwany znak, wykładnik niecałkowity, puste wyrażenie.
   Gotowe, gdy: ≥ 40 testów: `1/2s`, `K/(T*s+1)`, `-s^2` (= −(s²)), `(s+1)(s+2)`, `s^-1`, `ω_n^2/(s^2+2ζω_n s+ω_n^2)`, błędne „1/(s+”, „s^1.5”, „2++”, „)”.
 
