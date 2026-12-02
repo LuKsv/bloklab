@@ -16,4 +16,12 @@
     <ProjectReference Include="..\BlokLab.Algebra\BlokLab.Algebra.csproj" />
   </ItemGroup>
 
+  <!-- Wersja i commit (z gita, przez Source Link) dla stopki: AssemblyMetadata „BuildVersion” i „BuildCommit”. -->
+  <Target Name="AddBuildInfoMetadata" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="InitializeSourceControlInformation">
+    <ItemGroup>
+      <AssemblyMetadata Include="BuildVersion" Value="$(Version)" />
+      <AssemblyMetadata Include="BuildCommit" Value="$(SourceRevisionId)" Condition="'$(SourceRevisionId)' != ''" />
+    </ItemGroup>
+  </Target>
+
 </Project>

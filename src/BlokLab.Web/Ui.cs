@@ -7,6 +7,12 @@ public static class Ui
     public const string AppName = "BlokLab";
     public const string HomeLinkLabel = "BlokLab: strona główna";
     public const string MainMenuLabel = "Menu główne";
+    public const string RepositoryUrl = "https://github.com/LuKsv/bloklab";
+
+    // Footer
+    public const string FooterVersion = "wersja";
+    public const string FooterCommit = "commit";
+    public const string FooterCommitTitle = "Zobacz ten commit na GitHubie";
 
     // Home page ("/")
     public const string HomePageTitle = "BlokLab: schematy blokowe krok po kroku";

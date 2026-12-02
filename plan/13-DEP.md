@@ -7,7 +7,7 @@ Kroki z „(decyzja)” wymagają wyboru użytkownika: przedstaw opcje z rekomen
   Zrób: workflow `.github/workflows/pages.yml` (push na main): publikacja Web (Release), `<base href="/bloklab/">` w opublikowanym `index.html`, plik `.nojekyll`, kopia `index.html` jako `404.html` (odświeżanie podstron), aktualne wersje akcji `actions/upload-pages-artifact` i `actions/deploy-pages`. Poproś użytkownika o włączenie: Settings → Pages → Source: „GitHub Actions”.
   Gotowe, gdy: strona działa pod https://luksv.github.io/bloklab/ (potwierdza użytkownik); link w README.md.
 
-- [ ] **DEP-002** Wersja w stopce — M0 — po: DEP-001
+- [x] **DEP-002** Wersja w stopce — M0 — po: DEP-001
   Zrób: numer wersji (`Version` z Directory.Build.props) i skrót commita (z CI) w stopce aplikacji; `CHANGELOG.md`.
   Gotowe, gdy: na opublikowanej stronie widać wersję i commit.
 

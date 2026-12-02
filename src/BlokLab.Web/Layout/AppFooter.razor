@@ -1,0 +1,28 @@
+@using System.Reflection
+
+<footer class="footer">
+    <span>@Ui.AppName</span>
+    @if (BuildVersion is not null)
+    {
+        <span>@Ui.FooterVersion @BuildVersion</span>
+    }
+    @if (BuildCommit is not null)
+    {
+        <span>
+            @Ui.FooterCommit
+            <a href="@($"{Ui.RepositoryUrl}/commit/{BuildCommit}")" title="@Ui.FooterCommitTitle">@ShortCommit</a>
+        </span>
+    }
+</footer>
+
+@code {
+    // Set at build time by the AddBuildInfoMetadata target in BlokLab.Web.csproj.
+    private static readonly string? BuildVersion = ReadMetadata("BuildVersion");
+    private static readonly string? BuildCommit = ReadMetadata("BuildCommit");
+    private static readonly string? ShortCommit = BuildCommit is { Length: > 7 } ? BuildCommit[..7] : BuildCommit;
+
+    private static string? ReadMetadata(string key) =>
+        typeof(AppFooter).Assembly
+            .GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(a => a.Key == key)?.Value;
+}
