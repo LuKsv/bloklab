@@ -4,7 +4,7 @@ Cel: dokładne liczby, wielomiany wielu zmiennych i funkcje wymierne zawsze w na
 Dokumenty: docs/MATH.md §7, docs/ARCHITECTURE.md §3, docs/DSL.md §3 i §6.
 Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko arytmetyka dokładna (bez `double`, poza krokami z kamienia M6 i późniejszymi).
 
-- [ ] **ALG-001** BigRational: reprezentacja i normalizacja — M1 — po: SET-004
+- [x] **ALG-001** BigRational: reprezentacja i normalizacja — M1 — po: SET-004
   Zrób: `readonly struct BigRational` (licznik i mianownik `BigInteger`), konstruktor normalizujący (NWD, mianownik > 0, zero = 0/1), `Zero`, `One`, konwersja z `int`/`long`/`BigInteger`, `IsZero`, `IsInteger`, równość, hash, `ToString()` („3”, „-2/5”).
   Gotowe, gdy: testy: 2/4 → 1/2; 3/−6 → −1/2; 0/5 → 0; 1/2 = 2/4 (także hash); mianownik 0 → `ArgumentException`.
 
