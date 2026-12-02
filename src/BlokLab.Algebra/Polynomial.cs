@@ -165,6 +165,87 @@ public sealed class Polynomial : IEquatable<Polynomial>
         return result;
     }
 
+    /// <summary>Highest exponent of <paramref name="symbol"/> (0 when it does not occur); -1 for <see cref="Zero"/>.</summary>
+    public int Degree(Symbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        return IsZero ? -1 : _terms.Max(t => t.Monomial.DegreeOf(symbol));
+    }
+
+    /// <summary>
+    /// Coefficients as polynomials in the other symbols, from the highest power of <paramref name="symbol"/> down to
+    /// the power 0: <c>p = Σ c[i]·symbol^(n−i)</c> with <c>n = Degree(symbol)</c>. Empty for <see cref="Zero"/>;
+    /// the first coefficient is never zero.
+    /// </summary>
+    public IReadOnlyList<Polynomial> CoefficientsIn(Symbol symbol)
+    {
+        int degree = Degree(symbol);
+        if (degree < 0)
+        {
+            return [];
+        }
+
+        var parts = new List<(Monomial, BigRational)>[degree + 1];
+        foreach ((Monomial monomial, BigRational coefficient) in _terms)
+        {
+            int exponent = monomial.DegreeOf(symbol);
+            Monomial rest = exponent == 0 ? monomial : Monomial.FromFactors(monomial.Factors.Where(f => f.Symbol != symbol));
+            (parts[degree - exponent] ??= []).Add((rest, coefficient));
+        }
+
+        return [.. parts.Select(p => p is null ? Zero : FromTerms(p))];
+    }
+
+    /// <summary>The coefficient of the highest power of <paramref name="symbol"/>; <see cref="Zero"/> for zero.</summary>
+    public Polynomial LeadingCoefficient(Symbol symbol)
+    {
+        IReadOnlyList<Polynomial> coefficients = CoefficientsIn(symbol);
+        return coefficients.Count == 0 ? Zero : coefficients[0];
+    }
+
+    /// <summary><c>Σ c[i]·symbol^(n−i)</c> with <c>n = coefficients.Count − 1</c> (highest power first).</summary>
+    public static Polynomial FromCoefficients(Symbol symbol, IReadOnlyList<Polynomial> coefficients)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        ArgumentNullException.ThrowIfNull(coefficients);
+        Polynomial result = Zero;
+        int degree = coefficients.Count - 1;
+        for (int i = 0; i <= degree; i++)
+        {
+            ArgumentNullException.ThrowIfNull(coefficients[i], nameof(coefficients));
+            if (!coefficients[i].IsZero)
+            {
+                result += coefficients[i] * new Polynomial([(Monomial.Of(symbol, degree - i), BigRational.One)]);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// The symbol with the highest degree; on a tie the first one in <see cref="SymbolOrder"/>.
+    /// Null for constants. Used as the main variable of recursive algorithms (division, GCD).
+    /// </summary>
+    public Symbol? MainVariable
+    {
+        get
+        {
+            Symbol? best = null;
+            int bestDegree = 0;
+            foreach (Symbol symbol in Variables)
+            {
+                int degree = Degree(symbol);
+                if (degree > bestDegree)
+                {
+                    best = symbol;
+                    bestDegree = degree;
+                }
+            }
+
+            return best;
+        }
+    }
+
     /// <summary>Value for the given values of all symbols that occur.</summary>
     /// <exception cref="KeyNotFoundException">A symbol that occurs has no value; the message names it.</exception>
     public BigRational Evaluate(IReadOnlyDictionary<Symbol, BigRational> values)

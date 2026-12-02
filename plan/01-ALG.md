@@ -36,7 +36,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `Evaluate(słownik symbol → BigRational)` (brak wartości → wyjątek z nazwą symbolu), `PartialEvaluate` (część zmiennych), `Substitute(Symbol, Polynomial)`.
   Gotowe, gdy: (G1H1 + 1) dla G1=2, H1=3 → 7; s → (s+1) w s² daje s² + 2s + 1; własnościowy: podstawienie i wartość są zgodne.
 
-- [ ] **ALG-009** Wielomian: stopnie i współczynniki względem zmiennej — M1 — po: ALG-007
+- [x] **ALG-009** Wielomian: stopnie i współczynniki względem zmiennej — M1 — po: ALG-007
   Zrób: `Degree(Symbol)`, `LeadingCoefficient(Symbol)` (wielomian pozostałych zmiennych), `CoefficientsIn(Symbol)` (od najwyższej potęgi), `FromCoefficients(Symbol, …)`, `MainVariable` (najwyższy stopień, remis wg `SymbolOrder`).
   Gotowe, gdy: testy dla 1–3 zmiennych; `FromCoefficients(x, p.CoefficientsIn(x)) == p`.
 
