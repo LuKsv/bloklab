@@ -68,7 +68,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `Evaluate` (dokładnie; zerowy mianownik → wyjątek), `Substitute(Symbol, RationalFunction)`, `SubstituteAll`, `IsEquivalent` (dokładnie: N1·D2 − N2·D1 = 0), `ProbablyEqual(a, b, seed, points)` (losowe ułamki, pomija punkty zerujące mianowniki).
   Gotowe, gdy: podstawienie G1 = 1/(s+1), G2 = 2/s do G1G2/(1 + G1G2) daje 2/(s² + s + 2); `ProbablyEqual` zgodne z `IsEquivalent` na 300 losowych parach.
 
-- [ ] **ALG-017** Wyrażenia: drzewo Expr — M1 — po: ALG-015
+- [x] **ALG-017** Wyrażenia: drzewo Expr — M1 — po: ALG-015
   Zrób: rekordy `Expr` (Number, Symbol, Add, Sub, Mul z flagą „domyślne”, Div, Neg, Pow) z pozycją w tekście, `ToRationalFunction()`, `Symbols()`.
   Gotowe, gdy: ręcznie zbudowane drzewa dają poprawne funkcje wymierne; ujemny wykładnik działa.
 
