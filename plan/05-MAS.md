@@ -40,7 +40,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: wynik w atomach → podstawienie wartości bloków i parametrów → funkcja wymierna w `s`; bloki i parametry bez wartości zostają symbolami.
   Gotowe, gdy: liczbowe oczekiwania z przykładów 09, 12, 13 zgodne.
 
-- [ ] **MAS-010** Opis rozwiązania metodą Masona — M2 — po: MAS-008, STP-002, ALG-022
+- [x] **MAS-010** Opis rozwiązania metodą Masona — M2 — po: MAS-008, STP-002, ALG-022
   Zrób: `MasonExplainer` → `Solution` z krokami: „Ścieżki w przód” (np. P1 = G1G2G3, droga U → S1 → G1 → …), „Pętle”, „Pętle niestykające się”, „Wyznacznik Δ”, „Δk”, „Wynik” (przed i po podstawieniu wartości); odwołania `Ref` do elementów.
   Gotowe, gdy: zatwierdzone teksty dla przykładów 07 i 15 (pokaż je użytkownikowi).
 

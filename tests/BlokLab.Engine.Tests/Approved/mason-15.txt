@@ -1,0 +1,31 @@
+Pętla wewnętrzna, zewnętrzna i ścieżka równoległa
+Metoda: Wzór Masona
+
+1. Ścieżki w przód
+Proste drogi od wejścia do wyjścia: P1: U → S1 → G1 → S2 → G2 → G3 → S3 → Y*; P2: U → G4 → S3 → Y*
+  P1 = G₁G₂G₃
+  P2 = G₄
+
+2. Pętle
+Znalezione pętle: L1: S1 → G1 → S2 → G2 → G3 → S3 → H2 → S1; L2: S2 → G2 → H1 → S2
+  L1 = −G₁G₂G₃H₂
+  L2 = −G₂H₁
+
+3. Pętle niestykające się
+Nie ma par pętli, które nie stykają się w żadnym węźle.
+
+4. Wyznacznik Δ
+Wyznacznik tworzymy naprzemiennie: odejmujemy pojedyncze pętle, dodajemy pary niestykające się i kontynuujemy tę zasadę.
+  Δ = 1 + G₂H₁ + G₁G₂G₃H₂
+
+5. Δk
+Dla każdej ścieżki uwzględniamy tylko pętle, które nie mają z nią wspólnych węzłów.
+  Δ1 = 1
+  Δ2 = 1 + G₂H₁
+
+6. Wynik
+Najpierw wyznaczamy wynik w atomach bloków, a następnie podstawiamy przypisane wartości. Para: U → Y
+  Y/U = (G₄ + G₁G₂G₃ + G₂G₄H₁)/(1 + G₂H₁ + G₁G₂G₃H₂)
+  Y/U = (G₄ + G₁G₂G₃ + G₂G₄H₁)/(1 + G₂H₁ + G₁G₂G₃H₂)
+
+Wynik: (G₄ + G₁G₂G₃ + G₂G₄H₁)/(1 + G₂H₁ + G₁G₂G₃H₂)

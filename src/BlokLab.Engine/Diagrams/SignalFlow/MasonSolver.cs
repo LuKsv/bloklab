@@ -44,7 +44,10 @@ public static class MasonSolver
                 delta,
                 deltaK,
                 null,
-                "Układ jest osobliwy: wyznacznik Δ jest równy zero, więc nie można wyznaczyć transmitancji.");
+                "Układ jest osobliwy: wyznacznik Δ jest równy zero, więc nie można wyznaczyć transmitancji.")
+            {
+                Graph = graph,
+            };
         }
 
         if (paths.IsEmpty)
@@ -59,12 +62,16 @@ public static class MasonSolver
                 deltaK,
                 RationalFunction.Zero,
                 $"Brak drogi od wejścia {source.Name} do wyjścia {sink.Element!.Name}; transmitancja wynosi 0.");
-            return noPath with { ValueSubstitutedResult = RationalFunction.Zero };
+            return noPath with { ValueSubstitutedResult = RationalFunction.Zero, Graph = graph };
         }
 
         RationalFunction result = new(numerator, delta.Polynomial);
         MasonResult solved = new(source.Name, sink.Element!.Name, paths, loops, nonTouching, delta, deltaK, result, null);
-        return solved with { ValueSubstitutedResult = MasonValueSubstitutor.Substitute(result, diagram) };
+        return solved with
+        {
+            ValueSubstitutedResult = MasonValueSubstitutor.Substitute(result, diagram),
+            Graph = graph,
+        };
     }
 
     /// <summary>Solves every input-to-output pair in diagram order.</summary>

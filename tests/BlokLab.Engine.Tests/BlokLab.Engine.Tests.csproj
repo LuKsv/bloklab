@@ -24,6 +24,8 @@
 
   <ItemGroup>
     <None Include="Approved\diagram-v1.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Approved\mason-07.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Approved\mason-15.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Approved\solution-text.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\docs\FORMAT.md" Link="docs\FORMAT.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

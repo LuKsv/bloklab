@@ -24,6 +24,9 @@ public sealed record MasonResult(
     RationalFunction? Result,
     string? Message)
 {
+    /// <summary>The graph and diagram references used to produce this result.</summary>
+    public SignalFlowGraph? Graph { get; init; }
+
     /// <summary>True when the graph determinant is identically zero.</summary>
     public bool IsSingular => Result is null;
 
