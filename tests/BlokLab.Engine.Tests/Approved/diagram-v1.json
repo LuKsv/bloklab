@@ -1,0 +1,35 @@
+{
+  "format": "bloklab-diagram",
+  "version": 1,
+  "title": "",
+  "elements": [
+    {
+      "kind": "input",
+      "id": "e1",
+      "name": "U",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "kind": "output",
+      "id": "e2",
+      "name": "Y",
+      "x": 3,
+      "y": 2
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "fromElementId": "e1",
+      "fromDirection": "Output",
+      "fromIndex": 0,
+      "toElementId": "e2",
+      "toDirection": "Input",
+      "toIndex": 0,
+      "waypoints": []
+    }
+  ],
+  "values": {},
+  "expectations": []
+}
