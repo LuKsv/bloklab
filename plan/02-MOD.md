@@ -20,7 +20,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `IncomingWire(PortRef)`, `OutgoingWires(PortRef)`, `SignalSource(elementId, inputIndex)` (przechodzi przez rozgałęzienia do elementu, który wytwarza sygnał), `Successors`, `Predecessors`, `FindByName`.
   Gotowe, gdy: testy na przykładach 01 i 07 zbudowanych w C#.
 
-- [ ] **MOD-005** Budowniczy schematów do testów — M2 — po: MOD-004
+- [x] **MOD-005** Budowniczy schematów do testów — M2 — po: MOD-004
   Zrób: `DiagramBuilder` (płynny): `.Input("U").Sum("S1").Block("G1")…`, `.Connect("H1", "S1", Sign.Minus)`, automatyczne rozgałęzienie, gdy element wysyła sygnał do kilku celów.
   Gotowe, gdy: przykłady 01, 06 i 07 zbudowane builderem są strukturalnie identyczne z wersją z MOD-003.
 

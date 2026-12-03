@@ -91,6 +91,16 @@ public sealed record Diagram
         return Copy(elements: Elements.Add(added));
     }
 
+    internal Diagram AddElementAfter(Element element, string previousElementId)
+    {
+        int previousIndex = IndexOfElement(previousElementId);
+        Diagram addedDiagram = AddElement(element);
+        int addedIndex = addedDiagram.Elements.Length - 1;
+        Element added = addedDiagram.Elements[addedIndex];
+        ImmutableArray<Element> elements = addedDiagram.Elements.RemoveAt(addedIndex).Insert(previousIndex + 1, added);
+        return addedDiagram.Copy(elements: elements);
+    }
+
     /// <summary>Removes an element and every wire connected to it.</summary>
     /// <exception cref="DiagramException">No element has the given id.</exception>
     public Diagram RemoveElement(string elementId)
