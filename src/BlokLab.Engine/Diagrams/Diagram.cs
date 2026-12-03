@@ -75,7 +75,7 @@ public sealed record Diagram
     }
 
     /// <summary>Adds an element, assigning the next eN id when its id is empty.</summary>
-    /// <exception cref="DiagramException">The id or name is already in use, or the name is invalid.</exception>
+    /// <exception cref="DiagramException">The id is already in use.</exception>
     public Diagram AddElement(Element element)
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -86,8 +86,6 @@ public sealed record Diagram
             throw new DiagramException($"Id „{id}” jest już zajęte. Dodaj element z innym Id.");
         }
 
-        ValidateName(added.Name);
-        EnsureNameAvailable(added.Name);
         return Copy(elements: Elements.Add(added));
     }
 

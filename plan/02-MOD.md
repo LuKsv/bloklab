@@ -24,7 +24,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `DiagramBuilder` (płynny): `.Input("U").Sum("S1").Block("G1")…`, `.Connect("H1", "S1", Sign.Minus)`, automatyczne rozgałęzienie, gdy element wysyła sygnał do kilku celów.
   Gotowe, gdy: przykłady 01, 06 i 07 zbudowane builderem są strukturalnie identyczne z wersją z MOD-003.
 
-- [ ] **MOD-006** Walidacja schematu — M2 — po: MOD-004, ALG-019
+- [x] **MOD-006** Walidacja schematu — M2 — po: MOD-004, ALG-019
   Zrób: `DiagramValidator.Validate` → lista `Issue` (kod, waga Błąd/Ostrzeżenie, Id elementów, komunikat po polsku w stylu docs/UX.md §7): brak wejścia, brak wyjścia, niepodłączone wejście elementu, nieużyte wyjście bloku (ostrzeżenie), rozgałęzienie bez wyjść, powtórzona nazwa, zła nazwa, błędna wartość bloku (z pozycją błędu), sumator bez wejść.
   Gotowe, gdy: test dla każdego kodu problemu; poprawne przykłady nie mają problemów.
 

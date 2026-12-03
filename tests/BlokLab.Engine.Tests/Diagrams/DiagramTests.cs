@@ -114,26 +114,13 @@ public class DiagramTests
     }
 
     [Fact]
-    public void AddElement_DuplicateIdOrName_IsRejected()
+    public void AddElement_DuplicateId_IsRejectedButNamesAreValidatedSeparately()
     {
         Diagram diagram = Diagram.Empty.AddElement(new InputElement("e1", "U", default));
 
         Assert.Contains("Id", Assert.Throws<DiagramException>(() =>
             diagram.AddElement(new OutputElement("e1", "Y", default))).Message);
-        Assert.Contains("Nazwa", Assert.Throws<DiagramException>(() =>
-            diagram.AddElement(new OutputElement("e2", "U", default))).Message);
-    }
-
-    [Theory]
-    [InlineData("Gp")]
-    [InlineData("s")]
-    [InlineData("")]
-    public void AddElement_InvalidOrReservedName_IsRejected(string name)
-    {
-        DiagramException error = Assert.Throws<DiagramException>(() =>
-            Diagram.Empty.AddElement(new InputElement("e1", name, default)));
-
-        Assert.Contains("Nazwa", error.Message);
+        Assert.Equal(2, diagram.AddElement(new OutputElement("e2", "U", default)).Elements.Length);
     }
 
     [Fact]
