@@ -12,6 +12,27 @@ public static class Ui
     // Menu (Windows: the letter after & is the Alt shortcut)
     public const string MenuView = "&Widok";
 
+    // Formulas (on the website: MathView)
+    public const string CopyAsText = "Kopiuj jako tekst";
+    public const string CopyAsLatex = "Kopiuj jako LaTeX";
+    public const string Copied = "Skopiowano.";
+    public const string CopyFailedWindows = "Nie udało się skopiować: schowek jest zajęty przez inny program. Spróbuj jeszcze raz.";
+
+    // „Wyrażenie” view (on the website: the page "/wyrazenie")
+    public const string ExpressionHeading = "Wyrażenie";
+    public const string ExpressionLead = "Wpisz transmitancję. Na bieżąco zobaczysz wzór tak, jak go wpisano, i postać uproszczoną.";
+    public const string ExpressionInputLabel = "Transmitancja";
+    public const string ExpressionHint = "Wpisz wzór, np. K/(Ts+1) albo 1/(s+1) + 1/(s+2). Iloczyn można pisać bez gwiazdki: 2s, G1G2.";
+    public const string ExpressionExamplesLabel = "Przykłady:";
+    public const string ExpressionAsTyped = "Tak jak wpisano";
+    public const string ExpressionSimplified = "Postać uproszczona";
+    public const string ExpressionErrorAt = "Miejsce błędu";
+    public const string ExpressionDivideByZero = "Ten wzór dzieli przez zero: któryś mianownik jest równy 0. Popraw mianownik.";
+
+    /// <summary>Formulas to try with one click (the same as on the website).</summary>
+    public static readonly IReadOnlyList<string> ExpressionExamples =
+        ["K/(Ts+1)", "1/(s+1) + 1/(s+2)", "G1G2/(1 + G1G2H1)", "ω_n^2/(s^2 + 2ζω_n s + ω_n^2)"];
+
     // Theme (on the website: the switch in the top bar)
     public const string ThemeLabel = "Motyw";
     public const string ThemeSystem = "systemowy";

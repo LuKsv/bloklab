@@ -45,7 +45,10 @@ public partial class ThemeTwinTests
     {
         Assert.Equal(
             Enumerable.Range(1, 5).Select(i => CssTokens.Pixels($"space-{i}")),
-            Theme.Space.Select(s => (float)s));
+            Enumerable.Range(1, 5).Select(i => (float)Theme.Space(i)));
+        Assert.Equal(16, Theme.Space(4));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Theme.Space(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Theme.Space(6));
     }
 
     [Fact]

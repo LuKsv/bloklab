@@ -48,8 +48,18 @@ public static class Theme
 
     // Spacing, shapes and lines at 96 DPI (--bl-space-1 … --bl-space-5, --bl-radius, --bl-wire, --bl-wire-highlight).
 
-    /// <summary>Spacing steps in pixels at 96 DPI: 4, 8, 12, 16, 24.</summary>
-    public static IReadOnlyList<int> Space { get; } = [4, 8, 12, 16, 24];
+    private static readonly int[] SpaceSteps = [4, 8, 12, 16, 24];
+
+    /// <summary>
+    /// Spacing step <paramref name="step"/> (1 to 5, as <c>--bl-space-1</c> … <c>--bl-space-5</c>) in pixels at 96 DPI:
+    /// 4, 8, 12, 16, 24.
+    /// </summary>
+    public static int Space(int step)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(step, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(step, SpaceSteps.Length);
+        return SpaceSteps[step - 1];
+    }
 
     /// <summary>Corner radius in pixels at 96 DPI.</summary>
     public const int Radius = 6;
@@ -83,8 +93,9 @@ public static class Theme
 
     /// <summary>
     /// Colours <paramref name="root"/> and all its descendants: window background, flat buttons (the form's
-    /// <see cref="Form.AcceptButton"/> in the accent colour), flat text boxes, links, and menus and tool bars
-    /// drawn with <see cref="ThemeRenderer"/>. Applying another palette later replaces every colour.
+    /// <see cref="Form.AcceptButton"/> in the accent colour), flat text boxes, links, menus and tool bars
+    /// drawn with <see cref="ThemeRenderer"/>, and every <see cref="IThemed"/> control. Applying another palette later
+    /// replaces every colour.
     /// </summary>
     public static void Apply(Control root, ThemePalette palette)
     {
@@ -125,7 +136,12 @@ public static class Theme
                 button.FlatAppearance.MouseDownBackColor = primary ? p.Accent : p.Bg;
                 break;
             case TextBoxBase text:
-                text.BorderStyle = BorderStyle.FixedSingle;
+                // A text box without a border lives inside a frame that draws one (FieldBox).
+                if (text.BorderStyle != BorderStyle.None)
+                {
+                    text.BorderStyle = BorderStyle.FixedSingle;
+                }
+
                 text.BackColor = p.Surface;
                 text.ForeColor = p.Text;
                 break;
@@ -138,6 +154,12 @@ public static class Theme
             default:
                 // Panels, labels and the rest take the colours of their parent (ambient properties).
                 break;
+        }
+
+        // Controls that paint themselves choose their own colours from the palette.
+        if (control is IThemed themed)
+        {
+            themed.ApplyTheme(p);
         }
     }
 

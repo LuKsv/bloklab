@@ -95,7 +95,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: `MathNodeRenderer` rysuje `MathNode` w `Graphics` czcionką `Cambria Math`: ułamki z kreską, indeksy dolne (G₁), potęgi, nawiasy dopasowane do wysokości, znaki z odstępami jak w MathML, kursywa zmiennych; osobno pomiar (układ „pudełek”: szerokość, wysokość, linia bazowa) i rysowanie; skalowanie z DPI. Układ pudełek w czystym C# (bez okna), żeby dał się testować.
   Gotowe, gdy: testy pudełek (ułamek, indeks, potęga, nawiasy, zagnieżdżony ułamek). Sprawdź: okno testowe pokazuje `G1G2/(1+G1G2H1)` i `ω_n^2/(s^2+2ζω_n s+ω_n^2)` czytelnie, obok tych samych wzorów na stronie.
 
-- [ ] **WIN-023** Demo: okno „Wyrażenie” — M1 — po: WIN-021, WIN-022, WEB-006
+- [x] **WIN-023** Demo: okno „Wyrażenie” — M1 — po: WIN-021, WIN-022, WEB-006
   Zrób: bliźniak strony `/wyrazenie` w Forms: pole tekstowe, na żywo wzór tak, jak wpisano, i postać uproszczona (renderer z WIN-022), błąd parsera z zaznaczeniem miejsca w polu i komunikatem po polsku; te same napisy co na stronie (wspólne stałe w `Ui.cs` o tych samych nazwach, test porównuje ich wartości). Przycisk „Kopiuj” (tekst i LaTeX).
   Gotowe, gdy: test logiki okna bez wyświetlania (wpisanie „1/(s+1) + 1/(s+2)” daje (2s + 3)/(s² + 3s + 2), błędne wejście daje komunikat i pozycję); lista kontrolna docs/UX.md §9.5.
   Sprawdź: `dotnet run --project src/BlokLab.WinForms`, wpisz `K/(Ts+1)` i błędne `1/(s+`, porównaj ze stroną `/wyrazenie` w obu motywach.

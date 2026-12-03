@@ -37,14 +37,14 @@ public sealed class FormulaPreviewForm : Form
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
             AutoScroll = true,
-            Padding = new Padding(Theme.Space[4]),
+            Padding = new Padding(Theme.Space(4)),
         };
         foreach (string sample in Samples)
         {
             MathNode node = DisplayBuilder.FromExpr(ExprParser.Parse(sample).Value!);
-            list.Controls.Add(new Label { Text = sample, AutoSize = true, Margin = new Padding(0, Theme.Space[3], 0, 0) });
+            list.Controls.Add(new Label { Text = sample, AutoSize = true, Margin = new Padding(0, Theme.Space(3), 0, 0) });
             list.Controls.Add(new MathView { Node = node, Block = true, Width = 680, Height = 90 });
-            list.Controls.Add(new MathView { Node = node, Block = false, AutoSize = true, Padding = new Padding(Theme.Space[1]) });
+            list.Controls.Add(new MathView { Node = node, Block = false, AutoSize = true, Padding = new Padding(Theme.Space(1)) });
         }
 
         Controls.Add(list);

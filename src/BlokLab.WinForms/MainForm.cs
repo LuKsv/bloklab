@@ -4,7 +4,7 @@ using Microsoft.Win32;
 
 namespace BlokLab.WinForms;
 
-/// <summary>The main window: title, logo, View menu with the theme (WIN-020, WIN-021).</summary>
+/// <summary>The main window: title, logo, View menu with the theme, and the „Wyrażenie” view (WIN-020, WIN-021, WIN-023).</summary>
 public sealed class MainForm : Form
 {
     private readonly MenuStrip _menu;
@@ -43,7 +43,12 @@ public sealed class MainForm : Form
         _menu = new MenuStrip { AccessibleName = Ui.MenuView.Replace("&", "", StringComparison.Ordinal) };
         _menu.Items.Add(new ToolStripMenuItem(Ui.MenuView, image: null, _themeMenu));
         MainMenuStrip = _menu;
+
+        // Before the editor exists (M3) the window shows the „Wyrażenie” view, the twin of the website's /wyrazenie.
+        Page = new Pages.ExpressionPage { Dock = DockStyle.Fill };
+        Controls.Add(Page);
         Controls.Add(_menu);
+        ActiveControl = Page.Input;
         ResumeLayout(performLayout: false);
         PerformLayout();
 
@@ -62,6 +67,9 @@ public sealed class MainForm : Form
             ApplyTheme();
         }
     }
+
+    /// <summary>The „Wyrażenie” view that fills the window.</summary>
+    public Pages.ExpressionPage Page { get; }
 
     /// <summary>The colours in use now.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
