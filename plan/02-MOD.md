@@ -4,7 +4,7 @@ Cel: niezmienny model schematu blokowego z walidacją, nazwami i zapisem do JSON
 Dokumenty: docs/ARCHITECTURE.md §4, docs/MATH.md §1, docs/GLOSSARY.md.
 Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab.Engine.Tests`.
 
-- [ ] **MOD-001** Typy podstawowe — M2 — po: SET-004
+- [x] **MOD-001** Typy podstawowe — M2 — po: SET-004
   Zrób: `GridPoint`, `Orientation` (+ `Flip()`), `Sign`, `Side`, `PortDirection`, `PortRef` wg docs/ARCHITECTURE.md §4.
   Gotowe, gdy: testy równości, hash i `Flip()`.
 
