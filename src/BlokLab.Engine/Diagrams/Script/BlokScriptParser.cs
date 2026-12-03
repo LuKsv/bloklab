@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using BlokLab.Algebra;
+using BlokLab.Algebra.Parsing;
 using BlokLab.Engine.Diagrams;
 
 namespace BlokLab.Engine.Diagrams.Script;
@@ -140,6 +141,69 @@ public static class BlokScriptParser
     public static Diagram Parse(string source)
     {
         ArgumentNullException.ThrowIfNull(source);
+        BlokScriptParseResult result = ParseWithDiagnostics(source);
+        if (result.Diagram is null)
+        {
+            throw new FormatException(string.Join(Environment.NewLine, result.Errors.Select(error => error.Message)));
+        }
+
+        return result.Diagram;
+    }
+
+    /// <summary>Parses and validates the whole file, returning every error with its source location.</summary>
+    public static BlokScriptParseResult ParseWithDiagnostics(string source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        string remaining = source;
+        List<BlokScriptDiagnostic> errors = [];
+        Diagram? successfulDiagram = null;
+        int parseErrorCount = 0;
+        int attempts = 0;
+        while (attempts++ <= source.Length + 1)
+        {
+            try
+            {
+                successfulDiagram = ParseCore(remaining);
+                break;
+            }
+            catch (Exception exception) when (exception is FormatException or DiagramException)
+            {
+                parseErrorCount++;
+                (int line, int column) = ParseLocation(exception.Message);
+                string message = CleanMessage(exception.Message);
+                errors.Add(new BlokScriptDiagnostic("script.syntax", line, column, $"Linia {line}, kolumna {column}: {message}"));
+                string updated = RemoveStatement(remaining, line, column);
+                if (updated == remaining)
+                {
+                    break;
+                }
+
+                remaining = updated;
+            }
+        }
+
+        if (successfulDiagram is not null && parseErrorCount == 0)
+        {
+            foreach (Issue issue in DiagramValidator.Validate(successfulDiagram).Where(issue => issue.Severity == IssueSeverity.Error))
+            {
+                (int line, int column) = LocateIssue(source, successfulDiagram, issue);
+                string message = issue.Code switch
+                {
+                    "diagram.input.missing" => "Brak deklaracji „wejścia:”. Dodaj np. „wejścia: U”.",
+                    "diagram.output.missing" => "Brak deklaracji „wyjścia:”. Dodaj np. „wyjścia: Y”.",
+                    _ => issue.Message,
+                };
+                errors.Add(new BlokScriptDiagnostic(issue.Code, line, column, $"Linia {line}, kolumna {column}: {message}"));
+            }
+        }
+
+        BlokScriptDiagnostic[] distinct = [.. errors.Distinct().OrderBy(error => error.Line).ThenBy(error => error.Column)];
+        return new BlokScriptParseResult(distinct.Length == 0 ? successfulDiagram : null, distinct);
+    }
+
+    private static Diagram ParseCore(string source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
         BlokScriptDeclarations declarations = ParseDeclarations(source);
         ImmutableArray<ScriptToken> tokens = BlokScriptTokenizer.Tokenize(source);
         List<NodeDraft> nodes = [];
@@ -200,8 +264,28 @@ public static class BlokScriptParser
                     2 => Side.Top,
                     _ => Side.Left,
                 };
-                targetNode.Inputs.Add(new SumInput(edge.Sign == "-" ? Sign.Minus : Sign.Plus, side));
+                targetNode.Inputs.Add(new SumInput(edge.Sign is "-" or "−" ? Sign.Minus : Sign.Plus, side));
             }
+        }
+
+        Dictionary<string, ScriptEdge> firstIncoming = new(StringComparer.Ordinal);
+        foreach (ScriptEdge edge in edges)
+        {
+            NodeDraft destination = nodesByName[edge.TargetName];
+            if (destination.Kind == ElementKind.Sum)
+            {
+                continue;
+            }
+
+            if (firstIncoming.TryGetValue(edge.TargetName, out ScriptEdge? first))
+            {
+                string message = destination.Kind == ElementKind.Block
+                    ? $"blok {edge.TargetName} ma już sygnał wejściowy (z linii {first.TargetToken.Line}). Rozgałęź sygnał węzłem P albo użyj sumatora."
+                    : $"Element {edge.TargetName} ma już podłączone wejście (z linii {first.TargetToken.Line}). Każde wejście może mieć tylko jeden przewód.";
+                throw Error(edge.TargetToken, message);
+            }
+
+            firstIncoming.Add(edge.TargetName, edge);
         }
 
         Diagram diagram = Diagram.Empty.WithTitle(declarations.Title ?? "");
@@ -256,12 +340,14 @@ public static class BlokScriptParser
 
         foreach (BlockElement block in diagram.Elements.OfType<BlockElement>().Where(block => block.Value is not null))
         {
-            _ = BlockValues.Parse(block.Value!);
+            NodeDraft node = nodesByName[block.Name];
+            ScriptToken valueToken = node.ValueToken ?? new ScriptToken(ScriptTokenKind.Name, block.Name, 1, 1);
+            ValidateExpression(block.Value!, valueToken);
         }
 
         foreach (ValueAssignment assignment in assignments)
         {
-            _ = BlockValues.Parse(assignment.Expression);
+            ValidateExpression(assignment.Expression, assignment.ExpressionToken);
             Element? element = diagram.FindByName(assignment.Name);
             if (element is BlockElement block)
             {
@@ -291,7 +377,7 @@ public static class BlokScriptParser
                 throw Error(expected.InputToken, $"{expected.InputName} nie jest zadeklarowanym wejściem.");
             }
 
-            RationalFunction expression = BlockValues.Parse(expected.Expression);
+            RationalFunction expression = ValidateExpression(expected.Expression, expected.ExpressionToken);
             DiagramExpectationMode mode = expression.Variables.Any(symbol => blockNames.Contains(symbol.Name))
                 ? DiagramExpectationMode.Symbolic
                 : DiagramExpectationMode.Numeric;
@@ -318,7 +404,7 @@ public static class BlokScriptParser
                     throw Error(parts[4], "Po znaku „=” wpisz oczekiwaną transmitancję.");
                 }
 
-                expectedTransfers.Add(new ExpectedTransfer(parts[1].Text, parts[3].Text, expression, parts[1], parts[3]));
+                expectedTransfers.Add(new ExpectedTransfer(parts[1].Text, parts[3].Text, expression, parts[1], parts[3], parts[5]));
                 return;
             }
 
@@ -330,7 +416,7 @@ public static class BlokScriptParser
                     throw Error(parts[1], "Po znaku „=” wpisz wartość bloku albo parametru.");
                 }
 
-                assignments.Add(new ValueAssignment(parts[0].Text, expression, parts[0]));
+                assignments.Add(new ValueAssignment(parts[0].Text, expression, parts[0], parts[2]));
                 return;
             }
 
@@ -356,7 +442,7 @@ public static class BlokScriptParser
                 string? sign = null;
                 if (parts[index].Kind is ScriptTokenKind.Plus or ScriptTokenKind.Minus)
                 {
-                    sign = parts[index].Kind == ScriptTokenKind.Minus ? "-" : "+";
+                    sign = parts[index].Text;
                     index++;
                 }
 
@@ -383,6 +469,13 @@ public static class BlokScriptParser
             ScriptToken token = parts[index++];
             if (token.Kind == ScriptTokenKind.Name)
             {
+                if (!Symbol.TryCreate(token.Text, out _, out string? nameError) || token.Text == "s")
+                {
+                    throw Error(token, token.Text == "s"
+                        ? "Nazwa „s” jest zarezerwowana dla zmiennej Laplace’a. Wybierz inną nazwę."
+                        : nameError!);
+                }
+
                 _ = GetNamedNode(token.Text);
                 return (token.Text, token);
             }
@@ -391,7 +484,8 @@ public static class BlokScriptParser
             {
                 string name = NextAnonymousName("G", declaredNames.Concat(nodesByName.Keys));
                 declaredNames.Add(name);
-                _ = GetNode(name, ElementKind.Block, token.Text);
+                NodeDraft block = GetNode(name, ElementKind.Block, token.Text);
+                block.ValueToken = token with { Column = token.Column + 1 };
                 return (name, token);
             }
 
@@ -460,13 +554,14 @@ public static class BlokScriptParser
         public string Id { get; set; } = "";
         public List<SumInput> Inputs { get; } = [];
         public int NextPort { get; set; }
+        public ScriptToken? ValueToken { get; set; }
     }
 
     private sealed record ScriptEdge(string SourceName, string TargetName, string? Sign, ScriptToken SourceToken, ScriptToken TargetToken);
 
-    private sealed record ValueAssignment(string Name, string Expression, ScriptToken NameToken);
+    private sealed record ValueAssignment(string Name, string Expression, ScriptToken NameToken, ScriptToken ExpressionToken);
 
-    private sealed record ExpectedTransfer(string OutputName, string InputName, string Expression, ScriptToken OutputToken, ScriptToken InputToken);
+    private sealed record ExpectedTransfer(string OutputName, string InputName, string Expression, ScriptToken OutputToken, ScriptToken InputToken, ScriptToken ExpressionToken);
 
     private static string ReadTitle(string line, int colonColumn)
     {
@@ -484,6 +579,115 @@ public static class BlokScriptParser
         int comment = value.IndexOf('#');
         int end = new[] { semicolon, comment }.Where(index => index >= 0).DefaultIfEmpty(value.Length).Min();
         return value[..end].Trim();
+    }
+
+    private static RationalFunction ValidateExpression(string expression, ScriptToken startToken)
+    {
+        ParseResult parsed = ExprParser.Parse(expression);
+        if (!parsed.IsSuccess)
+        {
+            ParseError error = parsed.Errors[0];
+            throw Error(startToken with { Column = startToken.Column + error.Position }, error.Message);
+        }
+
+        try
+        {
+            return parsed.Value.ToRationalFunction();
+        }
+        catch (DivideByZeroException)
+        {
+            throw Error(startToken, "Wartość zawiera dzielenie przez zero. Zmień mianownik wyrażenia.");
+        }
+    }
+
+    private static (int Line, int Column) ParseLocation(string message)
+    {
+        if (!message.StartsWith("Linia ", StringComparison.Ordinal))
+        {
+            return (1, 1);
+        }
+
+        int comma = message.IndexOf(", kolumna ", StringComparison.Ordinal);
+        int colon = comma < 0 ? -1 : message.IndexOf(":", comma, StringComparison.Ordinal);
+        if (comma < 0 || colon < 0
+            || !int.TryParse(message.AsSpan(6, comma - 6), out int line)
+            || !int.TryParse(message.AsSpan(comma + 10, colon - comma - 10), out int column))
+        {
+            return (1, 1);
+        }
+
+        return (Math.Max(line, 1), Math.Max(column, 1));
+    }
+
+    private static string CleanMessage(string message)
+    {
+        int colon = message.StartsWith("Linia ", StringComparison.Ordinal) ? message.IndexOf(": ", StringComparison.Ordinal) : -1;
+        return colon < 0 ? message : message[(colon + 2)..];
+    }
+
+    private static string RemoveStatement(string source, int line, int column)
+    {
+        int lineStart = 0;
+        int currentLine = 1;
+        while (lineStart < source.Length && currentLine < line)
+        {
+            if (source[lineStart] is '\r' or '\n')
+            {
+                if (source[lineStart] == '\r' && lineStart + 1 < source.Length && source[lineStart + 1] == '\n')
+                {
+                    lineStart++;
+                }
+
+                currentLine++;
+            }
+
+            lineStart++;
+        }
+
+        if (currentLine != line)
+        {
+            return source;
+        }
+
+        int lineEnd = lineStart;
+        while (lineEnd < source.Length && source[lineEnd] is not ('\r' or '\n'))
+        {
+            lineEnd++;
+        }
+
+        int relativeColumn = Math.Clamp(column - 1, 0, lineEnd - lineStart);
+        string lineText = source[lineStart..lineEnd];
+        int left = lineText.LastIndexOf(';', Math.Max(0, relativeColumn - 1));
+        left = left < 0 ? 0 : left + 1;
+        int semicolon = lineText.IndexOf(';', relativeColumn);
+        int comment = lineText.IndexOf('#', relativeColumn);
+        int right = new[] { semicolon, comment }.Where(index => index >= 0).DefaultIfEmpty(lineText.Length).Min();
+        if (right <= left)
+        {
+            left = 0;
+            right = lineText.Length;
+        }
+
+        string replacement = new string(' ', right - left);
+        return source[..(lineStart + left)] + replacement + source[(lineStart + right)..];
+    }
+
+    private static (int Line, int Column) LocateIssue(string source, Diagram diagram, Issue issue)
+    {
+        if (issue.ElementIds.IsEmpty)
+        {
+            return (1, 1);
+        }
+
+        Element? element = diagram.Elements.FirstOrDefault(item => item.Id == issue.ElementIds[0]);
+        if (element is null)
+        {
+            return (1, 1);
+        }
+
+        ScriptToken? token = BlokScriptTokenizer.Tokenize(source)
+            .LastOrDefault(candidate => candidate.Kind == ScriptTokenKind.Name && candidate.Text == element.Name);
+        return token is null ? (1, 1) : (token.Line, token.Column);
     }
 
     private static FormatException Error(ScriptToken token, string message) =>

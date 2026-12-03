@@ -20,7 +20,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Script`).
   Zrób: `nazwa = wyrażenie` (blok albo parametr), `oczekiwane Y/U = …` zapisane w `Diagram.Expectations` (z informacją: symbolicznie czy liczbowo wg docs/DSL.md §6).
   Gotowe, gdy: wszystkie oczekiwania z `examples/` wczytane; zły wybór pary (np. `Y/Q` bez wejścia Q) daje błąd.
 
-- [ ] **DSL-005** Komunikaty błędów — M2 — po: DSL-004
+- [x] **DSL-005** Komunikaty błędów — M2 — po: DSL-004
   Zrób: wszystkie błędy z docs/DSL.md §8 (i inne wykryte), zbierane razem, z linią i kolumną; na końcu walidacja `DiagramValidator`.
   Gotowe, gdy: ≥ 15 testów z dokładną treścią komunikatu.
 
