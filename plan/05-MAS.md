@@ -36,7 +36,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: wszystkie pary wejście → wyjście; brak ścieżki → 0 z wyjaśnieniem; Δ ≡ 0 → wynik „układ osobliwy” z komunikatem; pętla bez bloków; wejście połączone wprost z wyjściem.
   Gotowe, gdy: testy przypadków brzegowych; przykłady 06 i 14 (wszystkie pary).
 
-- [ ] **MAS-009** Podstawienie wartości — M2 — po: MAS-007, MOD-008
+- [x] **MAS-009** Podstawienie wartości — M2 — po: MAS-007, MOD-008
   Zrób: wynik w atomach → podstawienie wartości bloków i parametrów → funkcja wymierna w `s`; bloki i parametry bez wartości zostają symbolami.
   Gotowe, gdy: liczbowe oczekiwania z przykładów 09, 12, 13 zgodne.
 

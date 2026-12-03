@@ -115,6 +115,44 @@ public sealed class MasonSolverTests
         Assert.All(result.Loops, loop => Assert.True(loop.Gain.IsOne));
     }
 
+    [Theory]
+    [InlineData("09-*")]
+    [InlineData("12-*")]
+    [InlineData("13-*")]
+    public void Solve_ValuedExamples_MatchesEverySymbolicAndNumericExpectation(string pattern)
+    {
+        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string example = Directory.EnumerateFiles(examples, pattern + ".blok").Single();
+        Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
+
+        ImmutableArray<MasonResult> results = MasonSolver.SolveAll(diagram);
+
+        foreach (DiagramExpectation expectation in diagram.Expectations)
+        {
+            ParseResult expected = ExprParser.Parse(expectation.Expression);
+            Assert.True(expected.IsSuccess, expectation.Expression);
+            MasonResult actual = Assert.Single(results, result =>
+                result.InputName == expectation.InputName && result.OutputName == expectation.OutputName);
+            RationalFunction? actualTransfer = expectation.Mode == DiagramExpectationMode.Numeric
+                ? actual.ValueSubstitutedResult
+                : actual.Result;
+            Assert.Equal(expected.Value.ToRationalFunction(), actualTransfer);
+        }
+    }
+
+    [Fact]
+    public void Solve_LeavesUnassignedBlockAndParameterSymbolsInSubstitutedResult()
+    {
+        Diagram diagram = BlokScriptParser.Parse("wejścia: U\nwyjścia: Y\nU -> G1 -> Y\nG1 = K/(s+1)");
+
+        MasonResult result = MasonSolver.Solve(diagram, "U", "Y");
+
+        Assert.Equal(RationalFunction.Of(new Symbol("G1")), result.Result);
+        Assert.Equal(
+            ExprParser.Parse("K/(s+1)").Value!.ToRationalFunction(),
+            result.ValueSubstitutedResult);
+    }
+
     private static Polynomial MonomialPolynomial(params string[] symbols) => Polynomial.FromTerms(
         [(Monomial.FromFactors(symbols.Select(name => (new Symbol(name), 1))), BigRational.One)]);
 }

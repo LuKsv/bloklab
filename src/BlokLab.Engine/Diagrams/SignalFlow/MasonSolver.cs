@@ -49,7 +49,7 @@ public static class MasonSolver
 
         if (paths.IsEmpty)
         {
-            return new MasonResult(
+            MasonResult noPath = new(
                 source.Name,
                 sink.Element!.Name,
                 paths,
@@ -59,10 +59,12 @@ public static class MasonSolver
                 deltaK,
                 RationalFunction.Zero,
                 $"Brak drogi od wejścia {source.Name} do wyjścia {sink.Element!.Name}; transmitancja wynosi 0.");
+            return noPath with { ValueSubstitutedResult = RationalFunction.Zero };
         }
 
         RationalFunction result = new(numerator, delta.Polynomial);
-        return new MasonResult(source.Name, sink.Element!.Name, paths, loops, nonTouching, delta, deltaK, result, null);
+        MasonResult solved = new(source.Name, sink.Element!.Name, paths, loops, nonTouching, delta, deltaK, result, null);
+        return solved with { ValueSubstitutedResult = MasonValueSubstitutor.Substitute(result, diagram) };
     }
 
     /// <summary>Solves every input-to-output pair in diagram order.</summary>

@@ -26,4 +26,7 @@ public sealed record MasonResult(
 {
     /// <summary>True when the graph determinant is identically zero.</summary>
     public bool IsSingular => Result is null;
+
+    /// <summary>Transfer after substituting assigned block and parameter values; unassigned symbols remain.</summary>
+    public RationalFunction? ValueSubstitutedResult { get; init; }
 }
