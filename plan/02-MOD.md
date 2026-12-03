@@ -12,7 +12,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: rekordy `Element` (Id, Name, Position) i rodzaje: `InputElement`, `OutputElement`, `BlockElement` (Value: tekst wyrażenia lub null, Orientation), `SumElement` (lista `SumInput(Sign, Side)`, Orientation), `BranchElement`; metoda `Ports()` (porty wejściowe i wyjściowe danego rodzaju).
   Gotowe, gdy: testy portów dla każdego rodzaju.
 
-- [ ] **MOD-003** Przewody i Diagram — M2 — po: MOD-002
+- [x] **MOD-003** Przewody i Diagram — M2 — po: MOD-002
   Zrób: `Wire`, niezmienny `Diagram` (elementy w kolejności dodania, przewody, `Title`, `Values` dla parametrów, `Expectations`); metody `AddElement`, `RemoveElement` (z przewodami), `Connect` (port istnieje, wejście wolne, z wyjścia najwyżej jeden przewód poza `BranchElement`), `Disconnect`, `MoveElement`, `ReplaceElement`, `Rename` (unikalność, reguły nazw); Id `e1, e2…`, `w1, w2…`; błędy jako `DiagramException` z komunikatem po polsku.
   Gotowe, gdy: przykład 01 zbudowany przez API; błędne połączenia odrzucone z czytelnym komunikatem.
 
