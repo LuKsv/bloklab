@@ -12,7 +12,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Equations`).
   Zrób: równania jako `MathNode.Equation` w stylu zeszytowym (iloczyny bez kropek).
   Gotowe, gdy: testy Unicode dla przykładów 01 i 06.
 
-- [ ] **ROW-003** Układ macierzowy — M2 — po: ROW-001, ALG-015
+- [x] **ROW-003** Układ macierzowy — M2 — po: ROW-001, ALG-015
   Zrób: `(I − A)·x = b·u` dla wybranego wejścia, macierz funkcji wymiernych (w praktyce wielomianów atomów).
   Gotowe, gdy: przykład 01 zgodny z rachunkiem ręcznym zapisanym w teście.
 
