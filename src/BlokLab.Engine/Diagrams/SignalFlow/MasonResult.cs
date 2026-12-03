@@ -4,16 +4,26 @@ using BlokLab.Algebra;
 namespace BlokLab.Engine.Diagrams.SignalFlow;
 
 /// <summary>Exact symbolic results and intermediate terms from Mason's formula.</summary>
+/// <param name="InputName">Selected input name.</param>
+/// <param name="OutputName">Selected output name.</param>
 /// <param name="Paths">Forward paths from the selected input to the selected output.</param>
 /// <param name="Loops">Simple loops in the graph.</param>
 /// <param name="NonTouching">All sets of pairwise non-touching loops.</param>
 /// <param name="Delta">The graph determinant Δ.</param>
 /// <param name="DeltaK">One path cofactor Δk for each entry in <paramref name="Paths"/>.</param>
-/// <param name="Result">Reduced input-to-output transfer function in block symbols.</param>
+/// <param name="Result">Reduced transfer, zero when no path exists, or <see langword="null"/> for a singular system.</param>
+/// <param name="Message">Explanation for a missing path or singular system; otherwise <see langword="null"/>.</param>
 public sealed record MasonResult(
+    string InputName,
+    string OutputName,
     ImmutableArray<ForwardPath> Paths,
     ImmutableArray<SignalFlowLoop> Loops,
     ImmutableArray<ImmutableArray<SignalFlowLoop>> NonTouching,
     LoopDeterminant Delta,
     ImmutableArray<LoopDeterminant> DeltaK,
-    RationalFunction Result);
+    RationalFunction? Result,
+    string? Message)
+{
+    /// <summary>True when the graph determinant is identically zero.</summary>
+    public bool IsSingular => Result is null;
+}

@@ -33,7 +33,53 @@ public static class MasonSolver
             numerator += pathGain * deltaK[index].Polynomial;
         }
 
+        if (delta.Polynomial.IsZero)
+        {
+            return new MasonResult(
+                source.Name,
+                sink.Element!.Name,
+                paths,
+                loops,
+                nonTouching,
+                delta,
+                deltaK,
+                null,
+                "Układ jest osobliwy: wyznacznik Δ jest równy zero, więc nie można wyznaczyć transmitancji.");
+        }
+
+        if (paths.IsEmpty)
+        {
+            return new MasonResult(
+                source.Name,
+                sink.Element!.Name,
+                paths,
+                loops,
+                nonTouching,
+                delta,
+                deltaK,
+                RationalFunction.Zero,
+                $"Brak drogi od wejścia {source.Name} do wyjścia {sink.Element!.Name}; transmitancja wynosi 0.");
+        }
+
         RationalFunction result = new(numerator, delta.Polynomial);
-        return new MasonResult(paths, loops, nonTouching, delta, deltaK, result);
+        return new MasonResult(source.Name, sink.Element!.Name, paths, loops, nonTouching, delta, deltaK, result, null);
+    }
+
+    /// <summary>Solves every input-to-output pair in diagram order.</summary>
+    /// <param name="diagram">Diagram to solve.</param>
+    /// <returns>One Mason result for each declared input and output pair.</returns>
+    public static ImmutableArray<MasonResult> SolveAll(Diagram diagram)
+    {
+        ArgumentNullException.ThrowIfNull(diagram);
+        ImmutableArray<MasonResult>.Builder results = ImmutableArray.CreateBuilder<MasonResult>();
+        foreach (InputElement input in diagram.Elements.OfType<InputElement>())
+        {
+            foreach (OutputElement output in diagram.Elements.OfType<OutputElement>())
+            {
+                results.Add(Solve(diagram, input.Name, output.Name));
+            }
+        }
+
+        return results.ToImmutable();
     }
 }

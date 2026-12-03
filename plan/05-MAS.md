@@ -32,7 +32,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: `MasonSolver.Solve(diagram, input, output)` → `MasonResult` (Paths, Loops, NonTouching, Delta, DeltaK, Result jako `RationalFunction` atomów), wynik skrócony.
   Gotowe, gdy: wynik zgodny z docs/MATH.md §4.4 dla przykładu 07 (test na schemacie z buildera albo z pliku).
 
-- [ ] **MAS-008** Wiele wejść i wyjść, przypadki brzegowe — M2 — po: MAS-007
+- [x] **MAS-008** Wiele wejść i wyjść, przypadki brzegowe — M2 — po: MAS-007
   Zrób: wszystkie pary wejście → wyjście; brak ścieżki → 0 z wyjaśnieniem; Δ ≡ 0 → wynik „układ osobliwy” z komunikatem; pętla bez bloków; wejście połączone wprost z wyjściem.
   Gotowe, gdy: testy przypadków brzegowych; przykłady 06 i 14 (wszystkie pary).
 
