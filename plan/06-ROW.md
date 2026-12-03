@@ -8,7 +8,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Equations`).
   Zrób: `SignalEquations.Build(diagram)` wg docs/MATH.md §5: niewiadome to sygnały za sumatorami i sygnały wyjść; łańcuchy bloków wstawiamy jako iloczyny. Nazwy: wyjście po nazwie (także gdy leży wprost za sumatorem), etykieta przewodu, inaczej `E1, E2…` w kolejności toru głównego.
   Gotowe, gdy: przykład 06: E1 = U − H1·Y, E2 = G1·E1 + Z, Y = G2·E2; przykład 04: E1 = U − G1H1·E1, E2 = G1·E1 − H2·Y, Y = G2·E2.
 
-- [ ] **ROW-002** Wyświetlanie równań — M2 — po: ROW-001, ALG-022
+- [x] **ROW-002** Wyświetlanie równań — M2 — po: ROW-001, ALG-022
   Zrób: równania jako `MathNode.Equation` w stylu zeszytowym (iloczyny bez kropek).
   Gotowe, gdy: testy Unicode dla przykładów 01 i 06.
 
