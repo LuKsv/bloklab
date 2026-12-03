@@ -40,3 +40,9 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 ## D9 (2026-12-02) Współczynniki całkowite w liczniku i mianowniku razem
 - **Wybór:** postać kanoniczna funkcji wymiernej ma całkowite współczynniki w liczniku i mianowniku, które wszystkie razem nie mają wspólnego dzielnika; znak ustala mianownik (MATH.md §7). Przykład: `(2G1)/(4G1H1) = 1/(2H1)`.
 - **Dlaczego:** MATH.md §7 mówiło „współczynniki mianownika są całkowite i względnie pierwsze”, co dla `1/(2H1)` dawałoby `(1/2)/H1`, sprzeczne z przykładem kroku ALG-014. Postać bez ułamków w liczniku jest bliższa temu, co pisze student. Zgoda użytkownika na poprawki dokumentacji.
+
+## D10 (2026-12-03) Dwa interfejsy do jednego silnika: strona Blazor i Windows Forms
+- **Wybór:** oprócz strony Blazor powstaje aplikacja Windows Forms (`src/BlokLab.WinForms`, kategoria WIN w planie). Obie używają `Algebra`, `Engine` i wspólnego rdzenia edytora `BlokLab.Editing`. Wzory w Forms rysuje własny renderer GDI+ z `MathNode` (bez MathML).
+- **Dlaczego:** na zajęciach pracuje się w Windows Forms, a strona jest wygodna do udostępniania. Cała matematyka i logika edytora jest w jednym miejscu, więc nie ma dwóch różnych wyników.
+- **Konsekwencje:** logika edytora (stan, cofanie, skróty) nie może zostać w `Web`; wydziela ją WIN-001. Projekty Windows budują się na Windows (CI ma osobne zadanie). Napisy Forms są w `src/BlokLab.WinForms/Ui.cs`.
+- **Odrzucone:** przepisanie wszystkiego tylko na Forms (traci się link do udostępniania i GitHub Pages); osobna kopia silnika dla Forms (ryzyko rozjazdu wyników).

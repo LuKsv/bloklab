@@ -14,7 +14,8 @@
 - **Trzy niezależne metody**: przekształcenia, wzór Masona, równania (podstawianie, Cramer). Sprawdzają się nawzajem.
 - **„Sprawdź mój krok”**: przekształcasz sam, program mówi, czy dobrze, a jeśli nie: który sygnał się zmienił i czego zabrakło.
 - **Liczby**: transmitancja po podstawieniu wartości, bieguny i zera, stabilność, odpowiedź skokowa.
-- Działa w przeglądarce, także offline, **bez serwera i bez AI**. AI tylko opcjonalnie: zdjęcie zadania → schemat do poprawienia.
+- **Dwie wersje**: strona w przeglądarce (do udostępniania) i program **Windows Forms** na zajęcia (kategoria WIN w planie). Obie liczą tym samym silnikiem.
+- Strona działa w przeglądarce, także offline, **bez serwera i bez AI**. AI tylko opcjonalnie: zdjęcie zadania → schemat do poprawienia.
 - Potem kolejne typy zadań: stabilność (Routh, Hurwitz), uchyb ustalony, odpowiedzi czasowe, charakterystyki Bodego, równania stanu, obwody RLC.
 
 ## Jak budujemy: wpisujesz GO
@@ -36,7 +37,7 @@ Projekt powstaje krok po kroku z agentem AI w VS Code (GitHub Copilot w trybie A
 | `NAPRAW` | naprawa czerwonego buildu albo testów |
 | `POMYSŁ: …` | zapisuje pomysł na później w `plan/INBOX.md` |
 
-Instrukcja dla agentów: [AGENTS.md](AGENTS.md). Plan: [plan/](plan/README.md): 313 kroków w 28 kategoriach i 13 kamieniach milowych.
+Instrukcja dla agentów: [AGENTS.md](AGENTS.md). Plan: [plan/](plan/README.md): 332 kroki w 29 kategoriach i 13 kamieniach milowych.
 
 ## Kamienie milowe
 

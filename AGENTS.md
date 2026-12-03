@@ -14,7 +14,7 @@ Priorytety (gdy coś jest niejasne, wybieraj zgodnie z nimi):
 
 | Dokument | Co zawiera |
 |---|---|
-| `docs/SPEC.md` | wizja, wymagania funkcjonalne F1–F27, wymagania niefunkcjonalne |
+| `docs/SPEC.md` | wizja, wymagania funkcjonalne F1–F28, wymagania niefunkcjonalne |
 | `docs/UX.md` | ekran, interakcje, skróty, wygląd, komunikaty (źródło prawdy dla interfejsu) |
 | `docs/MATH.md` | reguły przekształceń, Mason, równania, postać wyniku, strategia kroków (źródło prawdy dla matematyki) |
 | `docs/ARCHITECTURE.md` | projekty, przestrzenie nazw, kluczowe typy, przepływ danych |
@@ -70,13 +70,13 @@ Szablon odpowiedzi:
 ## 4. Zasady techniczne
 
 - **.NET 10, C# (najnowsza wersja języka)**, `Nullable` włączone, ostrzeżenia = błędy. Polecenia muszą działać na Windows (PowerShell) i Linux/macOS: używaj `dotnet` i `git`, bez składni tylko dla bash.
-- **Projekty i kierunek zależności**: `Algebra` ← `Engine` ← `Web` / `Cli` (docs/ARCHITECTURE.md §1). `Algebra` nie zależy od niczego, `Engine` tylko od `Algebra`. Zero kodu interfejsu w `Engine`.
+- **Projekty i kierunek zależności**: `Algebra` ← `Engine` ← `Editing` ← `Web` / `WinForms`, oraz `Engine` ← `Cli` (docs/ARCHITECTURE.md §1; `Editing` i `WinForms` powstają w krokach WIN). `Algebra` nie zależy od niczego, `Engine` tylko od `Algebra`. Zero kodu interfejsu w `Engine` i `Editing`; kod Windows Forms tylko w `BlokLab.WinForms`.
 - **Matematyka dokładna**: w części symbolicznej (Algebra, Engine poza `Numeric`) nie ma `double` ani `float`. Ułamki na `BigInteger`.
 - **Niezmienność**: model (Diagram, elementy, wyniki) to rekordy i kolekcje niezmienne; każda zmiana zwraca nowy obiekt.
 - **Determinizm**: nigdy nie wypisuj wyników w kolejności `Dictionary`/`HashSet`; sortuj po stabilnym kluczu. Losowość tylko z jawnym ziarnem.
 - **Pakiety NuGet**: dozwolone tylko `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `bunit`, `Microsoft.Playwright` (od QA-003) i pakiety Microsoftu dla ASP.NET Core/Blazor. Każdy inny pakiet: zapytaj użytkownika. Zakazane (licencje): AutoMapper, MediatR, FluentAssertions ≥ 8, Moq, MassTransit ≥ 9.
 - **Blazor WebAssembly**: kod zgodny z przycinaniem (trimming); JSON przez generator źródeł `System.Text.Json`; JavaScript tylko w `wwwroot/js/interop.js`, wywoływany wyłącznie przez `BrowserApi`; bez bibliotek JS (wzory to MathML z C#, rysunki i wykresy to SVG).
-- **Język**: napisy interfejsu po polsku, tylko w `src/BlokLab.Web/Ui.cs`; identyfikatory, komentarze i nazwy testów po angielsku; nazwy zgodne z docs/GLOSSARY.md; dokumenty po polsku.
+- **Język**: napisy interfejsu po polsku, tylko w `src/BlokLab.Web/Ui.cs` (Blazor) i `src/BlokLab.WinForms/Ui.cs` (Windows Forms); identyfikatory, komentarze i nazwy testów po angielsku; nazwy zgodne z docs/GLOSSARY.md; dokumenty po polsku.
 - **Komunikaty dla użytkownika**: po polsku, co jest nie tak i jak to poprawić (docs/UX.md §7). Nigdy „null”, „exception”, „parse error”.
 - **Pliki**: jeden publiczny typ na plik, nazwa pliku = nazwa typu, foldery = przestrzenie nazw. Przestrzenie nazw w zakresie pliku.
 - **Publiczne API** w Algebra i Engine ma krótkie komentarze XML.

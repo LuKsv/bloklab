@@ -6,16 +6,20 @@
 |---|---|---|
 | `src/BlokLab.Algebra` | dokładne liczby, wielomiany, funkcje wymierne, parser wyrażeń, drzewo wyświetlania i formatowanie (tekst, Unicode, LaTeX, MathML) | nic |
 | `src/BlokLab.Engine` | model schematu, BlokScript, graf sygnałów, Mason, równania, przekształcenia, sprawdzanie kroków, układ i trasowanie, obliczenia liczbowe, model rozwiązania | Algebra |
-| `src/BlokLab.Web` | aplikacja Blazor WebAssembly (standalone): edytor, panel rozwiązania, zapis i udostępnianie | Engine, Algebra |
+| `src/BlokLab.Editing` | (od WIN-001) wspólny rdzeń edytora bez UI: `EditorState`, polecenia edycji, cofanie, rejestr skrótów, układ wzorów | Engine, Algebra |
+| `src/BlokLab.Web` | aplikacja Blazor WebAssembly (standalone): edytor, panel rozwiązania, zapis i udostępnianie | Editing, Engine, Algebra |
+| `src/BlokLab.WinForms` | (od WIN-002) aplikacja Windows Forms na zajęcia: płótno rysowane w `OnPaint`, paleta, panel rozwiązania; tylko Windows (net10.0-windows) | Editing, Engine, Algebra |
 | `src/BlokLab.Cli` | narzędzie konsolowe `bloklab`: rozwiązywanie plików `.blok` (dla testów i agentów AI) | Engine |
 | `tests/BlokLab.Algebra.Tests` | testy jednostkowe i własnościowe algebry (xUnit v3) | Algebra |
 | `tests/BlokLab.Engine.Tests` | testy silnika, testy wzorcowe na `examples/` | Engine |
+| `tests/BlokLab.Editing.Tests` | testy rdzenia edytora | Editing |
+| `tests/BlokLab.WinForms.Tests` | testy logiki Windows Forms (renderer wzorów, hit-testing, współrzędne) | WinForms |
 | `tests/BlokLab.Web.Tests` | testy komponentów (bUnit) | Web |
 | `tests/BlokLab.E2E` | (M7) testy end-to-end (Playwright) | Web |
 | `tools/plan.cs` | narzędzie planu (`dotnet run tools/plan.cs -- next`) | nic |
 
 **Zasada główna:** wszystko, co da się sprawdzić bez przeglądarki, jest w `Algebra` lub `Engine` i ma testy.
-`Web` tylko wyświetla i obsługuje interakcje. `Engine` nie wie nic o Blazorze, SVG ani DOM.
+`Web` i `WinForms` tylko wyświetlają i obsługują interakcje; wspólna logika edytora jest w `Editing`. `Engine` nie wie nic o Blazorze, SVG, DOM ani Windows Forms.
 
 Rozwiązanie: `BlokLab.slnx` w katalogu głównym. Wspólne ustawienia w `Directory.Build.props`, wersje pakietów w `Directory.Packages.props`.
 
@@ -38,6 +42,7 @@ BlokLab.Engine.Diagrams.Checking     EquivalenceChecker, SignalTest, StepDiagnos
 BlokLab.Engine.Diagrams.Layout       ElementGeometry, WireRouter, AutoLayout, Tidy
 BlokLab.Engine.Numeric               podstawianie wartości, bieguny i zera, symulacja odpowiedzi (M6)
 BlokLab.Engine.Tasks                 (M9) ITaskType i rejestr typów zadań
+BlokLab.Editing                      EditorState, polecenia edycji, Shortcuts (wspólne dla Web i WinForms)
 ```
 
 Jeden publiczny typ na plik, nazwa pliku = nazwa typu, foldery odpowiadają przestrzeniom nazw.

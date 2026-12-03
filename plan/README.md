@@ -20,11 +20,11 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | M0 | Fundament | rozwiązanie .NET, projekty, testy, CI zielone, pusta strona pod publicznym linkiem (GitHub Pages) |
 | M1 | Silnik algebry i pierwsza strona | dokładne funkcje wymierne; strona „Wyrażenie”: wpisujesz transmitancję, widzisz wzór i postać uproszczoną |
 | M2 | Rozwiązywanie z tekstu | BlokScript → wynik metodą Masona i równań; `bloklab solve`; strona „Tekst”; wszystkie przykłady wzorcowe zgodne |
-| M3 | Edytor | rysowanie schematów jak w Simulinku, ale szybciej; Rozwiąż pokazuje wynik, Masona i równania; wersja 0.1 |
+| M3 | Edytor | rysowanie schematów jak w Simulinku, ale szybciej; Rozwiąż pokazuje wynik, Masona i równania; wersja 0.1 (także jako program Windows Forms, kategoria WIN) |
 | M4 | Krok po kroku | przekształcenia jak na zajęciach z rysunkiem po każdym kroku, odtwarzanie kroków, „sprawdzone 3 metodami” |
 | M5 | Sprawdź mój krok | własne przekształcenia sprawdzane z diagnozą błędu, podpowiedzi, sprawdzenie odpowiedzi |
 | M6 | Liczby i wykresy | wartości bloków, bieguny, stabilność, odpowiedź skokowa |
-| M7 | Wydanie 1.0 | zapis, linki, eksport, galeria, offline, testy E2E, testy z ludźmi, licencja |
+| M7 | Wydanie 1.0 | zapis, linki, eksport, galeria, offline, testy E2E, testy z ludźmi, licencja; wydanie wersji Windows Forms |
 | M8 | Zdjęcie → schemat | AI rozpoznaje schemat ze zdjęcia, użytkownik poprawia |
 | M9 | Wiele typów zadań, stabilność | platforma typów zadań, kryterium Routha i Hurwitza |
 | M10 | Uchyb i odpowiedzi czasowe | uchyb ustalony, transformata Laplace’a krok po kroku |
@@ -63,6 +63,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | 25-SS.md | SS | Równania stanu | M12 | @LuKsv |
 | 26-RLC.md | RLC | Obwody elektryczne | M12 | @LuKsv |
 | 27-GEN.md | GEN | Generator zadań | M12 | @LuKsv |
+| 28-WIN.md | WIN | Wersja Windows Forms (na zajęcia) | M3–M7 | @LuKsv |
 
 ## Format kroku
 

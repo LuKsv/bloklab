@@ -35,6 +35,9 @@ dotnet run --project src/BlokLab.Cli -- solve examples/07-ogata-zazebione.blok
 Agent będzie prosił o zgodę na uruchamianie poleceń w terminalu (`dotnet build`, `dotnet test`, `git commit`). Możesz zezwalać za każdym razem albo dodać je do automatycznie dozwolonych w ustawieniach swojego agenta.
 Jeśli agent działa w piaskownicy bez internetu (np. Codex), pierwsze `dotnet restore` może wymagać Twojej zgody na dostęp do sieci (pobranie pakietów NuGet).
 
+## 3a. Wersja Windows Forms (od kroków WIN)
+Wymaga Windows i .NET 10 SDK. Uruchomienie: `dotnet run --project src/BlokLab.WinForms`. Projekty `*.WinForms*` budują się tylko na Windows; na Linuksie/macOS działają pozostałe projekty (`dotnet test` dla Algebra, Engine, Editing, Web).
+
 ## 4. Przydatne polecenia
 | Polecenie | Co robi |
 |---|---|
