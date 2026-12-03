@@ -20,7 +20,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Equations`).
   Zrób: wyznacznik macierzy wielomianów bez ułamków (dzielenie dokładne z ALG-010), wybór niezerowego elementu głównego (zamiana wierszy ze zmianą znaku).
   Gotowe, gdy: zgodność z rozwinięciem Laplace’a dla losowych macierzy n ≤ 5; det(I − A) = Δ z Masona dla wszystkich przykładów.
 
-- [ ] **ROW-005** Wzory Cramera — M2 — po: ROW-004
+- [x] **ROW-005** Wzory Cramera — M2 — po: ROW-004
   Zrób: `CramerSolver.Solve(diagram, input, output)`: x_wy = det(M_k)/det(M), wynik skrócony.
   Gotowe, gdy: wszystkie oczekiwania z `examples/` zgodne także tą metodą.
 
