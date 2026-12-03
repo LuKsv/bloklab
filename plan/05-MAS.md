@@ -48,6 +48,6 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: 500 losowych schematów z generatora (stałe ziarno): wynik Masona równoważny wynikowi Cramera dla każdej pary wejście → wyjście.
   Gotowe, gdy: test przechodzi; przy błędzie wypisuje ziarno i schemat w BlokScript.
 
-- [ ] **MAS-012** Wydajność Masona — M2 — po: MAS-007
+- [x] **MAS-012** Wydajność Masona — M2 — po: MAS-007
   Zrób: test Perf: schemat z 12 pętlami i 4 ścieżkami < 200 ms (Release).
   Gotowe, gdy: test przechodzi (jeśli nie: maski bitowe, pamięć podręczna, opis w commicie).
