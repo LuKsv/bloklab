@@ -28,7 +28,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: Δ jako wielomian atomów i jako lista wyrazów do wyświetlania (−ΣL, +ΣLiLj…); Δk dla każdej ścieżki (tylko pętle niestykające się ze ścieżką).
   Gotowe, gdy: przykład 15: Δ1 = 1, Δ2 = 1 + G2H1; przykład 04: Δ = 1 + G1H1 + G2H2 + G1G2H1H2.
 
-- [ ] **MAS-007** Wzór Masona — M2 — po: MAS-006, MAS-003
+- [x] **MAS-007** Wzór Masona — M2 — po: MAS-006, MAS-003
   Zrób: `MasonSolver.Solve(diagram, input, output)` → `MasonResult` (Paths, Loops, NonTouching, Delta, DeltaK, Result jako `RationalFunction` atomów), wynik skrócony.
   Gotowe, gdy: wynik zgodny z docs/MATH.md §4.4 dla przykładu 07 (test na schemacie z buildera albo z pliku).
 
