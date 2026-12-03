@@ -40,6 +40,8 @@ public class UiTextTests
     [InlineData("<img alt=\"Logo\" />", "Logo")]
     [InlineData("<input placeholder=\"np. 1/(s+1)\" />", "np. 1/(s+1)")]
     [InlineData("<span aria-label=\"Zamknij\">×</span>", "Zamknij")]
+    [InlineData("<button @onclick=\"() => Go()\">Dalej</button>", "Dalej")]
+    [InlineData("<p>@Ui.Text(1) więcej</p>", "więcej")]
     public void Scanner_FindsLiteralText(string source, string expected)
     {
         Assert.Contains(expected, RazorText.FindLiteralTexts(source));
@@ -53,6 +55,9 @@ public class UiTextTests
     [InlineData("<svg viewBox=\"0 0 24 24\"><path d=\"M12 4a8 8 0 0 1 0 16z\" /></svg>")]
     [InlineData("<p>BlokLab</p>\n@* komentarz po polsku *@\n<!-- też komentarz -->")]
     [InlineData("<p>@Ui.Text</p>\n@code {\n    private string Name => \"tekst w kodzie\";\n}")]
+    [InlineData("<code>@Before(position)<mark>@At(position)</mark>@After(position + 1)</code>")]
+    [InlineData("<button type=\"button\" @onclick=\"() => Show(example)\">@example</button>")]
+    [InlineData("<b>@items[0].Name</b>")]
     public void Scanner_AllowsCodeExpressionsCommentsAndProperNames(string source)
     {
         Assert.Empty(RazorText.FindLiteralTexts(source));

@@ -28,6 +28,16 @@ public class MainLayoutTests : BunitContext
     }
 
     [Fact]
+    public void Render_TopBarMenu_LinksToExpressionPage()
+    {
+        IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
+
+        var link = layout.Find("header.topbar nav a");
+        Assert.Equal("wyrazenie", link.GetAttribute("href"));
+        Assert.Equal(Ui.MenuExpression, link.TextContent);
+    }
+
+    [Fact]
     public void Render_Body_InsideMain()
     {
         IRenderedComponent<MainLayout> layout = RenderWithBody("Treść strony");

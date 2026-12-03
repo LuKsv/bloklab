@@ -31,6 +31,25 @@ public static class Ui
     public const string Copied = "Skopiowano.";
     public const string CopyFailed = "Nie udało się skopiować. Zaznacz wzór i naciśnij Ctrl+C.";
 
+    // Top bar menu
+    public const string MenuExpression = "Wyrażenie";
+
+    // Expression page ("/wyrazenie")
+    public const string ExpressionPageTitle = "Wyrażenie · BlokLab";
+    public const string ExpressionHeading = "Wyrażenie";
+    public const string ExpressionLead = "Wpisz transmitancję. Na bieżąco zobaczysz wzór tak, jak go wpisano, i postać uproszczoną.";
+    public const string ExpressionInputLabel = "Transmitancja";
+    public const string ExpressionHint = "Wpisz wzór, np. K/(Ts+1) albo 1/(s+1) + 1/(s+2). Iloczyn można pisać bez gwiazdki: 2s, G1G2.";
+    public const string ExpressionExamplesLabel = "Przykłady:";
+    public const string ExpressionAsTyped = "Tak jak wpisano";
+    public const string ExpressionSimplified = "Postać uproszczona";
+    public const string ExpressionErrorAt = "Miejsce błędu";
+    public const string ExpressionDivideByZero = "Ten wzór dzieli przez zero: któryś mianownik jest równy 0. Popraw mianownik.";
+
+    /// <summary>Formulas to try with one click on the expression page.</summary>
+    public static readonly IReadOnlyList<string> ExpressionExamples =
+        ["K/(Ts+1)", "1/(s+1) + 1/(s+2)", "G1G2/(1 + G1G2H1)", "ω_n^2/(s^2 + 2ζω_n s + ω_n^2)"];
+
     // Footer
     public const string FooterVersion = "wersja";
     public const string FooterCommit = "commit";

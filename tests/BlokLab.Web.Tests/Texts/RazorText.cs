@@ -56,12 +56,14 @@ internal static partial class RazorText
     [GeneratedRegex(@"\b(title|aria-label|alt|placeholder)\s*=\s*""(?<value>(?!@)[^""]*\p{L}[^""]*)""")]
     private static partial Regex ReadableAttribute();
 
-    [GeneratedRegex(@"<[^>]*>")]
+    // A tag; quoted attribute values may contain '>' (e.g. @onclick="() => Show(x)").
+    [GeneratedRegex(@"<(?:[^>""']|""[^""]*""|'[^']*')*>")]
     private static partial Regex Tag();
 
     [GeneratedRegex(@"@\((?>[^()]+|\((?<depth>)|\)(?<-depth>))*(?(depth)(?!))\)")]
     private static partial Regex ExplicitExpression();
 
-    [GeneratedRegex(@"@[A-Za-z_][\w.]*")]
+    // @name with member access, calls and indexers: @Ui.Text, @Before(position), @items[0].Name.
+    [GeneratedRegex(@"@[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\((?>[^()]+|\((?<depth>)|\)(?<-depth>))*(?(depth)(?!))\)|\[[^\]]*\])*")]
     private static partial Regex ImplicitExpression();
 }

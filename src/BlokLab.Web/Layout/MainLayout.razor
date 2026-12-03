@@ -10,7 +10,9 @@
             </svg>
             <span class="brand-name">@Ui.AppName</span>
         </a>
-        <nav class="topbar-menu" aria-label="@Ui.MainMenuLabel"></nav>
+        <nav class="topbar-menu" aria-label="@Ui.MainMenuLabel">
+            <NavLink href="wyrazenie">@Ui.MenuExpression</NavLink>
+        </nav>
         <ThemeToggle @bind-Mode="_theme" />
     </header>
     <main class="content">

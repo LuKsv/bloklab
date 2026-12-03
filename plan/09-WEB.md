@@ -25,7 +25,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: `ErrorBoundary` wokół treści strony; przyjazny komunikat „Coś poszło nie tak. Twoja praca jest bezpieczna.”, przycisk „Spróbuj ponownie”, szczegóły do skopiowania.
   Gotowe, gdy: test bUnit z komponentem rzucającym wyjątek.
 
-- [ ] **WEB-006** Strona „Wyrażenie” (podgląd transmitancji) — M1 — po: WEB-002, WEB-003, WEB-004, SOL-001, ALG-019, ALG-022
+- [x] **WEB-006** Strona „Wyrażenie” (podgląd transmitancji) — M1 — po: WEB-002, WEB-003, WEB-004, SOL-001, ALG-019, ALG-022
   Zrób: strona `/wyrazenie`: pole tekstowe → na żywo: wzór tak, jak wpisano (MathML), postać uproszczona, błędy parsera ze wskazaniem miejsca; link z paska górnego. To pierwsza rzecz do pokazania światu.
   Gotowe, gdy: test bUnit (wpisanie „1/(s+1) + 1/(s+2)” pokazuje (2s + 3)/(s² + 3s + 2)). Sprawdź: wpisz `K/(Ts+1)` i błędne `1/(s+`.
 

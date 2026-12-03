@@ -1,0 +1,83 @@
+@page "/wyrazenie"
+@using BlokLab.Web.Components.Solution
+@using BlokLab.Web.State
+
+<PageTitle>@Ui.ExpressionPageTitle</PageTitle>
+
+<article class="expression-page">
+    <h1>@Ui.ExpressionHeading</h1>
+    <p class="lead">@Ui.ExpressionLead</p>
+
+    <label class="expression-label" for="expression-input">@Ui.ExpressionInputLabel</label>
+    <input id="expression-input"
+           class="expression-input"
+           type="text"
+           spellcheck="false"
+           autocomplete="off"
+           aria-invalid="@(_preview.Error is not null ? "true" : "false")"
+           aria-describedby="expression-feedback"
+           value="@_text"
+           @oninput="OnInput" />
+
+    <p class="expression-examples">
+        <span>@Ui.ExpressionExamplesLabel</span>
+        @foreach (string example in Ui.ExpressionExamples)
+        {
+            <button type="button" class="chip" @onclick="() => Show(example)">@example</button>
+        }
+    </p>
+
+    <div id="expression-feedback" aria-live="polite">
+        @if (_preview.IsEmpty)
+        {
+            <p class="expression-hint">@Ui.ExpressionHint</p>
+        }
+
+        @if (_preview.Error is not null)
+        {
+            <div class="expression-error" role="alert">
+                <p>@_preview.Error</p>
+                @if (_preview.ErrorPosition is int position)
+                {
+                    <p class="expression-error-source" aria-label="@Ui.ExpressionErrorAt"><code>@Before(position)<mark>@At(position)</mark>@After(position)</code></p>
+                }
+            </div>
+        }
+
+        @if (_preview.Typed is not null)
+        {
+            <section class="expression-result">
+                <h2>@Ui.ExpressionAsTyped</h2>
+                <MathView Node="_preview.Typed" Block="true" />
+            </section>
+        }
+
+        @if (_preview.Simplified is not null)
+        {
+            <section class="expression-result">
+                <h2>@Ui.ExpressionSimplified</h2>
+                <MathView Node="_preview.Simplified" Block="true" Copyable="true" />
+            </section>
+        }
+    </div>
+</article>
+
+@code {
+    private string _text = "";
+    private ExpressionPreview _preview = ExpressionPreview.Of("");
+
+    private void OnInput(ChangeEventArgs e) => Show(e.Value?.ToString() ?? "");
+
+    private void Show(string text)
+    {
+        _text = text;
+        _preview = ExpressionPreview.Of(text);
+    }
+
+    // The text split around the error position; at the end of the text a space is marked.
+    private string Before(int position) => _text[..Math.Min(position, _text.Length)];
+
+    private string At(int position) => position < _text.Length ? _text[position].ToString() : " ";
+
+    private string After(int position) => position + 1 < _text.Length ? _text[(position + 1)..] : "";
+}

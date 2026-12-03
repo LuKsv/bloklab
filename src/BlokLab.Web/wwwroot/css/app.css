@@ -207,6 +207,23 @@ h1:focus {
     stroke-width: 2;
 }
 
+.topbar-menu a {
+    padding: var(--bl-space-1) var(--bl-space-2);
+    border-radius: var(--bl-radius);
+    color: var(--bl-text);
+    text-decoration: none;
+}
+
+.topbar-menu a:hover {
+    background: var(--bl-bg);
+}
+
+.topbar-menu a.active {
+    color: var(--bl-accent);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--bl-accent);
+}
+
 .content {
     flex: 1;
     padding: 2rem 1rem;
@@ -261,6 +278,110 @@ h1:focus {
     border-left: 4px solid var(--bl-accent);
     background: var(--bl-surface);
     color: var(--bl-text-muted);
+}
+
+/* Strona „Wyrażenie” */
+
+.expression-page {
+    max-width: 48rem;
+    margin: 0 auto;
+}
+
+.expression-page h1 {
+    font-size: 1.75rem;
+    margin: 0 0 var(--bl-space-2);
+}
+
+.expression-page h2 {
+    margin: 0;
+    color: var(--bl-text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.expression-label {
+    display: block;
+    margin: var(--bl-space-5) 0 var(--bl-space-2);
+    font-weight: 600;
+}
+
+.expression-input {
+    width: 100%;
+    padding: var(--bl-space-3) var(--bl-space-4);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+    font-family: var(--bl-font-math);
+    font-size: 1.25rem;
+}
+
+.expression-input[aria-invalid="true"] {
+    border-color: var(--bl-hl-replaced);
+    box-shadow: inset 0 0 0 1px var(--bl-hl-replaced);
+}
+
+.expression-examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bl-space-2);
+    color: var(--bl-text-muted);
+    font-size: 0.9rem;
+}
+
+.chip {
+    padding: 2px var(--bl-space-3);
+    border: 1px solid var(--bl-border);
+    border-radius: 999px;
+    background: var(--bl-surface);
+    color: var(--bl-text);
+    font-family: var(--bl-font-math);
+    cursor: pointer;
+}
+
+.chip:hover {
+    border-color: var(--bl-accent);
+}
+
+.expression-hint {
+    color: var(--bl-text-muted);
+}
+
+.expression-error {
+    margin: var(--bl-space-4) 0;
+    padding: var(--bl-space-3) var(--bl-space-4);
+    border-left: 4px solid var(--bl-hl-replaced);
+    border-radius: var(--bl-radius);
+    background: var(--bl-error-bg);
+    color: var(--bl-error-text);
+}
+
+.expression-error p {
+    margin: 0;
+}
+
+.expression-error-source code {
+    display: inline-block;
+    margin-top: var(--bl-space-2);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    white-space: pre;
+}
+
+.expression-error-source mark {
+    background: none;
+    color: inherit;
+    text-decoration: underline wavy var(--bl-hl-replaced);
+    text-underline-offset: 3px;
+    font-weight: 700;
+}
+
+.expression-result {
+    margin-top: var(--bl-space-5);
+    padding: var(--bl-space-4);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
 }
 
 /* Ładowanie aplikacji (przed startem Blazora) */
