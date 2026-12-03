@@ -20,7 +20,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: algorytm Johnsona (cykle proste), każda pętla dokładnie raz, stała kolejność, limit.
   Gotowe, gdy: przykład 07 → 3 pętle; 04 → 2; pełny graf skierowany na 5 węzłach → 84 cykle.
 
-- [ ] **MAS-005** Pętle niestykające się — M2 — po: MAS-004
+- [x] **MAS-005** Pętle niestykające się — M2 — po: MAS-004
   Zrób: relacja stykania (wspólny węzeł, maski bitowe), wszystkie zbiory k pętli parami niestykających się (k = 2, 3, …), przeszukiwanie z nawrotami w stałej kolejności.
   Gotowe, gdy: przykład 04 → 1 para; graf z 3 niezależnymi pętlami → 3 pary i 1 trójka.
 
