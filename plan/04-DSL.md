@@ -24,7 +24,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Script`).
   Zrób: wszystkie błędy z docs/DSL.md §8 (i inne wykryte), zbierane razem, z linią i kolumną; na końcu walidacja `DiagramValidator`.
   Gotowe, gdy: ≥ 15 testów z dokładną treścią komunikatu.
 
-- [ ] **DSL-006** Drukarka BlokScript — M2 — po: DSL-004
+- [x] **DSL-006** Drukarka BlokScript — M2 — po: DSL-004
   Zrób: `BlokScriptPrinter.Print(diagram)` wg docs/DSL.md §9, deterministycznie.
   Gotowe, gdy: Parse(Print(d)) jest strukturalnie równe d dla wszystkich przykładów.
 
