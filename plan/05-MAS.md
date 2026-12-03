@@ -16,7 +16,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: przeszukiwanie w głąb ścieżek prostych od źródła do ujścia, stała kolejność, limit (np. 10 000 ścieżek) z czytelnym komunikatem.
   Gotowe, gdy: przykład 10 → 2 ścieżki (G1G2, G3); przykład 15 → 2 ścieżki (G1G2G3, G4).
 
-- [ ] **MAS-004** Pętle — M2 — po: MAS-002
+- [x] **MAS-004** Pętle — M2 — po: MAS-002
   Zrób: algorytm Johnsona (cykle proste), każda pętla dokładnie raz, stała kolejność, limit.
   Gotowe, gdy: przykład 07 → 3 pętle; 04 → 2; pełny graf skierowany na 5 węzłach → 84 cykle.
 
