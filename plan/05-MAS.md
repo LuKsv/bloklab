@@ -4,7 +4,7 @@ Cel: dokładna transmitancja dowolnego schematu wzorem Masona, z opisem krok po 
 Dokumenty: docs/MATH.md §4 i §6, docs/ARCHITECTURE.md §5.
 Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
 
-- [ ] **MAS-001** Struktura grafu przepływu sygnałów — M2 — po: MOD-004, ALG-005
+- [x] **MAS-001** Struktura grafu przepływu sygnałów — M2 — po: MOD-004, ALG-005
   Zrób: niezmienny `SignalFlowGraph`: węzły (Id, nazwa, rodzaj: źródło / wewnętrzny / ujście, odwołanie do elementu schematu), gałęzie (od, do, wzmocnienie = znak × `Monomial` atomów, czyli nazw bloków), listy sąsiedztwa w stałej kolejności.
   Gotowe, gdy: testy budowy ręcznej.
 
