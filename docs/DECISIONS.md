@@ -46,3 +46,9 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Dlaczego:** na zajęciach pracuje się w Windows Forms, a strona jest wygodna do udostępniania. Cała matematyka i logika edytora jest w jednym miejscu, więc nie ma dwóch różnych wyników.
 - **Konsekwencje:** logika edytora (stan, cofanie, skróty) nie może zostać w `Web`; wydziela ją WIN-001. Projekty Windows budują się na Windows (CI ma osobne zadanie). Napisy Forms są w `src/BlokLab.WinForms/Ui.cs`.
 - **Odrzucone:** przepisanie wszystkiego tylko na Forms (traci się link do udostępniania i GitHub Pages); osobna kopia silnika dla Forms (ryzyko rozjazdu wyników).
+
+## D11 (2026-12-03) Wersja Windows Forms jako bliźniak strony, demo już w M1
+- **Wybór:** wersja Forms wygląda i działa jak strona: wspólne tokeny wyglądu (kolory, odstępy, czcionki) w docs/UX.md §9.1, te same ikony (pliki SVG strony dołączone do Forms jako zasoby), te same napisy, skróty i układ; testy pilnują zgodności kolorów i napisów. Wcześnie, w M1, powstaje demo: okno „Wyrażenie” (kroki WIN-020 do WIN-023), a przed wydaniem .exe jest osobny krok szlifu wyglądu (WIN-024).
+- **Dlaczego:** wersja Forms jest na zajęcia, więc ma być dopracowana i ładna, a nie dodatkiem; użytkownik chce ją zobaczyć wcześnie. Wspólne tokeny i testy zgodności zamiast „na oko” sprawiają, że obie wersje się nie rozjadą.
+- **Konsekwencje:** WEB-003 wpisuje wartości tokenów do docs/UX.md §9.1; szkielet projektu Forms i CI na Windows przechodzą z WIN-002 do WIN-020 (M1), a WIN-002 tylko podłącza `BlokLab.Editing`; renderer wzorów powstaje w dwóch etapach (WIN-022 w M1, WIN-003 w M3). Każdy krok WIN z interfejsem przechodzi listę kontrolną z docs/UX.md §9.5.
+- **Odrzucone:** zostawienie Forms na M3 bez demo (użytkownik zobaczyłby okno dopiero po edytorze); osobny wygląd Forms w stylu klasycznego Windows (dwie różne aplikacje zamiast jednej).

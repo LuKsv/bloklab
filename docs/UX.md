@@ -113,3 +113,46 @@ Zakładki:
 - Wszystko da się zrobić z klawiatury (rysowanie także przez widok tekstowy).
 - Widoczny fokus, etykiety ARIA na przyciskach, kontrast WCAG AA, wyróżnienia nie tylko kolorem.
 - Tablet: dotyk (przesuwanie, szczypanie, stuknięcie = umieść). Telefon: podgląd schematu i rozwiązania (edycja podstawowa).
+
+## 9. Wersja Windows Forms: bliźniak strony (decyzja D11)
+
+Program Windows Forms (`src/BlokLab.WinForms`, kategoria WIN) ma wyglądać i działać **jak strona**. Kto zna jedną wersję, od razu odnajduje się w drugiej.
+Ma wyglądać jak nowoczesna aplikacja (płaska, spokojna, z dużą ilością powietrza), a nie jak szary formularz z Windows 95.
+
+### 9.1 Wspólne tokeny wyglądu
+Jedno źródło prawdy dla obu wersji: tabela poniżej. Strona ma je jako zmienne CSS (`--bl-…` w `wwwroot/css/app.css`), Forms jako stałe w `Theme.cs`.
+Test w `tests/BlokLab.WinForms.Tests` czyta `app.css` i sprawdza, że `Theme.cs` ma te same wartości. Rozjazd kolorów jest błędem testu, a nie kwestią gustu.
+
+| Token | Do czego | Jasny | Ciemny |
+|---|---|---|---|
+| (wartości wpisuje krok WEB-003) | tło, powierzchnia, tekst, tekst drugorzędny, akcent, obramowanie, fokus, cztery kolory wyróżnień z §3 | | |
+
+Odstępy: 4, 8, 12, 16, 24 px. Promień zaokrąglenia: 6 px. Grubość przewodu: 1,5 px, wyróżnienia 3 px.
+Czcionki: interfejs `Segoe UI` (strona: `system-ui`, na Windows to ta sama czcionka), wzory `Cambria Math` (strona: `math`, na Windows też Cambria Math). Dzięki temu wzory wyglądają tak samo jak w Wordzie.
+
+### 9.2 Co ma być identyczne
+- Układ z §1: paleta po lewej, płótno pośrodku, rozwiązanie po prawej, pasek dolny. Te same proporcje i kolejność zakładek.
+- Napisy: te same słowa (stałe w `src/BlokLab.WinForms/Ui.cs` mają te same nazwy co w `src/BlokLab.Web/Ui.cs`; test porównuje wspólne stałe).
+- Ikony: te same rysunki, zapisane raz jako pliki `src/BlokLab.Web/wwwroot/icons/*.svg` (proste ścieżki, jeden kolor `currentColor`). Strona wstawia je jako SVG; Forms dołącza te same pliki jako zasoby (link w `.csproj`, bez kopii) i rysuje ich ścieżki jako `GraphicsPath`.
+- Skróty klawiszowe z §2, kolory wyróżnień z §3, komunikaty z §7, wzory w postaci z docs/MATH.md §7.
+- Rysunek schematu: te same pozycje i trasy przewodów (z `Engine.Diagrams.Layout`), ta sama grubość linii i groty strzałek.
+
+### 9.3 Co jest „po windowsowemu”
+- Pasek menu Plik/Edycja/Widok/Pomoc i standardowe okna dialogowe (Otwórz, Zapisz, Drukuj).
+- `Ctrl+S` zapisuje do pliku `.blok`/`.json` zamiast „Udostępnij”.
+- Okno pamięta rozmiar, położenie i szerokość paneli.
+
+### 9.4 Jak to osiągnąć w Windows Forms
+- `Application.SetHighDpiMode(HighDpiMode.PerMonitorV2)`; wymiary w kodzie liczone ze skali DPI, nigdy na sztywno w pikselach ekranu.
+- Rysowanie własne (`OnPaint`) z podwójnym buforowaniem, `SmoothingMode.AntiAlias`, `TextRenderingHint.ClearTypeGridFit`, `PixelOffsetMode.HighQuality`.
+- Płaskie kontrolki: `FlatStyle.Flat`, bez obramowań 3D (`BorderStyle.None` albo cienka linia w kolorze obramowania), przycisk główny („Rozwiąż”) w kolorze akcentu.
+- `ToolStrip` i `MenuStrip` z własnym rendererem (`ToolStripProfessionalRenderer` z kolorami z `Theme`), zakładki rysowane własnoręcznie (płaskie, podkreślenie aktywnej).
+- Motyw jasny i ciemny jak na stronie: domyślnie według ustawienia Windows, przełącznik w menu Widok; `Theme.Apply(Control)` koloruje całe drzewo kontrolek.
+- Dostępność: `AccessibleName` na każdej kontrolce, sensowna kolejność `TabIndex`, widoczny fokus (obwódka w kolorze fokusu).
+
+### 9.5 Lista kontrolna wyglądu (każdy krok WIN z interfejsem)
+1. Zrzut okna Forms obok tej samej rzeczy na stronie: te same kolory, napisy, ikony i wzory.
+2. Skalowanie 100%, 150% i 200%: nic się nie rozjeżdża, tekst i wzory są ostre.
+3. Motyw jasny i ciemny: wszystko czytelne (kontrast ≥ 4,5:1), żadnych białych wysp w ciemnym motywie.
+4. Zmiana rozmiaru okna i paneli: bez migotania i bez ucinania treści.
+5. Wszystko da się zrobić z klawiatury, fokus jest zawsze widoczny.

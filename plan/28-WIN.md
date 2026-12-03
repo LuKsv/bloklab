@@ -2,28 +2,29 @@
 
 Cel: drugi interfejs do tego samego silnika, zbudowany w Windows Forms (tak jak na zajęciach: formularz, kontrolki, rysowanie w `OnPaint`). Strona Blazor zostaje do udostępniania; obie wersje używają `Algebra`, `Engine` i wspólnego rdzenia edytora `BlokLab.Editing`.
 Decyzja: docs/DECISIONS.md (D10). Projekt `src/BlokLab.WinForms` budujemy na Windows (net10.0-windows); logikę, którą da się sprawdzić bez okna, testujemy jak zwykle.
-Kroki rozłożone na kamienie M3–M7 razem z resztą planu; kolejność wyboru: najpierw kroki edytora webowego z tego samego kamienia, potem WIN.
+Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wyboru: najpierw kroki edytora webowego z tego samego kamienia, potem WIN.
+**Wygląd (D11):** wersja Forms jest bliźniakiem strony i ma wyglądać nowocześnie. Każdy krok z interfejsem robi się według docs/UX.md §9 (wspólne tokeny, czcionki, ikony, napisy) i przechodzi listę kontrolną z §9.5; w odpowiedzi „Sprawdź:” zawsze zawiera porównanie z tą samą rzeczą na stronie.
+**Demo w M1:** kroki WIN-020 do WIN-023 dają wcześnie działające okno „Wyrażenie” (bliźniak strony `/wyrazenie`), zanim powstanie edytor.
 
 - [ ] **WIN-001** Wspólny rdzeń edytora (BlokLab.Editing) — M3 — po: EDI-009
   Zrób: nowy projekt `src/BlokLab.Editing` (net10.0, bez UI, zależy od Engine i Algebra) z logiką, którą dziś ma `Web/State` i `Web/Services/Shortcuts`: `EditorState` (diagram, zaznaczenie, narzędzie, stos cofania), polecenia edycji, rejestr skrótów (bez JS). `Web` korzysta z tego projektu. Testy przenieś do `tests/BlokLab.Editing.Tests`. Zaktualizuj docs/ARCHITECTURE.md §1, §2, §7.
   Gotowe, gdy: Web działa jak przed zmianą (testy bUnit zielone), `Editing` nie zależy od Blazora ani Windows Forms.
 
-- [ ] **WIN-002** Szkielet projektu WinForms i CI na Windows — M3 — po: WIN-001
-  Zrób: `src/BlokLab.WinForms` (WinExe, net10.0-windows, `UseWindowsForms`, referencje do Engine, Algebra, Editing), `tests/BlokLab.WinForms.Tests` (xUnit, net10.0-windows), napisy interfejsu tylko w `src/BlokLab.WinForms/Ui.cs`, dopisz do `BlokLab.slnx`. W `.github/workflows/ci.yml` dodaj zadanie na `windows-latest` (build i testy tych dwóch projektów); zadanie na Linuksie ma nadal działać (`EnableWindowsTargeting` albo wyłączenie projektów Windows z tamtego builda). Dopisz do AGENTS.md §4 wyjątek: kod UI Windows Forms tylko w `BlokLab.WinForms`.
-  Gotowe, gdy: `dotnet build` bez ostrzeżeń na Windows i na Linuksie, CI zielone w obu zadaniach, puste okno z tytułem „BlokLab” się uruchamia.
-  Sprawdź: `dotnet run --project src/BlokLab.WinForms` otwiera okno.
+- [ ] **WIN-002** Podłączenie rdzenia edytora do WinForms — M3 — po: WIN-001, WIN-023
+  Zrób: szkielet i CI są już z WIN-020; teraz `src/BlokLab.WinForms` dostaje referencję do `BlokLab.Editing` (stan edytora, polecenia, rejestr skrótów), okno trzyma jeden `EditorState`. Bez nowych widoków.
+  Gotowe, gdy: build bez ostrzeżeń na Windows i Linuksie, CI zielone w obu zadaniach, test: okno tworzy `EditorState` i reaguje na jego zdarzenie `Changed` (bez wyświetlania).
 
-- [ ] **WIN-003** Renderer wzorów w GDI+ — M3 — po: WIN-002, ALG-022
-  Zrób: `MathNodeRenderer` rysuje `MathNode` w `Graphics`: ułamki z kreską, indeksy dolne (G₁), nawiasy, potęgi, znaki; osobno pomiar (rozmiar) i rysowanie; skalowanie czcionki. Część czysta (układ „pudełek” wzoru) w `BlokLab.Editing` albo `Engine`, żeby dała się testować bez okna.
-  Gotowe, gdy: testy pudełek (szerokość, wysokość, linia bazowa dla ułamka i indeksu); Sprawdź: okno testowe pokazuje wzór `G1G2/(1+G1G2H1)` czytelnie.
+- [ ] **WIN-003** Renderer wzorów: pełna wersja — M3 — po: WIN-002, WIN-022
+  Zrób: rozbudowa `MathNodeRenderer` z WIN-022 o wszystko, czego potrzebuje rozwiązanie: równania `a = b = c`, tekst w linii ze wzorami (`RichText`), wyróżnianie odwołań (kolor i podkreślenie, jak na stronie), wzory wewnątrz bloków na płótnie (dopasowanie do rozmiaru bloku), kopiowanie wzoru jako tekst i LaTeX.
+  Gotowe, gdy: testy pudełek dla nowych węzłów; Sprawdź: wzory z przykładu Ogaty obok tych samych wzorów na stronie (MathML): te same proporcje, kursywa zmiennych, odstępy wokół znaków.
 
 - [ ] **WIN-004** Okno główne i menu — M3 — po: WIN-002
-  Zrób: układ z docs/UX.md §1 (paleta po lewej, płótno pośrodku, rozwiązanie po prawej, pasek stanu) na `SplitContainer`ach, menu Plik/Edycja/Widok/Pomoc, pasek narzędzi, ikony z podpisami.
-  Gotowe, gdy: okno zmienia rozmiar bez błędów układu, napisy z `Ui.cs`; Sprawdź: układ okna.
+  Zrób: układ z docs/UX.md §1 (paleta po lewej, płótno pośrodku, rozwiązanie po prawej, pasek stanu) na `SplitContainer`ach z cienkimi, płaskimi rozdzielaczami; menu Plik/Edycja/Widok/Pomoc i pasek narzędzi z rendererem w kolorach `Theme` (docs/UX.md §9.4), ikony z `wwwroot/icons` z podpisami, przycisk „Rozwiąż” w kolorze akcentu; przełącznik motywu w menu Widok; okno pamięta rozmiar, położenie i szerokość paneli.
+  Gotowe, gdy: okno zmienia rozmiar bez błędów układu i migotania, napisy z `Ui.cs`, test: każda kontrolka ma `AccessibleName`; Sprawdź: układ okna obok strony w obu motywach i przy skali 150%.
 
 - [ ] **WIN-005** Płótno: rysowanie schematu — M3 — po: WIN-003, WIN-004, LAY-005, MOD-006
-  Zrób: kontrolka `DiagramCanvas` (podwójne buforowanie, `OnPaint`): siatka, bloki z wzorem, sumatory ze znakami, rozgałęzienia, przewody z `WireRouter`, strzałki, wejście i wyjście; powiększanie i przesuwanie widoku. Pozycje i trasy z `Engine.Diagrams.Layout`, bez własnej geometrii.
-  Gotowe, gdy: przykłady z `examples/` rysują się czytelnie; testy transformacji współrzędnych (ekran ↔ siatka); Sprawdź: otwarcie przykładu z menu.
+  Zrób: kontrolka `DiagramCanvas` (podwójne buforowanie, `OnPaint`, wygładzanie krawędzi): delikatna siatka, bloki z zaokrąglonymi rogami i wzorem, sumatory ze znakami, rozgałęzienia, przewody z `WireRouter`, groty strzałek, wejście i wyjście; powiększanie i przesuwanie widoku. Pozycje i trasy z `Engine.Diagrams.Layout`, bez własnej geometrii; grubości linii, kolory i rozmiary z tokenów (docs/UX.md §9.1).
+  Gotowe, gdy: przykłady z `examples/` rysują się czytelnie; testy transformacji współrzędnych (ekran ↔ siatka); Sprawdź: przykład 07 w Forms i na stronie obok siebie wygląda tak samo.
 
 - [ ] **WIN-006** Paleta i wstawianie elementów — M3 — po: WIN-005, EDI-005
   Zrób: paleta z podpisanymi ikonami (blok, sumator, rozgałęzienie, wejście, wyjście), wstawianie klikiem i przeciągnięciem z „duchem” elementu, przyciąganie do siatki, nazwy automatyczne.
@@ -45,7 +46,7 @@ Kroki rozłożone na kamienie M3–M7 razem z resztą planu; kolejność wyboru:
   Zrób: przycisk Rozwiąż, zakładki z `Solution` (tekst ze wzorami z `RichText`, kroki, wynik w postaci kanonicznej), podświetlanie odwołań na schemacie po najechaniu, komunikaty o błędnym schemacie po polsku (docs/UX.md §7).
   Gotowe, gdy: wynik dla każdego przykładu z `examples/` zgodny z `oczekiwane`; Sprawdź: rozwiązanie przykładu Ogaty.
 
-- [ ] **WIN-011** Wersja 0.1 Forms: plik .exe — M3 — po: WIN-009, WIN-010
+- [ ] **WIN-011** Wersja 0.1 Forms: plik .exe — M3 — po: WIN-009, WIN-010, WIN-024
   Zrób: `dotnet publish` jednoplikowy, samodzielny (self-contained, win-x64), zadanie CI wrzuca go jako artefakt, krótka sekcja w docs/DEV.md i README o uruchomieniu (z podaniem, że wymaga Windows).
   Gotowe, gdy: plik .exe uruchamia się na czystym Windows bez instalowania .NET; Sprawdź: uruchom .exe, narysuj i rozwiąż schemat.
 
@@ -80,3 +81,25 @@ Kroki rozłożone na kamienie M3–M7 razem z resztą planu; kolejność wyboru:
 - [ ] **WIN-019** Wydanie wersji Forms — M7 — po: WIN-016, WIN-017
   Zrób: wydanie na GitHub Releases (archiwum z .exe i przykładami), numer wersji w oknie „O programie”, wpis w CHANGELOG.md.
   Gotowe, gdy: Sprawdź: pobranie wydania i uruchomienie na czystym Windows.
+
+- [ ] **WIN-020** Szkielet projektu WinForms i CI na Windows — M1 — po: SET-004
+  Zrób: `src/BlokLab.WinForms` (WinExe, net10.0-windows, `UseWindowsForms`, `PerMonitorV2`, referencje do Engine i Algebra), `tests/BlokLab.WinForms.Tests` (xUnit v3, net10.0-windows), napisy tylko w `src/BlokLab.WinForms/Ui.cs`, dopisz do `BlokLab.slnx`. W `.github/workflows/ci.yml` dodaj zadanie na `windows-latest` (build i testy tych dwóch projektów); zadanie na Linuksie ma nadal działać (`EnableWindowsTargeting` albo wyłączenie projektów Windows z tamtego builda). Ikona aplikacji z logo strony.
+  Gotowe, gdy: `dotnet build` bez ostrzeżeń na Windows i na Linuksie, `dotnet test` zielone, CI zielone w obu zadaniach, okno z tytułem „BlokLab” się uruchamia.
+  Sprawdź: `dotnet run --project src/BlokLab.WinForms` otwiera okno z logo.
+
+- [ ] **WIN-021** Motyw bliźniaczy ze stroną — M1 — po: WIN-020, WEB-003
+  Zrób: `Theme.cs` z tokenami z docs/UX.md §9.1 (jasny i ciemny), `Theme.Apply(Control)` dla całego drzewa kontrolek, renderer `ToolStrip`/`MenuStrip` w kolorach motywu, motyw domyślnie według ustawienia Windows; płaskie przyciski i pola tekstowe (docs/UX.md §9.4).
+  Gotowe, gdy: test czyta `src/BlokLab.Web/wwwroot/css/app.css` i sprawdza, że każdy token ma w `Theme.cs` tę samą wartość w obu motywach; test kontrastu ≥ 4,5:1 dla par tekst/tło. Sprawdź: przełączenie motywu w oknie i na stronie: te same kolory.
+
+- [ ] **WIN-022** Renderer wzorów w GDI+ (pierwsza wersja) — M1 — po: WIN-020, ALG-027
+  Zrób: `MathNodeRenderer` rysuje `MathNode` w `Graphics` czcionką `Cambria Math`: ułamki z kreską, indeksy dolne (G₁), potęgi, nawiasy dopasowane do wysokości, znaki z odstępami jak w MathML, kursywa zmiennych; osobno pomiar (układ „pudełek”: szerokość, wysokość, linia bazowa) i rysowanie; skalowanie z DPI. Układ pudełek w czystym C# (bez okna), żeby dał się testować.
+  Gotowe, gdy: testy pudełek (ułamek, indeks, potęga, nawiasy, zagnieżdżony ułamek). Sprawdź: okno testowe pokazuje `G1G2/(1+G1G2H1)` i `ω_n^2/(s^2+2ζω_n s+ω_n^2)` czytelnie, obok tych samych wzorów na stronie.
+
+- [ ] **WIN-023** Demo: okno „Wyrażenie” — M1 — po: WIN-021, WIN-022, WEB-006
+  Zrób: bliźniak strony `/wyrazenie` w Forms: pole tekstowe, na żywo wzór tak, jak wpisano, i postać uproszczona (renderer z WIN-022), błąd parsera z zaznaczeniem miejsca w polu i komunikatem po polsku; te same napisy co na stronie (wspólne stałe w `Ui.cs` o tych samych nazwach, test porównuje ich wartości). Przycisk „Kopiuj” (tekst i LaTeX).
+  Gotowe, gdy: test logiki okna bez wyświetlania (wpisanie „1/(s+1) + 1/(s+2)” daje (2s + 3)/(s² + 3s + 2), błędne wejście daje komunikat i pozycję); lista kontrolna docs/UX.md §9.5.
+  Sprawdź: `dotnet run --project src/BlokLab.WinForms`, wpisz `K/(Ts+1)` i błędne `1/(s+`, porównaj ze stroną `/wyrazenie` w obu motywach.
+
+- [ ] **WIN-024** Szlif wyglądu wersji 0.1 (przegląd bliźniaczy) — M3 — po: WIN-010
+  Zrób: przegląd całego okna według docs/UX.md §9.5: zrzuty Forms i strony obok siebie dla przykładów 01, 07 i Ogaty (oba motywy, skala 100/150/200%), poprawki niezgodności (kolory, odstępy, ikony, napisy, wzory), migotanie, kolejność fokusu, puste stany z docs/UX.md §6. Zapisz zrzuty w `docs/img/winforms/` i dodaj je do README.
+  Gotowe, gdy: lista kontrolna §9.5 odhaczona dla każdego widoku (wpis w commicie), testy zgodności motywu i napisów zielone. Sprawdź: porównaj zrzuty z README ze stroną.
