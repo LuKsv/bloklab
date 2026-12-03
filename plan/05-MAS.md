@@ -12,7 +12,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: `DiagramToGraph.Build(diagram, input, output)` wg docs/MATH.md §4.1 (rozgałęzienie = ten sam węzeł co jego źródło, ujście z gałęzią 1); mapa węzłów i gałęzi na elementy i przewody schematu (do podświetlania).
   Gotowe, gdy: przykład 01: węzły U, S1, G1, H1, ujście; gałęzie U→S1 (1), S1→G1 (G1), G1→H1 (H1), H1→S1 (−1), G1→ujście (1).
 
-- [ ] **MAS-003** Ścieżki w przód — M2 — po: MAS-002
+- [x] **MAS-003** Ścieżki w przód — M2 — po: MAS-002
   Zrób: przeszukiwanie w głąb ścieżek prostych od źródła do ujścia, stała kolejność, limit (np. 10 000 ścieżek) z czytelnym komunikatem.
   Gotowe, gdy: przykład 10 → 2 ścieżki (G1G2, G3); przykład 15 → 2 ścieżki (G1G2G3, G4).
 
