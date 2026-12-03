@@ -8,7 +8,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Solutions`).
   Zrób: `RichText` (segmenty: Text, Math(MathNode, w linii / blokowo), Ref(Id elementów, etykieta), Strong), budowniczy, `ToPlainText()` (Unicode).
   Gotowe, gdy: testy budowania i tekstu.
 
-- [ ] **STP-002** Solution i SolutionStep — M2 — po: STP-001
+- [x] **STP-002** Solution i SolutionStep — M2 — po: STP-001
   Zrób: niezmienne `Solution` (Title, Method, Steps, Result: MathNode, Warnings, VerifiedBy: lista metod zgodnych) i `SolutionStep` (Number, Title, RuleId, Body: RichText, Formulas, Snapshot: obiekt np. Diagram, Highlights: dodane/usunięte/zmienione Id).
   Gotowe, gdy: testy tworzenia.
 
