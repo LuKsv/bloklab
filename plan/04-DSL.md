@@ -4,7 +4,7 @@ Cel: parser i drukarka plików `.blok` dokładnie wg specyfikacji.
 Dokumenty: docs/DSL.md (źródło prawdy), examples/*.blok.
 Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Script`).
 
-- [ ] **DSL-001** Tokenizer BlokScript — M2 — po: MOD-003, ALG-018
+- [x] **DSL-001** Tokenizer BlokScript — M2 — po: MOD-003, ALG-018
   Zrób: linie i instrukcje (`;`), komentarze `#`, słowa kluczowe we wszystkich wariantach (docs/DSL.md §4), nazwy, strzałki `->` i `→`, znaki, `[wyrażenie]` (z zagnieżdżonymi nawiasami), `=`, `@`, liczby; pozycje (linia, kolumna).
   Gotowe, gdy: tokeny dla wszystkich plików z `examples/` bez błędów; testy przypadków brzegowych.
 
