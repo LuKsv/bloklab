@@ -32,7 +32,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `Naming`: następna nazwa dla rodzaju = największy użyty numer + 1 (`G…`, `H…` dla bloków odwróconych, `S…`, `P…`, `G_z…` dla bloków zastępczych), pierwsze wejście `U`, potem `Z`, `Z2`…, pierwsze wyjście `Y`, potem `Y2`…
   Gotowe, gdy: testy (G1, G3 → G4; brak bloków → G1; nazwy zastępcze nie kolidują z nazwami użytkownika).
 
-- [ ] **MOD-008** Wartości bloków i parametrów — M2 — po: MOD-006
+- [x] **MOD-008** Wartości bloków i parametrów — M2 — po: MOD-006
   Zrób: `BlockValues`: parsowanie wartości bloków i parametrów do `RationalFunction` (pamięć podręczna po tekście), lista symboli bez wartości, podstawianie parametrów do wartości bloków.
   Gotowe, gdy: testy na schematach jak w przykładach 09, 12 i 13.
 
