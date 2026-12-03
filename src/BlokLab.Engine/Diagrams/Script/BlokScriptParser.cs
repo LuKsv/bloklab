@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using BlokLab.Algebra;
+using BlokLab.Engine.Diagrams;
 
 namespace BlokLab.Engine.Diagrams.Script;
 
@@ -133,6 +134,251 @@ public static class BlokScriptParser
             }
         }
     }
+
+    /// <summary>Parses element chains into a diagram, including sum signs and automatic pickoff nodes.</summary>
+    /// <exception cref="FormatException">A chain is malformed or violates the BlokScript element rules.</exception>
+    public static Diagram Parse(string source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        BlokScriptDeclarations declarations = ParseDeclarations(source);
+        ImmutableArray<ScriptToken> tokens = BlokScriptTokenizer.Tokenize(source);
+        List<NodeDraft> nodes = [];
+        Dictionary<string, NodeDraft> nodesByName = new(StringComparer.Ordinal);
+        List<ScriptEdge> edges = [];
+        HashSet<string> declaredNames = declarations.Inputs.Concat(declarations.Outputs).Concat(declarations.Sums)
+            .Concat(declarations.Branches).Concat(declarations.Blocks).ToHashSet(StringComparer.Ordinal);
+        List<ScriptToken> statement = [];
+
+        foreach (ScriptToken token in tokens)
+        {
+            if (token.Kind is ScriptTokenKind.NewLine or ScriptTokenKind.Semicolon or ScriptTokenKind.End)
+            {
+                ParseChain(statement);
+                statement.Clear();
+            }
+            else
+            {
+                statement.Add(token);
+            }
+        }
+
+        foreach (string name in declarations.Inputs.Concat(declarations.Outputs).Concat(declarations.Sums)
+                     .Concat(declarations.Branches).Concat(declarations.Blocks))
+        {
+            _ = GetNamedNode(name);
+        }
+
+        foreach (ScriptEdge edge in edges)
+        {
+            NodeDraft sourceNode = nodesByName[edge.SourceName];
+            NodeDraft targetNode = nodesByName[edge.TargetName];
+            if (sourceNode.Kind == ElementKind.Output)
+            {
+                throw Error(edge.SourceToken, $"{edge.SourceName} jest wyjściem, więc nie może wysyłać sygnału dalej.");
+            }
+
+            if (targetNode.Kind == ElementKind.Input)
+            {
+                throw Error(edge.TargetToken, $"Wejście {edge.TargetName} nie może być celem połączenia.");
+            }
+
+            if (edge.Sign is not null && targetNode.Kind != ElementKind.Sum)
+            {
+                throw Error(edge.TargetToken, $"Znak „{edge.Sign}” można podać tylko przy sumatorze, a {edge.TargetName} jest innym elementem.");
+            }
+
+            if (targetNode.Kind == ElementKind.Sum)
+            {
+                int inputIndex = targetNode.Inputs.Count;
+                Side side = inputIndex switch
+                {
+                    0 => Side.Left,
+                    1 => Side.Bottom,
+                    2 => Side.Top,
+                    _ => Side.Left,
+                };
+                targetNode.Inputs.Add(new SumInput(edge.Sign == "-" ? Sign.Minus : Sign.Plus, side));
+            }
+        }
+
+        Diagram diagram = Diagram.Empty.WithTitle(declarations.Title ?? "");
+        foreach (NodeDraft node in nodes)
+        {
+            Element element = node.Kind switch
+            {
+                ElementKind.Input => new InputElement("", node.Name, default),
+                ElementKind.Output => new OutputElement("", node.Name, default),
+                ElementKind.Sum => new SumElement("", node.Name, default, [.. node.Inputs], Orientation.Right),
+                ElementKind.Branch => new BranchElement("", node.Name, default),
+                ElementKind.Block => new BlockElement("", node.Name, default, node.Value, Orientation.Right),
+                _ => throw new InvalidOperationException("Unknown element kind."),
+            };
+            diagram = diagram.AddElement(element);
+            node.Id = diagram.Elements[^1].Id;
+        }
+
+        List<ScriptEdge> connections = [];
+        foreach (NodeDraft node in nodes)
+        {
+            List<ScriptEdge> outgoing = edges.Where(edge => edge.SourceName == node.Name).ToList();
+            if (node.Kind == ElementKind.Branch || outgoing.Count < 2)
+            {
+                continue;
+            }
+
+            string branchName = Naming.NextBranchName(diagram);
+            GridPoint position = new(checked(diagram.Elements.First(element => element.Id == node.Id).Position.X + 1), 0);
+            diagram = diagram.AddElementAfter(new BranchElement("", branchName, position), node.Id);
+            string branchId = diagram.FindByName(branchName)!.Id;
+            connections.Add(new ScriptEdge(node.Name, branchName, null, outgoing[0].SourceToken, outgoing[0].TargetToken));
+            foreach (ScriptEdge edge in outgoing)
+            {
+                int edgeIndex = edges.IndexOf(edge);
+                edges[edgeIndex] = edge with { SourceName = branchName };
+            }
+
+            nodesByName.Add(branchName, new NodeDraft(branchName, ElementKind.Branch, null) { Id = branchId });
+        }
+
+        connections.AddRange(edges);
+        foreach (ScriptEdge edge in connections)
+        {
+            NodeDraft sourceNode = nodesByName[edge.SourceName];
+            NodeDraft targetNode = nodesByName[edge.TargetName];
+            PortRef destination = targetNode.Kind == ElementKind.Sum
+                ? PortRef.In(targetNode.Id, targetNode.NextPort++)
+                : PortRef.In(targetNode.Id);
+            diagram = diagram.Connect(PortRef.Out(sourceNode.Id), destination);
+        }
+
+        return diagram;
+
+        void ParseChain(List<ScriptToken> parts)
+        {
+            if (!parts.Any(part => part.Kind == ScriptTokenKind.Arrow))
+            {
+                return;
+            }
+
+            int index = 0;
+            (string sourceName, ScriptToken sourceToken) = ReadNode(parts, ref index);
+            while (index < parts.Count)
+            {
+                if (parts[index++].Kind != ScriptTokenKind.Arrow || index == parts.Count)
+                {
+                    throw Error(parts[Math.Min(index - 1, parts.Count - 1)], "W łańcuchu połączeń brakuje elementu po strzałce.");
+                }
+
+                string? sign = null;
+                if (parts[index].Kind is ScriptTokenKind.Plus or ScriptTokenKind.Minus)
+                {
+                    sign = parts[index].Kind == ScriptTokenKind.Minus ? "-" : "+";
+                    index++;
+                }
+
+                if (index >= parts.Count)
+                {
+                    throw Error(parts[^1], "Po strzałce wpisz nazwę elementu albo blok w nawiasach kwadratowych.");
+                }
+
+                ScriptToken targetToken = parts[index];
+                (string targetName, _) = ReadNode(parts, ref index);
+                edges.Add(new ScriptEdge(sourceName, targetName, sign, sourceToken, targetToken));
+                sourceName = targetName;
+                sourceToken = targetToken;
+            }
+        }
+
+        (string Name, ScriptToken Token) ReadNode(List<ScriptToken> parts, ref int index)
+        {
+            if (index >= parts.Count)
+            {
+                throw new FormatException("Brakuje elementu w łańcuchu połączeń.");
+            }
+
+            ScriptToken token = parts[index++];
+            if (token.Kind == ScriptTokenKind.Name)
+            {
+                _ = GetNamedNode(token.Text);
+                return (token.Text, token);
+            }
+
+            if (token.Kind == ScriptTokenKind.BracketExpression)
+            {
+                string name = NextAnonymousName("G", declaredNames.Concat(nodesByName.Keys));
+                declaredNames.Add(name);
+                _ = GetNode(name, ElementKind.Block, token.Text);
+                return (name, token);
+            }
+
+            throw Error(token, "Oczekiwano nazwy elementu albo bloku zapisanego w nawiasach kwadratowych.");
+        }
+
+        NodeDraft GetNamedNode(string name) => GetNode(name, Classify(name, declarations), null);
+
+        NodeDraft GetNode(string name, ElementKind kind, string? value)
+        {
+            if (nodesByName.TryGetValue(name, out NodeDraft? existing))
+            {
+                if (existing.Kind != kind || (value is not null && existing.Value != value))
+                {
+                    throw new FormatException($"Element {name} ma sprzeczne deklaracje.");
+                }
+
+                return existing;
+            }
+
+            NodeDraft created = new(name, kind, value);
+            nodes.Add(created);
+            nodesByName.Add(name, created);
+            return created;
+        }
+    }
+
+    private static ElementKind Classify(string name, BlokScriptDeclarations declarations)
+    {
+        if (declarations.Inputs.Contains(name, StringComparer.Ordinal)) return ElementKind.Input;
+        if (declarations.Outputs.Contains(name, StringComparer.Ordinal)) return ElementKind.Output;
+        if (declarations.Sums.Contains(name, StringComparer.Ordinal)) return ElementKind.Sum;
+        if (declarations.Branches.Contains(name, StringComparer.Ordinal)) return ElementKind.Branch;
+        if (declarations.Blocks.Contains(name, StringComparer.Ordinal)) return ElementKind.Block;
+        if (name.Length > 1 && name[0] == 'S' && name[1..].All(char.IsAsciiDigit)) return ElementKind.Sum;
+        if (name.Length > 1 && name[0] == 'P' && name[1..].All(char.IsAsciiDigit)) return ElementKind.Branch;
+        return ElementKind.Block;
+    }
+
+    private static string NextAnonymousName(string prefix, IEnumerable<string> existingNames)
+    {
+        string[] names = [.. existingNames];
+        int max = 0;
+        foreach (string name in names)
+        {
+            if (name.StartsWith(prefix, StringComparison.Ordinal)
+                && int.TryParse(name.AsSpan(prefix.Length), out int number))
+            {
+                max = Math.Max(max, number);
+            }
+        }
+
+        int candidate = checked(max + 1);
+        while (names.Contains($"{prefix}{candidate}", StringComparer.Ordinal))
+        {
+            candidate = checked(candidate + 1);
+        }
+
+        return $"{prefix}{candidate}";
+    }
+
+    private enum ElementKind { Input, Output, Sum, Branch, Block }
+
+    private sealed record NodeDraft(string Name, ElementKind Kind, string? Value)
+    {
+        public string Id { get; set; } = "";
+        public List<SumInput> Inputs { get; } = [];
+        public int NextPort { get; set; }
+    }
+
+    private sealed record ScriptEdge(string SourceName, string TargetName, string? Sign, ScriptToken SourceToken, ScriptToken TargetToken);
 
     private static string ReadTitle(string line, int colonColumn)
     {

@@ -12,7 +12,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Script`).
   Zrób: `tytuł:`, `wejścia:`, `wyjścia:`, `sumatory:`, `węzły:`, `bloki:` (z wariantami), sprawdzanie nazw.
   Gotowe, gdy: testy deklaracji i błędów (zła nazwa, powtórzona deklaracja).
 
-- [ ] **DSL-003** Parser: łańcuchy połączeń — M2 — po: DSL-002, MOD-007
+- [x] **DSL-003** Parser: łańcuchy połączeń — M2 — po: DSL-002, MOD-007
   Zrób: rodzaje elementów wg docs/DSL.md §3, łańcuchy, znaki przy sumatorach, kolejność wejść sumatora, bloki anonimowe `[…]` (nazwa z `Naming`), automatyczne rozgałęzienia, gdy element jest źródłem kilka razy (tworzone po wczytaniu wszystkich łańcuchów, w kolejności pierwszego użycia źródła, nazwa z `Naming`).
   Gotowe, gdy: przykłady 01–15 dają schematy; w 02-uchyb powstaje rozgałęzienie P2 z wyjściami do G1 i E; w 13 bloki G1, G2, G3.
 
