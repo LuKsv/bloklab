@@ -24,7 +24,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Equations`).
   Zrób: `CramerSolver.Solve(diagram, input, output)`: x_wy = det(M_k)/det(M), wynik skrócony.
   Gotowe, gdy: wszystkie oczekiwania z `examples/` zgodne także tą metodą.
 
-- [ ] **ROW-006** Metoda podstawiania krok po kroku — M2 — po: ROW-002, ROW-005, STP-002
+- [x] **ROW-006** Metoda podstawiania krok po kroku — M2 — po: ROW-002, ROW-005, STP-002
   Zrób: `SubstitutionSolver` → `Solution`: eliminacja sygnałów pośrednich w kolejności z docs/MATH.md §5; w każdym kroku: co podstawiamy, wynik po uproszczeniu; na końcu Y = T·U.
   Gotowe, gdy: wynik zgodny z Masonem dla wszystkich przykładów; zatwierdzone teksty dla przykładów 01 i 06.
 
@@ -35,3 +35,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Equations`).
 - [ ] **ROW-008** Kontrola krzyżowa — M2 — po: ROW-005, MAS-007
   Zrób: `CrossCheck.Verify(diagram)`: Mason i Cramer dla wszystkich par; niezgodność → `InternalConsistencyException` z oboma wynikami (to błąd programu, nie użytkownika).
   Gotowe, gdy: testy na przykładach; celowo zepsuty wynik zostaje wykryty.
+
+- [ ] **ROW-009** Równania: wspólne źródło wyjść i etykiety przewodów — M2 — po: ROW-001, ROW-005
+  Zrób: popraw `SignalEquations`: (1) dwa wyjścia z jednego sygnału (`U -> G1 -> P1 -> Y`, `P1 -> W`) dają równania `Y = W`, `W = Y` i fałszywy „układ osobliwy”, a za sumatorem wyjątek o powtórzonej nazwie; (2) etykieta przewodu za blokiem albo za wejściem tworzy sygnał bez równania, więc Cramer i podstawianie zwracają 0.
+  Gotowe, gdy: oba przypadki zgodne z Masonem; test na 500 losowych schematach z dwoma wyjściami (stałe ziarno): Cramer = podstawianie = Mason.

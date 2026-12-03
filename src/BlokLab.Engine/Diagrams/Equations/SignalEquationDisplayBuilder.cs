@@ -12,7 +12,7 @@ public static class SignalEquationDisplayBuilder
     public static MathNode.Equation Build(SignalEquation equation)
     {
         ArgumentNullException.ThrowIfNull(equation);
-        MathNode left = ToDisplaySymbol(equation.Name);
+        MathNode left = SignalNode(equation.Name);
         MathNode right = equation.Terms.Length == 1 && equation.Terms[0].Sign == Engine.Diagrams.Sign.Plus
             ? TermNode(equation.Terms[0])
             : new MathNode.Sum(new ValueList<MathNode.SumTerm>(equation.Terms.Select(term =>
@@ -23,10 +23,10 @@ public static class SignalEquationDisplayBuilder
     private static MathNode TermNode(SignalTerm term)
     {
         List<MathNode> factors = [.. term.Gain.Factors.Select(factor => MathNode.FromSymbol(factor.Symbol))];
-        factors.Add(ToDisplaySymbol(term.SourceName));
+        factors.Add(SignalNode(term.SourceName));
         return factors.Count == 1 ? factors[0] : MathNode.ProductOf(factors);
     }
 
-    private static MathNode ToDisplaySymbol(string name) =>
+    internal static MathNode SignalNode(string name) =>
         Symbol.TryCreate(name, out Symbol? symbol, out _) ? MathNode.FromSymbol(symbol) : new MathNode.Text(name);
 }

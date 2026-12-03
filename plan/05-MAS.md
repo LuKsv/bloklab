@@ -51,3 +51,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
 - [x] **MAS-012** Wydajność Masona — M2 — po: MAS-007
   Zrób: test Perf: schemat z 12 pętlami i 4 ścieżkami < 200 ms (Release).
   Gotowe, gdy: test przechodzi (jeśli nie: maski bitowe, pamięć podręczna, opis w commicie).
+
+- [ ] **MAS-013** Powtórzony wzór w opisie Masona (wymaga użytkownika) — M2 — po: MAS-010
+  Zrób: gdy bloki nie mają wartości, krok „Wynik” w `MasonExplainer` wypisuje ten sam wzór dwa razy (widać w `Approved/mason-07.txt`). Wzór po podstawieniu pokazuj tylko wtedy, gdy się różni. Zmianę zatwierdzonych tekstów akceptuje użytkownik.
+  Gotowe, gdy: bez wartości jest jeden wzór, z wartościami dwa; użytkownik zaakceptował nowe teksty.

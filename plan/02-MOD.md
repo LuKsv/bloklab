@@ -59,3 +59,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
 - [ ] **MOD-014** Wybór wyjścia — M4 — po: MOD-004
   Zrób: `Diagram.WithOnlyOutput(name)` (usuń inne wyjścia i elementy, które nie wpływają na wybrane wyjście) oraz `Diagram.WithOutputAt(signal, name)` (nowe wyjście na dowolnym sygnale, z rozgałęzieniem).
   Gotowe, gdy: przykład 02 (wyjście E) i 14 (Y oraz E).
+
+- [ ] **MOD-015** Parametry zależne od parametrów — M2 — po: MOD-008
+  Zrób: `BlockValues.Resolve` podstawia tylko jeden poziom: dla `G1 = K/(s+1)`, `K = 2*T`, `T = 3` wynik to `2T/(s+1)` zamiast `6/(s+1)`. Podstawiaj do końca; zależność w kółko (`K = T`, `T = K`) → komunikat po polsku.
+  Gotowe, gdy: test dla dwóch i trzech poziomów oraz dla zależności w kółko.

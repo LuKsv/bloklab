@@ -1,0 +1,20 @@
+Pojedyncza pętla ujemnego sprzężenia zwrotnego
+Metoda: Metoda podstawiania
+
+1. Równania sygnałów
+Zapisujemy równania sygnałów.
+  E₁ = U − H₁Y
+  Y = G₁E₁
+
+2. Podstawienie E1
+Wyznaczamy E1, podstawiamy do równania sygnału Y i upraszczamy.
+  E₁ = U − H₁Y
+  Y = G₁U − G₁H₁Y
+
+3. Wynik
+Przenosimy wyrazy z Y na lewą stronę i wyznaczamy Y.
+  (1 + G₁H₁)Y = G₁U
+  Y = (G₁/(1 + G₁H₁))U
+  Y/U = G₁/(1 + G₁H₁)
+
+Wynik: G₁/(1 + G₁H₁)

@@ -1,0 +1,26 @@
+Pętla z zakłóceniem
+Metoda: Metoda podstawiania
+
+1. Równania sygnałów
+Przyjmujemy Z = 0. Zapisujemy równania sygnałów.
+  E₁ = U − H₁Y
+  E₂ = G₁E₁
+  Y = G₂E₂
+
+2. Podstawienie E2
+Wyznaczamy E2, podstawiamy do równania sygnału Y i upraszczamy.
+  E₂ = G₁E₁
+  Y = G₁G₂E₁
+
+3. Podstawienie E1
+Wyznaczamy E1, podstawiamy do równania sygnału Y i upraszczamy.
+  E₁ = U − H₁Y
+  Y = G₁G₂U − G₁G₂H₁Y
+
+4. Wynik
+Przenosimy wyrazy z Y na lewą stronę i wyznaczamy Y.
+  (1 + G₁G₂H₁)Y = G₁G₂U
+  Y = (G₁G₂/(1 + G₁G₂H₁))U
+  Y/U = G₁G₂/(1 + G₁G₂H₁)
+
+Wynik: G₁G₂/(1 + G₁G₂H₁)
