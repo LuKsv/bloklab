@@ -1,0 +1,33 @@
+@using BlokLab.Web.Theming
+
+<button type="button" class="theme-toggle" title="@Ui.ThemeToggleTitle" @onclick="Next">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+    </svg>
+    <span>@Ui.ThemeLabel: @ModeName</span>
+</button>
+
+@code {
+    /// <summary>The current mode.</summary>
+    [Parameter]
+    public ThemeMode Mode { get; set; }
+
+    /// <summary>Raised with the next mode (system → light → dark → system).</summary>
+    [Parameter]
+    public EventCallback<ThemeMode> ModeChanged { get; set; }
+
+    private string ModeName => Mode switch
+    {
+        ThemeMode.Light => Ui.ThemeLight,
+        ThemeMode.Dark => Ui.ThemeDark,
+        _ => Ui.ThemeSystem,
+    };
+
+    private Task Next() => ModeChanged.InvokeAsync(Mode switch
+    {
+        ThemeMode.System => ThemeMode.Light,
+        ThemeMode.Light => ThemeMode.Dark,
+        _ => ThemeMode.System,
+    });
+}

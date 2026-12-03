@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
+@using BlokLab.Web.Theming
 
-<div class="app">
+<div class="app" data-theme="@ThemeAttribute">
     <header class="topbar">
         <a class="brand" href="" aria-label="@Ui.HomeLinkLabel">
             <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -10,9 +11,22 @@
             <span class="brand-name">@Ui.AppName</span>
         </a>
         <nav class="topbar-menu" aria-label="@Ui.MainMenuLabel"></nav>
+        <ThemeToggle @bind-Mode="_theme" />
     </header>
     <main class="content">
         @Body
     </main>
     <AppFooter />
 </div>
+
+@code {
+    private ThemeMode _theme = ThemeMode.System;
+
+    // No attribute in the system mode: the CSS then follows prefers-color-scheme.
+    private string? ThemeAttribute => _theme switch
+    {
+        ThemeMode.Light => "light",
+        ThemeMode.Dark => "dark",
+        _ => null,
+    };
+}

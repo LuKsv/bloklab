@@ -1,37 +1,55 @@
-/* BlokLab: style globalne. Kolory tylko przez zmienne (motyw jasny i ciemny, docs/UX.md §3). */
+/* BlokLab: style globalne. Kolory, odstępy i czcionki tylko przez tokeny --bl-… (docs/UX.md §9.1, wspólne z wersją
+   Windows Forms). Każdy kolor ma postać light-dark(jasny, ciemny): motyw wybiera color-scheme, a nie osobne bloki. */
 
 :root {
-    color-scheme: light;
-    --bg: #f6f7f9;
-    --surface: #ffffff;
-    --text: #1c1f24;
-    --text-muted: #555d68;
-    --border: #d5d9df;
-    --accent: #1f5fae;
-    --accent-text: #ffffff;
-    --link: #1a56a0;
-    --focus: #1a56a0;
-    --error-bg: #fff4ce;
-    --error-text: #3b2f00;
-    --topbar-height: 3rem;
-    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light dark;
+
+    /* Kolory */
+    --bl-bg: light-dark(#f6f7f9, #15181d);
+    --bl-surface: light-dark(#ffffff, #1d2127);
+    --bl-text: light-dark(#1c1f24, #e6e8eb);
+    --bl-text-muted: light-dark(#555d68, #a4acb7);
+    --bl-border: light-dark(#d5d9df, #343a43);
+    --bl-accent: light-dark(#1f5fae, #2f6fc4);
+    --bl-accent-text: light-dark(#ffffff, #ffffff);
+    --bl-link: light-dark(#1a56a0, #8ab8f5);
+    --bl-focus: light-dark(#1a56a0, #8ab8f5);
+    --bl-error-bg: light-dark(#fff4ce, #4a3b00);
+    --bl-error-text: light-dark(#3b2f00, #fff4ce);
+
+    /* Wyróżnienia na schemacie (docs/UX.md §3): zawsze z drugim sygnałem poza kolorem */
+    --bl-hl-new: light-dark(#1a7f37, #3fb950);
+    --bl-hl-replaced: light-dark(#c62828, #f85149);
+    --bl-hl-affected: light-dark(#a35200, #d29922);
+    --bl-hl-path: light-dark(#1f6feb, #58a6ff);
+
+    /* Odstępy, kształty, linie */
+    --bl-space-1: 4px;
+    --bl-space-2: 8px;
+    --bl-space-3: 12px;
+    --bl-space-4: 16px;
+    --bl-space-5: 24px;
+    --bl-radius: 6px;
+    --bl-wire: 1.5px;
+    --bl-wire-highlight: 3px;
+    --bl-topbar-height: 3rem;
+
+    /* Czcionki: na Windows to Segoe UI i Cambria Math, tak samo jak w wersji Forms */
+    --bl-font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bl-font-math: math, "Cambria Math", "STIX Two Math", "Latin Modern Math", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        color-scheme: dark;
-        --bg: #15181d;
-        --surface: #1d2127;
-        --text: #e6e8eb;
-        --text-muted: #a4acb7;
-        --border: #343a43;
-        --accent: #3b7dd8;
-        --accent-text: #ffffff;
-        --link: #8ab8f5;
-        --focus: #8ab8f5;
-        --error-bg: #4a3b00;
-        --error-text: #fff4ce;
-    }
+/* Przełącznik motywu w pasku górnym: bez atrybutu decyduje ustawienie systemu. */
+.app[data-theme="light"] {
+    color-scheme: light;
+}
+
+.app[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+math {
+    font-family: var(--bl-font-math);
 }
 
 *, *::before, *::after {
@@ -44,19 +62,19 @@ html, body {
 }
 
 body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-ui);
+    background: var(--bl-bg);
+    color: var(--bl-text);
+    font-family: var(--bl-font-ui);
     font-size: 1rem;
     line-height: 1.5;
 }
 
 a {
-    color: var(--link);
+    color: var(--bl-link);
 }
 
 :focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--bl-focus);
     outline-offset: 2px;
 }
 
@@ -71,6 +89,8 @@ h1:focus {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    background: var(--bl-bg);
+    color: var(--bl-text);
 }
 
 .topbar {
@@ -80,17 +100,17 @@ h1:focus {
     display: flex;
     align-items: center;
     gap: 1.5rem;
-    height: var(--topbar-height);
+    height: var(--bl-topbar-height);
     padding: 0 1rem;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+    background: var(--bl-surface);
+    border-bottom: 1px solid var(--bl-border);
 }
 
 .brand {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--text);
+    color: var(--bl-text);
     font-weight: 700;
     font-size: 1.15rem;
     text-decoration: none;
@@ -100,7 +120,7 @@ h1:focus {
     width: 1.75rem;
     height: 1.75rem;
     fill: none;
-    stroke: var(--accent);
+    stroke: var(--bl-accent);
     stroke-width: 2.5;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -111,6 +131,32 @@ h1:focus {
     align-items: center;
     gap: 1rem;
     flex: 1;
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bl-space-2);
+    padding: var(--bl-space-1) var(--bl-space-3);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    border-color: var(--bl-accent);
+}
+
+.theme-toggle svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
 }
 
 .content {
@@ -124,8 +170,8 @@ h1:focus {
     justify-content: center;
     gap: 0.25rem 1rem;
     padding: 0.75rem 1rem;
-    border-top: 1px solid var(--border);
-    color: var(--text-muted);
+    border-top: 1px solid var(--bl-border);
+    color: var(--bl-text-muted);
     font-size: 0.85rem;
 }
 
@@ -164,9 +210,9 @@ h1:focus {
 .status {
     margin-top: 2rem;
     padding: 0.75rem 1rem;
-    border-left: 4px solid var(--accent);
-    background: var(--surface);
-    color: var(--text-muted);
+    border-left: 4px solid var(--bl-accent);
+    background: var(--bl-surface);
+    color: var(--bl-text-muted);
 }
 
 /* Ładowanie aplikacji (przed startem Blazora) */
@@ -182,14 +228,14 @@ h1:focus {
 
 .loading-progress circle {
     fill: none;
-    stroke: var(--border);
+    stroke: var(--bl-border);
     stroke-width: 0.6rem;
     transform-origin: 50% 50%;
     transform: rotate(-90deg);
 }
 
 .loading-progress circle:last-child {
-    stroke: var(--accent);
+    stroke: var(--bl-accent);
     stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
     transition: stroke-dasharray 0.05s ease-in-out;
 }
@@ -215,8 +261,8 @@ h1:focus {
     z-index: 1000;
     width: 100%;
     padding: 0.6rem 3rem 0.7rem 1.25rem;
-    background: var(--error-bg);
-    color: var(--error-text);
+    background: var(--bl-error-bg);
+    color: var(--bl-error-text);
     box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
 }
 

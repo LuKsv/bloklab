@@ -71,7 +71,7 @@ Nazwy nadawane automatycznie: bloki `G1, G2…`, bloki odwrócone (sprzężenia)
   - element zastępowany: czerwony, przerywany, półprzezroczysty,
   - element dotknięty zmianą: bursztynowy,
   - podświetlenie ścieżki lub pętli (Mason): niebieski.
-- Motyw jasny i ciemny (zmienne CSS), czytelny wydruk.
+- Motyw jasny i ciemny (tokeny z §9.1, przełącznik w pasku górnym: systemowy → jasny → ciemny), czytelny wydruk.
 
 ## 4. Panel rozwiązania
 
@@ -125,9 +125,26 @@ Test w `tests/BlokLab.WinForms.Tests` czyta `app.css` i sprawdza, że `Theme.cs`
 
 | Token | Do czego | Jasny | Ciemny |
 |---|---|---|---|
-| (wartości wpisuje krok WEB-003) | tło, powierzchnia, tekst, tekst drugorzędny, akcent, obramowanie, fokus, cztery kolory wyróżnień z §3 | | |
+| `--bl-bg` | tło okna i strony | `#f6f7f9` | `#15181d` |
+| `--bl-surface` | powierzchnia: paski, panele, płótno | `#ffffff` | `#1d2127` |
+| `--bl-text` | tekst | `#1c1f24` | `#e6e8eb` |
+| `--bl-text-muted` | tekst drugorzędny | `#555d68` | `#a4acb7` |
+| `--bl-border` | obramowania i rozdzielacze | `#d5d9df` | `#343a43` |
+| `--bl-accent` | akcent: przycisk główny, logo | `#1f5fae` | `#2f6fc4` |
+| `--bl-accent-text` | tekst na akcencie | `#ffffff` | `#ffffff` |
+| `--bl-link` | odnośniki | `#1a56a0` | `#8ab8f5` |
+| `--bl-focus` | obwódka fokusu | `#1a56a0` | `#8ab8f5` |
+| `--bl-error-bg` | tło komunikatu o błędzie | `#fff4ce` | `#4a3b00` |
+| `--bl-error-text` | tekst komunikatu o błędzie | `#3b2f00` | `#fff4ce` |
+| `--bl-hl-new` | wyróżnienie: nowy element | `#1a7f37` | `#3fb950` |
+| `--bl-hl-replaced` | wyróżnienie: element zastępowany | `#c62828` | `#f85149` |
+| `--bl-hl-affected` | wyróżnienie: element dotknięty zmianą | `#a35200` | `#d29922` |
+| `--bl-hl-path` | wyróżnienie: ścieżka lub pętla (Mason) | `#1f6feb` | `#58a6ff` |
 
-Odstępy: 4, 8, 12, 16, 24 px. Promień zaokrąglenia: 6 px. Grubość przewodu: 1,5 px, wyróżnienia 3 px.
+Wymagany kontrast (test `ThemeContrastTests`): tekst na tle ≥ 4,5:1, linie, obwódki i wyróżnienia na powierzchni ≥ 3:1, w obu motywach.
+W CSS każdy kolor ma postać `--bl-nazwa: light-dark(jasny, ciemny);`, a motyw przełącza `color-scheme`.
+
+Odstępy (`--bl-space-1` … `--bl-space-5`): 4, 8, 12, 16, 24 px. Promień zaokrąglenia (`--bl-radius`): 6 px. Grubość przewodu (`--bl-wire`): 1,5 px, wyróżnienia (`--bl-wire-highlight`) 3 px.
 Czcionki: interfejs `Segoe UI` (strona: `system-ui`, na Windows to ta sama czcionka), wzory `Cambria Math` (strona: `math`, na Windows też Cambria Math). Dzięki temu wzory wyglądają tak samo jak w Wordzie.
 
 ### 9.2 Co ma być identyczne

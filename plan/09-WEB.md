@@ -13,7 +13,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: `tests/BlokLab.Web.Tests` (xUnit v3 + bunit, wersje w Directory.Packages.props), pierwszy test renderowania `MainLayout`.
   Gotowe, gdy: `dotnet test` uruchamia także ten projekt.
 
-- [ ] **WEB-003** Motyw i wygląd — M1 — po: WEB-001
+- [x] **WEB-003** Motyw i wygląd — M1 — po: WEB-001
   Zrób: zmienne CSS `--bl-…` (kolory, odstępy, czcionki, kolory wyróżnień z docs/UX.md §3) jako tokeny wspólne z wersją Forms: nazwy i wartości wpisz do tabeli w docs/UX.md §9.1 (D11), motyw jasny i ciemny (`prefers-color-scheme` + przełącznik w pasku), czcionka interfejsu systemowa, czcionka wzorów (`math` z rozsądnym zapasem).
   Gotowe, gdy: kontrast tekstu ≥ 4,5:1 w obu motywach. Sprawdź: przełącznik zmienia motyw.
 

@@ -9,6 +9,13 @@ public static class Ui
     public const string MainMenuLabel = "Menu główne";
     public const string RepositoryUrl = "https://github.com/LuKsv/bloklab";
 
+    // Theme switch (top bar)
+    public const string ThemeLabel = "Motyw";
+    public const string ThemeSystem = "systemowy";
+    public const string ThemeLight = "jasny";
+    public const string ThemeDark = "ciemny";
+    public const string ThemeToggleTitle = "Zmień motyw: systemowy, jasny, ciemny";
+
     // Footer
     public const string FooterVersion = "wersja";
     public const string FooterCommit = "commit";
