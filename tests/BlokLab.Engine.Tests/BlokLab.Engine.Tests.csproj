@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\src\BlokLab.Engine\BlokLab.Engine.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="Approved\diagram-v1.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

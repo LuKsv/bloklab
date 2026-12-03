@@ -144,6 +144,19 @@ public sealed record Diagram
         return Copy(wires: Wires.Add(wire));
     }
 
+    internal Diagram WithWire(Wire wire)
+    {
+        ArgumentNullException.ThrowIfNull(wire);
+        if (Wires.Any(existing => existing.Id == wire.Id) || Wires.Any(existing => existing.To == wire.To))
+        {
+            throw new DiagramException("Przewód ma powtórzone Id albo jego wejście jest już podłączone.");
+        }
+
+        EnsurePort(wire.From, PortDirection.Output);
+        EnsurePort(wire.To, PortDirection.Input);
+        return Copy(wires: Wires.Add(wire));
+    }
+
     /// <summary>Removes a wire by id.</summary>
     /// <exception cref="DiagramException">No wire has the given id.</exception>
     public Diagram Disconnect(string wireId)

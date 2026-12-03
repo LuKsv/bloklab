@@ -40,7 +40,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `Diagram.NormalizeBranches()`: jeśli wyjście elementu innego niż rozgałęzienie ma kilka przewodów (np. dane z JSON), wstaw `BranchElement`; rozgałęzienie zasilane wprost z innego rozgałęzienia scal z nim.
   Gotowe, gdy: testy obu przypadków; transmitancje bez zmian (sprawdzisz w MAS, tu: struktura).
 
-- [ ] **MOD-010** Zapis JSON — M2 — po: MOD-003
+- [x] **MOD-010** Zapis JSON — M2 — po: MOD-003
   Zrób: `DiagramJson` (System.Text.Json z generatorem źródeł `JsonSerializerContext`): `{ "format": "bloklab-diagram", "version": 1, … }`, rodzaj elementu jako dyskryminator, przewody, pozycje, wartości, parametry; odczyt sprawdza format i wersję (czytelny błąd).
   Gotowe, gdy: round-trip dla schematów z testów; test zgodności z plikiem wzorcowym `tests/BlokLab.Engine.Tests/Approved/diagram-v1.json`.
 
