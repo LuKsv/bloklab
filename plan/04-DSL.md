@@ -8,7 +8,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Script`).
   Zrób: linie i instrukcje (`;`), komentarze `#`, słowa kluczowe we wszystkich wariantach (docs/DSL.md §4), nazwy, strzałki `->` i `→`, znaki, `[wyrażenie]` (z zagnieżdżonymi nawiasami), `=`, `@`, liczby; pozycje (linia, kolumna).
   Gotowe, gdy: tokeny dla wszystkich plików z `examples/` bez błędów; testy przypadków brzegowych.
 
-- [ ] **DSL-002** Parser: tytuł i deklaracje — M2 — po: DSL-001
+- [x] **DSL-002** Parser: tytuł i deklaracje — M2 — po: DSL-001
   Zrób: `tytuł:`, `wejścia:`, `wyjścia:`, `sumatory:`, `węzły:`, `bloki:` (z wariantami), sprawdzanie nazw.
   Gotowe, gdy: testy deklaracji i błędów (zła nazwa, powtórzona deklaracja).
 
