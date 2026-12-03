@@ -24,7 +24,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: relacja stykania (wspólny węzeł, maski bitowe), wszystkie zbiory k pętli parami niestykających się (k = 2, 3, …), przeszukiwanie z nawrotami w stałej kolejności.
   Gotowe, gdy: przykład 04 → 1 para; graf z 3 niezależnymi pętlami → 3 pary i 1 trójka.
 
-- [ ] **MAS-006** Wyznacznik Δ i Δk — M2 — po: MAS-005, ALG-015
+- [x] **MAS-006** Wyznacznik Δ i Δk — M2 — po: MAS-005, ALG-015
   Zrób: Δ jako wielomian atomów i jako lista wyrazów do wyświetlania (−ΣL, +ΣLiLj…); Δk dla każdej ścieżki (tylko pętle niestykające się ze ścieżką).
   Gotowe, gdy: przykład 15: Δ1 = 1, Δ2 = 1 + G2H1; przykład 04: Δ = 1 + G1H1 + G2H2 + G1G2H1H2.
 
