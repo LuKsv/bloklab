@@ -1,0 +1,13 @@
+Pętla ze sprzężeniem zwrotnym
+Metoda: Mason
+
+1. Redukcja szeregu
+Łączymy G₁ i G₂.
+  G₁G₂
+
+2. Wynik
+Wyznaczamy transmitancję układu.
+  Y/U = G₁G₂
+
+Wynik: Y/U = G₁G₂
+Sprawdzone metodami: Mason, równania
