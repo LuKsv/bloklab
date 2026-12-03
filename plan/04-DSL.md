@@ -32,6 +32,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Script`).
   Zrób: `@Nazwa x,y [odwrócony]` w parserze i drukarce (drukarka dopisuje pozycje, gdy schemat je ma).
   Gotowe, gdy: round-trip z pozycjami i orientacją.
 
-- [ ] **DSL-008** Dokumentacja zgodna z kodem — M2 — po: DSL-005
+- [!] **DSL-008** Dokumentacja zgodna z kodem — M2 — po: DSL-005
   Zrób: przejrzyj docs/DSL.md, zapisz rozbieżności; zmianę zasad języka uzgodnij z użytkownikiem; przykłady z dokumentu przenieś do testów.
   Gotowe, gdy: każdy przykład z docs/DSL.md wczytuje się w teście.
+  Blokada: docs/DSL.md §§4, 7 zawiera składnię @Nazwa x,y i odwrócony, lecz jej implementacja jest zaplanowana w DSL-007 po LAY-001; DSL-008 wymaga testu każdego przykładu z dokumentacji. Potrzebna decyzja, czy przenieść DSL-007 przed DSL-008, czy odłożyć ten przykład/wymóg.
