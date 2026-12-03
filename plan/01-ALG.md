@@ -116,7 +116,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: testy `[Trait("Category", "Perf")]`: normalizacja wyniku Masona dla 10 pętli (Δ ok. 30 wyrazów) < 100 ms (Release); 1000 działań na funkcjach wymiernych 3 zmiennych < 500 ms.
   Gotowe, gdy: testy przechodzą w Release; jeśli nie, profil i poprawka (opis w commicie).
 
-- [ ] **ALG-029** Dokumentacja API algebry — M1 — po: ALG-027
+- [x] **ALG-029** Dokumentacja API algebry — M1 — po: ALG-027
   Zrób: komentarze XML dla publicznych typów i metod `BlokLab.Algebra` (`GenerateDocumentationFile` w tym projekcie), `src/BlokLab.Algebra/README.md` z przykładami użycia.
   Gotowe, gdy: build bez ostrzeżeń (brak komentarza = błąd kompilacji).
 
