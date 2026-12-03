@@ -87,7 +87,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Gotowe, gdy: `dotnet build` bez ostrzeżeń na Windows i na Linuksie, `dotnet test` zielone, CI zielone w obu zadaniach, okno z tytułem „BlokLab” się uruchamia.
   Sprawdź: `dotnet run --project src/BlokLab.WinForms` otwiera okno z logo.
 
-- [ ] **WIN-021** Motyw bliźniaczy ze stroną — M1 — po: WIN-020, WEB-003
+- [x] **WIN-021** Motyw bliźniaczy ze stroną — M1 — po: WIN-020, WEB-003
   Zrób: `Theme.cs` z tokenami z docs/UX.md §9.1 (jasny i ciemny), `Theme.Apply(Control)` dla całego drzewa kontrolek, renderer `ToolStrip`/`MenuStrip` w kolorach motywu, motyw domyślnie według ustawienia Windows; płaskie przyciski i pola tekstowe (docs/UX.md §9.4).
   Gotowe, gdy: test czyta `src/BlokLab.Web/wwwroot/css/app.css` i sprawdza, że każdy token ma w `Theme.cs` tę samą wartość w obu motywach; test kontrastu ≥ 4,5:1 dla par tekst/tło. Sprawdź: przełączenie motywu w oknie i na stronie: te same kolory.
 

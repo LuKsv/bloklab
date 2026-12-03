@@ -1,0 +1,160 @@
+using Microsoft.Win32;
+
+namespace BlokLab.WinForms.Theming;
+
+/// <summary>
+/// The look shared with the website (docs/UX.md §9): colours of both themes, spacing, line widths and fonts,
+/// and <see cref="Apply"/>, which colours a whole tree of controls.
+/// </summary>
+public static class Theme
+{
+    /// <summary>The light theme (the first value of each <c>light-dark()</c> in app.css).</summary>
+    public static ThemePalette Light { get; } = new(
+        IsDark: false,
+        Bg: Hex("#f6f7f9"),
+        Surface: Hex("#ffffff"),
+        Text: Hex("#1c1f24"),
+        TextMuted: Hex("#555d68"),
+        Border: Hex("#d5d9df"),
+        Accent: Hex("#1f5fae"),
+        AccentText: Hex("#ffffff"),
+        Link: Hex("#1a56a0"),
+        Focus: Hex("#1a56a0"),
+        ErrorBg: Hex("#fff4ce"),
+        ErrorText: Hex("#3b2f00"),
+        HlNew: Hex("#1a7f37"),
+        HlReplaced: Hex("#c62828"),
+        HlAffected: Hex("#a35200"),
+        HlPath: Hex("#1f6feb"));
+
+    /// <summary>The dark theme (the second value of each <c>light-dark()</c> in app.css).</summary>
+    public static ThemePalette Dark { get; } = new(
+        IsDark: true,
+        Bg: Hex("#15181d"),
+        Surface: Hex("#1d2127"),
+        Text: Hex("#e6e8eb"),
+        TextMuted: Hex("#a4acb7"),
+        Border: Hex("#343a43"),
+        Accent: Hex("#2f6fc4"),
+        AccentText: Hex("#ffffff"),
+        Link: Hex("#8ab8f5"),
+        Focus: Hex("#8ab8f5"),
+        ErrorBg: Hex("#4a3b00"),
+        ErrorText: Hex("#fff4ce"),
+        HlNew: Hex("#3fb950"),
+        HlReplaced: Hex("#f85149"),
+        HlAffected: Hex("#d29922"),
+        HlPath: Hex("#58a6ff"));
+
+    // Spacing, shapes and lines at 96 DPI (--bl-space-1 … --bl-space-5, --bl-radius, --bl-wire, --bl-wire-highlight).
+
+    /// <summary>Spacing steps in pixels at 96 DPI: 4, 8, 12, 16, 24.</summary>
+    public static IReadOnlyList<int> Space { get; } = [4, 8, 12, 16, 24];
+
+    /// <summary>Corner radius in pixels at 96 DPI.</summary>
+    public const int Radius = 6;
+
+    /// <summary>Wire width in pixels at 96 DPI.</summary>
+    public const float Wire = 1.5F;
+
+    /// <summary>Width of a highlighted wire in pixels at 96 DPI.</summary>
+    public const float WireHighlight = 3F;
+
+    /// <summary>Font of the interface (the website uses <c>system-ui</c>, which is Segoe UI on Windows).</summary>
+    public const string UiFontFamily = "Segoe UI";
+
+    /// <summary>Font of formulas (the website uses <c>math</c>, which is Cambria Math on Windows).</summary>
+    public const string MathFontFamily = "Cambria Math";
+
+    /// <summary>The palette for a mode; <paramref name="systemPrefersDark"/> decides <see cref="ThemeMode.System"/>.</summary>
+    public static ThemePalette Resolve(ThemeMode mode, bool systemPrefersDark) => mode switch
+    {
+        ThemeMode.Light => Light,
+        ThemeMode.Dark => Dark,
+        _ => systemPrefersDark ? Dark : Light,
+    };
+
+    /// <summary>Whether Windows is set to dark apps (Settings → Personalisation → Colours); light when unknown.</summary>
+    public static bool SystemPrefersDark()
+    {
+        using RegistryKey? key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+        return key?.GetValue("AppsUseLightTheme") is int useLight && useLight == 0;
+    }
+
+    /// <summary>
+    /// Colours <paramref name="root"/> and all its descendants: window background, flat buttons (the form's
+    /// <see cref="Form.AcceptButton"/> in the accent colour), flat text boxes, links, and menus and tool bars
+    /// drawn with <see cref="ThemeRenderer"/>. Applying another palette later replaces every colour.
+    /// </summary>
+    public static void Apply(Control root, ThemePalette palette)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        ArgumentNullException.ThrowIfNull(palette);
+        root.SuspendLayout();
+        Style(root, palette);
+        foreach (Control child in root.Controls)
+        {
+            Apply(child, palette);
+        }
+
+        root.ResumeLayout();
+        root.Invalidate(invalidateChildren: true);
+    }
+
+    private static void Style(Control control, ThemePalette p)
+    {
+        switch (control)
+        {
+            case Form form:
+                form.BackColor = p.Bg;
+                form.ForeColor = p.Text;
+                TitleBar.SetDark(form, p.IsDark);
+                break;
+            case ToolStrip strip:
+                StyleStrip(strip, p);
+                break;
+            case Button button:
+                bool primary = button.FindForm()?.AcceptButton == button;
+                button.FlatStyle = FlatStyle.Flat;
+                button.UseVisualStyleBackColor = false;
+                button.BackColor = primary ? p.Accent : p.Surface;
+                button.ForeColor = primary ? p.AccentText : p.Text;
+                button.FlatAppearance.BorderSize = 1;
+                button.FlatAppearance.BorderColor = primary ? p.Accent : p.Border;
+                button.FlatAppearance.MouseOverBackColor = primary ? p.Accent : p.Bg;
+                button.FlatAppearance.MouseDownBackColor = primary ? p.Accent : p.Bg;
+                break;
+            case TextBoxBase text:
+                text.BorderStyle = BorderStyle.FixedSingle;
+                text.BackColor = p.Surface;
+                text.ForeColor = p.Text;
+                break;
+            case LinkLabel link:
+                link.LinkColor = p.Link;
+                link.ActiveLinkColor = p.Link;
+                link.VisitedLinkColor = p.Link;
+                link.ForeColor = p.Text;
+                break;
+            default:
+                // Panels, labels and the rest take the colours of their parent (ambient properties).
+                break;
+        }
+    }
+
+    private static void StyleStrip(ToolStrip strip, ThemePalette p)
+    {
+        strip.Renderer = new ThemeRenderer(p);
+        strip.BackColor = p.Surface;
+        strip.ForeColor = p.Text;
+        foreach (ToolStripItem item in strip.Items)
+        {
+            item.ForeColor = p.Text;
+            if (item is ToolStripDropDownItem { HasDropDown: true } dropDownItem)
+            {
+                StyleStrip(dropDownItem.DropDown, p);
+            }
+        }
+    }
+
+    private static Color Hex(string hex) => ColorTranslator.FromHtml(hex);
+}

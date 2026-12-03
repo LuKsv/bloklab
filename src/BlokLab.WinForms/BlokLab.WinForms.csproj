@@ -9,6 +9,8 @@
     <ApplicationVisualStyles>true</ApplicationVisualStyles>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <AssemblyTitle>BlokLab</AssemblyTitle>
+    <!-- LibraryImport (ciemny pasek tytułu, Theming/TitleBar.cs) generuje kod niebezpieczny. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Build (bez uruchamiania) działa też na Linuksie i macOS: CI na Ubuntu sprawdza, że projekt się kompiluje. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
@@ -16,6 +18,10 @@
   <ItemGroup>
     <!-- Ta sama ikona także w oknie (Form.Icon), nie tylko w pliku .exe. -->
     <EmbeddedResource Include="app.ico" LogicalName="BlokLab.WinForms.app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BlokLab.WinForms.Tests" />
   </ItemGroup>
 
   <ItemGroup>
