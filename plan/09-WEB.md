@@ -9,7 +9,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: uprzątnij szablon, `MainLayout` z paskiem górnym (logo „BlokLab”, miejsce na menu), `lang="pl"`, tytuł strony, ikona; strona „/” z krótkim opisem projektu.
   Gotowe, gdy: build bez ostrzeżeń. Sprawdź: strona się otwiera, pasek górny widoczny.
 
-- [ ] **WEB-002** Testy komponentów (bUnit) — M1 — po: WEB-001, SET-004
+- [x] **WEB-002** Testy komponentów (bUnit) — M1 — po: WEB-001, SET-004
   Zrób: `tests/BlokLab.Web.Tests` (xUnit v3 + bunit, wersje w Directory.Packages.props), pierwszy test renderowania `MainLayout`.
   Gotowe, gdy: `dotnet test` uruchamia także ten projekt.
 

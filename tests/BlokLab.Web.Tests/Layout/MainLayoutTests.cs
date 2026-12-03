@@ -1,0 +1,45 @@
+using BlokLab.Web.Layout;
+using Microsoft.AspNetCore.Components;
+
+namespace BlokLab.Web.Tests.Layout;
+
+public class MainLayoutTests : BunitContext
+{
+    private IRenderedComponent<MainLayout> RenderWithBody(string text) =>
+        Render<MainLayout>(parameters => parameters.Add(p => p.Body, (RenderFragment)(builder => builder.AddContent(0, text))));
+
+    [Fact]
+    public void Render_TopBar_ShowsAppNameLinkingHome()
+    {
+        IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
+
+        var brand = layout.Find("header.topbar a.brand");
+        Assert.Equal(Ui.AppName, brand.QuerySelector(".brand-name")!.TextContent);
+        Assert.Equal("", brand.GetAttribute("href"));
+        Assert.Equal(Ui.HomeLinkLabel, brand.GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void Render_TopBar_HasLabelledMainMenu()
+    {
+        IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
+
+        Assert.Equal(Ui.MainMenuLabel, layout.Find("header.topbar nav").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void Render_Body_InsideMain()
+    {
+        IRenderedComponent<MainLayout> layout = RenderWithBody("Treść strony");
+
+        Assert.Equal("Treść strony", layout.Find("main.content").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_Footer_ShowsAppName()
+    {
+        IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
+
+        Assert.Contains(Ui.AppName, layout.Find("footer.footer").TextContent, StringComparison.Ordinal);
+    }
+}
