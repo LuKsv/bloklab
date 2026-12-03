@@ -16,7 +16,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Equations`).
   Zrób: `(I − A)·x = b·u` dla wybranego wejścia, macierz funkcji wymiernych (w praktyce wielomianów atomów).
   Gotowe, gdy: przykład 01 zgodny z rachunkiem ręcznym zapisanym w teście.
 
-- [ ] **ROW-004** Wyznacznik metodą Bareissa — M2 — po: ROW-003, ALG-010
+- [x] **ROW-004** Wyznacznik metodą Bareissa — M2 — po: ROW-003, ALG-010
   Zrób: wyznacznik macierzy wielomianów bez ułamków (dzielenie dokładne z ALG-010), wybór niezerowego elementu głównego (zamiana wierszy ze zmianą znaku).
   Gotowe, gdy: zgodność z rozwinięciem Laplace’a dla losowych macierzy n ≤ 5; det(I − A) = Δ z Masona dla wszystkich przykładów.
 
