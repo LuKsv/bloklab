@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <None Include="Approved\diagram-v1.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\FORMAT.md" Link="docs\FORMAT.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

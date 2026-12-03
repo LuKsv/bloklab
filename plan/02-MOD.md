@@ -44,7 +44,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `DiagramJson` (System.Text.Json z generatorem źródeł `JsonSerializerContext`): `{ "format": "bloklab-diagram", "version": 1, … }`, rodzaj elementu jako dyskryminator, przewody, pozycje, wartości, parametry; odczyt sprawdza format i wersję (czytelny błąd).
   Gotowe, gdy: round-trip dla schematów z testów; test zgodności z plikiem wzorcowym `tests/BlokLab.Engine.Tests/Approved/diagram-v1.json`.
 
-- [ ] **MOD-011** Opis formatu pliku — M2 — po: MOD-010
+- [x] **MOD-011** Opis formatu pliku — M2 — po: MOD-010
   Zrób: `docs/FORMAT.md`: pola, przykład, zasady wersjonowania i migracji.
   Gotowe, gdy: przykład z dokumentu wczytuje się w teście.
 

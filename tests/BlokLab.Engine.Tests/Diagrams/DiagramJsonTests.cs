@@ -1,4 +1,5 @@
 using BlokLab.Engine.Diagrams;
+using System.Text.RegularExpressions;
 
 namespace BlokLab.Engine.Tests.Diagrams;
 
@@ -86,5 +87,18 @@ public class DiagramJsonTests
         FormatException exception = Assert.Throws<FormatException>(() => DiagramJson.Deserialize("{"));
 
         Assert.Contains("poprawny JSON", exception.Message);
+    }
+
+    [Fact]
+    public void FormatDocument_Example_IsReadable()
+    {
+        string documentation = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "docs", "FORMAT.md"));
+        Match example = Regex.Match(documentation, "```json\\s*(.*?)\\s*```", RegexOptions.Singleline);
+        Assert.True(example.Success, "docs/FORMAT.md must contain a JSON example.");
+
+        Diagram diagram = DiagramJson.Deserialize(example.Groups[1].Value);
+
+        Assert.Equal(["U", "Y"], diagram.Elements.Select(element => element.Name));
+        Assert.Single(diagram.Wires);
     }
 }
