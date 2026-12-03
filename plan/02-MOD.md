@@ -8,7 +8,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `GridPoint`, `Orientation` (+ `Flip()`), `Sign`, `Side`, `PortDirection`, `PortRef` wg docs/ARCHITECTURE.md §4.
   Gotowe, gdy: testy równości, hash i `Flip()`.
 
-- [ ] **MOD-002** Elementy schematu — M2 — po: MOD-001, ALG-004
+- [x] **MOD-002** Elementy schematu — M2 — po: MOD-001, ALG-004
   Zrób: rekordy `Element` (Id, Name, Position) i rodzaje: `InputElement`, `OutputElement`, `BlockElement` (Value: tekst wyrażenia lub null, Orientation), `SumElement` (lista `SumInput(Sign, Side)`, Orientation), `BranchElement`; metoda `Ports()` (porty wejściowe i wyjściowe danego rodzaju).
   Gotowe, gdy: testy portów dla każdego rodzaju.
 
