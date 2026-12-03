@@ -82,7 +82,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: wydanie na GitHub Releases (archiwum z .exe i przykładami), numer wersji w oknie „O programie”, wpis w CHANGELOG.md.
   Gotowe, gdy: Sprawdź: pobranie wydania i uruchomienie na czystym Windows.
 
-- [ ] **WIN-020** Szkielet projektu WinForms i CI na Windows — M1 — po: SET-004
+- [x] **WIN-020** Szkielet projektu WinForms i CI na Windows — M1 — po: SET-004
   Zrób: `src/BlokLab.WinForms` (WinExe, net10.0-windows, `UseWindowsForms`, `PerMonitorV2`, referencje do Engine i Algebra), `tests/BlokLab.WinForms.Tests` (xUnit v3, net10.0-windows), napisy tylko w `src/BlokLab.WinForms/Ui.cs`, dopisz do `BlokLab.slnx`. W `.github/workflows/ci.yml` dodaj zadanie na `windows-latest` (build i testy tych dwóch projektów); zadanie na Linuksie ma nadal działać (`EnableWindowsTargeting` albo wyłączenie projektów Windows z tamtego builda). Ikona aplikacji z logo strony.
   Gotowe, gdy: `dotnet build` bez ostrzeżeń na Windows i na Linuksie, `dotnet test` zielone, CI zielone w obu zadaniach, okno z tytułem „BlokLab” się uruchamia.
   Sprawdź: `dotnet run --project src/BlokLab.WinForms` otwiera okno z logo.

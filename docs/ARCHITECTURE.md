@@ -8,7 +8,7 @@
 | `src/BlokLab.Engine` | model schematu, BlokScript, graf sygnałów, Mason, równania, przekształcenia, sprawdzanie kroków, układ i trasowanie, obliczenia liczbowe, model rozwiązania | Algebra |
 | `src/BlokLab.Editing` | (od WIN-001) wspólny rdzeń edytora bez UI: `EditorState`, polecenia edycji, cofanie, rejestr skrótów, układ wzorów | Engine, Algebra |
 | `src/BlokLab.Web` | aplikacja Blazor WebAssembly (standalone): edytor, panel rozwiązania, zapis i udostępnianie | Editing, Engine, Algebra |
-| `src/BlokLab.WinForms` | (od WIN-002) aplikacja Windows Forms na zajęcia: płótno rysowane w `OnPaint`, paleta, panel rozwiązania; tylko Windows (net10.0-windows) | Editing, Engine, Algebra |
+| `src/BlokLab.WinForms` | (od WIN-020) aplikacja Windows Forms na zajęcia: płótno rysowane w `OnPaint`, paleta, panel rozwiązania; tylko Windows (net10.0-windows) | Editing, Engine, Algebra |
 | `src/BlokLab.Cli` | narzędzie konsolowe `bloklab`: rozwiązywanie plików `.blok` (dla testów i agentów AI) | Engine |
 | `tests/BlokLab.Algebra.Tests` | testy jednostkowe i własnościowe algebry (xUnit v3) | Algebra |
 | `tests/BlokLab.Engine.Tests` | testy silnika, testy wzorcowe na `examples/` | Engine |

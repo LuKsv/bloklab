@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Wersja Windows Forms (D10, D11): bliźniak strony, uruchamia się tylko na Windows. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <AssemblyTitle>BlokLab</AssemblyTitle>
+    <!-- Build (bez uruchamiania) działa też na Linuksie i macOS: CI na Ubuntu sprawdza, że projekt się kompiluje. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Ta sama ikona także w oknie (Form.Icon), nie tylko w pliku .exe. -->
+    <EmbeddedResource Include="app.ico" LogicalName="BlokLab.WinForms.app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BlokLab.Engine\BlokLab.Engine.csproj" />
+    <ProjectReference Include="..\BlokLab.Algebra\BlokLab.Algebra.csproj" />
+  </ItemGroup>
+
+</Project>

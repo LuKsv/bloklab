@@ -36,7 +36,7 @@ Agent będzie prosił o zgodę na uruchamianie poleceń w terminalu (`dotnet bui
 Jeśli agent działa w piaskownicy bez internetu (np. Codex), pierwsze `dotnet restore` może wymagać Twojej zgody na dostęp do sieci (pobranie pakietów NuGet).
 
 ## 3a. Wersja Windows Forms (od kroków WIN)
-Wymaga Windows i .NET 10 SDK. Uruchomienie: `dotnet run --project src/BlokLab.WinForms`. Projekty `*.WinForms*` budują się tylko na Windows; na Linuksie/macOS działają pozostałe projekty (`dotnet test` dla Algebra, Engine, Editing, Web).
+Wymaga Windows i .NET 10 SDK. Uruchomienie: `dotnet run --project src/BlokLab.WinForms`. Na Linuksie/macOS projekty `*.WinForms*` tylko się kompilują (`EnableWindowsTargeting`), a `dotnet test` pomija ich testy; uruchamia je zadanie CI `windows`. Ikona okna i pliku .exe (`src/BlokLab.WinForms/app.ico`) powstaje z logo strony: `powershell -File tools/winforms-icon.ps1` (po zmianie logo wygeneruj ją ponownie).
 
 ## 4. Przydatne polecenia
 | Polecenie | Co robi |

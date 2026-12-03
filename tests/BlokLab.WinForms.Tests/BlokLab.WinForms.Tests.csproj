@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- dotnet test działa w trybie VSTest (xunit.runner.visualstudio), zgodnie z docs/TESTING.md. -->
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <!-- Na Linuksie i macOS projekt tylko się kompiluje; testy (Windows Forms) uruchamia zadanie CI na Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <IsTestProject Condition="'$(OS)' != 'Windows_NT'">false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BlokLab.WinForms\BlokLab.WinForms.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -4,10 +4,12 @@
     <Project Path="src/BlokLab.Cli/BlokLab.Cli.csproj" />
     <Project Path="src/BlokLab.Engine/BlokLab.Engine.csproj" />
     <Project Path="src/BlokLab.Web/BlokLab.Web.csproj" />
+    <Project Path="src/BlokLab.WinForms/BlokLab.WinForms.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BlokLab.Algebra.Tests/BlokLab.Algebra.Tests.csproj" />
     <Project Path="tests/BlokLab.Engine.Tests/BlokLab.Engine.Tests.csproj" />
     <Project Path="tests/BlokLab.Web.Tests/BlokLab.Web.Tests.csproj" />
+    <Project Path="tests/BlokLab.WinForms.Tests/BlokLab.WinForms.Tests.csproj" />
   </Folder>
 </Solution>

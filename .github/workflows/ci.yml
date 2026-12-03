@@ -15,6 +15,7 @@ env:
 
 jobs:
   build:
+    # Wszystkie projekty; WinForms tylko się kompiluje (EnableWindowsTargeting), jego testy są w zadaniu windows.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -68,5 +69,36 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: wyniki-testow
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
+
+  windows:
+    # Wersja Windows Forms (D10, D11): build i testy na Windows.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Pamięć podręczna NuGet
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build (WinForms)
+        run: dotnet build tests/BlokLab.WinForms.Tests/BlokLab.WinForms.Tests.csproj -c Release
+
+      - name: Testy (WinForms)
+        run: dotnet test tests/BlokLab.WinForms.Tests/BlokLab.WinForms.Tests.csproj -c Release --no-build --logger trx --results-directory TestResults
+
+      - name: Wyniki testów (TRX)
+        if: ${{ !cancelled() && hashFiles('TestResults/**/*.trx') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: wyniki-testow-windows
           path: TestResults/**/*.trx
           if-no-files-found: ignore
