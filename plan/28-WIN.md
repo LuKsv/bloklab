@@ -91,7 +91,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: `Theme.cs` z tokenami z docs/UX.md §9.1 (jasny i ciemny), `Theme.Apply(Control)` dla całego drzewa kontrolek, renderer `ToolStrip`/`MenuStrip` w kolorach motywu, motyw domyślnie według ustawienia Windows; płaskie przyciski i pola tekstowe (docs/UX.md §9.4).
   Gotowe, gdy: test czyta `src/BlokLab.Web/wwwroot/css/app.css` i sprawdza, że każdy token ma w `Theme.cs` tę samą wartość w obu motywach; test kontrastu ≥ 4,5:1 dla par tekst/tło. Sprawdź: przełączenie motywu w oknie i na stronie: te same kolory.
 
-- [ ] **WIN-022** Renderer wzorów w GDI+ (pierwsza wersja) — M1 — po: WIN-020, ALG-027
+- [x] **WIN-022** Renderer wzorów w GDI+ (pierwsza wersja) — M1 — po: WIN-020, ALG-027
   Zrób: `MathNodeRenderer` rysuje `MathNode` w `Graphics` czcionką `Cambria Math`: ułamki z kreską, indeksy dolne (G₁), potęgi, nawiasy dopasowane do wysokości, znaki z odstępami jak w MathML, kursywa zmiennych; osobno pomiar (układ „pudełek”: szerokość, wysokość, linia bazowa) i rysowanie; skalowanie z DPI. Układ pudełek w czystym C# (bez okna), żeby dał się testować.
   Gotowe, gdy: testy pudełek (ułamek, indeks, potęga, nawiasy, zagnieżdżony ułamek). Sprawdź: okno testowe pokazuje `G1G2/(1+G1G2H1)` i `ω_n^2/(s^2+2ζω_n s+ω_n^2)` czytelnie, obok tych samych wzorów na stronie.
 

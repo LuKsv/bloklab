@@ -17,4 +17,7 @@ public static class Ui
     public const string ThemeSystem = "systemowy";
     public const string ThemeLight = "jasny";
     public const string ThemeDark = "ciemny";
+
+    // Test window with sample formulas (dotnet run -- --wzory)
+    public const string FormulaPreviewTitle = "BlokLab: podgląd wzorów";
 }
