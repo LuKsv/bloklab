@@ -4,7 +4,7 @@ Cel: wspólny model rozwiązania (kroki, tekst ze wzorami, odwołania do element
 Dokumenty: docs/ARCHITECTURE.md §5, docs/UX.md §4.
 Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Solutions`).
 
-- [ ] **STP-001** Tekst ze wzorami (RichText) — M2 — po: ALG-020
+- [x] **STP-001** Tekst ze wzorami (RichText) — M2 — po: ALG-020
   Zrób: `RichText` (segmenty: Text, Math(MathNode, w linii / blokowo), Ref(Id elementów, etykieta), Strong), budowniczy, `ToPlainText()` (Unicode).
   Gotowe, gdy: testy budowania i tekstu.
 
