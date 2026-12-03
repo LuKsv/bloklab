@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using BlokLab.Algebra;
 using BlokLab.Engine.Diagrams;
 
@@ -9,9 +10,13 @@ namespace BlokLab.Engine.Diagrams.SignalFlow;
 /// <param name="ToNodeId">Identifier of the destination node.</param>
 /// <param name="Gain">Product of block symbols on this branch.</param>
 /// <param name="Sign">Sign applied to the product.</param>
+/// <param name="DiagramWires">Diagram wires represented by this graph branch, in signal order.</param>
+/// <param name="DiagramElement">The block, summing junction, or output represented by this branch.</param>
 public sealed record SignalFlowBranch(
     string Id,
     string FromNodeId,
     string ToNodeId,
     Monomial Gain,
-    Sign Sign = Sign.Plus);
+    Sign Sign = Sign.Plus,
+    ImmutableArray<Wire> DiagramWires = default,
+    Element? DiagramElement = null);

@@ -8,7 +8,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: niezmienny `SignalFlowGraph`: węzły (Id, nazwa, rodzaj: źródło / wewnętrzny / ujście, odwołanie do elementu schematu), gałęzie (od, do, wzmocnienie = znak × `Monomial` atomów, czyli nazw bloków), listy sąsiedztwa w stałej kolejności.
   Gotowe, gdy: testy budowy ręcznej.
 
-- [ ] **MAS-002** Schemat → graf — M2 — po: MAS-001
+- [x] **MAS-002** Schemat → graf — M2 — po: MAS-001
   Zrób: `DiagramToGraph.Build(diagram, input, output)` wg docs/MATH.md §4.1 (rozgałęzienie = ten sam węzeł co jego źródło, ujście z gałęzią 1); mapa węzłów i gałęzi na elementy i przewody schematu (do podświetlania).
   Gotowe, gdy: przykład 01: węzły U, S1, G1, H1, ujście; gałęzie U→S1 (1), S1→G1 (G1), G1→H1 (H1), H1→S1 (−1), G1→ujście (1).
 
