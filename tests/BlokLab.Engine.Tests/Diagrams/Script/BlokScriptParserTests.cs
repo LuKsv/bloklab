@@ -117,4 +117,39 @@ public class BlokScriptParserTests
             Assert.NotEmpty(diagram.Elements.OfType<OutputElement>());
         }
     }
+
+    [Fact]
+    public void Parse_ValuesAndExpectations_StoresBlockParametersAndComparisonMode()
+    {
+        Diagram diagram = BlokScriptParser.Parse(
+            "wejścia: U\nwyjścia: Y\nU -> G1 -> Y\nG1 = K/(s+1)\nK = 4\noczekiwane Y/U = G1\noczekiwane Y/U = 4/(s+1)");
+
+        Assert.Equal("K/(s+1)", Assert.IsType<BlockElement>(diagram.FindByName("G1")).Value);
+        Assert.Equal("4", diagram.Values["K"]);
+        Assert.Equal([DiagramExpectationMode.Symbolic, DiagramExpectationMode.Numeric], diagram.Expectations.Select(item => item.Mode));
+    }
+
+    [Fact]
+    public void Parse_Examples_StoresValueAndExpectationStatements()
+    {
+        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        Diagram numeric = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(examples, "09-liczbowy.blok")));
+        Diagram regulator = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(examples, "12-regulator-p.blok")));
+        Diagram shortcut = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(examples, "13-szybki-zapis.blok")));
+
+        Assert.Equal(2, numeric.Expectations.Length);
+        Assert.Equal([DiagramExpectationMode.Symbolic, DiagramExpectationMode.Numeric], numeric.Expectations.Select(item => item.Mode));
+        Assert.Equal("4", Assert.IsType<BlockElement>(regulator.FindByName("K_p")).Value);
+        Assert.Equal("10/(s+1)", Assert.IsType<BlockElement>(shortcut.FindByName("G1")).Value);
+        Assert.Single(shortcut.Expectations);
+    }
+
+    [Fact]
+    public void Parse_ExpectedTransfer_RequiresDeclaredInputAndOutput()
+    {
+        FormatException exception = Assert.Throws<FormatException>(() =>
+            BlokScriptParser.Parse("wejścia: U\nwyjścia: Y\nU -> G1 -> Y\noczekiwane Y/Q = G1"));
+
+        Assert.Contains("Q nie jest zadeklarowanym wejściem", exception.Message);
+    }
 }

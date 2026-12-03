@@ -10,7 +10,7 @@ Schemat zapisujemy jako UTF-8 JSON. Pierwsze pola identyfikują format i jego we
 | `elements` | Elementy w kolejności dodania. Każdy ma `kind`, `id`, `name` i pozycję siatki `x`, `y`. |
 | `wires` | Połączenia w kolejności utworzenia: Id przewodu, port źródłowy i docelowy, punkty pośrednie oraz opcjonalna etykieta. Port zawiera Id elementu, kierunek (`Input`/`Output`) i indeks od zera. |
 | `values` | Wartości parametrów, jako tekstowe wyrażenia pod kluczami nazw symboli. |
-| `expectations` | Oczekiwane transmitancje: `outputName`, `inputName`, `expression`. |
+| `expectations` | Oczekiwane transmitancje: `outputName`, `inputName`, `expression` oraz `mode` (`Symbolic` albo `Numeric`). |
 
 Rodzaje elementów (`kind`): `input`, `output`, `block`, `sum` i `branch`. Blok może mieć `value` i `orientation`. Sumator ma `orientation` oraz uporządkowaną listę `inputs` z polami `sign` (`Plus`/`Minus`) i `side` (`Left`, `Top`, `Bottom`, `Right`). Kierunek to `Right`, `Left`, `Up` albo `Down`. Współrzędne są całkowitymi jednostkami siatki, nie pikselami.
 
@@ -44,4 +44,4 @@ Rodzaje elementów (`kind`): `input`, `output`, `block`, `sum` i `branch`. Blok 
 
 ## Wersjonowanie i migracje
 
-Zmiana zgodna wstecznie, która nie zmienia znaczenia istniejących pól, może pozostać w tej samej wersji. Zmiana wymagająca innej interpretacji lub struktury danych dostaje nowy numer wersji. Czytnik sprawdza `format` i `version`; nieznanych formatów ani wersji nie konwertuje po cichu. Obsługę nowej wersji należy dodać jawnie wraz z migracją danych do modelu Diagram. Eksport zapisuje bieżącą wersję.
+Zmiana zgodna wstecznie, która nie zmienia znaczenia istniejących pól, może pozostać w tej samej wersji. Pole `expectations[].mode` jest opcjonalne przy odczycie starych plików; jego brak oznacza `Symbolic`. Zmiana wymagająca innej interpretacji lub struktury danych dostaje nowy numer wersji. Czytnik sprawdza `format` i `version`; nieznanych formatów ani wersji nie konwertuje po cichu. Obsługę nowej wersji należy dodać jawnie wraz z migracją danych do modelu Diagram. Eksport zapisuje bieżącą wersję.

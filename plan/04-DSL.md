@@ -16,7 +16,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Script`).
   Zrób: rodzaje elementów wg docs/DSL.md §3, łańcuchy, znaki przy sumatorach, kolejność wejść sumatora, bloki anonimowe `[…]` (nazwa z `Naming`), automatyczne rozgałęzienia, gdy element jest źródłem kilka razy (tworzone po wczytaniu wszystkich łańcuchów, w kolejności pierwszego użycia źródła, nazwa z `Naming`).
   Gotowe, gdy: przykłady 01–15 dają schematy; w 02-uchyb powstaje rozgałęzienie P2 z wyjściami do G1 i E; w 13 bloki G1, G2, G3.
 
-- [ ] **DSL-004** Parser: wartości i oczekiwania — M2 — po: DSL-003, MOD-008
+- [x] **DSL-004** Parser: wartości i oczekiwania — M2 — po: DSL-003, MOD-008
   Zrób: `nazwa = wyrażenie` (blok albo parametr), `oczekiwane Y/U = …` zapisane w `Diagram.Expectations` (z informacją: symbolicznie czy liczbowo wg docs/DSL.md §6).
   Gotowe, gdy: wszystkie oczekiwania z `examples/` wczytane; zły wybór pary (np. `Y/Q` bez wejścia Q) daje błąd.
 

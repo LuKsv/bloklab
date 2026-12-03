@@ -4,4 +4,9 @@ namespace BlokLab.Engine.Diagrams;
 /// <param name="OutputName">Name of the output signal.</param>
 /// <param name="InputName">Name of the input signal.</param>
 /// <param name="Expression">Expected transfer expression.</param>
-public sealed record DiagramExpectation(string OutputName, string InputName, string Expression);
+/// <param name="Mode">Whether to compare before or after value substitution.</param>
+public sealed record DiagramExpectation(
+    string OutputName,
+    string InputName,
+    string Expression,
+    DiagramExpectationMode Mode = DiagramExpectationMode.Symbolic);

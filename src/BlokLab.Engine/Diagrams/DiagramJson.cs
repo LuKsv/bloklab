@@ -20,7 +20,7 @@ public static class DiagramJson
             Wires = [.. diagram.Wires.Select(ToDto)],
             Values = diagram.Values.OrderBy(pair => pair.Key, StringComparer.Ordinal)
                 .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal),
-            Expectations = [.. diagram.Expectations.Select(item => new ExpectationDto { OutputName = item.OutputName, InputName = item.InputName, Expression = item.Expression })],
+            Expectations = [.. diagram.Expectations.Select(item => new ExpectationDto { OutputName = item.OutputName, InputName = item.InputName, Expression = item.Expression, Mode = item.Mode.ToString() })],
         };
         return JsonSerializer.Serialize(document, DiagramJsonContext.Default.DiagramDocument);
     }
@@ -80,7 +80,8 @@ public static class DiagramJson
         }
 
         return result.WithExpectations((document.Expectations ?? []).Select(item =>
-            new DiagramExpectation(Required(item.OutputName), Required(item.InputName), Required(item.Expression))));
+            new DiagramExpectation(Required(item.OutputName), Required(item.InputName), Required(item.Expression),
+                item.Mode is null ? DiagramExpectationMode.Symbolic : ParseEnum<DiagramExpectationMode>(item.Mode))));
     }
 
     private static ElementDto ToDto(Element element)
@@ -188,6 +189,7 @@ internal sealed class ExpectationDto
     public string? OutputName { get; set; }
     public string? InputName { get; set; }
     public string? Expression { get; set; }
+    public string? Mode { get; set; }
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]

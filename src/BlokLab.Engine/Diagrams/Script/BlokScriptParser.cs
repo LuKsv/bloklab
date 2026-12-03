@@ -145,6 +145,9 @@ public static class BlokScriptParser
         List<NodeDraft> nodes = [];
         Dictionary<string, NodeDraft> nodesByName = new(StringComparer.Ordinal);
         List<ScriptEdge> edges = [];
+        List<ValueAssignment> assignments = [];
+        List<ExpectedTransfer> expectedTransfers = [];
+        string[] sourceLines = source.Split(["\r\n", "\r", "\n"], StringSplitOptions.None);
         HashSet<string> declaredNames = declarations.Inputs.Concat(declarations.Outputs).Concat(declarations.Sums)
             .Concat(declarations.Branches).Concat(declarations.Blocks).ToHashSet(StringComparer.Ordinal);
         List<ScriptToken> statement = [];
@@ -153,7 +156,7 @@ public static class BlokScriptParser
         {
             if (token.Kind is ScriptTokenKind.NewLine or ScriptTokenKind.Semicolon or ScriptTokenKind.End)
             {
-                ParseChain(statement);
+                ParseStatement(statement);
                 statement.Clear();
             }
             else
@@ -251,7 +254,88 @@ public static class BlokScriptParser
             diagram = diagram.Connect(PortRef.Out(sourceNode.Id), destination);
         }
 
+        foreach (BlockElement block in diagram.Elements.OfType<BlockElement>().Where(block => block.Value is not null))
+        {
+            _ = BlockValues.Parse(block.Value!);
+        }
+
+        foreach (ValueAssignment assignment in assignments)
+        {
+            _ = BlockValues.Parse(assignment.Expression);
+            Element? element = diagram.FindByName(assignment.Name);
+            if (element is BlockElement block)
+            {
+                diagram = diagram.ReplaceElement(block with { Value = assignment.Expression });
+            }
+            else if (element is null)
+            {
+                diagram = diagram.WithValue(assignment.Name, assignment.Expression);
+            }
+            else
+            {
+                throw Error(assignment.NameToken, $"Wartość można przypisać do bloku albo parametru, a {assignment.Name} jest innym elementem.");
+            }
+        }
+
+        List<DiagramExpectation> expectations = [];
+        HashSet<string> blockNames = diagram.Elements.OfType<BlockElement>().Select(block => block.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (ExpectedTransfer expected in expectedTransfers)
+        {
+            if (diagram.FindByName(expected.OutputName) is not OutputElement)
+            {
+                throw Error(expected.OutputToken, $"{expected.OutputName} nie jest zadeklarowanym wyjściem.");
+            }
+
+            if (diagram.FindByName(expected.InputName) is not InputElement)
+            {
+                throw Error(expected.InputToken, $"{expected.InputName} nie jest zadeklarowanym wejściem.");
+            }
+
+            RationalFunction expression = BlockValues.Parse(expected.Expression);
+            DiagramExpectationMode mode = expression.Variables.Any(symbol => blockNames.Contains(symbol.Name))
+                ? DiagramExpectationMode.Symbolic
+                : DiagramExpectationMode.Numeric;
+            expectations.Add(new DiagramExpectation(expected.OutputName, expected.InputName, expected.Expression, mode));
+        }
+
+        diagram = diagram.WithExpectations(expectations);
+
         return diagram;
+
+        void ParseStatement(List<ScriptToken> parts)
+        {
+            if (parts.Count > 0 && parts[0].Kind == ScriptTokenKind.Keyword && parts[0].CanonicalValue == "expect")
+            {
+                if (parts.Count < 5 || parts[1].Kind != ScriptTokenKind.Name || parts[2].Kind != ScriptTokenKind.Slash
+                    || parts[3].Kind != ScriptTokenKind.Name || parts[4].Kind != ScriptTokenKind.Equals)
+                {
+                    throw Error(parts[0], "Oczekiwany zapis wyniku to „oczekiwane Y/U = wyrażenie”.");
+                }
+
+                string expression = ReadExpression(sourceLines[parts[4].Line - 1], parts[4].Column);
+                if (expression.Length == 0)
+                {
+                    throw Error(parts[4], "Po znaku „=” wpisz oczekiwaną transmitancję.");
+                }
+
+                expectedTransfers.Add(new ExpectedTransfer(parts[1].Text, parts[3].Text, expression, parts[1], parts[3]));
+                return;
+            }
+
+            if (parts.Count >= 2 && parts[0].Kind == ScriptTokenKind.Name && parts[1].Kind == ScriptTokenKind.Equals)
+            {
+                string expression = ReadExpression(sourceLines[parts[1].Line - 1], parts[1].Column);
+                if (expression.Length == 0)
+                {
+                    throw Error(parts[1], "Po znaku „=” wpisz wartość bloku albo parametru.");
+                }
+
+                assignments.Add(new ValueAssignment(parts[0].Text, expression, parts[0]));
+                return;
+            }
+
+            ParseChain(parts);
+        }
 
         void ParseChain(List<ScriptToken> parts)
         {
@@ -380,9 +464,22 @@ public static class BlokScriptParser
 
     private sealed record ScriptEdge(string SourceName, string TargetName, string? Sign, ScriptToken SourceToken, ScriptToken TargetToken);
 
+    private sealed record ValueAssignment(string Name, string Expression, ScriptToken NameToken);
+
+    private sealed record ExpectedTransfer(string OutputName, string InputName, string Expression, ScriptToken OutputToken, ScriptToken InputToken);
+
     private static string ReadTitle(string line, int colonColumn)
     {
         string value = line[Math.Min(colonColumn, line.Length)..];
+        int semicolon = value.IndexOf(';');
+        int comment = value.IndexOf('#');
+        int end = new[] { semicolon, comment }.Where(index => index >= 0).DefaultIfEmpty(value.Length).Min();
+        return value[..end].Trim();
+    }
+
+    private static string ReadExpression(string line, int equalsColumn)
+    {
+        string value = line[Math.Min(equalsColumn, line.Length)..];
         int semicolon = value.IndexOf(';');
         int comment = value.IndexOf('#');
         int end = new[] { semicolon, comment }.Where(index => index >= 0).DefaultIfEmpty(value.Length).Min();

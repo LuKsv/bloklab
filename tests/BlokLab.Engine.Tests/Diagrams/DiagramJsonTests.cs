@@ -33,7 +33,7 @@ public class DiagramJsonTests
             .Connect(PortRef.Out("e3"), PortRef.In("e4"))
             .Connect(PortRef.Out("e4"), PortRef.In("e5"))
             .WithValue("K", "4")
-            .WithExpectations([new DiagramExpectation("Y", "U", "4/(s+1)")]);
+            .WithExpectations([new DiagramExpectation("Y", "U", "4/(s+1)", DiagramExpectationMode.Numeric)]);
 
         Diagram actual = DiagramJson.Deserialize(DiagramJson.Serialize(diagram));
         Assert.Equal(diagram.Title, actual.Title);
