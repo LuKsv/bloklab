@@ -28,7 +28,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `DiagramValidator.Validate` → lista `Issue` (kod, waga Błąd/Ostrzeżenie, Id elementów, komunikat po polsku w stylu docs/UX.md §7): brak wejścia, brak wyjścia, niepodłączone wejście elementu, nieużyte wyjście bloku (ostrzeżenie), rozgałęzienie bez wyjść, powtórzona nazwa, zła nazwa, błędna wartość bloku (z pozycją błędu), sumator bez wejść.
   Gotowe, gdy: test dla każdego kodu problemu; poprawne przykłady nie mają problemów.
 
-- [ ] **MOD-007** Nazwy automatyczne — M2 — po: MOD-003
+- [x] **MOD-007** Nazwy automatyczne — M2 — po: MOD-003
   Zrób: `Naming`: następna nazwa dla rodzaju = największy użyty numer + 1 (`G…`, `H…` dla bloków odwróconych, `S…`, `P…`, `G_z…` dla bloków zastępczych), pierwsze wejście `U`, potem `Z`, `Z2`…, pierwsze wyjście `Y`, potem `Y2`…
   Gotowe, gdy: testy (G1, G3 → G4; brak bloków → G1; nazwy zastępcze nie kolidują z nazwami użytkownika).
 

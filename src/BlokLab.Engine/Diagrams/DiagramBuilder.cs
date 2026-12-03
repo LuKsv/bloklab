@@ -156,7 +156,7 @@ public sealed class DiagramBuilder
             return;
         }
 
-        BranchElement branch = new("", NextBranchName(), source.Position);
+        BranchElement branch = new("", Naming.NextBranchName(_diagram), source.Position);
         _diagram = _diagram.AddElementAfter(branch, source.Id);
         branch = (BranchElement)_diagram.FindByName(branch.Name)!;
         foreach (Wire wire in existing)
@@ -177,21 +177,6 @@ public sealed class DiagramBuilder
         return wire is not null && _diagram.Elements.First(element => element.Id == wire.To.ElementId) is BranchElement branch
             ? branch
             : source;
-    }
-
-    private string NextBranchName()
-    {
-        int max = 0;
-        foreach (Element element in _diagram.Elements)
-        {
-            string name = element.Name;
-            if (name.Length > 1 && name[0] == 'P' && int.TryParse(name.AsSpan(1), out int number))
-            {
-                max = Math.Max(max, number);
-            }
-        }
-
-        return $"P{checked(max + 1)}";
     }
 
     private static Side NextSumInputSide(SumElement sum)
