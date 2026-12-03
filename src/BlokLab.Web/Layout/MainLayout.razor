@@ -14,13 +14,19 @@
         <ThemeToggle @bind-Mode="_theme" />
     </header>
     <main class="content">
-        @Body
+        <PageErrorBoundary @ref="_errorBoundary">
+            @Body
+        </PageErrorBoundary>
     </main>
     <AppFooter />
 </div>
 
 @code {
     private ThemeMode _theme = ThemeMode.System;
+    private PageErrorBoundary? _errorBoundary;
+
+    // A new page (Body) after an error: show it instead of the old error.
+    protected override void OnParametersSet() => _errorBoundary?.Recover();
 
     // No attribute in the system mode: the CSS then follows prefers-color-scheme.
     private string? ThemeAttribute => _theme switch

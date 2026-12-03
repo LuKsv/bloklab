@@ -282,12 +282,58 @@ h1:focus {
     cursor: pointer;
 }
 
-.blazor-error-boundary {
-    padding: 1rem;
-    background: #b32121;
-    color: #ffffff;
+/* Błąd w treści strony (ErrorBoundary w MainLayout, komponent ErrorPanel) */
+
+.error-panel {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: var(--bl-space-5);
+    border: 1px solid var(--bl-border);
+    border-left: 4px solid var(--bl-hl-replaced);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
 }
 
-.blazor-error-boundary::after {
-    content: "Ta część strony nie działa. Odśwież stronę.";
+.error-title {
+    margin: 0 0 var(--bl-space-3);
+    font-size: 1.35rem;
+    line-height: 1.3;
+}
+
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bl-space-4);
+    margin: var(--bl-space-4) 0;
+}
+
+.button-primary {
+    padding: var(--bl-space-2) var(--bl-space-4);
+    border: none;
+    border-radius: var(--bl-radius);
+    background: var(--bl-accent);
+    color: var(--bl-accent-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.error-details summary {
+    cursor: pointer;
+    color: var(--bl-text-muted);
+}
+
+.error-details textarea {
+    display: block;
+    width: 100%;
+    margin-top: var(--bl-space-2);
+    padding: var(--bl-space-2);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-bg);
+    color: var(--bl-text);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 0.8rem;
+    resize: vertical;
 }

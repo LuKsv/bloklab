@@ -8,6 +8,7 @@ public static class Ui
     public const string HomeLinkLabel = "BlokLab: strona główna";
     public const string MainMenuLabel = "Menu główne";
     public const string RepositoryUrl = "https://github.com/LuKsv/bloklab";
+    public const string IssuesUrl = RepositoryUrl + "/issues/new";
 
     // Theme switch (top bar)
     public const string ThemeLabel = "Motyw";
@@ -15,6 +16,14 @@ public static class Ui
     public const string ThemeLight = "jasny";
     public const string ThemeDark = "ciemny";
     public const string ThemeToggleTitle = "Zmień motyw: systemowy, jasny, ciemny";
+
+    // Error in a page (ErrorBoundary)
+    public const string ErrorTitle = "Coś poszło nie tak. Twoja praca jest bezpieczna.";
+    public const string ErrorHint = "Kliknij „Spróbuj ponownie”. Jeśli błąd się powtarza, skopiuj szczegóły i zgłoś problem.";
+    public const string ErrorRetry = "Spróbuj ponownie";
+    public const string ErrorReport = "Zgłoś problem na GitHubie";
+    public const string ErrorDetailsSummary = "Szczegóły techniczne (do zgłoszenia błędu)";
+    public const string ErrorDetailsLabel = "Szczegóły błędu do skopiowania";
 
     // Footer
     public const string FooterVersion = "wersja";

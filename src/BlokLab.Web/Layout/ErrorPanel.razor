@@ -1,0 +1,25 @@
+<section class="error-panel" role="alert">
+    <h1 class="error-title">@Ui.ErrorTitle</h1>
+    <p>@Ui.ErrorHint</p>
+    <div class="error-actions">
+        <button type="button" class="button-primary" @onclick="OnRetry">@Ui.ErrorRetry</button>
+        <a href="@Ui.IssuesUrl" target="_blank" rel="noopener">@Ui.ErrorReport</a>
+    </div>
+    <details class="error-details">
+        <summary>@Ui.ErrorDetailsSummary</summary>
+        <textarea readonly rows="8" aria-label="@Ui.ErrorDetailsLabel">@Details</textarea>
+    </details>
+</section>
+
+@code {
+    /// <summary>The error that stopped the page.</summary>
+    [Parameter, EditorRequired]
+    public Exception Error { get; set; } = default!;
+
+    /// <summary>Called by the retry button: render the page again.</summary>
+    [Parameter]
+    public EventCallback OnRetry { get; set; }
+
+    // Technical details for a bug report: type, message and stack trace of the error.
+    private string Details => Error.ToString();
+}

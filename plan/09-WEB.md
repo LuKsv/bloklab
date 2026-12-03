@@ -21,7 +21,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: `Ui.cs`: wszystkie napisy interfejsu po polsku w jednym miejscu (stałe pogrupowane tematycznie), użyte w istniejących komponentach; zasada w AGENTS.md §4.
   Gotowe, gdy: w plikach `.razor` nie ma napisów na sztywno (poza nazwami własnymi).
 
-- [ ] **WEB-005** Obsługa błędów — M1 — po: WEB-001
+- [x] **WEB-005** Obsługa błędów — M1 — po: WEB-001
   Zrób: `ErrorBoundary` wokół treści strony; przyjazny komunikat „Coś poszło nie tak. Twoja praca jest bezpieczna.”, przycisk „Spróbuj ponownie”, szczegóły do skopiowania.
   Gotowe, gdy: test bUnit z komponentem rzucającym wyjątek.
 
