@@ -25,6 +25,12 @@ public static class Ui
     public const string ErrorDetailsSummary = "Szczegóły techniczne (do zgłoszenia błędu)";
     public const string ErrorDetailsLabel = "Szczegóły błędu do skopiowania";
 
+    // Formulas (MathView)
+    public const string CopyAsText = "Kopiuj jako tekst";
+    public const string CopyAsLatex = "Kopiuj jako LaTeX";
+    public const string Copied = "Skopiowano.";
+    public const string CopyFailed = "Nie udało się skopiować. Zaznacz wzór i naciśnij Ctrl+C.";
+
     // Footer
     public const string FooterVersion = "wersja";
     public const string FooterCommit = "commit";

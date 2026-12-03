@@ -52,6 +52,54 @@ math {
     font-family: var(--bl-font-math);
 }
 
+/* Wzory (MathView) */
+
+.math-view math {
+    font-size: 1.1em;
+}
+
+.math-block {
+    margin: var(--bl-space-4) 0;
+    text-align: center;
+}
+
+.math-block math {
+    font-size: 1.35em;
+}
+
+.math-copy {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bl-space-2);
+    margin-left: var(--bl-space-3);
+    font-size: 0.8rem;
+}
+
+.math-block .math-copy {
+    display: flex;
+    justify-content: center;
+    margin: var(--bl-space-2) 0 0;
+}
+
+.math-copy button {
+    padding: 2px var(--bl-space-2);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.math-copy button:hover {
+    border-color: var(--bl-accent);
+}
+
+.math-copy-status {
+    color: var(--bl-text-muted);
+}
+
 *, *::before, *::after {
     box-sizing: border-box;
 }

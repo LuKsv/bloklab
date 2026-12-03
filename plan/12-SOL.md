@@ -4,7 +4,7 @@ Cel: rozwiązanie czytelne jak w dobrym zeszycie: wynik, kroki z rysunkami, Maso
 Dokumenty: docs/UX.md §4–5, docs/MATH.md §7–8.
 Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#.
 
-- [ ] **SOL-001** Komponent wzoru (MathView) — M1 — po: WEB-001, ALG-027
+- [x] **SOL-001** Komponent wzoru (MathView) — M1 — po: WEB-001, ALG-027
   Zrób: `MathView` wyświetla `MathNode` (MathML przez `MarkupString`), w linii lub blokowo; przycisk kopiowania (tekst, LaTeX); style czcionki matematycznej.
   Gotowe, gdy: test bUnit (znacznik `<math>`). Sprawdź: ułamek piętrowy wygląda poprawnie w Chrome i Firefoksie.
 

@@ -1,0 +1,47 @@
+@using BlokLab.Algebra.Display
+@using BlokLab.Web.Services
+@inject BrowserApi Browser
+
+@if (Block)
+{
+    <div class="math-view math-block">
+        @Formula
+        @CopyBar
+    </div>
+}
+else
+{
+    <span class="math-view">@Formula@CopyBar</span>
+}
+
+@code {
+    /// <summary>The formula to show.</summary>
+    [Parameter, EditorRequired]
+    public MathNode Node { get; set; } = default!;
+
+    /// <summary>A formula on its own line (larger, centred); otherwise inside the text.</summary>
+    [Parameter]
+    public bool Block { get; set; }
+
+    /// <summary>Show the buttons that copy the formula as text and as LaTeX.</summary>
+    [Parameter]
+    public bool Copyable { get; set; }
+
+    private string? _status;
+
+    // The markup comes from MathMLFormatter (XElement), so every text in it is escaped.
+    private MarkupString Formula => new(MathMLFormatter.Format(Node, Block));
+
+    private RenderFragment? CopyBar => Copyable ? @<span class="math-copy">
+        <button type="button" @onclick="CopyText">@Ui.CopyAsText</button>
+        <button type="button" @onclick="CopyLatex">@Ui.CopyAsLatex</button>
+        <span class="math-copy-status" role="status">@_status</span>
+    </span> : null;
+
+    private Task CopyText() => Copy(TextFormatter.Format(Node));
+
+    private Task CopyLatex() => Copy(LatexFormatter.Format(Node));
+
+    private async Task Copy(string text) =>
+        _status = await Browser.CopyTextAsync(text) ? Ui.Copied : Ui.CopyFailed;
+}
