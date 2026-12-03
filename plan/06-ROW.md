@@ -4,7 +4,7 @@ Cel: druga, niezależna metoda rozwiązania (kontrola Masona) i rozwiązanie „
 Dokumenty: docs/MATH.md §5 i §9.
 Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Equations`).
 
-- [ ] **ROW-001** Równania sygnałów — M2 — po: MAS-002
+- [x] **ROW-001** Równania sygnałów — M2 — po: MAS-002
   Zrób: `SignalEquations.Build(diagram)` wg docs/MATH.md §5: niewiadome to sygnały za sumatorami i sygnały wyjść; łańcuchy bloków wstawiamy jako iloczyny. Nazwy: wyjście po nazwie (także gdy leży wprost za sumatorem), etykieta przewodu, inaczej `E1, E2…` w kolejności toru głównego.
   Gotowe, gdy: przykład 06: E1 = U − H1·Y, E2 = G1·E1 + Z, Y = G2·E2; przykład 04: E1 = U − G1H1·E1, E2 = G1·E1 − H2·Y, Y = G2·E2.
 
