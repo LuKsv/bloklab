@@ -17,7 +17,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: zmienne CSS `--bl-…` (kolory, odstępy, czcionki, kolory wyróżnień z docs/UX.md §3) jako tokeny wspólne z wersją Forms: nazwy i wartości wpisz do tabeli w docs/UX.md §9.1 (D11), motyw jasny i ciemny (`prefers-color-scheme` + przełącznik w pasku), czcionka interfejsu systemowa, czcionka wzorów (`math` z rozsądnym zapasem).
   Gotowe, gdy: kontrast tekstu ≥ 4,5:1 w obu motywach. Sprawdź: przełącznik zmienia motyw.
 
-- [ ] **WEB-004** Napisy interfejsu — M1 — po: WEB-001
+- [x] **WEB-004** Napisy interfejsu — M1 — po: WEB-001
   Zrób: `Ui.cs`: wszystkie napisy interfejsu po polsku w jednym miejscu (stałe pogrupowane tematycznie), użyte w istniejących komponentach; zasada w AGENTS.md §4.
   Gotowe, gdy: w plikach `.razor` nie ma napisów na sztywno (poza nazwami własnymi).
 

@@ -22,23 +22,10 @@ internal static partial class ThemeTokens
 
     private static Dictionary<string, (string, string)> Load()
     {
-        string css = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "BlokLab.Web", "wwwroot", "css", "app.css"));
+        string css = File.ReadAllText(RepositoryFiles.PathOf("src/BlokLab.Web/wwwroot/css/app.css"));
         return TokenPattern().Matches(css).ToDictionary(
             m => m.Groups["name"].Value,
             m => (m.Groups["light"].Value.ToLowerInvariant(), m.Groups["dark"].Value.ToLowerInvariant()));
-    }
-
-    private static string RepositoryRoot()
-    {
-        for (DirectoryInfo? dir = new(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "BlokLab.slnx")))
-            {
-                return dir.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("BlokLab.slnx not found above the test directory.");
     }
 
     private static double Luminance(string hex)
