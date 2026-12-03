@@ -129,7 +129,8 @@ public class AlgebraPerformanceTests(ITestOutputHelper output)
             }
 
             Assert.Equal((c * Polynomial.Gcd(a, b)).PrimitivePart(), gcd);
-            Assert.True(best < 50, $"gcd took {best} ms for ({a})({c}), ({b})({c})");
+            int limit = 50 * DebugSlack;
+            Assert.True(best < limit, $"gcd took {best} ms for ({a})({c}), ({b})({c}); the limit is {limit} ms.");
         }
     }
 
