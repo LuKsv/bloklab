@@ -185,6 +185,66 @@ public sealed record Diagram
         return Copy(elements: Elements.SetItem(index, Elements[index] with { Name = name }));
     }
 
+    /// <summary>Returns the wire entering a port, or null when the input is not connected.</summary>
+    /// <exception cref="DiagramException">The element or input port does not exist.</exception>
+    public Wire? IncomingWire(PortRef input)
+    {
+        EnsurePort(input, PortDirection.Input);
+        return Wires.FirstOrDefault(wire => wire.To == input);
+    }
+
+    /// <summary>Returns wires leaving a port in connection order.</summary>
+    /// <exception cref="DiagramException">The element or output port does not exist.</exception>
+    public ImmutableArray<Wire> OutgoingWires(PortRef output)
+    {
+        EnsurePort(output, PortDirection.Output);
+        return [.. Wires.Where(wire => wire.From == output)];
+    }
+
+    /// <summary>
+    /// Finds the element that generated the signal entering an input, walking backwards through any pickoff nodes.
+    /// Returns null if the input, or the upstream side of a pickoff, is not connected.
+    /// </summary>
+    /// <exception cref="DiagramException">The element or input port does not exist, or pickoff nodes form a cycle.</exception>
+    public Element? SignalSource(string elementId, int inputIndex)
+    {
+        PortRef input = PortRef.In(elementId, inputIndex);
+        Wire? wire = IncomingWire(input);
+        HashSet<string> visitedBranches = [];
+        while (wire is not null)
+        {
+            Element source = FindElement(wire.From.ElementId);
+            if (source is not BranchElement)
+            {
+                return source;
+            }
+
+            if (!visitedBranches.Add(source.Id))
+            {
+                throw new DiagramException("Nie można ustalić źródła sygnału: węzły zaczepowe tworzą zamknięty łańcuch.");
+            }
+
+            wire = IncomingWire(PortRef.In(source.Id));
+        }
+
+        return null;
+    }
+
+    /// <summary>Returns distinct elements reached directly by this element's wires, in wire order.</summary>
+    /// <exception cref="DiagramException">No element has the given id.</exception>
+    public ImmutableArray<Element> Successors(string elementId) => Neighbours(elementId, successors: true);
+
+    /// <summary>Returns distinct elements connected directly into this element, in wire order.</summary>
+    /// <exception cref="DiagramException">No element has the given id.</exception>
+    public ImmutableArray<Element> Predecessors(string elementId) => Neighbours(elementId, successors: false);
+
+    /// <summary>Finds an element by its exact, case-sensitive name, or returns null.</summary>
+    public Element? FindByName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return Elements.FirstOrDefault(element => element.Name == name);
+    }
+
     private Diagram Copy(
         ImmutableArray<Element>? elements = null,
         ImmutableArray<Wire>? wires = null,
@@ -206,6 +266,42 @@ public sealed record Diagram
 
     private Element FindElement(string elementId) => Elements.FirstOrDefault(element => element.Id == elementId)
         ?? throw new DiagramException($"Nie znaleziono elementu o Id „{elementId}”.");
+
+    private void EnsurePort(PortRef port, PortDirection direction)
+    {
+        if (port.Direction != direction)
+        {
+            string message = direction == PortDirection.Input
+                ? "Wskazano port wyjściowy zamiast wejściowego."
+                : "Wskazano port wejściowy zamiast wyjściowego.";
+            throw new DiagramException(message);
+        }
+
+        Element element = FindElement(port.ElementId);
+        if (!element.Ports().Any(candidate => candidate.Reference == port))
+        {
+            string expected = direction == PortDirection.Input ? "wejściowego" : "wyjściowego";
+            throw new DiagramException($"Element „{element.Name}” nie ma wskazanego portu {expected}.");
+        }
+    }
+
+    private ImmutableArray<Element> Neighbours(string elementId, bool successors)
+    {
+        _ = FindElement(elementId);
+        HashSet<string> seen = [];
+        ImmutableArray<Element>.Builder result = ImmutableArray.CreateBuilder<Element>();
+        foreach (Wire wire in Wires)
+        {
+            string candidateId = successors ? wire.To.ElementId : wire.From.ElementId;
+            string currentId = successors ? wire.From.ElementId : wire.To.ElementId;
+            if (currentId == elementId && seen.Add(candidateId))
+            {
+                result.Add(FindElement(candidateId));
+            }
+        }
+
+        return result.ToImmutable();
+    }
 
     private void EnsureNameAvailable(string name, string? exceptId = null)
     {

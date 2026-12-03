@@ -16,7 +16,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `Wire`, niezmienny `Diagram` (elementy w kolejności dodania, przewody, `Title`, `Values` dla parametrów, `Expectations`); metody `AddElement`, `RemoveElement` (z przewodami), `Connect` (port istnieje, wejście wolne, z wyjścia najwyżej jeden przewód poza `BranchElement`), `Disconnect`, `MoveElement`, `ReplaceElement`, `Rename` (unikalność, reguły nazw); Id `e1, e2…`, `w1, w2…`; błędy jako `DiagramException` z komunikatem po polsku.
   Gotowe, gdy: przykład 01 zbudowany przez API; błędne połączenia odrzucone z czytelnym komunikatem.
 
-- [ ] **MOD-004** Zapytania o połączenia — M2 — po: MOD-003
+- [x] **MOD-004** Zapytania o połączenia — M2 — po: MOD-003
   Zrób: `IncomingWire(PortRef)`, `OutgoingWires(PortRef)`, `SignalSource(elementId, inputIndex)` (przechodzi przez rozgałęzienia do elementu, który wytwarza sygnał), `Successors`, `Predecessors`, `FindByName`.
   Gotowe, gdy: testy na przykładach 01 i 07 zbudowanych w C#.
 
