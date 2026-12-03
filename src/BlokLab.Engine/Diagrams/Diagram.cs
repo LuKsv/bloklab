@@ -253,6 +253,51 @@ public sealed record Diagram
         return Elements.FirstOrDefault(element => element.Name == name);
     }
 
+    /// <summary>Inserts pickoff nodes for shared outputs and merges directly connected pickoff nodes.</summary>
+    public Diagram NormalizeBranches()
+    {
+        Diagram result = this;
+        foreach (Element source in result.Elements.Where(element => element is not BranchElement).ToArray())
+        {
+            ImmutableArray<Wire> outgoing = result.Wires.Where(wire => wire.From == PortRef.Out(source.Id)).ToImmutableArray();
+            if (outgoing.Length < 2)
+            {
+                continue;
+            }
+
+            string branchId = NextId("e", result.Elements.Select(element => element.Id));
+            string branchName = Naming.NextBranchName(result);
+            BranchElement branch = new(branchId, branchName, new GridPoint(checked(source.Position.X + 1), source.Position.Y));
+            ImmutableArray<Wire>.Builder wires = ImmutableArray.CreateBuilder<Wire>(result.Wires.Length + 1);
+            foreach (Wire wire in result.Wires)
+            {
+                wires.Add(wire.From == PortRef.Out(source.Id) ? wire with { From = PortRef.Out(branchId) } : wire);
+            }
+
+            wires.Add(new Wire(NextId("w", result.Wires.Select(wire => wire.Id)), PortRef.Out(source.Id), PortRef.In(branchId), [], null));
+            result = result.Copy(elements: result.Elements.Add(branch), wires: wires.ToImmutable());
+        }
+
+        while (true)
+        {
+            Wire? link = result.Wires.FirstOrDefault(wire =>
+                result.Elements.FirstOrDefault(element => element.Id == wire.From.ElementId) is BranchElement
+                && result.Elements.FirstOrDefault(element => element.Id == wire.To.ElementId) is BranchElement);
+            if (link is null)
+            {
+                return result;
+            }
+
+            string parentId = link.From.ElementId;
+            string childId = link.To.ElementId;
+            ImmutableArray<Wire> wires = [.. result.Wires
+                .Where(wire => wire.Id != link.Id)
+                .Select(wire => wire.From.ElementId == childId ? wire with { From = PortRef.Out(parentId) } : wire)];
+            ImmutableArray<Element> elements = [.. result.Elements.Where(element => element.Id != childId)];
+            result = result.Copy(elements: elements, wires: wires);
+        }
+    }
+
     private Diagram Copy(
         ImmutableArray<Element>? elements = null,
         ImmutableArray<Wire>? wires = null,

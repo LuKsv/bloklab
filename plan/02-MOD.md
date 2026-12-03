@@ -36,7 +36,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `BlockValues`: parsowanie wartości bloków i parametrów do `RationalFunction` (pamięć podręczna po tekście), lista symboli bez wartości, podstawianie parametrów do wartości bloków.
   Gotowe, gdy: testy na schematach jak w przykładach 09, 12 i 13.
 
-- [ ] **MOD-009** Normalizacja rozgałęzień — M2 — po: MOD-004
+- [x] **MOD-009** Normalizacja rozgałęzień — M2 — po: MOD-004
   Zrób: `Diagram.NormalizeBranches()`: jeśli wyjście elementu innego niż rozgałęzienie ma kilka przewodów (np. dane z JSON), wstaw `BranchElement`; rozgałęzienie zasilane wprost z innego rozgałęzienia scal z nim.
   Gotowe, gdy: testy obu przypadków; transmitancje bez zmian (sprawdzisz w MAS, tu: struktura).
 
