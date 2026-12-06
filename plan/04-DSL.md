@@ -37,6 +37,6 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Script`).
   Gotowe, gdy: każdy przykład z docs/DSL.md wczytuje się w teście.
   Decyzja D12: przykład pozycji `@Nazwa x,y [odwrócony]` sprawdza dopiero DSL-007, który wprowadza tę składnię.
 
-- [ ] **DSL-009** Drukarka: łańcuchy i stały tekst — M3 — po: DSL-006
+- [x] **DSL-009** Drukarka: łańcuchy i stały tekst — M3 — po: DSL-006
   Zrób: `BlokScriptPrinter` wypisuje dziś każde połączenie w osobnej linii, a docs/DSL.md §9 wymaga łańcucha toru głównego, potem sprzężeń. Do tego tekst ustala się dopiero po drugim przejściu: `Print(Parse(Print(d))) ≠ Print(d)` w około połowie losowych schematów (parser tworzy elementy w kolejności pierwszego użycia w łańcuchach, a drukarka deklaruje je w kolejności schematu). Widok „Tekst” w edytorze (synchronizacja w obie strony) potrzebuje stałego tekstu.
   Gotowe, gdy: przykłady drukują się łańcuchami jak w docs/DSL.md §1; test na 500 losowych schematach: `Print(Parse(Print(d))) == Print(d)` i transmitancje bez zmian.

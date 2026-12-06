@@ -1,5 +1,6 @@
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Script;
+using BlokLab.Engine.Diagrams.SignalFlow;
 
 namespace BlokLab.Engine.Tests.Diagrams.Script;
 
@@ -34,6 +35,57 @@ public class BlokScriptPrinterTests
         Assert.True(printed.IndexOf("K_p =", StringComparison.Ordinal) < printed.IndexOf("T =", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Print_DslDocumentationExample_UsesForwardAndFeedbackChains()
+    {
+        const string Script = "tytuł: Pętla z zakłóceniem\nwejścia: U, Z\nwyjścia: Y\n\nU -> S1 -> G1 -> +S2 -> G2 -> P1 -> Y\nZ -> +S2\nP1 -> H1 -> -S1\n\nG1 = 10/(s+1)\nH1 = 0,5\n";
+        Diagram diagram = BlokScriptParser.Parse(Script);
+
+        string printed = BlokScriptPrinter.Print(diagram);
+
+        Assert.True(printed.Contains("U -> +S1 -> G1 -> +S2 -> G2 -> P1 -> Y", StringComparison.Ordinal), printed);
+        Assert.Contains("Z -> +S2", printed);
+        Assert.Contains("P1 -> H1 -> -S1", printed);
+    }
+
+    [Fact]
+    public void Print_FiveHundredGeneratedDiagrams_IsStableAndPreservesTransfers()
+    {
+        const int Seed = 20261208;
+        Random random = new(Seed);
+        for (int index = 0; index < 500; index++)
+        {
+            int blockCount = 1 + random.Next(8);
+            int loopCount = random.Next(blockCount + 1);
+            int interlockingLoopCount = random.Next(loopCount + 1);
+            int diagramSeed = random.Next();
+            RandomDiagramOptions options = new(blockCount, loopCount, interlockingLoopCount);
+            Diagram diagram = new RandomDiagramGenerator(diagramSeed, options).Generate();
+            string printed = BlokScriptPrinter.Print(diagram);
+
+            try
+            {
+                Diagram reparsed = BlokScriptParser.Parse(printed);
+                Assert.Equal(printed, BlokScriptPrinter.Print(reparsed));
+                foreach (InputElement input in diagram.Elements.OfType<InputElement>())
+                {
+                    foreach (OutputElement output in diagram.Elements.OfType<OutputElement>())
+                    {
+                        Assert.Equal(
+                            MasonSolver.Solve(diagram, input.Name, output.Name).Result,
+                            MasonSolver.Solve(reparsed, input.Name, output.Name).Result);
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                throw new InvalidOperationException(
+                    $"Seed {Seed}, seed schematu {diagramSeed}, diagram {index}, opcje {options}:\n{printed}",
+                    exception);
+            }
+        }
+    }
+
     private static void AssertDiagramStructure(Diagram expected, Diagram actual)
     {
         Assert.Equal(expected.Title, actual.Title);
@@ -57,12 +109,15 @@ public class BlokScriptPrinterTests
         Assert.Equal(Wires(expected), Wires(actual));
     }
 
-    private static IEnumerable<(string Source, string Target, int TargetIndex, Sign? Sign)> Wires(Diagram diagram) =>
+    private static IEnumerable<(string Source, string Target, Sign? Sign)> Wires(Diagram diagram) =>
         diagram.Wires.Select(wire =>
         {
             string source = diagram.Elements.Single(element => element.Id == wire.From.ElementId).Name;
             Element target = diagram.Elements.Single(element => element.Id == wire.To.ElementId);
             Sign? sign = target is SumElement sum ? sum.Inputs[wire.To.Index].Sign : null;
-            return (source, target.Name, wire.To.Index, sign);
-        });
+            return (Source: source, Target: target.Name, Sign: sign);
+        })
+        .OrderBy(wire => wire.Source, StringComparer.Ordinal)
+        .ThenBy(wire => wire.Target, StringComparer.Ordinal)
+        .ThenBy(wire => wire.Sign);
 }

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using BlokLab.Engine.Diagrams;
 
 namespace BlokLab.Engine.Diagrams.Script;
@@ -5,7 +6,7 @@ namespace BlokLab.Engine.Diagrams.Script;
 /// <summary>Writes diagrams as deterministic canonical BlokScript.</summary>
 public static class BlokScriptPrinter
 {
-    /// <summary>Prints declarations, each connection, values and expected transfers in stable order.</summary>
+    /// <summary>Prints declarations, main paths, remaining connection chains, values and expected transfers deterministically.</summary>
     public static string Print(Diagram diagram)
     {
         ArgumentNullException.ThrowIfNull(diagram);
@@ -21,12 +22,48 @@ public static class BlokScriptPrinter
         AddDeclaration("węzły", diagram.Elements.OfType<BranchElement>().Select(element => element.Name));
         AddDeclaration("bloki", diagram.Elements.OfType<BlockElement>().Select(element => element.Name));
 
-        foreach (Wire wire in diagram.Wires)
+        Dictionary<string, Element> elementsById = diagram.Elements.ToDictionary(element => element.Id, StringComparer.Ordinal);
+        HashSet<string> printedWireIds = new(StringComparer.Ordinal);
+        foreach (OutputElement output in diagram.Elements.OfType<OutputElement>().OrderBy(element => element.Name, StringComparer.Ordinal))
         {
-            Element source = diagram.Elements.First(element => element.Id == wire.From.ElementId);
-            Element target = diagram.Elements.First(element => element.Id == wire.To.ElementId);
-            string sign = target is SumElement sum && sum.Inputs[wire.To.Index].Sign == Sign.Minus ? "-" : "";
-            lines.Add($"{source.Name} -> {sign}{target.Name}");
+            ImmutableArray<Wire> path = FindMainPath(diagram, elementsById, output);
+            List<Wire> chain = [];
+            foreach (Wire wire in path)
+            {
+                if (!printedWireIds.Add(wire.Id))
+                {
+                    AddChain(chain);
+                    chain.Clear();
+                    continue;
+                }
+
+                chain.Add(wire);
+            }
+
+            AddChain(chain);
+        }
+
+        List<Wire> remaining = [.. diagram.Wires.Where(wire => !printedWireIds.Contains(wire.Id))];
+        while (remaining.Count > 0)
+        {
+            Wire start = FindRemainingStart(remaining, elementsById);
+            List<Wire> chain = [];
+            Wire current = start;
+            while (true)
+            {
+                chain.Add(current);
+                remaining.Remove(current);
+                Element target = elementsById[current.To.ElementId];
+                Wire[] next = [.. remaining.Where(wire => wire.From.ElementId == target.Id)];
+                if (next.Length != 1)
+                {
+                    break;
+                }
+
+                current = next[0];
+            }
+
+            AddChain(chain);
         }
 
         foreach (BlockElement block in diagram.Elements.OfType<BlockElement>().Where(block => block.Value is not null))
@@ -46,13 +83,119 @@ public static class BlokScriptPrinter
 
         return string.Join('\n', lines);
 
+        void AddChain(List<Wire> chain)
+        {
+            if (chain.Count == 0)
+            {
+                return;
+            }
+
+            List<string> parts = [elementsById[chain[0].From.ElementId].Name];
+            foreach (Wire wire in chain)
+            {
+                Element target = elementsById[wire.To.ElementId];
+                string sign = target is SumElement sum
+                    ? sum.Inputs[wire.To.Index].Sign == Sign.Minus ? "-" : "+"
+                    : "";
+                parts.Add(sign + target.Name);
+            }
+
+            lines.Add(string.Join(" -> ", parts));
+        }
+
         void AddDeclaration(string keyword, IEnumerable<string> names)
         {
-            string[] declared = [.. names];
+            string[] declared = [.. names.Order(StringComparer.Ordinal)];
             if (declared.Length > 0)
             {
                 lines.Add($"{keyword}: {string.Join(", ", declared)}");
             }
         }
     }
+
+    private static ImmutableArray<Wire> FindMainPath(
+        Diagram diagram,
+        Dictionary<string, Element> elementsById,
+        OutputElement output)
+    {
+        foreach (InputElement input in diagram.Elements.OfType<InputElement>().OrderBy(element => element.Name, StringComparer.Ordinal))
+        {
+            PriorityQueue<string, (int Distance, int SumPortOrder, int Sequence)> pending = new();
+            Dictionary<string, (int Distance, int SumPortOrder)> bestPriority = new(StringComparer.Ordinal)
+            {
+                [input.Id] = (0, 0),
+            };
+            Dictionary<string, (string PreviousId, Wire Wire)> previous = new(StringComparer.Ordinal);
+            int sequence = 0;
+            pending.Enqueue(input.Id, (0, 0, sequence++));
+
+            while (pending.TryDequeue(out string? currentId, out (int Distance, int SumPortOrder, int Sequence) priority))
+            {
+                if (bestPriority[currentId] != (priority.Distance, priority.SumPortOrder))
+                {
+                    continue;
+                }
+
+                if (currentId == output.Id)
+                {
+                    List<Wire> path = [];
+                    string targetId = output.Id;
+                    while (targetId != input.Id)
+                    {
+                        (string previousId, Wire wire) = previous[targetId];
+                        path.Add(wire);
+                        targetId = previousId;
+                    }
+
+                    path.Reverse();
+                    return [.. path];
+                }
+
+                if (elementsById[currentId] is OutputElement)
+                {
+                    continue;
+                }
+
+                foreach (Wire wire in diagram.OutgoingWires(PortRef.Out(currentId))
+                    .OrderBy(candidate => elementsById[candidate.To.ElementId].Name, StringComparer.Ordinal)
+                    .ThenBy(candidate => candidate.To.Index))
+                {
+                    Element target = elementsById[wire.To.ElementId];
+                    int distance = priority.Distance + 1;
+                    int sumPortOrder = priority.SumPortOrder + (target is SumElement ? wire.To.Index : 0);
+                    if (!bestPriority.TryGetValue(target.Id, out (int Distance, int SumPortOrder) best)
+                        || (distance, sumPortOrder).CompareTo(best) < 0)
+                    {
+                        bestPriority[target.Id] = (distance, sumPortOrder);
+                        previous[target.Id] = (currentId, wire);
+                        pending.Enqueue(target.Id, (distance, sumPortOrder, sequence++));
+                    }
+                }
+            }
+        }
+
+        return [];
+    }
+
+    private static Wire FindRemainingStart(List<Wire> remaining, Dictionary<string, Element> elementsById)
+    {
+        HashSet<string> sourcesWithIncoming = remaining.Select(wire => wire.To.ElementId).ToHashSet(StringComparer.Ordinal);
+        return remaining
+            .OrderBy(wire => sourcesWithIncoming.Contains(wire.From.ElementId) ? 1 : 0)
+            .ThenBy(wire => SourcePriority(elementsById[wire.From.ElementId]))
+            .ThenBy(wire => elementsById[wire.From.ElementId].Name, StringComparer.Ordinal)
+            .ThenBy(wire => elementsById[wire.To.ElementId].Name, StringComparer.Ordinal)
+            .ThenBy(wire => wire.From.Index)
+            .ThenBy(wire => wire.To.Index)
+            .First();
+    }
+
+    private static int SourcePriority(Element source) => source switch
+    {
+        InputElement => 0,
+        BranchElement => 1,
+        BlockElement => 2,
+        SumElement => 3,
+        _ => 4,
+    };
 }
