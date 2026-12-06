@@ -50,8 +50,24 @@ public static class DiagramJson
             throw new FormatException($"Wersja pliku schematu ({document.Version}) nie jest obsługiwana. Obsługiwana wersja: 1.");
         }
 
+        try
+        {
+            return Build(document).NormalizeBranches();
+        }
+        catch (DiagramException exception)
+        {
+            throw new FormatException($"Plik schematu jest uszkodzony: {exception.Message}", exception);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new FormatException("Plik schematu zawiera niepoprawne dane. Zapisz schemat ponownie w BlokLab.", exception);
+        }
+    }
+
+    private static Diagram Build(DiagramDocument document)
+    {
         Diagram result = Diagram.Empty.WithTitle(document.Title ?? "");
-        foreach (ElementDto item in document.Elements ?? [])
+        foreach (ElementDto item in NotNull(document.Elements))
         {
             Element element = item.Kind switch
             {
@@ -59,19 +75,19 @@ public static class DiagramJson
                 "output" => new OutputElement(Required(item.Id), Required(item.Name), new GridPoint(item.X, item.Y)),
                 "block" => new BlockElement(Required(item.Id), Required(item.Name), new GridPoint(item.X, item.Y), item.Value, ParseEnum<Orientation>(item.Orientation)),
                 "sum" => new SumElement(Required(item.Id), Required(item.Name), new GridPoint(item.X, item.Y),
-                    [.. (item.Inputs ?? []).Select(input => new SumInput(ParseEnum<Sign>(input.Sign), ParseEnum<Side>(input.Side)))], ParseEnum<Orientation>(item.Orientation)),
+                    [.. NotNull(item.Inputs).Select(input => new SumInput(ParseEnum<Sign>(input.Sign), ParseEnum<Side>(input.Side)))], ParseEnum<Orientation>(item.Orientation)),
                 "branch" => new BranchElement(Required(item.Id), Required(item.Name), new GridPoint(item.X, item.Y)),
                 _ => throw new FormatException($"Nieznany rodzaj elementu schematu: „{item.Kind}”."),
             };
             result = result.AddElement(element);
         }
 
-        foreach (WireDto item in document.Wires ?? [])
+        foreach (WireDto item in NotNull(document.Wires))
         {
             result = result.WithWire(new Wire(Required(item.Id),
                 new PortRef(Required(item.FromElementId), ParseEnum<PortDirection>(item.FromDirection), item.FromIndex),
                 new PortRef(Required(item.ToElementId), ParseEnum<PortDirection>(item.ToDirection), item.ToIndex),
-                [.. (item.Waypoints ?? []).Select(point => new GridPoint(point.X, point.Y))], item.Label));
+                [.. NotNull(item.Waypoints).Select(point => new GridPoint(point.X, point.Y))], item.Label));
         }
 
         foreach ((string name, string value) in document.Values ?? [])
@@ -79,7 +95,7 @@ public static class DiagramJson
             result = result.WithValue(name, value);
         }
 
-        return result.WithExpectations((document.Expectations ?? []).Select(item =>
+        return result.WithExpectations(NotNull(document.Expectations).Select(item =>
             new DiagramExpectation(Required(item.OutputName), Required(item.InputName), Required(item.Expression),
                 item.Mode is null ? DiagramExpectationMode.Symbolic : ParseEnum<DiagramExpectationMode>(item.Mode))));
     }
@@ -132,6 +148,12 @@ public static class DiagramJson
         Enum.TryParse(value, ignoreCase: false, out T parsed) && Enum.IsDefined(parsed)
             ? parsed
             : throw new FormatException($"Nieznana wartość „{value}” w pliku schematu.");
+
+    // The DTO lists are declared without nulls, but a damaged file can still contain them.
+    private static List<T> NotNull<T>(List<T>? items) where T : class =>
+        items is null ? []
+        : items.Any(item => item is null) ? throw new FormatException("Plik schematu zawiera pustą pozycję (null) na liście. Zapisz schemat ponownie w BlokLab.")
+        : items;
 
     private static string Required(string? value) => value ?? throw new FormatException("W pliku schematu brakuje wymaganej wartości.");
 }

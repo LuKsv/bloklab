@@ -63,3 +63,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
 - [x] **MOD-015** Parametry zależne od parametrów — M2 — po: MOD-008
   Zrób: `BlockValues.Resolve` podstawia tylko jeden poziom: dla `G1 = K/(s+1)`, `K = 2*T`, `T = 3` wynik to `2T/(s+1)` zamiast `6/(s+1)`. Podstawiaj do końca; zależność w kółko (`K = T`, `T = K`) → komunikat po polsku.
   Gotowe, gdy: test dla dwóch i trzech poziomów oraz dla zależności w kółko.
+
+- [x] **MOD-016** Odporny odczyt JSON — M2 — po: MOD-010, MOD-009
+  Zrób: `DiagramJson.Deserialize` zgłasza każdy błąd pliku jako `FormatException` z komunikatem po polsku (dziś pusty element `null` daje `NullReferenceException`, a powtórzone Id albo przewód do nieistniejącego elementu dają `DiagramException`); po odczycie `NormalizeBranches()` (plik może mieć kilka przewodów z wyjścia bloku).
+  Gotowe, gdy: testy: `null` w listach, powtórzone Id, przewód do brakującego elementu, zła nazwa parametru, kilka przewodów z jednego wyjścia; round-trip przykładów bez zmian.

@@ -89,6 +89,45 @@ public class DiagramJsonTests
         Assert.Contains("poprawny JSON", exception.Message);
     }
 
+    [Theory]
+    [InlineData("\"elements\": [", "\"elements\": [ null,", "pustą pozycję")]
+    [InlineData("\"wires\": [", "\"wires\": [ null,", "pustą pozycję")]
+    [InlineData("\"id\": \"e2\"", "\"id\": \"e1\"", "„e1” jest już zajęte")]
+    [InlineData("\"toElementId\": \"e2\"", "\"toElementId\": \"e9\"", "Nie znaleziono elementu o Id „e9”")]
+    [InlineData("\"values\": {}", "\"values\": { \"Kp\": \"1\" }", "Kp")]
+    public void Deserialize_DamagedFile_ThrowsFormatExceptionInPolish(string original, string damaged, string expectedMessage)
+    {
+        string json = DiagramJson.Serialize(BlokLab.Engine.Diagrams.Script.BlokScriptParser.Parse("wejścia: U\nwyjścia: Y\nU -> G1 -> Y"));
+        Assert.Contains(original, json, StringComparison.Ordinal);
+
+        FormatException error = Assert.Throws<FormatException>(() => DiagramJson.Deserialize(json.Replace(original, damaged, StringComparison.Ordinal)));
+
+        Assert.Contains(expectedMessage, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Deserialize_SeveralWiresFromOneBlockOutput_InsertsBranch()
+    {
+        Diagram original = BlokLab.Engine.Diagrams.Script.BlokScriptParser.Parse("wejścia: U\nwyjścia: Y, W\nU -> G1 -> P1 -> Y\nP1 -> W");
+        string blockId = original.FindByName("G1")!.Id;
+        string branchId = original.FindByName("P1")!.Id;
+        System.Text.Json.Nodes.JsonObject json = System.Text.Json.Nodes.JsonNode.Parse(DiagramJson.Serialize(original))!.AsObject();
+        System.Text.Json.Nodes.JsonArray elements = json["elements"]!.AsArray();
+        elements.Remove(elements.Single(element => element!["id"]!.GetValue<string>() == branchId));
+        System.Text.Json.Nodes.JsonArray wires = json["wires"]!.AsArray();
+        wires.Remove(wires.Single(wire => wire!["toElementId"]!.GetValue<string>() == branchId));
+        foreach (System.Text.Json.Nodes.JsonNode? wire in wires.Where(wire => wire!["fromElementId"]!.GetValue<string>() == branchId))
+        {
+            wire!["fromElementId"] = blockId;
+        }
+
+        Diagram diagram = DiagramJson.Deserialize(json.ToJsonString());
+
+        BranchElement branch = Assert.IsType<BranchElement>(Assert.Single(diagram.Elements, element => element is BranchElement));
+        Assert.Equal([branch.Id], diagram.OutgoingWires(PortRef.Out(blockId)).Select(wire => wire.To.ElementId));
+        Assert.Equal(2, diagram.OutgoingWires(PortRef.Out(branch.Id)).Length);
+    }
+
     [Fact]
     public void FormatDocument_Example_IsReadable()
     {
