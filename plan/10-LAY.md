@@ -4,7 +4,7 @@ Cel: elementy i przewody rozmieszczone czytelnie (jak w zeszycie): przewody pros
 Dokumenty: docs/ARCHITECTURE.md §6, docs/UX.md §3.
 Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z testami.
 
-- [ ] **LAY-001** Geometria elementów i portów — M3 — po: MOD-002
+- [x] **LAY-001** Geometria elementów i portów — M3 — po: MOD-002
   Zrób: `ElementGeometry`: rozmiary (docs/ARCHITECTURE.md §6), położenie portów zależnie od orientacji i strony wejścia sumatora, prostokąt otaczający, środek.
   Gotowe, gdy: testy dla każdej orientacji i każdego rodzaju elementu.
 
