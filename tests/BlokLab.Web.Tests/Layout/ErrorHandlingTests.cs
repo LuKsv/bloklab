@@ -1,12 +1,25 @@
 using BlokLab.Web.Layout;
+using BlokLab.Web.Services;
+using BlokLab.Web.State;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BlokLab.Web.Tests.Layout;
 
 public class ErrorHandlingTests : BunitContext
 {
     private const string FailureMessage = "Testowa awaria strony";
+
+    public ErrorHandlingTests()
+    {
+        Services.AddScoped<BrowserApi>();
+        Services.AddScoped<EditorState>();
+        Services.AddScoped<Shortcuts>();
+        var Module = JSInterop.SetupModule("./js/interop.js");
+        Module.SetupVoid("registerShortcuts", _ => true).SetVoidResult();
+        Module.SetupVoid("unregisterShortcuts", _ => true).SetVoidResult();
+    }
 
     // Shared switch: while Failing is true, the page throws when it renders.
     private sealed class FailureSwitch

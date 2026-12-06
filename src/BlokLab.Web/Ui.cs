@@ -31,6 +31,10 @@ public static class Ui
     public const string Copied = "Skopiowano.";
     public const string CopyFailed = "Nie udało się skopiować. Zaznacz wzór i naciśnij Ctrl+C.";
 
+    // Keyboard shortcuts
+    public const string ShortcutUndo = "Cofnij";
+    public const string ShortcutRedo = "Ponów";
+
     // Solution view
     public const string SolutionResultTitle = "Wynik";
     public const string SolutionWarningsTitle = "Ostrzeżenia";

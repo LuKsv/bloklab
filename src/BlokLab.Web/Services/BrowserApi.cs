@@ -25,6 +25,14 @@ public sealed class BrowserApi(IJSRuntime js) : IAsyncDisposable
     public async ValueTask ReleasePointerAsync(ElementReference element, long pointerId) =>
         await (await GetModuleAsync()).InvokeVoidAsync("releasePointer", element, pointerId);
 
+    /// <summary>Starts the global keyboard listener with the currently registered shortcut bindings.</summary>
+    public async ValueTask RegisterShortcutsAsync(DotNetObjectReference<Shortcuts> reference, IReadOnlyCollection<ShortcutAction> actions) =>
+        await (await GetModuleAsync()).InvokeVoidAsync("registerShortcuts", reference, actions);
+
+    /// <summary>Stops the global keyboard listener.</summary>
+    public async ValueTask UnregisterShortcutsAsync() =>
+        await (await GetModuleAsync()).InvokeVoidAsync("unregisterShortcuts");
+
     /// <summary>Puts <paramref name="text"/> on the clipboard; false when the browser refused (no permission, no clipboard).</summary>
     public async Task<bool> CopyTextAsync(string text)
     {

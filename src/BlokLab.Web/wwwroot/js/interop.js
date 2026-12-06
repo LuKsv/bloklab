@@ -1,3 +1,5 @@
+let shortcutHandler;
+
 export function getElementSize(element) {
     const bounds = element.getBoundingClientRect();
     return { width: bounds.width, height: bounds.height };
@@ -41,6 +43,45 @@ export function setStorageItem(key, value) {
 
 export function removeStorageItem(key) {
     localStorage.removeItem(key);
+}
+
+export function registerShortcuts(dotNetReference, actions) {
+    unregisterShortcuts();
+    shortcutHandler = event => {
+        const target = event.target;
+        const isTextInput = target instanceof HTMLElement
+            && (target.isContentEditable || target.matches("input, textarea, select"));
+        if (isTextInput) {
+            return;
+        }
+
+        const modifierPressed = event.ctrlKey || event.metaKey;
+        const actionMatches = actions.some(action =>
+            action.key.toLowerCase() === event.key.toLowerCase()
+            && action.requiresControlOrMeta === modifierPressed
+            && action.requiresShift === event.shiftKey);
+        if (!actionMatches) {
+            return;
+        }
+
+        event.preventDefault();
+        void dotNetReference.invokeMethodAsync(
+            "OnKeyDown",
+            event.key,
+            event.ctrlKey,
+            event.metaKey,
+            event.shiftKey,
+            false);
+    };
+
+    window.addEventListener("keydown", shortcutHandler);
+}
+
+export function unregisterShortcuts() {
+    if (shortcutHandler) {
+        window.removeEventListener("keydown", shortcutHandler);
+        shortcutHandler = undefined;
+    }
 }
 
 function downloadBlob(fileName, blob) {

@@ -41,7 +41,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: `wwwroot/js/interop.js` (moduł ES): wymiary elementu, przechwytywanie wskaźnika, kopiowanie do schowka, pobieranie pliku (tekst i bajty), `localStorage` (get/set/remove); C# `BrowserApi` jako jedyne miejsce z `IJSRuntime`, moduł ładowany leniwie.
   Gotowe, gdy: test bUnit z atrapą JS. Sprawdź: przycisk testowy kopiuje tekst do schowka (usuń po sprawdzeniu).
 
-- [ ] **WEB-010** Skróty klawiszowe — M3 — po: WEB-009, WEB-008
+- [x] **WEB-010** Skróty klawiszowe — M3 — po: WEB-009, WEB-008
   Zrób: globalny nasłuch `keydown` (JS → C# przez `DotNetObjectReference`), `Shortcuts` z rejestracją akcji i opisami (do pomocy), pomijanie, gdy fokus jest w polu tekstowym; Ctrl/Cmd, Shift.
   Gotowe, gdy: testy dopasowania skrótów (czyste C#). Sprawdź: Ctrl+Z w polu tekstowym nie cofa zmian schematu.
 

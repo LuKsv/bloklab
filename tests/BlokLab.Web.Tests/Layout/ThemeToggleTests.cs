@@ -1,10 +1,23 @@
 using BlokLab.Web.Layout;
+using BlokLab.Web.Services;
+using BlokLab.Web.State;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Components;
 
 namespace BlokLab.Web.Tests.Layout;
 
 public class ThemeToggleTests : BunitContext
 {
+    public ThemeToggleTests()
+    {
+        Services.AddScoped<BrowserApi>();
+        Services.AddScoped<EditorState>();
+        Services.AddScoped<Shortcuts>();
+        var Module = JSInterop.SetupModule("./js/interop.js");
+        Module.SetupVoid("registerShortcuts", _ => true).SetVoidResult();
+        Module.SetupVoid("unregisterShortcuts", _ => true).SetVoidResult();
+    }
+
     [Fact]
     public void Click_CyclesSystemLightDarkSystem_OnTheAppElement()
     {

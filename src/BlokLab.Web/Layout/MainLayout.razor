@@ -1,5 +1,11 @@
 @inherits LayoutComponentBase
+@implements IAsyncDisposable
+@inject BrowserApi Browser
+@inject EditorState Editor
+@inject Shortcuts Shortcuts
 @using BlokLab.Web.Theming
+@using BlokLab.Web.Services
+@using BlokLab.Web.State
 
 <div class="app" data-theme="@ThemeAttribute">
     <header class="topbar">
@@ -27,6 +33,23 @@
 @code {
     private ThemeMode _theme = ThemeMode.System;
     private PageErrorBoundary? _errorBoundary;
+
+    protected override void OnInitialized()
+    {
+        Shortcuts.Register("undo", "z", Ui.ShortcutUndo, () => Editor.Undo(), requiresControlOrMeta: true);
+        Shortcuts.Register("redo", "y", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true);
+        Shortcuts.Register("redo-shift", "z", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true, requiresShift: true);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Shortcuts.AttachAsync(Browser);
+        }
+    }
+
+    public ValueTask DisposeAsync() => Shortcuts.DisposeAsync();
 
     // A new page (Body) after an error: show it instead of the old error.
     protected override void OnParametersSet() => _errorBoundary?.Recover();
