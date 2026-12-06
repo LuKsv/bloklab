@@ -36,6 +36,6 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Equations`).
   Zrób: `CrossCheck.Verify(diagram)`: Mason i Cramer dla wszystkich par; niezgodność → `InternalConsistencyException` z oboma wynikami (to błąd programu, nie użytkownika).
   Gotowe, gdy: testy na przykładach; celowo zepsuty wynik zostaje wykryty.
 
-- [ ] **ROW-009** Równania: wspólne źródło wyjść i etykiety przewodów — M2 — po: ROW-001, ROW-005
+- [x] **ROW-009** Równania: wspólne źródło wyjść i etykiety przewodów — M2 — po: ROW-001, ROW-005
   Zrób: popraw `SignalEquations`: (1) dwa wyjścia z jednego sygnału (`U -> G1 -> P1 -> Y`, `P1 -> W`) dają równania `Y = W`, `W = Y` i fałszywy „układ osobliwy”, a za sumatorem wyjątek o powtórzonej nazwie; (2) etykieta przewodu za blokiem albo za wejściem tworzy sygnał bez równania, więc Cramer i podstawianie zwracają 0.
   Gotowe, gdy: oba przypadki zgodne z Masonem; test na 500 losowych schematach z dwoma wyjściami (stałe ziarno): Cramer = podstawianie = Mason.

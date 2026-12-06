@@ -22,7 +22,8 @@ public sealed record SignalEquations(ImmutableArray<SignalEquation> Equations)
         }
 
         ImmutableArray<SumElement> sums = OrderSumsOnMainPath(diagram);
-        Dictionary<string, string> sumNames = AssignSumNames(diagram, sums);
+        Dictionary<string, OutputElement> outputsBySource = FindRepresentativeOutputs(diagram);
+        Dictionary<string, string> sumNames = AssignSumNames(diagram, sums, outputsBySource);
         ImmutableArray<SignalEquation>.Builder equations = ImmutableArray.CreateBuilder<SignalEquation>();
 
         foreach (SumElement sum in sums)
@@ -30,7 +31,7 @@ public sealed record SignalEquations(ImmutableArray<SignalEquation> Equations)
             ImmutableArray<SignalTerm>.Builder terms = ImmutableArray.CreateBuilder<SignalTerm>(sum.Inputs.Length);
             for (int inputIndex = 0; inputIndex < sum.Inputs.Length; inputIndex++)
             {
-                terms.Add(TraceInput(diagram, sum.Id, inputIndex, sumNames, ignoredOutputId: null, sum.Inputs[inputIndex].Sign));
+                terms.Add(TraceInput(diagram, sum.Id, inputIndex, sumNames, outputsBySource, tracedOutputId: null, sum.Inputs[inputIndex].Sign));
             }
 
             equations.Add(new SignalEquation(sumNames[sum.Id], sum.Id, terms.ToImmutable()));
@@ -38,7 +39,7 @@ public sealed record SignalEquations(ImmutableArray<SignalEquation> Equations)
 
         foreach (OutputElement output in diagram.Elements.OfType<OutputElement>())
         {
-            SignalTerm term = TraceInput(diagram, output.Id, 0, sumNames, output.Id, Sign.Plus);
+            SignalTerm term = TraceInput(diagram, output.Id, 0, sumNames, outputsBySource, output.Id, Sign.Plus);
             if (term.SourceElementId is not null
                 && sumNames.TryGetValue(term.SourceElementId, out string? sumName)
                 && term.Gain.IsOne
@@ -126,7 +127,26 @@ public sealed record SignalEquations(ImmutableArray<SignalEquation> Equations)
         return false;
     }
 
-    private static Dictionary<string, string> AssignSumNames(Diagram diagram, ImmutableArray<SumElement> sums)
+    // Several outputs may read one signal (through branches). The first of them in diagram order names the signal;
+    // the others get the equation "W = Y", so no two equations define each other in a circle.
+    private static Dictionary<string, OutputElement> FindRepresentativeOutputs(Diagram diagram)
+    {
+        Dictionary<string, OutputElement> outputs = new(StringComparer.Ordinal);
+        foreach (OutputElement output in diagram.Elements.OfType<OutputElement>())
+        {
+            if (diagram.SignalSource(output.Id, 0) is Element source)
+            {
+                outputs.TryAdd(source.Id, output);
+            }
+        }
+
+        return outputs;
+    }
+
+    private static Dictionary<string, string> AssignSumNames(
+        Diagram diagram,
+        ImmutableArray<SumElement> sums,
+        Dictionary<string, OutputElement> outputsBySource)
     {
         Dictionary<string, string> names = new(StringComparer.Ordinal);
         HashSet<string> usedNames = diagram.Elements.Select(element => element.Name).ToHashSet(StringComparer.Ordinal);
@@ -134,7 +154,7 @@ public sealed record SignalEquations(ImmutableArray<SignalEquation> Equations)
 
         foreach (SumElement sum in sums)
         {
-            OutputElement? directOutput = FindDirectOutput(diagram, sum.Id);
+            OutputElement? directOutput = outputsBySource.GetValueOrDefault(sum.Id);
             string? label = directOutput is null ? FindSignalLabel(diagram, sum.Id) : null;
             if (directOutput is not null)
             {
@@ -143,10 +163,10 @@ public sealed record SignalEquations(ImmutableArray<SignalEquation> Equations)
                 continue;
             }
 
-            if (!string.IsNullOrWhiteSpace(label))
+            // A label that already names another element or signal would merge two different signals.
+            if (!string.IsNullOrWhiteSpace(label) && usedNames.Add(label))
             {
                 names.Add(sum.Id, label);
-                usedNames.Add(label);
                 continue;
             }
 
@@ -161,30 +181,6 @@ public sealed record SignalEquations(ImmutableArray<SignalEquation> Equations)
         }
 
         return names;
-    }
-
-    private static OutputElement? FindDirectOutput(Diagram diagram, string sourceElementId)
-    {
-        Queue<Wire> pending = new(diagram.OutgoingWires(PortRef.Out(sourceElementId)));
-        HashSet<string> visitedBranches = new(StringComparer.Ordinal);
-        while (pending.TryDequeue(out Wire? wire))
-        {
-            Element target = FindElement(diagram, wire.To.ElementId);
-            if (target is OutputElement output)
-            {
-                return output;
-            }
-
-            if (target is BranchElement branch && visitedBranches.Add(branch.Id))
-            {
-                foreach (Wire outgoing in diagram.OutgoingWires(PortRef.Out(branch.Id)))
-                {
-                    pending.Enqueue(outgoing);
-                }
-            }
-        }
-
-        return null;
     }
 
     private static string? FindSignalLabel(Diagram diagram, string sourceElementId)
@@ -215,7 +211,8 @@ public sealed record SignalEquations(ImmutableArray<SignalEquation> Equations)
         string targetElementId,
         int inputIndex,
         IReadOnlyDictionary<string, string> sumNames,
-        string? ignoredOutputId,
+        IReadOnlyDictionary<string, OutputElement> outputsBySource,
+        string? tracedOutputId,
         Sign sign)
     {
         ImmutableArray<string>.Builder reverseWireIds = ImmutableArray.CreateBuilder<string>();
@@ -227,18 +224,14 @@ public sealed record SignalEquations(ImmutableArray<SignalEquation> Equations)
         {
             reverseWireIds.Add(wire.Id);
             Element source = FindElement(diagram, wire.From.ElementId);
-            if (!string.IsNullOrWhiteSpace(wire.Label))
-            {
-                return CreateTerm(wire.Label, source.Id, reverseBlocks, sign, reverseWireIds);
-            }
-
             if (source is BranchElement branch)
             {
-                OutputElement? aliasedOutput = diagram.OutgoingWires(PortRef.Out(branch.Id))
-                    .Where(outgoing => outgoing.Id != wire.Id && outgoing.To.ElementId != ignoredOutputId)
-                    .Select(outgoing => FindElement(diagram, outgoing.To.ElementId))
-                    .OfType<OutputElement>()
-                    .FirstOrDefault();
+                // The signal is named after the output that reads it (E1 = U − H1·Y), except in that output's own equation.
+                OutputElement? aliasedOutput = diagram.SignalSource(branch.Id, 0) is Element signal
+                    && outputsBySource.TryGetValue(signal.Id, out OutputElement? reader)
+                    && reader.Id != tracedOutputId
+                    ? reader
+                    : null;
                 if (aliasedOutput is not null)
                 {
                     return CreateTerm(aliasedOutput.Name, aliasedOutput.Id, reverseBlocks, sign, reverseWireIds);
