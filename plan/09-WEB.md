@@ -29,7 +29,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: strona `/wyrazenie`: pole tekstowe → na żywo: wzór tak, jak wpisano (MathML), postać uproszczona, błędy parsera ze wskazaniem miejsca; link z paska górnego. To pierwsza rzecz do pokazania światu.
   Gotowe, gdy: test bUnit (wpisanie „1/(s+1) + 1/(s+2)” pokazuje (2s + 3)/(s² + 3s + 2)). Sprawdź: wpisz `K/(Ts+1)` i błędne `1/(s+`.
 
-- [ ] **WEB-007** Strona „Tekst” (BlokScript → rozwiązanie) — M2 — po: WEB-006, SOL-003, MAS-010, ROW-006, DSL-005
+- [x] **WEB-007** Strona „Tekst” (BlokScript → rozwiązanie) — M2 — po: WEB-006, SOL-003, MAS-010, ROW-006, DSL-005
   Zrób: strona `/tekst`: pole BlokScript (z przykładem startowym), przycisk „Rozwiąż”: wynik dla wszystkich par, rozwiązanie metodą Masona i metodą równań (`SolutionView`), błędy parsera z numerami linii.
   Gotowe, gdy: test bUnit dla przykładu 01. Sprawdź: wklej przykład 07, kliknij Rozwiąż, porównaj z docs/MATH.md §4.4.
 

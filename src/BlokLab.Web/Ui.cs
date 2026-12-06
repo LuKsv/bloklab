@@ -38,6 +38,17 @@ public static class Ui
 
     // Top bar menu
     public const string MenuExpression = "Wyrażenie";
+    public const string MenuText = "Tekst";
+
+    // Text diagram page
+    public const string TextPageTitle = "Tekst · BlokLab";
+    public const string TextHeading = "Rozwiąż schemat z tekstu";
+    public const string TextLead = "Wklej BlokScript, aby zobaczyć rozwiązanie metodą Masona i metodą równań.";
+    public const string TextScriptLabel = "BlokScript";
+    public const string TextResolve = "Rozwiąż";
+    public const string TextParseErrorsTitle = "Nie można wczytać schematu";
+    public const string TextTransferTitle = "Transmitancja";
+    public const string TextStarterScript = "wejścia: U\nwyjścia: Y\nU -> G1 -> Y";
 
     // Expression page ("/wyrazenie")
     public const string ExpressionPageTitle = "Wyrażenie · BlokLab";

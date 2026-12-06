@@ -1,0 +1,78 @@
+.text-page {
+    display: grid;
+    gap: var(--bl-space-3);
+}
+
+.text-page h1 {
+    margin: 0;
+    font-size: 1.75rem;
+}
+
+.text-page .lead {
+    margin: 0;
+}
+
+.text-script-label {
+    margin-top: var(--bl-space-3);
+    font-weight: 600;
+}
+
+.text-script-input {
+    width: 100%;
+    padding: var(--bl-space-3) var(--bl-space-4);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    resize: vertical;
+}
+
+.text-script-input[aria-invalid="true"] {
+    border-color: var(--bl-hl-replaced);
+    box-shadow: inset 0 0 0 1px var(--bl-hl-replaced);
+}
+
+.text-resolve {
+    justify-self: start;
+}
+
+.text-errors {
+    margin: var(--bl-space-2) 0;
+    padding: var(--bl-space-3) var(--bl-space-4);
+    border-left: 4px solid var(--bl-hl-replaced);
+    border-radius: var(--bl-radius);
+    background: var(--bl-error-bg);
+    color: var(--bl-error-text);
+}
+
+.text-errors h2 {
+    margin: 0 0 var(--bl-space-2);
+    font-size: 1rem;
+}
+
+.text-errors ul {
+    margin: 0;
+    padding-left: var(--bl-space-4);
+}
+
+.text-transfer {
+    margin-top: var(--bl-space-5);
+}
+
+.text-transfer > h2 {
+    margin: 0 0 var(--bl-space-3);
+    font-size: 1.2rem;
+}
+
+.text-transfer-methods {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--bl-space-4);
+}
+
+@media (max-width: 48rem) {
+    .text-transfer-methods {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

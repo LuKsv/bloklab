@@ -1,0 +1,91 @@
+@page "/tekst"
+@using System.Collections.Immutable
+@using BlokLab.Engine.Diagrams
+@using BlokLab.Engine.Diagrams.Equations
+@using BlokLab.Engine.Diagrams.Script
+@using BlokLab.Engine.Diagrams.SignalFlow
+@using BlokLab.Engine.Solutions
+@using BlokLab.Web.Components.Solution
+
+<PageTitle>@Ui.TextPageTitle</PageTitle>
+
+<article class="text-page">
+    <h1>@Ui.TextHeading</h1>
+    <p class="lead">@Ui.TextLead</p>
+
+    <label class="text-script-label" for="diagram-script">@Ui.TextScriptLabel</label>
+    <textarea id="diagram-script"
+              class="text-script-input"
+              rows="10"
+              spellcheck="false"
+              aria-invalid="@(!_errors.IsEmpty ? "true" : "false")"
+              aria-describedby="text-feedback"
+              @bind="_script"
+              @bind:event="oninput"></textarea>
+    <button class="button-primary text-resolve" type="button" @onclick="Solve">@Ui.TextResolve</button>
+
+    <div id="text-feedback" aria-live="polite">
+        @if (!_errors.IsEmpty)
+        {
+            <section class="text-errors" role="alert">
+                <h2>@Ui.TextParseErrorsTitle</h2>
+                <ul>
+                    @foreach (BlokScriptDiagnostic error in _errors)
+                    {
+                        <li>@error.Message</li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @foreach (TransferSolutions transfer in _transfers)
+        {
+            <section class="text-transfer" aria-label="@($"{Ui.TextTransferTitle} {transfer.OutputName}/{transfer.InputName}")">
+                <h2>@Ui.TextTransferTitle @transfer.OutputName/@transfer.InputName</h2>
+                <div class="text-transfer-methods">
+                    <SolutionView Solution="transfer.Mason" />
+                    <SolutionView Solution="transfer.Equations" />
+                </div>
+            </section>
+        }
+    </div>
+</article>
+
+@code {
+    private string _script = Ui.TextStarterScript;
+    private ImmutableArray<BlokScriptDiagnostic> _errors = [];
+    private ImmutableArray<TransferSolutions> _transfers = [];
+
+    private void Solve()
+    {
+        _errors = [];
+        _transfers = [];
+        BlokScriptParseResult parsed = BlokScriptParser.ParseWithDiagnostics(_script);
+        if (parsed.Diagram is not Diagram diagram)
+        {
+            _errors = parsed.Errors;
+            return;
+        }
+
+        CrossCheck.Verify(diagram);
+        ImmutableArray<TransferSolutions>.Builder transfers = ImmutableArray.CreateBuilder<TransferSolutions>();
+        foreach (MasonResult result in MasonSolver.SolveAll(diagram))
+        {
+            Solution masonSolution = MasonExplainer.Explain(diagram, result);
+            Solution equationsSolution = CramerExplainer.Explain(diagram, result.InputName, result.OutputName);
+            string[] verifiedBy = [masonSolution.Method, equationsSolution.Method];
+            transfers.Add(new TransferSolutions(
+                result.InputName,
+                result.OutputName,
+                WithVerification(masonSolution, verifiedBy),
+                WithVerification(equationsSolution, verifiedBy)));
+        }
+
+        _transfers = transfers.ToImmutable();
+    }
+
+    private static Solution WithVerification(Solution solution, IEnumerable<string> verifiedBy) =>
+        new(solution.Title, solution.Method, solution.Steps, solution.Result, solution.Warnings, verifiedBy);
+
+    private sealed record TransferSolutions(string InputName, string OutputName, Solution Mason, Solution Equations);
+}

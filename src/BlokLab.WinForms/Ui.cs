@@ -44,6 +44,17 @@ public static class Ui
     public const string ThemeLight = "jasny";
     public const string ThemeDark = "ciemny";
 
+    // Text diagram page (on the website: /tekst)
+    public const string MenuText = "Tekst";
+    public const string TextPageTitle = "Tekst · BlokLab";
+    public const string TextHeading = "Rozwiąż schemat z tekstu";
+    public const string TextLead = "Wklej BlokScript, aby zobaczyć rozwiązanie metodą Masona i metodą równań.";
+    public const string TextScriptLabel = "BlokScript";
+    public const string TextResolve = "Rozwiąż";
+    public const string TextParseErrorsTitle = "Nie można wczytać schematu";
+    public const string TextTransferTitle = "Transmitancja";
+    public const string TextStarterScript = "wejścia: U\nwyjścia: Y\nU -> G1 -> Y";
+
     // Test window with sample formulas (dotnet run -- --wzory)
     public const string FormulaPreviewTitle = "BlokLab: podgląd wzorów";
 }
