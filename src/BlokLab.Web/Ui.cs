@@ -46,6 +46,23 @@ public static class Ui
     // Top bar menu
     public const string MenuExpression = "Wyrażenie";
     public const string MenuText = "Tekst";
+    public const string MenuEditor = "Edytor";
+    public const string MenuExamples = "Przykłady";
+    public const string MenuHelp = "Pomoc";
+    public const string MenuAbout = "O projekcie";
+
+    // Navigation pages
+    public const string ExamplesPageTitle = "Przykłady · BlokLab";
+    public const string ExamplesHeading = "Przykłady schematów";
+    public const string ExamplesLead = "Galeria przykładów będzie dostępna w kolejnych krokach rozwoju edytora.";
+    public const string HelpPageTitle = "Pomoc · BlokLab";
+    public const string HelpHeading = "Pomoc";
+    public const string HelpLead = "Wpisz schemat na stronie Tekst albo sprawdź zapis transmitancji na stronie Wyrażenie.";
+    public const string HelpTextLink = "Otwórz stronę Tekst";
+    public const string HelpExpressionLink = "Otwórz stronę Wyrażenie";
+    public const string AboutPageTitle = "O projekcie · BlokLab";
+    public const string AboutHeading = "O BlokLab";
+    public const string AboutLead = "BlokLab pomaga rozwiązywać schematy blokowe z automatyki dokładnie i krok po kroku.";
 
     // Text diagram page
     public const string TextPageTitle = "Tekst · BlokLab";

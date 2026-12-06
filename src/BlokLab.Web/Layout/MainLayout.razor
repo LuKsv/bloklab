@@ -17,8 +17,12 @@
             <span class="brand-name">@Ui.AppName</span>
         </a>
         <nav class="topbar-menu" aria-label="@Ui.MainMenuLabel">
+            <NavLink href="" Match="NavLinkMatch.All">@Ui.MenuEditor</NavLink>
             <NavLink href="tekst">@Ui.MenuText</NavLink>
             <NavLink href="wyrazenie">@Ui.MenuExpression</NavLink>
+            <NavLink href="przyklady">@Ui.MenuExamples</NavLink>
+            <NavLink href="pomoc">@Ui.MenuHelp</NavLink>
+            <NavLink href="o-projekcie">@Ui.MenuAbout</NavLink>
         </nav>
         <ThemeToggle @bind-Mode="_theme" />
     </header>

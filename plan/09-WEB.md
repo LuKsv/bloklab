@@ -49,7 +49,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: komponent powiadomień (sukces, informacja, błąd), automatyczne znikanie, czytelne dla czytników ekranu (`aria-live`).
   Gotowe, gdy: test bUnit.
 
-- [ ] **WEB-012** Strony i nawigacja — M3 — po: WEB-001
+- [x] **WEB-012** Strony i nawigacja — M3 — po: WEB-001
   Zrób: trasy `/` (edytor), `/tekst`, `/wyrazenie`, `/przyklady`, `/pomoc`, `/o-projekcie`; menu w pasku górnym; strona „Nie znaleziono”.
   Gotowe, gdy: test bUnit nawigacji. Sprawdź: wszystkie linki działają.
 
