@@ -188,11 +188,15 @@ public static class MasonExplainer
         }
 
         MathNode transfer = TransferSymbol(result.OutputName, result.InputName);
-        body.AddText("Najpierw wyznaczamy wynik w atomach bloków, a następnie podstawiamy przypisane wartości. Para: ");
+        // The formula with values is shown only when some block has a value; otherwise it would repeat the first one.
+        bool hasValues = result.ValueSubstitutedResult is not null && result.ValueSubstitutedResult != result.Result;
+        body.AddText(hasValues
+            ? "Najpierw wyznaczamy wynik w atomach bloków, a następnie podstawiamy przypisane wartości. Para: "
+            : "Podstawiamy ścieżki i wyznaczniki do wzoru Masona. Para: ");
         formulas.Add(MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.Result!)));
-        if (result.ValueSubstitutedResult is not null)
+        if (hasValues)
         {
-            formulas.Add(MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.ValueSubstitutedResult)));
+            formulas.Add(MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.ValueSubstitutedResult!)));
         }
 
         if (result.Message is not null)

@@ -23,8 +23,7 @@ Dla każdej ścieżki uwzględniamy tylko pętle, które nie mają z nią wspól
   Δ1 = 1
 
 6. Wynik
-Najpierw wyznaczamy wynik w atomach bloków, a następnie podstawiamy przypisane wartości. Para: U → Y
-  Y/U = G₁G₂G₃/(1 + G₁G₂G₃ − G₁G₂H₁ + G₂G₃H₂)
+Podstawiamy ścieżki i wyznaczniki do wzoru Masona. Para: U → Y
   Y/U = G₁G₂G₃/(1 + G₁G₂G₃ − G₁G₂H₁ + G₂G₃H₂)
 
 Wynik: G₁G₂G₃/(1 + G₁G₂G₃ − G₁G₂H₁ + G₂G₃H₂)

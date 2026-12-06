@@ -32,5 +32,18 @@ public sealed class MasonExplainerTests
         Assert.Equal(Normalize(expected), Normalize(text));
     }
 
+    [Theory]
+    [InlineData("01-*", 1)]
+    [InlineData("09-*", 2)]
+    public void Explain_ResultStep_ShowsFormulaWithValuesOnlyWhenBlocksHaveValues(string pattern, int formulas)
+    {
+        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(Directory.EnumerateFiles(examples, pattern + ".blok").Single()));
+
+        Solution solution = MasonExplainer.Explain(diagram, MasonSolver.Solve(diagram, "U", "Y"));
+
+        Assert.Equal(formulas, solution.Steps[^1].Formulas.Length);
+    }
+
     private static string Normalize(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd();
 }
