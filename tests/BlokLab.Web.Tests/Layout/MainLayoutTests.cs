@@ -13,6 +13,7 @@ public class MainLayoutTests : BunitContext
         Services.AddScoped<BrowserApi>();
         Services.AddScoped<EditorState>();
         Services.AddScoped<Shortcuts>();
+        Services.AddScoped<NotificationCenter>();
         var Module = JSInterop.SetupModule("./js/interop.js");
         Module.SetupVoid("registerShortcuts", _ => true).SetVoidResult();
         Module.SetupVoid("unregisterShortcuts", _ => true).SetVoidResult();

@@ -1,0 +1,23 @@
+@implements IDisposable
+@inject NotificationCenter Center
+
+@if (Center.Current is { } Notification)
+{
+    <div class="notification-stack">
+        <div class="notification notification-@Notification.Kind.ToString().ToLowerInvariant()"
+             role="@(Notification.Kind == NotificationKind.Error ? "alert" : "status")"
+             aria-live="@(Notification.Kind == NotificationKind.Error ? "assertive" : "polite")"
+             aria-atomic="true">
+            <span>@Notification.Text</span>
+            <button type="button" aria-label="@Ui.NotificationDismiss" @onclick="() => Center.Dismiss(Notification.Id)">×</button>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized() => Center.Changed += HandleChanged;
+
+    public void Dispose() => Center.Changed -= HandleChanged;
+
+    private void HandleChanged(object? sender, EventArgs eventArgs) => _ = InvokeAsync(StateHasChanged);
+}

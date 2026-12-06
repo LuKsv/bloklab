@@ -506,3 +506,47 @@ h1:focus {
     font-size: 0.8rem;
     resize: vertical;
 }
+
+.notification-stack {
+    position: fixed;
+    top: var(--bl-space-4);
+    right: var(--bl-space-4);
+    z-index: 1100;
+    width: min(28rem, calc(100vw - 2 * var(--bl-space-4)));
+}
+
+.notification {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--bl-space-3);
+    padding: var(--bl-space-3) var(--bl-space-4);
+    border: 1px solid var(--bl-border);
+    border-left: 4px solid var(--bl-hl-path);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+
+.notification-success {
+    border-left-color: var(--bl-hl-new);
+}
+
+.notification-error {
+    border-left-color: var(--bl-hl-replaced);
+}
+
+.notification button {
+    padding: 0 var(--bl-space-1);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.notification button:focus-visible {
+    outline: 2px solid var(--bl-focus);
+    outline-offset: 2px;
+}

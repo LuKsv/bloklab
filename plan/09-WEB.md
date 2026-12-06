@@ -45,7 +45,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: globalny nasłuch `keydown` (JS → C# przez `DotNetObjectReference`), `Shortcuts` z rejestracją akcji i opisami (do pomocy), pomijanie, gdy fokus jest w polu tekstowym; Ctrl/Cmd, Shift.
   Gotowe, gdy: testy dopasowania skrótów (czyste C#). Sprawdź: Ctrl+Z w polu tekstowym nie cofa zmian schematu.
 
-- [ ] **WEB-011** Powiadomienia — M3 — po: WEB-001
+- [x] **WEB-011** Powiadomienia — M3 — po: WEB-001
   Zrób: komponent powiadomień (sukces, informacja, błąd), automatyczne znikanie, czytelne dla czytników ekranu (`aria-live`).
   Gotowe, gdy: test bUnit.
 

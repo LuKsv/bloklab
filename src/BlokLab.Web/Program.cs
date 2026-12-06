@@ -10,5 +10,6 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddScoped<BrowserApi>();
 builder.Services.AddScoped<Shortcuts>();
 builder.Services.AddScoped<EditorState>();
+builder.Services.AddScoped<NotificationCenter>();
 
 await builder.Build().RunAsync();

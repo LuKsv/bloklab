@@ -35,6 +35,9 @@ public static class Ui
     public const string ShortcutUndo = "Cofnij";
     public const string ShortcutRedo = "Ponów";
 
+    // Notifications
+    public const string NotificationDismiss = "Zamknij powiadomienie";
+
     // Solution view
     public const string SolutionResultTitle = "Wynik";
     public const string SolutionWarningsTitle = "Ostrzeżenia";
