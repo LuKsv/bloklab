@@ -14,7 +14,7 @@ public class BlokScriptDiagnosticsTests
     [InlineData("wejścia:", "Linia 1, kolumna 1: Po deklaracji „wejścia:” wpisz co najmniej jedną nazwę.")]
     [InlineData("wejścia: U\nwyjścia: Y\nY -> G1", "Linia 3, kolumna 1: Y jest wyjściem, więc nie może wysyłać sygnału dalej.")]
     [InlineData("wejścia: U\nwyjścia: Y\nG1 -> U", "Linia 3, kolumna 7: Wejście U nie może być celem połączenia.")]
-    [InlineData("wejścia: U\nwyjścia: Y\nU -> −G1", "Linia 3, kolumna 7: Znak „−” można podać tylko przy sumatorze, a G1 jest innym elementem.")]
+    [InlineData("wejścia: U\nwyjścia: Y\nU -> −G1", "Linia 3, kolumna 7: Znak „−” można podać tylko przy sumatorze, a G1 jest blokiem.")]
     [InlineData("wejścia: U, Z\nwyjścia: Y\nU -> G1 -> Y\nZ -> G1", "Linia 4, kolumna 6: blok G1 ma już sygnał wejściowy (z linii 3). Rozgałęź sygnał węzłem P albo użyj sumatora.")]
     [InlineData("wejścia: U\nwyjścia: Y\nU -> G1 -> Y\noczekiwane Q/U = G1", "Linia 4, kolumna 12: Q nie jest zadeklarowanym wyjściem.")]
     [InlineData("wejścia: U\nwyjścia: Y\nU -> G1 -> Y\noczekiwane Y/Q = G1", "Linia 4, kolumna 14: Q nie jest zadeklarowanym wejściem.")]

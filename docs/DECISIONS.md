@@ -52,3 +52,8 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Dlaczego:** wersja Forms jest na zajęcia, więc ma być dopracowana i ładna, a nie dodatkiem; użytkownik chce ją zobaczyć wcześnie. Wspólne tokeny i testy zgodności zamiast „na oko” sprawiają, że obie wersje się nie rozjadą.
 - **Konsekwencje:** WEB-003 wpisuje wartości tokenów do docs/UX.md §9.1; szkielet projektu Forms i CI na Windows przechodzą z WIN-002 do WIN-020 (M1), a WIN-002 tylko podłącza `BlokLab.Editing`; renderer wzorów powstaje w dwóch etapach (WIN-022 w M1, WIN-003 w M3). Każdy krok WIN z interfejsem przechodzi listę kontrolną z docs/UX.md §9.5.
 - **Odrzucone:** zostawienie Forms na M3 bez demo (użytkownik zobaczyłby okno dopiero po edytorze); osobny wygląd Forms w stylu klasycznego Windows (dwie różne aplikacje zamiast jednej).
+
+## D12 (2026-12-06) Składnię pozycji z BlokScript sprawdza DSL-007
+- **Wybór:** DSL-008 testuje wszystkie przykłady z docs/DSL.md poza pozycją `@Nazwa x,y [odwrócony]`. Ten przykład dochodzi do testów w DSL-007, razem ze składnią. Do tego czasu parser pomija linie `@…` bez błędu.
+- **Dlaczego:** pozycje zależą od siatki układu (LAY-001, M3), a reszta dokumentu da się sprawdzić już w M2. Krok DSL-008 nie musi czekać na edytor.
+- **Odrzucone:** przeniesienie DSL-007 przed LAY-001 (pozycje bez siatki nie mają jeszcze znaczenia).

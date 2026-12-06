@@ -30,6 +30,7 @@
     <None Include="Approved\substitution-01.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Approved\substitution-06.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\docs\FORMAT.md" Link="docs\FORMAT.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\DSL.md" Link="docs\DSL.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -251,7 +251,7 @@ public static class BlokScriptParser
 
             if (edge.Sign is not null && targetNode.Kind != ElementKind.Sum)
             {
-                throw Error(edge.TargetToken, $"Znak „{edge.Sign}” można podać tylko przy sumatorze, a {edge.TargetName} jest innym elementem.");
+                throw Error(edge.TargetToken, $"Znak „{edge.Sign}” można podać tylko przy sumatorze, a {edge.TargetName} jest {KindName(targetNode.Kind)}.");
             }
 
             if (targetNode.Kind == ElementKind.Sum)
@@ -359,7 +359,7 @@ public static class BlokScriptParser
             }
             else
             {
-                throw Error(assignment.NameToken, $"Wartość można przypisać do bloku albo parametru, a {assignment.Name} jest innym elementem.");
+                throw Error(assignment.NameToken, $"Wartość można przypisać do bloku albo parametru, a {assignment.Name} jest {KindName(element)}.");
             }
         }
 
@@ -546,6 +546,25 @@ public static class BlokScriptParser
 
         return $"{prefix}{candidate}";
     }
+
+    // "… a G2 jest blokiem." (docs/DSL.md §8): the kind in the instrumental case.
+    private static string KindName(ElementKind kind) => kind switch
+    {
+        ElementKind.Input => "wejściem",
+        ElementKind.Output => "wyjściem",
+        ElementKind.Sum => "sumatorem",
+        ElementKind.Branch => "węzłem zaczepowym",
+        _ => "blokiem",
+    };
+
+    private static string KindName(Element element) => KindName(element switch
+    {
+        InputElement => ElementKind.Input,
+        OutputElement => ElementKind.Output,
+        SumElement => ElementKind.Sum,
+        BranchElement => ElementKind.Branch,
+        _ => ElementKind.Block,
+    });
 
     private enum ElementKind { Input, Output, Sum, Branch, Block }
 
