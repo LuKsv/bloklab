@@ -57,7 +57,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: pliki `examples/*.blok` wbudowane w aplikację jako zasoby; menu „Przykłady” w pasku górnym otwiera schemat (auto-układ) z pytaniem, gdy bieżący schemat ma niezapisane zmiany.
   Gotowe, gdy: test: wszystkie przykłady wczytują się w aplikacji. Sprawdź: otwórz przykład 07.
 
-- [ ] **WEB-014** Układ ekranu edytora — M3 — po: WEB-008, WEB-012
+- [x] **WEB-014** Układ ekranu edytora — M3 — po: WEB-008, WEB-012
   Zrób: strona `/` wg docs/UX.md §1: paleta | płótno | panel rozwiązania (zwijany, z zapamiętaną szerokością), pasek dolny na właściwości i stan.
   Gotowe, gdy: test bUnit obecności sekcji. Sprawdź: zwijanie panelu, zmiana szerokości.
 

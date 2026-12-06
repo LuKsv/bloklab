@@ -17,10 +17,12 @@ public sealed class NavigationTests : BunitContext
         var Module = JSInterop.SetupModule("./js/interop.js");
         Module.SetupVoid("registerShortcuts", _ => true).SetVoidResult();
         Module.SetupVoid("unregisterShortcuts", _ => true).SetVoidResult();
+        Module.Setup<string?>("getStorageItem", _ => true).SetResult(null);
+        Module.SetupVoid("setStorageItem", _ => true).SetVoidResult();
     }
 
     [Theory]
-    [InlineData("", Ui.HomeHeading)]
+    [InlineData("", Ui.EditorHeading)]
     [InlineData("tekst", Ui.TextHeading)]
     [InlineData("wyrazenie", Ui.ExpressionHeading)]
     [InlineData("przyklady", Ui.ExamplesHeading)]

@@ -64,6 +64,28 @@ public static class Ui
     public const string AboutHeading = "O BlokLab";
     public const string AboutLead = "BlokLab pomaga rozwiązywać schematy blokowe z automatyki dokładnie i krok po kroku.";
 
+    // Editor screen
+    public const string EditorPageTitle = "Edytor · BlokLab";
+    public const string EditorHeading = "Edytor schematów";
+    public const string EditorPaletteLabel = "Paleta";
+    public const string EditorToolInput = "Wejście";
+    public const string EditorToolOutput = "Wyjście";
+    public const string EditorToolBlock = "Blok";
+    public const string EditorToolSum = "Sumator";
+    public const string EditorToolBranch = "Rozgałęzienie";
+    public const string EditorCanvasLabel = "Płótno schematu";
+    public const string EditorCanvasEmpty = "Wybierz element z palety, aby rozpocząć rysowanie schematu.";
+    public const string EditorSolutionLabel = "Rozwiązanie";
+    public const string EditorCollapseSolution = "Zwiń panel rozwiązania";
+    public const string EditorExpandSolution = "Rozwiń panel rozwiązania";
+    public const string EditorSolutionEmpty = "Rozwiązanie pojawi się po wczytaniu schematu.";
+    public const string EditorPanelWidthLabel = "Szerokość panelu rozwiązania";
+    public const string EditorPanelWidthUnavailable = "Nie można zapamiętać szerokości panelu. Możesz zmienić ją ponownie suwakiem.";
+    public const string EditorPropertiesLabel = "Właściwości";
+    public const string EditorNothingSelected = "Nie zaznaczono elementu";
+    public const string EditorStatusLabel = "Stan";
+    public const string EditorStatusEmpty = "Dodaj element do schematu";
+
     // Text diagram page
     public const string TextPageTitle = "Tekst · BlokLab";
     public const string TextHeading = "Rozwiąż schemat z tekstu";

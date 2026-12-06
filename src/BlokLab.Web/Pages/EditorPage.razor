@@ -1,0 +1,121 @@
+@page "/"
+@implements IDisposable
+@inject BrowserApi Browser
+@inject EditorState Editor
+@inject NotificationCenter Notifications
+
+<PageTitle>@Ui.EditorPageTitle</PageTitle>
+
+<section class="editor-page" aria-label="@Ui.EditorHeading">
+    <h1 class="visually-hidden">@Ui.EditorHeading</h1>
+    <div class="editor-workspace @(_solutionVisible ? "" : "solution-is-collapsed")"
+         style="@($"--solution-panel-width: {_solutionWidth.ToString(CultureInfo.InvariantCulture)}px")">
+        <aside class="editor-palette" aria-label="@Ui.EditorPaletteLabel">
+            <h2>@Ui.EditorPaletteLabel</h2>
+            <button type="button" class="palette-tool" aria-pressed="@(Editor.Tool == EditorTool.AddInput ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddInput)">
+                <span class="palette-icon icon-input" aria-hidden="true"></span>@Ui.EditorToolInput
+            </button>
+            <button type="button" class="palette-tool" aria-pressed="@(Editor.Tool == EditorTool.AddOutput ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddOutput)">
+                <span class="palette-icon icon-output" aria-hidden="true"></span>@Ui.EditorToolOutput
+            </button>
+            <button type="button" class="palette-tool" aria-pressed="@(Editor.Tool == EditorTool.AddBlock ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBlock)">
+                <span class="palette-icon icon-block" aria-hidden="true"></span>@Ui.EditorToolBlock
+            </button>
+            <button type="button" class="palette-tool" aria-pressed="@(Editor.Tool == EditorTool.AddSum ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddSum)">
+                <span class="palette-icon icon-sum" aria-hidden="true"></span>@Ui.EditorToolSum
+            </button>
+            <button type="button" class="palette-tool" aria-pressed="@(Editor.Tool == EditorTool.AddBranch ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBranch)">
+                <span class="palette-icon icon-branch" aria-hidden="true"></span>@Ui.EditorToolBranch
+            </button>
+        </aside>
+
+        <section class="editor-canvas" aria-label="@Ui.EditorCanvasLabel">
+            <div class="canvas-grid" aria-hidden="true"></div>
+            <p class="canvas-empty">@Ui.EditorCanvasEmpty</p>
+        </section>
+
+        <aside class="editor-solution @( _solutionVisible ? "" : "solution-collapsed")" aria-label="@Ui.EditorSolutionLabel">
+            <header class="solution-panel-header">
+                <h2>@Ui.EditorSolutionLabel</h2>
+                <button type="button" class="solution-toggle" aria-label="@(_solutionVisible ? Ui.EditorCollapseSolution : Ui.EditorExpandSolution)"
+                        aria-expanded="@(_solutionVisible ? "true" : "false")" @onclick="ToggleSolution">
+                    <span class="solution-toggle-icon" aria-hidden="true"></span>
+                </button>
+            </header>
+            @if (_solutionVisible)
+            {
+                <div class="solution-panel-content">
+                    <p>@Ui.EditorSolutionEmpty</p>
+                    <label for="solution-width">@Ui.EditorPanelWidthLabel</label>
+                    <input id="solution-width" type="range" min="280" max="640" step="10" value="@_solutionWidth"
+                           aria-label="@Ui.EditorPanelWidthLabel" @oninput="SetSolutionWidthAsync" />
+                </div>
+            }
+        </aside>
+    </div>
+
+    <footer class="editor-status-bar">
+        <span>@Ui.EditorPropertiesLabel: @Ui.EditorNothingSelected</span>
+        <span>@Ui.EditorStatusLabel: @Ui.EditorStatusEmpty</span>
+    </footer>
+</section>
+
+@code {
+    private const string WidthStorageKey = "bloklab.solution-panel-width";
+    private const int DefaultSolutionWidth = 360;
+    private const int MinimumSolutionWidth = 280;
+    private const int MaximumSolutionWidth = 640;
+    private int _solutionWidth = DefaultSolutionWidth;
+    private bool _solutionVisible = true;
+
+    protected override void OnInitialized() => Editor.Changed += HandleEditorChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            string? storedWidth = await Browser.GetStorageItemAsync(WidthStorageKey);
+            if (int.TryParse(storedWidth, NumberStyles.Integer, CultureInfo.InvariantCulture, out int width)
+                && width is >= MinimumSolutionWidth and <= MaximumSolutionWidth)
+            {
+                _solutionWidth = width;
+                StateHasChanged();
+            }
+        }
+        catch (JSException)
+        {
+            Notifications.ShowInformation(Ui.EditorPanelWidthUnavailable);
+        }
+    }
+
+    public void Dispose() => Editor.Changed -= HandleEditorChanged;
+
+    private void ChooseTool(EditorTool tool) => Editor.SetTool(tool);
+
+    private void ToggleSolution() => _solutionVisible = !_solutionVisible;
+
+    private async Task SetSolutionWidthAsync(ChangeEventArgs args)
+    {
+        if (!int.TryParse(args.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int width))
+        {
+            return;
+        }
+
+        _solutionWidth = Math.Clamp(width, MinimumSolutionWidth, MaximumSolutionWidth);
+        try
+        {
+            await Browser.SetStorageItemAsync(WidthStorageKey, _solutionWidth.ToString(CultureInfo.InvariantCulture));
+        }
+        catch (JSException)
+        {
+            Notifications.ShowInformation(Ui.EditorPanelWidthUnavailable);
+        }
+    }
+
+    private void HandleEditorChanged(object? sender, EventArgs eventArgs) => _ = InvokeAsync(StateHasChanged);
+}
