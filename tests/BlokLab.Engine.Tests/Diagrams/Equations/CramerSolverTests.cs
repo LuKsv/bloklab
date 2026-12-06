@@ -9,6 +9,24 @@ namespace BlokLab.Engine.Tests.Diagrams.Equations;
 
 public sealed class CramerSolverTests
 {
+    public static TheoryData<string, int> ExampleExpectations
+    {
+        get
+        {
+            TheoryData<string, int> data = new();
+            foreach (string path in Directory.EnumerateFiles(GetExamplesDirectory(), "*.blok").Order(StringComparer.Ordinal))
+            {
+                Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(path));
+                for (int index = 0; index < diagram.Expectations.Length; index++)
+                {
+                    data.Add(Path.GetFileName(path), index);
+                }
+            }
+
+            return data;
+        }
+    }
+
     [Fact]
     public void Solve_Example01_MatchesExpectedTransfer()
     {
@@ -35,24 +53,24 @@ public sealed class CramerSolverTests
     }
 
     [Fact]
-    public void Solve_MatchesSymbolicAndNumericExpectationsInExamples()
-    {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
-        foreach (string path in Directory.EnumerateFiles(examples, "*.blok").Order(StringComparer.Ordinal))
-        {
-            Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(path));
-            foreach (DiagramExpectation expectation in diagram.Expectations)
-            {
-                RationalFunction? actual = CramerSolver.Solve(diagram, expectation.InputName, expectation.OutputName);
-                if (expectation.Mode == DiagramExpectationMode.Numeric && actual is not null)
-                {
-                    actual = MasonValueSubstitutor.Substitute(actual, diagram);
-                }
+    public void ExampleExpectations_ContainsAll22Cases() => Assert.Equal(22, ExampleExpectations.Count);
 
-                RationalFunction expected = ExprParser.Parse(expectation.Expression).Value!.ToRationalFunction();
-                Assert.Equal(expected, actual);
-            }
+    [Theory]
+    [MemberData(nameof(ExampleExpectations))]
+    public void Solve_ExampleExpectation_MatchesCramer(string fileName, int expectationIndex)
+    {
+        Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(GetExamplesDirectory(), fileName)));
+        DiagramExpectation expectation = diagram.Expectations[expectationIndex];
+        ParseResult parsedExpected = ExprParser.Parse(expectation.Expression);
+        Assert.True(parsedExpected.IsSuccess, $"{fileName}, oczekiwanie {expectationIndex + 1}: {expectation.Expression}");
+
+        RationalFunction? actual = CramerSolver.Solve(diagram, expectation.InputName, expectation.OutputName);
+        if (expectation.Mode == DiagramExpectationMode.Numeric && actual is not null)
+        {
+            actual = MasonValueSubstitutor.Substitute(actual, diagram);
         }
+
+        Assert.Equal(parsedExpected.Value!.ToRationalFunction(), actual);
     }
 
     [Fact]
@@ -65,8 +83,10 @@ public sealed class CramerSolverTests
 
     private static Diagram ParseExample(string pattern)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
-        string example = Directory.EnumerateFiles(examples, pattern + ".blok").Single();
+        string example = Directory.EnumerateFiles(GetExamplesDirectory(), pattern + ".blok").Single();
         return BlokScriptParser.Parse(File.ReadAllText(example));
     }
+
+    private static string GetExamplesDirectory() =>
+        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
 }
