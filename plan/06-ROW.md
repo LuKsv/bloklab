@@ -32,7 +32,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Equations`).
   Zrób: `MathNode.Matrix` (+ formatery: MathML `mtable`, LaTeX `pmatrix`, Unicode w wierszach) i krok „Wzory Cramera” w rozwiązaniu dla układów ≤ 6 równań.
   Gotowe, gdy: testy formatowania macierzy 2×2 i 3×3.
 
-- [ ] **ROW-008** Kontrola krzyżowa — M2 — po: ROW-005, MAS-007
+- [x] **ROW-008** Kontrola krzyżowa — M2 — po: ROW-005, MAS-007
   Zrób: `CrossCheck.Verify(diagram)`: Mason i Cramer dla wszystkich par; niezgodność → `InternalConsistencyException` z oboma wynikami (to błąd programu, nie użytkownika).
   Gotowe, gdy: testy na przykładach; celowo zepsuty wynik zostaje wykryty.
 

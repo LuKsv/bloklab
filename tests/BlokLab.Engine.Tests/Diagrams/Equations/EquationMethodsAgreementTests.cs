@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Nodes;
+using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Equations;
@@ -10,6 +11,22 @@ namespace BlokLab.Engine.Tests.Diagrams.Equations;
 
 public sealed class EquationMethodsAgreementTests
 {
+    [Fact]
+    public void CrossCheck_DeliberateMismatch_ThrowsWithBothResults()
+    {
+        Diagram diagram = BlokScriptParser.Parse("wejścia: U\nwyjścia: Y\nU -> G1 -> Y");
+
+        InternalConsistencyException exception = Assert.Throws<InternalConsistencyException>(() =>
+            CrossCheck.Verify(diagram, MasonSolver.Solve, (_, _, _) => RationalFunction.Zero));
+
+        Assert.Equal("U", exception.InputName);
+        Assert.Equal("Y", exception.OutputName);
+        Assert.Equal(RationalFunction.Of(new Symbol("G1")), exception.MasonResult);
+        Assert.Equal(RationalFunction.Zero, exception.CramerResult);
+        Assert.Contains("Mason", exception.Message);
+        Assert.Contains("Cramer", exception.Message);
+    }
+
     [Theory]
     [InlineData("wejścia: U\nwyjścia: Y, W\nU -> G1 -> P1 -> Y\nP1 -> W")]
     [InlineData("wejścia: U\nwyjścia: Y, W\nU -> S1 -> P1 -> Y\nP1 -> W\nP1 -> H1 -> -S1")]
@@ -77,6 +94,7 @@ public sealed class EquationMethodsAgreementTests
 
     private static void AssertAllMethodsAgree(Diagram diagram)
     {
+        CrossCheck.Verify(diagram);
         foreach (MasonResult mason in MasonSolver.SolveAll(diagram))
         {
             Assert.Equal(mason.Result, CramerSolver.Solve(diagram, mason.InputName, mason.OutputName));
