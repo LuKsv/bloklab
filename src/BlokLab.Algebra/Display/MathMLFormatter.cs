@@ -60,6 +60,7 @@ public static class MathMLFormatter
         MathNode.Equation e => new(M("mrow", Interleave(e.Sides.Select(side => Write(side).Element), () => Mo("="))), Level.Loose),
         MathNode.Text t => new(M("mtext", t.Value), Level.Loose),
         MathNode.Row r => new(M("mrow", r.Items.Select(item => Write(item).Element)), Level.Loose),
+        MathNode.Matrix m => WriteMatrix(m),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
 
@@ -144,6 +145,14 @@ public static class MathMLFormatter
 
         return new(M("mrow", children), Level.Product);
     }
+
+    private static Piece WriteMatrix(MathNode.Matrix matrix) => new(
+        M(
+            "mrow",
+            Mo("["),
+            M("mtable", matrix.Rows.Select(row => M("mtr", row.Select(cell => M("mtd", Write(cell).Element))))),
+            Mo("]")),
+        Level.Atom);
 
     // A symbol with a subscript as the base: msubsup (ωₙ²); a fraction or anything looser as the base: in parentheses.
     private static Piece WritePower(MathNode.Power power)

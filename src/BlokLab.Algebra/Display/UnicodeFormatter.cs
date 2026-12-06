@@ -57,6 +57,7 @@ public static class UnicodeFormatter
         MathNode.Equation e => new(string.Join(" = ", e.Sides.Select(side => Write(side).Text)), Level.Loose),
         MathNode.Text t => new(t.Value, Level.Loose),
         MathNode.Row r => new(string.Join(" ", r.Items.Select(item => Write(item).Text)), Level.Loose),
+        MathNode.Matrix m => WriteMatrix(m),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
 
@@ -136,6 +137,22 @@ public static class UnicodeFormatter
         }
 
         return new(text.ToString(), Level.Multiplicative, previous.Open);
+    }
+
+    private static Piece WriteMatrix(MathNode.Matrix matrix)
+    {
+        string[][] cells = matrix.Rows.Select(row => row.Select(cell => Write(cell).Text).ToArray()).ToArray();
+        int[] widths = Enumerable.Range(0, matrix.ColumnCount)
+            .Select(column => cells.Max(row => row[column].Length))
+            .ToArray();
+        string[] rows = cells.Select((row, rowIndex) =>
+        {
+            string left = matrix.Rows.Count == 1 || rowIndex == 0 ? "⎡" : rowIndex == matrix.Rows.Count - 1 ? "⎣" : "⎢";
+            string right = matrix.Rows.Count == 1 || rowIndex == 0 ? "⎤" : rowIndex == matrix.Rows.Count - 1 ? "⎦" : "⎥";
+            string values = string.Join("  ", row.Select((cell, column) => cell.PadRight(widths[column]))).TrimEnd();
+            return left + values + right;
+        }).ToArray();
+        return new(string.Join("\n", rows), Level.Atom);
     }
 
     private static Piece WritePower(MathNode.Power power)

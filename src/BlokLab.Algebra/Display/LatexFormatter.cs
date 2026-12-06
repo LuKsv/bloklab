@@ -58,6 +58,7 @@ public static class LatexFormatter
         MathNode.Equation e => Joined(e.Sides, " = "),
         MathNode.Text t => new($@"\text{{{EscapeText(t.Value)}}}", Level.Loose),
         MathNode.Row r => Joined(r.Items, " "),
+        MathNode.Matrix m => WriteMatrix(m),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
 
@@ -118,6 +119,13 @@ public static class LatexFormatter
         }
 
         return new(text.ToString(), Level.Product, tall);
+    }
+
+    private static Piece WriteMatrix(MathNode.Matrix matrix)
+    {
+        string[] rows = matrix.Rows.Select(row => string.Join(" & ", row.Select(cell => Write(cell).Text))).ToArray();
+        string separator = @" \\ ";
+        return new("\\begin{pmatrix}" + string.Join(separator, rows) + "\\end{pmatrix}", Level.Atom);
     }
 
     // A fraction as the base needs parentheses too: \left(\frac{1}{2}\right)^{2}.

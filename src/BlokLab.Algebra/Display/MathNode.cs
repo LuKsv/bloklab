@@ -87,6 +87,33 @@ public abstract record MathNode
         public MathNode Inner { get; init; } = Inner ?? throw new ArgumentNullException(nameof(Inner));
     }
 
+    /// <summary>A non-empty rectangular matrix of display nodes.</summary>
+    public sealed record Matrix(ValueList<ValueList<MathNode>> Rows) : MathNode
+    {
+        /// <summary>Rows with equal, non-zero column counts.</summary>
+        public ValueList<ValueList<MathNode>> Rows { get; init; } = ValidateRows(Rows);
+
+        /// <summary>Number of columns in each row.</summary>
+        public int ColumnCount => Rows[0].Count;
+
+        private static ValueList<ValueList<MathNode>> ValidateRows(ValueList<ValueList<MathNode>> rows)
+        {
+            ArgumentNullException.ThrowIfNull(rows);
+            if (rows.Count == 0 || rows[0] is null || rows[0].Count == 0)
+            {
+                throw new ArgumentException("A matrix must have at least one row and one column.", nameof(rows));
+            }
+
+            int columnCount = rows[0].Count;
+            if (rows.Any(row => row is null || row.Count != columnCount || row.Any(node => node is null)))
+            {
+                throw new ArgumentException("Every matrix row must have the same number of non-empty cells.", nameof(rows));
+            }
+
+            return rows;
+        }
+    }
+
     /// <summary>A chain of equalities <c>a = b = c</c>.</summary>
     public sealed record Equation(ValueList<MathNode> Sides) : MathNode
     {

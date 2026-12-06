@@ -1,8 +1,9 @@
 namespace BlokLab.Algebra.Display;
 
 /// <summary>
-/// Plain text form of a <see cref="MathNode"/> that <c>ExprParser</c> reads back to the same value:
+/// Plain text form of a <see cref="MathNode"/>. Algebraic expressions can be read back by <c>ExprParser</c>:
 /// <c>G1*G2/(1 + G1*G2*H1)</c>, <c>s^2 + 2*s + 4</c>, <c>K_p</c>, <c>-H1/(1 + G1*G2*H1)</c>.
+/// Matrices are rendered as bracketed rows for readability and are not an <c>ExprParser</c> expression.
 /// Explicit <c>*</c> between factors, spaces only around <c>+</c>, <c>-</c> and <c>=</c>, ASCII operators and decimal point;
 /// Greek letters stay as they are (<c>ω_n</c>), because the parser reads them. Parentheses are added only where the
 /// parser's precedence needs them.
@@ -39,6 +40,7 @@ public static class TextFormatter
         MathNode.Equation e => (string.Join(" = ", e.Sides.Select(side => Write(side).Text)), Level.Loose),
         MathNode.Text t => (t.Value, Level.Loose),
         MathNode.Row r => (string.Join(" ", r.Items.Select(item => Write(item).Text)), Level.Loose),
+        MathNode.Matrix m => ("[" + string.Join("; ", m.Rows.Select(row => string.Join(", ", row.Select(cell => Write(cell).Text)))) + "]", Level.Atom),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
 

@@ -28,7 +28,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Equations`).
   Zrób: `SubstitutionSolver` → `Solution`: eliminacja sygnałów pośrednich w kolejności z docs/MATH.md §5; w każdym kroku: co podstawiamy, wynik po uproszczeniu; na końcu Y = T·U.
   Gotowe, gdy: wynik zgodny z Masonem dla wszystkich przykładów; zatwierdzone teksty dla przykładów 01 i 06.
 
-- [ ] **ROW-007** Macierze w wyświetlaniu — M2 — po: ROW-005, ALG-027
+- [x] **ROW-007** Macierze w wyświetlaniu — M2 — po: ROW-005, ALG-027
   Zrób: `MathNode.Matrix` (+ formatery: MathML `mtable`, LaTeX `pmatrix`, Unicode w wierszach) i krok „Wzory Cramera” w rozwiązaniu dla układów ≤ 6 równań.
   Gotowe, gdy: testy formatowania macierzy 2×2 i 3×3.
 
