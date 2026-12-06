@@ -92,6 +92,37 @@ public sealed class EquationMethodsAgreementTests
         }
     }
 
+    [Fact]
+    public void Solve_FiveHundredGeneratedDiagrams_MasonMatchesCramerForEveryTransfer()
+    {
+        const int Seed = 20261207;
+        Random random = new(Seed);
+        for (int index = 0; index < 500; index++)
+        {
+            int blockCount = 1 + random.Next(8);
+            int loopCount = random.Next(blockCount + 1);
+            int interlockingLoopCount = random.Next(loopCount + 1);
+            int diagramSeed = random.Next();
+            RandomDiagramOptions options = new(blockCount, loopCount, interlockingLoopCount);
+            Diagram diagram = new RandomDiagramGenerator(diagramSeed, options).Generate();
+
+            try
+            {
+                foreach (MasonResult mason in MasonSolver.SolveAll(diagram))
+                {
+                    Assert.Equal(mason.Result, CramerSolver.Solve(diagram, mason.InputName, mason.OutputName));
+                }
+            }
+            catch (Exception exception)
+            {
+                string script = BlokScriptPrinter.Print(diagram);
+                throw new InvalidOperationException(
+                    $"Seed {Seed}, seed schematu {diagramSeed}, diagram {index}, opcje {options}:\n{script}",
+                    exception);
+            }
+        }
+    }
+
     private static void AssertAllMethodsAgree(Diagram diagram)
     {
         CrossCheck.Verify(diagram);

@@ -44,7 +44,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.SignalFlow`).
   Zrób: `MasonExplainer` → `Solution` z krokami: „Ścieżki w przód” (np. P1 = G1G2G3, droga U → S1 → G1 → …), „Pętle”, „Pętle niestykające się”, „Wyznacznik Δ”, „Δk”, „Wynik” (przed i po podstawieniu wartości); odwołania `Ref` do elementów.
   Gotowe, gdy: zatwierdzone teksty dla przykładów 07 i 15 (pokaż je użytkownikowi).
 
-- [ ] **MAS-011** Test własnościowy: Mason = Cramer — M2 — po: MAS-007, ROW-005, EX-005
+- [x] **MAS-011** Test własnościowy: Mason = Cramer — M2 — po: MAS-007, ROW-005, EX-005
   Zrób: 500 losowych schematów z generatora (stałe ziarno): wynik Masona równoważny wynikowi Cramera dla każdej pary wejście → wyjście.
   Gotowe, gdy: test przechodzi; przy błędzie wypisuje ziarno i schemat w BlokScript.
 
