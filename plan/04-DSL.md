@@ -36,3 +36,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Script`).
   Zrób: przejrzyj docs/DSL.md, zapisz rozbieżności; zmianę zasad języka uzgodnij z użytkownikiem; przykłady z dokumentu przenieś do testów.
   Gotowe, gdy: każdy przykład z docs/DSL.md wczytuje się w teście.
   Blokada: docs/DSL.md §§4, 7 zawiera składnię @Nazwa x,y i odwrócony, lecz jej implementacja jest zaplanowana w DSL-007 po LAY-001; DSL-008 wymaga testu każdego przykładu z dokumentacji. Potrzebna decyzja, czy przenieść DSL-007 przed DSL-008, czy odłożyć ten przykład/wymóg.
+
+- [ ] **DSL-009** Drukarka: łańcuchy i stały tekst — M3 — po: DSL-006
+  Zrób: `BlokScriptPrinter` wypisuje dziś każde połączenie w osobnej linii, a docs/DSL.md §9 wymaga łańcucha toru głównego, potem sprzężeń. Do tego tekst ustala się dopiero po drugim przejściu: `Print(Parse(Print(d))) ≠ Print(d)` w około połowie losowych schematów (parser tworzy elementy w kolejności pierwszego użycia w łańcuchach, a drukarka deklaruje je w kolejności schematu). Widok „Tekst” w edytorze (synchronizacja w obie strony) potrzebuje stałego tekstu.
+  Gotowe, gdy: przykłady drukują się łańcuchami jak w docs/DSL.md §1; test na 500 losowych schematach: `Print(Parse(Print(d))) == Print(d)` i transmitancje bez zmian.
