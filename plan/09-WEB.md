@@ -33,7 +33,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: strona `/tekst`: pole BlokScript (z przykładem startowym), przycisk „Rozwiąż”: wynik dla wszystkich par, rozwiązanie metodą Masona i metodą równań (`SolutionView`), błędy parsera z numerami linii.
   Gotowe, gdy: test bUnit dla przykładu 01. Sprawdź: wklej przykład 07, kliknij Rozwiąż, porównaj z docs/MATH.md §4.4.
 
-- [ ] **WEB-008** Stan edytora — M3 — po: WEB-002, MOD-003
+- [x] **WEB-008** Stan edytora — M3 — po: WEB-002, MOD-003
   Zrób: `EditorState` (czyste C#): bieżący `Diagram`, zaznaczenie, narzędzie, stosy cofnij/ponów (limit 200), `Apply(zmiana, opis)`, scalanie wielu zmian w jeden wpis (np. przeciąganie), zdarzenie `Changed`; rejestracja w DI.
   Gotowe, gdy: testy: cofnij/ponów, limit, scalanie, zdarzenia.
 
