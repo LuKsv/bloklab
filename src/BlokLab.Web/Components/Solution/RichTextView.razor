@@ -1,0 +1,41 @@
+@using System.Collections.Immutable
+@using BlokLab.Algebra.Display
+@using BlokLab.Engine.Solutions
+
+<div class="rich-text-view">
+    @foreach (RichText.Segment segment in Text.Segments)
+    {
+        @if (segment is RichText.TextSegment plain)
+        {
+            <span class="rich-text-prose">@plain.Text</span>
+        }
+        else if (segment is RichText.MathSegment math)
+        {
+            <MathView Node="math.Node" Block="@(math.Mode == MathDisplayMode.Block)" />
+        }
+        else if (segment is RichText.ReferenceSegment reference)
+        {
+            <span class="rich-text-reference"
+                  @onmouseenter="() => ReportReferenceHover(reference.ElementIds)"
+                  @onmouseleave="ClearReferenceHover">@reference.Label</span>
+        }
+        else if (segment is RichText.StrongSegment strong)
+        {
+            <strong>@strong.Text</strong>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>The prose, formulas and element references to render.</summary>
+    [Parameter, EditorRequired]
+    public RichText Text { get; set; } = default!;
+
+    /// <summary>Raised with referenced element ids on hover and an empty list when the pointer leaves.</summary>
+    [Parameter]
+    public EventCallback<ImmutableArray<string>> OnRefHover { get; set; }
+
+    private Task ReportReferenceHover(ImmutableArray<string> elementIds) => OnRefHover.InvokeAsync(elementIds);
+
+    private Task ClearReferenceHover() => OnRefHover.InvokeAsync(ImmutableArray<string>.Empty);
+}

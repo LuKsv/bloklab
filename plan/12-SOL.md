@@ -8,7 +8,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: `MathView` wyświetla `MathNode` (MathML przez `MarkupString`), w linii lub blokowo; przycisk kopiowania (tekst, LaTeX); style czcionki matematycznej.
   Gotowe, gdy: test bUnit (znacznik `<math>`). Sprawdź: ułamek piętrowy wygląda poprawnie w Chrome i Firefoksie.
 
-- [ ] **SOL-002** Tekst z odwołaniami (RichTextView) — M2 — po: SOL-001, STP-001
+- [x] **SOL-002** Tekst z odwołaniami (RichTextView) — M2 — po: SOL-001, STP-001
   Zrób: `RichTextView` wyświetla `RichText`: tekst, wzory w linii i blokowe, odwołania do elementów jako wyróżnione znaczniki ze zdarzeniem najechania (`OnRefHover`).
   Gotowe, gdy: test bUnit.
 
