@@ -12,7 +12,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: `RichTextView` wyświetla `RichText`: tekst, wzory w linii i blokowe, odwołania do elementów jako wyróżnione znaczniki ze zdarzeniem najechania (`OnRefHover`).
   Gotowe, gdy: test bUnit.
 
-- [ ] **SOL-003** Widok rozwiązania (SolutionView) — M2 — po: SOL-002, STP-002
+- [x] **SOL-003** Widok rozwiązania (SolutionView) — M2 — po: SOL-002, STP-002
   Zrób: `SolutionView` dla dowolnego `Solution`: tytuł, numerowane kroki (tytuł, treść, wzory), wynik, ostrzeżenia, „zgodne metody”.
   Gotowe, gdy: test bUnit dla rozwiązania z MAS-010.
 

@@ -1,0 +1,67 @@
+.solution-view {
+    display: grid;
+    gap: var(--bl-space-3);
+    color: var(--bl-text);
+}
+
+.solution-header h2,
+.solution-step h3,
+.solution-result h3,
+.solution-warnings h3 {
+    margin: 0 0 var(--bl-space-2);
+}
+
+.solution-method {
+    margin: 0;
+    color: var(--bl-text-muted);
+}
+
+.solution-verified {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bl-space-2);
+    margin: 0;
+    padding: var(--bl-space-2) var(--bl-space-3);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+}
+
+.solution-method-chip {
+    color: var(--bl-hl-new);
+}
+
+.solution-steps {
+    display: grid;
+    gap: var(--bl-space-3);
+    margin: 0;
+    padding-left: var(--bl-space-5);
+}
+
+.solution-step,
+.solution-result,
+.solution-warnings {
+    padding: var(--bl-space-3) var(--bl-space-4);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+}
+
+.solution-step-number {
+    color: var(--bl-text-muted);
+}
+
+.solution-formulas {
+    margin-top: var(--bl-space-2);
+}
+
+.solution-warnings {
+    border-color: var(--bl-error-text);
+    color: var(--bl-error-text);
+    background: var(--bl-error-bg);
+}
+
+.solution-warnings ul {
+    margin: 0;
+    padding-left: var(--bl-space-4);
+}

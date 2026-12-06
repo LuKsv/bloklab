@@ -18,6 +18,11 @@ public static class Ui
     public const string Copied = "Skopiowano.";
     public const string CopyFailedWindows = "Nie udało się skopiować: schowek jest zajęty przez inny program. Spróbuj jeszcze raz.";
 
+    // Solution view (on the website: SolutionView)
+    public const string SolutionResultTitle = "Wynik";
+    public const string SolutionWarningsTitle = "Ostrzeżenia";
+    public const string SolutionVerifiedByTitle = "Zgodne metody";
+
     // „Wyrażenie” view (on the website: the page "/wyrazenie")
     public const string ExpressionHeading = "Wyrażenie";
     public const string ExpressionLead = "Wpisz transmitancję. Na bieżąco zobaczysz wzór tak, jak go wpisano, i postać uproszczoną.";

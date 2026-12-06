@@ -31,6 +31,11 @@ public static class Ui
     public const string Copied = "Skopiowano.";
     public const string CopyFailed = "Nie udało się skopiować. Zaznacz wzór i naciśnij Ctrl+C.";
 
+    // Solution view
+    public const string SolutionResultTitle = "Wynik";
+    public const string SolutionWarningsTitle = "Ostrzeżenia";
+    public const string SolutionVerifiedByTitle = "Zgodne metody";
+
     // Top bar menu
     public const string MenuExpression = "Wyrażenie";
 

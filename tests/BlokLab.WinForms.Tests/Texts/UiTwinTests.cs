@@ -25,6 +25,7 @@ public partial class UiTwinTests
         nameof(Ui.AppName),
         nameof(Ui.ThemeLabel), nameof(Ui.ThemeSystem), nameof(Ui.ThemeLight), nameof(Ui.ThemeDark),
         nameof(Ui.CopyAsText), nameof(Ui.CopyAsLatex), nameof(Ui.Copied),
+        nameof(Ui.SolutionResultTitle), nameof(Ui.SolutionWarningsTitle), nameof(Ui.SolutionVerifiedByTitle),
         nameof(Ui.ExpressionHeading), nameof(Ui.ExpressionLead), nameof(Ui.ExpressionInputLabel), nameof(Ui.ExpressionHint),
         nameof(Ui.ExpressionExamplesLabel), nameof(Ui.ExpressionAsTyped), nameof(Ui.ExpressionSimplified),
         nameof(Ui.ExpressionErrorAt), nameof(Ui.ExpressionDivideByZero),

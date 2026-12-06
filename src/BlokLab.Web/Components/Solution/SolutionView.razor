@@ -1,0 +1,71 @@
+@using System.Collections.Immutable
+@using BlokLab.Algebra.Display
+@using BlokLab.Engine.Solutions
+
+<section class="solution-view">
+    <header class="solution-header">
+        <h2>@Solution.Title</h2>
+        <p class="solution-method">@Solution.Method</p>
+    </header>
+
+    @if (!Solution.VerifiedBy.IsEmpty)
+    {
+        <p class="solution-verified">
+            <strong>@Ui.SolutionVerifiedByTitle:</strong>
+            @foreach (string method in Solution.VerifiedBy)
+            {
+                <span class="solution-method-chip">@method</span>
+            }
+        </p>
+    }
+
+    @if (!Solution.Steps.IsEmpty)
+    {
+        <ol class="solution-steps">
+            @foreach (SolutionStep step in Solution.Steps)
+            {
+                <li class="solution-step">
+                    <h3><span class="solution-step-number">@step.Number.</span> @step.Title</h3>
+                    <RichTextView Text="step.Body" OnRefHover="OnRefHover" />
+                    @if (!step.Formulas.IsEmpty)
+                    {
+                        <div class="solution-formulas">
+                            @foreach (MathNode formula in step.Formulas)
+                            {
+                                <MathView Node="formula" Block="true" />
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ol>
+    }
+
+    <section class="solution-result" aria-labelledby="solution-result-title">
+        <h3 id="solution-result-title">@Ui.SolutionResultTitle</h3>
+        <MathView Node="Solution.Result" Block="true" />
+    </section>
+
+    @if (!Solution.Warnings.IsEmpty)
+    {
+        <aside class="solution-warnings" aria-labelledby="solution-warnings-title">
+            <h3 id="solution-warnings-title">@Ui.SolutionWarningsTitle</h3>
+            <ul>
+                @foreach (string warning in Solution.Warnings)
+                {
+                    <li>@warning</li>
+                }
+            </ul>
+        </aside>
+    }
+</section>
+
+@code {
+    /// <summary>The completed solution to display.</summary>
+    [Parameter, EditorRequired]
+    public Solution Solution { get; set; } = default!;
+
+    /// <summary>Raised when the pointer enters or leaves an element reference in a step.</summary>
+    [Parameter]
+    public EventCallback<ImmutableArray<string>> OnRefHover { get; set; }
+}
