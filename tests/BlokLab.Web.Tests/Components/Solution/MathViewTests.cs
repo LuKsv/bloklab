@@ -9,7 +9,8 @@ namespace BlokLab.Web.Tests.Components.Solution;
 
 public class MathViewTests : BunitContext
 {
-    private const string WriteText = "navigator.clipboard.writeText";
+    private const string ModulePath = "./js/interop.js";
+    private const string CopyText = "copyText";
 
     // G1/(1 + G1·H1)
     private static readonly MathNode Feedback = DisplayBuilder.FromRational(new RationalFunction(
@@ -71,30 +72,33 @@ public class MathViewTests : BunitContext
     [Fact]
     public void CopyAsText_PutsParsableTextOnClipboard_AndConfirms()
     {
-        JSInterop.SetupVoid(WriteText, _ => true).SetVoidResult();
+        var Module = JSInterop.SetupModule(ModulePath);
+        Module.SetupVoid(CopyText, _ => true).SetVoidResult();
         IRenderedComponent<MathView> view = RenderView(copyable: true);
 
         view.FindAll(".math-copy button")[0].Click();
 
-        Assert.Equal("G1/(1 + G1*H1)", JSInterop.VerifyInvoke(WriteText).Arguments[0]);
+        Assert.Equal("G1/(1 + G1*H1)", Module.VerifyInvoke(CopyText).Arguments[0]);
         Assert.Equal(Ui.Copied, view.Find(".math-copy-status").TextContent);
     }
 
     [Fact]
     public void CopyAsLatex_PutsLatexOnClipboard()
     {
-        JSInterop.SetupVoid(WriteText, _ => true).SetVoidResult();
+        var Module = JSInterop.SetupModule(ModulePath);
+        Module.SetupVoid(CopyText, _ => true).SetVoidResult();
         IRenderedComponent<MathView> view = RenderView(block: true, copyable: true);
 
         view.FindAll(".math-copy button")[1].Click();
 
-        Assert.Equal(@"\frac{G_{1}}{1 + G_{1} H_{1}}", JSInterop.VerifyInvoke(WriteText).Arguments[0]);
+        Assert.Equal(@"\frac{G_{1}}{1 + G_{1} H_{1}}", Module.VerifyInvoke(CopyText).Arguments[0]);
     }
 
     [Fact]
     public void Copy_RefusedByBrowser_ExplainsWhatToDo()
     {
-        JSInterop.SetupVoid(WriteText, _ => true).SetException(new JSException("NotAllowedError"));
+        var Module = JSInterop.SetupModule(ModulePath);
+        Module.SetupVoid(CopyText, _ => true).SetException(new JSException("NotAllowedError"));
         IRenderedComponent<MathView> view = RenderView(copyable: true);
 
         view.FindAll(".math-copy button")[0].Click();

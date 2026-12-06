@@ -37,7 +37,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: `EditorState` (czyste C#): bieżący `Diagram`, zaznaczenie, narzędzie, stosy cofnij/ponów (limit 200), `Apply(zmiana, opis)`, scalanie wielu zmian w jeden wpis (np. przeciąganie), zdarzenie `Changed`; rejestracja w DI.
   Gotowe, gdy: testy: cofnij/ponów, limit, scalanie, zdarzenia.
 
-- [ ] **WEB-009** Interop z przeglądarką — M3 — po: WEB-001
+- [x] **WEB-009** Interop z przeglądarką — M3 — po: WEB-001
   Zrób: `wwwroot/js/interop.js` (moduł ES): wymiary elementu, przechwytywanie wskaźnika, kopiowanie do schowka, pobieranie pliku (tekst i bajty), `localStorage` (get/set/remove); C# `BrowserApi` jako jedyne miejsce z `IJSRuntime`, moduł ładowany leniwie.
   Gotowe, gdy: test bUnit z atrapą JS. Sprawdź: przycisk testowy kopiuje tekst do schowka (usuń po sprawdzeniu).
 
