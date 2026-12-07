@@ -21,7 +21,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: gdy trasa przecina inny element, wybierz inny poziom toru albo objazd; limit prób; zawsze zwracaj jakąś trasę.
   Gotowe, gdy: testy z przeszkodami.
 
-- [ ] **LAY-005** Rozgałęzienia na przewodach — M3 — po: LAY-002
+- [x] **LAY-005** Rozgałęzienia na przewodach — M3 — po: LAY-002
   Zrób: położenie kropki rozgałęzienia, wspólny odcinek do kropki, wyznaczanie punktu na przewodzie najbliższego kursorowi (dla EDI-012).
   Gotowe, gdy: testy.
 
