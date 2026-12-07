@@ -30,7 +30,8 @@ public sealed class WireRouterTests
                 new InputElement("source", "U", new GridPoint(6, 0)),
                 new OutputElement("target", "Y", new GridPoint(0, 4)),
                 0,
-                [new(9, 1), new(4, 1), new(4, 5), new(0, 5)]),
+                // The output is behind the input: going straight left would cross U, so the wire detours below (LAY-004).
+                [new(9, 1), new(11, 1), new(11, 7), new(-2, 7), new(-2, 5), new(0, 5)]),
             CreateCase(
                 new SumElement("source", "S1", new GridPoint(0, 0), [new(Sign.Plus, Side.Left)], Orientation.Down),
                 new OutputElement("target", "Y", new GridPoint(5, 4)),

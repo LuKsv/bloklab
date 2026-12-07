@@ -30,7 +30,10 @@ public static class WireRouter
         }
 
         WirePlan plan = Plan(diagram, wire);
-        return plan.Build(plan.DefaultTrack);
+        ElementGeometry[] obstacles = Obstacles(diagram);
+        return plan.UsesTrack
+            ? ChooseTrack(diagram, wire, plan, plan.DefaultTrack, obstacles, routes: null)
+            : ChooseFixed(plan, obstacles);
     }
 
     /// <summary>
@@ -49,13 +52,14 @@ public static class WireRouter
     {
         Dictionary<string, WirePlan> plans = new(StringComparer.Ordinal);
         Dictionary<string, ImmutableArray<GridPoint>> routes = new(StringComparer.Ordinal);
+        ElementGeometry[] obstacles = Obstacles(diagram);
         foreach (Wire wire in diagram.Wires)
         {
             WirePlan plan = Plan(diagram, wire);
             plans.Add(wire.Id, plan);
             if (!plan.UsesTrack)
             {
-                routes.Add(wire.Id, plan.Build(0));
+                routes.Add(wire.Id, ChooseFixed(plan, obstacles));
             }
         }
 
@@ -70,17 +74,78 @@ public static class WireRouter
         {
             WirePlan plan = plans[wire.Id];
             int track = FirstTrackBeyondNested(diagram, plan, routes);
-            ImmutableArray<GridPoint> route = plan.Build(track);
-            for (int attempt = 0; attempt < MaximumTrackAttempts && OverlapsOtherWire(diagram, wire, route, routes); attempt++)
-            {
-                track += plan.Direction * TrackSpacing;
-                route = plan.Build(track);
-            }
-
-            routes.Add(wire.Id, route);
+            routes.Add(wire.Id, ChooseTrack(diagram, wire, plan, track, obstacles, routes));
         }
 
         return routes.ToImmutableDictionary(StringComparer.Ordinal);
+    }
+
+    // Moves the track away from the main path until it neither lies on another wire nor crosses an element.
+    private static ImmutableArray<GridPoint> ChooseTrack(
+        Diagram diagram,
+        Wire wire,
+        WirePlan plan,
+        int firstTrack,
+        ElementGeometry[] obstacles,
+        Dictionary<string, ImmutableArray<GridPoint>>? routes)
+    {
+        ImmutableArray<GridPoint>? firstClearOfElements = null;
+        for (int attempt = 0; attempt < MaximumTrackAttempts; attempt++)
+        {
+            ImmutableArray<GridPoint> route = plan.Build(checked(firstTrack + (attempt * plan.Direction * TrackSpacing)));
+            if (CrossesElement(route, obstacles))
+            {
+                continue;
+            }
+
+            firstClearOfElements ??= route;
+            if (routes is null || !OverlapsOtherWire(diagram, wire, route, routes))
+            {
+                return route;
+            }
+        }
+
+        return firstClearOfElements ?? plan.Build(firstTrack);
+    }
+
+    // Keeps the simple shape when it is clear; otherwise tries shifted middles, then detours below and above.
+    private static ImmutableArray<GridPoint> ChooseFixed(WirePlan plan, ElementGeometry[] obstacles)
+    {
+        ImmutableArray<GridPoint> preferred = plan.Build(0);
+        if (!CrossesElement(preferred, obstacles))
+        {
+            return preferred;
+        }
+
+        foreach (ImmutableArray<GridPoint> candidate in plan.Alternatives())
+        {
+            if (!CrossesElement(candidate, obstacles))
+            {
+                return candidate;
+            }
+        }
+
+        return preferred;
+    }
+
+    private static ElementGeometry[] Obstacles(Diagram diagram) =>
+        [.. diagram.Elements.Where(element => element is not BranchElement).Select(element => new ElementGeometry(element))];
+
+    /// <summary>True when some segment of the route passes through the inside of an element.</summary>
+    private static bool CrossesElement(ImmutableArray<GridPoint> route, ElementGeometry[] obstacles)
+    {
+        for (int index = 0; index + 1 < route.Length; index++)
+        {
+            foreach (ElementGeometry obstacle in obstacles)
+            {
+                if (RouteGeometry.SegmentCrossesInterior(route[index], route[index + 1], obstacle.Bounds))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // A track is placed beyond every element and route nested within its horizontal span on the same side of the main path.
@@ -150,14 +215,15 @@ public static class WireRouter
         Side destinationSide = destinationGeometry.Ports.Single(port => port.Reference == wire.To).Side;
         bool sourceIsPoint = source is BranchElement;
 
+        Endpoints ends = new(start, end, sourceSide, destinationSide, sourceIsPoint);
         if (start.Y == end.Y && IsHorizontal(sourceSide) && IsHorizontal(destinationSide))
         {
-            return WirePlan.Fixed([start, end]);
+            return WirePlan.Fixed([start, end], ends);
         }
 
         if (start.X == end.X && IsVertical(sourceSide) && IsVertical(destinationSide))
         {
-            return WirePlan.Fixed([start, end]);
+            return WirePlan.Fixed([start, end], ends);
         }
 
         if (destination is SumElement && end.X <= start.X)
@@ -168,27 +234,27 @@ public static class WireRouter
         // A branch is a point: going back to the left, it leaves vertically instead of running along the main path.
         if (sourceIsPoint && end.X < start.X && IsHorizontal(destinationSide))
         {
-            return WirePlan.Fixed([start, new GridPoint(start.X, end.Y), end]);
+            return WirePlan.Fixed([start, new GridPoint(start.X, end.Y), end], ends);
         }
 
         if (IsHorizontal(sourceSide) && IsHorizontal(destinationSide))
         {
             int middleX = (int)(((long)start.X + end.X) / 2);
-            return WirePlan.Fixed([start, new GridPoint(middleX, start.Y), new GridPoint(middleX, end.Y), end]);
+            return WirePlan.Fixed([start, new GridPoint(middleX, start.Y), new GridPoint(middleX, end.Y), end], ends);
         }
 
         if (IsVertical(sourceSide) && IsHorizontal(destinationSide))
         {
-            return WirePlan.Fixed([start, new GridPoint(start.X, end.Y), end]);
+            return WirePlan.Fixed([start, new GridPoint(start.X, end.Y), end], ends);
         }
 
         if (IsHorizontal(sourceSide) && IsVertical(destinationSide))
         {
-            return WirePlan.Fixed([start, new GridPoint(end.X, start.Y), end]);
+            return WirePlan.Fixed([start, new GridPoint(end.X, start.Y), end], ends);
         }
 
         int middleY = (int)(((long)start.Y + end.Y) / 2);
-        return WirePlan.Fixed([start, new GridPoint(start.X, middleY), new GridPoint(end.X, middleY), end]);
+        return WirePlan.Fixed([start, new GridPoint(start.X, middleY), new GridPoint(end.X, middleY), end], ends);
     }
 
     private static WirePlan PlanFeedback(GridPoint start, GridPoint end, Side sourceSide, Side destinationSide, bool sourceIsPoint)
@@ -197,7 +263,7 @@ public static class WireRouter
         if (sourceSide == Side.Left
             && ((destinationSide == Side.Bottom && start.Y > end.Y) || (destinationSide == Side.Top && start.Y < end.Y)))
         {
-            return WirePlan.Fixed([start, new GridPoint(end.X, start.Y), end]);
+            return WirePlan.Fixed([start, new GridPoint(end.X, start.Y), end], new Endpoints(start, end, sourceSide, destinationSide, sourceIsPoint));
         }
 
         int direction = destinationSide == Side.Top ? -1 : 1;
@@ -227,12 +293,29 @@ public static class WireRouter
             direction,
             edge,
             Math.Min(exitX, approachX),
-            Math.Max(exitX, approachX));
+            Math.Max(exitX, approachX),
+            new Endpoints(start, end, sourceSide, destinationSide, sourceIsPoint));
     }
 
     private static bool IsHorizontal(Side side) => side is Side.Left or Side.Right;
 
     private static bool IsVertical(Side side) => side is Side.Top or Side.Bottom;
+
+    private sealed record Endpoints(GridPoint Start, GridPoint End, Side SourceSide, Side DestinationSide, bool SourceIsPoint)
+    {
+        // The point a little outside a port, in the direction the port faces (a branch point stays where it is).
+        public GridPoint Exit => SourceIsPoint ? Start : Outside(Start, SourceSide);
+
+        public GridPoint Approach => Outside(End, DestinationSide);
+
+        private static GridPoint Outside(GridPoint point, Side side) => side switch
+        {
+            Side.Left => new(checked(point.X - TrackSpacing), point.Y),
+            Side.Right => new(checked(point.X + TrackSpacing), point.Y),
+            Side.Top => new(point.X, checked(point.Y - TrackSpacing)),
+            _ => new(point.X, checked(point.Y + TrackSpacing)),
+        };
+    }
 
     private sealed record WirePlan(
         Func<int, ImmutableArray<GridPoint>> Build,
@@ -241,14 +324,59 @@ public static class WireRouter
         int Direction,
         int TrackEdge,
         int TrackLeft,
-        int TrackRight)
+        int TrackRight,
+        Endpoints Ends)
     {
         public int Span => TrackRight - TrackLeft;
 
-        public static WirePlan Fixed(ImmutableArray<GridPoint> points)
+        public static WirePlan Fixed(ImmutableArray<GridPoint> points, Endpoints ends)
         {
             ImmutableArray<GridPoint> simplified = RouteGeometry.Simplify(points);
-            return new WirePlan(_ => simplified, UsesTrack: false, 0, 1, 0, 0, 0);
+            return new WirePlan(_ => simplified, UsesTrack: false, 0, 1, 0, 0, 0, ends);
+        }
+
+        /// <summary>Other shapes for a fixed route, simplest first: shifted Z middles, then detours below and above.</summary>
+        public IEnumerable<ImmutableArray<GridPoint>> Alternatives()
+        {
+            (GridPoint start, GridPoint end) = (Ends.Start, Ends.End);
+            if (IsHorizontal(Ends.SourceSide) && IsHorizontal(Ends.DestinationSide) && start.X != end.X)
+            {
+                int low = Math.Min(start.X, end.X);
+                int high = Math.Max(start.X, end.X);
+                for (int x = low + 1; x < high; x++)
+                {
+                    yield return RouteGeometry.Simplify([start, new GridPoint(x, start.Y), new GridPoint(x, end.Y), end]);
+                }
+            }
+
+            if (IsVertical(Ends.SourceSide) && IsVertical(Ends.DestinationSide) && start.Y != end.Y)
+            {
+                int low = Math.Min(start.Y, end.Y);
+                int high = Math.Max(start.Y, end.Y);
+                for (int y = low + 1; y < high; y++)
+                {
+                    yield return RouteGeometry.Simplify([start, new GridPoint(start.X, y), new GridPoint(end.X, y), end]);
+                }
+            }
+
+            GridPoint exit = Ends.Exit;
+            GridPoint approach = Ends.Approach;
+            int bottom = Math.Max(Math.Max(start.Y, end.Y), Math.Max(exit.Y, approach.Y));
+            int top = Math.Min(Math.Min(start.Y, end.Y), Math.Min(exit.Y, approach.Y));
+            for (int attempt = 1; attempt <= MaximumTrackAttempts; attempt++)
+            {
+                foreach (int track in new[] { checked(bottom + (attempt * TrackSpacing)), checked(top - (attempt * TrackSpacing)) })
+                {
+                    yield return RouteGeometry.Simplify([
+                        start,
+                        exit,
+                        new GridPoint(exit.X, track),
+                        new GridPoint(approach.X, track),
+                        approach,
+                        end,
+                    ]);
+                }
+            }
         }
     }
 }

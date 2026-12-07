@@ -16,7 +16,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: przydział poziomów torów pod i nad torem głównym tak, by przewody nie leżały na sobie (pętla wewnętrzna bliżej toru głównego), deterministycznie.
   Gotowe, gdy: dla przykładów 03 i 07 z pozycjami ustawionymi w teście (tor główny w jednym rzędzie, bloki sprzężeń poniżej; bez auto-układu, który powstaje dopiero w LAY-006) żadne dwa odcinki przewodów się nie pokrywają (test).
 
-- [ ] **LAY-004** Omijanie elementów — M3 — po: LAY-003
+- [x] **LAY-004** Omijanie elementów — M3 — po: LAY-003
   Zrób: gdy trasa przecina inny element, wybierz inny poziom toru albo objazd; limit prób; zawsze zwracaj jakąś trasę.
   Gotowe, gdy: testy z przeszkodami.
 

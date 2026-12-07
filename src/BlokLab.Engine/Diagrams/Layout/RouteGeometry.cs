@@ -67,6 +67,24 @@ public static class RouteGeometry
         return false;
     }
 
+    /// <summary>True when an orthogonal segment passes through the inside of a rectangle (running along its edge does not count).</summary>
+    public static bool SegmentCrossesInterior(GridPoint start, GridPoint end, GridRectangle bounds)
+    {
+        if (start.Y == end.Y)
+        {
+            return start.Y > bounds.Y && start.Y < bounds.Bottom
+                && Math.Max(Math.Min(start.X, end.X), bounds.X) < Math.Min(Math.Max(start.X, end.X), bounds.Right);
+        }
+
+        if (start.X == end.X)
+        {
+            return start.X > bounds.X && start.X < bounds.Right
+                && Math.Max(Math.Min(start.Y, end.Y), bounds.Y) < Math.Min(Math.Max(start.Y, end.Y), bounds.Bottom);
+        }
+
+        return false;
+    }
+
     private static bool IsCollinear(GridPoint a, GridPoint b, GridPoint c) =>
         (a.X == b.X && b.X == c.X && Math.Sign(b.Y - a.Y) == Math.Sign(c.Y - b.Y))
         || (a.Y == b.Y && b.Y == c.Y && Math.Sign(b.X - a.X) == Math.Sign(c.X - b.X));
