@@ -35,6 +35,8 @@ public static class CliApp
                 return Check(rest, output, error);
             case "solve" or "rozwiaz" or "rozwiąż":
                 return SolveCommand.Run(rest, output, error);
+            case "test":
+                return TestCommand.Run(rest, output, error);
             default:
                 error.WriteLine(Format(CliText.UnknownCommand, args[0]));
                 return 1;

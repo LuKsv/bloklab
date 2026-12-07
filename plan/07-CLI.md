@@ -19,6 +19,6 @@ Projekt: `src/BlokLab.Cli` (bez zewnętrznych bibliotek do argumentów).
   Zrób: `--metoda przeksztalcenia` wypisuje kroki przekształceń (tekst z `SolutionTextWriter`).
   Gotowe, gdy: przykład 07 wypisuje komplet kroków zakończonych poprawnym wynikiem.
 
-- [ ] **CLI-005** Polecenie test — M2 — po: CLI-002, EX-002
+- [x] **CLI-005** Polecenie test — M2 — po: CLI-002, EX-002
   Zrób: `bloklab test <folder>`: dla każdego `.blok` sprawdza wszystkie `oczekiwane` (Mason i Cramer), podsumowanie „15/15 OK”, kod 1 przy błędzie; dodaj ten krok do CI.
   Gotowe, gdy: `bloklab test examples` → wszystko OK; krok w `.github/workflows/ci.yml`.

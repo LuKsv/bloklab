@@ -12,6 +12,7 @@ public static class CliText
           bloklab check <plik.blok>    sprawdza plik: składnię i poprawność schematu
           bloklab solve <plik.blok> [opcje]
                                        transmitancje wszystkich par wejście → wyjście
+          bloklab test <folder>        sprawdza linie „oczekiwane” we wszystkich plikach .blok (Mason i Cramer)
 
         Opcje solve:
           --para Y/U                   tylko transmitancja od wejścia U do wyjścia Y
@@ -36,5 +37,13 @@ public static class CliText
     public const string NotAnInput = "{0} nie jest wejściem schematu. Wejścia: {1}.";
     public const string Singular = "Układ jest osobliwy, więc nie można wyznaczyć transmitancji.";
     public const string AfterSubstitution = "(po podstawieniu wartości)";
+    public const string MissingFolder = "Podaj folder z plikami .blok, np. „bloklab test examples”.";
+    public const string FolderNotFound = "Nie znaleziono folderu „{0}”. Sprawdź ścieżkę.";
+    public const string NoBlokFiles = "W folderze „{0}” nie ma plików .blok.";
+    public const string Unreadable = "Nie udało się odczytać pliku.";
+    public const string NoExpectations = "Plik nie ma żadnej linii „oczekiwane”, więc nie ma czego sprawdzić.";
+    public const string TestMismatch = "{0} ({1}): oczekiwane {2}, a wyszło {3}.";
+    public const string SingularShort = "układ osobliwy";
+    public const string TestSummaryFailed = "{0}/{1} OK, pliki z błędami: {2}.";
     public const string ErrorCount = "Błędy w pliku {0}: {1}.";
 }

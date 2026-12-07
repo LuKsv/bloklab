@@ -42,6 +42,10 @@ jobs:
         if: hashFiles('BlokLab.slnx') != ''
         run: dotnet test BlokLab.slnx -c Release --no-build --filter "Category!=Perf" --logger trx --results-directory TestResults
 
+      - name: Przykłady wzorcowe (bloklab test)
+        if: hashFiles('BlokLab.slnx') != ''
+        run: dotnet run --project src/BlokLab.Cli -c Release --no-build -- test examples
+
       - name: Podsumowanie testów
         if: ${{ !cancelled() && hashFiles('TestResults/**/*.trx') != '' }}
         shell: pwsh
