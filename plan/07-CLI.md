@@ -3,10 +3,9 @@
 Cel: rozwiązywanie plików `.blok` z terminala. Przydaje się do testów, CI i agentom AI (sprawdzenie silnika bez przeglądarki).
 Projekt: `src/BlokLab.Cli` (bez zewnętrznych bibliotek do argumentów).
 
-- [!] **CLI-001** Szkielet i polecenie check — M2 — po: SET-002, DSL-005
+- [ ] **CLI-001** Szkielet i polecenie check — M2 — po: SET-002, DSL-005
   Zrób: `bloklab help`, `bloklab version`, `bloklab check <plik>` (parsowanie + walidacja, błędy z liniami); kod wyjścia 0/1.
   Gotowe, gdy: `dotnet run --project src/BlokLab.Cli -- check examples/01-pojedyncza-petla.blok` → „OK”; plik z błędem → lista błędów i kod 1.
-  Blokada: wymagany przykład kończy się błędem parsera „Y nie jest zadeklarowanym wyjściem” mimo deklaracji wyjścia Y; potrzebna diagnoza rozbieżności parsera przed wdrożeniem CLI.
 
 - [ ] **CLI-002** Polecenie solve (Mason) — M2 — po: CLI-001, MAS-010, STP-003
   Zrób: `bloklab solve <plik> [--para Y/U] [--format unicode|text|latex] [--szczegoly]`: transmitancje dla wszystkich par lub wybranej; z `--szczegoly` pełny opis metody Masona; wynik po podstawieniu wartości, gdy są.
