@@ -48,6 +48,6 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
 - [ ] **LAY-011** Ręczne prowadzenie przewodów — M7 — po: LAY-004
   Zrób: punkty pośrednie ustawione przez użytkownika są zachowywane; po przesunięciu końców trasa przeliczana z ich zachowaniem.
   Gotowe, gdy: testy.
-- [ ] **LAY-012** Trasy sprzężeń z odwróconych bloków — M3 — po: LAY-002
+- [x] **LAY-012** Trasy sprzężeń z odwróconych bloków — M3 — po: LAY-002
   Zrób: WireRouter.Route ma prowadzić przewód wychodzący z bloku odwróconego od właściwego portu, bez trasy przez bryłę źródła.
   Gotowe, gdy: test dla ścieżki P1 → H1 (odwrócony) → S1 potwierdza wyjście od lewej strony bloku i brak przecięcia jego geometrii.

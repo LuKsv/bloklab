@@ -64,6 +64,25 @@ public sealed class WireRouterTests
         }
     }
 
+    [Fact]
+    public void Route_FeedbackFromReversedBlock_ExitsLeftAndAvoidsSourceBounds()
+    {
+        BlockElement reversedBlock = new("feedback", "H1", new GridPoint(10, 2), null, Orientation.Left);
+        SumElement sum = new("sum", "S1", new GridPoint(2, 2), [new(Sign.Minus, Side.Left)], Orientation.Right);
+        Diagram diagram = Diagram.Empty.AddElement(reversedBlock).AddElement(sum)
+            .Connect(PortRef.Out(reversedBlock.Id), PortRef.In(sum.Id));
+        Wire wire = Assert.Single(diagram.Wires);
+
+        ImmutableArray<GridPoint> route = WireRouter.Route(diagram, wire);
+
+        Assert.Equal(
+            [new GridPoint(10, 4), new GridPoint(8, 4), new GridPoint(8, 6), new GridPoint(0, 6), new GridPoint(0, 3), new GridPoint(2, 3)],
+            route);
+        Assert.All(route.Zip(route.Skip(1)), segment => Assert.False(
+            SegmentIntersectsInterior(segment.First, segment.Second, new ElementGeometry(reversedBlock).Bounds),
+            $"Odcinek {segment.First}–{segment.Second} przechodzi przez blok H1."));
+    }
+
     private static (Diagram Diagram, Wire Wire, ImmutableArray<GridPoint> Expected) CreateCase(
         Element source,
         Element destination,
@@ -74,5 +93,17 @@ public sealed class WireRouterTests
         diagram = diagram.Connect(PortRef.Out(source.Id), PortRef.In(destination.Id, destinationInput));
         Wire wire = Assert.Single(diagram.Wires);
         return (diagram, wire, [.. expected]);
+    }
+
+    private static bool SegmentIntersectsInterior(GridPoint start, GridPoint end, GridRectangle bounds)
+    {
+        if (start.Y == end.Y)
+        {
+            return start.Y > bounds.Y && start.Y < bounds.Bottom
+                && Math.Max(Math.Min(start.X, end.X), bounds.X) < Math.Min(Math.Max(start.X, end.X), bounds.Right);
+        }
+
+        return start.X > bounds.X && start.X < bounds.Right
+            && Math.Max(Math.Min(start.Y, end.Y), bounds.Y) < Math.Min(Math.Max(start.Y, end.Y), bounds.Bottom);
     }
 }

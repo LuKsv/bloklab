@@ -42,7 +42,7 @@ public static class WireRouter
 
         if (destination is SumElement && end.X <= start.X)
         {
-            return RouteFeedback(start, end, destinationSide);
+            return RouteFeedback(start, end, sourceSide, destinationSide);
         }
 
         if (IsHorizontal(sourceSide) && IsHorizontal(destinationSide))
@@ -65,10 +65,30 @@ public static class WireRouter
         return [start, new GridPoint(start.X, middleY), new GridPoint(end.X, middleY), end];
     }
 
-    private static ImmutableArray<GridPoint> RouteFeedback(GridPoint start, GridPoint end, Side destinationSide)
+    private static ImmutableArray<GridPoint> RouteFeedback(GridPoint start, GridPoint end, Side sourceSide, Side destinationSide)
     {
-        int rightX = checked(start.X + 2);
         int trackY = checked(Math.Max(start.Y, end.Y) + 2);
+        if (sourceSide == Side.Left)
+        {
+            int leftX = checked(start.X - 2);
+            int leftApproachX = destinationSide switch
+            {
+                Side.Left => checked(end.X - 2),
+                Side.Right => checked(end.X + 2),
+                Side.Top or Side.Bottom => end.X,
+                _ => throw new ArgumentOutOfRangeException(nameof(destinationSide), destinationSide, "Strona portu jest nieobsługiwana."),
+            };
+            return [
+                start,
+                new GridPoint(leftX, start.Y),
+                new GridPoint(leftX, trackY),
+                new GridPoint(leftApproachX, trackY),
+                new GridPoint(leftApproachX, end.Y),
+                end,
+            ];
+        }
+
+        int rightX = checked(start.X + 2);
         if (destinationSide is Side.Top or Side.Bottom)
         {
             return [start, new GridPoint(rightX, start.Y), new GridPoint(rightX, trackY), new GridPoint(end.X, trackY), end];
