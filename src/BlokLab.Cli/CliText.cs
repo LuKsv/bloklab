@@ -10,6 +10,13 @@ public static class CliText
           bloklab help                 ten opis
           bloklab version              wersja programu
           bloklab check <plik.blok>    sprawdza plik: składnię i poprawność schematu
+          bloklab solve <plik.blok> [opcje]
+                                       transmitancje wszystkich par wejście → wyjście (wzór Masona)
+
+        Opcje solve:
+          --para Y/U                   tylko transmitancja od wejścia U do wyjścia Y
+          --format unicode|text|latex  postać wzorów (text wczytuje się z powrotem jako wyrażenie)
+          --szczegoly                  pełny opis rozwiązania krok po kroku
         """;
 
     public const string Ok = "OK";
@@ -19,5 +26,11 @@ public static class CliText
     public const string TooManyArguments = "Za dużo argumentów: „{0}”. Wpisz „bloklab help”, żeby zobaczyć poprawną składnię.";
     public const string FileNotFound = "Nie znaleziono pliku „{0}”. Sprawdź ścieżkę.";
     public const string FileUnreadable = "Nie udało się odczytać pliku „{0}”: {1}";
+    public const string InvalidPair = "Opcja --para wymaga postaci WYJŚCIE/WEJŚCIE, np. „--para Y/U”.";
+    public const string InvalidFormat = "Nieznany format „{0}”. Dostępne: unicode, text, latex.";
+    public const string UnknownOption = "Nieznana opcja „{0}”. Wpisz „bloklab help”, żeby zobaczyć listę opcji.";
+    public const string NotAnOutput = "{0} nie jest wyjściem schematu. Wyjścia: {1}.";
+    public const string NotAnInput = "{0} nie jest wejściem schematu. Wejścia: {1}.";
+    public const string AfterSubstitution = "(po podstawieniu wartości)";
     public const string ErrorCount = "Błędy w pliku {0}: {1}.";
 }

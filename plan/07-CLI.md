@@ -7,7 +7,7 @@ Projekt: `src/BlokLab.Cli` (bez zewnętrznych bibliotek do argumentów).
   Zrób: `bloklab help`, `bloklab version`, `bloklab check <plik>` (parsowanie + walidacja, błędy z liniami); kod wyjścia 0/1.
   Gotowe, gdy: `dotnet run --project src/BlokLab.Cli -- check examples/01-pojedyncza-petla.blok` → „OK”; plik z błędem → lista błędów i kod 1.
 
-- [ ] **CLI-002** Polecenie solve (Mason) — M2 — po: CLI-001, MAS-010, STP-003
+- [x] **CLI-002** Polecenie solve (Mason) — M2 — po: CLI-001, MAS-010, STP-003
   Zrób: `bloklab solve <plik> [--para Y/U] [--format unicode|text|latex] [--szczegoly]`: transmitancje dla wszystkich par lub wybranej; z `--szczegoly` pełny opis metody Masona; wynik po podstawieniu wartości, gdy są.
   Gotowe, gdy: `solve examples/07-ogata-zazebione.blok` daje wynik zgodny z oczekiwaniem; format `text` wczytuje się parserem wyrażeń.
 
