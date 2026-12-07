@@ -23,6 +23,33 @@ public class BlokScriptPrinterTests
     }
 
     [Fact]
+    public void Print_ShorterPathIntoLaterSumInput_KeepsSumInputOrder()
+    {
+        // The path through h2 is shorter, but h1 feeds the first input of S2.
+        const string Script = "wejścia: Y\nwyjścia: X\nY -> S1 -> P1 -> h1 -> P2 -> S2 -> X\nP1 -> h2 -> -S2\nP2 -> -S1\n";
+        Diagram original = BlokScriptParser.Parse(Script);
+
+        string printed = BlokScriptPrinter.Print(original);
+        Diagram reparsed = BlokScriptParser.Parse(printed);
+
+        AssertDiagramStructure(original, reparsed);
+    }
+
+    [Fact]
+    public void Print_SumWithUnconnectedFirstInput_StillPrintsRemainingWires()
+    {
+        Diagram complete = BlokScriptParser.Parse("wejścia: U\nwyjścia: Y\nU -> S1 -> G1 -> P1 -> Y\nP1 -> -S1\n");
+        SumElement sum = complete.Elements.OfType<SumElement>().Single();
+        Wire firstInput = complete.Wires.Single(wire => wire.To.ElementId == sum.Id && wire.To.Index == 0);
+        Diagram unfinished = complete.Disconnect(firstInput.Id);
+
+        string printed = BlokScriptPrinter.Print(unfinished);
+
+        Assert.Contains("-S1", printed);
+        Assert.Contains("G1", printed);
+    }
+
+    [Fact]
     public void Print_IsDeterministicAndUsesStableParameterOrder()
     {
         Diagram diagram = Diagram.Empty.WithValue("K_p", "4").WithValue("T", "2")

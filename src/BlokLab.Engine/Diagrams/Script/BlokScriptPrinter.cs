@@ -24,6 +24,7 @@ public static class BlokScriptPrinter
 
         Dictionary<string, Element> elementsById = diagram.Elements.ToDictionary(element => element.Id, StringComparer.Ordinal);
         HashSet<string> printedWireIds = new(StringComparer.Ordinal);
+        List<List<Wire>> chains = [];
         foreach (OutputElement output in diagram.Elements.OfType<OutputElement>().OrderBy(element => element.Name, StringComparer.Ordinal))
         {
             ImmutableArray<Wire> path = FindMainPath(diagram, elementsById, output);
@@ -32,15 +33,15 @@ public static class BlokScriptPrinter
             {
                 if (!printedWireIds.Add(wire.Id))
                 {
-                    AddChain(chain);
-                    chain.Clear();
+                    AddPending(chain);
+                    chain = [];
                     continue;
                 }
 
                 chain.Add(wire);
             }
 
-            AddChain(chain);
+            AddPending(chain);
         }
 
         List<Wire> remaining = [.. diagram.Wires.Where(wire => !printedWireIds.Contains(wire.Id))];
@@ -63,10 +64,15 @@ public static class BlokScriptPrinter
                 current = next[0];
             }
 
+            AddPending(chain);
+        }
+
+        foreach (List<Wire> chain in OrderBySumInputIndex(chains, elementsById))
+        {
             AddChain(chain);
         }
 
-        foreach (BlockElement block in diagram.Elements.OfType<BlockElement>().Where(block => block.Value is not null))
+        foreach (BlockElement block in diagram.Elements.OfType<BlockElement>().Where(block => block.Value is not null).OrderBy(block => block.Name, StringComparer.Ordinal))
         {
             lines.Add($"{block.Name} = {block.Value}");
         }
@@ -99,6 +105,14 @@ public static class BlokScriptPrinter
         }
 
         return string.Join('\n', lines);
+
+        void AddPending(List<Wire> chain)
+        {
+            if (chain.Count > 0)
+            {
+                chains.Add(chain);
+            }
+        }
 
         void AddChain(List<Wire> chain)
         {
@@ -192,6 +206,65 @@ public static class BlokScriptPrinter
         }
 
         return [];
+    }
+
+    /// <summary>
+    /// Reorders chains, splitting them when needed, so that wires into each summing junction are printed in input-index order.
+    /// The parser numbers sum inputs by order of appearance, so this keeps <c>Parse(Print(d))</c> structurally equal to <c>d</c>.
+    /// Chains that already respect the order are returned unchanged.
+    /// </summary>
+    private static List<List<Wire>> OrderBySumInputIndex(List<List<Wire>> chains, Dictionary<string, Element> elementsById)
+    {
+        List<List<Wire>> pending = [.. chains.Select(chain => new List<Wire>(chain))];
+        Dictionary<string, int> nextSumInput = new(StringComparer.Ordinal);
+        List<List<Wire>> ordered = [];
+        while (pending.Count > 0)
+        {
+            int chainIndex = pending.FindIndex(chain => IsReady(chain[0]));
+            if (chainIndex < 0)
+            {
+                // Every chain starts with a wire that must wait; split off the first ready wire found inside a chain.
+                chainIndex = pending.FindIndex(chain => chain.Exists(IsReady));
+                if (chainIndex < 0)
+                {
+                    // A sum input without a wire (an unfinished diagram) leaves a gap; skip past it.
+                    Wire head = pending[0][0];
+                    nextSumInput[head.To.ElementId] = head.To.Index;
+                    continue;
+                }
+
+                List<Wire> blocked = pending[chainIndex];
+                int splitAt = blocked.FindIndex(IsReady);
+                pending.Insert(chainIndex + 1, blocked[splitAt..]);
+                pending[chainIndex] = blocked[..splitAt];
+                chainIndex++;
+            }
+
+            List<Wire> source = pending[chainIndex];
+            List<Wire> emitted = [];
+            while (source.Count > 0 && IsReady(source[0]))
+            {
+                Wire wire = source[0];
+                source.RemoveAt(0);
+                emitted.Add(wire);
+                if (elementsById[wire.To.ElementId] is SumElement)
+                {
+                    nextSumInput[wire.To.ElementId] = wire.To.Index + 1;
+                }
+            }
+
+            ordered.Add(emitted);
+            if (source.Count == 0)
+            {
+                pending.RemoveAt(chainIndex);
+            }
+        }
+
+        return ordered;
+
+        bool IsReady(Wire wire) =>
+            elementsById[wire.To.ElementId] is not SumElement
+            || wire.To.Index == nextSumInput.GetValueOrDefault(wire.To.ElementId);
     }
 
     private static Wire FindRemainingStart(List<Wire> remaining, Dictionary<string, Element> elementsById)
