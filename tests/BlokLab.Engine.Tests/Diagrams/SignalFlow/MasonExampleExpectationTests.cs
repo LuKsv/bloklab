@@ -29,7 +29,7 @@ public sealed class MasonExampleExpectationTests
     }
 
     [Fact]
-    public void ExampleExpectations_ContainsAll22Cases() => Assert.Equal(22, ExampleExpectations.Count);
+    public void ExampleExpectations_ContainsAll27Cases() => Assert.Equal(27, ExampleExpectations.Count);
 
     [Theory]
     [MemberData(nameof(ExampleExpectations))]

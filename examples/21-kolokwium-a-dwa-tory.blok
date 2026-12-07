@@ -1,0 +1,10 @@
+tytuł: Kolokwium a) dwa tory i sprzężenie od toru h1
+# źródło: zadania od użytkownika („Wyznaczyć transmitancję zastępczą…”, zad. a); wynik zgodny z rozwiązaniem użytkownika
+wejścia: Y
+wyjścia: X
+
+Y -> S1 -> P1 -> h1 -> P2 -> S2 -> X
+P1 -> h2 -> -S2
+P2 -> -S1
+
+oczekiwane X/Y = (h1 - h2)/(1 + h1)

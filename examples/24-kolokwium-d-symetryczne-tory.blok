@@ -1,0 +1,11 @@
+tytuł: Kolokwium d) tory przez H i sprzężenie od wyjścia
+# źródło: zadania od użytkownika („Wyznaczyć transmitancję zastępczą…”, zad. d); bloki o powtórzonych nazwach zapisane jako bloki anonimowe z parametrami H, H1, H2
+wejścia: V
+wyjścia: Y
+
+V -> S1 -> [H1] -> P1 -> [H2] -> S2 -> P2 -> Y
+P1 -> [H] -> P3 -> [H1] -> S1
+P3 -> [H2] -> S2
+P2 -> [H] -> -S1
+
+oczekiwane Y/V = H1*H2*(1 + H)/(1 - H*H1^2 + H*H1*H2 + H^2*H1*H2)

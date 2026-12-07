@@ -1,0 +1,11 @@
+tytuł: Kolokwium c) tor równoległy i dwa sprzężenia od 2H2
+# źródło: zadania od użytkownika („Wyznaczyć transmitancję zastępczą…”, zad. c); bloki o powtórzonych nazwach zapisane jako bloki anonimowe z parametrami H1, H2; wejście sumatora bez znaku = „+”
+wejścia: U
+wyjścia: Y
+
+U -> P1 -> S1 -> [H1] -> S2 -> [H2] -> P2 -> Y
+P1 -> [2] -> [H1] -> S2
+P2 -> [2*H2] -> P3 -> -S1
+P3 -> S2
+
+oczekiwane Y/U = 3*H1*H2/(1 - 2*H2^2 + 2*H1*H2^2)

@@ -1,0 +1,11 @@
+tytuł: Kolokwium e) schemat z transmitancjami liczbowymi
+# źródło: zadania od użytkownika („Wyznaczyć transmitancję zastępczą…”, zad. e)
+wejścia: V
+wyjścia: U
+
+V -> P1 -> S1 -> [1/s] -> [2/(s+1)] -> S2 -> P2 -> U
+P1 -> [s] -> S2
+P2 -> [2] -> P3 -> [s] -> -S1
+P3 -> -S2
+
+oczekiwane U/V = (s^3 + s^2 + 2)/(3s^2 + 7s)
