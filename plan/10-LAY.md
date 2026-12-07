@@ -29,7 +29,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: `AutoLayout.Arrange(diagram)`: tor główny (najdłuższa ścieżka wejście → wyjście po usunięciu krawędzi zwrotnych z DFS) w jednym rzędzie, równe odstępy; sprzężenia w rzędach poniżej (bloki odwrócone, wejścia sumatorów od dołu); ścieżki równoległe i zakłócenia powyżej; kilka wyjść; deterministycznie.
   Gotowe, gdy: przykłady 01–15 bez nakładania elementów; pozycje dla 03 i 07 zgodne z zatwierdzonym plikiem.
 
-- [ ] **LAY-007** Ramka i dopasowanie widoku — M3 — po: LAY-001
+- [x] **LAY-007** Ramka i dopasowanie widoku — M3 — po: LAY-001
   Zrób: `Bounds(diagram)` (z przewodami), skala i przesunięcie dla „dopasuj do ekranu” i miniatur.
   Gotowe, gdy: testy.
 
