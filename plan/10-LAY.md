@@ -8,7 +8,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: `ElementGeometry`: rozmiary (docs/ARCHITECTURE.md §6), położenie portów zależnie od orientacji i strony wejścia sumatora, prostokąt otaczający, środek.
   Gotowe, gdy: testy dla każdej orientacji i każdego rodzaju elementu.
 
-- [ ] **LAY-002** Trasowanie przewodów: przypadki podstawowe — M3 — po: LAY-001
+- [x] **LAY-002** Trasowanie przewodów: przypadki podstawowe — M3 — po: LAY-001
   Zrób: `WireRouter.Route(diagram, wire)` → punkty (tylko odcinki poziome i pionowe, na siatce): prosto, „Z” (poziomo-pionowo-poziomo), wejście sumatora od dołu lub góry, sprzężenie „U” (w prawo, w dół do toru, w lewo, w górę do portu).
   Gotowe, gdy: testy geometrii dla 8 typowych układów.
 
