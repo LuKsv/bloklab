@@ -19,13 +19,28 @@
 }
 
 .canvas-grid,
-.diagram-wires,
+.diagram-wires {
+    pointer-events: none;
+}
+
 .diagram-element {
+    cursor: pointer;
+}
+
+.placement-active .diagram-element {
     pointer-events: none;
 }
 
 .diagram-preview {
     opacity: 0.45;
+}
+
+.selection-marquee {
+    fill: color-mix(in srgb, var(--bl-accent) 15%, transparent);
+    stroke: var(--bl-accent);
+    stroke-dasharray: 0.35 0.2;
+    stroke-width: 0.06;
+    pointer-events: none;
 }
 
 .grid-dot {

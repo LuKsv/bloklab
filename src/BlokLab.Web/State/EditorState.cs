@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.Layout;
 
 namespace BlokLab.Web.State;
 
@@ -85,6 +86,33 @@ public sealed class EditorState
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Selects one diagram element, or toggles it when the additive modifier is active.</summary>
+    /// <param name="elementId">Id of an existing element.</param>
+    /// <param name="additive">Whether to add or remove the element from the current selection.</param>
+    public void SelectElement(string elementId, bool additive = false)
+    {
+        ArgumentNullException.ThrowIfNull(elementId);
+        if (!Diagram.Elements.Any(element => element.Id == elementId))
+        {
+            return;
+        }
+
+        IEnumerable<string> selection = additive
+            ? (_selection.Contains(elementId) ? _selection.Remove(elementId) : _selection.Add(elementId))
+            : [elementId];
+        SetSelection(selection);
+    }
+
+    /// <summary>Selects every element whose bounds intersect a grid-space rectangle.</summary>
+    /// <param name="rectangle">Selection rectangle in grid coordinates.</param>
+    public void SelectInRectangle(GridRectangle rectangle)
+    {
+        IEnumerable<string> elementIds = Diagram.Elements
+            .Where(element => Intersects(new ElementGeometry(element).Bounds, rectangle))
+            .Select(element => element.Id);
+        SetSelection(elementIds);
+    }
+
     /// <summary>Sets the active interaction mode.</summary>
     public void SetTool(EditorTool tool)
     {
@@ -164,6 +192,10 @@ public sealed class EditorState
             _undo[^1] = _undo[^1] with { MergeKey = null };
         }
     }
+
+    private static bool Intersects(GridRectangle first, GridRectangle second) =>
+        first.X <= second.Right && first.Right >= second.X
+        && first.Y <= second.Bottom && first.Bottom >= second.Y;
 
     private static Element CreateElement(Diagram diagram, EditorTool tool, GridPoint position, string id) => tool switch
     {

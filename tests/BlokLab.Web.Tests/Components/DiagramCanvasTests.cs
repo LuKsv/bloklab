@@ -110,6 +110,78 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void ElementPointerDown_SelectsAndShiftClickTogglesSelection()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
+            .AddElement(new OutputElement("e2", "Y", new GridPoint(10, 10))), "Dodaj elementy");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+
+        canvas.Find("[data-element-id='e1']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0 });
+        canvas.Find("[data-element-id='e2']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, ShiftKey = true });
+
+        Assert.Equal(2, editor.Selection.Count);
+        Assert.Contains("selected", canvas.Find("[data-element-id='e1']").ClassList);
+        canvas.Find("[data-element-id='e1']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, ShiftKey = true });
+        Assert.Equal(["e2"], editor.Selection);
+        Assert.DoesNotContain("selected", canvas.Find("[data-element-id='e1']").ClassList);
+    }
+
+    [Fact]
+    public void PlacementTool_ClickOnExistingElementStillInsertsAtPointer()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new InputElement("e1", "U", default)), "Dodaj wejĹ›cie");
+        editor.SetTool(EditorTool.AddOutput);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+
+        canvas.Find("[data-element-id='e1']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, OffsetX = 25, OffsetY = 25 });
+
+        OutputElement output = Assert.IsType<OutputElement>(editor.Diagram.Elements[^1]);
+        Assert.Equal("Y", output.Name);
+        Assert.Equal(2, editor.Diagram.Elements.Length);
+    }
+
+    [Fact]
+    public void DragOnBlankCanvas_SelectsElementsInsideMarquee()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
+            .AddElement(new BlockElement("e2", "G1", new GridPoint(20, 20), null, Orientation.Right)), "Dodaj elementy");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+
+        svg.TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 4, OffsetX = 39, OffsetY = 13 });
+        svg.TriggerEvent("onpointermove", new PointerEventArgs { Button = 0, PointerId = 4, OffsetX = 90, OffsetY = 80 });
+        Assert.NotEmpty(canvas.FindAll("rect.selection-marquee"));
+        svg.TriggerEvent("onpointerup", new PointerEventArgs { Button = 0, PointerId = 4, OffsetX = 90, OffsetY = 80 });
+
+        Assert.Equal(["e1"], editor.Selection);
+        Assert.Empty(canvas.FindAll("rect.selection-marquee"));
+        _module.VerifyInvoke("capturePointer");
+        _module.VerifyInvoke("releasePointer");
+    }
+
+    [Fact]
+    public void Escape_CancelsActiveSelectionMarquee()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new InputElement("e1", "U", default)), "Dodaj element");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+
+        svg.TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 4, OffsetX = 199, OffsetY = 149 });
+        svg.TriggerEvent("onpointermove", new PointerEventArgs { Button = 0, PointerId = 4, OffsetX = 205, OffsetY = 155 });
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "Escape" });
+        svg.TriggerEvent("onpointerup", new PointerEventArgs { Button = 0, PointerId = 4, OffsetX = 205, OffsetY = 155 });
+
+        Assert.Empty(editor.Selection);
+        Assert.Empty(canvas.FindAll("rect.selection-marquee"));
+    }
+
+    [Fact]
     public void Render_ExampleSevenElements_MatchesRequiredCanvasSymbols()
     {
         Diagram diagram = Diagram.Empty
@@ -142,7 +214,7 @@ public sealed class DiagramCanvasTests : BunitContext
         Assert.Equal(9, canvas.FindAll("path.diagram-wire").Count);
         Assert.True(
             canvas.Markup.IndexOf("class=\"diagram-wires\"", StringComparison.Ordinal)
-                < canvas.Markup.IndexOf("class=\"diagram-element\"", StringComparison.Ordinal));
+                < canvas.Markup.IndexOf("data-element-id=\"e1\"", StringComparison.Ordinal));
         Assert.Equal(["G1", "G2", "H1"], canvas.FindAll("text.element-name").Select(label => label.TextContent));
         Assert.Equal(3, canvas.FindAll("foreignObject math").Count);
         Assert.Contains("10", canvas.Find("foreignObject math").TextContent, StringComparison.Ordinal);

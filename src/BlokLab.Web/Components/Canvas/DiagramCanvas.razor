@@ -3,7 +3,7 @@
 @inject BrowserApi Browser
 @inject EditorState Editor
 
-<svg @ref="_canvas" class="diagram-canvas" aria-label="@Ui.EditorCanvasLabel" role="img" tabindex="0"
+<svg @ref="_canvas" class="diagram-canvas @(IsPlacementTool(Editor.Tool) ? "placement-active" : "")" aria-label="@Ui.EditorCanvasLabel" role="img" tabindex="0"
      viewBox="0 0 @SvgNumber(_width) @SvgNumber(_height)"
      @onwheel="ZoomAtCursor" @onwheel:preventDefault
      @onpointerdown="BeginPan" @onpointermove="ContinuePointer" @onpointerup="EndPan" @onpointercancel="EndPan"
@@ -36,6 +36,11 @@
                 <DiagramElementView Element="preview" />
             </g>
         }
+        @if (SelectionRectangle is GridRectangle selectionRectangle)
+        {
+            <rect class="selection-marquee" x="@selectionRectangle.X" y="@selectionRectangle.Y"
+                  width="@selectionRectangle.Width" height="@selectionRectangle.Height" />
+        }
     </g>
     @if (Editor.Diagram.Elements.IsEmpty)
     {
@@ -54,11 +59,18 @@
     private double _lastPointerY;
     private bool _initialized;
     private bool _isPanning;
+    private bool _isSelecting;
     private bool _spacePressed;
     private GridPoint? _previewPosition;
+    private GridPoint? _selectionStart;
+    private GridPoint? _selectionEnd;
+    private long _selectionPointerId;
 
     private Element? PreviewElement => _previewPosition is GridPoint position && IsPlacementTool(Editor.Tool)
         ? Editor.CreatePreviewElement(position)
+        : null;
+    private GridRectangle? SelectionRectangle => _isSelecting && _selectionStart is GridPoint start && _selectionEnd is GridPoint end
+        ? MakeRectangle(start, end)
         : null;
 
     private string TransformAttribute => $"translate({SvgNumber(_view.Transform.OffsetX)} {_view.Transform.OffsetY.ToString("0.###", CultureInfo.InvariantCulture)}) scale({SvgNumber(_view.Transform.Scale)})";
@@ -131,6 +143,14 @@
                     Editor.PlaceElement(position);
                 }
             }
+            else if (args.Button == 0 && Editor.Tool == EditorTool.Select)
+            {
+                EnsureInitialized();
+                _isSelecting = true;
+                _selectionPointerId = args.PointerId;
+                _selectionStart = _selectionEnd = _view.ToGridPoint(args.OffsetX, args.OffsetY);
+                await CaptureSelectionPointerAsync(args.PointerId);
+            }
 
             return;
         }
@@ -155,6 +175,13 @@
             _view.PanBy(args.OffsetX - _lastPointerX, args.OffsetY - _lastPointerY);
             _lastPointerX = args.OffsetX;
             _lastPointerY = args.OffsetY;
+            return;
+        }
+
+        if (_isSelecting)
+        {
+            EnsureInitialized();
+            _selectionEnd = _view.ToGridPoint(args.OffsetX, args.OffsetY);
             return;
         }
 
@@ -186,6 +213,17 @@
 
     private async Task EndPan(PointerEventArgs args)
     {
+        if (_isSelecting)
+        {
+            GridRectangle rectangle = SelectionRectangle ?? default;
+            _isSelecting = false;
+            _selectionStart = null;
+            _selectionEnd = null;
+            Editor.SelectInRectangle(rectangle);
+            await ReleaseSelectionPointerAsync(args.PointerId);
+            return;
+        }
+
         if (!_isPanning)
         {
             return;
@@ -202,9 +240,16 @@
         }
     }
 
-    private void KeyDown(KeyboardEventArgs args)
+    private async Task KeyDown(KeyboardEventArgs args)
     {
-        if (args.Key == "Escape")
+        if (args.Key == "Escape" && _isSelecting)
+        {
+            _isSelecting = false;
+            _selectionStart = null;
+            _selectionEnd = null;
+            await ReleaseSelectionPointerAsync(_selectionPointerId);
+        }
+        else if (args.Key == "Escape" && IsPlacementTool(Editor.Tool))
         {
             Editor.SetTool(EditorTool.Select);
             _previewPosition = null;
@@ -218,6 +263,36 @@
 
     private static bool IsPlacementTool(EditorTool tool) => tool is
         EditorTool.AddInput or EditorTool.AddOutput or EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddBranch;
+
+    private static GridRectangle MakeRectangle(GridPoint first, GridPoint second) => new(
+        Math.Min(first.X, second.X),
+        Math.Min(first.Y, second.Y),
+        checked(Math.Abs(second.X - first.X)),
+        checked(Math.Abs(second.Y - first.Y)));
+
+    private async Task CaptureSelectionPointerAsync(long pointerId)
+    {
+        try
+        {
+            await Browser.CapturePointerAsync(_canvas, pointerId);
+        }
+        catch (JSException)
+        {
+            // Selection still works while the pointer remains over the SVG.
+        }
+    }
+
+    private async Task ReleaseSelectionPointerAsync(long pointerId)
+    {
+        try
+        {
+            await Browser.ReleasePointerAsync(_canvas, pointerId);
+        }
+        catch (JSException)
+        {
+            // A lost pointer capture does not affect the completed or canceled selection.
+        }
+    }
 
     private void KeyUp(KeyboardEventArgs args)
     {

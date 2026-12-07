@@ -1,8 +1,9 @@
 @using BlokLab.Algebra.Display
 @using BlokLab.Algebra.Parsing
 @using System.Xml.Linq
+@inject EditorState Editor
 
-<g class="diagram-element" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)">
+<g class="diagram-element @(Editor.Selection.Contains(Element.Id) ? "selected" : "")" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)" @onpointerdown="SelectElement" @onpointerdown:stopPropagation="Editor.Tool == EditorTool.Select">
     @if (Element is BlockElement block)
     {
         <g class="diagram-block" data-orientation="@block.Orientation">
@@ -49,6 +50,14 @@
     /// <summary>The diagram element to draw.</summary>
     [Parameter, EditorRequired]
     public Element Element { get; set; } = default!;
+
+    private void SelectElement(PointerEventArgs args)
+    {
+        if (args.Button == 0 && Editor.Tool == EditorTool.Select)
+        {
+            Editor.SelectElement(Element.Id, args.ShiftKey);
+        }
+    }
 
     private static ElementGeometry Geometry(Element element) => new(element);
 

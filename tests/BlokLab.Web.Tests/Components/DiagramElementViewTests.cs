@@ -1,10 +1,14 @@
 using BlokLab.Engine.Diagrams;
 using BlokLab.Web.Components.Canvas;
+using BlokLab.Web.State;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BlokLab.Web.Tests.Components;
 
 public sealed class DiagramElementViewTests : BunitContext
 {
+    public DiagramElementViewTests() => Services.AddScoped<EditorState>();
+
     [Fact]
     public void Block_RendersShapeMathMlValueAndOrientation()
     {

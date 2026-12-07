@@ -24,7 +24,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: klik w paletę → podgląd elementu pod kursorem (przyciągany do siatki) → klik na płótnie wstawia; przeciągnięcie z palety i upuszczenie; Esc anuluje; nazwy z `Naming`.
   Gotowe, gdy: testy logiki wstawiania. Sprawdź: wstaw U, S, G, Y.
 
-- [ ] **EDI-006** Zaznaczanie — M3 — po: EDI-002
+- [x] **EDI-006** Zaznaczanie — M3 — po: EDI-002
   Zrób: klik, Shift+klik, prostokąt zaznaczenia na pustym płótnie, Esc; wyraźny styl zaznaczenia.
   Gotowe, gdy: testy logiki zaznaczania.
 

@@ -1,4 +1,5 @@
 using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Web.State;
 
 namespace BlokLab.Web.Tests.State;
@@ -128,5 +129,38 @@ public sealed class EditorStateTests
         Assert.Empty(state.Diagram.Elements);
         state.SetTool(EditorTool.Select);
         Assert.Null(state.CreatePreviewElement(default));
+    }
+
+    [Fact]
+    public void SelectElement_ShiftTogglesMembershipAndPlainClickReplacesSelection()
+    {
+        EditorState state = new();
+        state.Apply(diagram => diagram
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new OutputElement("e2", "Y", default)), "Dodaj elementy");
+
+        state.SelectElement("e1");
+        state.SelectElement("e2", additive: true);
+        Assert.Equal(2, state.Selection.Count);
+        state.SelectElement("e1", additive: true);
+        Assert.Equal(["e2"], state.Selection);
+        state.SelectElement("e1");
+        Assert.Equal(["e1"], state.Selection);
+    }
+
+    [Fact]
+    public void SelectInRectangle_ReplacesSelectionWithIntersectingElementBounds()
+    {
+        EditorState state = new();
+        state.Apply(diagram => diagram
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
+            .AddElement(new BlockElement("e2", "G1", new GridPoint(10, 10), null, Orientation.Right)), "Dodaj elementy");
+
+        state.SelectInRectangle(new GridRectangle(-1, -1, 5, 5));
+        Assert.Equal(["e1"], state.Selection);
+        state.SelectInRectangle(new GridRectangle(9, 9, 8, 8));
+        Assert.Equal(["e2"], state.Selection);
+        state.SelectInRectangle(new GridRectangle(30, 30, 2, 2));
+        Assert.Empty(state.Selection);
     }
 }

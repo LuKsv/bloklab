@@ -13,6 +13,17 @@
     stroke-width: 0.08;
 }
 
+.selected .block-shape,
+.selected .sum-shape,
+.selected .signal-element {
+    stroke: var(--bl-accent);
+    stroke-width: 0.15;
+}
+
+.selected .branch-dot {
+    fill: var(--bl-accent);
+}
+
 .block-formula-host {
     overflow: visible;
 }
