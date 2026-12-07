@@ -55,7 +55,7 @@ Listy `sumatory:`, `węzły:`, `bloki:` są potrzebne tylko wtedy, gdy nazwa nie
 | łańcuch | `A -> B -> -S1` | połączenia: wyjście `A` do wejścia `B` itd. |
 | wartość | `G1 = 1/(s+1)` | wartość bloku; dla nazwy, która nie jest elementem: parametr (`K = 5`) |
 | oczekiwanie | `oczekiwane Y/U = wyrażenie` | wynik wzorcowy (testy i CLI) |
-| pozycja | `@G1 12,4` albo `@H1 12,8 odwrócony` | położenie w kratkach siatki, orientacja (opcjonalne) |
+| pozycja | `@G1 12,4` albo `@H1 12,8 odwrócony` | położenie w kratkach siatki; orientacja bloku lub sumatora jest opcjonalna |
 
 Strzałka: `->` albo `→`. Znak przy sumatorze stoi przed jego nazwą: `-S1`, `+S2` (`+` można pominąć). Znak `−` (Unicode) też działa.
 
@@ -98,7 +98,9 @@ cel          = [ "+" | "-" | "−" ] nazwa | "[" wyrazenie "]" ;
 strzalka     = "->" | "→" ;
 wartosc      = nazwa "=" wyrazenie ;
 oczekiwanie  = ( "oczekiwane" | "expect" ) nazwa "/" nazwa "=" wyrazenie ;
-pozycja      = "@" nazwa liczba_calkowita "," liczba_calkowita [ "odwrócony" | "odwrocony" | "flip" ] ;
+pozycja      = "@" nazwa [ "+" | "-" ] liczba_calkowita "," [ "+" | "-" ] liczba_calkowita [ orientacja ] ;
+orientacja   = "odwrócony" | "odwrocony" | "flip" | "góra" | "gora" | "up" | "dół" | "dol" | "down"
+             | "prawo" | "right" | "lewo" | "left" ;
 nazwa        = litera { cyfra } [ "_" ( litera | cyfra ) { litera | cyfra } ] ;
 ```
 

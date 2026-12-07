@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Parsing;
 using BlokLab.Engine.Diagrams;
@@ -211,6 +212,8 @@ public static class BlokScriptParser
         List<ScriptEdge> edges = [];
         List<ValueAssignment> assignments = [];
         List<ExpectedTransfer> expectedTransfers = [];
+        List<PositionAssignment> positions = [];
+        HashSet<string> positionedNames = new(StringComparer.Ordinal);
         string[] sourceLines = source.Split(["\r\n", "\r", "\n"], StringSplitOptions.None);
         HashSet<string> declaredNames = declarations.Inputs.Concat(declarations.Outputs).Concat(declarations.Sums)
             .Concat(declarations.Branches).Concat(declarations.Blocks).ToHashSet(StringComparer.Ordinal);
@@ -338,6 +341,32 @@ public static class BlokScriptParser
             diagram = diagram.Connect(PortRef.Out(sourceNode.Id), destination);
         }
 
+        foreach (PositionAssignment position in positions)
+        {
+            Element? element = diagram.FindByName(position.Name);
+            if (element is null)
+            {
+                throw Error(position.NameToken, $"Nie znaleziono elementu „{position.Name}”, którego pozycję podano.");
+            }
+
+            if (position.Orientation is not null && element is not (BlockElement or SumElement))
+            {
+                throw Error(position.NameToken, "Orientację można podać tylko dla bloku albo sumatora.");
+            }
+
+            diagram = diagram.MoveElement(element.Id, position.Position);
+            if (position.Orientation is Orientation orientation)
+            {
+                Element rotated = element switch
+                {
+                    BlockElement block => block with { Position = position.Position, Orientation = orientation },
+                    SumElement sum => sum with { Position = position.Position, Orientation = orientation },
+                    _ => element,
+                };
+                diagram = diagram.ReplaceElement(rotated);
+            }
+        }
+
         foreach (BlockElement block in diagram.Elements.OfType<BlockElement>().Where(block => block.Value is not null))
         {
             NodeDraft node = nodesByName[block.Name];
@@ -390,6 +419,12 @@ public static class BlokScriptParser
 
         void ParseStatement(List<ScriptToken> parts)
         {
+            if (parts.Count > 0 && parts[0].Kind == ScriptTokenKind.At)
+            {
+                ParsePosition(parts);
+                return;
+            }
+
             if (parts.Count > 0 && parts[0].Kind == ScriptTokenKind.Keyword && parts[0].CanonicalValue == "expect")
             {
                 if (parts.Count < 5 || parts[1].Kind != ScriptTokenKind.Name || parts[2].Kind != ScriptTokenKind.Slash
@@ -421,6 +456,98 @@ public static class BlokScriptParser
             }
 
             ParseChain(parts);
+        }
+
+        void ParsePosition(List<ScriptToken> parts)
+        {
+            if (parts.Count < 2 || parts[1].Kind != ScriptTokenKind.Name)
+            {
+                throw Error(parts[0], "Po znaku „@” wpisz nazwę elementu i jego pozycję, np. „@G1 12,4”.");
+            }
+
+            ScriptToken nameToken = parts[1];
+            int index = 2;
+            int x = ReadCoordinate(parts, ref index, nameToken);
+            if (index >= parts.Count || parts[index].Kind != ScriptTokenKind.Comma)
+            {
+                throw Error(index < parts.Count ? parts[index] : nameToken, "Współrzędne pozycji rozdziel przecinkiem, np. „@G1 12,4”.");
+            }
+
+            index++;
+            int y = ReadCoordinate(parts, ref index, nameToken);
+            Orientation? orientation = null;
+            if (index < parts.Count)
+            {
+                if (index == parts.Count - 1 && parts[index].Kind == ScriptTokenKind.Keyword && parts[index].CanonicalValue == "flip")
+                {
+                    orientation = Orientation.Left;
+                    index++;
+                }
+                else if (index == parts.Count - 1 && parts[index].Kind == ScriptTokenKind.Name)
+                {
+                    orientation = parts[index].Text.ToLowerInvariant() switch
+                    {
+                        "góra" or "up" => Orientation.Up,
+                        "dół" or "down" => Orientation.Down,
+                        "lewo" or "left" => Orientation.Left,
+                        "prawo" or "right" => Orientation.Right,
+                        _ => null,
+                    };
+                    if (orientation is null)
+                    {
+                        throw Error(parts[index], "Orientacja to „odwrócony”, „góra” albo „dół”.");
+                    }
+
+                    index++;
+                }
+                else
+                {
+                    throw Error(parts[index], "Po pozycji można podać orientację „odwrócony”, „góra” albo „dół”.");
+                }
+            }
+
+            if (index != parts.Count)
+            {
+                throw Error(parts[index], "Nieoczekiwany tekst po pozycji elementu.");
+            }
+
+            if (!positionedNames.Add(nameToken.Text))
+            {
+                throw Error(nameToken, $"Pozycję elementu „{nameToken.Text}” można podać tylko raz.");
+            }
+
+            positions.Add(new PositionAssignment(nameToken.Text, new GridPoint(x, y), orientation, nameToken));
+        }
+
+        int ReadCoordinate(List<ScriptToken> parts, ref int index, ScriptToken nameToken)
+        {
+            int sign = 1;
+            if (index < parts.Count && parts[index].Kind is ScriptTokenKind.Minus or ScriptTokenKind.Plus)
+            {
+                sign = parts[index].Kind == ScriptTokenKind.Minus ? -1 : 1;
+                index++;
+            }
+
+            if (index >= parts.Count || parts[index].Kind != ScriptTokenKind.Number)
+            {
+                throw Error(index < parts.Count ? parts[index] : nameToken, "Współrzędne pozycji muszą być liczbami całkowitymi, np. „@G1 12,4”.");
+            }
+
+            ScriptToken coordinateToken = parts[index++];
+            if (!long.TryParse(coordinateToken.Text, NumberStyles.None, CultureInfo.InvariantCulture, out long coordinate))
+            {
+                throw Error(coordinateToken, "Współrzędne pozycji muszą być liczbami całkowitymi mieszczącymi się w dozwolonym zakresie.");
+            }
+
+            try
+            {
+                long signedCoordinate = checked(sign * coordinate);
+                return checked((int)signedCoordinate);
+            }
+            catch (OverflowException)
+            {
+                throw Error(coordinateToken, "Współrzędna pozycji jest poza dozwolonym zakresem.");
+            }
         }
 
         void ParseChain(List<ScriptToken> parts)
@@ -581,6 +708,8 @@ public static class BlokScriptParser
     private sealed record ValueAssignment(string Name, string Expression, ScriptToken NameToken, ScriptToken ExpressionToken);
 
     private sealed record ExpectedTransfer(string OutputName, string InputName, string Expression, ScriptToken OutputToken, ScriptToken InputToken, ScriptToken ExpressionToken);
+
+    private sealed record PositionAssignment(string Name, GridPoint Position, Orientation? Orientation, ScriptToken NameToken);
 
     private static string ReadTitle(string line, int colonColumn)
     {

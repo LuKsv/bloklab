@@ -28,7 +28,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Script`).
   Zrób: `BlokScriptPrinter.Print(diagram)` wg docs/DSL.md §9, deterministycznie.
   Gotowe, gdy: Parse(Print(d)) jest strukturalnie równe d dla wszystkich przykładów.
 
-- [ ] **DSL-007** Pozycje i orientacja w tekście — M3 — po: DSL-006, LAY-001
+- [x] **DSL-007** Pozycje i orientacja w tekście — M3 — po: DSL-006, LAY-001
   Zrób: `@Nazwa x,y [odwrócony]` w parserze i drukarce (drukarka dopisuje pozycje, gdy schemat je ma).
   Gotowe, gdy: round-trip z pozycjami i orientacją.
 

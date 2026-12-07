@@ -81,6 +81,23 @@ public static class BlokScriptPrinter
             lines.Add($"oczekiwane {expectation.OutputName}/{expectation.InputName} = {expectation.Expression}");
         }
 
+        bool hasLayout = diagram.Elements.Any(element => element.Position != default || OrientationOf(element) != Orientation.Right);
+        if (hasLayout)
+        {
+            foreach (Element element in diagram.Elements.OrderBy(item => item.Name, StringComparer.Ordinal))
+            {
+                string orientation = OrientationOf(element) switch
+                {
+                    Orientation.Right => "",
+                    Orientation.Left => " odwrócony",
+                    Orientation.Up => " góra",
+                    Orientation.Down => " dół",
+                    _ => throw new ArgumentOutOfRangeException(nameof(diagram), "Orientacja elementu jest nieobsługiwana."),
+                };
+                lines.Add($"@{element.Name} {element.Position.X},{element.Position.Y}{orientation}");
+            }
+        }
+
         return string.Join('\n', lines);
 
         void AddChain(List<Wire> chain)
@@ -197,5 +214,12 @@ public static class BlokScriptPrinter
         BlockElement => 2,
         SumElement => 3,
         _ => 4,
+    };
+
+    private static Orientation OrientationOf(Element element) => element switch
+    {
+        BlockElement block => block.Orientation,
+        SumElement sum => sum.Orientation,
+        _ => Orientation.Right,
     };
 }
