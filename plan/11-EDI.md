@@ -48,7 +48,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: przewód upuszczony w pustym miejscu otwiera menu „Blok / Sumator / Wyjście”; wybór tworzy element w tym miejscu, już połączony.
   Gotowe, gdy: testy. Sprawdź: zbuduj tor bez używania palety.
 
-- [ ] **EDI-012** Rozgałęzienie z przewodu — M3 — po: EDI-010, LAY-005
+- [x] **EDI-012** Rozgałęzienie z przewodu — M3 — po: EDI-010, LAY-005
   Zrób: przeciąganie zaczęte na istniejącym przewodzie wstawia węzeł zaczepowy w tym punkcie (dzieli przewód) i prowadzi nowy przewód do celu (albo szybkie menu).
   Gotowe, gdy: testy. Sprawdź: zrób sprzężenie z wyjścia Y do sumatora.
 

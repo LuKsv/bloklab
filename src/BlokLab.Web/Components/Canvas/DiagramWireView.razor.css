@@ -5,3 +5,11 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+.diagram-wire-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 0.8;
+    pointer-events: stroke;
+    cursor: crosshair;
+}

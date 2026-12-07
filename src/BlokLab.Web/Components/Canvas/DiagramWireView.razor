@@ -1,4 +1,7 @@
-<path class="diagram-wire" data-wire-id="@Wire.Id" d="@PathData" marker-end="url(#diagram-arrow)" />
+<path class="diagram-wire-hit" data-wire-id="@Wire.Id" d="@PathData" role="button" tabindex="0"
+      aria-label="@Ui.EditorWireBranchHint" @onpointerdown:stopPropagation
+      @onpointerdown="args => OnPointerDown.InvokeAsync(args)" />
+<path class="diagram-wire" data-wire-id="@Wire.Id" d="@PathData" marker-end="url(#diagram-arrow)" pointer-events="none" />
 
 @code {
     /// <summary>The diagram that contains the wire endpoints.</summary>
@@ -8,6 +11,10 @@
     /// <summary>The wire to draw.</summary>
     [Parameter, EditorRequired]
     public Wire Wire { get; set; } = default!;
+
+    /// <summary>Raised when the user starts a drag from this wire.</summary>
+    [Parameter]
+    public EventCallback<PointerEventArgs> OnPointerDown { get; set; }
 
     private string PathData => string.Join(" ", WireRouter.Route(Diagram, Wire)
         .Select((point, index) => $"{(index == 0 ? "M" : "L")} {point.X} {point.Y}"));

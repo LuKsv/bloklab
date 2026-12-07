@@ -24,7 +24,7 @@
         <g class="diagram-wires">
             @foreach (Wire wire in Editor.Diagram.Wires)
             {
-                <DiagramWireView Diagram="Editor.Diagram" Wire="wire" />
+                <DiagramWireView Diagram="Editor.Diagram" Wire="wire" OnPointerDown="args => BeginWireConnection(wire, args)" />
             }
         </g>
         @if (ConnectionPreviewPath is string connectionPath)
@@ -106,6 +106,7 @@
     private (double X, double Y)? _connectionPointer;
     private long _connectionPointerId;
     private GridPoint? _quickMenuPosition;
+    private (string WireId, GridPoint Position)? _pendingWireBranch;
 
     private Element? PreviewElement => _previewPosition is GridPoint position && IsPlacementTool(Editor.Tool)
         ? Editor.CreatePreviewElement(position)
@@ -113,14 +114,21 @@
     private GridRectangle? SelectionRectangle => _isSelecting && _selectionStart is GridPoint start && _selectionEnd is GridPoint end
         ? MakeRectangle(start, end)
         : null;
-    private IReadOnlySet<PortRef> ValidConnectionTargets => Editor.ConnectionStart is null
-        ? new HashSet<PortRef>()
-        : Editor.Diagram.Elements.SelectMany(element => element.Ports())
+    private IReadOnlySet<PortRef> ValidConnectionTargets => _pendingWireBranch is (string WireId, GridPoint Position) branch
+        ? Editor.Diagram.Elements.SelectMany(element => element.Ports())
+            .Select(port => port.Reference)
+            .Where(port => port.Direction == PortDirection.Input && Editor.CanConnectFromWireBranch(branch.WireId, branch.Position, port))
+            .ToHashSet()
+        : Editor.ConnectionStart is null
+            ? new HashSet<PortRef>()
+            : Editor.Diagram.Elements.SelectMany(element => element.Ports())
             .Select(port => port.Reference)
             .Where(port => Editor.CanCompleteConnection(port, out _))
             .ToHashSet();
-    private string? ConnectionPreviewPath => Editor.ConnectionStart is PortRef start && _connectionPointer is (double X, double Y) pointer
-        ? ConnectionPath(start, pointer.X, pointer.Y)
+    private string? ConnectionPreviewPath => _connectionPointer is (double X, double Y) pointer
+        ? _pendingWireBranch is (string WireId, GridPoint Position) branch
+            ? $"M {branch.Position.X} {branch.Position.Y} L {SvgNumber(pointer.X)} {SvgNumber(pointer.Y)}"
+            : Editor.ConnectionStart is PortRef start ? ConnectionPath(start, pointer.X, pointer.Y) : null
         : null;
 
     private string TransformAttribute => $"translate({SvgNumber(_view.Transform.OffsetX)} {_view.Transform.OffsetY.ToString("0.###", CultureInfo.InvariantCulture)}) scale({SvgNumber(_view.Transform.Scale)})";
@@ -260,6 +268,12 @@
             return;
         }
 
+        if (_pendingWireBranch is not null)
+        {
+            _connectionPointer = ToGridCoordinates(args.OffsetX, args.OffsetY);
+            return;
+        }
+
         if (Editor.ConnectionStart is not null)
         {
             _connectionPointer = ToGridCoordinates(args.OffsetX, args.OffsetY);
@@ -338,6 +352,14 @@
             return;
         }
 
+        if (_pendingWireBranch is not null)
+        {
+            _pendingWireBranch = null;
+            _connectionPointer = null;
+            await ReleaseSelectionPointerAsync(_connectionPointerId);
+            return;
+        }
+
         if (Editor.ConnectionStart is not null)
         {
             Editor.CancelConnection();
@@ -368,11 +390,68 @@
             .FirstOrDefault();
     }
 
+    private async Task BeginWireConnection(Wire wire, PointerEventArgs args)
+    {
+        if (args.Button != 0)
+        {
+            return;
+        }
+
+        if (Editor.Tool != EditorTool.Select)
+        {
+            if (IsPlacementTool(Editor.Tool))
+            {
+                UpdatePreview(args.OffsetX, args.OffsetY);
+                if (_previewPosition is GridPoint position)
+                {
+                    Editor.PlaceElement(position);
+                }
+            }
+
+            return;
+        }
+
+        EnsureInitialized();
+        GridPoint cursor = _view.ToGridPoint(args.OffsetX, args.OffsetY);
+        WireBranchRoute route = WireBranching.FindClosestBranchPoint(Editor.Diagram, wire, cursor);
+        _pendingWireBranch = (wire.Id, route.Position);
+        _connectionPointerId = args.PointerId;
+        _connectionPointer = (route.Position.X, route.Position.Y);
+        await CaptureSelectionPointerAsync(args.PointerId);
+    }
+
     private (double X, double Y) ToGridCoordinates(double x, double y) =>
         ((x - _view.Transform.OffsetX) / _view.Transform.Scale, (y - _view.Transform.OffsetY) / _view.Transform.Scale);
 
     private async Task EndPan(PointerEventArgs args)
     {
+        if (_pendingWireBranch is (string WireId, GridPoint Position) branch)
+        {
+            PortRef? target = FindPortAt(args.OffsetX, args.OffsetY);
+            string? error = null;
+            if (target is PortRef port && Editor.ConnectFromWireBranch(branch.WireId, branch.Position, port, out error))
+            {
+                _pendingWireBranch = null;
+                _connectionPointer = null;
+                await ReleaseSelectionPointerAsync(_connectionPointerId);
+                return;
+            }
+
+            if (target is null)
+            {
+                _quickMenuPosition = _view.ToGridPoint(args.OffsetX, args.OffsetY);
+                _connectionPointer = null;
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+
+            Notifications.ShowInformation(error ?? Ui.EditorConnectDropHint);
+            _pendingWireBranch = null;
+            _connectionPointer = null;
+            await ReleaseSelectionPointerAsync(_connectionPointerId);
+            return;
+        }
+
         if (Editor.ConnectionStart is not null)
         {
             PortRef? target = FindPortAt(args.OffsetX, args.OffsetY);
@@ -443,12 +522,14 @@
         if (args.Key == "Escape" && _quickMenuPosition is not null)
         {
             _quickMenuPosition = null;
+            _pendingWireBranch = null;
             Editor.CancelConnection();
             _connectionPointer = null;
             await ReleaseSelectionPointerAsync(_connectionPointerId);
         }
-        else if (args.Key == "Escape" && Editor.ConnectionStart is not null)
+        else if (args.Key == "Escape" && (_pendingWireBranch is not null || Editor.ConnectionStart is not null))
         {
+            _pendingWireBranch = null;
             Editor.CancelConnection();
             _connectionPointer = null;
             await ReleaseSelectionPointerAsync(_connectionPointerId);
@@ -483,13 +564,18 @@
             return;
         }
 
-        if (!Editor.InsertConnectedElement(tool, position, out string? error))
+        string? error;
+        bool inserted = _pendingWireBranch is (string WireId, GridPoint BranchPosition) branch
+            ? Editor.InsertElementOnWireBranch(branch.WireId, branch.Position, tool, position, out error)
+            : Editor.InsertConnectedElement(tool, position, out error);
+        if (!inserted)
         {
             Notifications.ShowInformation(error ?? Ui.EditorConnectDropHint);
             return;
         }
 
         _quickMenuPosition = null;
+        _pendingWireBranch = null;
         _connectionPointer = null;
         await ReleaseSelectionPointerAsync(_connectionPointerId);
     }

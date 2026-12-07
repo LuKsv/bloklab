@@ -290,6 +290,84 @@ public sealed class EditorState
         return true;
     }
 
+    /// <summary>Checks whether a new wire from a branch point can end at an existing input port.</summary>
+    public bool CanConnectFromWireBranch(string wireId, GridPoint branchPosition, PortRef target)
+    {
+        try
+        {
+            (Diagram splitDiagram, BranchElement branch) = SplitWire(wireId, branchPosition);
+            _ = splitDiagram.Connect(PortRef.Out(branch.Id), target);
+            return true;
+        }
+        catch (DiagramException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Splits a wire at a branch point and connects its new output to an existing input as one edit.</summary>
+    public bool ConnectFromWireBranch(string wireId, GridPoint branchPosition, PortRef target, out string? error)
+    {
+        try
+        {
+            (Diagram changed, BranchElement branch) = SplitWire(wireId, branchPosition);
+            changed = changed.Connect(PortRef.Out(branch.Id), target);
+            Apply(_ => changed, string.Format(Ui.EditorHistoryInsertConnectedDescription, branch.Name));
+            error = null;
+            return true;
+        }
+        catch (DiagramException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+    }
+
+    /// <summary>Splits a wire and connects a newly inserted block, sum, or output to the new branch.</summary>
+    public bool InsertElementOnWireBranch(string wireId, GridPoint branchPosition, EditorTool tool, GridPoint elementPosition, out string? error)
+    {
+        if (tool is not (EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddOutput))
+        {
+            error = Ui.EditorConnectDropHint;
+            return false;
+        }
+
+        try
+        {
+            (Diagram changed, BranchElement branch) = SplitWire(wireId, branchPosition);
+            Element element = tool switch
+            {
+                EditorTool.AddBlock => new BlockElement("", Naming.NextBlockName(changed), elementPosition, null, Orientation.Right),
+                EditorTool.AddSum => new SumElement("", Naming.NextSumName(changed), elementPosition, [new SumInput(Sign.Plus, Side.Left)], Orientation.Right),
+                EditorTool.AddOutput => new OutputElement("", Naming.NextOutputName(changed), elementPosition),
+                _ => throw new InvalidOperationException(Ui.EditorConnectDropHint),
+            };
+            changed = changed.AddElement(element);
+            Element added = changed.Elements[^1];
+            changed = changed.Connect(PortRef.Out(branch.Id), PortRef.In(added.Id));
+            Apply(_ => changed, string.Format(Ui.EditorHistoryInsertConnectedDescription, added.Name));
+            error = null;
+            return true;
+        }
+        catch (DiagramException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+    }
+
+    private (Diagram Diagram, BranchElement Branch) SplitWire(string wireId, GridPoint position)
+    {
+        Wire wire = Diagram.Wires.FirstOrDefault(candidate => candidate.Id == wireId)
+            ?? throw new DiagramException(Ui.EditorConnectMissingPort);
+        BranchElement branch = new("", Naming.NextBranchName(Diagram), position);
+        Diagram changed = Diagram.Disconnect(wire.Id).AddElement(branch);
+        branch = (BranchElement)changed.Elements[^1];
+        changed = changed.Connect(wire.From, PortRef.In(branch.Id));
+        changed = changed.Connect(PortRef.Out(branch.Id), wire.To);
+        return (changed, branch);
+    }
+
     /// <summary>Cancels a wire connection that has not been dropped on a valid target.</summary>
     public void CancelConnection()
     {

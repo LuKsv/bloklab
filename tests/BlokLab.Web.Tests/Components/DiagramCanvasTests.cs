@@ -320,6 +320,64 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void DragFromWireToBlank_ShowsQuickMenuAndSplitsWireForNewSum()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new OutputElement("e2", "Y", new GridPoint(8, 0)))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"));
+        editor.Apply(_ => diagram, "Dodaj tor");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+        ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
+        (double X, double Y) wirePoint = transform.Transform(new GridPoint(4, 0));
+        (double X, double Y) drop = transform.Transform(new GridPoint(10, 5));
+
+        canvas.Find("path.diagram-wire-hit[data-wire-id='w1']").TriggerEvent("onpointerdown", new PointerEventArgs
+        {
+            Button = 0,
+            PointerId = 25,
+            OffsetX = wirePoint.X,
+            OffsetY = wirePoint.Y,
+        });
+        svg.TriggerEvent("onpointermove", new PointerEventArgs { Button = 0, PointerId = 25, OffsetX = drop.X, OffsetY = drop.Y });
+        svg.TriggerEvent("onpointerup", new PointerEventArgs { Button = 0, PointerId = 25, OffsetX = drop.X, OffsetY = drop.Y });
+
+        Assert.Single(canvas.FindAll(".quick-connect-menu"));
+        canvas.Find(".quick-connect-menu-item[aria-label='Sumator']").TriggerEvent("onclick", new EventArgs());
+
+        Assert.Equal(3, editor.Diagram.Wires.Length);
+        Assert.Equal(new GridPoint(4, 1), Assert.Single(editor.Diagram.Elements.OfType<BranchElement>()).Position);
+        Assert.Equal(new GridPoint(10, 5), Assert.Single(editor.Diagram.Elements.OfType<SumElement>()).Position);
+    }
+
+    [Fact]
+    public void PlacementTool_ClickOnWireStillInsertsElementAtPointer()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new OutputElement("e2", "Y", new GridPoint(8, 0)))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"));
+        editor.Apply(_ => diagram, "Dodaj tor");
+        editor.SetTool(EditorTool.AddBlock);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
+        (double X, double Y) point = transform.Transform(new GridPoint(4, 1));
+
+        canvas.Find("path.diagram-wire-hit[data-wire-id='w1']").TriggerEvent("onpointerdown", new PointerEventArgs
+        {
+            Button = 0,
+            OffsetX = point.X,
+            OffsetY = point.Y,
+        });
+
+        Assert.Equal(new GridPoint(4, 1), Assert.IsType<BlockElement>(editor.Diagram.Elements[^1]).Position);
+        Assert.Empty(canvas.FindAll(".quick-connect-menu"));
+    }
+
+    [Fact]
     public void Render_ExampleSevenElements_MatchesRequiredCanvasSymbols()
     {
         Diagram diagram = Diagram.Empty

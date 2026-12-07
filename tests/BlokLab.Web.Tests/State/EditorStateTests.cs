@@ -382,4 +382,52 @@ public sealed class EditorStateTests
         Assert.Single(state.Diagram.Elements);
         Assert.Empty(state.Diagram.Wires);
     }
+
+    [Fact]
+    public void ConnectFromWireBranch_SplitsExistingWireAndAddsThirdOutputWithOneUndo()
+    {
+        EditorState state = new();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new BlockElement("e2", "G1", new GridPoint(6, 0), null, Orientation.Right))
+            .AddElement(new OutputElement("e3", "Y", new GridPoint(12, 0)))
+            .AddElement(new SumElement("e4", "S1", new GridPoint(6, 8), [new(Sign.Plus, Side.Left)], Orientation.Right))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"))
+            .Connect(PortRef.Out("e2"), PortRef.In("e3"));
+        state.Apply(_ => diagram, "Wczytaj schemat");
+
+        Assert.True(state.CanConnectFromWireBranch("w1", new GridPoint(4, 0), PortRef.In("e4")));
+        Assert.True(state.ConnectFromWireBranch("w1", new GridPoint(4, 0), PortRef.In("e4"), out string? error));
+
+        Assert.Null(error);
+        BranchElement branch = Assert.Single(state.Diagram.Elements.OfType<BranchElement>());
+        Assert.Equal(new GridPoint(4, 0), branch.Position);
+        Assert.Equal(4, state.Diagram.Wires.Length);
+        Assert.Contains(state.Diagram.Wires, wire => wire.From == PortRef.Out("e1") && wire.To == PortRef.In(branch.Id));
+        Assert.Contains(state.Diagram.Wires, wire => wire.From == PortRef.Out(branch.Id) && wire.To == PortRef.In("e2"));
+        Assert.Contains(state.Diagram.Wires, wire => wire.From == PortRef.Out(branch.Id) && wire.To == PortRef.In("e4"));
+        Assert.True(state.Undo());
+        Assert.Equal(diagram.Elements.Select(element => element.Id), state.Diagram.Elements.Select(element => element.Id));
+        Assert.Equal(diagram.Wires, state.Diagram.Wires);
+    }
+
+    [Fact]
+    public void InsertElementOnWireBranch_AddsQuickMenuElementAndAllThreeWireSegments()
+    {
+        EditorState state = new();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new OutputElement("e2", "Y", new GridPoint(8, 0)))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"));
+        state.Apply(_ => diagram, "Wczytaj schemat");
+
+        Assert.True(state.InsertElementOnWireBranch("w1", new GridPoint(4, 0), EditorTool.AddSum, new GridPoint(10, 5), out string? error));
+
+        Assert.Null(error);
+        BranchElement branch = Assert.Single(state.Diagram.Elements.OfType<BranchElement>());
+        SumElement sum = Assert.Single(state.Diagram.Elements.OfType<SumElement>());
+        Assert.Equal(new GridPoint(10, 5), sum.Position);
+        Assert.Equal(3, state.Diagram.Wires.Length);
+        Assert.Contains(state.Diagram.Wires, wire => wire.From == PortRef.Out(branch.Id) && wire.To == PortRef.In(sum.Id));
+    }
 }

@@ -18,8 +18,7 @@
     fill: var(--bl-surface);
 }
 
-.canvas-grid,
-.diagram-wires {
+.canvas-grid {
     pointer-events: none;
 }
 
