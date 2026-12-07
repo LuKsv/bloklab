@@ -436,6 +436,21 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void CtrlI_FlipsSelectedBlockAndUndoRestoresOrientation()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
+        editor.SelectElement("e1");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+
+        canvas.Find("svg").TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "i", CtrlKey = true });
+
+        Assert.Equal(Orientation.Left, Assert.IsType<BlockElement>(Assert.Single(editor.Diagram.Elements)).Orientation);
+        Assert.True(editor.Undo());
+        Assert.Equal(Orientation.Right, Assert.IsType<BlockElement>(Assert.Single(editor.Diagram.Elements)).Orientation);
+    }
+
+    [Fact]
     public void Render_ExampleSevenElements_MatchesRequiredCanvasSymbols()
     {
         Diagram diagram = Diagram.Empty

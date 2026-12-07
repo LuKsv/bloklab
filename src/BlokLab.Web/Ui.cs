@@ -74,6 +74,7 @@ public static class Ui
     public const string EditorCancel = "Anuluj";
     public const string EditorHistoryEditSumDescription = "Edytuj sumator {0}";
     public const string EditorSumToggleSign = "Zmień znak wejścia {0} z {1}";
+    public const string EditorHistoryFlipDescription = "Odwróć: {0}";
 
     // Notifications
     public const string NotificationDismiss = "Zamknij powiadomienie";

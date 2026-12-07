@@ -552,7 +552,11 @@
 
     private async Task KeyDown(KeyboardEventArgs args)
     {
-        if (args.Key == "Enter" && Editor.Selection.Count == 1
+        if (args.CtrlKey && args.Key.Equals("i", StringComparison.OrdinalIgnoreCase))
+        {
+            Editor.FlipSelectedElements();
+        }
+        else if (args.Key == "Enter" && Editor.Selection.Count == 1
             && Editor.Diagram.Elements.FirstOrDefault(element => Editor.Selection.Contains(element.Id)) is BlockElement selectedBlock)
         {
             BeginBlockEdit(selectedBlock);

@@ -60,7 +60,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: klik w znak przełącza +/−; w panelu: liczba wejść 2–4 (usunięcie wejścia z przewodem pyta o zgodę), strona wejścia.
   Gotowe, gdy: testy. Sprawdź: zmień znak i liczbę wejść.
 
-- [ ] **EDI-015** Odwracanie elementu — M3 — po: EDI-007
+- [x] **EDI-015** Odwracanie elementu — M3 — po: EDI-007
   Zrób: Ctrl+I odwraca blok lub sumator (kierunek przepływu), porty i przewody się dostosowują.
   Gotowe, gdy: testy geometrii po odwróceniu.
 

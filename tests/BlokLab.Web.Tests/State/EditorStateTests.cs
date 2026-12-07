@@ -487,4 +487,53 @@ public sealed class EditorStateTests
         Assert.False(state.SetSumInputCount("e1", 5, confirmDisconnect: true, out _));
         Assert.Equal(2, Assert.IsType<SumElement>(Assert.Single(state.Diagram.Elements)).Inputs.Length);
     }
+
+    [Fact]
+    public void FlipSelectedBlock_ChangesPortGeometryAndWireRoutes_AndCanUndo()
+    {
+        EditorState state = new();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new BlockElement("e2", "G1", new GridPoint(6, 0), "2", Orientation.Right))
+            .AddElement(new OutputElement("e3", "Y", new GridPoint(16, 0)))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"))
+            .Connect(PortRef.Out("e2"), PortRef.In("e3"));
+        state.Apply(_ => diagram, "Wczytaj schemat");
+        state.SelectElement("e2");
+        GridPoint originalInput = new ElementGeometry(diagram.Elements[1]).PortPosition(PortRef.In("e2"));
+        GridPoint originalOutput = new ElementGeometry(diagram.Elements[1]).PortPosition(PortRef.Out("e2"));
+        int[][] originalRoutes = diagram.Wires.Select(wire => WireRouter.Route(diagram, wire).SelectMany(point => new[] { point.X, point.Y }).ToArray()).ToArray();
+        string originalRouteText = string.Join("|", originalRoutes.Select(route => string.Join(",", route)));
+
+        Assert.True(state.FlipSelectedElements());
+
+        BlockElement flipped = Assert.IsType<BlockElement>(state.Diagram.Elements[1]);
+        Assert.Equal(Orientation.Left, flipped.Orientation);
+        Assert.Equal(originalOutput, new ElementGeometry(flipped).PortPosition(PortRef.In("e2")));
+        Assert.Equal(originalInput, new ElementGeometry(flipped).PortPosition(PortRef.Out("e2")));
+        string flippedRouteText = string.Join("|", state.Diagram.Wires.Select(wire => string.Join(",", WireRouter.Route(state.Diagram, wire)
+            .SelectMany(point => new[] { point.X, point.Y }))));
+        Assert.NotEqual(originalRouteText, flippedRouteText);
+
+        Assert.True(state.Undo());
+        Assert.Equal(Orientation.Right, Assert.IsType<BlockElement>(state.Diagram.Elements[1]).Orientation);
+        string restoredRouteText = string.Join("|", state.Diagram.Wires.Select(wire => string.Join(",", WireRouter.Route(state.Diagram, wire)
+            .SelectMany(point => new[] { point.X, point.Y }))));
+        Assert.Equal(originalRouteText, restoredRouteText);
+    }
+
+    [Fact]
+    public void FlipSelectedElements_TogglesFourDirectionsAndSkipsOtherTypes()
+    {
+        EditorState state = new();
+        state.Apply(diagram => diagram
+            .AddElement(new BlockElement("e1", "G1", default, null, Orientation.Up))
+            .AddElement(new SumElement("e2", "S1", default, [new(Sign.Plus, Side.Left)], Orientation.Down)), "Dodaj elementy");
+        state.SetSelection(["e1", "e2"]);
+
+        Assert.True(state.FlipSelectedElements());
+
+        Assert.Equal(Orientation.Down, Assert.IsType<BlockElement>(state.Diagram.Elements[0]).Orientation);
+        Assert.Equal(Orientation.Up, Assert.IsType<SumElement>(state.Diagram.Elements[1]).Orientation);
+    }
 }

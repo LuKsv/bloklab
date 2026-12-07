@@ -428,6 +428,33 @@ public sealed class EditorState
         return true;
     }
 
+    /// <summary>Flips selected blocks and summing junctions as one undoable edit.</summary>
+    /// <returns>True when at least one selected element was flipped.</returns>
+    public bool FlipSelectedElements()
+    {
+        Element[] selected = Diagram.Elements.Where(element => _selection.Contains(element.Id)
+            && (element is BlockElement or SumElement)).ToArray();
+        if (selected.Length == 0)
+        {
+            return false;
+        }
+
+        Diagram changed = Diagram;
+        foreach (Element element in selected)
+        {
+            Element flipped = element switch
+            {
+                BlockElement block => block with { Orientation = block.Orientation.Flip() },
+                SumElement sum => sum with { Orientation = sum.Orientation.Flip() },
+                _ => element,
+            };
+            changed = changed.ReplaceElement(flipped);
+        }
+
+        Apply(_ => changed, string.Format(Ui.EditorHistoryFlipDescription, string.Join(", ", selected.Select(element => element.Name))));
+        return true;
+    }
+
     private (Diagram Diagram, BranchElement Branch) SplitWire(string wireId, GridPoint position)
     {
         Wire wire = Diagram.Wires.FirstOrDefault(candidate => candidate.Id == wireId)
