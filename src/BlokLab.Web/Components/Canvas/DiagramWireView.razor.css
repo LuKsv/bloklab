@@ -13,3 +13,8 @@
     pointer-events: stroke;
     cursor: crosshair;
 }
+
+.diagram-wire.selected {
+    stroke: var(--bl-accent);
+    stroke-width: 0.18;
+}

@@ -1,11 +1,47 @@
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
+using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Web.State;
 
 namespace BlokLab.Web.Tests.State;
 
 public sealed class EditorStateTests
 {
+    [Fact]
+    public void CreateQuickFeedbackLoop_FromExample01Wire_CreatesEquivalentDiagramAndUndoesAsOneEdit()
+    {
+        Diagram original = Diagram.Empty
+            .AddElement(new InputElement("u", "U", new GridPoint(0, 0)))
+            .AddElement(new SumElement("sum", "S1", new GridPoint(2, 0), [new(Sign.Plus, Side.Left)], Orientation.Right))
+            .AddElement(new BlockElement("g", "G1", new GridPoint(5, 0), "G1", Orientation.Right))
+            .AddElement(new BranchElement("p", "P1", new GridPoint(8, 0)))
+            .AddElement(new OutputElement("y", "Y", new GridPoint(11, 0)))
+            .Connect(PortRef.Out("u"), PortRef.In("sum", 0))
+            .Connect(PortRef.Out("sum"), PortRef.In("g"))
+            .Connect(PortRef.Out("g"), PortRef.In("p"))
+            .Connect(PortRef.Out("p"), PortRef.In("y"));
+        EditorState state = new();
+        state.Apply(_ => original, "Otwórz przykład 01");
+        Wire feedbackSource = original.Wires.Single(wire => wire.From.ElementId == "p");
+        GridPoint branchPosition = new(9, 0);
+        state.SelectWire(feedbackSource.Id, branchPosition);
+        state.SelectElement("sum", additive: true);
+
+        Assert.True(state.CreateQuickFeedbackLoop(state.SelectedWireId, state.SelectedWirePosition, null, "sum", out string? error), error);
+
+        BlockElement feedback = Assert.Single(state.Diagram.Elements.OfType<BlockElement>(), block => block.Orientation == Orientation.Left);
+        SumElement sum = Assert.Single(state.Diagram.Elements.OfType<SumElement>());
+        Assert.Equal(Sign.Minus, sum.Inputs[^1].Sign);
+        Assert.Equal(Side.Bottom, sum.Inputs[^1].Side);
+        Assert.Contains(state.Diagram.Wires, wire => wire.From.ElementId == feedback.Id && wire.To == PortRef.In(sum.Id, sum.Inputs.Length - 1));
+        Assert.Equal(
+            BlokLab.Algebra.Parsing.ExprParser.Parse("G1/(1+G1*H1)").Value!.ToRationalFunction(),
+            MasonSolver.Solve(state.Diagram, "U", "Y").Result);
+
+        Assert.True(state.Undo());
+        Assert.Equal(original, state.Diagram);
+    }
+
     [Fact]
     public void Apply_UndoAndRedo_RestoresDiagramSnapshots()
     {

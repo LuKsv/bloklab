@@ -87,6 +87,9 @@ public static class Ui
     public const string EditorHistoryOrientationDescription = "Zmień kierunek {0}";
     public const string EditorHistoryQuickChainDescription = "Szybkie wstawienie {0}";
     public const string EditorQuickChainConnectionError = "Nie można dodać elementu za zaznaczonym elementem. Sprawdź jego wyjście.";
+    public const string EditorQuickFeedbackSelectionError = "Zaznacz przewód lub kropkę rozgałęzienia, Shift+kliknij jeden sumator, a potem naciśnij H.";
+    public const string EditorQuickFeedbackSumFull = "Ten sumator ma już cztery wejścia. Usuń jedno wejście, aby dodać sprzężenie zwrotne.";
+    public const string EditorHistoryQuickFeedbackDescription = "Szybkie sprzężenie {0} → {1}";
     public const string EditorElementMissing = "Nie znaleziono zaznaczonego elementu.";
     public const string EditorElementOrientationInvalid = "Wybierz prawidłowy kierunek elementu.";
 

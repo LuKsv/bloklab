@@ -2,11 +2,15 @@ using System.Collections.Immutable;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Web.Components.Canvas;
+using BlokLab.Web.State;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BlokLab.Web.Tests.Components;
 
 public sealed class DiagramWireViewTests : BunitContext
 {
+    public DiagramWireViewTests() => Services.AddScoped<EditorState>();
+
     [Fact]
     public void Render_FeedbackFromReversedBlock_UsesRouterPathAndArrowAtInput()
     {

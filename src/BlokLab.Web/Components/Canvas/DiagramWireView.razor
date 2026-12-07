@@ -1,9 +1,12 @@
 <path class="diagram-wire-hit" data-wire-id="@Wire.Id" d="@PathData" role="button" tabindex="0"
       aria-label="@Ui.EditorWireBranchHint" @onpointerdown:stopPropagation
       @onpointerdown="args => OnPointerDown.InvokeAsync(args)" />
-<path class="diagram-wire" data-wire-id="@Wire.Id" d="@PathData" marker-end="url(#diagram-arrow)" pointer-events="none" />
+<path class="diagram-wire @(Editor.SelectedWireId == Wire.Id ? "selected" : null)" data-wire-id="@Wire.Id" d="@PathData" marker-end="url(#diagram-arrow)" pointer-events="none" />
 
 @code {
+    [Inject]
+    private EditorState Editor { get; set; } = default!;
+
     /// <summary>The diagram that contains the wire endpoints.</summary>
     [Parameter, EditorRequired]
     public Diagram Diagram { get; set; } = default!;

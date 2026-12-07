@@ -72,7 +72,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: zaznaczony element + `G` / `S` / `Y` → nowy element 8 kratek w prawo (orientacja jak poprzedni), połączony i zaznaczony; bez zaznaczenia: element w miejscu kursora; `U` wstawia wejście; jeden wpis cofania.
   Gotowe, gdy: test logiki: `U, S, G, G, Y` daje połączony tor. Sprawdź: tor w 5 klawiszach.
 
-- [ ] **EDI-018** Szybkie sprzężenie — M3 — po: EDI-017, EDI-012
+- [x] **EDI-018** Szybkie sprzężenie — M3 — po: EDI-017, EDI-012
   Zrób: zaznacz sygnał (przewód lub kropkę) i sumator → `H`: rozgałęzienie (jeśli trzeba), blok `H…` odwrócony pod torem, nowe wejście sumatora `−` od dołu.
   Gotowe, gdy: test logiki. Sprawdź: przykład 01 w mniej niż 10 klawiszach i kliknięciach (opisz sekwencję w odpowiedzi).
 

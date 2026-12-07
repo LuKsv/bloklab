@@ -11,6 +11,8 @@ public sealed class EditorState
     private readonly List<HistoryEntry> _undo = [];
     private readonly List<HistoryEntry> _redo = [];
     private ImmutableHashSet<string> _selection = ImmutableHashSet<string>.Empty.WithComparer(StringComparer.Ordinal);
+    private string? _selectedWireId;
+    private GridPoint? _selectedWirePosition;
 
     /// <summary>Raised after the diagram, selection, tool, or history changes.</summary>
     public event EventHandler? Changed;
@@ -20,6 +22,12 @@ public sealed class EditorState
 
     /// <summary>Ids of currently selected diagram elements.</summary>
     public ImmutableHashSet<string> Selection => _selection;
+
+    /// <summary>Identifier of the selected wire, or null when no wire is selected.</summary>
+    public string? SelectedWireId => _selectedWireId;
+
+    /// <summary>Grid point where the selected wire was clicked.</summary>
+    public GridPoint? SelectedWirePosition => _selectedWirePosition;
 
     /// <summary>The currently active interaction mode.</summary>
     public EditorTool Tool { get; private set; } = EditorTool.Select;
@@ -75,17 +83,30 @@ public sealed class EditorState
         Diagram = changedDiagram;
         _redo.Clear();
         _selection = _selection.Intersect(changedDiagram.Elements.Select(element => element.Id));
+        if (_selectedWireId is string wireId && !changedDiagram.Wires.Any(wire => wire.Id == wireId))
+        {
+            _selectedWireId = null;
+            _selectedWirePosition = null;
+        }
+
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Replaces the current selection with existing element ids.</summary>
-    public void SetSelection(IEnumerable<string> elementIds)
+    public void SetSelection(IEnumerable<string> elementIds, bool preserveWireSelection = false)
     {
         ArgumentNullException.ThrowIfNull(elementIds);
         ImmutableHashSet<string> selection = elementIds
             .Where(id => Diagram.Elements.Any(element => element.Id == id))
             .ToImmutableHashSet(StringComparer.Ordinal);
-        if (_selection.SetEquals(selection))
+        bool wireChanged = !preserveWireSelection && _selectedWireId is not null;
+        if (wireChanged)
+        {
+            _selectedWireId = null;
+            _selectedWirePosition = null;
+        }
+
+        if (_selection.SetEquals(selection) && !wireChanged)
         {
             return;
         }
@@ -109,7 +130,33 @@ public sealed class EditorState
         IEnumerable<string> selection = additive
             ? (_selection.Contains(elementId) ? _selection.Remove(elementId) : _selection.Add(elementId))
             : [elementId];
-        SetSelection(selection);
+        SetSelection(selection, preserveWireSelection: additive);
+    }
+
+    /// <summary>Selects an existing wire, optionally preserving a previously selected element for Shift+click.</summary>
+    public void SelectWire(string wireId, GridPoint position, bool additive = false)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(wireId);
+        if (!Diagram.Wires.Any(wire => wire.Id == wireId))
+        {
+            return;
+        }
+
+        bool selectionChanged = !additive && !_selection.IsEmpty;
+        if (!additive)
+        {
+            _selection = ImmutableHashSet<string>.Empty.WithComparer(StringComparer.Ordinal);
+        }
+
+        if (_selectedWireId == wireId && _selectedWirePosition == position && !selectionChanged)
+        {
+            return;
+        }
+
+        _selectedWireId = wireId;
+        _selectedWirePosition = position;
+        BreakMerge();
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Selects every element whose bounds intersect a grid-space rectangle.</summary>
@@ -595,6 +642,79 @@ public sealed class EditorState
 
             Apply(_ => changed, string.Format(Ui.EditorHistoryQuickChainDescription, added.Name));
             SetSelection([added.Id]);
+            error = null;
+            return true;
+        }
+        catch (DiagramException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+    }
+
+    /// <summary>Creates a negative feedback branch from a selected wire or pickoff node to a summing junction.</summary>
+    public bool CreateQuickFeedbackLoop(string? wireId, GridPoint? branchPosition, string? branchElementId, string sumElementId, out string? error)
+    {
+        if ((wireId is null) == (branchElementId is null)
+            || Diagram.Elements.FirstOrDefault(element => element.Id == sumElementId) is not SumElement sum)
+        {
+            error = Ui.EditorQuickFeedbackSelectionError;
+            return false;
+        }
+
+        if (wireId is not null && branchPosition is null)
+        {
+            error = Ui.EditorQuickFeedbackSelectionError;
+            return false;
+        }
+
+        Diagram changed = Diagram;
+        BranchElement branch;
+        try
+        {
+            if (wireId is not null)
+            {
+                (changed, branch) = SplitWire(wireId, branchPosition!.Value);
+            }
+            else if (Diagram.Elements.FirstOrDefault(element => element.Id == branchElementId) is BranchElement selectedBranch)
+            {
+                branch = selectedBranch;
+            }
+            else
+            {
+                error = Ui.EditorQuickFeedbackSelectionError;
+                return false;
+            }
+
+            int inputIndex = Enumerable.Range(0, sum.Inputs.Length).FirstOrDefault(index =>
+                sum.Inputs[index].Side == Side.Bottom && changed.IncomingWire(PortRef.In(sum.Id, index)) is null, -1);
+            ImmutableArray<SumInput> inputs = sum.Inputs;
+            if (inputIndex < 0)
+            {
+                if (inputs.Length >= 4)
+                {
+                    error = Ui.EditorQuickFeedbackSumFull;
+                    return false;
+                }
+
+                inputIndex = inputs.Length;
+                inputs = inputs.Add(new SumInput(Sign.Minus, Side.Bottom));
+            }
+            else
+            {
+                inputs = inputs.SetItem(inputIndex, new SumInput(Sign.Minus, Side.Bottom));
+            }
+
+            SumElement changedSum = sum with { Inputs = inputs };
+            changed = changed.ReplaceElement(changedSum);
+            BlockElement feedback = new("", Naming.NextBlockName(changed, Orientation.Left),
+                new GridPoint(checked(sum.Position.X + 1), checked(sum.Position.Y + 4)), null, Orientation.Left);
+            changed = changed.AddElement(feedback);
+            feedback = (BlockElement)changed.Elements[^1];
+            changed = changed.Connect(PortRef.Out(branch.Id), PortRef.In(feedback.Id));
+            changed = changed.Connect(PortRef.Out(feedback.Id), PortRef.In(sum.Id, inputIndex));
+            Apply(_ => changed, string.Format(Ui.EditorHistoryQuickFeedbackDescription, feedback.Name, sum.Name));
+            SetSelection([feedback.Id]);
             error = null;
             return true;
         }

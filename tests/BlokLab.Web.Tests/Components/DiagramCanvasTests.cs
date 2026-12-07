@@ -354,6 +354,35 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void QuickFeedback_FromExample01WireAndSum_UsesThreeInteractions()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("u", "U", new GridPoint(0, 0)))
+            .AddElement(new SumElement("sum", "S1", new GridPoint(2, 0), [new(Sign.Plus, Side.Left)], Orientation.Right))
+            .AddElement(new BlockElement("g", "G1", new GridPoint(5, 0), "G1", Orientation.Right))
+            .AddElement(new BranchElement("p", "P1", new GridPoint(8, 0)))
+            .AddElement(new OutputElement("y", "Y", new GridPoint(11, 0)))
+            .Connect(PortRef.Out("u"), PortRef.In("sum", 0))
+            .Connect(PortRef.Out("sum"), PortRef.In("g"))
+            .Connect(PortRef.Out("g"), PortRef.In("p"))
+            .Connect(PortRef.Out("p"), PortRef.In("y"));
+        editor.Apply(_ => diagram, "Otwórz przykład 01");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+        ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
+        (double X, double Y) wirePoint = transform.Transform(new GridPoint(10, 0));
+        IElement wireHit = canvas.Find("path.diagram-wire-hit[data-wire-id='w4']");
+        wireHit.TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 35, OffsetX = wirePoint.X, OffsetY = wirePoint.Y });
+        svg.TriggerEvent("onpointerup", new PointerEventArgs { Button = 0, PointerId = 35, OffsetX = wirePoint.X, OffsetY = wirePoint.Y });
+        canvas.Find("g.diagram-element[data-element-id='sum']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, ShiftKey = true });
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "h" });
+
+        Assert.Single(editor.Diagram.Elements.OfType<BlockElement>(), block => block.Name == "H1" && block.Orientation == Orientation.Left);
+        Assert.Equal(Sign.Minus, Assert.Single(editor.Diagram.Elements.OfType<SumElement>()).Inputs[^1].Sign);
+    }
+
+    [Fact]
     public void PlacementTool_ClickOnWireStillInsertsElementAtPointer()
     {
         EditorState editor = Services.GetRequiredService<EditorState>();

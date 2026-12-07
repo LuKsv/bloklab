@@ -135,6 +135,8 @@
     private long _connectionPointerId;
     private GridPoint? _quickMenuPosition;
     private (string WireId, GridPoint Position)? _pendingWireBranch;
+    private (double X, double Y)? _wirePointerStart;
+    private bool _wireWasDragged;
     private string? _editingBlockId;
     private string _blockEditText = string.Empty;
     private BlockEditDraft? _blockEditDraft;
@@ -306,6 +308,12 @@
 
         if (_pendingWireBranch is not null)
         {
+            if (_wirePointerStart is (double StartX, double StartY)
+                && Math.Abs(args.OffsetX - StartX) + Math.Abs(args.OffsetY - StartY) > 4)
+            {
+                _wireWasDragged = true;
+            }
+
             _connectionPointer = ToGridCoordinates(args.OffsetX, args.OffsetY);
             return;
         }
@@ -392,6 +400,8 @@
         if (_pendingWireBranch is not null)
         {
             _pendingWireBranch = null;
+            _wirePointerStart = null;
+            _wireWasDragged = false;
             _connectionPointer = null;
             await ReleaseSelectionPointerAsync(_connectionPointerId);
             return;
@@ -453,6 +463,8 @@
         GridPoint cursor = _view.ToGridPoint(args.OffsetX, args.OffsetY);
         WireBranchRoute route = WireBranching.FindClosestBranchPoint(Editor.Diagram, wire, cursor);
         _pendingWireBranch = (wire.Id, route.Position);
+        _wirePointerStart = (args.OffsetX, args.OffsetY);
+        _wireWasDragged = false;
         _connectionPointerId = args.PointerId;
         _connectionPointer = (route.Position.X, route.Position.Y);
         await CaptureSelectionPointerAsync(args.PointerId);
@@ -465,11 +477,24 @@
     {
         if (_pendingWireBranch is (string WireId, GridPoint Position) branch)
         {
+            if (!_wireWasDragged)
+            {
+                Editor.SelectWire(branch.WireId, branch.Position, args.ShiftKey);
+                _pendingWireBranch = null;
+                _wirePointerStart = null;
+                _connectionPointer = null;
+                _wireWasDragged = false;
+                await ReleaseSelectionPointerAsync(_connectionPointerId);
+                return;
+            }
+
             PortRef? target = FindPortAt(args.OffsetX, args.OffsetY);
             string? error = null;
             if (target is PortRef port && Editor.ConnectFromWireBranch(branch.WireId, branch.Position, port, out error))
             {
                 _pendingWireBranch = null;
+                _wirePointerStart = null;
+                _wireWasDragged = false;
                 _connectionPointer = null;
                 await ReleaseSelectionPointerAsync(_connectionPointerId);
                 return;
@@ -485,6 +510,8 @@
 
             Notifications.ShowInformation(error ?? Ui.EditorConnectDropHint);
             _pendingWireBranch = null;
+            _wirePointerStart = null;
+            _wireWasDragged = false;
             _connectionPointer = null;
             await ReleaseSelectionPointerAsync(_connectionPointerId);
             return;
@@ -570,6 +597,33 @@
                 Notifications.ShowInformation(error ?? Ui.EditorQuickChainConnectionError);
             }
         }
+        else if (string.Equals(args.Key, "h", StringComparison.OrdinalIgnoreCase))
+        {
+            string[] sumIds = Editor.Selection
+                .Select(id => Editor.Diagram.Elements.FirstOrDefault(element => element.Id == id))
+                .OfType<SumElement>()
+                .Select(sum => sum.Id)
+                .ToArray();
+            string[] branchIds = Editor.Selection
+                .Select(id => Editor.Diagram.Elements.FirstOrDefault(element => element.Id == id))
+                .OfType<BranchElement>()
+                .Select(branch => branch.Id)
+                .ToArray();
+            string? wireId = Editor.SelectedWireId;
+            string? sumId = sumIds.Length == 1 ? sumIds[0] : null;
+            string? branchId = wireId is null && branchIds.Length == 1 ? branchIds[0] : null;
+            if (sumId is not null && ((wireId is not null && Editor.SelectedWirePosition is not null) || branchId is not null))
+            {
+                if (!Editor.CreateQuickFeedbackLoop(wireId, Editor.SelectedWirePosition, branchId, sumId, out string? error))
+                {
+                    Notifications.ShowInformation(error ?? Ui.EditorQuickFeedbackSelectionError);
+                }
+            }
+            else
+            {
+                Notifications.ShowInformation(Ui.EditorQuickFeedbackSelectionError);
+            }
+        }
         else if (args.Key == "Enter" && Editor.Selection.Count == 1
             && Editor.Diagram.Elements.FirstOrDefault(element => Editor.Selection.Contains(element.Id)) is BlockElement selectedBlock)
         {
@@ -632,6 +686,8 @@
 
         _quickMenuPosition = null;
         _pendingWireBranch = null;
+        _wirePointerStart = null;
+        _wireWasDragged = false;
         _connectionPointer = null;
         await ReleaseSelectionPointerAsync(_connectionPointerId);
     }
