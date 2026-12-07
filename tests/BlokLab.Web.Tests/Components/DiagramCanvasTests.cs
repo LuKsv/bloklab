@@ -451,6 +451,29 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void QuickChainShortcuts_U_S_G_G_Y_CreateConnectedFiveElementDiagram()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+        ViewportTransform transform = ViewportTransform.Fit(Diagram.Empty, 400, 300, 12);
+        GridPoint expectedInputPosition = transform.ToGridPoint(100, 120);
+        (double X, double Y) pointer = transform.Transform(expectedInputPosition);
+        svg.TriggerEvent("onpointermove", new PointerEventArgs { OffsetX = pointer.X, OffsetY = pointer.Y });
+
+        foreach (string key in new[] { "u", "s", "g", "g", "y" })
+        {
+            svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = key });
+        }
+
+        Assert.Equal([typeof(InputElement), typeof(SumElement), typeof(BlockElement), typeof(BlockElement), typeof(OutputElement)],
+            editor.Diagram.Elements.Select(element => element.GetType()));
+        Assert.Equal(4, editor.Diagram.Wires.Length);
+        Assert.Equal(expectedInputPosition, editor.Diagram.Elements[0].Position);
+        Assert.Equal(editor.Diagram.Elements[^1].Id, Assert.Single(editor.Selection));
+    }
+
+    [Fact]
     public void Render_ExampleSevenElements_MatchesRequiredCanvasSymbols()
     {
         Diagram diagram = Diagram.Empty

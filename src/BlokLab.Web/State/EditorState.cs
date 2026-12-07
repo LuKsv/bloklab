@@ -548,6 +548,63 @@ public sealed class EditorState
         return true;
     }
 
+    /// <summary>Inserts an input at the cursor or appends a connected quick-chain element after the selection.</summary>
+    /// <param name="tool">Input, block, sum, or output to insert.</param>
+    /// <param name="cursorPosition">Grid position used when no chain source is selected.</param>
+    /// <param name="error">A Polish explanation when the selected source cannot be extended.</param>
+    /// <returns>True when the element was added.</returns>
+    public bool AddQuickChainElement(EditorTool tool, GridPoint cursorPosition, out string? error)
+    {
+        if (tool is not (EditorTool.AddInput or EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddOutput))
+        {
+            error = Ui.EditorQuickChainConnectionError;
+            return false;
+        }
+
+        Element? selected = _selection.Count == 1
+            ? Diagram.Elements.FirstOrDefault(element => _selection.Contains(element.Id))
+            : null;
+        bool connect = tool != EditorTool.AddInput && selected?.Ports().Any(port => port.Reference.Direction == PortDirection.Output) == true;
+        Orientation orientation = selected switch
+        {
+            BlockElement block => block.Orientation,
+            SumElement sum => sum.Orientation,
+            _ => Orientation.Right,
+        };
+        GridPoint position = connect && selected is not null
+            ? new GridPoint(checked(selected.Position.X + 8), selected.Position.Y)
+            : cursorPosition;
+        Element element = tool switch
+        {
+            EditorTool.AddInput => new InputElement("", Naming.NextInputName(Diagram), position),
+            EditorTool.AddBlock => new BlockElement("", Naming.NextBlockName(Diagram, orientation), position, null, orientation),
+            EditorTool.AddSum => new SumElement("", Naming.NextSumName(Diagram), position,
+                [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Plus, Side.Bottom)], orientation),
+            EditorTool.AddOutput => new OutputElement("", Naming.NextOutputName(Diagram), position),
+            _ => throw new InvalidOperationException(Ui.EditorQuickChainConnectionError),
+        };
+
+        try
+        {
+            Diagram changed = Diagram.AddElement(element);
+            Element added = changed.Elements[^1];
+            if (connect && selected is not null)
+            {
+                changed = changed.Connect(PortRef.Out(selected.Id), PortRef.In(added.Id));
+            }
+
+            Apply(_ => changed, string.Format(Ui.EditorHistoryQuickChainDescription, added.Name));
+            SetSelection([added.Id]);
+            error = null;
+            return true;
+        }
+        catch (DiagramException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+    }
+
     private (Diagram Diagram, BranchElement Branch) SplitWire(string wireId, GridPoint position)
     {
         Wire wire = Diagram.Wires.FirstOrDefault(candidate => candidate.Id == wireId)

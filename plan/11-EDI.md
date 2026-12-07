@@ -68,7 +68,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: pasek dolny pokazuje pola zaznaczonego elementu (nazwa, wartość, orientacja, znaki), edycja z walidacją, zmiany jako wpisy cofania.
   Gotowe, gdy: test bUnit.
 
-- [ ] **EDI-017** Szybki łańcuch — M3 — po: EDI-010, WEB-010
+- [x] **EDI-017** Szybki łańcuch — M3 — po: EDI-010, WEB-010
   Zrób: zaznaczony element + `G` / `S` / `Y` → nowy element 8 kratek w prawo (orientacja jak poprzedni), połączony i zaznaczony; bez zaznaczenia: element w miejscu kursora; `U` wstawia wejście; jeden wpis cofania.
   Gotowe, gdy: test logiki: `U, S, G, G, Y` daje połączony tor. Sprawdź: tor w 5 klawiszach.
 

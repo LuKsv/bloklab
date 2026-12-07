@@ -128,6 +128,7 @@
     private long _selectionPointerId;
     private string? _pendingMoveElementId;
     private GridPoint? _lastMovePosition;
+    private GridPoint? _lastPointerGridPosition;
     private string? _moveMergeKey;
     private int _moveSequence;
     private (double X, double Y)? _connectionPointer;
@@ -222,6 +223,7 @@
 
     private async Task BeginPan(PointerEventArgs args)
     {
+        RememberPointerPosition(args.OffsetX, args.OffsetY);
         if (_pendingMoveElementId is not null && args.Button == 0)
         {
             bool isSelected = Editor.Selection.Contains(_pendingMoveElementId);
@@ -279,6 +281,7 @@
 
     private void ContinuePointer(PointerEventArgs args)
     {
+        RememberPointerPosition(args.OffsetX, args.OffsetY);
         if (_isPanning)
         {
             _view.PanBy(args.OffsetX - _lastPointerX, args.OffsetY - _lastPointerY);
@@ -356,6 +359,7 @@
 
     private async Task BeginPortConnection(PortPointerEvent pointerEvent)
     {
+        RememberPointerPosition(pointerEvent.Pointer.OffsetX, pointerEvent.Pointer.OffsetY);
         if (pointerEvent.Pointer.Button != 0 || Editor.Tool != EditorTool.Select)
         {
             return;
@@ -425,6 +429,7 @@
 
     private async Task BeginWireConnection(Wire wire, PointerEventArgs args)
     {
+        RememberPointerPosition(args.OffsetX, args.OffsetY);
         if (args.Button != 0)
         {
             return;
@@ -552,9 +557,18 @@
 
     private async Task KeyDown(KeyboardEventArgs args)
     {
-        if (args.CtrlKey && args.Key.Equals("i", StringComparison.OrdinalIgnoreCase))
+        if (args.CtrlKey && string.Equals(args.Key, "i", StringComparison.OrdinalIgnoreCase))
         {
             Editor.FlipSelectedElements();
+        }
+        else if (TryQuickChainTool(args) is EditorTool quickTool)
+        {
+            EnsureInitialized();
+            GridPoint position = _lastPointerGridPosition ?? _view.ToGridPoint(_width / 2, _height / 2);
+            if (!Editor.AddQuickChainElement(quickTool, position, out string? error))
+            {
+                Notifications.ShowInformation(error ?? Ui.EditorQuickChainConnectionError);
+            }
         }
         else if (args.Key == "Enter" && Editor.Selection.Count == 1
             && Editor.Diagram.Elements.FirstOrDefault(element => Editor.Selection.Contains(element.Id)) is BlockElement selectedBlock)
@@ -755,6 +769,29 @@
         {
             FitView();
         }
+    }
+
+    private void RememberPointerPosition(double x, double y)
+    {
+        EnsureInitialized();
+        _lastPointerGridPosition = _view.ToGridPoint(x, y);
+    }
+
+    private static EditorTool? TryQuickChainTool(KeyboardEventArgs args)
+    {
+        if (args.CtrlKey || args.AltKey || args.MetaKey)
+        {
+            return null;
+        }
+
+        return args.Key?.ToUpperInvariant() switch
+        {
+            "U" => EditorTool.AddInput,
+            "G" => EditorTool.AddBlock,
+            "S" => EditorTool.AddSum,
+            "Y" => EditorTool.AddOutput,
+            _ => null,
+        };
     }
 
     private void HandleEditorChanged(object? sender, EventArgs eventArgs) => _ = InvokeAsync(StateHasChanged);

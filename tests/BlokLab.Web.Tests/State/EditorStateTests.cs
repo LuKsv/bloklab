@@ -571,4 +571,60 @@ public sealed class EditorStateTests
         Assert.Null(error);
         Assert.Null(Assert.IsType<BlockElement>(state.Diagram.Elements[0]).Value);
     }
+
+    [Fact]
+    public void AddQuickChainElement_U_S_G_G_Y_BuildsConnectedChainWithExpectedPositions()
+    {
+        EditorState state = new();
+        (EditorTool Tool, string Name, Type Type)[] actions =
+        [
+            (EditorTool.AddInput, "U", typeof(InputElement)),
+            (EditorTool.AddSum, "S1", typeof(SumElement)),
+            (EditorTool.AddBlock, "G1", typeof(BlockElement)),
+            (EditorTool.AddBlock, "G2", typeof(BlockElement)),
+            (EditorTool.AddOutput, "Y", typeof(OutputElement)),
+        ];
+        GridPoint cursorPosition = new(3, 5);
+
+        foreach ((EditorTool tool, string name, Type type) in actions)
+        {
+            Assert.True(state.AddQuickChainElement(tool, cursorPosition, out string? error));
+            Assert.Null(error);
+            Assert.Equal(type, state.Diagram.Elements[^1].GetType());
+            Assert.Equal(name, state.Diagram.Elements[^1].Name);
+            cursorPosition = new GridPoint(cursorPosition.X + 8, cursorPosition.Y);
+        }
+
+        Assert.Equal(5, state.Diagram.Elements.Length);
+        Assert.Equal(4, state.Diagram.Wires.Length);
+        for (int index = 0; index < state.Diagram.Elements.Length; index++)
+        {
+            Assert.Equal(new GridPoint(3 + (index * 8), 5), state.Diagram.Elements[index].Position);
+        }
+
+        Assert.Equal(state.Diagram.Elements.Take(4).Select(element => PortRef.Out(element.Id)), state.Diagram.Wires.Select(wire => wire.From));
+        Assert.Equal(state.Diagram.Elements.Skip(1).Select(element => PortRef.In(element.Id)), state.Diagram.Wires.Select(wire => wire.To));
+        Assert.Equal(state.Diagram.Elements[^1].Id, Assert.Single(state.Selection));
+        Assert.True(state.Undo());
+        Assert.Equal(4, state.Diagram.Elements.Length);
+        Assert.Equal(3, state.Diagram.Wires.Length);
+    }
+
+    [Fact]
+    public void AddQuickChainElement_WithoutSelectionUsesCursorAndWithSelectedBlockKeepsOrientation()
+    {
+        EditorState state = new();
+        Assert.True(state.AddQuickChainElement(EditorTool.AddBlock, new GridPoint(2, 4), out _));
+        Assert.Equal(new GridPoint(2, 4), state.Diagram.Elements[0].Position);
+
+        state.SetElementOrientation(state.Diagram.Elements[0].Id, Orientation.Left, out _);
+        Assert.True(state.AddQuickChainElement(EditorTool.AddBlock, default, out _));
+
+        BlockElement next = Assert.IsType<BlockElement>(state.Diagram.Elements[^1]);
+        Assert.Equal(Orientation.Left, next.Orientation);
+        Assert.Equal(new GridPoint(10, 4), next.Position);
+        Assert.Equal("H1", next.Name);
+        Assert.Equal(PortRef.Out(state.Diagram.Elements[0].Id), Assert.Single(state.Diagram.Wires).From);
+        Assert.Equal(PortRef.In(next.Id), state.Diagram.Wires[0].To);
+    }
 }
