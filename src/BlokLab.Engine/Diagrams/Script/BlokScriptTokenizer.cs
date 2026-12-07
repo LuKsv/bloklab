@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Globalization;
 using System.Text;
 
 namespace BlokLab.Engine.Diagrams.Script;
@@ -176,17 +175,26 @@ public static class BlokScriptTokenizer
 
     private static string NormalizeKeyword(string text)
     {
-        string decomposed = text.ToLowerInvariant().Replace('ł', 'l').Normalize(NormalizationForm.FormD);
-        StringBuilder plain = new(decomposed.Length);
-        foreach (char character in decomposed)
+        // Explicit Polish folding instead of Unicode decomposition: with InvariantGlobalization
+        // (Blazor WebAssembly, CLI) string.Normalize does not decompose letters such as "ś".
+        StringBuilder plain = new(text.Length);
+        foreach (char character in text.ToLowerInvariant())
         {
-            if (CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)
+            plain.Append(character switch
             {
-                plain.Append(character);
-            }
+                'ą' => 'a',
+                'ć' => 'c',
+                'ę' => 'e',
+                'ł' => 'l',
+                'ń' => 'n',
+                'ó' => 'o',
+                'ś' => 's',
+                'ź' or 'ż' => 'z',
+                _ => character,
+            });
         }
 
-        return plain.ToString().Normalize(NormalizationForm.FormC) switch
+        return plain.ToString() switch
         {
             "tytul" => "title",
             "wejscia" => "inputs",

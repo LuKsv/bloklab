@@ -6,6 +6,8 @@
     <IsPackable>false</IsPackable>
     <!-- dotnet test działa w trybie VSTest (xunit.runner.visualstudio), zgodnie z docs/TESTING.md. -->
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <!-- Jak w BlokLab.Web (WebAssembly) i BlokLab.Cli: testy łapią kod zależny od danych ICU. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>

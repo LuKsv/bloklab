@@ -28,6 +28,24 @@ public class BlokScriptTokenizerTests
         Assert.DoesNotContain(tokens, token => token.Text == "komentarz");
     }
 
+    [Theory]
+    [InlineData("wejścia", "inputs")]
+    [InlineData("WEJŚCIA", "inputs")]
+    [InlineData("wyjścia", "outputs")]
+    [InlineData("Wyjścia", "outputs")]
+    [InlineData("węzły", "branches")]
+    [InlineData("WĘZŁY", "branches")]
+    [InlineData("tytuł", "title")]
+    [InlineData("odwrócony", "flip")]
+    public void Tokenize_PolishKeywordsWithDiacritics_AreRecognized(string keyword, string canonical)
+    {
+        // Must not depend on ICU data: the web app and the CLI run with InvariantGlobalization.
+        ScriptToken token = BlokScriptTokenizer.Tokenize(keyword).First();
+
+        Assert.Equal(ScriptTokenKind.Keyword, token.Kind);
+        Assert.Equal(canonical, token.CanonicalValue);
+    }
+
     [Fact]
     public void Tokenize_RecognizesBothArrowsSignsAndNestedBlockExpression()
     {
