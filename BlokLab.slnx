@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BlokLab.Algebra.Tests/BlokLab.Algebra.Tests.csproj" />
+    <Project Path="tests/BlokLab.Cli.Tests/BlokLab.Cli.Tests.csproj" />
     <Project Path="tests/BlokLab.Engine.Tests/BlokLab.Engine.Tests.csproj" />
     <Project Path="tests/BlokLab.Web.Tests/BlokLab.Web.Tests.csproj" />
     <Project Path="tests/BlokLab.WinForms.Tests/BlokLab.WinForms.Tests.csproj" />

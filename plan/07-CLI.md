@@ -3,7 +3,7 @@
 Cel: rozwiązywanie plików `.blok` z terminala. Przydaje się do testów, CI i agentom AI (sprawdzenie silnika bez przeglądarki).
 Projekt: `src/BlokLab.Cli` (bez zewnętrznych bibliotek do argumentów).
 
-- [ ] **CLI-001** Szkielet i polecenie check — M2 — po: SET-002, DSL-005
+- [x] **CLI-001** Szkielet i polecenie check — M2 — po: SET-002, DSL-005
   Zrób: `bloklab help`, `bloklab version`, `bloklab check <plik>` (parsowanie + walidacja, błędy z liniami); kod wyjścia 0/1.
   Gotowe, gdy: `dotnet run --project src/BlokLab.Cli -- check examples/01-pojedyncza-petla.blok` → „OK”; plik z błędem → lista błędów i kod 1.
 
