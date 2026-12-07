@@ -163,4 +163,29 @@ public sealed class EditorStateTests
         state.SelectInRectangle(new GridRectangle(30, 30, 2, 2));
         Assert.Empty(state.Selection);
     }
+
+    [Fact]
+    public void MoveSelectionBy_MergesGestureUpdatesAndMovesOnlySelectedElements()
+    {
+        EditorState state = new();
+        Diagram initial = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
+            .AddElement(new BlockElement("e2", "G1", new GridPoint(6, 0), null, Orientation.Right))
+            .AddElement(new OutputElement("e3", "Y", new GridPoint(16, 0)))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"))
+            .Connect(PortRef.Out("e2"), PortRef.In("e3"));
+        state.Apply(_ => initial, "Wczytaj schemat");
+        state.SetSelection(["e1", "e2"]);
+
+        state.MoveSelectionBy(new GridPoint(1, 0), "drag-1");
+        state.MoveSelectionBy(new GridPoint(0, 2), "drag-1");
+
+        Assert.Equal(new GridPoint(1, 2), state.Diagram.Elements[0].Position);
+        Assert.Equal(new GridPoint(7, 2), state.Diagram.Elements[1].Position);
+        Assert.Equal(initial.Elements[2].Position, state.Diagram.Elements[2].Position);
+        Assert.True(state.Undo());
+        Assert.Equal(initial.Elements.Select(element => element.Position), state.Diagram.Elements.Select(element => element.Position));
+        Assert.True(state.Redo());
+        Assert.Equal(new GridPoint(1, 2), state.Diagram.Elements[0].Position);
+    }
 }

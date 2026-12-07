@@ -113,6 +113,29 @@ public sealed class EditorState
         SetSelection(elementIds);
     }
 
+    /// <summary>Moves every selected element by one grid delta and merges consecutive pointer updates into one edit.</summary>
+    /// <param name="delta">Snapped movement in grid units.</param>
+    /// <param name="mergeKey">Stable key for updates in one pointer gesture.</param>
+    public void MoveSelectionBy(GridPoint delta, string mergeKey)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(mergeKey);
+        if (_selection.IsEmpty || delta == default)
+        {
+            return;
+        }
+
+        Apply(diagram =>
+        {
+            foreach (Element element in diagram.Elements.Where(item => _selection.Contains(item.Id)).ToArray())
+            {
+                GridPoint position = new(checked(element.Position.X + delta.X), checked(element.Position.Y + delta.Y));
+                diagram = diagram.MoveElement(element.Id, position);
+            }
+
+            return diagram;
+        }, "Przesuń zaznaczone elementy", mergeKey);
+    }
+
     /// <summary>Sets the active interaction mode.</summary>
     public void SetTool(EditorTool tool)
     {

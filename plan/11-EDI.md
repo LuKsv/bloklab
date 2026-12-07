@@ -28,7 +28,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: klik, Shift+klik, prostokąt zaznaczenia na pustym płótnie, Esc; wyraźny styl zaznaczenia.
   Gotowe, gdy: testy logiki zaznaczania.
 
-- [ ] **EDI-007** Przesuwanie — M3 — po: EDI-006, EDI-003
+- [x] **EDI-007** Przesuwanie — M3 — po: EDI-006, EDI-003
   Zrób: przeciąganie zaznaczonych elementów z przyciąganiem do siatki, przewody przeliczane na żywo, jedno przeciągnięcie = jeden wpis cofania.
   Gotowe, gdy: testy logiki. Sprawdź: przewody podążają za elementem.
 

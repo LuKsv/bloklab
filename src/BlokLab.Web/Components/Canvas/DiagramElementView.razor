@@ -3,7 +3,7 @@
 @using System.Xml.Linq
 @inject EditorState Editor
 
-<g class="diagram-element @(Editor.Selection.Contains(Element.Id) ? "selected" : "")" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)" @onpointerdown="SelectElement" @onpointerdown:stopPropagation="Editor.Tool == EditorTool.Select">
+<g class="diagram-element @(Editor.Selection.Contains(Element.Id) ? "selected" : "")" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)" @onpointerdown="SelectElement">
     @if (Element is BlockElement block)
     {
         <g class="diagram-block" data-orientation="@block.Orientation">
@@ -51,12 +51,27 @@
     [Parameter, EditorRequired]
     public Element Element { get; set; } = default!;
 
-    private void SelectElement(PointerEventArgs args)
+    /// <summary>Called after this element has been selected on pointer down.</summary>
+    [Parameter]
+    public EventCallback<PointerEventArgs> OnPointerDown { get; set; }
+
+    private async Task SelectElement(PointerEventArgs args)
     {
-        if (args.Button == 0 && Editor.Tool == EditorTool.Select)
+        if (args.Button != 0 || Editor.Tool != EditorTool.Select)
         {
-            Editor.SelectElement(Element.Id, args.ShiftKey);
+            return;
         }
+
+        if (args.ShiftKey)
+        {
+            Editor.SelectElement(Element.Id, additive: true);
+        }
+        else if (!Editor.Selection.Contains(Element.Id))
+        {
+            Editor.SelectElement(Element.Id);
+        }
+
+        await OnPointerDown.InvokeAsync(args);
     }
 
     private static ElementGeometry Geometry(Element element) => new(element);

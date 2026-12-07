@@ -28,7 +28,7 @@
         </g>
         @foreach (Element element in Editor.Diagram.Elements)
         {
-            <DiagramElementView Element="element" />
+            <DiagramElementView Element="element" OnPointerDown="args => BeginElementMove(element.Id, args)" />
         }
         @if (PreviewElement is Element preview)
         {
@@ -59,12 +59,17 @@
     private double _lastPointerY;
     private bool _initialized;
     private bool _isPanning;
+    private bool _isMoving;
     private bool _isSelecting;
     private bool _spacePressed;
     private GridPoint? _previewPosition;
     private GridPoint? _selectionStart;
     private GridPoint? _selectionEnd;
     private long _selectionPointerId;
+    private string? _pendingMoveElementId;
+    private GridPoint? _lastMovePosition;
+    private string? _moveMergeKey;
+    private int _moveSequence;
 
     private Element? PreviewElement => _previewPosition is GridPoint position && IsPlacementTool(Editor.Tool)
         ? Editor.CreatePreviewElement(position)
@@ -131,6 +136,24 @@
 
     private async Task BeginPan(PointerEventArgs args)
     {
+        if (_pendingMoveElementId is not null && args.Button == 0)
+        {
+            bool isSelected = Editor.Selection.Contains(_pendingMoveElementId);
+            _pendingMoveElementId = null;
+            if (!isSelected)
+            {
+                return;
+            }
+
+            EnsureInitialized();
+            _isMoving = true;
+            _lastMovePosition = _view.ToGridPoint(args.OffsetX, args.OffsetY);
+            _moveMergeKey = $"move-{++_moveSequence}";
+            await CaptureSelectionPointerAsync(args.PointerId);
+            return;
+        }
+
+        _pendingMoveElementId = null;
         bool middleButton = args.Button == 1;
         bool spaceDrag = _spacePressed && args.Button == 0;
         if (!middleButton && !spaceDrag)
@@ -178,6 +201,20 @@
             return;
         }
 
+        if (_isMoving)
+        {
+            EnsureInitialized();
+            GridPoint position = _view.ToGridPoint(args.OffsetX, args.OffsetY);
+            if (_lastMovePosition is GridPoint previous)
+            {
+                GridPoint delta = new(checked(position.X - previous.X), checked(position.Y - previous.Y));
+                Editor.MoveSelectionBy(delta, _moveMergeKey!);
+            }
+
+            _lastMovePosition = position;
+            return;
+        }
+
         if (_isSelecting)
         {
             EnsureInitialized();
@@ -211,8 +248,25 @@
         _previewPosition = _view.ToGridPoint(x, y);
     }
 
+    private void BeginElementMove(string elementId, PointerEventArgs args)
+    {
+        if (args.Button == 0 && Editor.Tool == EditorTool.Select)
+        {
+            _pendingMoveElementId = elementId;
+        }
+    }
+
     private async Task EndPan(PointerEventArgs args)
     {
+        if (_isMoving)
+        {
+            _isMoving = false;
+            _lastMovePosition = null;
+            _moveMergeKey = null;
+            await ReleaseSelectionPointerAsync(args.PointerId);
+            return;
+        }
+
         if (_isSelecting)
         {
             GridRectangle rectangle = SelectionRectangle ?? default;

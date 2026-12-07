@@ -3,6 +3,7 @@ using BlokLab.Web.Services;
 using BlokLab.Web.State;
 using AngleSharp.Dom;
 using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.Layout;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -119,11 +120,14 @@ public sealed class DiagramCanvasTests : BunitContext
         IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
 
         canvas.Find("[data-element-id='e1']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0 });
+        canvas.Find("svg").TriggerEvent("onpointerup", new PointerEventArgs { Button = 0 });
         canvas.Find("[data-element-id='e2']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, ShiftKey = true });
+        canvas.Find("svg").TriggerEvent("onpointerup", new PointerEventArgs { Button = 0 });
 
         Assert.Equal(2, editor.Selection.Count);
         Assert.Contains("selected", canvas.Find("[data-element-id='e1']").ClassList);
         canvas.Find("[data-element-id='e1']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, ShiftKey = true });
+        canvas.Find("svg").TriggerEvent("onpointerup", new PointerEventArgs { Button = 0 });
         Assert.Equal(["e2"], editor.Selection);
         Assert.DoesNotContain("selected", canvas.Find("[data-element-id='e1']").ClassList);
     }
@@ -179,6 +183,57 @@ public sealed class DiagramCanvasTests : BunitContext
 
         Assert.Empty(editor.Selection);
         Assert.Empty(canvas.FindAll("rect.selection-marquee"));
+    }
+
+    [Fact]
+    public void DragSelectedElements_SnapsMovementUpdatesWiresAndCreatesOneUndoEntry()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
+            .AddElement(new BlockElement("e2", "G1", new GridPoint(6, 0), null, Orientation.Right))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"));
+        editor.Apply(_ => diagram, "Dodaj schemat");
+        editor.SetSelection(["e1", "e2"]);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+        ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
+        (double X, double Y) start = transform.Transform(new GridPoint(9, 2));
+        int[] originalRoute = WireRouter.Route(diagram, diagram.Wires[0]).SelectMany(point => new[] { point.X, point.Y }).ToArray();
+
+        canvas.Find("[data-element-id='e2']").TriggerEvent("onpointerdown", new PointerEventArgs
+        {
+            Button = 0,
+            PointerId = 12,
+            OffsetX = start.X,
+            OffsetY = start.Y,
+        });
+        svg.TriggerEvent("onpointermove", new PointerEventArgs
+        {
+            Button = 0,
+            PointerId = 12,
+            OffsetX = start.X + (transform.Scale * 2),
+            OffsetY = start.Y + transform.Scale,
+        });
+        svg.TriggerEvent("onpointermove", new PointerEventArgs
+        {
+            Button = 0,
+            PointerId = 12,
+            OffsetX = start.X + (transform.Scale * 3),
+            OffsetY = start.Y + transform.Scale,
+        });
+        int[] movedRoute = WireRouter.Route(editor.Diagram, editor.Diagram.Wires[0]).SelectMany(point => new[] { point.X, point.Y }).ToArray();
+        svg.TriggerEvent("onpointerup", new PointerEventArgs { Button = 0, PointerId = 12 });
+
+        Assert.Equal(new GridPoint(3, 1), editor.Diagram.Elements[0].Position);
+        Assert.Equal(new GridPoint(9, 1), editor.Diagram.Elements[1].Position);
+        Assert.NotEqual(originalRoute, movedRoute);
+        Assert.True(editor.Undo());
+        Assert.Equal(diagram.Elements.Select(element => element.Position), editor.Diagram.Elements.Select(element => element.Position));
+        Assert.True(editor.Redo());
+        Assert.Equal(new GridPoint(3, 1), editor.Diagram.Elements[0].Position);
+        _module.VerifyInvoke("capturePointer");
+        _module.VerifyInvoke("releasePointer");
     }
 
     [Fact]
