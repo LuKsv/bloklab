@@ -16,8 +16,11 @@ public sealed class SolveCommandTests
         Assert.Equal(Expected("07", 0), ParseResultLine(run.Output, "Y/U"));
     }
 
-    [Fact]
-    public void Solve_TextFormat_ParsesBackToEveryExpectationOfEveryExample()
+    [Theory]
+    [InlineData("mason")]
+    [InlineData("rownania")]
+    [InlineData("cramer")]
+    public void Solve_TextFormat_ParsesBackToEveryExpectationOfEveryExample(string method)
     {
         foreach (string path in Directory.EnumerateFiles(CliRun.ExamplesDirectory, "*.blok").Order(StringComparer.Ordinal))
         {
@@ -25,20 +28,47 @@ public sealed class SolveCommandTests
             foreach (DiagramExpectation expectation in diagram.Expectations)
             {
                 string pair = $"{expectation.OutputName}/{expectation.InputName}";
-                CliRun run = CliRun.Of("solve", path, "--para", pair, "--format=text");
-                Assert.True(run.ExitCode == 0, $"{Path.GetFileName(path)}: {run.Error}");
+                CliRun run = CliRun.Of("solve", path, "--para", pair, "--format=text", "--metoda", method);
+                Assert.True(run.ExitCode == 0, $"{Path.GetFileName(path)} ({method}): {run.Error}");
 
                 string[] lines = ResultLines(run.Output, pair);
                 RationalFunction actual = Parse(expectation.Mode == DiagramExpectationMode.Numeric ? lines[^1] : lines[0]);
-                Assert.True(Parse(expectation.Expression) == actual, $"{Path.GetFileName(path)} {pair}: {run.Output}");
+                Assert.True(Parse(expectation.Expression) == actual, $"{Path.GetFileName(path)} {pair} ({method}): {run.Output}");
             }
         }
     }
 
     [Fact]
-    public void Solve_WithValues_PrintsSymbolicAndSubstitutedResult()
+    public void Solve_Example06_AllThreeMethodsGiveTheSameResult()
     {
-        CliRun run = CliRun.Of("solve", CliRun.Example("09"), "--format", "text");
+        string[] outputs = [.. new[] { "mason", "rownania", "cramer" }
+            .Select(method => CliRun.Of("solve", CliRun.Example("06"), "--metoda", method, "--format", "text"))
+            .Select(run => run.ExitCode == 0 ? run.Output : run.Error)];
+
+        Assert.Equal(Parse("G1*G2/(1 + G1*G2*H1)"), ParseResultLine(outputs[0], "Y/U"));
+        Assert.Equal(Parse("G2/(1 + G1*G2*H1)"), ParseResultLine(outputs[0], "Y/Z"));
+        Assert.All(outputs, output => Assert.Equal(outputs[0], output));
+    }
+
+    [Theory]
+    [InlineData("mason", "Wzór Masona")]
+    [InlineData("rownania", "Metoda podstawiania")]
+    [InlineData("cramer", "Wzory Cramera")]
+    public void Solve_DetailsWithMethod_DescribesSelectedMethod(string method, string description)
+    {
+        CliRun run = CliRun.Of("solve", CliRun.Example("06"), "--para", "Y/U", "--metoda", method, "--szczegoly");
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Contains($"Metoda: {description}", run.Output);
+    }
+
+    [Theory]
+    [InlineData("mason")]
+    [InlineData("rownania")]
+    [InlineData("cramer")]
+    public void Solve_WithValues_PrintsSymbolicAndSubstitutedResult(string method)
+    {
+        CliRun run = CliRun.Of("solve", CliRun.Example("09"), "--format", "text", "--metoda", method);
 
         string[] lines = ResultLines(run.Output, "Y/U");
         Assert.Equal(2, lines.Length);
@@ -81,6 +111,7 @@ public sealed class SolveCommandTests
     [InlineData("--para", "YU", "WYJŚCIE/WEJŚCIE")]
     [InlineData("--format", "pdf", "Nieznany format „pdf”")]
     [InlineData("--szybko", null, "Nieznana opcja „--szybko”")]
+    [InlineData("--metoda", "zgadywanie", "Nieznana metoda „zgadywanie”")]
     public void Solve_InvalidOptions_ExplainAndReturnOne(string option, string? value, string message)
     {
         string[] args = value is null ? ["solve", CliRun.Example("01"), option] : ["solve", CliRun.Example("01"), option, value];

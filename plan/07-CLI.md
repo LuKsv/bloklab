@@ -11,7 +11,7 @@ Projekt: `src/BlokLab.Cli` (bez zewnętrznych bibliotek do argumentów).
   Zrób: `bloklab solve <plik> [--para Y/U] [--format unicode|text|latex] [--szczegoly]`: transmitancje dla wszystkich par lub wybranej; z `--szczegoly` pełny opis metody Masona; wynik po podstawieniu wartości, gdy są.
   Gotowe, gdy: `solve examples/07-ogata-zazebione.blok` daje wynik zgodny z oczekiwaniem; format `text` wczytuje się parserem wyrażeń.
 
-- [ ] **CLI-003** solve --metoda rownania — M2 — po: CLI-002, ROW-006
+- [x] **CLI-003** solve --metoda rownania — M2 — po: CLI-002, ROW-006
   Zrób: `--metoda mason|rownania|cramer` wybiera opis rozwiązania.
   Gotowe, gdy: dla przykładu 06 wszystkie trzy metody dają ten sam wynik.
 

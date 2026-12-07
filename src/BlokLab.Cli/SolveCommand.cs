@@ -1,6 +1,8 @@
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
+using BlokLab.Algebra.Parsing;
 using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.Equations;
 using BlokLab.Engine.Diagrams.Script;
 using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Engine.Solutions;
@@ -46,8 +48,8 @@ internal static class SolveCommand
                 output.WriteLine();
             }
 
-            MasonResult result = MasonSolver.Solve(diagram, input, outputName);
-            allSolved &= WriteResult(diagram, result, options, output, error);
+            MethodResult result = Compute(diagram, input, outputName, options.Method);
+            allSolved &= WriteResult(diagram, result, $"{outputName}/{input}", options, output, error);
         }
 
         return allSolved ? 0 : 1;
@@ -80,26 +82,24 @@ internal static class SolveCommand
         return true;
     }
 
-    private static bool WriteResult(Diagram diagram, MasonResult result, SolveOptions options, TextWriter output, TextWriter error)
+    private static bool WriteResult(Diagram diagram, MethodResult result, string label, SolveOptions options, TextWriter output, TextWriter error)
     {
-        string label = $"{result.OutputName}/{result.InputName}";
         if (options.Details)
         {
-            output.WriteLine(SolutionTextWriter.Write(MasonExplainer.Explain(diagram, result)));
+            output.WriteLine(SolutionTextWriter.Write(result.Explanation));
             output.WriteLine();
         }
 
-        if (result.Result is null)
+        if (result.Symbolic is null)
         {
-            error.WriteLine($"{label}: {result.Message}");
+            error.WriteLine($"{label}: {result.Message ?? CliText.Singular}");
             return false;
         }
 
-        output.WriteLine($"{label} = {FormatFunction(result.Result, options.Format)}");
-        RationalFunction? substituted = result.ValueSubstitutedResult;
-        if (substituted is not null && substituted != result.Result)
+        output.WriteLine($"{label} = {FormatFunction(result.Symbolic, options.Format)}");
+        if (result.Substituted is not null && result.Substituted != result.Symbolic)
         {
-            output.WriteLine($"{label} = {FormatFunction(substituted, options.Format)}   {CliText.AfterSubstitution}");
+            output.WriteLine($"{label} = {FormatFunction(result.Substituted, options.Format)}   {CliText.AfterSubstitution}");
         }
 
         if (result.Message is not null)
@@ -108,6 +108,52 @@ internal static class SolveCommand
         }
 
         return true;
+    }
+
+    private static MethodResult Compute(Diagram diagram, string input, string outputName, SolveMethod method)
+    {
+        switch (method)
+        {
+            case SolveMethod.Equations:
+                Solution solution = SubstitutionSolver.Solve(diagram, input, outputName);
+                Solution symbolic = SubstitutionSolver.Solve(WithoutValues(diagram), input, outputName);
+                return new MethodResult(ToFunction(symbolic.Result), ToFunction(solution.Result), solution.Warnings.FirstOrDefault(), solution);
+            case SolveMethod.Cramer:
+                RationalFunction? transfer = CramerSolver.Solve(diagram, input, outputName);
+                Solution explanation = CramerExplainer.Explain(diagram, input, outputName);
+                return new MethodResult(transfer, MasonValueSubstitutor.Substitute(transfer, diagram), explanation.Warnings.FirstOrDefault(), explanation);
+            default:
+                MasonResult mason = MasonSolver.Solve(diagram, input, outputName);
+                return new MethodResult(mason.Result, mason.ValueSubstitutedResult, mason.Message, MasonExplainer.Explain(diagram, mason));
+        }
+    }
+
+    // The substitution method substitutes values while solving; without values it gives the symbolic transfer.
+    private static Diagram WithoutValues(Diagram diagram)
+    {
+        Diagram result = diagram;
+        foreach (BlockElement block in diagram.Elements.OfType<BlockElement>().Where(block => block.Value is not null))
+        {
+            result = result.ReplaceElement(block with { Value = null });
+        }
+
+        foreach (string name in diagram.Values.Keys.Order(StringComparer.Ordinal))
+        {
+            result = result.WithoutValue(name);
+        }
+
+        return result;
+    }
+
+    private static RationalFunction? ToFunction(MathNode node)
+    {
+        if (node is MathNode.Text)
+        {
+            return null;
+        }
+
+        ParseResult parsed = ExprParser.Parse(TextFormatter.Format(node));
+        return parsed.IsSuccess ? parsed.Value!.ToRationalFunction() : null;
     }
 
     /// <summary>Formats a transfer function in the selected format.</summary>

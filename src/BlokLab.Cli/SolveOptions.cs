@@ -6,7 +6,8 @@ namespace BlokLab.Cli;
 /// <param name="Input">Selected input name, or null for all pairs.</param>
 /// <param name="Format">Formula format.</param>
 /// <param name="Details">Whether to print the full method description.</param>
-public sealed record SolveOptions(string File, string? Output, string? Input, OutputFormat Format, bool Details)
+/// <param name="Method">Method that computes and describes the transfer.</param>
+public sealed record SolveOptions(string File, string? Output, string? Input, OutputFormat Format, bool Details, SolveMethod Method)
 {
     /// <summary>Parses solve arguments; returns null and a Polish message when they are invalid.</summary>
     public static SolveOptions? Parse(IReadOnlyList<string> args, out string? error)
@@ -17,6 +18,7 @@ public sealed record SolveOptions(string File, string? Output, string? Input, Ou
         string? input = null;
         OutputFormat format = OutputFormat.Unicode;
         bool details = false;
+        SolveMethod method = SolveMethod.Mason;
         error = null;
 
         for (int index = 0; index < args.Count; index++)
@@ -55,6 +57,25 @@ public sealed record SolveOptions(string File, string? Output, string? Input, Ou
                     }
 
                     break;
+                case "--metoda" or "--method":
+                    string? methodText = inlineValue ?? NextValue(args, ref index);
+                    switch (methodText?.ToLowerInvariant())
+                    {
+                        case "mason":
+                            method = SolveMethod.Mason;
+                            break;
+                        case "rownania" or "równania" or "podstawianie" or "equations":
+                            method = SolveMethod.Equations;
+                            break;
+                        case "cramer":
+                            method = SolveMethod.Cramer;
+                            break;
+                        default:
+                            error = CliApp.Format(CliText.InvalidMethod, methodText ?? "");
+                            return null;
+                    }
+
+                    break;
                 case "--szczegoly" or "--szczegóły" or "--details":
                     details = true;
                     break;
@@ -82,7 +103,7 @@ public sealed record SolveOptions(string File, string? Output, string? Input, Ou
             return null;
         }
 
-        return new SolveOptions(file, output, input, format, details);
+        return new SolveOptions(file, output, input, format, details, method);
     }
 
     private static (string Name, string? Value) SplitOption(string argument)
