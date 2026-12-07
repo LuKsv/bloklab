@@ -80,7 +80,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: Ctrl+C / Ctrl+V / Ctrl+D dla zaznaczonego fragmentu (z przewodami wewnątrz), wklejanie z przesunięciem, nowe nazwy; do schowka systemowego trafia BlokScript.
   Gotowe, gdy: testy logiki. Sprawdź: zduplikuj pętlę.
 
-- [ ] **EDI-020** Klawiatura: przesuwanie i nawigacja — M3 — po: EDI-007
+- [x] **EDI-020** Klawiatura: przesuwanie i nawigacja — M3 — po: EDI-007
   Zrób: strzałki przesuwają zaznaczenie o 1 kratkę, Shift+strzałki o 5; Tab przechodzi między elementami.
   Gotowe, gdy: testy.
 

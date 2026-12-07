@@ -177,9 +177,13 @@ public sealed class EditorState
     /// <summary>Moves every selected element by one grid delta and merges consecutive pointer updates into one edit.</summary>
     /// <param name="delta">Snapped movement in grid units.</param>
     /// <param name="mergeKey">Stable key for updates in one pointer gesture.</param>
-    public void MoveSelectionBy(GridPoint delta, string mergeKey)
+    public void MoveSelectionBy(GridPoint delta, string? mergeKey = null)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(mergeKey);
+        if (mergeKey is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(mergeKey);
+        }
+
         if (_selection.IsEmpty || delta == default)
         {
             return;
@@ -197,6 +201,29 @@ public sealed class EditorState
         }, string.Format(Ui.EditorHistoryMoveDescription, string.Join(", ", Diagram.Elements
             .Where(element => _selection.Contains(element.Id))
             .Select(element => element.Name))), mergeKey);
+    }
+
+    /// <summary>Selects the next element in canvas reading order, wrapping at either end.</summary>
+    /// <param name="reverse">Whether to move backwards, as with Shift+Tab.</param>
+    public void SelectNextElement(bool reverse = false)
+    {
+        Element[] elements = Diagram.Elements
+            .OrderBy(element => element.Position.Y)
+            .ThenBy(element => element.Position.X)
+            .ThenBy(element => element.Name, StringComparer.Ordinal)
+            .ToArray();
+        if (elements.Length == 0)
+        {
+            return;
+        }
+
+        int current = reverse
+            ? Array.FindLastIndex(elements, element => _selection.Contains(element.Id))
+            : Array.FindIndex(elements, element => _selection.Contains(element.Id));
+        int next = current < 0
+            ? (reverse ? elements.Length - 1 : 0)
+            : (current + (reverse ? elements.Length - 1 : 1)) % elements.Length;
+        SelectElement(elements[next].Id);
     }
 
     /// <summary>Deletes the selected elements and their connected wires as one undoable edit.</summary>

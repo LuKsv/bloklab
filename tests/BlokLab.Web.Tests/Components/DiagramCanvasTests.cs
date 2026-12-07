@@ -432,6 +432,50 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void ArrowKeys_MoveTheWholeSelectionByOneOrFiveGridCellsAndUndoSeparately()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("u", "U", new GridPoint(0, 0)))
+            .AddElement(new BlockElement("g", "G1", new GridPoint(4, 0), null, Orientation.Right));
+        editor.Apply(_ => diagram, "Otwórz schemat");
+        editor.SetSelection(["u", "g"]);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "ArrowRight" });
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "ArrowDown", ShiftKey = true });
+
+        Assert.Equal([new GridPoint(1, 5), new GridPoint(5, 5)], editor.Diagram.Elements.Select(element => element.Position));
+        Assert.True(editor.Undo());
+        Assert.Equal([new GridPoint(1, 0), new GridPoint(5, 0)], editor.Diagram.Elements.Select(element => element.Position));
+        Assert.True(editor.Undo());
+        Assert.Equal(diagram.Elements.Select(element => element.Position), editor.Diagram.Elements.Select(element => element.Position));
+    }
+
+    [Fact]
+    public void TabAndShiftTab_SelectElementsInReadingOrderAndWrap()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new OutputElement("y", "Y", new GridPoint(0, 2)))
+            .AddElement(new BlockElement("g", "G1", new GridPoint(2, 0), null, Orientation.Right))
+            .AddElement(new InputElement("u", "U", new GridPoint(0, 0)));
+        editor.Apply(_ => diagram, "Otwórz schemat");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "Tab" });
+        Assert.Equal("u", Assert.Single(editor.Selection));
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "Tab" });
+        Assert.Equal("g", Assert.Single(editor.Selection));
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "Tab", ShiftKey = true });
+        Assert.Equal("u", Assert.Single(editor.Selection));
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "Tab", ShiftKey = true });
+        Assert.Equal("y", Assert.Single(editor.Selection));
+    }
+
+    [Fact]
     public void PlacementTool_ClickOnWireStillInsertsElementAtPointer()
     {
         EditorState editor = Services.GetRequiredService<EditorState>();

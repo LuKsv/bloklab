@@ -610,6 +610,14 @@
         {
             Editor.FlipSelectedElements();
         }
+        else if (args.Key == "Tab")
+        {
+            Editor.SelectNextElement(args.ShiftKey);
+        }
+        else if (ArrowDelta(args) is GridPoint delta)
+        {
+            Editor.MoveSelectionBy(delta);
+        }
         else if (TryQuickChainTool(args) is EditorTool quickTool)
         {
             EnsureInitialized();
@@ -868,6 +876,19 @@
             "G" => EditorTool.AddBlock,
             "S" => EditorTool.AddSum,
             "Y" => EditorTool.AddOutput,
+            _ => null,
+        };
+    }
+
+    private static GridPoint? ArrowDelta(KeyboardEventArgs args)
+    {
+        int step = args.ShiftKey ? 5 : 1;
+        return args.Key switch
+        {
+            "ArrowLeft" => new GridPoint(-step, 0),
+            "ArrowRight" => new GridPoint(step, 0),
+            "ArrowUp" => new GridPoint(0, -step),
+            "ArrowDown" => new GridPoint(0, step),
             _ => null,
         };
     }
