@@ -34,6 +34,17 @@ public static class Ui
     // Keyboard shortcuts
     public const string ShortcutUndo = "Cofnij";
     public const string ShortcutRedo = "Ponów";
+    public const string EditorUndoTooltip = "Cofnij: {0} ({1})";
+    public const string EditorRedoTooltip = "Ponów: {0} ({1} lub {2})";
+    public const string EditorUndoUnavailable = "Nie ma operacji do cofnięcia ({0})";
+    public const string EditorRedoUnavailable = "Nie ma operacji do ponowienia ({0} lub {1})";
+    public const string EditorHistoryAddDescription = "Dodaj {0}";
+    public const string EditorHistoryMoveDescription = "przesunięcie {0}";
+    public const string EditorHistoryDeleteDescription = "Usuń zaznaczone elementy";
+    public const string EditorUndoShortcut = "Ctrl+Z";
+    public const string EditorRedoShortcut = "Ctrl+Y";
+    public const string EditorRedoShiftShortcut = "Ctrl+Shift+Z";
+    public const string EditorHistoryControlsLabel = "Historia zmian";
 
     // Notifications
     public const string NotificationDismiss = "Zamknij powiadomienie";

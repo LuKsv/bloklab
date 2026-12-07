@@ -30,6 +30,12 @@ public sealed class EditorState
     /// <summary>Whether an undone edit can be restored again.</summary>
     public bool CanRedo => _redo.Count > 0;
 
+    /// <summary>Description of the operation currently available to undo, or null when none is available.</summary>
+    public string? UndoDescription => _undo.Count == 0 ? null : _undo[^1].Description;
+
+    /// <summary>Description of the operation currently available to redo, or null when none is available.</summary>
+    public string? RedoDescription => _redo.Count == 0 ? null : _redo[^1].Description;
+
     /// <summary>Applies an immutable diagram change and records it for undo.</summary>
     /// <param name="change">Function that returns the changed diagram.</param>
     /// <param name="description">Short description of the edit.</param>
@@ -133,7 +139,9 @@ public sealed class EditorState
             }
 
             return diagram;
-        }, "Przesuń zaznaczone elementy", mergeKey);
+        }, string.Format(Ui.EditorHistoryMoveDescription, string.Join(", ", Diagram.Elements
+            .Where(element => _selection.Contains(element.Id))
+            .Select(element => element.Name))), mergeKey);
     }
 
     /// <summary>Deletes the selected elements and their connected wires as one undoable edit.</summary>
@@ -158,7 +166,7 @@ public sealed class EditorState
         }
 
         changed = RemoveUnneededBranches(changed);
-        Apply(_ => changed, "Usuń zaznaczone elementy");
+        Apply(_ => changed, Ui.EditorHistoryDeleteDescription);
     }
 
     /// <summary>Sets the active interaction mode.</summary>
@@ -186,7 +194,7 @@ public sealed class EditorState
     {
         Element element = CreateElement(Diagram, Tool, position, "");
 
-        Apply(diagram => diagram.AddElement(element), $"Dodaj {element.Name}");
+        Apply(diagram => diagram.AddElement(element), string.Format(Ui.EditorHistoryAddDescription, element.Name));
         return Diagram.Elements[^1];
     }
 

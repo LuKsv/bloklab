@@ -3,6 +3,7 @@ using BlokLab.Web.Services;
 using BlokLab.Web.State;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Components;
+using AngleSharp.Dom;
 
 namespace BlokLab.Web.Tests.Layout;
 
@@ -74,5 +75,45 @@ public class MainLayoutTests : BunitContext
         IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
 
         Assert.Contains(Ui.AppName, layout.Find("footer.footer").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void HistoryButtons_ReflectDescriptionsAndUndoRedoState()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
+        IElement undo = layout.Find(".history-button[aria-label='Cofnij']");
+        IElement redo = layout.Find(".history-button[aria-label='Ponów']");
+
+        Assert.True(undo.HasAttribute("disabled"));
+        Assert.True(redo.HasAttribute("disabled"));
+        editor.Apply(diagram => diagram.WithTitle("Tytuł"), "Zmień tytuł");
+
+        Assert.False(undo.HasAttribute("disabled"));
+        Assert.Equal("Cofnij: Zmień tytuł (Ctrl+Z)", undo.GetAttribute("title"));
+        undo.Click();
+        Assert.Equal(string.Empty, editor.Diagram.Title);
+        Assert.True(undo.HasAttribute("disabled"));
+        Assert.False(redo.HasAttribute("disabled"));
+        Assert.Equal("Ponów: Zmień tytuł (Ctrl+Y lub Ctrl+Shift+Z)", redo.GetAttribute("title"));
+        redo.Click();
+        Assert.Equal("Tytuł", editor.Diagram.Title);
+    }
+
+    [Fact]
+    public void HistoryShortcuts_SupportCtrlZCtrlYAndCtrlShiftZ()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        IRenderedComponent<MainLayout> _ = RenderWithBody("Treść");
+        Shortcuts shortcuts = Services.GetRequiredService<Shortcuts>();
+        editor.Apply(diagram => diagram.WithTitle("Tytuł"), "Zmień tytuł");
+
+        Assert.True(shortcuts.OnKeyDown("z", ctrlKey: true, metaKey: false, shiftKey: false, isTextInput: false));
+        Assert.Equal(string.Empty, editor.Diagram.Title);
+        Assert.True(shortcuts.OnKeyDown("z", ctrlKey: true, metaKey: false, shiftKey: true, isTextInput: false));
+        Assert.Equal("Tytuł", editor.Diagram.Title);
+        Assert.True(shortcuts.OnKeyDown("z", ctrlKey: true, metaKey: false, shiftKey: false, isTextInput: false));
+        Assert.True(shortcuts.OnKeyDown("y", ctrlKey: true, metaKey: false, shiftKey: false, isTextInput: false));
+        Assert.Equal("Tytuł", editor.Diagram.Title);
     }
 }

@@ -180,6 +180,7 @@ public sealed class EditorStateTests
         state.MoveSelectionBy(new GridPoint(1, 0), "drag-1");
         state.MoveSelectionBy(new GridPoint(0, 2), "drag-1");
 
+        Assert.Equal("przesunięcie U, G1", state.UndoDescription);
         Assert.Equal(new GridPoint(1, 2), state.Diagram.Elements[0].Position);
         Assert.Equal(new GridPoint(7, 2), state.Diagram.Elements[1].Position);
         Assert.Equal(initial.Elements[2].Position, state.Diagram.Elements[2].Position);
@@ -254,5 +255,33 @@ public sealed class EditorStateTests
 
         Assert.Equal(["e3"], state.Diagram.Elements.Select(element => element.Id));
         Assert.Empty(state.Diagram.Wires);
+    }
+
+    [Fact]
+    public void UndoAndRedo_TenOperationsRestoreTheFullHistoryInOrder()
+    {
+        EditorState state = new();
+        for (int index = 1; index <= 10; index++)
+        {
+            int current = index;
+            state.Apply(diagram => diagram.WithTitle(current.ToString()), $"Operacja {current}");
+        }
+
+        Assert.Equal("Operacja 10", state.UndoDescription);
+        for (int index = 0; index < 10; index++)
+        {
+            Assert.True(state.Undo());
+        }
+
+        Assert.Equal(string.Empty, state.Diagram.Title);
+        Assert.Equal("Operacja 1", state.RedoDescription);
+        for (int index = 0; index < 10; index++)
+        {
+            Assert.True(state.Redo());
+        }
+
+        Assert.Equal("10", state.Diagram.Title);
+        Assert.Equal("Operacja 10", state.UndoDescription);
+        Assert.Null(state.RedoDescription);
     }
 }

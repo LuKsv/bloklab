@@ -36,7 +36,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: Delete/Backspace usuwa zaznaczone elementy z ich przewodami (rozgałęzienie z jednym wyjściem po usunięciu znika samo).
   Gotowe, gdy: testy.
 
-- [ ] **EDI-009** Cofnij i ponów — M3 — po: EDI-007, WEB-010
+- [x] **EDI-009** Cofnij i ponów — M3 — po: EDI-007, WEB-010
   Zrób: przyciski w pasku górnym i skróty Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z; podpowiedź z opisem operacji („Cofnij: przesunięcie G1”).
   Gotowe, gdy: testy. Sprawdź: 10 operacji w przód i w tył.
 
