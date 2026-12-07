@@ -476,6 +476,45 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void ZoomShortcutsAndCanvasControls_AdjustAndFitTheViewport()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("u", "U", new GridPoint(-20, -8)))
+            .AddElement(new BlockElement("g", "G1", new GridPoint(28, 12), null, Orientation.Right))
+            .AddElement(new OutputElement("y", "Y", new GridPoint(50, 20)));
+        editor.Apply(_ => diagram, "Otwórz duży schemat");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+        string fitted = canvas.Find("g.diagram-wires").ParentElement!.GetAttribute("transform")!;
+
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "+", CtrlKey = true });
+        string zoomed = canvas.Find("g.diagram-wires").ParentElement!.GetAttribute("transform")!;
+        Assert.NotEqual(fitted, zoomed);
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "-", CtrlKey = true });
+        Assert.Equal(fitted, canvas.Find("g.diagram-wires").ParentElement!.GetAttribute("transform"));
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "=", Code = "Equal", CtrlKey = true });
+        Assert.Equal(zoomed, canvas.Find("g.diagram-wires").ParentElement!.GetAttribute("transform"));
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "-", Code = "Minus", CtrlKey = true });
+        Assert.Equal(fitted, canvas.Find("g.diagram-wires").ParentElement!.GetAttribute("transform"));
+
+        svg.TriggerEvent("onwheel", new WheelEventArgs { DeltaY = 250, OffsetX = 180, OffsetY = 120 });
+        Assert.NotEqual(fitted, canvas.Find("g.diagram-wires").ParentElement!.GetAttribute("transform"));
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "0", CtrlKey = true });
+        Assert.Equal(fitted, canvas.Find("g.diagram-wires").ParentElement!.GetAttribute("transform"));
+        ViewportTransform fitTransform = ViewportTransform.Fit(diagram, 400, 300, 12);
+        GridRectangle bounds = DiagramBounds.GetBounds(diagram);
+        (double X, double Y) fitTopLeft = fitTransform.Transform(new GridPoint(bounds.X, bounds.Y));
+        (double X, double Y) fitBottomRight = fitTransform.Transform(new GridPoint(bounds.Right, bounds.Bottom));
+        Assert.True(fitTopLeft.X >= 12 && fitTopLeft.Y >= 12 && fitBottomRight.X <= 388 && fitBottomRight.Y <= 288);
+
+        canvas.Find($"g.canvas-view-control[aria-label='{Ui.EditorCanvasZoomIn}']").TriggerEvent("onclick", new EventArgs());
+        Assert.NotEqual(fitted, canvas.Find("g.diagram-wires").ParentElement!.GetAttribute("transform"));
+        canvas.Find($"g.canvas-view-control[aria-label='{Ui.EditorCanvasFit}']").TriggerEvent("onclick", new EventArgs());
+        Assert.Equal(fitted, canvas.Find("g.diagram-wires").ParentElement!.GetAttribute("transform"));
+    }
+
+    [Fact]
     public void PlacementTool_ClickOnWireStillInsertsElementAtPointer()
     {
         EditorState editor = Services.GetRequiredService<EditorState>();

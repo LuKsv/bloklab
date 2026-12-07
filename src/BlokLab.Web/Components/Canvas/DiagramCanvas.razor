@@ -102,6 +102,24 @@
             </g>
         }
     </g>
+    <g class="canvas-view-controls" transform="translate(@SvgNumber(_width - 122) 12)"
+       @onpointerdown:stopPropagation @onpointerup:stopPropagation>
+        <g class="canvas-view-control canvas-view-fit" role="button" tabindex="0" aria-label="@Ui.EditorCanvasFit"
+           @onclick="FitView" @onkeydown="args => ViewControlKeyDown(FitView, args)" @onkeydown:stopPropagation>
+            <rect width="54" height="28" rx="4" />
+            <text x="27" y="18" text-anchor="middle">@Ui.EditorCanvasFitShort</text>
+        </g>
+        <g class="canvas-view-control" transform="translate(60 0)" role="button" tabindex="0" aria-label="@Ui.EditorCanvasZoomIn"
+           @onclick="ZoomIn" @onkeydown="args => ViewControlKeyDown(ZoomIn, args)" @onkeydown:stopPropagation>
+            <rect width="28" height="28" rx="4" />
+            <text x="14" y="20" text-anchor="middle">+</text>
+        </g>
+        <g class="canvas-view-control" transform="translate(92 0)" role="button" tabindex="0" aria-label="@Ui.EditorCanvasZoomOut"
+           @onclick="ZoomOut" @onkeydown="args => ViewControlKeyDown(ZoomOut, args)" @onkeydown:stopPropagation>
+            <rect width="28" height="28" rx="4" />
+            <text x="14" y="19" text-anchor="middle">−</text>
+        </g>
+    </g>
     @if (Editor.Diagram.Elements.IsEmpty)
     {
         @CanvasEmptyLabel
@@ -221,6 +239,26 @@
     {
         EnsureInitialized();
         _view.ZoomAt(args.DeltaY, args.OffsetX, args.OffsetY);
+    }
+
+    private void ZoomIn() => ZoomBy(-100);
+
+    private void ZoomOut() => ZoomBy(100);
+
+    private void ZoomBy(double deltaY)
+    {
+        EnsureInitialized();
+        _view.ZoomAt(deltaY, _width / 2, _height / 2);
+    }
+
+    private Task ViewControlKeyDown(Action action, KeyboardEventArgs args)
+    {
+        if (args.Key is "Enter" or " ")
+        {
+            action();
+        }
+
+        return Task.CompletedTask;
     }
 
     private async Task BeginPan(PointerEventArgs args)
@@ -609,6 +647,18 @@
         else if (args.CtrlKey && string.Equals(args.Key, "i", StringComparison.OrdinalIgnoreCase))
         {
             Editor.FlipSelectedElements();
+        }
+        else if (args.CtrlKey && args.Key == "0")
+        {
+            FitView();
+        }
+        else if (args.CtrlKey && (args.Key is "+" or "=" or "Add" or "NumpadAdd" || args.Code == "Equal"))
+        {
+            ZoomIn();
+        }
+        else if (args.CtrlKey && (args.Key is "-" or "−" or "Subtract" or "NumpadSubtract" || args.Code == "Minus"))
+        {
+            ZoomOut();
         }
         else if (args.Key == "Tab")
         {

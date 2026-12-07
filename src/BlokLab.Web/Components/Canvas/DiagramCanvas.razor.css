@@ -153,3 +153,37 @@
     font: 1rem system-ui, sans-serif;
     pointer-events: none;
 }
+
+.canvas-view-controls {
+    fill: var(--bl-surface);
+    color: var(--bl-text);
+    font: 14px system-ui, sans-serif;
+}
+
+.canvas-view-control {
+    cursor: pointer;
+}
+
+.canvas-view-control rect {
+    fill: var(--bl-surface);
+    stroke: var(--bl-border);
+    stroke-width: 1;
+}
+
+.canvas-view-control text {
+    fill: var(--bl-text);
+    pointer-events: none;
+}
+
+.canvas-view-control:hover rect {
+    fill: var(--bl-accent);
+}
+
+.canvas-view-control:hover text {
+    fill: var(--bl-accent-text);
+}
+
+.canvas-view-control:focus-visible rect {
+    stroke: var(--bl-focus);
+    stroke-width: 2;
+}

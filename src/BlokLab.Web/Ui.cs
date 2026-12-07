@@ -138,6 +138,10 @@ public static class Ui
     public const string EditorToolBranch = "Rozgałęzienie";
     public const string EditorCanvasLabel = "Płótno schematu";
     public const string EditorCanvasEmpty = "Wybierz element z palety, aby rozpocząć rysowanie schematu.";
+    public const string EditorCanvasFit = "Dopasuj cały schemat do widoku";
+    public const string EditorCanvasFitShort = "Dopasuj";
+    public const string EditorCanvasZoomIn = "Powiększ widok";
+    public const string EditorCanvasZoomOut = "Pomniejsz widok";
     public const string EditorSolutionLabel = "Rozwiązanie";
     public const string EditorCollapseSolution = "Zwiń panel rozwiązania";
     public const string EditorExpandSolution = "Rozwiń panel rozwiązania";

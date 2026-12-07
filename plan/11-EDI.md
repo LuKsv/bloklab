@@ -84,7 +84,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: strzałki przesuwają zaznaczenie o 1 kratkę, Shift+strzałki o 5; Tab przechodzi między elementami.
   Gotowe, gdy: testy.
 
-- [ ] **EDI-021** Dopasuj widok i przybliżanie — M3 — po: EDI-001, LAY-007
+- [x] **EDI-021** Dopasuj widok i przybliżanie — M3 — po: EDI-001, LAY-007
   Zrób: Ctrl+0 dopasowuje widok do schematu, Ctrl++ / Ctrl+− przybliża, przyciski na płótnie.
   Gotowe, gdy: Sprawdź: duży przykład mieści się po Ctrl+0.
 
