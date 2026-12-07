@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
+using BlokLab.Engine.Diagrams.Script;
 
 namespace BlokLab.Web.State;
 
@@ -13,6 +14,10 @@ public sealed class EditorState
     private ImmutableHashSet<string> _selection = ImmutableHashSet<string>.Empty.WithComparer(StringComparer.Ordinal);
     private string? _selectedWireId;
     private GridPoint? _selectedWirePosition;
+    private Diagram? _copiedFragment;
+    private string? _copiedScript;
+    private string? _pasteScript;
+    private int _pasteCount;
 
     /// <summary>Raised after the diagram, selection, tool, or history changes.</summary>
     public event EventHandler? Changed;
@@ -723,6 +728,230 @@ public sealed class EditorState
             error = exception.Message;
             return false;
         }
+    }
+
+    /// <summary>Copies the selected elements and their internal connections as BlokScript.</summary>
+    public string? CopySelection()
+    {
+        if (_selection.IsEmpty)
+        {
+            return null;
+        }
+
+        Diagram fragment = Diagram.Empty;
+        foreach (Element element in Diagram.Elements.Where(element => _selection.Contains(element.Id)))
+        {
+            fragment = fragment.AddElement(element);
+        }
+
+        foreach (Wire wire in Diagram.Wires.Where(wire => _selection.Contains(wire.From.ElementId) && _selection.Contains(wire.To.ElementId)))
+        {
+            fragment = fragment.Connect(wire.From, wire.To);
+        }
+
+        foreach ((string name, string expression) in Diagram.Values.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            fragment = fragment.WithValue(name, expression);
+        }
+
+        _copiedFragment = fragment;
+        string script = BlokScriptPrinter.Print(CreateClipboardDiagram(fragment, _selection));
+        if (!string.Equals(script, _copiedScript, StringComparison.Ordinal))
+        {
+            _pasteCount = 0;
+            _pasteScript = script;
+        }
+
+        _copiedScript = script;
+        return _copiedScript;
+    }
+
+    /// <summary>Pastes BlokScript or the last internally copied fragment with fresh names and an offset.</summary>
+    public bool PasteSelection(string? script, out string? error)
+    {
+        if (string.IsNullOrWhiteSpace(script))
+        {
+            script = _copiedScript;
+        }
+
+        if (string.IsNullOrWhiteSpace(script))
+        {
+            error = Ui.EditorClipboardEmpty;
+            return false;
+        }
+
+        try
+        {
+            if (!string.Equals(script, _pasteScript, StringComparison.Ordinal))
+            {
+                _pasteCount = 0;
+                _pasteScript = script;
+            }
+
+            Diagram fragment = script == _copiedScript && _copiedFragment is not null
+                ? _copiedFragment
+                : BlokScriptParser.Parse(script);
+            Diagram changed = Diagram;
+            foreach ((string name, string expression) in fragment.Values.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+            {
+                if (changed.Values.TryGetValue(name, out string? existing) && existing != expression)
+                {
+                    error = string.Format(Ui.EditorClipboardParameterConflict, name);
+                    return false;
+                }
+
+                if (existing is null)
+                {
+                    changed = changed.WithValue(name, expression);
+                }
+            }
+
+            int offset = checked((_pasteCount + 1) * 2);
+            Dictionary<string, string> ids = new(StringComparer.Ordinal);
+            List<string> pastedIds = [];
+            foreach (Element element in fragment.Elements)
+            {
+                string name = element switch
+                {
+                    InputElement => Naming.NextInputName(changed),
+                    OutputElement => Naming.NextOutputName(changed),
+                    SumElement => Naming.NextSumName(changed),
+                    BranchElement => Naming.NextBranchName(changed),
+                    BlockElement block => Naming.NextBlockName(changed, block.Orientation),
+                    _ => throw new DiagramException(Ui.EditorClipboardInvalid),
+                };
+                Element pasted = element with
+                {
+                    Id = string.Empty,
+                    Name = name,
+                    Position = new GridPoint(checked(element.Position.X + offset), checked(element.Position.Y + offset)),
+                };
+                changed = changed.AddElement(pasted);
+                Element added = changed.Elements[^1];
+                ids.Add(element.Id, added.Id);
+                pastedIds.Add(added.Id);
+            }
+
+            foreach (Wire wire in fragment.Wires)
+            {
+                changed = changed.Connect(
+                    new PortRef(ids[wire.From.ElementId], PortDirection.Output, wire.From.Index),
+                    new PortRef(ids[wire.To.ElementId], PortDirection.Input, wire.To.Index));
+            }
+
+            Apply(_ => changed, Ui.EditorHistoryPasteDescription);
+            SetSelection(pastedIds);
+            _pasteCount++;
+            error = null;
+            return true;
+        }
+        catch (Exception exception) when (exception is FormatException or DiagramException or OverflowException)
+        {
+            error = exception is FormatException ? exception.Message : Ui.EditorClipboardInvalid;
+            return false;
+        }
+    }
+
+    /// <summary>Duplicates the selected fragment through the same serialization path as copy and paste.</summary>
+    public bool DuplicateSelection(out string? error)
+    {
+        string? script = CopySelection();
+        return PasteSelection(script, out error);
+    }
+
+    private Diagram CreateClipboardDiagram(Diagram fragment, ImmutableHashSet<string> selectedIds)
+    {
+        Diagram clipboard = fragment;
+        foreach (Wire wire in Diagram.Wires)
+        {
+            bool sourceSelected = selectedIds.Contains(wire.From.ElementId);
+            bool destinationSelected = selectedIds.Contains(wire.To.ElementId);
+            if (sourceSelected == destinationSelected)
+            {
+                continue;
+            }
+
+            if (destinationSelected)
+            {
+                Element destination = clipboard.Elements.Single(element => element.Id == wire.To.ElementId);
+                InputElement input = new("", Naming.NextInputName(clipboard), new GridPoint(checked(destination.Position.X - 3), destination.Position.Y));
+                clipboard = clipboard.AddElement(input);
+                clipboard = clipboard.Connect(PortRef.Out(clipboard.Elements[^1].Id), wire.To);
+            }
+            else
+            {
+                Element source = clipboard.Elements.Single(element => element.Id == wire.From.ElementId);
+                OutputElement output = new("", Naming.NextOutputName(clipboard), new GridPoint(checked(source.Position.X + 3), source.Position.Y));
+                clipboard = clipboard.AddElement(output);
+                clipboard = clipboard.Connect(wire.From, PortRef.In(clipboard.Elements[^1].Id));
+            }
+        }
+
+        foreach (BlockElement block in clipboard.Elements.OfType<BlockElement>())
+        {
+            if (clipboard.IncomingWire(PortRef.In(block.Id)) is null)
+            {
+                InputElement input = new("", Naming.NextInputName(clipboard), new GridPoint(checked(block.Position.X - 3), block.Position.Y));
+                clipboard = clipboard.AddElement(input);
+                clipboard = clipboard.Connect(PortRef.Out(clipboard.Elements[^1].Id), PortRef.In(block.Id));
+            }
+        }
+
+        foreach (SumElement sum in clipboard.Elements.OfType<SumElement>())
+        {
+            if (sum.Inputs.Length > 0 && !Enumerable.Range(0, sum.Inputs.Length).Any(index => clipboard.IncomingWire(PortRef.In(sum.Id, index)) is not null))
+            {
+                InputElement input = new("", Naming.NextInputName(clipboard), new GridPoint(checked(sum.Position.X - 3), sum.Position.Y));
+                clipboard = clipboard.AddElement(input);
+                clipboard = clipboard.Connect(PortRef.Out(clipboard.Elements[^1].Id), PortRef.In(sum.Id, 0));
+            }
+        }
+
+        if (clipboard.Elements.OfType<InputElement>().Any() is false)
+        {
+            clipboard = clipboard.AddElement(new InputElement("", Naming.NextInputName(clipboard), default));
+        }
+
+        if (clipboard.Elements.OfType<OutputElement>().Any() is false)
+        {
+            Element? source = clipboard.Elements.OfType<BranchElement>().Cast<Element>()
+                .Concat(clipboard.Elements.Where(element => element is BlockElement or SumElement or InputElement))
+                .FirstOrDefault(element => element is BranchElement || clipboard.OutgoingWires(PortRef.Out(element.Id)).IsEmpty);
+            if (source is null)
+            {
+                Wire wire = clipboard.Wires[0];
+                Element originalTarget = clipboard.Elements.Single(element => element.Id == wire.To.ElementId);
+                BranchElement branch = new("", Naming.NextBranchName(clipboard), new GridPoint(checked(originalTarget.Position.X - 2), originalTarget.Position.Y));
+                clipboard = clipboard.Disconnect(wire.Id).AddElement(branch);
+                string branchId = clipboard.Elements[^1].Id;
+                clipboard = clipboard.Connect(wire.From, PortRef.In(branchId));
+                clipboard = clipboard.Connect(PortRef.Out(branchId), wire.To);
+                source = clipboard.Elements[^1];
+            }
+
+            OutputElement output = new("", Naming.NextOutputName(clipboard), new GridPoint(checked(source.Position.X + 3), source.Position.Y));
+            clipboard = clipboard.AddElement(output);
+            clipboard = clipboard.Connect(PortRef.Out(source.Id), PortRef.In(clipboard.Elements[^1].Id));
+        }
+
+        foreach (OutputElement output in clipboard.Elements.OfType<OutputElement>())
+        {
+            if (clipboard.IncomingWire(PortRef.In(output.Id)) is null)
+            {
+                InputElement? freeInput = clipboard.Elements.OfType<InputElement>()
+                    .FirstOrDefault(input => clipboard.OutgoingWires(PortRef.Out(input.Id)).IsEmpty);
+                if (freeInput is null)
+                {
+                    freeInput = new InputElement("", Naming.NextInputName(clipboard), new GridPoint(checked(output.Position.X - 3), output.Position.Y));
+                    clipboard = clipboard.AddElement(freeInput);
+                    freeInput = (InputElement)clipboard.Elements[^1];
+                }
+
+                clipboard = clipboard.Connect(PortRef.Out(freeInput.Id), PortRef.In(output.Id));
+            }
+        }
+
+        return clipboard;
     }
 
     private (Diagram Diagram, BranchElement Branch) SplitWire(string wireId, GridPoint position)

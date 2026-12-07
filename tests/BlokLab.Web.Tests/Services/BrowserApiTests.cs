@@ -16,6 +16,7 @@ public sealed class BrowserApiTests : BunitContext
         Module.SetupVoid("capturePointer", _ => true).SetVoidResult();
         Module.SetupVoid("releasePointer", _ => true).SetVoidResult();
         Module.SetupVoid("copyText", _ => true).SetVoidResult();
+        Module.Setup<string>("readText", _ => true).SetResult("BlokScript");
         Module.SetupVoid("downloadText", _ => true).SetVoidResult();
         Module.SetupVoid("downloadBytes", _ => true).SetVoidResult();
         Module.Setup<string?>("getStorageItem", _ => true).SetResult("saved");
@@ -28,6 +29,7 @@ public sealed class BrowserApiTests : BunitContext
         await Browser.CapturePointerAsync(default, 17);
         await Browser.ReleasePointerAsync(default, 17);
         Assert.True(await Browser.CopyTextAsync("test"));
+        Assert.Equal("BlokScript", await Browser.ReadTextAsync());
         await Browser.DownloadTextAsync("test.txt", "tekst");
         byte[] Bytes = [0, 1, 255];
         await Browser.DownloadBytesAsync("test.bin", Bytes);
@@ -49,5 +51,15 @@ public sealed class BrowserApiTests : BunitContext
         BrowserApi Browser = new(JSInterop.JSRuntime);
 
         Assert.False(await Browser.CopyTextAsync("tekst"));
+    }
+
+    [Fact]
+    public async Task ReadTextAsync_WhenClipboardThrows_ReturnsNull()
+    {
+        var Module = JSInterop.SetupModule(ModulePath);
+        Module.Setup<string>("readText", _ => true).SetException(new JSException("NotAllowedError"));
+        BrowserApi Browser = new(JSInterop.JSRuntime);
+
+        Assert.Null(await Browser.ReadTextAsync());
     }
 }

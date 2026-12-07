@@ -47,6 +47,19 @@ public sealed class BrowserApi(IJSRuntime js) : IAsyncDisposable
         }
     }
 
+    /// <summary>Reads text from the clipboard, or null when the browser refused access.</summary>
+    public async Task<string?> ReadTextAsync()
+    {
+        try
+        {
+            return await (await GetModuleAsync()).InvokeAsync<string>("readText");
+        }
+        catch (JSException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Downloads a UTF-8 text file through the browser.</summary>
     public async ValueTask DownloadTextAsync(string fileName, string text, string contentType = "text/plain;charset=utf-8") =>
         await (await GetModuleAsync()).InvokeVoidAsync("downloadText", fileName, text, contentType);

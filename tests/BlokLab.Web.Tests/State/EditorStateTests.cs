@@ -43,6 +43,81 @@ public sealed class EditorStateTests
     }
 
     [Fact]
+    public void CopyAndPasteSelection_DuplicatesSelectedSubgraphWithFreshNamesAndOffset()
+    {
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("u", "U", default))
+            .AddElement(new BlockElement("g1", "G1", new GridPoint(2, 0), "1/(s+1)", Orientation.Right))
+            .AddElement(new BlockElement("g2", "G2", new GridPoint(6, 0), null, Orientation.Right))
+            .AddElement(new OutputElement("y", "Y", new GridPoint(10, 0)))
+            .Connect(PortRef.Out("u"), PortRef.In("g1"))
+            .Connect(PortRef.Out("g1"), PortRef.In("g2"))
+            .Connect(PortRef.Out("g2"), PortRef.In("y"));
+        EditorState state = new();
+        state.Apply(_ => diagram, "Otwórz schemat");
+        state.SetSelection(["g1", "g2"]);
+
+        string script = Assert.IsType<string>(state.CopySelection());
+        Assert.Contains("G1 -> G2", script, StringComparison.Ordinal);
+        Diagram clipboardFragment = BlokLab.Engine.Diagrams.Script.BlokScriptParser.Parse(script);
+        Assert.Equal(4, clipboardFragment.Elements.Length);
+        Assert.Equal(3, clipboardFragment.Wires.Length);
+        Assert.True(state.PasteSelection(script, out string? error), error);
+
+        BlockElement[] pasted = state.Diagram.Elements.OfType<BlockElement>().Where(block => state.Selection.Contains(block.Id)).OrderBy(block => block.Name, StringComparer.Ordinal).ToArray();
+        Assert.Equal(["G3", "G4"], pasted.Select(block => block.Name));
+        Assert.Equal("1/(s+1)", pasted[0].Value);
+        Assert.Equal(new GridPoint(4, 2), pasted[0].Position);
+        Assert.Contains(state.Diagram.Wires, wire => wire.From.ElementId == pasted[0].Id && wire.To.ElementId == pasted[1].Id);
+        Assert.Equal(4, state.Diagram.Wires.Length);
+        Assert.True(state.PasteSelection(script, out error), error);
+        BlockElement[] secondPaste = state.Diagram.Elements.OfType<BlockElement>().Where(block => state.Selection.Contains(block.Id)).OrderBy(block => block.Name, StringComparer.Ordinal).ToArray();
+        Assert.Equal(["G5", "G6"], secondPaste.Select(block => block.Name));
+        Assert.Equal(new GridPoint(6, 4), secondPaste[0].Position);
+        Assert.True(state.Undo());
+        Assert.True(state.Undo());
+        Assert.Equal(diagram, state.Diagram);
+    }
+
+    [Fact]
+    public void DuplicateSelection_FeedbackLoopPreservesItsInternalConnections()
+    {
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("u", "U", new GridPoint(0, 0)))
+            .AddElement(new SumElement("sum", "S1", new GridPoint(2, 0), [new(Sign.Plus, Side.Left), new(Sign.Minus, Side.Bottom)], Orientation.Right))
+            .AddElement(new BlockElement("g", "G1", new GridPoint(5, 0), "G1", Orientation.Right))
+            .AddElement(new BranchElement("p", "P1", new GridPoint(8, 0)))
+            .AddElement(new BlockElement("h", "H1", new GridPoint(8, 5), "H1", Orientation.Left))
+            .AddElement(new OutputElement("y", "Y", new GridPoint(11, 0)))
+            .Connect(PortRef.Out("u"), PortRef.In("sum", 0))
+            .Connect(PortRef.Out("sum"), PortRef.In("g"))
+            .Connect(PortRef.Out("g"), PortRef.In("p"))
+            .Connect(PortRef.Out("p"), PortRef.In("y"))
+            .Connect(PortRef.Out("p"), PortRef.In("h"))
+            .Connect(PortRef.Out("h"), PortRef.In("sum", 1));
+        EditorState state = new();
+        state.Apply(_ => diagram, "Otwórz przykład");
+        state.SetSelection(["sum", "g", "p", "h"]);
+        string script = Assert.IsType<string>(state.CopySelection());
+        Diagram clipboardFragment = BlokLab.Engine.Diagrams.Script.BlokScriptParser.Parse(script);
+        Assert.Equal(6, clipboardFragment.Wires.Length);
+        Assert.Single(clipboardFragment.Elements.OfType<InputElement>());
+        Assert.Single(clipboardFragment.Elements.OfType<OutputElement>());
+
+        Assert.True(state.DuplicateSelection(out string? error), error);
+
+        Element[] copy = state.Selection.Select(id => state.Diagram.Elements.Single(element => element.Id == id)).ToArray();
+        Assert.Equal(4, copy.Length);
+        Assert.Single(copy.OfType<SumElement>());
+        Assert.Single(copy.OfType<BranchElement>());
+        Assert.Equal(2, copy.OfType<BlockElement>().Count());
+        HashSet<string> copiedIds = copy.Select(element => element.Id).ToHashSet(StringComparer.Ordinal);
+        Assert.Equal(4, state.Diagram.Wires.Count(wire => copiedIds.Contains(wire.From.ElementId) && copiedIds.Contains(wire.To.ElementId)));
+        Assert.True(state.Undo());
+        Assert.Equal(diagram, state.Diagram);
+    }
+
+    [Fact]
     public void Apply_UndoAndRedo_RestoresDiagramSnapshots()
     {
         EditorState state = new();

@@ -23,6 +23,8 @@ public sealed class DiagramCanvasTests : BunitContext
         _module.Setup<ElementSize>("getElementSize", _ => true).SetResult(new ElementSize(400, 300));
         _module.SetupVoid("capturePointer", _ => true).SetVoidResult();
         _module.SetupVoid("releasePointer", _ => true).SetVoidResult();
+        _module.SetupVoid("copyText", _ => true).SetVoidResult();
+        _module.Setup<string>("readText", _ => true).SetResult(string.Empty);
     }
 
     [Fact]
@@ -380,6 +382,53 @@ public sealed class DiagramCanvasTests : BunitContext
 
         Assert.Single(editor.Diagram.Elements.OfType<BlockElement>(), block => block.Name == "H1" && block.Orientation == Orientation.Left);
         Assert.Equal(Sign.Minus, Assert.Single(editor.Diagram.Elements.OfType<SumElement>()).Inputs[^1].Sign);
+    }
+
+    [Fact]
+    public void CtrlD_DuplicatesSelectionAndSelectsTheCopy()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new BlockElement("g", "G1", new GridPoint(2, 3), "1/(s+1)", Orientation.Right)), "Dodaj blok");
+        editor.SetSelection(["g"]);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+
+        canvas.Find("svg").TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "d", CtrlKey = true });
+
+        BlockElement pasted = Assert.Single(editor.Diagram.Elements.OfType<BlockElement>(), block => block.Name == "G2");
+        Assert.Equal(new GridPoint(4, 5), pasted.Position);
+        Assert.Equal("1/(s+1)", pasted.Value);
+        Assert.Equal([pasted.Id], editor.Selection);
+    }
+
+    [Fact]
+    public void CtrlC_CopiesSelectedFragmentAsBlokScript()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new BlockElement("g", "G1", new GridPoint(2, 3), "1/(s+1)", Orientation.Right)), "Dodaj blok");
+        editor.SetSelection(["g"]);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+
+        canvas.Find("svg").TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "c", CtrlKey = true });
+
+        string script = Assert.IsType<string>(_module.VerifyInvoke("copyText").Arguments[0]);
+        Assert.Contains("bloki: G1", script, StringComparison.Ordinal);
+        Assert.Contains("G1 = 1/(s+1)", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CtrlV_PastesTheLastCopiedFragmentWhenClipboardReadIsUnavailable()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new BlockElement("g", "G1", new GridPoint(2, 3), "1/(s+1)", Orientation.Right)), "Dodaj blok");
+        editor.SetSelection(["g"]);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "c", CtrlKey = true });
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "v", CtrlKey = true });
+
+        BlockElement pasted = Assert.Single(editor.Diagram.Elements.OfType<BlockElement>(), block => block.Name == "G2");
+        Assert.Equal(new GridPoint(4, 5), pasted.Position);
+        Assert.Equal("1/(s+1)", pasted.Value);
     }
 
     [Fact]

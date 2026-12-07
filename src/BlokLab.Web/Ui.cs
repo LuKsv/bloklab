@@ -90,6 +90,11 @@ public static class Ui
     public const string EditorQuickFeedbackSelectionError = "Zaznacz przewód lub kropkę rozgałęzienia, Shift+kliknij jeden sumator, a potem naciśnij H.";
     public const string EditorQuickFeedbackSumFull = "Ten sumator ma już cztery wejścia. Usuń jedno wejście, aby dodać sprzężenie zwrotne.";
     public const string EditorHistoryQuickFeedbackDescription = "Szybkie sprzężenie {0} → {1}";
+    public const string EditorClipboardEmpty = "Schowek jest pusty lub przeglądarka nie udostępniła jego zawartości. Skopiuj schemat skrótem Ctrl+C.";
+    public const string EditorClipboardInvalid = "Schowek nie zawiera poprawnego BlokScriptu. Skopiuj fragment schematu ponownie.";
+    public const string EditorClipboardParameterConflict = "Parametr {0} ma już w schemacie inną wartość. Zmień ją przed wklejeniem fragmentu.";
+    public const string EditorClipboardWriteError = "Nie udało się skopiować BlokScriptu do schowka. Sprawdź uprawnienia przeglądarki.";
+    public const string EditorHistoryPasteDescription = "Wklej fragment schematu";
     public const string EditorElementMissing = "Nie znaleziono zaznaczonego elementu.";
     public const string EditorElementOrientationInvalid = "Wybierz prawidłowy kierunek elementu.";
 

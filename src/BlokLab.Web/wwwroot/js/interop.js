@@ -25,6 +25,14 @@ export async function copyText(text) {
     await navigator.clipboard.writeText(text);
 }
 
+export async function readText() {
+    if (!navigator.clipboard?.readText) {
+        throw new Error("Schowek jest niedostępny w tej przeglądarce.");
+    }
+
+    return await navigator.clipboard.readText();
+}
+
 export function downloadText(fileName, text, contentType) {
     downloadBlob(fileName, new Blob([text], { type: contentType }));
 }

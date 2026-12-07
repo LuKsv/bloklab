@@ -584,7 +584,29 @@
 
     private async Task KeyDown(KeyboardEventArgs args)
     {
-        if (args.CtrlKey && string.Equals(args.Key, "i", StringComparison.OrdinalIgnoreCase))
+        if (args.CtrlKey && string.Equals(args.Key, "c", StringComparison.OrdinalIgnoreCase))
+        {
+            string? script = Editor.CopySelection();
+            if (script is not null && !await Browser.CopyTextAsync(script))
+            {
+                Notifications.ShowInformation(Ui.EditorClipboardWriteError);
+            }
+        }
+        else if (args.CtrlKey && string.Equals(args.Key, "v", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!Editor.PasteSelection(await Browser.ReadTextAsync(), out string? error))
+            {
+                Notifications.ShowInformation(error ?? Ui.EditorClipboardEmpty);
+            }
+        }
+        else if (args.CtrlKey && string.Equals(args.Key, "d", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!Editor.DuplicateSelection(out string? error))
+            {
+                Notifications.ShowInformation(error ?? Ui.EditorClipboardEmpty);
+            }
+        }
+        else if (args.CtrlKey && string.Equals(args.Key, "i", StringComparison.OrdinalIgnoreCase))
         {
             Editor.FlipSelectedElements();
         }

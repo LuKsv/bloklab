@@ -76,7 +76,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: zaznacz sygnał (przewód lub kropkę) i sumator → `H`: rozgałęzienie (jeśli trzeba), blok `H…` odwrócony pod torem, nowe wejście sumatora `−` od dołu.
   Gotowe, gdy: test logiki. Sprawdź: przykład 01 w mniej niż 10 klawiszach i kliknięciach (opisz sekwencję w odpowiedzi).
 
-- [ ] **EDI-019** Kopiuj, wklej, duplikuj — M3 — po: EDI-008, DSL-006, WEB-009
+- [x] **EDI-019** Kopiuj, wklej, duplikuj — M3 — po: EDI-008, DSL-006, WEB-009
   Zrób: Ctrl+C / Ctrl+V / Ctrl+D dla zaznaczonego fragmentu (z przewodami wewnątrz), wklejanie z przesunięciem, nowe nazwy; do schowka systemowego trafia BlokScript.
   Gotowe, gdy: testy logiki. Sprawdź: zduplikuj pętlę.
 
