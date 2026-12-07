@@ -1,0 +1,7 @@
+.diagram-wire {
+    fill: none;
+    stroke: var(--bl-text-muted);
+    stroke-width: 0.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

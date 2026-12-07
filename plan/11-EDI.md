@@ -12,7 +12,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: komponenty: blok (prostokąt + wzór MathML w `foreignObject`; gdy blok ma wartość, nazwa nad blokiem), sumator (kółko i znaki przy wejściach), rozgałęzienie (kropka), wejście i wyjście (strzałka z nazwą); orientacja.
   Gotowe, gdy: testy bUnit znaczników. Sprawdź: schemat przykładu 07 zbudowany w kodzie testowym wygląda jak w docs/UX.md §1.
 
-- [ ] **EDI-003** Rysowanie przewodów — M3 — po: EDI-002, LAY-005
+- [x] **EDI-003** Rysowanie przewodów — M3 — po: EDI-002, LAY-005
   Zrób: przewody z `WireRouter`, groty przy wejściach, kropki rozgałęzień; warstwa przewodów pod elementami.
   Gotowe, gdy: testy bUnit. Sprawdź: sprzężenia idą pod torem głównym, nie przecinają bloków.
 

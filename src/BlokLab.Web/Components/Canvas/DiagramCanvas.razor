@@ -19,6 +19,12 @@
     <rect class="canvas-background" width="100%" height="100%" />
     <g transform="@TransformAttribute">
         <rect x="@GridLeft" y="@GridTop" width="@GridWidth" height="@GridHeight" fill="url(#diagram-grid)" />
+        <g class="diagram-wires">
+            @foreach (Wire wire in Editor.Diagram.Wires)
+            {
+                <DiagramWireView Diagram="Editor.Diagram" Wire="wire" />
+            }
+        </g>
         @foreach (Element element in Editor.Diagram.Elements)
         {
             <DiagramElementView Element="element" />

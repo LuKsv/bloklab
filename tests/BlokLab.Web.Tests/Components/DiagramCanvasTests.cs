@@ -80,7 +80,7 @@ public sealed class DiagramCanvasTests : BunitContext
             .AddElement(new SumElement("e4", "S2", new GridPoint(16, 0), [new(Sign.Plus, Side.Left), new(Sign.Plus, Side.Bottom)], Orientation.Right))
             .AddElement(new BlockElement("e5", "G2", new GridPoint(20, 0), "1/s", Orientation.Right))
             .AddElement(new BranchElement("e6", "P1", new GridPoint(28, 1)))
-            .AddElement(new BlockElement("e7", "H1", new GridPoint(14, 6), "0,5", Orientation.Left))
+            .AddElement(new BlockElement("e7", "H1", new GridPoint(20, 6), "0,5", Orientation.Left))
             .AddElement(new OutputElement("e8", "Y", new GridPoint(32, 0)))
             .AddElement(new InputElement("e9", "Z", new GridPoint(16, 6)));
         diagram = diagram.Connect(PortRef.Out("e1"), PortRef.In("e2", 0));
@@ -100,6 +100,10 @@ public sealed class DiagramCanvasTests : BunitContext
         Assert.Equal(3, canvas.FindAll("rect.block-shape").Count);
         Assert.Equal(2, canvas.FindAll("circle.sum-shape").Count);
         Assert.Single(canvas.FindAll("circle.branch-dot"));
+        Assert.Equal(9, canvas.FindAll("path.diagram-wire").Count);
+        Assert.True(
+            canvas.Markup.IndexOf("class=\"diagram-wires\"", StringComparison.Ordinal)
+                < canvas.Markup.IndexOf("class=\"diagram-element\"", StringComparison.Ordinal));
         Assert.Equal(["G1", "G2", "H1"], canvas.FindAll("text.element-name").Select(label => label.TextContent));
         Assert.Equal(3, canvas.FindAll("foreignObject math").Count);
         Assert.Contains("10", canvas.Find("foreignObject math").TextContent, StringComparison.Ordinal);

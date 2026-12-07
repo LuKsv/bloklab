@@ -1,0 +1,14 @@
+<path class="diagram-wire" data-wire-id="@Wire.Id" d="@PathData" marker-end="url(#diagram-arrow)" />
+
+@code {
+    /// <summary>The diagram that contains the wire endpoints.</summary>
+    [Parameter, EditorRequired]
+    public Diagram Diagram { get; set; } = default!;
+
+    /// <summary>The wire to draw.</summary>
+    [Parameter, EditorRequired]
+    public Wire Wire { get; set; } = default!;
+
+    private string PathData => string.Join(" ", WireRouter.Route(Diagram, Wire)
+        .Select((point, index) => $"{(index == 0 ? "M" : "L")} {point.X} {point.Y}"));
+}
