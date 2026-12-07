@@ -83,4 +83,50 @@ public sealed class EditorStateTests
         Assert.Equal(["e1"], state.Selection);
         Assert.Equal(EditorTool.AddBlock, state.Tool);
     }
+
+    [Fact]
+    public void PlaceElement_UsesConventionalNamesAndSelectedGridPosition()
+    {
+        EditorState state = new();
+        (EditorTool Tool, Type Type, string Name)[] placements =
+        [
+            (EditorTool.AddInput, typeof(InputElement), "U"),
+            (EditorTool.AddSum, typeof(SumElement), "S1"),
+            (EditorTool.AddBlock, typeof(BlockElement), "G1"),
+            (EditorTool.AddOutput, typeof(OutputElement), "Y"),
+            (EditorTool.AddBranch, typeof(BranchElement), "P1"),
+        ];
+
+        for (int index = 0; index < placements.Length; index++)
+        {
+            (EditorTool tool, Type type, string name) = placements[index];
+            GridPoint position = new(index, -index);
+            state.SetTool(tool);
+            Element added = state.PlaceElement(position);
+
+            Assert.IsType(type, added);
+            Assert.Equal(name, added.Name);
+            Assert.Equal(position, added.Position);
+            Assert.Equal($"e{index + 1}", added.Id);
+        }
+
+        Assert.Equal(5, state.Diagram.Elements.Length);
+        Assert.Equal(5, state.Diagram.Elements.Select(element => element.Name).Distinct().Count());
+    }
+
+    [Fact]
+    public void CreatePreviewElement_DoesNotChangeDiagramAndUsesNextName()
+    {
+        EditorState state = new();
+        state.SetTool(EditorTool.AddBlock);
+
+        Element preview = Assert.IsType<BlockElement>(state.CreatePreviewElement(new GridPoint(4, 7)));
+
+        Assert.Equal("preview", preview.Id);
+        Assert.Equal("G1", preview.Name);
+        Assert.Equal(new GridPoint(4, 7), preview.Position);
+        Assert.Empty(state.Diagram.Elements);
+        state.SetTool(EditorTool.Select);
+        Assert.Null(state.CreatePreviewElement(default));
+    }
 }

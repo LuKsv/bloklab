@@ -6,7 +6,8 @@
 <svg @ref="_canvas" class="diagram-canvas" aria-label="@Ui.EditorCanvasLabel" role="img" tabindex="0"
      viewBox="0 0 @SvgNumber(_width) @SvgNumber(_height)"
      @onwheel="ZoomAtCursor" @onwheel:preventDefault
-     @onpointerdown="BeginPan" @onpointermove="ContinuePan" @onpointerup="EndPan" @onpointercancel="EndPan"
+     @onpointerdown="BeginPan" @onpointermove="ContinuePointer" @onpointerup="EndPan" @onpointercancel="EndPan"
+     @ondragover="HandleDragOver" @ondragover:preventDefault @ondrop="HandleDrop" @ondrop:preventDefault
      @onkeydown="KeyDown" @onkeyup="KeyUp">
     <defs>
         <pattern id="diagram-grid" width="2" height="2" patternUnits="userSpaceOnUse">
@@ -29,6 +30,12 @@
         {
             <DiagramElementView Element="element" />
         }
+        @if (PreviewElement is Element preview)
+        {
+            <g class="diagram-preview" pointer-events="none">
+                <DiagramElementView Element="preview" />
+            </g>
+        }
     </g>
     @if (Editor.Diagram.Elements.IsEmpty)
     {
@@ -48,6 +55,11 @@
     private bool _initialized;
     private bool _isPanning;
     private bool _spacePressed;
+    private GridPoint? _previewPosition;
+
+    private Element? PreviewElement => _previewPosition is GridPoint position && IsPlacementTool(Editor.Tool)
+        ? Editor.CreatePreviewElement(position)
+        : null;
 
     private string TransformAttribute => $"translate({SvgNumber(_view.Transform.OffsetX)} {_view.Transform.OffsetY.ToString("0.###", CultureInfo.InvariantCulture)}) scale({SvgNumber(_view.Transform.Scale)})";
     private string GridLeft => SvgNumber(-_view.Transform.OffsetX / _view.Transform.Scale);
@@ -111,6 +123,15 @@
         bool spaceDrag = _spacePressed && args.Button == 0;
         if (!middleButton && !spaceDrag)
         {
+            if (args.Button == 0 && IsPlacementTool(Editor.Tool))
+            {
+                UpdatePreview(args.OffsetX, args.OffsetY);
+                if (_previewPosition is GridPoint position)
+                {
+                    Editor.PlaceElement(position);
+                }
+            }
+
             return;
         }
 
@@ -127,16 +148,40 @@
         }
     }
 
-    private void ContinuePan(PointerEventArgs args)
+    private void ContinuePointer(PointerEventArgs args)
     {
-        if (!_isPanning)
+        if (_isPanning)
         {
+            _view.PanBy(args.OffsetX - _lastPointerX, args.OffsetY - _lastPointerY);
+            _lastPointerX = args.OffsetX;
+            _lastPointerY = args.OffsetY;
             return;
         }
 
-        _view.PanBy(args.OffsetX - _lastPointerX, args.OffsetY - _lastPointerY);
-        _lastPointerX = args.OffsetX;
-        _lastPointerY = args.OffsetY;
+        UpdatePreview(args.OffsetX, args.OffsetY);
+    }
+
+    private void HandleDragOver(DragEventArgs args) => UpdatePreview(args.OffsetX, args.OffsetY);
+
+    private void HandleDrop(DragEventArgs args)
+    {
+        UpdatePreview(args.OffsetX, args.OffsetY);
+        if (_previewPosition is GridPoint position && IsPlacementTool(Editor.Tool))
+        {
+            Editor.PlaceElement(position);
+        }
+    }
+
+    private void UpdatePreview(double x, double y)
+    {
+        if (!IsPlacementTool(Editor.Tool))
+        {
+            _previewPosition = null;
+            return;
+        }
+
+        EnsureInitialized();
+        _previewPosition = _view.ToGridPoint(x, y);
     }
 
     private async Task EndPan(PointerEventArgs args)
@@ -159,11 +204,20 @@
 
     private void KeyDown(KeyboardEventArgs args)
     {
+        if (args.Key == "Escape")
+        {
+            Editor.SetTool(EditorTool.Select);
+            _previewPosition = null;
+        }
+
         if (args.Code == "Space")
         {
             _spacePressed = true;
         }
     }
+
+    private static bool IsPlacementTool(EditorTool tool) => tool is
+        EditorTool.AddInput or EditorTool.AddOutput or EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddBranch;
 
     private void KeyUp(KeyboardEventArgs args)
     {

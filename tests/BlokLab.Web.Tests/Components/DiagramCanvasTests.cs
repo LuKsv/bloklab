@@ -71,6 +71,45 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void PlacementTool_ShowsSnappedPreviewInsertsOnClickAndCancelsWithEscape()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.SetTool(EditorTool.AddSum);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+
+        svg.TriggerEvent("onpointermove", new PointerEventArgs { OffsetX = 204, OffsetY = 153 });
+        IElement preview = canvas.Find("g.diagram-preview g.diagram-element");
+        Assert.Equal("S1", preview.GetAttribute("data-element-name"));
+        Assert.Empty(editor.Diagram.Elements);
+
+        svg.TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, OffsetX = 204, OffsetY = 153 });
+        Assert.Equal(new GridPoint(4, 3), Assert.IsType<SumElement>(Assert.Single(editor.Diagram.Elements)).Position);
+        Assert.Contains("diagram-preview", canvas.Markup, StringComparison.Ordinal);
+
+        svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "Escape" });
+        Assert.Equal(EditorTool.Select, editor.Tool);
+        Assert.DoesNotContain("diagram-preview", canvas.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DragAndDropPlacementTool_InsertsElementAtSnappedPosition()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.SetTool(EditorTool.AddInput);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+
+        svg.TriggerEvent("ondragover", new DragEventArgs { OffsetX = 201, OffsetY = 152 });
+        Assert.Contains("diagram-preview", canvas.Markup, StringComparison.Ordinal);
+        svg.TriggerEvent("ondrop", new DragEventArgs { OffsetX = 201, OffsetY = 152 });
+
+        InputElement input = Assert.IsType<InputElement>(Assert.Single(editor.Diagram.Elements));
+        Assert.Equal("U", input.Name);
+        Assert.Equal(new GridPoint(1, 2), input.Position);
+    }
+
+    [Fact]
     public void Render_ExampleSevenElements_MatchesRequiredCanvasSymbols()
     {
         Diagram diagram = Diagram.Empty

@@ -20,7 +20,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: paleta z ikonami SVG, podpisem i literą skrótu (docs/UX.md §1), podpowiedzi po najechaniu; wybrane narzędzie w `EditorState`.
   Gotowe, gdy: test bUnit. Sprawdź: każda ikona ma podpis.
 
-- [ ] **EDI-005** Wstawianie elementów — M3 — po: EDI-004, MOD-007
+- [x] **EDI-005** Wstawianie elementów — M3 — po: EDI-004, MOD-007
   Zrób: klik w paletę → podgląd elementu pod kursorem (przyciągany do siatki) → klik na płótnie wstawia; przeciągnięcie z palety i upuszczenie; Esc anuluje; nazwy z `Naming`.
   Gotowe, gdy: testy logiki wstawiania. Sprawdź: wstaw U, S, G, Y.
 

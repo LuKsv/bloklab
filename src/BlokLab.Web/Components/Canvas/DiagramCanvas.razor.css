@@ -18,6 +18,16 @@
     fill: var(--bl-surface);
 }
 
+.canvas-grid,
+.diagram-wires,
+.diagram-element {
+    pointer-events: none;
+}
+
+.diagram-preview {
+    opacity: 0.45;
+}
+
 .grid-dot {
     fill: var(--bl-border);
     opacity: 0.6;

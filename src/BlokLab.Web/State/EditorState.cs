@@ -103,6 +103,24 @@ public sealed class EditorState
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Creates an element of the active placement tool at a snapped grid position.</summary>
+    /// <param name="position">Position on the diagram grid.</param>
+    /// <returns>The element added to the diagram.</returns>
+    public Element PlaceElement(GridPoint position)
+    {
+        Element element = CreateElement(Diagram, Tool, position, "");
+
+        Apply(diagram => diagram.AddElement(element), $"Dodaj {element.Name}");
+        return Diagram.Elements[^1];
+    }
+
+    /// <summary>Creates a non-persistent element preview using the next available conventional name.</summary>
+    /// <param name="position">Position on the diagram grid.</param>
+    /// <returns>The preview element, or null when the current tool does not place elements.</returns>
+    public Element? CreatePreviewElement(GridPoint position) => IsPlacementTool(Tool)
+        ? CreateElement(Diagram, Tool, position, "preview")
+        : null;
+
     /// <summary>Restores the diagram before the most recent edit.</summary>
     public bool Undo()
     {
@@ -146,6 +164,19 @@ public sealed class EditorState
             _undo[^1] = _undo[^1] with { MergeKey = null };
         }
     }
+
+    private static Element CreateElement(Diagram diagram, EditorTool tool, GridPoint position, string id) => tool switch
+    {
+        EditorTool.AddInput => new InputElement(id, Naming.NextInputName(diagram), position),
+        EditorTool.AddOutput => new OutputElement(id, Naming.NextOutputName(diagram), position),
+        EditorTool.AddBlock => new BlockElement(id, Naming.NextBlockName(diagram), position, null, Orientation.Right),
+        EditorTool.AddSum => new SumElement(id, Naming.NextSumName(diagram), position, [new SumInput(Sign.Plus, Side.Left)], Orientation.Right),
+        EditorTool.AddBranch => new BranchElement(id, Naming.NextBranchName(diagram), position),
+        _ => throw new InvalidOperationException("Najpierw wybierz narzędzie wstawiania z palety."),
+    };
+
+    private static bool IsPlacementTool(EditorTool tool) => tool is
+        EditorTool.AddInput or EditorTool.AddOutput or EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddBranch;
 
     private sealed record HistoryEntry(Diagram Before, Diagram After, string Description, string? MergeKey);
 }
