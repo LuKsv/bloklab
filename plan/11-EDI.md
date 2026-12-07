@@ -8,7 +8,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: `DiagramCanvas`: `<svg>` z viewBox, siatka, przybliżanie kółkiem wokół kursora (25–400%), przesuwanie widoku środkowym przyciskiem albo spacją z przeciąganiem; konwersja ekran ↔ siatka w czystym C#.
   Gotowe, gdy: testy konwersji współrzędnych. Sprawdź: płynne przybliżanie i przesuwanie.
 
-- [ ] **EDI-002** Rysowanie elementów — M3 — po: EDI-001, LAY-001, ALG-027
+- [x] **EDI-002** Rysowanie elementów — M3 — po: EDI-001, LAY-001, ALG-027
   Zrób: komponenty: blok (prostokąt + wzór MathML w `foreignObject`; gdy blok ma wartość, nazwa nad blokiem), sumator (kółko i znaki przy wejściach), rozgałęzienie (kropka), wejście i wyjście (strzałka z nazwą); orientacja.
   Gotowe, gdy: testy bUnit znaczników. Sprawdź: schemat przykładu 07 zbudowany w kodzie testowym wygląda jak w docs/UX.md §1.
 

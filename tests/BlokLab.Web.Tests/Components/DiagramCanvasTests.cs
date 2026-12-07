@@ -2,6 +2,7 @@ using BlokLab.Web.Components.Canvas;
 using BlokLab.Web.Services;
 using BlokLab.Web.State;
 using AngleSharp.Dom;
+using BlokLab.Engine.Diagrams;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -67,5 +68,40 @@ public sealed class DiagramCanvasTests : BunitContext
         svg.TriggerEvent("onkeyup", new KeyboardEventArgs { Code = "Space" });
 
         Assert.NotEqual(original, canvas.Find("g").GetAttribute("transform"));
+    }
+
+    [Fact]
+    public void Render_ExampleSevenElements_MatchesRequiredCanvasSymbols()
+    {
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
+            .AddElement(new SumElement("e2", "S1", new GridPoint(4, 0), [new(Sign.Plus, Side.Left), new(Sign.Minus, Side.Bottom)], Orientation.Right))
+            .AddElement(new BlockElement("e3", "G1", new GridPoint(8, 0), "10/(s+1)", Orientation.Right))
+            .AddElement(new SumElement("e4", "S2", new GridPoint(16, 0), [new(Sign.Plus, Side.Left), new(Sign.Plus, Side.Bottom)], Orientation.Right))
+            .AddElement(new BlockElement("e5", "G2", new GridPoint(20, 0), "1/s", Orientation.Right))
+            .AddElement(new BranchElement("e6", "P1", new GridPoint(28, 1)))
+            .AddElement(new BlockElement("e7", "H1", new GridPoint(14, 6), "0,5", Orientation.Left))
+            .AddElement(new OutputElement("e8", "Y", new GridPoint(32, 0)))
+            .AddElement(new InputElement("e9", "Z", new GridPoint(16, 6)));
+        diagram = diagram.Connect(PortRef.Out("e1"), PortRef.In("e2", 0));
+        diagram = diagram.Connect(PortRef.Out("e2"), PortRef.In("e3"));
+        diagram = diagram.Connect(PortRef.Out("e3"), PortRef.In("e4", 0));
+        diagram = diagram.Connect(PortRef.Out("e9"), PortRef.In("e4", 1));
+        diagram = diagram.Connect(PortRef.Out("e4"), PortRef.In("e5"));
+        diagram = diagram.Connect(PortRef.Out("e5"), PortRef.In("e6"));
+        diagram = diagram.Connect(PortRef.Out("e6"), PortRef.In("e8"));
+        diagram = diagram.Connect(PortRef.Out("e6"), PortRef.In("e7"));
+        diagram = diagram.Connect(PortRef.Out("e7"), PortRef.In("e2", 1));
+        Services.GetRequiredService<EditorState>().Apply(_ => diagram, "Przykład 07");
+
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+
+        Assert.Equal(9, canvas.FindAll("g.diagram-element").Count);
+        Assert.Equal(3, canvas.FindAll("rect.block-shape").Count);
+        Assert.Equal(2, canvas.FindAll("circle.sum-shape").Count);
+        Assert.Single(canvas.FindAll("circle.branch-dot"));
+        Assert.Equal(["G1", "G2", "H1"], canvas.FindAll("text.element-name").Select(label => label.TextContent));
+        Assert.Equal(3, canvas.FindAll("foreignObject math").Count);
+        Assert.Contains("10", canvas.Find("foreignObject math").TextContent, StringComparison.Ordinal);
     }
 }

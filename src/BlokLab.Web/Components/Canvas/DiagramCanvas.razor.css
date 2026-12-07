@@ -23,6 +23,10 @@
     opacity: 0.6;
 }
 
+.arrow-head {
+    fill: var(--bl-text-muted);
+}
+
 .canvas-empty {
     fill: var(--bl-text-muted);
     font: 1rem system-ui, sans-serif;
