@@ -53,6 +53,12 @@ public static class Ui
     public const string EditorConnectValidTarget = "Poprawny port docelowy";
     public const string EditorConnectInvalidTarget = "Nie można połączyć z tym portem";
     public const string EditorConnectPort = "Port połączenia";
+    public const string EditorQuickMenuLabel = "Wybierz element do wstawienia";
+    public const string EditorQuickMenuBlock = "Blok";
+    public const string EditorQuickMenuSum = "Sumator";
+    public const string EditorQuickMenuOutput = "Wyjście";
+    public const string EditorQuickMenuOutputUnavailable = "Wyjście nie może połączyć się z tym wejściem.";
+    public const string EditorHistoryInsertConnectedDescription = "Wstaw {0} i połącz przewodem";
 
     // Notifications
     public const string NotificationDismiss = "Zamknij powiadomienie";

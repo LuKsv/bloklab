@@ -44,7 +44,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: przeciąganie od portu wyjściowego (przewód „gumka”), podświetlenie poprawnych celów, upuszczenie tworzy połączenie; przeciąganie od wolnego wejścia działa w drugą stronę; złe cele z podpowiedzią.
   Gotowe, gdy: testy logiki. Sprawdź: połącz U → S1 → G1 → Y.
 
-- [ ] **EDI-011** Szybkie menu po upuszczeniu przewodu — M3 — po: EDI-010
+- [x] **EDI-011** Szybkie menu po upuszczeniu przewodu — M3 — po: EDI-010
   Zrób: przewód upuszczony w pustym miejscu otwiera menu „Blok / Sumator / Wyjście”; wybór tworzy element w tym miejscu, już połączony.
   Gotowe, gdy: testy. Sprawdź: zbuduj tor bez używania palety.
 

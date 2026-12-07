@@ -294,6 +294,32 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void DragFromOutputToBlank_ShowsQuickMenuAndInsertsConnectedSum()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty.AddElement(new InputElement("e1", "U", default));
+        editor.Apply(_ => diagram, "Dodaj wejście");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+        ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
+        (double X, double Y) drop = transform.Transform(new GridPoint(15, 5));
+
+        canvas.Find("circle[data-port-ref='e1.out0']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 24 });
+        svg.TriggerEvent("onpointermove", new PointerEventArgs { Button = 0, PointerId = 24, OffsetX = drop.X, OffsetY = drop.Y });
+        svg.TriggerEvent("onpointerup", new PointerEventArgs { Button = 0, PointerId = 24, OffsetX = drop.X, OffsetY = drop.Y });
+
+        Assert.Equal(Ui.EditorQuickMenuLabel, canvas.Find(".quick-connect-menu").GetAttribute("aria-label"));
+        canvas.Find(".quick-connect-menu-item[aria-label='Sumator']").TriggerEvent("onclick", new EventArgs());
+
+        SumElement sum = Assert.IsType<SumElement>(editor.Diagram.Elements[^1]);
+        Assert.Equal(new GridPoint(15, 5), sum.Position);
+        Wire wire = Assert.Single(editor.Diagram.Wires);
+        Assert.Equal(PortRef.Out("e1"), wire.From);
+        Assert.Equal(PortRef.In(sum.Id), wire.To);
+        Assert.Empty(canvas.FindAll(".quick-connect-menu"));
+    }
+
+    [Fact]
     public void Render_ExampleSevenElements_MatchesRequiredCanvasSymbols()
     {
         Diagram diagram = Diagram.Empty

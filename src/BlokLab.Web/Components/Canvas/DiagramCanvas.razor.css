@@ -43,6 +43,39 @@
     pointer-events: none;
 }
 
+.quick-connect-menu-background {
+    fill: var(--bl-surface);
+    stroke: var(--bl-border);
+    stroke-width: 0.08;
+    filter: drop-shadow(0 0.12rem 0.2rem rgb(0 0 0 / 18%));
+}
+
+.quick-connect-menu-item {
+    cursor: pointer;
+}
+
+.quick-connect-menu-item rect {
+    fill: var(--bl-surface);
+}
+
+.quick-connect-menu-item:hover rect,
+.quick-connect-menu-item:focus rect {
+    fill: var(--bl-bg);
+    stroke: var(--bl-accent);
+    stroke-width: 0.06;
+}
+
+.quick-connect-menu-item text {
+    fill: var(--bl-text);
+    font: 0.9px system-ui, sans-serif;
+    pointer-events: none;
+}
+
+.quick-connect-menu-item.disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
 .selection-marquee {
     fill: color-mix(in srgb, var(--bl-accent) 15%, transparent);
     stroke: var(--bl-accent);

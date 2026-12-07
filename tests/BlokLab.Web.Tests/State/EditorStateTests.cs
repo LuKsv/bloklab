@@ -335,4 +335,51 @@ public sealed class EditorStateTests
         state.CancelConnection();
         Assert.Null(state.ConnectionStart);
     }
+
+    [Theory]
+    [InlineData(EditorTool.AddBlock, PortDirection.Output, "G1")]
+    [InlineData(EditorTool.AddSum, PortDirection.Output, "S1")]
+    [InlineData(EditorTool.AddOutput, PortDirection.Output, "Y")]
+    [InlineData(EditorTool.AddBlock, PortDirection.Input, "G1")]
+    [InlineData(EditorTool.AddSum, PortDirection.Input, "S1")]
+    public void InsertConnectedElement_AddsSelectedElementAndWireAsOneUndoableChange(
+        EditorTool tool,
+        PortDirection startDirection,
+        string expectedName)
+    {
+        EditorState state = new();
+        Diagram diagram = startDirection == PortDirection.Output
+            ? Diagram.Empty.AddElement(new InputElement("e1", "U", default))
+            : Diagram.Empty.AddElement(new OutputElement("e2", "Y", default));
+        state.Apply(_ => diagram, "Wczytaj schemat");
+        PortRef start = startDirection == PortDirection.Output ? PortRef.Out("e1") : PortRef.In("e2");
+        Assert.True(state.BeginConnection(start, out _));
+
+        Assert.True(state.InsertConnectedElement(tool, new GridPoint(8, 3), out string? error));
+
+        Assert.Null(error);
+        Element added = state.Diagram.Elements[^1];
+        Assert.Equal(expectedName, added.Name);
+        Assert.Equal(new GridPoint(8, 3), added.Position);
+        Wire wire = Assert.Single(state.Diagram.Wires);
+        Assert.Equal(startDirection == PortDirection.Output ? start : PortRef.Out(added.Id), wire.From);
+        Assert.Equal(startDirection == PortDirection.Output ? PortRef.In(added.Id) : start, wire.To);
+        Assert.True(state.Undo());
+        Assert.Equal(diagram.Elements.Select(element => element.Id), state.Diagram.Elements.Select(element => element.Id));
+        Assert.Empty(state.Diagram.Wires);
+    }
+
+    [Fact]
+    public void InsertConnectedElement_FromInput_RejectsOutputElement()
+    {
+        EditorState state = new();
+        state.Apply(diagram => diagram.AddElement(new OutputElement("e1", "Y", default)), "Wczytaj schemat");
+        Assert.True(state.BeginConnection(PortRef.In("e1"), out _));
+
+        Assert.False(state.InsertConnectedElement(EditorTool.AddOutput, default, out string? error));
+
+        Assert.Equal(Ui.EditorQuickMenuOutputUnavailable, error);
+        Assert.Single(state.Diagram.Elements);
+        Assert.Empty(state.Diagram.Wires);
+    }
 }

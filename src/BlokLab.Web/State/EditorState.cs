@@ -242,6 +242,54 @@ public sealed class EditorState
         return true;
     }
 
+    /// <summary>Inserts a block, sum, or output at the end of a wire drag and connects it in one undoable edit.</summary>
+    /// <param name="tool">Element type chosen from the quick menu.</param>
+    /// <param name="position">Snapped position on the diagram grid.</param>
+    /// <param name="error">A Polish explanation when the selected element cannot be connected.</param>
+    /// <returns>True when the element and wire were added.</returns>
+    public bool InsertConnectedElement(EditorTool tool, GridPoint position, out string? error)
+    {
+        if (ConnectionStart is not PortRef start)
+        {
+            error = Ui.EditorConnectNoActiveConnection;
+            return false;
+        }
+
+        if (tool is not (EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddOutput)
+            || (start.Direction == PortDirection.Input && tool == EditorTool.AddOutput))
+        {
+            error = start.Direction == PortDirection.Input ? Ui.EditorQuickMenuOutputUnavailable : Ui.EditorConnectDropHint;
+            return false;
+        }
+
+        Element element = tool switch
+        {
+            EditorTool.AddBlock => new BlockElement("", Naming.NextBlockName(Diagram), position, null, Orientation.Right),
+            EditorTool.AddSum => new SumElement("", Naming.NextSumName(Diagram), position, [new SumInput(Sign.Plus, Side.Left)], Orientation.Right),
+            EditorTool.AddOutput => new OutputElement("", Naming.NextOutputName(Diagram), position),
+            _ => throw new InvalidOperationException(Ui.EditorConnectDropHint),
+        };
+        Diagram changed = Diagram.AddElement(element);
+        Element added = changed.Elements[^1];
+        (PortRef from, PortRef to) = start.Direction == PortDirection.Output
+            ? (start, PortRef.In(added.Id))
+            : (PortRef.Out(added.Id), start);
+        try
+        {
+            changed = changed.Connect(from, to);
+        }
+        catch (DiagramException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+
+        ConnectionStart = null;
+        Apply(_ => changed, string.Format(Ui.EditorHistoryInsertConnectedDescription, added.Name));
+        error = null;
+        return true;
+    }
+
     /// <summary>Cancels a wire connection that has not been dropped on a valid target.</summary>
     public void CancelConnection()
     {

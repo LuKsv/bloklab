@@ -47,6 +47,33 @@
             <rect class="selection-marquee" x="@selectionRectangle.X" y="@selectionRectangle.Y"
                   width="@selectionRectangle.Width" height="@selectionRectangle.Height" />
         }
+        @if (_quickMenuPosition is GridPoint quickMenuPosition)
+        {
+            <g class="quick-connect-menu" transform="translate(@quickMenuPosition.X @quickMenuPosition.Y)" role="group" aria-label="@Ui.EditorQuickMenuLabel"
+               @onpointerdown:stopPropagation>
+                <rect class="quick-connect-menu-background" x="0" y="0" width="5.4" height="5.5" rx="0.25" />
+                <g class="quick-connect-menu-item" role="button" tabindex="0" aria-label="@Ui.EditorQuickMenuBlock"
+                   @onpointerup:stopPropagation @onclick="() => ChooseQuickMenuItem(EditorTool.AddBlock)"
+                   @onkeydown="args => QuickMenuKeyDown(EditorTool.AddBlock, args)">
+                    <rect x="0.15" y="0.15" width="5.1" height="1.6" rx="0.15" />
+                    <text x="0.45" y="1.2">@Ui.EditorQuickMenuBlock</text>
+                </g>
+                <g class="quick-connect-menu-item" role="button" tabindex="0" aria-label="@Ui.EditorQuickMenuSum"
+                   @onpointerup:stopPropagation @onclick="() => ChooseQuickMenuItem(EditorTool.AddSum)"
+                   @onkeydown="args => QuickMenuKeyDown(EditorTool.AddSum, args)">
+                    <rect x="0.15" y="1.95" width="5.1" height="1.6" rx="0.15" />
+                    <text x="0.45" y="3">@Ui.EditorQuickMenuSum</text>
+                </g>
+                <g class="quick-connect-menu-item @(Editor.ConnectionStart?.Direction == PortDirection.Input ? "disabled" : "")"
+                   role="button" tabindex="@(Editor.ConnectionStart?.Direction == PortDirection.Input ? "-1" : "0")"
+                   aria-label="@Ui.EditorQuickMenuOutput" aria-disabled="@(Editor.ConnectionStart?.Direction == PortDirection.Input)"
+                   @onpointerup:stopPropagation @onclick="() => ChooseQuickMenuItem(EditorTool.AddOutput)"
+                   @onkeydown="args => QuickMenuKeyDown(EditorTool.AddOutput, args)">
+                    <rect x="0.15" y="3.75" width="5.1" height="1.6" rx="0.15" />
+                    <text x="0.45" y="4.8">@Ui.EditorQuickMenuOutput</text>
+                </g>
+            </g>
+        }
     </g>
     @if (Editor.Diagram.Elements.IsEmpty)
     {
@@ -78,6 +105,7 @@
     private int _moveSequence;
     private (double X, double Y)? _connectionPointer;
     private long _connectionPointerId;
+    private GridPoint? _quickMenuPosition;
 
     private Element? PreviewElement => _previewPosition is GridPoint position && IsPlacementTool(Editor.Tool)
         ? Editor.CreatePreviewElement(position)
@@ -301,6 +329,15 @@
 
     private async Task CancelPointerInteraction(PointerEventArgs args)
     {
+        if (_quickMenuPosition is not null)
+        {
+            _quickMenuPosition = null;
+            Editor.CancelConnection();
+            _connectionPointer = null;
+            await ReleaseSelectionPointerAsync(_connectionPointerId);
+            return;
+        }
+
         if (Editor.ConnectionStart is not null)
         {
             Editor.CancelConnection();
@@ -348,7 +385,15 @@
 
             if (!connected)
             {
-                Notifications.ShowInformation(target is null ? Ui.EditorConnectDropHint : error ?? Ui.EditorConnectDropHint);
+                if (target is null)
+                {
+                    _quickMenuPosition = _view.ToGridPoint(args.OffsetX, args.OffsetY);
+                    _connectionPointer = null;
+                    await InvokeAsync(StateHasChanged);
+                    return;
+                }
+
+                Notifications.ShowInformation(error ?? Ui.EditorConnectDropHint);
             }
 
             Editor.CancelConnection();
@@ -395,7 +440,14 @@
 
     private async Task KeyDown(KeyboardEventArgs args)
     {
-        if (args.Key == "Escape" && Editor.ConnectionStart is not null)
+        if (args.Key == "Escape" && _quickMenuPosition is not null)
+        {
+            _quickMenuPosition = null;
+            Editor.CancelConnection();
+            _connectionPointer = null;
+            await ReleaseSelectionPointerAsync(_connectionPointerId);
+        }
+        else if (args.Key == "Escape" && Editor.ConnectionStart is not null)
         {
             Editor.CancelConnection();
             _connectionPointer = null;
@@ -423,6 +475,28 @@
             _spacePressed = true;
         }
     }
+
+    private async Task ChooseQuickMenuItem(EditorTool tool)
+    {
+        if (_quickMenuPosition is not GridPoint position)
+        {
+            return;
+        }
+
+        if (!Editor.InsertConnectedElement(tool, position, out string? error))
+        {
+            Notifications.ShowInformation(error ?? Ui.EditorConnectDropHint);
+            return;
+        }
+
+        _quickMenuPosition = null;
+        _connectionPointer = null;
+        await ReleaseSelectionPointerAsync(_connectionPointerId);
+    }
+
+    private Task QuickMenuKeyDown(EditorTool tool, KeyboardEventArgs args) => args.Key is "Enter" or " "
+        ? ChooseQuickMenuItem(tool)
+        : Task.CompletedTask;
 
     private static bool IsPlacementTool(EditorTool tool) => tool is
         EditorTool.AddInput or EditorTool.AddOutput or EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddBranch;
