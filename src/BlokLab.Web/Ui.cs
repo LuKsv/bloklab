@@ -75,6 +75,18 @@ public static class Ui
     public const string EditorHistoryEditSumDescription = "Edytuj sumator {0}";
     public const string EditorSumToggleSign = "Zmień znak wejścia {0} z {1}";
     public const string EditorHistoryFlipDescription = "Odwróć: {0}";
+    public const string EditorElementNameLabel = "Nazwa";
+    public const string EditorBlockValueLabel = "Wartość";
+    public const string EditorElementOrientationLabel = "Kierunek";
+    public const string EditorOrientationRight = "W prawo";
+    public const string EditorOrientationLeft = "W lewo";
+    public const string EditorOrientationUp = "W górę";
+    public const string EditorOrientationDown = "W dół";
+    public const string EditorHistoryRenameDescription = "Zmień nazwę {0}";
+    public const string EditorHistoryValueDescription = "Zmień wartość bloku {0}";
+    public const string EditorHistoryOrientationDescription = "Zmień kierunek {0}";
+    public const string EditorElementMissing = "Nie znaleziono zaznaczonego elementu.";
+    public const string EditorElementOrientationInvalid = "Wybierz prawidłowy kierunek elementu.";
 
     // Notifications
     public const string NotificationDismiss = "Zamknij powiadomienie";

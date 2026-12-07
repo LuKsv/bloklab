@@ -64,7 +64,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: Ctrl+I odwraca blok lub sumator (kierunek przepływu), porty i przewody się dostosowują.
   Gotowe, gdy: testy geometrii po odwróceniu.
 
-- [ ] **EDI-016** Panel właściwości — M3 — po: EDI-013, EDI-014
+- [x] **EDI-016** Panel właściwości — M3 — po: EDI-013, EDI-014
   Zrób: pasek dolny pokazuje pola zaznaczonego elementu (nazwa, wartość, orientacja, znaki), edycja z walidacją, zmiany jako wpisy cofania.
   Gotowe, gdy: test bUnit.
 

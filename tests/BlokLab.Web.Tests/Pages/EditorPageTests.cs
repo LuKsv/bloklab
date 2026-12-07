@@ -113,4 +113,38 @@ public sealed class EditorPageTests : BunitContext
         Assert.Empty(editor.Diagram.Wires);
         Assert.Equal(2, Assert.IsType<SumElement>(editor.Diagram.Elements[1]).Inputs.Length);
     }
+
+    [Fact]
+    public void ElementProperties_EditNameValueAndOrientation()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
+        editor.SelectElement("e1");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        page.Find("#selected-element-name").Change("H1");
+        page.Find("#selected-block-value").Change("10/(s+1)");
+        page.Find("#selected-element-orientation").Change("Left");
+
+        BlockElement block = Assert.IsType<BlockElement>(Assert.Single(editor.Diagram.Elements));
+        Assert.Equal("H1", block.Name);
+        Assert.Equal("10/(s+1)", block.Value);
+        Assert.Equal(Orientation.Left, block.Orientation);
+        Assert.True(editor.Undo());
+        Assert.Equal(Orientation.Right, Assert.IsType<BlockElement>(editor.Diagram.Elements[0]).Orientation);
+    }
+
+    [Fact]
+    public void ElementProperties_InvalidValueShowsPolishErrorAndKeepsLastValidValue()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, "2", Orientation.Right)), "Dodaj blok");
+        editor.SelectElement("e1");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        page.Find("#selected-block-value").Change("1/(s+");
+
+        Assert.Equal("2", Assert.IsType<BlockElement>(editor.Diagram.Elements[0]).Value);
+        Assert.NotEmpty(page.FindAll(".element-property-error"));
+    }
 }

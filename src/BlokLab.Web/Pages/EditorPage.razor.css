@@ -191,6 +191,34 @@
     gap: var(--bl-space-2);
 }
 
+.element-properties {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--bl-space-2);
+}
+
+.element-properties input,
+.element-properties select {
+    min-width: 5rem;
+    min-height: 2rem;
+    padding: var(--bl-space-1);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+}
+
+.element-properties input:focus-visible,
+.element-properties select:focus-visible {
+    outline: 2px solid var(--bl-focus);
+    outline-offset: 1px;
+}
+
+.element-property-error {
+    color: var(--bl-error-text);
+}
+
 .sum-input-property {
     padding-left: var(--bl-space-2);
     border-left: 1px solid var(--bl-border);

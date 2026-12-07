@@ -57,6 +57,33 @@
     </div>
 
     <footer class="editor-status-bar">
+        @if (SelectedElement is Element selectedElement)
+        {
+            <section class="element-properties" aria-label="@Ui.EditorPropertiesLabel">
+                <strong>@Ui.EditorPropertiesLabel: @selectedElement.Name</strong>
+                <label for="selected-element-name">@Ui.EditorElementNameLabel</label>
+                <input id="selected-element-name" aria-label="@Ui.EditorElementNameLabel" value="@selectedElement.Name" @onchange="SetSelectedName" />
+                @if (selectedElement is BlockElement block)
+                {
+                    <label for="selected-block-value">@Ui.EditorBlockValueLabel</label>
+                    <input id="selected-block-value" aria-label="@Ui.EditorBlockValueLabel" value="@block.Value" @onchange="SetSelectedBlockValue" />
+                }
+                @if (selectedElement is BlockElement or SumElement)
+                {
+                    <label for="selected-element-orientation">@Ui.EditorElementOrientationLabel</label>
+                    <select id="selected-element-orientation" aria-label="@Ui.EditorElementOrientationLabel" value="@SelectedOrientation" @onchange="SetSelectedOrientation">
+                        <option value="Right">@Ui.EditorOrientationRight</option>
+                        <option value="Left">@Ui.EditorOrientationLeft</option>
+                        <option value="Up">@Ui.EditorOrientationUp</option>
+                        <option value="Down">@Ui.EditorOrientationDown</option>
+                    </select>
+                }
+                @if (_propertyError is string propertyError)
+                {
+                    <span class="element-property-error" role="alert">@propertyError</span>
+                }
+            </section>
+        }
         @if (SelectedSum is SumElement selectedSum)
         {
             <section class="sum-properties" aria-label="@Ui.EditorPropertiesLabel">
@@ -96,7 +123,7 @@
                 </div>
             }
         }
-        else
+        @if (SelectedElement is null)
         {
             <span>@Ui.EditorPropertiesLabel: @Ui.EditorNothingSelected</span>
         }
@@ -112,9 +139,17 @@
     private int _solutionWidth = DefaultSolutionWidth;
     private bool _solutionVisible = true;
     private (string SumId, int Count)? _pendingSumResize;
-    private SumElement? SelectedSum => Editor.Selection.Count == 1
-        ? Editor.Diagram.Elements.FirstOrDefault(element => Editor.Selection.Contains(element.Id)) as SumElement
+    private string? _propertyError;
+    private Element? SelectedElement => Editor.Selection.Count == 1
+        ? Editor.Diagram.Elements.FirstOrDefault(element => Editor.Selection.Contains(element.Id))
         : null;
+    private SumElement? SelectedSum => SelectedElement as SumElement;
+    private Orientation SelectedOrientation => SelectedElement switch
+    {
+        BlockElement block => block.Orientation,
+        SumElement sum => sum.Orientation,
+        _ => Orientation.Right,
+    };
 
     protected override void OnInitialized() => Editor.Changed += HandleEditorChanged;
 
@@ -185,6 +220,30 @@
 
     private void ToggleSumInputSign(string sumId, int inputIndex) => Editor.ToggleSumInputSign(sumId, inputIndex);
 
+    private void SetSelectedName(ChangeEventArgs args)
+    {
+        if (SelectedElement is Element element)
+        {
+            Editor.RenameElement(element.Id, args.Value?.ToString() ?? string.Empty, out _propertyError);
+        }
+    }
+
+    private void SetSelectedBlockValue(ChangeEventArgs args)
+    {
+        if (SelectedElement is BlockElement block)
+        {
+            Editor.SetBlockValue(block.Id, args.Value?.ToString(), out _propertyError);
+        }
+    }
+
+    private void SetSelectedOrientation(ChangeEventArgs args)
+    {
+        if (SelectedElement is Element element && Enum.TryParse(args.Value?.ToString(), out Orientation orientation))
+        {
+            Editor.SetElementOrientation(element.Id, orientation, out _propertyError);
+        }
+    }
+
     private void SetSumInputSide(string sumId, int inputIndex, ChangeEventArgs args)
     {
         if (Enum.TryParse(args.Value?.ToString(), out Side side))
@@ -216,6 +275,11 @@
         if (_pendingSumResize is (string SumId, int _) pending && !Editor.Selection.Contains(pending.SumId))
         {
             _pendingSumResize = null;
+        }
+
+        if (_propertyError is not null)
+        {
+            _propertyError = null;
         }
 
         _ = InvokeAsync(StateHasChanged);

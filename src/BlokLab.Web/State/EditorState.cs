@@ -455,6 +455,99 @@ public sealed class EditorState
         return true;
     }
 
+    /// <summary>Renames an element and records the change for undo.</summary>
+    public bool RenameElement(string elementId, string name, out string? error)
+    {
+        Element? element = Diagram.Elements.FirstOrDefault(candidate => candidate.Id == elementId);
+        if (element is null)
+        {
+            error = Ui.EditorElementMissing;
+            return false;
+        }
+
+        if (element.Name == name)
+        {
+            error = null;
+            return true;
+        }
+
+        try
+        {
+            Diagram changed = Diagram.Rename(elementId, name);
+            Apply(_ => changed, string.Format(Ui.EditorHistoryRenameDescription, element.Name));
+            error = null;
+            return true;
+        }
+        catch (DiagramException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+    }
+
+    /// <summary>Changes a block's transfer expression after parsing it successfully.</summary>
+    public bool SetBlockValue(string elementId, string? value, out string? error)
+    {
+        if (Diagram.Elements.FirstOrDefault(candidate => candidate.Id == elementId) is not BlockElement block)
+        {
+            error = Ui.EditorElementMissing;
+            return false;
+        }
+
+        string? normalizedValue = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        BlockEditDraft draft = BlockEditDraft.Parse(Diagram, elementId,
+            normalizedValue is null ? block.Name : $"{block.Name} = {normalizedValue}");
+        if (!draft.IsValid)
+        {
+            error = draft.Preview.Error;
+            return false;
+        }
+
+        if (block.Value == draft.Value)
+        {
+            error = null;
+            return true;
+        }
+
+        BlockElement changed = block with { Value = draft.Value };
+        Apply(diagram => diagram.ReplaceElement(changed), string.Format(Ui.EditorHistoryValueDescription, block.Name));
+        error = null;
+        return true;
+    }
+
+    /// <summary>Changes a block or sum orientation and records the change for undo.</summary>
+    public bool SetElementOrientation(string elementId, Orientation orientation, out string? error)
+    {
+        if (!Enum.IsDefined(orientation))
+        {
+            error = Ui.EditorElementOrientationInvalid;
+            return false;
+        }
+
+        Element? element = Diagram.Elements.FirstOrDefault(candidate => candidate.Id == elementId);
+        Element? changed = element switch
+        {
+            BlockElement block => block with { Orientation = orientation },
+            SumElement sum => sum with { Orientation = orientation },
+            _ => null,
+        };
+        if (element is null || changed is null)
+        {
+            error = element is null ? Ui.EditorElementMissing : Ui.EditorElementOrientationInvalid;
+            return false;
+        }
+
+        if (element == changed)
+        {
+            error = null;
+            return true;
+        }
+
+        Apply(diagram => diagram.ReplaceElement(changed), string.Format(Ui.EditorHistoryOrientationDescription, element.Name));
+        error = null;
+        return true;
+    }
+
     private (Diagram Diagram, BranchElement Branch) SplitWire(string wireId, GridPoint position)
     {
         Wire wire = Diagram.Wires.FirstOrDefault(candidate => candidate.Id == wireId)

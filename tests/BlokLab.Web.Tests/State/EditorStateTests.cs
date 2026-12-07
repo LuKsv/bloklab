@@ -536,4 +536,39 @@ public sealed class EditorStateTests
         Assert.Equal(Orientation.Down, Assert.IsType<BlockElement>(state.Diagram.Elements[0]).Orientation);
         Assert.Equal(Orientation.Up, Assert.IsType<SumElement>(state.Diagram.Elements[1]).Orientation);
     }
+
+    [Fact]
+    public void ElementProperties_RenameAndOrientationChangesAreUndoable()
+    {
+        EditorState state = new();
+        state.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
+
+        Assert.True(state.RenameElement("e1", "H1", out string? error));
+        Assert.Null(error);
+        Assert.True(state.SetElementOrientation("e1", Orientation.Up, out error));
+        Assert.Null(error);
+        Assert.Equal("H1", state.Diagram.Elements[0].Name);
+        Assert.Equal(Orientation.Up, Assert.IsType<BlockElement>(state.Diagram.Elements[0]).Orientation);
+        Assert.True(state.Undo());
+        Assert.Equal(Orientation.Right, Assert.IsType<BlockElement>(state.Diagram.Elements[0]).Orientation);
+        Assert.True(state.Undo());
+        Assert.Equal("G1", state.Diagram.Elements[0].Name);
+    }
+
+    [Fact]
+    public void ElementProperties_BlockValueRejectsInvalidExpressionAndAcceptsSymbolicValue()
+    {
+        EditorState state = new();
+        state.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
+
+        Assert.False(state.SetBlockValue("e1", "1/(s+", out string? error));
+        Assert.NotNull(error);
+        Assert.Null(Assert.IsType<BlockElement>(state.Diagram.Elements[0]).Value);
+        Assert.True(state.SetBlockValue("e1", "10/(s+1)", out error));
+        Assert.Null(error);
+        Assert.Equal("10/(s+1)", Assert.IsType<BlockElement>(state.Diagram.Elements[0]).Value);
+        Assert.True(state.SetBlockValue("e1", " ", out error));
+        Assert.Null(error);
+        Assert.Null(Assert.IsType<BlockElement>(state.Diagram.Elements[0]).Value);
+    }
 }
