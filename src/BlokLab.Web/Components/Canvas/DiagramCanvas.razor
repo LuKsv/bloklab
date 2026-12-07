@@ -1,4 +1,5 @@
 @implements IDisposable
+@using BlokLab.Algebra.Display
 @using System.Xml.Linq
 @inject BrowserApi Browser
 @inject EditorState Editor
@@ -34,13 +35,38 @@
         @foreach (Element element in Editor.Diagram.Elements)
         {
             <DiagramElementView Element="element" OnPointerDown="args => BeginElementMove(element.Id, args)"
-                                OnPortPointerDown="BeginPortConnection" ValidTargets="ValidConnectionTargets" />
+                                OnPortPointerDown="BeginPortConnection" OnDoubleClick="args => BeginBlockEdit(element)"
+                                ValidTargets="ValidConnectionTargets" />
         }
         @if (PreviewElement is Element preview)
         {
             <g class="diagram-preview" pointer-events="none">
                 <DiagramElementView Element="preview" />
             </g>
+        }
+        @if (_editingBlockId is not null && EditingBlock is BlockElement editingBlock && _blockEditDraft is BlockEditDraft draft)
+        {
+            <foreignObject class="block-edit-host" x="@editingBlock.Position.X" y="@(editingBlock.Position.Y + new ElementGeometry(editingBlock).Bounds.Height + 0.4)" width="11" height="4.8">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="block-edit-panel">
+                    <input class="block-edit-input" type="text" spellcheck="false" autocomplete="off" autofocus aria-label="@Ui.EditorBlockEditLabel"
+                           value="@_blockEditText" @oninput="BlockEditInputChanged" @onkeydown="BlockEditKeyDown"
+                           @onkeydown:preventDefault @onkeydown:stopPropagation />
+                    @if (draft.Preview.Error is string editError)
+                    {
+                        <div class="block-edit-error" role="alert">
+                            <span>@editError</span>
+                            @if (draft.Preview.ErrorPosition is int errorPosition)
+                            {
+                                <code aria-label="@Ui.ExpressionErrorAt">@BlockEditBefore(errorPosition)<mark>@BlockEditAt(errorPosition)</mark>@BlockEditAfter(errorPosition)</code>
+                            }
+                        </div>
+                    }
+                    else if (draft.Preview.Typed is not null)
+                    {
+                        <div class="block-edit-preview" aria-label="@Ui.EditorBlockEditPreview">@BlockEditFormula(draft.Preview.Typed)</div>
+                    }
+                </div>
+            </foreignObject>
         }
         @if (SelectionRectangle is GridRectangle selectionRectangle)
         {
@@ -54,13 +80,13 @@
                 <rect class="quick-connect-menu-background" x="0" y="0" width="5.4" height="5.5" rx="0.25" />
                 <g class="quick-connect-menu-item" role="button" tabindex="0" aria-label="@Ui.EditorQuickMenuBlock"
                    @onpointerup:stopPropagation @onclick="() => ChooseQuickMenuItem(EditorTool.AddBlock)"
-                   @onkeydown="args => QuickMenuKeyDown(EditorTool.AddBlock, args)">
+                   @onkeydown="args => QuickMenuKeyDown(EditorTool.AddBlock, args)" @onkeydown:stopPropagation>
                     <rect x="0.15" y="0.15" width="5.1" height="1.6" rx="0.15" />
                     <text x="0.45" y="1.2">@Ui.EditorQuickMenuBlock</text>
                 </g>
                 <g class="quick-connect-menu-item" role="button" tabindex="0" aria-label="@Ui.EditorQuickMenuSum"
                    @onpointerup:stopPropagation @onclick="() => ChooseQuickMenuItem(EditorTool.AddSum)"
-                   @onkeydown="args => QuickMenuKeyDown(EditorTool.AddSum, args)">
+                   @onkeydown="args => QuickMenuKeyDown(EditorTool.AddSum, args)" @onkeydown:stopPropagation>
                     <rect x="0.15" y="1.95" width="5.1" height="1.6" rx="0.15" />
                     <text x="0.45" y="3">@Ui.EditorQuickMenuSum</text>
                 </g>
@@ -68,7 +94,7 @@
                    role="button" tabindex="@(Editor.ConnectionStart?.Direction == PortDirection.Input ? "-1" : "0")"
                    aria-label="@Ui.EditorQuickMenuOutput" aria-disabled="@(Editor.ConnectionStart?.Direction == PortDirection.Input)"
                    @onpointerup:stopPropagation @onclick="() => ChooseQuickMenuItem(EditorTool.AddOutput)"
-                   @onkeydown="args => QuickMenuKeyDown(EditorTool.AddOutput, args)">
+                   @onkeydown="args => QuickMenuKeyDown(EditorTool.AddOutput, args)" @onkeydown:stopPropagation>
                     <rect x="0.15" y="3.75" width="5.1" height="1.6" rx="0.15" />
                     <text x="0.45" y="4.8">@Ui.EditorQuickMenuOutput</text>
                 </g>
@@ -107,6 +133,9 @@
     private long _connectionPointerId;
     private GridPoint? _quickMenuPosition;
     private (string WireId, GridPoint Position)? _pendingWireBranch;
+    private string? _editingBlockId;
+    private string _blockEditText = string.Empty;
+    private BlockEditDraft? _blockEditDraft;
 
     private Element? PreviewElement => _previewPosition is GridPoint position && IsPlacementTool(Editor.Tool)
         ? Editor.CreatePreviewElement(position)
@@ -129,6 +158,9 @@
         ? _pendingWireBranch is (string WireId, GridPoint Position) branch
             ? $"M {branch.Position.X} {branch.Position.Y} L {SvgNumber(pointer.X)} {SvgNumber(pointer.Y)}"
             : Editor.ConnectionStart is PortRef start ? ConnectionPath(start, pointer.X, pointer.Y) : null
+        : null;
+    private BlockElement? EditingBlock => _editingBlockId is string id
+        ? Editor.Diagram.Elements.OfType<BlockElement>().FirstOrDefault(block => block.Id == id)
         : null;
 
     private string TransformAttribute => $"translate({SvgNumber(_view.Transform.OffsetX)} {_view.Transform.OffsetY.ToString("0.###", CultureInfo.InvariantCulture)}) scale({SvgNumber(_view.Transform.Scale)})";
@@ -519,7 +551,12 @@
 
     private async Task KeyDown(KeyboardEventArgs args)
     {
-        if (args.Key == "Escape" && _quickMenuPosition is not null)
+        if (args.Key == "Enter" && Editor.Selection.Count == 1
+            && Editor.Diagram.Elements.FirstOrDefault(element => Editor.Selection.Contains(element.Id)) is BlockElement selectedBlock)
+        {
+            BeginBlockEdit(selectedBlock);
+        }
+        else if (args.Key == "Escape" && _quickMenuPosition is not null)
         {
             _quickMenuPosition = null;
             _pendingWireBranch = null;
@@ -583,6 +620,86 @@
     private Task QuickMenuKeyDown(EditorTool tool, KeyboardEventArgs args) => args.Key is "Enter" or " "
         ? ChooseQuickMenuItem(tool)
         : Task.CompletedTask;
+
+    private void BeginBlockEdit(Element element)
+    {
+        if (element is not BlockElement block)
+        {
+            return;
+        }
+
+        _editingBlockId = block.Id;
+        _blockEditText = block.Value is null ? block.Name : $"{block.Name} = {block.Value}";
+        RefreshBlockEditDraft();
+    }
+
+    private void BlockEditInputChanged(ChangeEventArgs args)
+    {
+        _blockEditText = args.Value?.ToString() ?? string.Empty;
+        RefreshBlockEditDraft();
+    }
+
+    private Task BlockEditKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+        {
+            CommitBlockEdit();
+        }
+        else if (args.Key == "Escape")
+        {
+            CancelBlockEdit();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void CommitBlockEdit()
+    {
+        if (EditingBlock is not BlockElement block || _blockEditDraft is not BlockEditDraft draft)
+        {
+            CancelBlockEdit();
+            return;
+        }
+
+        if (!draft.IsValid)
+        {
+            return;
+        }
+
+        try
+        {
+            BlockElement updated = block with { Name = draft.Name, Value = draft.Value };
+            Editor.Apply(diagram => diagram.ReplaceElement(updated), string.Format(Ui.EditorHistoryEditBlockDescription, block.Name));
+            CancelBlockEdit();
+        }
+        catch (DiagramException exception)
+        {
+            _blockEditDraft = draft with { Preview = draft.Preview with { Error = exception.Message, ErrorPosition = 0 } };
+        }
+    }
+
+    private void CancelBlockEdit()
+    {
+        _editingBlockId = null;
+        _blockEditText = string.Empty;
+        _blockEditDraft = null;
+    }
+
+    private void RefreshBlockEditDraft()
+    {
+        if (_editingBlockId is string id)
+        {
+            _blockEditDraft = BlockEditDraft.Parse(Editor.Diagram, id, _blockEditText);
+        }
+    }
+
+    private string BlockEditBefore(int position) => _blockEditText[..Math.Min(position, _blockEditText.Length)];
+
+    private string BlockEditAt(int position) => position < _blockEditText.Length ? _blockEditText[position].ToString() : " ";
+
+    private string BlockEditAfter(int position) => position + 1 < _blockEditText.Length ? _blockEditText[(position + 1)..] : string.Empty;
+
+    private static MarkupString BlockEditFormula(MathNode node) => new(MathMLFormatter.Format(node));
 
     private static bool IsPlacementTool(EditorTool tool) => tool is
         EditorTool.AddInput or EditorTool.AddOutput or EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddBranch;

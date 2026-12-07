@@ -4,6 +4,7 @@ using BlokLab.Web.State;
 using AngleSharp.Dom;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -375,6 +376,47 @@ public sealed class DiagramCanvasTests : BunitContext
 
         Assert.Equal(new GridPoint(4, 1), Assert.IsType<BlockElement>(editor.Diagram.Elements[^1]).Position);
         Assert.Empty(canvas.FindAll(".quick-connect-menu"));
+    }
+
+    [Fact]
+    public void DoubleClickBlock_ShowsLiveFormulaAndEnterCommitsEdit()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+
+        canvas.Find("[data-element-id='e1']").TriggerEvent("ondblclick", new MouseEventArgs());
+        IElement input = canvas.Find("input.block-edit-input");
+        input.TriggerEvent("oninput", new ChangeEventArgs { Value = "G1 = 10/(s+1)" });
+
+        Assert.Contains("aria-label=\"Podgląd wzoru\"", canvas.Markup, StringComparison.Ordinal);
+        input.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "Enter" });
+
+        BlockElement edited = Assert.IsType<BlockElement>(Assert.Single(editor.Diagram.Elements));
+        Assert.Equal("G1", edited.Name);
+        Assert.Equal("10/(s+1)", edited.Value);
+        Assert.Empty(canvas.FindAll("input.block-edit-input"));
+        Assert.True(editor.Undo());
+        Assert.Null(Assert.IsType<BlockElement>(Assert.Single(editor.Diagram.Elements)).Value);
+    }
+
+    [Fact]
+    public void BlockEdit_InvalidValueShowsPositionAndEscapeCancels()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+
+        canvas.Find("[data-element-id='e1']").TriggerEvent("ondblclick", new MouseEventArgs());
+        IElement input = canvas.Find("input.block-edit-input");
+        input.TriggerEvent("oninput", new ChangeEventArgs { Value = "G2 = 1/(s+" });
+
+        Assert.NotEmpty(canvas.FindAll(".block-edit-error mark"));
+        input.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "Escape" });
+
+        Assert.Empty(canvas.FindAll("input.block-edit-input"));
+        Assert.Null(Assert.IsType<BlockElement>(Assert.Single(editor.Diagram.Elements)).Value);
+        Assert.Equal("G1", editor.Diagram.Elements[0].Name);
     }
 
     [Fact]

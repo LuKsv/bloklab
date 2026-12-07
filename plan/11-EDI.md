@@ -52,7 +52,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: przeciąganie zaczęte na istniejącym przewodzie wstawia węzeł zaczepowy w tym punkcie (dzieli przewód) i prowadzi nowy przewód do celu (albo szybkie menu).
   Gotowe, gdy: testy. Sprawdź: zrób sprzężenie z wyjścia Y do sumatora.
 
-- [ ] **EDI-013** Edycja bloku — M3 — po: EDI-002, MOD-008
+- [x] **EDI-013** Edycja bloku — M3 — po: EDI-002, MOD-008
   Zrób: dwuklik albo Enter → pole „nazwa = wartość” przy bloku, podgląd wzoru na żywo, błędy parsera z miejscem; Enter zatwierdza, Esc anuluje; sama nazwa = blok symboliczny.
   Gotowe, gdy: testy logiki. Sprawdź: wpisz `G1 = 10/(s+1)` i błędne `G2 = 1/(s+`.
 

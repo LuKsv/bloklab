@@ -60,6 +60,9 @@ public static class Ui
     public const string EditorQuickMenuOutputUnavailable = "Wyjście nie może połączyć się z tym wejściem.";
     public const string EditorHistoryInsertConnectedDescription = "Wstaw {0} i połącz przewodem";
     public const string EditorWireBranchHint = "Przeciągnij z przewodu, aby wstawić rozgałęzienie.";
+    public const string EditorBlockEditLabel = "Nazwa i wartość bloku";
+    public const string EditorBlockEditPreview = "Podgląd wzoru";
+    public const string EditorHistoryEditBlockDescription = "Edytuj blok {0}";
 
     // Notifications
     public const string NotificationDismiss = "Zamknij powiadomienie";

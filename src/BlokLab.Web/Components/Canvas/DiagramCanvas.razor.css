@@ -75,6 +75,62 @@
     opacity: 0.45;
 }
 
+.block-edit-host {
+    overflow: visible;
+}
+
+.block-edit-panel {
+    display: grid;
+    gap: var(--bl-space-1);
+    width: 100%;
+    min-width: 220px;
+    padding: var(--bl-space-2);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+    font: 14px system-ui, sans-serif;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+
+.block-edit-input {
+    width: 100%;
+    min-width: 0;
+    padding: var(--bl-space-1);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+    font: inherit;
+}
+
+.block-edit-input:focus-visible {
+    outline: 2px solid var(--bl-focus);
+    outline-offset: 1px;
+}
+
+.block-edit-preview {
+    overflow-x: auto;
+    color: var(--bl-text);
+    text-align: center;
+}
+
+.block-edit-preview math {
+    max-width: 100%;
+    max-height: 2rem;
+}
+
+.block-edit-error {
+    display: grid;
+    gap: var(--bl-space-1);
+    color: var(--bl-error-text);
+    overflow-wrap: anywhere;
+}
+
+.block-edit-error code {
+    white-space: pre-wrap;
+}
+
 .selection-marquee {
     fill: color-mix(in srgb, var(--bl-accent) 15%, transparent);
     stroke: var(--bl-accent);

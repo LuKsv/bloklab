@@ -3,7 +3,8 @@
 @using System.Xml.Linq
 @inject EditorState Editor
 
-<g class="diagram-element @(Editor.Selection.Contains(Element.Id) ? "selected" : "")" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)" @onpointerdown="SelectElement">
+<g class="diagram-element @(Editor.Selection.Contains(Element.Id) ? "selected" : "")" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)" @onpointerdown="SelectElement"
+   @ondblclick="args => OnDoubleClick.InvokeAsync(args)" @ondblclick:stopPropagation>
     @if (Element is BlockElement block)
     {
         <g class="diagram-block" data-orientation="@block.Orientation">
@@ -61,6 +62,10 @@
     /// <summary>Called after this element has been selected on pointer down.</summary>
     [Parameter]
     public EventCallback<PointerEventArgs> OnPointerDown { get; set; }
+
+    /// <summary>Called when a user opens an element for editing.</summary>
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnDoubleClick { get; set; }
 
     /// <summary>Called when a user starts dragging from a port.</summary>
     [Parameter]
