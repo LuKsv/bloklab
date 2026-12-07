@@ -35,6 +35,14 @@
     opacity: 0.45;
 }
 
+.connection-preview {
+    fill: none;
+    stroke: var(--bl-accent);
+    stroke-dasharray: 0.45 0.25;
+    stroke-width: 0.12;
+    pointer-events: none;
+}
+
 .selection-marquee {
     fill: color-mix(in srgb, var(--bl-accent) 15%, transparent);
     stroke: var(--bl-accent);

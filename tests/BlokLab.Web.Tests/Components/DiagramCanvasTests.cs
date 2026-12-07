@@ -17,6 +17,7 @@ public sealed class DiagramCanvasTests : BunitContext
     {
         Services.AddScoped<BrowserApi>();
         Services.AddScoped<EditorState>();
+        Services.AddScoped<NotificationCenter>();
         _module = JSInterop.SetupModule("./js/interop.js");
         _module.Setup<ElementSize>("getElementSize", _ => true).SetResult(new ElementSize(400, 300));
         _module.SetupVoid("capturePointer", _ => true).SetVoidResult();
@@ -256,6 +257,40 @@ public sealed class DiagramCanvasTests : BunitContext
         Assert.Equal(["e1", "e3"], editor.Diagram.Elements.Select(element => element.Id));
         Assert.Empty(editor.Diagram.Wires);
         Assert.Empty(editor.Selection);
+    }
+
+    [Fact]
+    public void DragFromOutputPort_ShowsCompatibleTargetsAndConnectsAtDrop()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
+            .AddElement(new SumElement("e2", "S1", new GridPoint(6, 0), [new(Sign.Plus, Side.Left)], Orientation.Right));
+        editor.Apply(_ => diagram, "Dodaj schemat");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IElement svg = canvas.Find("svg");
+        GridPoint sourcePosition = new ElementGeometry(diagram.Elements[0]).PortPosition(PortRef.Out("e1"));
+        GridPoint targetPosition = new ElementGeometry(diagram.Elements[1]).PortPosition(PortRef.In("e2"));
+        ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
+        (double X, double Y) target = transform.Transform(targetPosition);
+
+        canvas.Find("circle[data-port-ref='e1.out0']").TriggerEvent("onpointerdown", new PointerEventArgs
+        {
+            Button = 0,
+            PointerId = 18,
+            OffsetX = sourcePosition.X,
+            OffsetY = sourcePosition.Y,
+        });
+        Assert.Contains("port-target-valid", canvas.Find("circle[data-port-ref='e2.in0']").ClassList);
+        svg.TriggerEvent("onpointermove", new PointerEventArgs { Button = 0, PointerId = 18, OffsetX = target.X, OffsetY = target.Y });
+        Assert.NotEmpty(canvas.FindAll("path.connection-preview"));
+        svg.TriggerEvent("onpointerup", new PointerEventArgs { Button = 0, PointerId = 18, OffsetX = target.X, OffsetY = target.Y });
+
+        Wire wire = Assert.Single(editor.Diagram.Wires);
+        Assert.Equal(PortRef.Out("e1"), wire.From);
+        Assert.Equal(PortRef.In("e2"), wire.To);
+        _module.VerifyInvoke("capturePointer");
+        _module.VerifyInvoke("releasePointer");
     }
 
     [Fact]

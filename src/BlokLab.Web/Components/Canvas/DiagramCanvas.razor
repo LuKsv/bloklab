@@ -2,11 +2,12 @@
 @using System.Xml.Linq
 @inject BrowserApi Browser
 @inject EditorState Editor
+@inject NotificationCenter Notifications
 
 <svg @ref="_canvas" class="diagram-canvas @(IsPlacementTool(Editor.Tool) ? "placement-active" : "")" aria-label="@Ui.EditorCanvasLabel" role="img" tabindex="0"
      viewBox="0 0 @SvgNumber(_width) @SvgNumber(_height)"
      @onwheel="ZoomAtCursor" @onwheel:preventDefault
-     @onpointerdown="BeginPan" @onpointermove="ContinuePointer" @onpointerup="EndPan" @onpointercancel="EndPan"
+     @onpointerdown="BeginPan" @onpointermove="ContinuePointer" @onpointerup="EndPan" @onpointercancel="CancelPointerInteraction"
      @ondragover="HandleDragOver" @ondragover:preventDefault @ondrop="HandleDrop" @ondrop:preventDefault
      @onkeydown="KeyDown" @onkeydown:preventDefault @onkeyup="KeyUp">
     <defs>
@@ -26,9 +27,14 @@
                 <DiagramWireView Diagram="Editor.Diagram" Wire="wire" />
             }
         </g>
+        @if (ConnectionPreviewPath is string connectionPath)
+        {
+            <path class="connection-preview" d="@connectionPath" />
+        }
         @foreach (Element element in Editor.Diagram.Elements)
         {
-            <DiagramElementView Element="element" OnPointerDown="args => BeginElementMove(element.Id, args)" />
+            <DiagramElementView Element="element" OnPointerDown="args => BeginElementMove(element.Id, args)"
+                                OnPortPointerDown="BeginPortConnection" ValidTargets="ValidConnectionTargets" />
         }
         @if (PreviewElement is Element preview)
         {
@@ -70,12 +76,23 @@
     private GridPoint? _lastMovePosition;
     private string? _moveMergeKey;
     private int _moveSequence;
+    private (double X, double Y)? _connectionPointer;
+    private long _connectionPointerId;
 
     private Element? PreviewElement => _previewPosition is GridPoint position && IsPlacementTool(Editor.Tool)
         ? Editor.CreatePreviewElement(position)
         : null;
     private GridRectangle? SelectionRectangle => _isSelecting && _selectionStart is GridPoint start && _selectionEnd is GridPoint end
         ? MakeRectangle(start, end)
+        : null;
+    private IReadOnlySet<PortRef> ValidConnectionTargets => Editor.ConnectionStart is null
+        ? new HashSet<PortRef>()
+        : Editor.Diagram.Elements.SelectMany(element => element.Ports())
+            .Select(port => port.Reference)
+            .Where(port => Editor.CanCompleteConnection(port, out _))
+            .ToHashSet();
+    private string? ConnectionPreviewPath => Editor.ConnectionStart is PortRef start && _connectionPointer is (double X, double Y) pointer
+        ? ConnectionPath(start, pointer.X, pointer.Y)
         : null;
 
     private string TransformAttribute => $"translate({SvgNumber(_view.Transform.OffsetX)} {_view.Transform.OffsetY.ToString("0.###", CultureInfo.InvariantCulture)}) scale({SvgNumber(_view.Transform.Scale)})";
@@ -215,6 +232,12 @@
             return;
         }
 
+        if (Editor.ConnectionStart is not null)
+        {
+            _connectionPointer = ToGridCoordinates(args.OffsetX, args.OffsetY);
+            return;
+        }
+
         if (_isSelecting)
         {
             EnsureInitialized();
@@ -256,8 +279,84 @@
         }
     }
 
+    private async Task BeginPortConnection(PortPointerEvent pointerEvent)
+    {
+        if (pointerEvent.Pointer.Button != 0 || Editor.Tool != EditorTool.Select)
+        {
+            return;
+        }
+
+        if (!Editor.BeginConnection(pointerEvent.Port, out string? error))
+        {
+            Notifications.ShowInformation(error ?? Ui.EditorConnectDropHint);
+            return;
+        }
+
+        _connectionPointerId = pointerEvent.Pointer.PointerId;
+        Element element = Editor.Diagram.Elements.Single(candidate => candidate.Id == pointerEvent.Port.ElementId);
+        GridPoint portPosition = new ElementGeometry(element).PortPosition(pointerEvent.Port);
+        _connectionPointer = (portPosition.X, portPosition.Y);
+        await CaptureSelectionPointerAsync(_connectionPointerId);
+    }
+
+    private async Task CancelPointerInteraction(PointerEventArgs args)
+    {
+        if (Editor.ConnectionStart is not null)
+        {
+            Editor.CancelConnection();
+            _connectionPointer = null;
+            await ReleaseSelectionPointerAsync(_connectionPointerId);
+            return;
+        }
+
+        await EndPan(args);
+    }
+
+    private string ConnectionPath(PortRef start, double x, double y)
+    {
+        Element element = Editor.Diagram.Elements.Single(candidate => candidate.Id == start.ElementId);
+        GridPoint point = new ElementGeometry(element).PortPosition(start);
+        return $"M {point.X} {point.Y} L {SvgNumber(x)} {SvgNumber(y)}";
+    }
+
+    private PortRef? FindPortAt(double x, double y)
+    {
+        (double X, double Y) pointer = ToGridCoordinates(x, y);
+        return Editor.Diagram.Elements
+            .SelectMany(element => element.Ports().Select(port => (Port: port.Reference, Position: new ElementGeometry(element).PortPosition(port.Reference))))
+            .Select(candidate => (candidate.Port, Distance: Math.Sqrt(Math.Pow(candidate.Position.X - pointer.X, 2) + Math.Pow(candidate.Position.Y - pointer.Y, 2))))
+            .Where(candidate => candidate.Distance <= 0.65)
+            .OrderBy(candidate => candidate.Distance)
+            .Select(candidate => (PortRef?)candidate.Port)
+            .FirstOrDefault();
+    }
+
+    private (double X, double Y) ToGridCoordinates(double x, double y) =>
+        ((x - _view.Transform.OffsetX) / _view.Transform.Scale, (y - _view.Transform.OffsetY) / _view.Transform.Scale);
+
     private async Task EndPan(PointerEventArgs args)
     {
+        if (Editor.ConnectionStart is not null)
+        {
+            PortRef? target = FindPortAt(args.OffsetX, args.OffsetY);
+            bool connected = false;
+            string? error = null;
+            if (target is PortRef port)
+            {
+                connected = Editor.CompleteConnection(port, out error);
+            }
+
+            if (!connected)
+            {
+                Notifications.ShowInformation(target is null ? Ui.EditorConnectDropHint : error ?? Ui.EditorConnectDropHint);
+            }
+
+            Editor.CancelConnection();
+            _connectionPointer = null;
+            await ReleaseSelectionPointerAsync(_connectionPointerId);
+            return;
+        }
+
         if (_isMoving)
         {
             _isMoving = false;
@@ -296,7 +395,13 @@
 
     private async Task KeyDown(KeyboardEventArgs args)
     {
-        if (args.Key == "Escape" && _isSelecting)
+        if (args.Key == "Escape" && Editor.ConnectionStart is not null)
+        {
+            Editor.CancelConnection();
+            _connectionPointer = null;
+            await ReleaseSelectionPointerAsync(_connectionPointerId);
+        }
+        else if (args.Key == "Escape" && _isSelecting)
         {
             _isSelecting = false;
             _selectionStart = null;

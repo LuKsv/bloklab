@@ -44,6 +44,13 @@
         <path class="signal-element output-element" d="M 0 0.25 H 2 L 3 1 L 2 1.75 H 0 Z" />
         @SvgText("signal-name", "1.4", "1.35", "middle", output.Name)
     }
+    @foreach (ElementPort port in Element.Ports())
+    {
+        <circle class="element-port @PortClass(port.Reference)" data-port-ref="@port.Reference.ToString()"
+                cx="@SvgNumber(LocalPortPosition(port.Reference).X)" cy="@SvgNumber(LocalPortPosition(port.Reference).Y)" r="0.28"
+                title="@PortTitle(port.Reference)" @onpointerdown="args => BeginPortConnection(port.Reference, args)"
+                @onpointerdown:stopPropagation />
+    }
 </g>
 
 @code {
@@ -54,6 +61,14 @@
     /// <summary>Called after this element has been selected on pointer down.</summary>
     [Parameter]
     public EventCallback<PointerEventArgs> OnPointerDown { get; set; }
+
+    /// <summary>Called when a user starts dragging from a port.</summary>
+    [Parameter]
+    public EventCallback<PortPointerEvent> OnPortPointerDown { get; set; }
+
+    /// <summary>Set of currently valid connection target ports.</summary>
+    [Parameter]
+    public IReadOnlySet<PortRef> ValidTargets { get; set; } = new HashSet<PortRef>();
 
     private async Task SelectElement(PointerEventArgs args)
     {
@@ -72,6 +87,38 @@
         }
 
         await OnPointerDown.InvokeAsync(args);
+    }
+
+    private Task BeginPortConnection(PortRef port, PointerEventArgs args) =>
+        OnPortPointerDown.InvokeAsync(new PortPointerEvent(port, args));
+
+    private string PortClass(PortRef port) =>
+        Editor.ConnectionStart is not null
+            ? ValidTargets.Contains(port) ? "port-target-valid" : "port-target-invalid"
+            : IsConnected(port)
+                ? "port-connected"
+                : "port-free";
+
+    private string PortTitle(PortRef port) => Editor.ConnectionStart is null
+        ? Ui.EditorConnectPort
+        : ValidTargets.Contains(port) ? Ui.EditorConnectValidTarget : Ui.EditorConnectInvalidTarget;
+
+    private (double X, double Y) LocalPortPosition(PortRef port)
+    {
+        GridPoint position = Geometry(Element).PortPosition(port);
+        return (position.X - Element.Position.X, position.Y - Element.Position.Y);
+    }
+
+    private bool IsConnected(PortRef port)
+    {
+        if (!Editor.Diagram.Elements.Any(element => element.Id == port.ElementId))
+        {
+            return false;
+        }
+
+        return port.Direction == PortDirection.Input
+            ? Editor.Diagram.IncomingWire(port) is not null
+            : Editor.Diagram.OutgoingWires(port).Length > 0;
     }
 
     private static ElementGeometry Geometry(Element element) => new(element);

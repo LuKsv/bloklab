@@ -24,6 +24,34 @@
     fill: var(--bl-accent);
 }
 
+.element-port {
+    stroke-width: 0.08;
+    vector-effect: non-scaling-stroke;
+    cursor: crosshair;
+}
+
+.port-free {
+    fill: var(--bl-surface);
+    stroke: var(--bl-text-muted);
+}
+
+.port-connected {
+    fill: var(--bl-text-muted);
+    stroke: var(--bl-surface);
+}
+
+.port-target-valid {
+    fill: var(--bl-accent);
+    stroke: var(--bl-surface);
+    stroke-width: 0.14;
+}
+
+.port-target-invalid {
+    fill: var(--bl-border);
+    stroke: var(--bl-text-muted);
+    opacity: 0.5;
+}
+
 .block-formula-host {
     overflow: visible;
 }

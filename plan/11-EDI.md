@@ -40,7 +40,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: przyciski w pasku górnym i skróty Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z; podpowiedź z opisem operacji („Cofnij: przesunięcie G1”).
   Gotowe, gdy: testy. Sprawdź: 10 operacji w przód i w tył.
 
-- [ ] **EDI-010** Łączenie portów — M3 — po: EDI-003
+- [x] **EDI-010** Łączenie portów — M3 — po: EDI-003
   Zrób: przeciąganie od portu wyjściowego (przewód „gumka”), podświetlenie poprawnych celów, upuszczenie tworzy połączenie; przeciąganie od wolnego wejścia działa w drugą stronę; złe cele z podpowiedzią.
   Gotowe, gdy: testy logiki. Sprawdź: połącz U → S1 → G1 → Y.
 

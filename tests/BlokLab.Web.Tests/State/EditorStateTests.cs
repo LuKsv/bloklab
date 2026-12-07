@@ -284,4 +284,55 @@ public sealed class EditorStateTests
         Assert.Equal("Operacja 10", state.UndoDescription);
         Assert.Null(state.RedoDescription);
     }
+
+    [Fact]
+    public void ConnectPorts_OutputAndFreeInputDragBuildsUtoSumBlockOutputChain()
+    {
+        EditorState state = new();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new SumElement("e2", "S1", default, [new(Sign.Plus, Side.Left)], Orientation.Right))
+            .AddElement(new BlockElement("e3", "G1", default, null, Orientation.Right))
+            .AddElement(new OutputElement("e4", "Y", default));
+        state.Apply(_ => diagram, "Wczytaj schemat");
+
+        Assert.True(state.BeginConnection(PortRef.Out("e1"), out string? error));
+        Assert.Null(error);
+        Assert.True(state.CanCompleteConnection(PortRef.In("e2", 0), out error));
+        Assert.True(state.CompleteConnection(PortRef.In("e2", 0), out error));
+        Assert.Null(error);
+
+        Assert.True(state.BeginConnection(PortRef.In("e3"), out error));
+        Assert.True(state.CanCompleteConnection(PortRef.Out("e2"), out error));
+        Assert.True(state.CompleteConnection(PortRef.Out("e2"), out error));
+
+        Assert.True(state.BeginConnection(PortRef.Out("e3"), out error));
+        Assert.True(state.CompleteConnection(PortRef.In("e4"), out error));
+        Assert.Equal(3, state.Diagram.Wires.Length);
+        Assert.Equal(PortRef.Out("e1"), state.Diagram.Wires[0].From);
+        Assert.Equal(PortRef.In("e2"), state.Diagram.Wires[0].To);
+        Assert.Equal(PortRef.Out("e2"), state.Diagram.Wires[1].From);
+        Assert.Equal(PortRef.In("e3"), state.Diagram.Wires[1].To);
+        Assert.Equal(PortRef.Out("e3"), state.Diagram.Wires[2].From);
+        Assert.Equal(PortRef.In("e4"), state.Diagram.Wires[2].To);
+    }
+
+    [Fact]
+    public void ConnectPorts_RejectsOccupiedInputAndReportsWhy()
+    {
+        EditorState state = new();
+        state.Apply(diagram => diagram
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new InputElement("e2", "Z", default))
+            .AddElement(new OutputElement("e3", "Y", default))
+            .Connect(PortRef.Out("e1"), PortRef.In("e3")), "Wczytaj schemat");
+
+        Assert.False(state.BeginConnection(PortRef.In("e3"), out string? error));
+        Assert.Equal(Ui.EditorConnectInputOccupied, error);
+        Assert.True(state.BeginConnection(PortRef.Out("e2"), out error));
+        Assert.False(state.CanCompleteConnection(PortRef.In("e3"), out error));
+        Assert.Contains("jest już podłączone", error, StringComparison.OrdinalIgnoreCase);
+        state.CancelConnection();
+        Assert.Null(state.ConnectionStart);
+    }
 }

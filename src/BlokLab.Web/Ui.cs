@@ -45,6 +45,14 @@ public static class Ui
     public const string EditorRedoShortcut = "Ctrl+Y";
     public const string EditorRedoShiftShortcut = "Ctrl+Shift+Z";
     public const string EditorHistoryControlsLabel = "Historia zmian";
+    public const string EditorHistoryConnectDescription = "Połącz {0} z {1}";
+    public const string EditorConnectInputOccupied = "To wejście jest już połączone. Zacznij przeciąganie od wolnego wejścia.";
+    public const string EditorConnectMissingPort = "Nie znaleziono tego portu. Wybierz widoczny port elementu.";
+    public const string EditorConnectNoActiveConnection = "Najpierw zacznij przeciąganie od portu elementu.";
+    public const string EditorConnectDropHint = "Upuść przewód na zgodnym porcie wejściowym lub wyjściowym.";
+    public const string EditorConnectValidTarget = "Poprawny port docelowy";
+    public const string EditorConnectInvalidTarget = "Nie można połączyć z tym portem";
+    public const string EditorConnectPort = "Port połączenia";
 
     // Notifications
     public const string NotificationDismiss = "Zamknij powiadomienie";

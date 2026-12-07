@@ -36,6 +36,9 @@ public sealed class EditorState
     /// <summary>Description of the operation currently available to redo, or null when none is available.</summary>
     public string? RedoDescription => _redo.Count == 0 ? null : _redo[^1].Description;
 
+    /// <summary>The port from which the current wire connection is being dragged.</summary>
+    public PortRef? ConnectionStart { get; private set; }
+
     /// <summary>Applies an immutable diagram change and records it for undo.</summary>
     /// <param name="change">Function that returns the changed diagram.</param>
     /// <param name="description">Short description of the edit.</param>
@@ -167,6 +170,88 @@ public sealed class EditorState
 
         changed = RemoveUnneededBranches(changed);
         Apply(_ => changed, Ui.EditorHistoryDeleteDescription);
+    }
+
+    /// <summary>Starts a wire connection from an output port or an unconnected input port.</summary>
+    /// <param name="port">The port where pointer dragging begins.</param>
+    /// <param name="error">A Polish explanation when the port cannot start a connection.</param>
+    /// <returns>True when the connection can start.</returns>
+    public bool BeginConnection(PortRef port, out string? error)
+    {
+        Element? element = Diagram.Elements.FirstOrDefault(candidate => candidate.Id == port.ElementId);
+        if (element is null || !element.Ports().Any(candidate => candidate.Reference == port))
+        {
+            error = Ui.EditorConnectMissingPort;
+            return false;
+        }
+
+        if (port.Direction == PortDirection.Input && Diagram.IncomingWire(port) is not null)
+        {
+            error = Ui.EditorConnectInputOccupied;
+            return false;
+        }
+
+        ConnectionStart = port;
+        error = null;
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>Checks whether a dragged connection can end at <paramref name="target"/>.</summary>
+    /// <param name="target">Candidate target port.</param>
+    /// <param name="error">A Polish explanation when the target is invalid.</param>
+    /// <returns>True when the target can be connected.</returns>
+    public bool CanCompleteConnection(PortRef target, out string? error)
+    {
+        if (ConnectionStart is not PortRef start)
+        {
+            error = Ui.EditorConnectNoActiveConnection;
+            return false;
+        }
+
+        (PortRef from, PortRef to) = start.Direction == PortDirection.Output ? (start, target) : (target, start);
+        try
+        {
+            _ = Diagram.Connect(from, to);
+            error = null;
+            return true;
+        }
+        catch (DiagramException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+    }
+
+    /// <summary>Connects the active wire drag to a compatible target port.</summary>
+    /// <param name="target">Candidate target port.</param>
+    /// <param name="error">A Polish explanation when the target is invalid.</param>
+    /// <returns>True when the connection was added.</returns>
+    public bool CompleteConnection(PortRef target, out string? error)
+    {
+        if (!CanCompleteConnection(target, out error) || ConnectionStart is not PortRef start)
+        {
+            return false;
+        }
+
+        (PortRef from, PortRef to) = start.Direction == PortDirection.Output ? (start, target) : (target, start);
+        Element source = Diagram.Elements.Single(element => element.Id == from.ElementId);
+        Element destination = Diagram.Elements.Single(element => element.Id == to.ElementId);
+        ConnectionStart = null;
+        Apply(diagram => diagram.Connect(from, to), string.Format(Ui.EditorHistoryConnectDescription, source.Name, destination.Name));
+        return true;
+    }
+
+    /// <summary>Cancels a wire connection that has not been dropped on a valid target.</summary>
+    public void CancelConnection()
+    {
+        if (ConnectionStart is null)
+        {
+            return;
+        }
+
+        ConnectionStart = null;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Sets the active interaction mode.</summary>
