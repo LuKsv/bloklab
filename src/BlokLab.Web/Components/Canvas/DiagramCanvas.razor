@@ -8,7 +8,7 @@
      @onwheel="ZoomAtCursor" @onwheel:preventDefault
      @onpointerdown="BeginPan" @onpointermove="ContinuePointer" @onpointerup="EndPan" @onpointercancel="EndPan"
      @ondragover="HandleDragOver" @ondragover:preventDefault @ondrop="HandleDrop" @ondrop:preventDefault
-     @onkeydown="KeyDown" @onkeyup="KeyUp">
+     @onkeydown="KeyDown" @onkeydown:preventDefault @onkeyup="KeyUp">
     <defs>
         <pattern id="diagram-grid" width="2" height="2" patternUnits="userSpaceOnUse">
             <circle cx="0.12" cy="0.12" r="0.08" class="grid-dot" />
@@ -307,6 +307,10 @@
         {
             Editor.SetTool(EditorTool.Select);
             _previewPosition = null;
+        }
+        else if (args.Key is "Delete" or "Backspace")
+        {
+            Editor.DeleteSelection();
         }
 
         if (args.Code == "Space")

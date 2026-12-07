@@ -188,4 +188,71 @@ public sealed class EditorStateTests
         Assert.True(state.Redo());
         Assert.Equal(new GridPoint(1, 2), state.Diagram.Elements[0].Position);
     }
+
+    [Fact]
+    public void DeleteSelection_RemovesConnectedWiresAndCanUndoAllChanges()
+    {
+        EditorState state = new();
+        Diagram initial = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new BlockElement("e2", "G1", default, null, Orientation.Right))
+            .AddElement(new OutputElement("e3", "Y", default))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"))
+            .Connect(PortRef.Out("e2"), PortRef.In("e3"));
+        state.Apply(_ => initial, "Wczytaj schemat");
+        state.SelectElement("e2");
+
+        state.DeleteSelection();
+
+        Assert.Equal(["e1", "e3"], state.Diagram.Elements.Select(element => element.Id));
+        Assert.Empty(state.Diagram.Wires);
+        Assert.Empty(state.Selection);
+        Assert.True(state.Undo());
+        Assert.Equal(initial, state.Diagram);
+    }
+
+    [Fact]
+    public void DeleteSelection_CollapsesBranchWithOneRemainingOutput()
+    {
+        EditorState state = new();
+        Diagram initial = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new BranchElement("e2", "P1", default))
+            .AddElement(new OutputElement("e3", "Y", default))
+            .AddElement(new OutputElement("e4", "Z", default))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"))
+            .Connect(PortRef.Out("e2"), PortRef.In("e3"))
+            .Connect(PortRef.Out("e2"), PortRef.In("e4"));
+        state.Apply(_ => initial, "Wczytaj schemat");
+        state.SelectElement("e4");
+
+        state.DeleteSelection();
+
+        Assert.DoesNotContain(state.Diagram.Elements, element => element is BranchElement);
+        Assert.Equal(["e1", "e3"], state.Diagram.Elements.Select(element => element.Id));
+        Wire wire = Assert.Single(state.Diagram.Wires);
+        Assert.Equal(PortRef.Out("e1"), wire.From);
+        Assert.Equal(PortRef.In("e3"), wire.To);
+        Assert.True(state.Undo());
+        Assert.Equal(initial, state.Diagram);
+    }
+
+    [Fact]
+    public void DeleteSelection_RemovesBranchWithoutAnIncomingSignalAndItsOutputs()
+    {
+        EditorState state = new();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new BranchElement("e2", "P1", default))
+            .AddElement(new OutputElement("e3", "Y", default))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"))
+            .Connect(PortRef.Out("e2"), PortRef.In("e3"));
+        state.Apply(_ => diagram, "Wczytaj schemat");
+        state.SelectElement("e1");
+
+        state.DeleteSelection();
+
+        Assert.Equal(["e3"], state.Diagram.Elements.Select(element => element.Id));
+        Assert.Empty(state.Diagram.Wires);
+    }
 }

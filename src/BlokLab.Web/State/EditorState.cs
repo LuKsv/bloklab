@@ -136,6 +136,31 @@ public sealed class EditorState
         }, "Przesuń zaznaczone elementy", mergeKey);
     }
 
+    /// <summary>Deletes the selected elements and their connected wires as one undoable edit.</summary>
+    public void DeleteSelection()
+    {
+        if (_selection.IsEmpty)
+        {
+            return;
+        }
+
+        string[] selectedIds = Diagram.Elements
+            .Where(element => _selection.Contains(element.Id))
+            .Select(element => element.Id)
+            .ToArray();
+        Diagram changed = Diagram;
+        foreach (string elementId in selectedIds)
+        {
+            if (changed.Elements.Any(element => element.Id == elementId))
+            {
+                changed = changed.RemoveElement(elementId);
+            }
+        }
+
+        changed = RemoveUnneededBranches(changed);
+        Apply(_ => changed, "Usuń zaznaczone elementy");
+    }
+
     /// <summary>Sets the active interaction mode.</summary>
     public void SetTool(EditorTool tool)
     {
@@ -219,6 +244,32 @@ public sealed class EditorState
     private static bool Intersects(GridRectangle first, GridRectangle second) =>
         first.X <= second.Right && first.Right >= second.X
         && first.Y <= second.Bottom && first.Bottom >= second.Y;
+
+    private static Diagram RemoveUnneededBranches(Diagram diagram)
+    {
+        while (true)
+        {
+            BranchElement? branch = diagram.Elements.OfType<BranchElement>().FirstOrDefault(candidate =>
+                diagram.IncomingWire(PortRef.In(candidate.Id)) is null
+                || diagram.OutgoingWires(PortRef.Out(candidate.Id)).Length <= 1);
+            if (branch is null)
+            {
+                return diagram;
+            }
+
+            Wire? incoming = diagram.IncomingWire(PortRef.In(branch.Id));
+            ImmutableArray<Wire> outgoing = diagram.OutgoingWires(PortRef.Out(branch.Id));
+            if (incoming is null || outgoing.Length == 0)
+            {
+                diagram = diagram.RemoveElement(branch.Id);
+                continue;
+            }
+
+            Wire remainingOutput = outgoing[0];
+            diagram = diagram.Disconnect(incoming.Id).Disconnect(remainingOutput.Id).RemoveElement(branch.Id);
+            diagram = diagram.Connect(incoming.From, remainingOutput.To);
+        }
+    }
 
     private static Element CreateElement(Diagram diagram, EditorTool tool, GridPoint position, string id) => tool switch
     {

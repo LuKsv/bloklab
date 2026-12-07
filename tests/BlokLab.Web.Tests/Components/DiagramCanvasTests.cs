@@ -236,6 +236,28 @@ public sealed class DiagramCanvasTests : BunitContext
         _module.VerifyInvoke("releasePointer");
     }
 
+    [Theory]
+    [InlineData("Delete")]
+    [InlineData("Backspace")]
+    public void DeleteKeys_RemoveSelectedElementAndItsWires(string key)
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new BlockElement("e2", "G1", default, null, Orientation.Right))
+            .AddElement(new OutputElement("e3", "Y", default))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2"))
+            .Connect(PortRef.Out("e2"), PortRef.In("e3")), "Dodaj schemat");
+        editor.SelectElement("e2");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+
+        canvas.Find("svg").TriggerEvent("onkeydown", new KeyboardEventArgs { Key = key });
+
+        Assert.Equal(["e1", "e3"], editor.Diagram.Elements.Select(element => element.Id));
+        Assert.Empty(editor.Diagram.Wires);
+        Assert.Empty(editor.Selection);
+    }
+
     [Fact]
     public void Render_ExampleSevenElements_MatchesRequiredCanvasSymbols()
     {

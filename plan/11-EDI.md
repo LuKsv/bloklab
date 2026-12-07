@@ -32,7 +32,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: przeciąganie zaznaczonych elementów z przyciąganiem do siatki, przewody przeliczane na żywo, jedno przeciągnięcie = jeden wpis cofania.
   Gotowe, gdy: testy logiki. Sprawdź: przewody podążają za elementem.
 
-- [ ] **EDI-008** Usuwanie — M3 — po: EDI-006
+- [x] **EDI-008** Usuwanie — M3 — po: EDI-006
   Zrób: Delete/Backspace usuwa zaznaczone elementy z ich przewodami (rozgałęzienie z jednym wyjściem po usunięciu znika samo).
   Gotowe, gdy: testy.
 
