@@ -430,4 +430,61 @@ public sealed class EditorStateTests
         Assert.Equal(3, state.Diagram.Wires.Length);
         Assert.Contains(state.Diagram.Wires, wire => wire.From == PortRef.Out(branch.Id) && wire.To == PortRef.In(sum.Id));
     }
+
+    [Fact]
+    public void SumInputChanges_ToggleSignAndSide_AreUndoable()
+    {
+        EditorState state = new();
+        SumElement sum = new("e1", "S1", default, [new(Sign.Plus, Side.Left), new(Sign.Minus, Side.Bottom)], Orientation.Right);
+        state.Apply(diagram => diagram.AddElement(sum), "Dodaj sumator");
+
+        Assert.True(state.ToggleSumInputSign("e1", 0));
+        Assert.True(state.SetSumInputSide("e1", 1, Side.Top));
+
+        SumElement changed = Assert.IsType<SumElement>(Assert.Single(state.Diagram.Elements));
+        Assert.Equal(Sign.Minus, changed.Inputs[0].Sign);
+        Assert.Equal(Side.Top, changed.Inputs[1].Side);
+        Assert.True(state.Undo());
+        Assert.Equal(Side.Bottom, Assert.IsType<SumElement>(state.Diagram.Elements[0]).Inputs[1].Side);
+        Assert.True(state.Undo());
+        Assert.Equal(Sign.Plus, Assert.IsType<SumElement>(state.Diagram.Elements[0]).Inputs[0].Sign);
+    }
+
+    [Fact]
+    public void SumInputCount_RemovingConnectedInputRequiresConfirmationAndDisconnectsOnApproval()
+    {
+        EditorState state = new();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new SumElement("e2", "S1", default,
+                [new(Sign.Plus, Side.Left), new(Sign.Plus, Side.Bottom), new(Sign.Minus, Side.Top)], Orientation.Right))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2", 2));
+        state.Apply(_ => diagram, "Wczytaj schemat");
+
+        Assert.False(state.SetSumInputCount("e2", 2, confirmDisconnect: false, out bool requiresConfirmation));
+        Assert.True(requiresConfirmation);
+        Assert.Equal(3, Assert.IsType<SumElement>(state.Diagram.Elements[1]).Inputs.Length);
+        Assert.Single(state.Diagram.Wires);
+
+        Assert.True(state.SetSumInputCount("e2", 2, confirmDisconnect: true, out requiresConfirmation));
+
+        Assert.False(requiresConfirmation);
+        Assert.Equal(2, Assert.IsType<SumElement>(state.Diagram.Elements[1]).Inputs.Length);
+        Assert.Empty(state.Diagram.Wires);
+        Assert.True(state.Undo());
+        Assert.Equal(diagram.Wires, state.Diagram.Wires);
+        Assert.Equal(3, Assert.IsType<SumElement>(state.Diagram.Elements[1]).Inputs.Length);
+    }
+
+    [Fact]
+    public void SumInputCount_OnlyAllowsTwoToFourInputs()
+    {
+        EditorState state = new();
+        state.Apply(diagram => diagram.AddElement(new SumElement("e1", "S1", default,
+            [new(Sign.Plus, Side.Left), new(Sign.Plus, Side.Bottom)], Orientation.Right)), "Dodaj sumator");
+
+        Assert.False(state.SetSumInputCount("e1", 1, confirmDisconnect: true, out _));
+        Assert.False(state.SetSumInputCount("e1", 5, confirmDisconnect: true, out _));
+        Assert.Equal(2, Assert.IsType<SumElement>(Assert.Single(state.Diagram.Elements)).Inputs.Length);
+    }
 }

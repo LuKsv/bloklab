@@ -420,6 +420,22 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void ClickSumSign_OnCanvasTogglesThatInput()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new SumElement("e1", "S1", default,
+            [new(Sign.Plus, Side.Left), new(Sign.Minus, Side.Bottom)], Orientation.Right)), "Dodaj sumator");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+
+        canvas.FindAll(".sum-sign-hit")[1].Click();
+
+        SumElement sum = Assert.IsType<SumElement>(Assert.Single(editor.Diagram.Elements));
+        Assert.Equal(Sign.Plus, sum.Inputs[1].Sign);
+        Assert.True(editor.Undo());
+        Assert.Equal(Sign.Minus, Assert.IsType<SumElement>(editor.Diagram.Elements[0]).Inputs[1].Sign);
+    }
+
+    [Fact]
     public void Render_ExampleSevenElements_MatchesRequiredCanvasSymbols()
     {
         Diagram diagram = Diagram.Empty

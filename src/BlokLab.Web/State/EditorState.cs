@@ -265,7 +265,7 @@ public sealed class EditorState
         Element element = tool switch
         {
             EditorTool.AddBlock => new BlockElement("", Naming.NextBlockName(Diagram), position, null, Orientation.Right),
-            EditorTool.AddSum => new SumElement("", Naming.NextSumName(Diagram), position, [new SumInput(Sign.Plus, Side.Left)], Orientation.Right),
+            EditorTool.AddSum => new SumElement("", Naming.NextSumName(Diagram), position, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Plus, Side.Bottom)], Orientation.Right),
             EditorTool.AddOutput => new OutputElement("", Naming.NextOutputName(Diagram), position),
             _ => throw new InvalidOperationException(Ui.EditorConnectDropHint),
         };
@@ -338,7 +338,7 @@ public sealed class EditorState
             Element element = tool switch
             {
                 EditorTool.AddBlock => new BlockElement("", Naming.NextBlockName(changed), elementPosition, null, Orientation.Right),
-                EditorTool.AddSum => new SumElement("", Naming.NextSumName(changed), elementPosition, [new SumInput(Sign.Plus, Side.Left)], Orientation.Right),
+                EditorTool.AddSum => new SumElement("", Naming.NextSumName(changed), elementPosition, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Plus, Side.Bottom)], Orientation.Right),
                 EditorTool.AddOutput => new OutputElement("", Naming.NextOutputName(changed), elementPosition),
                 _ => throw new InvalidOperationException(Ui.EditorConnectDropHint),
             };
@@ -354,6 +354,78 @@ public sealed class EditorState
             error = exception.Message;
             return false;
         }
+    }
+
+    /// <summary>Toggles the sign of one summing-junction input as an undoable edit.</summary>
+    public bool ToggleSumInputSign(string elementId, int inputIndex)
+    {
+        if (Diagram.Elements.FirstOrDefault(element => element.Id == elementId) is not SumElement sum
+            || inputIndex < 0 || inputIndex >= sum.Inputs.Length)
+        {
+            return false;
+        }
+
+        SumInput input = sum.Inputs[inputIndex];
+        SumElement changed = sum with { Inputs = sum.Inputs.SetItem(inputIndex, input with { Sign = input.Sign == Sign.Plus ? Sign.Minus : Sign.Plus }) };
+        Apply(diagram => diagram.ReplaceElement(changed), string.Format(Ui.EditorHistoryEditSumDescription, sum.Name));
+        return true;
+    }
+
+    /// <summary>Changes one summing-junction input side as an undoable edit.</summary>
+    public bool SetSumInputSide(string elementId, int inputIndex, Side side)
+    {
+        if (!Enum.IsDefined(side)
+            || Diagram.Elements.FirstOrDefault(element => element.Id == elementId) is not SumElement sum
+            || inputIndex < 0 || inputIndex >= sum.Inputs.Length)
+        {
+            return false;
+        }
+
+        SumElement changed = sum with { Inputs = sum.Inputs.SetItem(inputIndex, sum.Inputs[inputIndex] with { Side = side }) };
+        Apply(diagram => diagram.ReplaceElement(changed), string.Format(Ui.EditorHistoryEditSumDescription, sum.Name));
+        return true;
+    }
+
+    /// <summary>Changes a summing junction's input count, requesting confirmation before disconnecting removed inputs.</summary>
+    /// <param name="elementId">The summing junction to update.</param>
+    /// <param name="count">The requested number of inputs, from two to four.</param>
+    /// <param name="confirmDisconnect">Whether the user confirmed removal of connected inputs.</param>
+    /// <param name="requiresConfirmation">True when connected inputs would be removed and need confirmation.</param>
+    /// <returns>True when the change was applied.</returns>
+    public bool SetSumInputCount(string elementId, int count, bool confirmDisconnect, out bool requiresConfirmation)
+    {
+        requiresConfirmation = false;
+        if (count is < 2 or > 4 || Diagram.Elements.FirstOrDefault(element => element.Id == elementId) is not SumElement sum)
+        {
+            return false;
+        }
+
+        Wire[] removedWires = Diagram.Wires.Where(wire => wire.To.ElementId == elementId
+            && wire.To.Direction == PortDirection.Input && wire.To.Index >= count).ToArray();
+        if (removedWires.Length > 0 && !confirmDisconnect)
+        {
+            requiresConfirmation = true;
+            return false;
+        }
+
+        ImmutableArray<SumInput> inputs = sum.Inputs;
+        while (inputs.Length < count)
+        {
+            Side[] defaultSides = [Side.Left, Side.Bottom, Side.Top, Side.Right];
+            inputs = inputs.Add(new SumInput(Sign.Plus, defaultSides[inputs.Length]));
+        }
+
+        inputs = inputs.Take(count).ToImmutableArray();
+        SumElement changed = sum with { Inputs = inputs };
+        Diagram changedDiagram = Diagram;
+        foreach (Wire wire in removedWires)
+        {
+            changedDiagram = changedDiagram.Disconnect(wire.Id);
+        }
+
+        changedDiagram = changedDiagram.ReplaceElement(changed);
+        Apply(_ => changedDiagram, string.Format(Ui.EditorHistoryEditSumDescription, sum.Name));
+        return true;
     }
 
     private (Diagram Diagram, BranchElement Branch) SplitWire(string wireId, GridPoint position)
@@ -495,7 +567,7 @@ public sealed class EditorState
         EditorTool.AddInput => new InputElement(id, Naming.NextInputName(diagram), position),
         EditorTool.AddOutput => new OutputElement(id, Naming.NextOutputName(diagram), position),
         EditorTool.AddBlock => new BlockElement(id, Naming.NextBlockName(diagram), position, null, Orientation.Right),
-        EditorTool.AddSum => new SumElement(id, Naming.NextSumName(diagram), position, [new SumInput(Sign.Plus, Side.Left)], Orientation.Right),
+            EditorTool.AddSum => new SumElement(id, Naming.NextSumName(diagram), position, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Plus, Side.Bottom)], Orientation.Right),
         EditorTool.AddBranch => new BranchElement(id, Naming.NextBranchName(diagram), position),
         _ => throw new InvalidOperationException("Najpierw wybierz narzędzie wstawiania z palety."),
     };

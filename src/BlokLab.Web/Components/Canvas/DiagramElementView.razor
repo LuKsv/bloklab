@@ -25,8 +25,12 @@
             <circle class="sum-shape" cx="1" cy="1" r="0.9" />
             <path class="signal-direction" d="@SumDirectionPath(sum.Orientation)" marker-end="url(#diagram-arrow)" />
             @SvgText("sum-name", "1", "1.3", "middle", "Σ")
-            @foreach (SumInput input in sum.Inputs)
+            @foreach ((SumInput input, int inputIndex) in sum.Inputs.Select((sumInput, index) => (sumInput, index)))
             {
+                <circle class="sum-sign-hit" cx="@SvgNumber(SignPosition(input.Side).X)" cy="@SvgNumber(SignPosition(input.Side).Y)" r="0.55"
+                        role="button" tabindex="0" aria-label="@string.Format(Ui.EditorSumToggleSign, inputIndex + 1, input.Sign == Sign.Plus ? "+" : "−")"
+                        @onclick="() => OnSumSignClick.InvokeAsync(inputIndex)"
+                        @onkeydown="args => SumSignKeyDown(inputIndex, args)" @onkeydown:stopPropagation />
                 @SvgText("sum-sign", SvgNumber(SignPosition(input.Side).X), SvgNumber(SignPosition(input.Side).Y), "middle", input.Sign == Sign.Plus ? "+" : "−")
             }
         </g>
@@ -67,6 +71,10 @@
     [Parameter]
     public EventCallback<MouseEventArgs> OnDoubleClick { get; set; }
 
+    /// <summary>Called when a user toggles one summing-junction input sign.</summary>
+    [Parameter]
+    public EventCallback<int> OnSumSignClick { get; set; }
+
     /// <summary>Called when a user starts dragging from a port.</summary>
     [Parameter]
     public EventCallback<PortPointerEvent> OnPortPointerDown { get; set; }
@@ -96,6 +104,10 @@
 
     private Task BeginPortConnection(PortRef port, PointerEventArgs args) =>
         OnPortPointerDown.InvokeAsync(new PortPointerEvent(port, args));
+
+    private Task SumSignKeyDown(int inputIndex, KeyboardEventArgs args) => args.Key is "Enter" or " "
+        ? OnSumSignClick.InvokeAsync(inputIndex)
+        : Task.CompletedTask;
 
     private string PortClass(PortRef port) =>
         Editor.ConnectionStart is not null

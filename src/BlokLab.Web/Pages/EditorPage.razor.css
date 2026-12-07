@@ -183,6 +183,48 @@
     font-size: 0.875rem;
 }
 
+.sum-properties,
+.sum-input-property {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--bl-space-2);
+}
+
+.sum-input-property {
+    padding-left: var(--bl-space-2);
+    border-left: 1px solid var(--bl-border);
+}
+
+.sum-properties select,
+.sum-sign-toggle,
+.sum-removal-confirmation button {
+    min-height: 2rem;
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+}
+
+.sum-sign-toggle {
+    min-width: 2rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sum-removal-confirmation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--bl-space-2);
+    color: var(--bl-error-text);
+}
+
+.sum-removal-confirmation button {
+    padding: var(--bl-space-1) var(--bl-space-2);
+    cursor: pointer;
+}
+
 @media (max-width: 900px) {
     .editor-workspace {
         grid-template-columns: 10rem minmax(0, 1fr) 18rem;

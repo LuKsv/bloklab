@@ -36,6 +36,7 @@
         {
             <DiagramElementView Element="element" OnPointerDown="args => BeginElementMove(element.Id, args)"
                                 OnPortPointerDown="BeginPortConnection" OnDoubleClick="args => BeginBlockEdit(element)"
+                                OnSumSignClick="index => ToggleSumSign(element.Id, index)"
                                 ValidTargets="ValidConnectionTargets" />
         }
         @if (PreviewElement is Element preview)
@@ -632,6 +633,8 @@
         _blockEditText = block.Value is null ? block.Name : $"{block.Name} = {block.Value}";
         RefreshBlockEditDraft();
     }
+
+    private void ToggleSumSign(string elementId, int inputIndex) => Editor.ToggleSumInputSign(elementId, inputIndex);
 
     private void BlockEditInputChanged(ChangeEventArgs args)
     {

@@ -1,4 +1,5 @@
 using BlokLab.Web.Pages;
+using BlokLab.Engine.Diagrams;
 using BlokLab.Web.Services;
 using BlokLab.Web.State;
 using Microsoft.Extensions.DependencyInjection;
@@ -69,5 +70,47 @@ public sealed class EditorPageTests : BunitContext
         buttons[^1].Click();
         Assert.Equal(EditorTool.AddBranch, Services.GetRequiredService<EditorState>().Tool);
         Assert.Equal("true", page.FindAll(".palette-tool")[^1].GetAttribute("aria-pressed"));
+    }
+
+    [Fact]
+    public void SumProperties_EditSignCountAndSide()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram.AddElement(new SumElement("e1", "S1", default,
+            [new(Sign.Plus, Side.Left), new(Sign.Minus, Side.Bottom)], Orientation.Right)), "Dodaj sumator");
+        editor.SelectElement("e1");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        page.Find(".sum-sign-toggle").Click();
+        page.Find("#sum-input-count").Change("3");
+        page.Find("#sum-input-side-2").Change("Top");
+
+        SumElement sum = Assert.IsType<SumElement>(Assert.Single(editor.Diagram.Elements));
+        Assert.Equal(Sign.Minus, sum.Inputs[0].Sign);
+        Assert.Equal(3, sum.Inputs.Length);
+        Assert.Equal(Side.Top, sum.Inputs[1].Side);
+        Assert.Empty(page.FindAll(".sum-removal-confirmation"));
+    }
+
+    [Fact]
+    public void SumProperties_RequiresConfirmationBeforeDisconnectingRemovedInput()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.Apply(diagram => diagram
+            .AddElement(new InputElement("e1", "U", default))
+            .AddElement(new SumElement("e2", "S1", default,
+                [new(Sign.Plus, Side.Left), new(Sign.Plus, Side.Bottom), new(Sign.Minus, Side.Top)], Orientation.Right))
+            .Connect(PortRef.Out("e1"), PortRef.In("e2", 2)), "Wczytaj schemat");
+        editor.SelectElement("e2");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        page.Find("#sum-input-count").Change("2");
+
+        Assert.Single(editor.Diagram.Wires);
+        Assert.Contains(Ui.EditorSumRemoveInputConfirm, page.Find(".sum-removal-confirmation").TextContent, StringComparison.Ordinal);
+        page.Find(".sum-removal-confirmation button").Click();
+
+        Assert.Empty(editor.Diagram.Wires);
+        Assert.Equal(2, Assert.IsType<SumElement>(editor.Diagram.Elements[1]).Inputs.Length);
     }
 }

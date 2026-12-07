@@ -56,7 +56,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: dwuklik albo Enter → pole „nazwa = wartość” przy bloku, podgląd wzoru na żywo, błędy parsera z miejscem; Enter zatwierdza, Esc anuluje; sama nazwa = blok symboliczny.
   Gotowe, gdy: testy logiki. Sprawdź: wpisz `G1 = 10/(s+1)` i błędne `G2 = 1/(s+`.
 
-- [ ] **EDI-014** Edycja sumatora — M3 — po: EDI-002
+- [x] **EDI-014** Edycja sumatora — M3 — po: EDI-002
   Zrób: klik w znak przełącza +/−; w panelu: liczba wejść 2–4 (usunięcie wejścia z przewodem pyta o zgodę), strona wejścia.
   Gotowe, gdy: testy. Sprawdź: zmień znak i liczbę wejść.
 

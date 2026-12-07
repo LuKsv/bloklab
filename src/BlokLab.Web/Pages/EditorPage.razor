@@ -57,7 +57,49 @@
     </div>
 
     <footer class="editor-status-bar">
-        <span>@Ui.EditorPropertiesLabel: @Ui.EditorNothingSelected</span>
+        @if (SelectedSum is SumElement selectedSum)
+        {
+            <section class="sum-properties" aria-label="@Ui.EditorPropertiesLabel">
+                <strong>@Ui.EditorPropertiesLabel: @selectedSum.Name</strong>
+                <label for="sum-input-count">@Ui.EditorSumInputCountLabel</label>
+                <select id="sum-input-count" aria-label="@Ui.EditorSumInputCountLabel" value="@selectedSum.Inputs.Length" @onchange="SetSumInputCount">
+                    @if (selectedSum.Inputs.Length == 1)
+                    {
+                        <option value="1">1</option>
+                    }
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </select>
+                @foreach ((SumInput input, int inputIndex) in selectedSum.Inputs.Select((sumInput, index) => (sumInput, index)))
+                {
+                    <div class="sum-input-property">
+                        <button type="button" class="sum-sign-toggle" aria-label="@string.Format(Ui.EditorSumToggleSign, inputIndex + 1, input.Sign == Sign.Plus ? "+" : "−")"
+                                @onclick="() => ToggleSumInputSign(selectedSum.Id, inputIndex)">@((input.Sign == Sign.Plus) ? "+" : "−")</button>
+                        <label for="sum-input-side-@(inputIndex + 1)">@string.Format(Ui.EditorSumInputSideLabel, inputIndex + 1)</label>
+                        <select id="sum-input-side-@(inputIndex + 1)" aria-label="@string.Format(Ui.EditorSumInputSideLabel, inputIndex + 1)" value="@input.Side"
+                                @onchange="args => SetSumInputSide(selectedSum.Id, inputIndex, args)">
+                            <option value="Left">@Ui.EditorSumSideLeft</option>
+                            <option value="Right">@Ui.EditorSumSideRight</option>
+                            <option value="Top">@Ui.EditorSumSideTop</option>
+                            <option value="Bottom">@Ui.EditorSumSideBottom</option>
+                        </select>
+                    </div>
+                }
+            </section>
+            @if (_pendingSumResize is (string SumId, int Count) pending && pending.SumId == selectedSum.Id)
+            {
+                <div class="sum-removal-confirmation" role="alert">
+                    <span>@Ui.EditorSumRemoveInputConfirm</span>
+                    <button type="button" @onclick="ConfirmSumInputCount">@Ui.EditorConfirm</button>
+                    <button type="button" @onclick="CancelSumInputCount">@Ui.EditorCancel</button>
+                </div>
+            }
+        }
+        else
+        {
+            <span>@Ui.EditorPropertiesLabel: @Ui.EditorNothingSelected</span>
+        }
         <span>@Ui.EditorStatusLabel: @Ui.EditorStatusEmpty</span>
     </footer>
 </section>
@@ -69,6 +111,10 @@
     private const int MaximumSolutionWidth = 640;
     private int _solutionWidth = DefaultSolutionWidth;
     private bool _solutionVisible = true;
+    private (string SumId, int Count)? _pendingSumResize;
+    private SumElement? SelectedSum => Editor.Selection.Count == 1
+        ? Editor.Diagram.Elements.FirstOrDefault(element => Editor.Selection.Contains(element.Id)) as SumElement
+        : null;
 
     protected override void OnInitialized() => Editor.Changed += HandleEditorChanged;
 
@@ -109,6 +155,44 @@
 
     private void ToggleSolution() => _solutionVisible = !_solutionVisible;
 
+    private void SetSumInputCount(ChangeEventArgs args)
+    {
+        if (SelectedSum is not SumElement sum
+            || !int.TryParse(args.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int count))
+        {
+            return;
+        }
+
+        bool applied = Editor.SetSumInputCount(sum.Id, count, confirmDisconnect: false, out bool requiresConfirmation);
+        _pendingSumResize = requiresConfirmation ? (sum.Id, count) : null;
+        if (applied)
+        {
+            StateHasChanged();
+        }
+    }
+
+    private void ConfirmSumInputCount()
+    {
+        if (_pendingSumResize is (string SumId, int Count) pending && SelectedSum?.Id == pending.SumId)
+        {
+            Editor.SetSumInputCount(pending.SumId, pending.Count, confirmDisconnect: true, out _);
+        }
+
+        _pendingSumResize = null;
+    }
+
+    private void CancelSumInputCount() => _pendingSumResize = null;
+
+    private void ToggleSumInputSign(string sumId, int inputIndex) => Editor.ToggleSumInputSign(sumId, inputIndex);
+
+    private void SetSumInputSide(string sumId, int inputIndex, ChangeEventArgs args)
+    {
+        if (Enum.TryParse(args.Value?.ToString(), out Side side))
+        {
+            Editor.SetSumInputSide(sumId, inputIndex, side);
+        }
+    }
+
     private async Task SetSolutionWidthAsync(ChangeEventArgs args)
     {
         if (!int.TryParse(args.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int width))
@@ -127,5 +211,13 @@
         }
     }
 
-    private void HandleEditorChanged(object? sender, EventArgs eventArgs) => _ = InvokeAsync(StateHasChanged);
+    private void HandleEditorChanged(object? sender, EventArgs eventArgs)
+    {
+        if (_pendingSumResize is (string SumId, int _) pending && !Editor.Selection.Contains(pending.SumId))
+        {
+            _pendingSumResize = null;
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
 }

@@ -80,6 +80,18 @@
     user-select: none;
 }
 
+.sum-sign-hit {
+    fill: transparent;
+    stroke: none;
+    pointer-events: all;
+    cursor: pointer;
+}
+
+.sum-sign-hit:focus-visible {
+    stroke: var(--bl-focus);
+    stroke-width: 0.06;
+}
+
 .sum-shape {
     fill: var(--bl-surface);
 }

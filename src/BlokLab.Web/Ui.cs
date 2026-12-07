@@ -63,6 +63,17 @@ public static class Ui
     public const string EditorBlockEditLabel = "Nazwa i wartość bloku";
     public const string EditorBlockEditPreview = "Podgląd wzoru";
     public const string EditorHistoryEditBlockDescription = "Edytuj blok {0}";
+    public const string EditorSumInputCountLabel = "Liczba wejść";
+    public const string EditorSumInputSideLabel = "Strona wejścia {0}";
+    public const string EditorSumSideLeft = "Lewo";
+    public const string EditorSumSideRight = "Prawo";
+    public const string EditorSumSideTop = "Góra";
+    public const string EditorSumSideBottom = "Dół";
+    public const string EditorSumRemoveInputConfirm = "Usunięcie wejścia odłączy podłączony przewód. Czy kontynuować?";
+    public const string EditorConfirm = "Potwierdź";
+    public const string EditorCancel = "Anuluj";
+    public const string EditorHistoryEditSumDescription = "Edytuj sumator {0}";
+    public const string EditorSumToggleSign = "Zmień znak wejścia {0} z {1}";
 
     // Notifications
     public const string NotificationDismiss = "Zamknij powiadomienie";
