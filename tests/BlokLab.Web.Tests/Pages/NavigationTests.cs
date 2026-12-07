@@ -17,6 +17,7 @@ public sealed class NavigationTests : BunitContext
         var Module = JSInterop.SetupModule("./js/interop.js");
         Module.SetupVoid("registerShortcuts", _ => true).SetVoidResult();
         Module.SetupVoid("unregisterShortcuts", _ => true).SetVoidResult();
+        Module.Setup<ElementSize>("getElementSize", _ => true).SetResult(new ElementSize(800, 600));
         Module.Setup<string?>("getStorageItem", _ => true).SetResult(null);
         Module.SetupVoid("setStorageItem", _ => true).SetVoidResult();
     }

@@ -4,7 +4,7 @@ Cel: schemat z zadania przepisany szybciej niż w Simulinku: paleta z podpisami,
 Dokumenty: docs/UX.md §1–3 i §7–8 (źródło prawdy dla interakcji), docs/ARCHITECTURE.md §7.
 Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika interakcji w czystym C# (testowalna), komponenty tylko wyświetlają.
 
-- [ ] **EDI-001** Płótno SVG — M3 — po: WEB-014, LAY-007
+- [x] **EDI-001** Płótno SVG — M3 — po: WEB-014, LAY-007
   Zrób: `DiagramCanvas`: `<svg>` z viewBox, siatka, przybliżanie kółkiem wokół kursora (25–400%), przesuwanie widoku środkowym przyciskiem albo spacją z przeciąganiem; konwersja ekran ↔ siatka w czystym C#.
   Gotowe, gdy: testy konwersji współrzędnych. Sprawdź: płynne przybliżanie i przesuwanie.
 

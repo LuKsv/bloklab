@@ -53,4 +53,31 @@ public readonly record struct ViewportTransform(double Scale, double OffsetX, do
     /// <returns>Transformed horizontal and vertical coordinates.</returns>
     public (double X, double Y) Transform(GridPoint point) =>
         ((point.X * Scale) + OffsetX, (point.Y * Scale) + OffsetY);
+
+    /// <summary>Maps viewport coordinates to the nearest grid point.</summary>
+    /// <param name="x">Horizontal viewport coordinate.</param>
+    /// <param name="y">Vertical viewport coordinate.</param>
+    /// <returns>Grid point rounded to the nearest integer coordinate.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The transform or coordinates are invalid or outside grid range.</exception>
+    public GridPoint ToGridPoint(double x, double y)
+    {
+        if (!double.IsFinite(Scale) || Scale <= 0 || !double.IsFinite(OffsetX) || !double.IsFinite(OffsetY))
+        {
+            throw new ArgumentOutOfRangeException(nameof(Scale), "Skala i przesunięcie widoku muszą być skończone, a skala dodatnia.");
+        }
+
+        if (!double.IsFinite(x) || !double.IsFinite(y))
+        {
+            throw new ArgumentOutOfRangeException(nameof(x), "Współrzędne widoku muszą być skończone.");
+        }
+
+        double gridX = Math.Round((x - OffsetX) / Scale, MidpointRounding.AwayFromZero);
+        double gridY = Math.Round((y - OffsetY) / Scale, MidpointRounding.AwayFromZero);
+        if (gridX < int.MinValue || gridX > int.MaxValue || gridY < int.MinValue || gridY > int.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(nameof(x), "Współrzędne wykraczają poza zakres siatki.");
+        }
+
+        return new GridPoint((int)gridX, (int)gridY);
+    }
 }

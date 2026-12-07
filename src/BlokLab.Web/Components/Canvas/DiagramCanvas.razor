@@ -1,0 +1,161 @@
+@implements IDisposable
+@inject BrowserApi Browser
+@inject EditorState Editor
+
+<svg @ref="_canvas" class="diagram-canvas" aria-label="@Ui.EditorCanvasLabel" role="img" tabindex="0"
+     viewBox="0 0 @SvgNumber(_width) @SvgNumber(_height)"
+     @onwheel="ZoomAtCursor" @onwheel:preventDefault
+     @onpointerdown="BeginPan" @onpointermove="ContinuePan" @onpointerup="EndPan" @onpointercancel="EndPan"
+     @onkeydown="KeyDown" @onkeyup="KeyUp">
+    <defs>
+        <pattern id="diagram-grid" width="2" height="2" patternUnits="userSpaceOnUse">
+            <circle cx="0.12" cy="0.12" r="0.08" class="grid-dot" />
+        </pattern>
+    </defs>
+    <rect class="canvas-background" width="100%" height="100%" />
+    <g transform="@TransformAttribute">
+        <rect x="@GridLeft" y="@GridTop" width="@GridWidth" height="@GridHeight" fill="url(#diagram-grid)" />
+    </g>
+    <text class="canvas-empty" x="@SvgNumber(_width / 2)" y="@SvgNumber(_height / 2)" text-anchor="middle">@Ui.EditorCanvasEmpty</text>
+</svg>
+
+@code {
+    private const double DefaultWidth = 800;
+    private const double DefaultHeight = 600;
+    private readonly CanvasViewState _view = new();
+    private ElementReference _canvas;
+    private double _width = DefaultWidth;
+    private double _height = DefaultHeight;
+    private double _lastPointerX;
+    private double _lastPointerY;
+    private bool _initialized;
+    private bool _isPanning;
+    private bool _spacePressed;
+
+    private string TransformAttribute => $"translate({SvgNumber(_view.Transform.OffsetX)} {_view.Transform.OffsetY.ToString("0.###", CultureInfo.InvariantCulture)}) scale({SvgNumber(_view.Transform.Scale)})";
+    private string GridLeft => SvgNumber(-_view.Transform.OffsetX / _view.Transform.Scale);
+    private string GridTop => SvgNumber(-_view.Transform.OffsetY / _view.Transform.Scale);
+    private string GridWidth => SvgNumber(_width / _view.Transform.Scale);
+    private string GridHeight => SvgNumber(_height / _view.Transform.Scale);
+
+    protected override void OnInitialized() => Editor.Changed += HandleEditorChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            ElementSize size = await Browser.GetElementSizeAsync(_canvas);
+            if (size.Width > 0 && size.Height > 0)
+            {
+                _width = size.Width;
+                _height = size.Height;
+            }
+        }
+        catch (JSException)
+        {
+            // The SVG keeps its default size when browser measurements are unavailable (for example during prerendering).
+        }
+
+        FitView();
+        StateHasChanged();
+    }
+
+    public void Dispose() => Editor.Changed -= HandleEditorChanged;
+
+    private string SvgNumber(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private void FitView()
+    {
+        _view.Fit(Editor.Diagram, _width, _height, padding: 12);
+        _initialized = true;
+    }
+
+    private void ZoomAtCursor(WheelEventArgs args)
+    {
+        EnsureInitialized();
+        _view.ZoomAt(args.DeltaY, args.OffsetX, args.OffsetY);
+    }
+
+    private async Task BeginPan(PointerEventArgs args)
+    {
+        bool middleButton = args.Button == 1;
+        bool spaceDrag = _spacePressed && args.Button == 0;
+        if (!middleButton && !spaceDrag)
+        {
+            return;
+        }
+
+        _isPanning = true;
+        _lastPointerX = args.OffsetX;
+        _lastPointerY = args.OffsetY;
+        try
+        {
+            await Browser.CapturePointerAsync(_canvas, args.PointerId);
+        }
+        catch (JSException)
+        {
+            // Pointer events still pan while the pointer remains over the SVG.
+        }
+    }
+
+    private void ContinuePan(PointerEventArgs args)
+    {
+        if (!_isPanning)
+        {
+            return;
+        }
+
+        _view.PanBy(args.OffsetX - _lastPointerX, args.OffsetY - _lastPointerY);
+        _lastPointerX = args.OffsetX;
+        _lastPointerY = args.OffsetY;
+    }
+
+    private async Task EndPan(PointerEventArgs args)
+    {
+        if (!_isPanning)
+        {
+            return;
+        }
+
+        _isPanning = false;
+        try
+        {
+            await Browser.ReleasePointerAsync(_canvas, args.PointerId);
+        }
+        catch (JSException)
+        {
+            // A lost pointer capture does not affect the view state.
+        }
+    }
+
+    private void KeyDown(KeyboardEventArgs args)
+    {
+        if (args.Code == "Space")
+        {
+            _spacePressed = true;
+        }
+    }
+
+    private void KeyUp(KeyboardEventArgs args)
+    {
+        if (args.Code == "Space")
+        {
+            _spacePressed = false;
+        }
+    }
+
+    private void EnsureInitialized()
+    {
+        if (!_initialized)
+        {
+            FitView();
+        }
+    }
+
+    private void HandleEditorChanged(object? sender, EventArgs eventArgs) => _ = InvokeAsync(StateHasChanged);
+}

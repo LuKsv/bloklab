@@ -16,6 +16,7 @@ public sealed class EditorPageTests : BunitContext
         Services.AddScoped<NotificationCenter>();
         _module = JSInterop.SetupModule("./js/interop.js");
         _module.Setup<string?>("getStorageItem", _ => true).SetResult(null);
+        _module.Setup<ElementSize>("getElementSize", _ => true).SetResult(new ElementSize(800, 600));
         _module.SetupVoid("setStorageItem", _ => true).SetVoidResult();
     }
 
@@ -25,7 +26,7 @@ public sealed class EditorPageTests : BunitContext
         IRenderedComponent<EditorPage> page = Render<EditorPage>();
 
         Assert.Equal(Ui.EditorPaletteLabel, page.Find(".editor-palette h2").TextContent);
-        Assert.Equal(Ui.EditorCanvasLabel, page.Find(".editor-canvas").GetAttribute("aria-label"));
+        Assert.Equal(Ui.EditorCanvasLabel, page.Find(".diagram-canvas").GetAttribute("aria-label"));
         Assert.Equal(Ui.EditorSolutionLabel, page.Find(".editor-solution h2").TextContent);
         Assert.Contains(Ui.EditorPropertiesLabel, page.Find(".editor-status-bar").TextContent, StringComparison.Ordinal);
         Assert.Contains(Ui.EditorStatusLabel, page.Find(".editor-status-bar").TextContent, StringComparison.Ordinal);

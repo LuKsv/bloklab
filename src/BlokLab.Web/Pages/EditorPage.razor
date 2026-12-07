@@ -29,10 +29,7 @@
             </button>
         </aside>
 
-        <section class="editor-canvas" aria-label="@Ui.EditorCanvasLabel">
-            <div class="canvas-grid" aria-hidden="true"></div>
-            <p class="canvas-empty">@Ui.EditorCanvasEmpty</p>
-        </section>
+        <DiagramCanvas />
 
         <aside class="editor-solution @( _solutionVisible ? "" : "solution-collapsed")" aria-label="@Ui.EditorSolutionLabel">
             <header class="solution-panel-header">
