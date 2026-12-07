@@ -12,20 +12,25 @@
          style="@($"--solution-panel-width: {_solutionWidth.ToString(CultureInfo.InvariantCulture)}px")">
         <aside class="editor-palette" aria-label="@Ui.EditorPaletteLabel">
             <h2>@Ui.EditorPaletteLabel</h2>
-            <button type="button" class="palette-tool" aria-pressed="@(Editor.Tool == EditorTool.AddInput ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddInput)">
-                <span class="palette-icon icon-input" aria-hidden="true"></span>@Ui.EditorToolInput
+            <button type="button" class="palette-tool" title="@Ui.EditorToolInputHint" aria-pressed="@(Editor.Tool == EditorTool.AddInput ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddInput)">
+                <img class="palette-icon" src="icons/input.svg" alt="" aria-hidden="true" />
+                <span class="palette-tool-label">@Ui.EditorToolInput</span><kbd>@Ui.EditorToolInputShortcut</kbd>
             </button>
-            <button type="button" class="palette-tool" aria-pressed="@(Editor.Tool == EditorTool.AddOutput ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddOutput)">
-                <span class="palette-icon icon-output" aria-hidden="true"></span>@Ui.EditorToolOutput
+            <button type="button" class="palette-tool" title="@Ui.EditorToolOutputHint" aria-pressed="@(Editor.Tool == EditorTool.AddOutput ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddOutput)">
+                <img class="palette-icon" src="icons/output.svg" alt="" aria-hidden="true" />
+                <span class="palette-tool-label">@Ui.EditorToolOutput</span><kbd>@Ui.EditorToolOutputShortcut</kbd>
             </button>
-            <button type="button" class="palette-tool" aria-pressed="@(Editor.Tool == EditorTool.AddBlock ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBlock)">
-                <span class="palette-icon icon-block" aria-hidden="true"></span>@Ui.EditorToolBlock
+            <button type="button" class="palette-tool" title="@Ui.EditorToolBlockHint" aria-pressed="@(Editor.Tool == EditorTool.AddBlock ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBlock)">
+                <img class="palette-icon" src="icons/block.svg" alt="" aria-hidden="true" />
+                <span class="palette-tool-label">@Ui.EditorToolBlock</span><kbd>@Ui.EditorToolBlockShortcut</kbd>
             </button>
-            <button type="button" class="palette-tool" aria-pressed="@(Editor.Tool == EditorTool.AddSum ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddSum)">
-                <span class="palette-icon icon-sum" aria-hidden="true"></span>@Ui.EditorToolSum
+            <button type="button" class="palette-tool" title="@Ui.EditorToolSumHint" aria-pressed="@(Editor.Tool == EditorTool.AddSum ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddSum)">
+                <img class="palette-icon" src="icons/sum.svg" alt="" aria-hidden="true" />
+                <span class="palette-tool-label">@Ui.EditorToolSum</span><kbd>@Ui.EditorToolSumShortcut</kbd>
             </button>
-            <button type="button" class="palette-tool" aria-pressed="@(Editor.Tool == EditorTool.AddBranch ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBranch)">
-                <span class="palette-icon icon-branch" aria-hidden="true"></span>@Ui.EditorToolBranch
+            <button type="button" class="palette-tool" title="@Ui.EditorToolBranchHint" aria-pressed="@(Editor.Tool == EditorTool.AddBranch ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBranch)">
+                <img class="palette-icon" src="icons/branch.svg" alt="" aria-hidden="true" />
+                <span class="palette-tool-label">@Ui.EditorToolBranch</span><kbd>@Ui.EditorToolBranchShortcut</kbd>
             </button>
         </aside>
 

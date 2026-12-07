@@ -56,6 +56,19 @@
     background: color-mix(in srgb, var(--bl-accent) 10%, var(--bl-surface));
 }
 
+.palette-tool-label {
+    flex: 1;
+}
+
+.palette-tool kbd {
+    padding: 0 var(--bl-space-1);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    color: var(--bl-text-muted);
+    font: inherit;
+    font-size: 0.75rem;
+}
+
 .palette-icon {
     display: inline-grid;
     width: 1.5rem;

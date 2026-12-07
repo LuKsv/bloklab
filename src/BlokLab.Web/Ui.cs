@@ -86,6 +86,17 @@ public static class Ui
     public const string EditorStatusLabel = "Stan";
     public const string EditorStatusEmpty = "Dodaj element do schematu";
 
+    public const string EditorToolInputShortcut = "U";
+    public const string EditorToolOutputShortcut = "Y";
+    public const string EditorToolBlockShortcut = "G";
+    public const string EditorToolSumShortcut = "S";
+    public const string EditorToolBranchShortcut = "H";
+    public const string EditorToolInputHint = "Dodaj wejście (U)";
+    public const string EditorToolOutputHint = "Dodaj wyjście (Y)";
+    public const string EditorToolBlockHint = "Dodaj blok (G)";
+    public const string EditorToolSumHint = "Dodaj sumator (S)";
+    public const string EditorToolBranchHint = "Dodaj rozgałęzienie (H)";
+
     // Text diagram page
     public const string TextPageTitle = "Tekst · BlokLab";
     public const string TextHeading = "Rozwiąż schemat z tekstu";

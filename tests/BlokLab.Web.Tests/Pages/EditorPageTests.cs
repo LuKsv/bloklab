@@ -45,4 +45,29 @@ public sealed class EditorPageTests : BunitContext
         page.Find("#solution-width").Input("420");
         Assert.Equal("420", _module.VerifyInvoke("setStorageItem").Arguments[1]);
     }
+
+    [Fact]
+    public void Render_PaletteToolsHaveSvgIconsLabelsShortcutsAndHints()
+    {
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+        string[] labels = [Ui.EditorToolInput, Ui.EditorToolOutput, Ui.EditorToolBlock, Ui.EditorToolSum, Ui.EditorToolBranch];
+        string[] shortcuts = [Ui.EditorToolInputShortcut, Ui.EditorToolOutputShortcut, Ui.EditorToolBlockShortcut, Ui.EditorToolSumShortcut, Ui.EditorToolBranchShortcut];
+        string[] hints = [Ui.EditorToolInputHint, Ui.EditorToolOutputHint, Ui.EditorToolBlockHint, Ui.EditorToolSumHint, Ui.EditorToolBranchHint];
+        string[] icons = ["input", "output", "block", "sum", "branch"];
+
+        var buttons = page.FindAll(".palette-tool");
+        Assert.Equal(labels.Length, buttons.Count);
+        for (int index = 0; index < buttons.Count; index++)
+        {
+            var button = buttons[index];
+            Assert.Equal(labels[index], button.QuerySelector(".palette-tool-label")?.TextContent);
+            Assert.Equal(shortcuts[index], button.QuerySelector("kbd")?.TextContent);
+            Assert.Equal(hints[index], button.GetAttribute("title"));
+            Assert.Equal($"icons/{icons[index]}.svg", button.QuerySelector("img")?.GetAttribute("src"));
+        }
+
+        buttons[^1].Click();
+        Assert.Equal(EditorTool.AddBranch, Services.GetRequiredService<EditorState>().Tool);
+        Assert.Equal("true", page.FindAll(".palette-tool")[^1].GetAttribute("aria-pressed"));
+    }
 }

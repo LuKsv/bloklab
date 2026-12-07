@@ -16,7 +16,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: przewody z `WireRouter`, groty przy wejściach, kropki rozgałęzień; warstwa przewodów pod elementami.
   Gotowe, gdy: testy bUnit. Sprawdź: sprzężenia idą pod torem głównym, nie przecinają bloków.
 
-- [ ] **EDI-004** Paleta — M3 — po: EDI-002, WEB-004
+- [x] **EDI-004** Paleta — M3 — po: EDI-002, WEB-004
   Zrób: paleta z ikonami SVG, podpisem i literą skrótu (docs/UX.md §1), podpowiedzi po najechaniu; wybrane narzędzie w `EditorState`.
   Gotowe, gdy: test bUnit. Sprawdź: każda ikona ma podpis.
 
