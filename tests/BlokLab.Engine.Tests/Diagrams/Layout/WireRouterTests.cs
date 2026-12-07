@@ -45,12 +45,12 @@ public sealed class WireRouterTests
                 new BranchElement("source", "P1", new GridPoint(10, 0)),
                 new SumElement("target", "S1", new GridPoint(3, 4), [new(Sign.Minus, Side.Top)], Orientation.Right),
                 0,
-                [new(10, 0), new(12, 0), new(12, 6), new(4, 6), new(4, 4)]),
+                [new(10, 0), new(10, 2), new(4, 2), new(4, 4)]),
             CreateCase(
                 new BranchElement("source", "P1", new GridPoint(10, 0)),
                 new SumElement("target", "S1", new GridPoint(3, 2), [new(Sign.Minus, Side.Left)], Orientation.Right),
                 0,
-                [new(10, 0), new(12, 0), new(12, 5), new(1, 5), new(1, 3), new(3, 3)]),
+                [new(10, 0), new(10, 5), new(1, 5), new(1, 3), new(3, 3)]),
         ];
 
         foreach ((Diagram diagram, Wire wire, ImmutableArray<GridPoint> expected) in cases)

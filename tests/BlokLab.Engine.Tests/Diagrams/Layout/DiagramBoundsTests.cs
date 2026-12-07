@@ -10,10 +10,11 @@ public sealed class DiagramBoundsTests
     {
         Diagram diagram = Diagram.Empty
             .AddElement(new BranchElement("source", "P1", new GridPoint(10, 0)))
-            .AddElement(new SumElement("target", "S1", new GridPoint(3, 4), [new(Sign.Minus, Side.Top)], Orientation.Right));
+            .AddElement(new SumElement("target", "S1", new GridPoint(3, 2), [new(Sign.Minus, Side.Left)], Orientation.Right));
         diagram = diagram.Connect(PortRef.Out("source"), PortRef.In("target"));
 
-        Assert.Equal(new GridRectangle(3, 0, 9, 6), DiagramBounds.GetBounds(diagram));
+        // The feedback runs below the sum (y = 5) and enters its left input from x = 1.
+        Assert.Equal(new GridRectangle(1, 0, 9, 5), DiagramBounds.GetBounds(diagram));
     }
 
     [Fact]

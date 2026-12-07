@@ -63,8 +63,8 @@ public sealed class DiagramWireViewTests : BunitContext
         }
 
         ImmutableArray<GridPoint> feedbackRoute = WireRouter.Route(diagram, diagram.Wires[^1]);
-        Assert.Contains(new GridPoint(18, 10), feedbackRoute);
-        Assert.Contains(new GridPoint(3, 10), feedbackRoute);
+        // From the reversed block below the sum straight into its bottom input: an L, no detour.
+        Assert.Equal([new GridPoint(20, 8), new GridPoint(3, 8), new GridPoint(3, 2)], feedbackRoute);
     }
 
     private static bool IntersectsInterior(GridPoint start, GridPoint end, GridRectangle bounds)

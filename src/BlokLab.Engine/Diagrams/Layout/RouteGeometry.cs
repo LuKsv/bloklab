@@ -1,0 +1,73 @@
+using System.Collections.Immutable;
+
+namespace BlokLab.Engine.Diagrams.Layout;
+
+/// <summary>Helpers for orthogonal routes given as point lists.</summary>
+public static class RouteGeometry
+{
+    /// <summary>Removes repeated points and middle points of straight runs; keeps both ends.</summary>
+    public static ImmutableArray<GridPoint> Simplify(IReadOnlyList<GridPoint> points)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        List<GridPoint> result = [];
+        foreach (GridPoint point in points)
+        {
+            if (result.Count > 0 && result[^1] == point)
+            {
+                continue;
+            }
+
+            if (result.Count >= 2 && IsCollinear(result[^2], result[^1], point))
+            {
+                result[^1] = point;
+                continue;
+            }
+
+            result.Add(point);
+        }
+
+        if (result.Count == 1 && points.Count > 1)
+        {
+            result.Add(result[0]);
+        }
+
+        return [.. result];
+    }
+
+    /// <summary>True when some segment of one route lies on a segment of the other with positive length.</summary>
+    public static bool Overlap(ImmutableArray<GridPoint> first, ImmutableArray<GridPoint> second)
+    {
+        for (int i = 0; i + 1 < first.Length; i++)
+        {
+            for (int j = 0; j + 1 < second.Length; j++)
+            {
+                if (SegmentsOverlap(first[i], first[i + 1], second[j], second[j + 1]))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>True when two orthogonal segments are collinear and share a part of positive length.</summary>
+    public static bool SegmentsOverlap(GridPoint a1, GridPoint a2, GridPoint b1, GridPoint b2)
+    {
+        if (a1.Y == a2.Y && b1.Y == b2.Y && a1.Y == b1.Y && a1.X != a2.X && b1.X != b2.X)
+        {
+            return Math.Max(Math.Min(a1.X, a2.X), Math.Min(b1.X, b2.X)) < Math.Min(Math.Max(a1.X, a2.X), Math.Max(b1.X, b2.X));
+        }
+
+        if (a1.X == a2.X && b1.X == b2.X && a1.X == b1.X && a1.Y != a2.Y && b1.Y != b2.Y)
+        {
+            return Math.Max(Math.Min(a1.Y, a2.Y), Math.Min(b1.Y, b2.Y)) < Math.Min(Math.Max(a1.Y, a2.Y), Math.Max(b1.Y, b2.Y));
+        }
+
+        return false;
+    }
+
+    private static bool IsCollinear(GridPoint a, GridPoint b, GridPoint c) =>
+        (a.X == b.X && b.X == c.X && Math.Sign(b.Y - a.Y) == Math.Sign(c.Y - b.Y))
+        || (a.Y == b.Y && b.Y == c.Y && Math.Sign(b.X - a.X) == Math.Sign(c.X - b.X));
+}
