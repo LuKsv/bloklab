@@ -12,10 +12,9 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: `WireRouter.Route(diagram, wire)` → punkty (tylko odcinki poziome i pionowe, na siatce): prosto, „Z” (poziomo-pionowo-poziomo), wejście sumatora od dołu lub góry, sprzężenie „U” (w prawo, w dół do toru, w lewo, w górę do portu).
   Gotowe, gdy: testy geometrii dla 8 typowych układów.
 
-- [!] **LAY-003** Tory sprzężeń bez nakładania — M3 — po: LAY-002
-  Blokada: test wymaga AutoLayout z LAY-006, który zależy od LAY-003; potrzebne jest rozdzielenie kroków albo nowe kryterium testu bez cyklicznej zależności.
+- [ ] **LAY-003** Tory sprzężeń bez nakładania — M3 — po: LAY-002
   Zrób: przydział poziomów torów pod i nad torem głównym tak, by przewody nie leżały na sobie (pętla wewnętrzna bliżej toru głównego), deterministycznie.
-  Gotowe, gdy: dla przykładów 03 i 07 (po auto-układzie) żadne dwa odcinki przewodów się nie pokrywają (test).
+  Gotowe, gdy: dla przykładów 03 i 07 z pozycjami ustawionymi w teście (tor główny w jednym rzędzie, bloki sprzężeń poniżej; bez auto-układu, który powstaje dopiero w LAY-006) żadne dwa odcinki przewodów się nie pokrywają (test).
 
 - [ ] **LAY-004** Omijanie elementów — M3 — po: LAY-003
   Zrób: gdy trasa przecina inny element, wybierz inny poziom toru albo objazd; limit prób; zawsze zwracaj jakąś trasę.

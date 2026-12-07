@@ -57,3 +57,8 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Wybór:** DSL-008 testuje wszystkie przykłady z docs/DSL.md poza pozycją `@Nazwa x,y [odwrócony]`. Ten przykład dochodzi do testów w DSL-007, razem ze składnią. Do tego czasu parser pomija linie `@…` bez błędu.
 - **Dlaczego:** pozycje zależą od siatki układu (LAY-001, M3), a reszta dokumentu da się sprawdzić już w M2. Krok DSL-008 nie musi czekać na edytor.
 - **Odrzucone:** przeniesienie DSL-007 przed LAY-001 (pozycje bez siatki nie mają jeszcze znaczenia).
+
+## D13 (2026-12-07) LAY-003 testowany na pozycjach ustawionych ręcznie
+- **Wybór:** kryterium LAY-003 sprawdza przykłady 03 i 07 z pozycjami ustawionymi w teście, a nie po auto-układzie.
+- **Dlaczego:** auto-układ powstaje w LAY-006, który zależy od LAY-003, więc stare kryterium tworzyło cykl i blokowało cały tor LAY → EDI.
+- **Odrzucone:** podział LAY-006 na dwa kroki (więcej zmian w planie, ten sam efekt).
