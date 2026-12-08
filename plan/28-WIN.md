@@ -34,7 +34,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: zaznaczanie (klik, ramka), przesuwanie, łączenie portów przeciąganiem, rozgałęzienie z przewodu, usuwanie; kursory zależne od narzędzia.
   Gotowe, gdy: testy wyszukiwania elementu pod kursorem (hit-testing); Sprawdź: połączenie dwóch bloków.
 
-- [ ] **WIN-008** Edycja bloków i sumatorów — M3 — po: WIN-007, EDI-014
+- [x] **WIN-008** Edycja bloków i sumatorów — M3 — po: WIN-007, EDI-014
   Zrób: dwuklik otwiera edycję transmitancji (z walidacją i komunikatem po polsku), edycja znaków sumatora, odwracanie elementu, panel właściwości.
   Gotowe, gdy: testy po stronie `Editing`; Sprawdź: zmiana transmitancji bloku odświeża rysunek.
 

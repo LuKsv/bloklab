@@ -21,7 +21,8 @@ namespace BlokLab.WinForms.Canvas;
 /// palette chosen, a half-transparent „ghost” follows the cursor on the grid and a click (or a drop from the palette)
 /// puts the element there (WIN-006). With the selection tool the mouse selects (click, Shift+click, a frame), moves the
 /// selection, connects ports by dragging, starts a branch from a wire and Delete removes the selection (WIN-007); all
-/// through <see cref="EditorState"/>, so every change can be undone.
+/// through <see cref="EditorState"/>, so every change can be undone. A double click on a block opens
+/// <see cref="BlockEditBox"/> under it and a click on a sign of a summing junction changes it (WIN-008).
 /// </summary>
 public sealed class DiagramCanvas : Control, IThemed
 {
@@ -78,7 +79,81 @@ public sealed class DiagramCanvas : Control, IThemed
     /// <summary>Whether a wire is being dragged out of a port or a wire.</summary>
     internal bool IsConnecting => _gesture is Gesture.Connecting or Gesture.Branching;
 
-    /// <summary>What lies under <paramref name="point"/> (client pixels): a port, an element body or a wire, in that order.</summary>
+    /// <summary>The radius of the clickable place around a sign of a summing junction, in grid units (as on the website).</summary>
+    internal const float SumSignHitRadius = 0.55F;
+
+    /// <summary>Where the sign of a summing-junction input on <paramref name="side"/> is drawn, relative to the junction.</summary>
+    internal static PointF SumSignPosition(Side side) => side switch
+    {
+        Side.Top => new PointF(1F, -0.15F),
+        Side.Bottom => new PointF(1F, 2.15F),
+        Side.Right => new PointF(2.15F, 1.3F),
+        _ => new PointF(-0.15F, 1.3F),
+    };
+
+    /// <summary>The open edit box of a block, or null.</summary>
+    public BlockEditBox? BlockEdit { get; private set; }
+
+    /// <summary>Opens the edit box under the block <paramref name="blockId"/> (closing another one); false when it is not a block.</summary>
+    public bool BeginBlockEdit(string blockId)
+    {
+        if (Editor.Diagram.Elements.FirstOrDefault(element => element.Id == blockId) is not BlockElement)
+        {
+            return false;
+        }
+
+        CloseBlockEdit();
+        var box = new BlockEditBox(Editor, blockId);
+        box.Committed += (_, _) => CloseBlockEdit();
+        box.Cancelled += (_, _) => CloseBlockEdit();
+        Theme.Apply(box, _palette);
+        BlockEdit = box;
+        Controls.Add(box);
+        PlaceBlockEdit();
+        box.Focus();
+        return true;
+    }
+
+    /// <summary>Closes the edit box without changing the diagram.</summary>
+    public void CloseBlockEdit()
+    {
+        if (BlockEdit is not { } box)
+        {
+            return;
+        }
+
+        BlockEdit = null;
+        bool hadFocus = box.ContainsFocus;
+        Controls.Remove(box);
+        box.Dispose();
+        if (hadFocus)
+        {
+            Focus();
+        }
+    }
+
+    // Keeps the edit box under its block when the view or the diagram changes.
+    private void PlaceBlockEdit()
+    {
+        if (BlockEdit is not { } box)
+        {
+            return;
+        }
+
+        if (Editor.Diagram.Elements.FirstOrDefault(element => element.Id == box.BlockId) is not BlockElement block)
+        {
+            CloseBlockEdit();
+            return;
+        }
+
+        GridRectangle bounds = new ElementGeometry(block).Bounds;
+        PointF at = GridToScreen(bounds.X, bounds.Y + bounds.Height + 0.4);
+        int x = Math.Clamp((int)at.X, 0, Math.Max(0, ClientSize.Width - box.Width));
+        int y = Math.Clamp((int)at.Y, 0, Math.Max(0, ClientSize.Height - box.Height));
+        box.Location = new Point(x, y);
+    }
+
+    /// <summary>What lies under <paramref name="point"/> (client pixels): a port, a sign of a summing junction, an element body or a wire, in that order.</summary>
     public CanvasHit HitTest(Point point)
     {
         Diagram diagram = Editor.Diagram;
@@ -96,6 +171,26 @@ public sealed class DiagramCanvas : Control, IThemed
                 if (distance <= portReach && distance < best)
                 {
                     (port, best) = (new CanvasHit.Port(candidate.Reference), distance);
+                }
+            }
+        }
+
+        // A sign lies next to the port of its input: the nearer of the two wins.
+        float signReach = Math.Max(SumSignHitRadius * scale, LogicalToDeviceUnits(6));
+        for (int i = diagram.Elements.Length - 1; i >= 0; i--)
+        {
+            if (diagram.Elements[i] is not SumElement sum)
+            {
+                continue;
+            }
+
+            for (int input = 0; input < sum.Inputs.Length; input++)
+            {
+                PointF sign = SumSignPosition(sum.Inputs[input].Side);
+                float distance = Distance(point, GridToScreen(sum.Position.X + sign.X, sum.Position.Y + sign.Y));
+                if (distance <= signReach && distance < best)
+                {
+                    (port, best) = (new CanvasHit.SumSign(sum.Id, input), distance);
                 }
             }
         }
@@ -174,6 +269,9 @@ public sealed class DiagramCanvas : Control, IThemed
                     _gesture = Gesture.Connecting;
                 }
 
+                break;
+            case CanvasHit.SumSign sign:
+                Editor.ToggleSumInputSign(sign.ElementId, sign.InputIndex);
                 break;
             case CanvasHit.Element element:
                 if (shift)
@@ -281,6 +379,7 @@ public sealed class DiagramCanvas : Control, IThemed
         EditorTool.Select => hit switch
         {
             CanvasHit.Port or CanvasHit.Wire => Cursors.Cross,
+            CanvasHit.SumSign => Cursors.Hand,
             CanvasHit.Element => Cursors.SizeAll,
             _ => Cursors.Default,
         },
@@ -426,6 +525,7 @@ public sealed class DiagramCanvas : Control, IThemed
 
         View.Fit(Editor.Diagram, ClientSize.Width, ClientSize.Height, padding: Math.Min(24, (Math.Min(ClientSize.Width, ClientSize.Height) / 2) - 1), maximumScale: MaximumFitScale);
         _fitted = true;
+        PlaceBlockEdit();
         Invalidate();
     }
 
@@ -441,6 +541,7 @@ public sealed class DiagramCanvas : Control, IThemed
     {
         // The website gets about 100 per notch, wheel down positive; Windows gives 120 per notch, wheel up positive.
         View.ZoomAt(-wheelDelta * 100d / SystemInformation.MouseWheelScrollDelta, anchor.X, anchor.Y);
+        PlaceBlockEdit();
         Invalidate();
     }
 
@@ -448,6 +549,7 @@ public sealed class DiagramCanvas : Control, IThemed
     public void PanBy(int dx, int dy)
     {
         View.PanBy(dx, dy);
+        PlaceBlockEdit();
         Invalidate();
     }
 
@@ -504,7 +606,7 @@ public sealed class DiagramCanvas : Control, IThemed
         }
 
         _wasEmpty = empty;
-
+        PlaceBlockEdit();
         Invalidate();
     }
 
@@ -533,6 +635,7 @@ public sealed class DiagramCanvas : Control, IThemed
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        CommitOrCloseBlockEdit();
         Focus();
         if (e.Button == MouseButtons.Middle || (e.Button == MouseButtons.Left && (_spaceDown || Editor.Tool == EditorTool.Pan)))
         {
@@ -542,6 +645,28 @@ public sealed class DiagramCanvas : Control, IThemed
         else if (e.Button == MouseButtons.Left)
         {
             PointerDown(e.Location, (ModifierKeys & Keys.Shift) != 0);
+        }
+    }
+
+    protected override void OnMouseDoubleClick(MouseEventArgs e)
+    {
+        base.OnMouseDoubleClick(e);
+        if (e.Button == MouseButtons.Left)
+        {
+            DoubleClickAt(e.Location);
+        }
+    }
+
+    /// <summary>A double click at <paramref name="point"/>: opens the edit box of the block there (tests call it directly).</summary>
+    internal bool DoubleClickAt(Point point) =>
+        Editor.Tool == EditorTool.Select && HitTest(point) is CanvasHit.Element element && BeginBlockEdit(element.ElementId);
+
+    // A click on the canvas commits the open edit box (as leaving the field on the website); a wrong text is dropped.
+    private void CommitOrCloseBlockEdit()
+    {
+        if (BlockEdit is { } box && !box.Commit())
+        {
+            CloseBlockEdit();
         }
     }
 
@@ -910,14 +1035,8 @@ public sealed class DiagramCanvas : Control, IThemed
         float y = sum.Position.Y;
         foreach (SumInput input in sum.Inputs)
         {
-            (float sx, float sy) = input.Side switch
-            {
-                Side.Top => (1F, -0.15F),
-                Side.Bottom => (1F, 2.15F),
-                Side.Right => (2.15F, 1.3F),
-                _ => (-0.15F, 1.3F),
-            };
-            DrawLabel(g, input.Sign == Sign.Plus ? "+" : "−", x + sx, y + sy, LabelSize * scale);
+            PointF sign = SumSignPosition(input.Side);
+            DrawLabel(g, input.Sign == Sign.Plus ? "+" : "−", x + sign.X, y + sign.Y, LabelSize * scale);
         }
     }
 

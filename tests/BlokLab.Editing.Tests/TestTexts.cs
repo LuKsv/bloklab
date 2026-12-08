@@ -21,6 +21,7 @@ internal static class TestTexts
         EditorHistoryConnectDescription = "EditorHistoryConnectDescription {0} {1}",
         EditorHistoryDeleteDescription = "EditorHistoryDeleteDescription {0}",
         EditorHistoryDeleteWireDescription = "EditorHistoryDeleteWireDescription {0}",
+        EditorHistoryEditBlockDescription = "EditorHistoryEditBlockDescription {0}",
         EditorHistoryEditSumDescription = "EditorHistoryEditSumDescription {0}",
         EditorHistoryFlipDescription = "EditorHistoryFlipDescription {0}",
         EditorHistoryInsertConnectedDescription = "EditorHistoryInsertConnectedDescription {0}",

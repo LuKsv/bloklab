@@ -962,15 +962,13 @@
             return;
         }
 
-        try
+        if (Editor.CommitBlockEdit(block.Id, draft, out string? error))
         {
-            BlockElement updated = block with { Name = draft.Name, Value = draft.Value };
-            Editor.Apply(diagram => diagram.ReplaceElement(updated), string.Format(Ui.EditorHistoryEditBlockDescription, block.Name));
             CancelBlockEdit();
         }
-        catch (DiagramException exception)
+        else
         {
-            _blockEditDraft = draft with { Preview = draft.Preview with { Error = exception.Message, ErrorPosition = 0 } };
+            _blockEditDraft = draft with { Preview = draft.Preview with { Error = error, ErrorPosition = 0 } };
         }
     }
 

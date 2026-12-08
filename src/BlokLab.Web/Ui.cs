@@ -332,6 +332,7 @@ public static class Ui
         EditorHistoryConnectDescription = EditorHistoryConnectDescription,
         EditorHistoryDeleteDescription = EditorHistoryDeleteDescription,
         EditorHistoryDeleteWireDescription = EditorHistoryDeleteWireDescription,
+        EditorHistoryEditBlockDescription = EditorHistoryEditBlockDescription,
         EditorHistoryEditSumDescription = EditorHistoryEditSumDescription,
         EditorHistoryFlipDescription = EditorHistoryFlipDescription,
         EditorHistoryInsertConnectedDescription = EditorHistoryInsertConnectedDescription,

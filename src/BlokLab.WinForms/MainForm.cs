@@ -116,6 +116,8 @@ public sealed class MainForm : Form
         CanvasArea = new Panel { Dock = DockStyle.Fill, AccessibleName = Ui.EditorCanvasLabel, AccessibleRole = AccessibleRole.Pane };
         Canvas = new DiagramCanvas(Editor) { Dock = DockStyle.Fill };
         CanvasArea.Controls.Add(Canvas);
+        Properties = new PropertiesBar(Editor) { Dock = DockStyle.Bottom };
+        CanvasArea.Controls.Add(Properties);
         SolutionPanel = BuildSolutionPanel();
 
         Body = new FlatSplitContainer(p => p.Surface, p => p.Bg)
@@ -210,6 +212,9 @@ public sealed class MainForm : Form
 
     /// <summary>The area of the canvas (the canvas itself comes in WIN-005).</summary>
     public Panel CanvasArea { get; }
+
+    /// <summary>The properties of the selected element, under the canvas.</summary>
+    public PropertiesBar Properties { get; }
 
     /// <summary>The canvas with the diagram (WIN-005).</summary>
     public DiagramCanvas Canvas { get; }

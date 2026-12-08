@@ -49,6 +49,9 @@ public sealed record EditorTexts
     /// <summary>Text for <c>EditorHistoryDeleteWireDescription</c>.</summary>
     public required string EditorHistoryDeleteWireDescription { get; init; }
 
+    /// <summary>Text for <c>EditorHistoryEditBlockDescription</c>.</summary>
+    public required string EditorHistoryEditBlockDescription { get; init; }
+
     /// <summary>Text for <c>EditorHistoryEditSumDescription</c>.</summary>
     public required string EditorHistoryEditSumDescription { get; init; }
 

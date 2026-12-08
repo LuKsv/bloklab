@@ -657,7 +657,54 @@ public sealed class EditorState(EditorTexts texts)
         }
     }
 
-    /// <summary>Changes a block's transfer expression after parsing it successfully.</summary>
+    /// <summary>
+    /// Commits the edit box of a block („name = value”, as typed after a double click) as one undoable change; an invalid
+    /// draft or a name that is taken leaves the diagram unchanged and returns the Polish message.
+    /// </summary>
+    /// <param name="blockId">Identifier of the edited block.</param>
+    /// <param name="draft">The parsed edit text (<see cref="BlockEditDraft.Parse"/>).</param>
+    /// <param name="error">The Polish message when nothing was changed, or null.</param>
+    /// <returns>Whether the block now has the drafted name and value.</returns>
+    public bool CommitBlockEdit(string blockId, BlockEditDraft draft, out string? error)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        if (Diagram.Elements.FirstOrDefault(candidate => candidate.Id == blockId) is not BlockElement block)
+        {
+            error = _texts.EditorElementMissing;
+            return false;
+        }
+
+        if (!draft.IsValid)
+        {
+            error = draft.Preview.Error;
+            return false;
+        }
+
+        if (block.Name == draft.Name && block.Value == draft.Value)
+        {
+            error = null;
+            return true;
+        }
+
+        try
+        {
+            BlockElement updated = block with { Name = draft.Name, Value = draft.Value };
+            Apply(diagram => diagram.ReplaceElement(updated), string.Format(_texts.EditorHistoryEditBlockDescription, block.Name));
+            error = null;
+            return true;
+        }
+        catch (DiagramException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+    }
+
+    /// <summary>Sets or clears the transfer value of a block, validating it like the edit box does.</summary>
+    /// <param name="elementId">Identifier of the block.</param>
+    /// <param name="value">The new value, or null/blank for a symbolic block.</param>
+    /// <param name="error">The Polish validation message, or null.</param>
+    /// <returns>Whether the value is now as requested.</returns>
     public bool SetBlockValue(string elementId, string? value, out string? error)
     {
         if (Diagram.Elements.FirstOrDefault(candidate => candidate.Id == elementId) is not BlockElement block)

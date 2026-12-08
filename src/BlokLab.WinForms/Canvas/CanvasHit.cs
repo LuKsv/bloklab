@@ -2,7 +2,7 @@ using BlokLab.Engine.Diagrams;
 
 namespace BlokLab.WinForms.Canvas;
 
-/// <summary>What lies under the mouse on the canvas (most specific first: a port, an element, a wire).</summary>
+/// <summary>What lies under the mouse on the canvas (most specific first: a port, a sign of a summing junction, an element, a wire).</summary>
 public abstract record CanvasHit
 {
     // Only the nested records derive from CanvasHit.
@@ -15,6 +15,9 @@ public abstract record CanvasHit
 
     /// <summary>A port of an element.</summary>
     public sealed record Port(PortRef Reference) : CanvasHit;
+
+    /// <summary>The sign of input <paramref name="InputIndex"/> of the summing junction <paramref name="ElementId"/> (a click changes it).</summary>
+    public sealed record SumSign(string ElementId, int InputIndex) : CanvasHit;
 
     /// <summary>An element (its body).</summary>
     public sealed record Element(string ElementId) : CanvasHit;
