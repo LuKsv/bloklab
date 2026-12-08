@@ -36,6 +36,7 @@
             <DiagramElementView @key="element.Id" Element="element" OnPointerDown="args => BeginElementMove(element.Id, args)"
                                 OnPortPointerDown="BeginPortConnection" OnDoubleClick="args => BeginBlockEdit(element)"
                                 OnSumSignClick="index => ToggleSumSign(element.Id, index)"
+                                OnContextMenu="() => OpenContextMenu(element.Id, focusFirst: false)"
                                 ValidTargets="ValidConnectionTargets" />
         }
         @if (PreviewElement is Element preview)
@@ -67,6 +68,11 @@
                     }
                 </div>
             </foreignObject>
+        }
+        @if (_contextMenuPosition is GridPoint contextMenuPosition && ContextMenuCommands is { Count: > 0 } contextCommands)
+        {
+            <ElementContextMenu Position="contextMenuPosition" Commands="contextCommands" FocusFirst="_contextMenuFocusFirst"
+                                OnChoose="RunContextCommand" OnClose="CloseContextMenu" />
         }
         @if (SelectionRectangle is GridRectangle selectionRectangle)
         {
@@ -147,6 +153,8 @@
     private (double X, double Y)? _connectionPointer;
     private long _connectionPointerId;
     private GridPoint? _quickMenuPosition;
+    private GridPoint? _contextMenuPosition;
+    private bool _contextMenuFocusFirst;
     private (string WireId, GridPoint Position)? _pendingWireBranch;
     private (double X, double Y)? _wirePointerStart;
     private bool _wireWasDragged;
@@ -253,6 +261,7 @@
 
     private async Task BeginPan(PointerEventArgs args)
     {
+        _contextMenuPosition = null;
         RememberPointerPosition(args.OffsetX, args.OffsetY);
         if (_pendingMoveElementId is not null && args.Button == 0)
         {
@@ -645,7 +654,18 @@
 
     private async Task KeyDown(KeyboardEventArgs args)
     {
-        if (args.CtrlKey && string.Equals(args.Key, "c", StringComparison.OrdinalIgnoreCase))
+        if (args.Key == "ContextMenu" || (args.ShiftKey && args.Key == "F10"))
+        {
+            if (Editor.Selection.Count > 0)
+            {
+                OpenContextMenu(Editor.Selection.Order(StringComparer.Ordinal).First(), focusFirst: true);
+            }
+        }
+        else if (args.Key == "Escape" && _contextMenuPosition is not null)
+        {
+            CloseContextMenu();
+        }
+        else if (args.CtrlKey && string.Equals(args.Key, "c", StringComparison.OrdinalIgnoreCase))
         {
             string? script = Editor.CopySelection();
             if (script is not null && !await Browser.CopyTextAsync(script))
@@ -798,6 +818,98 @@
     private Task QuickMenuKeyDown(EditorTool tool, KeyboardEventArgs args) => args.Key is "Enter" or " "
         ? ChooseQuickMenuItem(tool)
         : Task.CompletedTask;
+
+    private Element[] SelectedElements => [.. Editor.Diagram.Elements.Where(element => Editor.Selection.Contains(element.Id))];
+
+    // Commands in the order of docs/plan: Usuń, Odwróć, Duplikuj, Edytuj, Dodaj wejście sumatora; only those that apply are shown.
+    private List<ContextMenuCommand> ContextMenuCommands
+    {
+        get
+        {
+            Element[] selected = SelectedElements;
+            List<ContextMenuCommand> commands = [];
+            if (selected.Length == 0)
+            {
+                return commands;
+            }
+
+            commands.Add(new("delete", Ui.EditorContextDelete));
+            if (selected.Any(element => element is BlockElement or SumElement))
+            {
+                commands.Add(new("flip", Ui.EditorContextFlip));
+            }
+
+            commands.Add(new("duplicate", Ui.EditorContextDuplicate));
+            if (selected is [BlockElement])
+            {
+                commands.Add(new("edit", Ui.EditorContextEdit));
+            }
+
+            if (selected is [SumElement { Inputs.Length: < 4 }])
+            {
+                commands.Add(new("add-sum-input", Ui.EditorContextAddSumInput));
+            }
+
+            return commands;
+        }
+    }
+
+    private void OpenContextMenu(string elementId, bool focusFirst)
+    {
+        if (Editor.Tool != EditorTool.Select)
+        {
+            Editor.SetTool(EditorTool.Select);
+        }
+
+        if (!Editor.Selection.Contains(elementId))
+        {
+            Editor.SelectElement(elementId);
+        }
+
+        Element? element = Editor.Diagram.Elements.FirstOrDefault(item => item.Id == elementId);
+        if (element is null)
+        {
+            return;
+        }
+
+        GridRectangle bounds = new ElementGeometry(element).Bounds;
+        _contextMenuPosition = new GridPoint(bounds.X + bounds.Width + 1, bounds.Y);
+        _contextMenuFocusFirst = focusFirst;
+    }
+
+    private void CloseContextMenu()
+    {
+        _contextMenuPosition = null;
+        _ = _canvas.FocusAsync();
+    }
+
+    private void RunContextCommand(string id)
+    {
+        Element[] selected = SelectedElements;
+        _contextMenuPosition = null;
+        switch (id)
+        {
+            case "delete":
+                Editor.DeleteSelection();
+                break;
+            case "flip":
+                Editor.FlipSelectedElements();
+                break;
+            case "duplicate":
+                if (!Editor.DuplicateSelection(out string? error))
+                {
+                    Notifications.ShowInformation(error ?? Ui.EditorClipboardEmpty);
+                }
+
+                break;
+            case "edit" when selected is [BlockElement block]:
+                BeginBlockEdit(block);
+                break;
+            case "add-sum-input" when selected is [SumElement sum]:
+                Editor.SetSumInputCount(sum.Id, sum.Inputs.Length + 1, confirmDisconnect: false, out _);
+                break;
+        }
+    }
 
     private void BeginBlockEdit(Element element)
     {

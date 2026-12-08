@@ -108,7 +108,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: pomiar (licznik klatek w trybie Debug); `@key`, `ShouldRender`, osobna warstwa przewodów, przeliczanie tylko dotkniętych przewodów, ograniczenie zdarzeń ruchu wskaźnika do jednego na klatkę.
   Gotowe, gdy: przeciąganie przy 40 elementach bez widocznych zacięć (opisz pomiar w odpowiedzi).
 
-- [ ] **EDI-027** Menu kontekstowe — M3 — po: EDI-016
+- [x] **EDI-027** Menu kontekstowe — M3 — po: EDI-016
   Zrób: prawy przycisk: Usuń, Odwróć, Duplikuj, Edytuj, Dodaj wejście sumatora; z klawiatury: klawisz menu.
   Gotowe, gdy: test bUnit.
 

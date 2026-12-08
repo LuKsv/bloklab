@@ -1,0 +1,31 @@
+.context-menu-background {
+    fill: var(--bl-surface);
+    stroke: var(--bl-border);
+    stroke-width: 0.08;
+    filter: drop-shadow(0 0.12rem 0.2rem rgb(0 0 0 / 18%));
+}
+
+.context-menu-item {
+    cursor: pointer;
+}
+
+.context-menu-item rect {
+    fill: var(--bl-surface);
+}
+
+.context-menu-item:hover rect,
+.context-menu-item:focus rect {
+    fill: var(--bl-bg);
+    stroke: var(--bl-accent);
+    stroke-width: 0.06;
+}
+
+.context-menu-item:focus {
+    outline: none;
+}
+
+.context-menu-item text {
+    fill: var(--bl-text);
+    font: 0.9px system-ui, sans-serif;
+    pointer-events: none;
+}

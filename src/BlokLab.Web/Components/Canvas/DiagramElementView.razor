@@ -4,7 +4,8 @@
 @inject EditorState Editor
 
 <g class="diagram-element @(Editor.Selection.Contains(Element.Id) ? "selected" : "")" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)" @onpointerdown="SelectElement"
-   @ondblclick="args => OnDoubleClick.InvokeAsync(args)" @ondblclick:stopPropagation>
+   @ondblclick="args => OnDoubleClick.InvokeAsync(args)" @ondblclick:stopPropagation
+   @oncontextmenu="args => OnContextMenu.InvokeAsync(args)" @oncontextmenu:preventDefault @oncontextmenu:stopPropagation>
     @if (Element is BlockElement block)
     {
         <g class="diagram-block" data-orientation="@block.Orientation">
@@ -70,6 +71,10 @@
     /// <summary>Called when a user opens an element for editing.</summary>
     [Parameter]
     public EventCallback<MouseEventArgs> OnDoubleClick { get; set; }
+
+    /// <summary>Called when the user asks for the element's context menu (right mouse button).</summary>
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnContextMenu { get; set; }
 
     /// <summary>Called when a user toggles one summing-junction input sign.</summary>
     [Parameter]

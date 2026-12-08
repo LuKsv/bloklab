@@ -1,0 +1,79 @@
+@* Context menu drawn in diagram (grid) coordinates, next to the element it belongs to. *@
+<g class="context-menu" transform="translate(@SvgNumber(Position.X) @SvgNumber(Position.Y))" role="menu" aria-label="@Ui.EditorContextMenuLabel"
+   @onpointerdown:stopPropagation @onpointerup:stopPropagation @oncontextmenu:preventDefault @oncontextmenu:stopPropagation>
+    <rect class="context-menu-background" x="0" y="0" width="@SvgNumber(Width)" height="@SvgNumber(Commands.Count * ItemHeight + 2 * Padding)" rx="0.25" />
+    @foreach ((ContextMenuCommand command, int index) in Commands.Select((item, position) => (item, position)))
+    {
+        <g class="context-menu-item" role="menuitem" tabindex="0" aria-label="@command.Label" data-command="@command.Id"
+           @ref="_items[index]"
+           @onclick="() => OnChoose.InvokeAsync(command.Id)"
+           @onkeydown="args => ItemKeyDown(command.Id, args)" @onkeydown:preventDefault @onkeydown:stopPropagation>
+            <rect x="@SvgNumber(Padding)" y="@SvgNumber(Top(index))" width="@SvgNumber(Width - 2 * Padding)" height="@SvgNumber(ItemHeight - 0.2)" rx="0.15" />
+            <text x="@SvgNumber(Padding + 0.3)" y="@SvgNumber(Top(index) + 1.05)">@command.Label</text>
+        </g>
+    }
+</g>
+
+@code {
+    private const double ItemHeight = 1.6;
+    private const double Padding = 0.15;
+    private const double Width = 9.6;
+    private ElementReference[] _items = [];
+    private bool _focusPending;
+
+    /// <summary>Top-left corner of the menu in grid coordinates.</summary>
+    [Parameter, EditorRequired] public GridPoint Position { get; set; }
+
+    /// <summary>Commands available for the current selection, in display order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ContextMenuCommand> Commands { get; set; } = [];
+
+    /// <summary>Whether the first command gets keyboard focus (menu opened with the keyboard).</summary>
+    [Parameter] public bool FocusFirst { get; set; }
+
+    /// <summary>Called with the id of the chosen command.</summary>
+    [Parameter] public EventCallback<string> OnChoose { get; set; }
+
+    /// <summary>Called when the menu is dismissed with Escape.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_items.Length != Commands.Count)
+        {
+            _items = new ElementReference[Commands.Count];
+        }
+
+        _focusPending = FocusFirst;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _focusPending && _items.Length > 0)
+        {
+            _focusPending = false;
+            await _items[0].FocusAsync();
+        }
+    }
+
+    private async Task ItemKeyDown(string id, KeyboardEventArgs args)
+    {
+        if (args.Key is "Enter" or " ")
+        {
+            await OnChoose.InvokeAsync(id);
+        }
+        else if (args.Key == "Escape")
+        {
+            await OnClose.InvokeAsync();
+        }
+        else if (args.Key is "ArrowDown" or "ArrowUp" && _items.Length > 0)
+        {
+            int current = Commands.ToList().FindIndex(command => command.Id == id);
+            int next = (current + (args.Key == "ArrowDown" ? 1 : _items.Length - 1)) % _items.Length;
+            await _items[next].FocusAsync();
+        }
+    }
+
+    private static double Top(int index) => Padding + index * ItemHeight;
+
+    private static string SvgNumber(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+}

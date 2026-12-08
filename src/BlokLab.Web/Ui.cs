@@ -175,6 +175,13 @@ public static class Ui
     public const string EditorCanvasLabel = "Płótno schematu";
     public const string EditorCanvasEmpty = "Zacznij od wejścia: naciśnij U albo przeciągnij Wejście z palety. Możesz też otworzyć przykład.";
     public const string EditorCanvasEmptyOpenExample = "Otwórz przykład";
+    public const string EditorContextMenuLabel = "Menu elementu";
+    public const string EditorContextDelete = "Usuń";
+    public const string EditorContextFlip = "Odwróć";
+    public const string EditorContextDuplicate = "Duplikuj";
+    public const string EditorContextEdit = "Edytuj";
+    public const string EditorContextAddSumInput = "Dodaj wejście sumatora";
+    public const string ShortcutContextMenu = "Menu elementu (także prawy przycisk myszy)";
     public const string EditorFrameCounter = "{0} klatek/s";
     public const string EditorCanvasFit = "Dopasuj cały schemat do widoku";
     public const string EditorCanvasFitShort = "Dopasuj";
