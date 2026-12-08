@@ -113,4 +113,23 @@ public sealed class ElementContextMenuTests : BunitContext
 
         Assert.Empty(canvas.FindAll("g.context-menu"));
     }
+
+    [Fact]
+    public void ClickOnWire_SelectsIt_DeleteRemovesIt()
+    {
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        string gId = Named("G1").Id;
+        Wire wire = _editor.Diagram.Wires.Single(candidate => candidate.From.ElementId == gId);
+
+        canvas.Find($"path.diagram-wire-hit[data-wire-id='{wire.Id}']").PointerDown(new Microsoft.AspNetCore.Components.Web.PointerEventArgs { Button = 0, PointerId = 3, OffsetX = 10, OffsetY = 10 });
+        canvas.Find("svg").PointerUp(new Microsoft.AspNetCore.Components.Web.PointerEventArgs { Button = 0, PointerId = 3, OffsetX = 10, OffsetY = 10 });
+
+        Assert.Equal(wire.Id, _editor.SelectedWireId);
+        Assert.Contains("selected", canvas.Find($"path.diagram-wire[data-wire-id='{wire.Id}']").ClassList);
+
+        canvas.Find("svg").KeyDown("Delete");
+
+        Assert.DoesNotContain(_editor.Diagram.Wires, candidate => candidate.Id == wire.Id);
+        Assert.Empty(canvas.FindAll($"path.diagram-wire[data-wire-id='{wire.Id}']"));
+    }
 }

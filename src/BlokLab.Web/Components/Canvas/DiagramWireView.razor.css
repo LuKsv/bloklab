@@ -18,3 +18,7 @@
     stroke: var(--bl-accent);
     stroke-width: 0.18;
 }
+
+.diagram-wire-hit:hover + .diagram-wire:not(.selected) {
+    stroke: var(--bl-accent);
+}

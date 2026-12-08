@@ -255,10 +255,10 @@ public sealed class EditorState
         SelectElement(elements[next].Id);
     }
 
-    /// <summary>Deletes the selected elements and their connected wires as one undoable edit.</summary>
+    /// <summary>Deletes the selected elements with their wires, and the selected wire, as one undoable edit.</summary>
     public void DeleteSelection()
     {
-        if (_selection.IsEmpty)
+        if (_selection.IsEmpty && _selectedWireId is null)
         {
             return;
         }
@@ -268,6 +268,11 @@ public sealed class EditorState
             .Select(element => element.Id)
             .ToArray();
         Diagram changed = Diagram;
+        if (_selectedWireId is string wireId && changed.Wires.Any(wire => wire.Id == wireId))
+        {
+            changed = changed.Disconnect(wireId);
+        }
+
         foreach (string elementId in selectedIds)
         {
             if (changed.Elements.Any(element => element.Id == elementId))
@@ -277,7 +282,7 @@ public sealed class EditorState
         }
 
         changed = RemoveUnneededBranches(changed);
-        Apply(_ => changed, Ui.EditorHistoryDeleteDescription);
+        Apply(_ => changed, selectedIds.Length == 0 ? Ui.EditorHistoryDeleteWireDescription : Ui.EditorHistoryDeleteDescription);
     }
 
     /// <summary>Starts a wire connection from an output port or an unconnected input port.</summary>

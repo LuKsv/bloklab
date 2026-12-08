@@ -55,7 +55,7 @@ public static class Ui
     public const string ShortcutEditBlock = "Edytuj zaznaczony blok";
     public const string ShortcutFlip = "Odwróć blok";
     public const string ShortcutMove = "Przesuń o 1 kratkę (z Shift o 5)";
-    public const string ShortcutDelete = "Usuń zaznaczone";
+    public const string ShortcutDelete = "Usuń zaznaczone elementy albo przewód";
     public const string ShortcutCopy = "Kopiuj";
     public const string ShortcutPaste = "Wklej";
     public const string ShortcutDuplicate = "Duplikuj";
@@ -70,6 +70,7 @@ public static class Ui
     public const string EditorHistoryAddDescription = "Dodaj {0}";
     public const string EditorHistoryMoveDescription = "przesunięcie {0}";
     public const string EditorHistoryDeleteDescription = "Usuń zaznaczone elementy";
+    public const string EditorHistoryDeleteWireDescription = "Usuń przewód";
     public const string EditorUndoShortcut = "Ctrl+Z";
     public const string EditorRedoShortcut = "Ctrl+Y";
     public const string EditorRedoShiftShortcut = "Ctrl+Shift+Z";

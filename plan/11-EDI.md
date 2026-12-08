@@ -112,7 +112,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: prawy przycisk: Usuń, Odwróć, Duplikuj, Edytuj, Dodaj wejście sumatora; z klawiatury: klawisz menu.
   Gotowe, gdy: test bUnit.
 
-- [ ] **EDI-028** Przewody: zaznaczanie i usuwanie — M3 — po: EDI-008
+- [x] **EDI-028** Przewody: zaznaczanie i usuwanie — M3 — po: EDI-008
   Zrób: klik w przewód zaznacza go (szerszy niewidoczny obszar trafienia), Delete usuwa.
   Gotowe, gdy: testy.
 
