@@ -17,7 +17,9 @@ namespace BlokLab.WinForms.Canvas;
 /// grid, blocks with rounded corners and their formula, summing junctions with signs, branch dots, input and output
 /// arrows and wires routed by <see cref="WireRouter"/> with arrow heads. Positions and routes come from
 /// <c>Engine.Diagrams.Layout</c>; sizes are in grid units, the same numbers the website's SVG uses. The view zooms with
-/// the mouse wheel around the cursor and pans with the middle button (or Space and drag).
+/// the mouse wheel around the cursor and pans with the middle button (or Space and drag). With a placement tool of the
+/// palette chosen, a half-transparent „ghost” follows the cursor on the grid and a click (or a drop from the palette)
+/// puts the element there (WIN-006).
 /// </summary>
 public sealed class DiagramCanvas : Control, IThemed
 {
@@ -49,6 +51,14 @@ public sealed class DiagramCanvas : Control, IThemed
     private bool _fitted;
     private Point? _panFrom;
     private bool _spaceDown;
+    private GridPoint? _previewPosition;
+    private bool _wasEmpty = true;
+
+    /// <summary>The data format of a palette tool dragged onto the canvas.</summary>
+    public const string ToolDataFormat = "BlokLab.EditorTool";
+
+    // The website shows the element being placed at 45 % opacity.
+    private const int GhostAlpha = 115;
 
     /// <summary>A canvas showing the diagram of <paramref name="editor"/>.</summary>
     public DiagramCanvas(EditorState editor)
@@ -59,6 +69,91 @@ public sealed class DiagramCanvas : Control, IThemed
         AccessibleName = Ui.EditorCanvasLabel;
         AccessibleRole = AccessibleRole.Graphic;
         Editor.Changed += OnEditorChanged;
+        AllowDrop = true;
+    }
+
+    /// <summary>The element that would be placed where the cursor is (the ghost), or null.</summary>
+    public Element? Preview => _previewPosition is GridPoint position ? Editor.CreatePreviewElement(position) : null;
+
+    /// <summary>Shows the ghost of the current placement tool at the grid point under <paramref name="point"/>; null hides it.</summary>
+    public void PreviewAt(Point? point)
+    {
+        GridPoint? position = point is Point p && Editor.CreatePreviewElement(default) is not null ? ScreenToGrid(p) : null;
+        if (position != _previewPosition)
+        {
+            _previewPosition = position;
+            Invalidate();
+        }
+    }
+
+    /// <summary>Places an element of the current placement tool at the grid point under <paramref name="point"/>; null when the tool places nothing.</summary>
+    public Element? PlaceAt(Point point)
+    {
+        if (Editor.CreatePreviewElement(default) is null)
+        {
+            return null;
+        }
+
+        Element placed = Editor.PlaceElement(ScreenToGrid(point));
+        _previewPosition = null;
+        return placed;
+    }
+
+    /// <summary>Drops <paramref name="tool"/> from the palette at <paramref name="point"/>: chooses the tool and places its element.</summary>
+    public Element? DropTool(EditorTool tool, Point point)
+    {
+        Editor.SetTool(tool);
+        return PlaceAt(point);
+    }
+
+    private static EditorTool? ToolOf(IDataObject? data) =>
+        data?.GetData(ToolDataFormat) is string name && Enum.TryParse(name, out EditorTool tool) ? tool : null;
+
+    protected override void OnDragEnter(DragEventArgs drgevent)
+    {
+        base.OnDragEnter(drgevent);
+        OnDragOver(drgevent);
+    }
+
+    protected override void OnDragOver(DragEventArgs drgevent)
+    {
+        base.OnDragOver(drgevent);
+        if (ToolOf(drgevent.Data) is EditorTool tool)
+        {
+            drgevent.Effect = DragDropEffects.Copy;
+            if (Editor.Tool != tool)
+            {
+                Editor.SetTool(tool);
+            }
+
+            PreviewAt(PointToClient(new Point(drgevent.X, drgevent.Y)));
+        }
+        else
+        {
+            drgevent.Effect = DragDropEffects.None;
+        }
+    }
+
+    protected override void OnDragDrop(DragEventArgs drgevent)
+    {
+        base.OnDragDrop(drgevent);
+        if (ToolOf(drgevent.Data) is EditorTool tool)
+        {
+            DropTool(tool, PointToClient(new Point(drgevent.X, drgevent.Y)));
+            Focus();
+        }
+    }
+
+    protected override void OnDragLeave(EventArgs e)
+    {
+        base.OnDragLeave(e);
+        PreviewAt(null);
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        PreviewAt(null);
     }
 
     /// <summary>The editor whose diagram is drawn.</summary>
@@ -152,12 +247,15 @@ public sealed class DiagramCanvas : Control, IThemed
 
     private void OnEditorChanged(object? sender, EventArgs e)
     {
-        // The first drawing (or a fresh one after „Nowy schemat”) is fitted; edits keep the view where it is.
-        if (!_fitted || Editor.Diagram.Elements.IsEmpty)
+        // The first drawing, and a diagram that has just become empty („Nowy schemat”), are fitted; edits keep the view.
+        bool empty = Editor.Diagram.Elements.IsEmpty;
+        if (!_fitted || (empty && !_wasEmpty))
         {
             _fitted = false;
             FitToView();
         }
+
+        _wasEmpty = empty;
 
         Invalidate();
     }
@@ -193,6 +291,10 @@ public sealed class DiagramCanvas : Control, IThemed
             _panFrom = e.Location;
             Cursor = Cursors.SizeAll;
         }
+        else if (e.Button == MouseButtons.Left)
+        {
+            PlaceAt(e.Location);
+        }
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -202,6 +304,10 @@ public sealed class DiagramCanvas : Control, IThemed
         {
             PanBy(e.X - from.X, e.Y - from.Y);
             _panFrom = e.Location;
+        }
+        else
+        {
+            PreviewAt(e.Location);
         }
     }
 
@@ -253,7 +359,12 @@ public sealed class DiagramCanvas : Control, IThemed
         Diagram diagram = Editor.Diagram;
         if (diagram.Elements.IsEmpty)
         {
-            DrawEmptyHint(g);
+            if (Preview is null)
+            {
+                DrawEmptyHint(g);
+            }
+
+            DrawGhost(g, diagram, scale);
             return;
         }
 
@@ -269,6 +380,33 @@ public sealed class DiagramCanvas : Control, IThemed
         foreach (Element element in diagram.Elements)
         {
             DrawElement(g, diagram, element, scale, Editor.Selection.Contains(element.Id));
+        }
+
+        DrawGhost(g, diagram, scale);
+    }
+
+    // The element being placed, half transparent, in the palette colours with an alpha channel.
+    private void DrawGhost(Graphics g, Diagram diagram, float scale)
+    {
+        if (Preview is not Element ghost)
+        {
+            return;
+        }
+
+        ThemePalette solid = _palette;
+        _palette = solid with
+        {
+            Surface = Color.FromArgb(GhostAlpha, solid.Surface),
+            Text = Color.FromArgb(GhostAlpha, solid.Text),
+            TextMuted = Color.FromArgb(GhostAlpha, solid.TextMuted),
+        };
+        try
+        {
+            DrawElement(g, diagram, ghost, scale, selected: false);
+        }
+        finally
+        {
+            _palette = solid;
         }
     }
 
@@ -493,6 +631,7 @@ public sealed class DiagramCanvas : Control, IThemed
     private void DrawPorts(Graphics g, Diagram diagram, Element element, float scale)
     {
         var geometry = new ElementGeometry(element);
+        bool inDiagram = diagram.Elements.Any(e => e.Id == element.Id); // the ghost is not in the diagram: its ports are free
         float r = PortRadius * scale;
         if (r < 1.5F)
         {
@@ -507,9 +646,9 @@ public sealed class DiagramCanvas : Control, IThemed
         {
             GridPoint position = geometry.PortPosition(port.Reference);
             PointF center = GridToScreen(position.X, position.Y);
-            bool isConnected = port.Reference.Direction == PortDirection.Input
+            bool isConnected = inDiagram && (port.Reference.Direction == PortDirection.Input
                 ? diagram.IncomingWire(port.Reference) is not null
-                : !diagram.OutgoingWires(port.Reference).IsEmpty;
+                : !diagram.OutgoingWires(port.Reference).IsEmpty);
             RectangleF circle = new(center.X - r, center.Y - r, 2 * r, 2 * r);
             g.FillEllipse(isConnected ? connected : free, circle);
             g.DrawEllipse(isConnected ? connectedOutline : freeOutline, circle);

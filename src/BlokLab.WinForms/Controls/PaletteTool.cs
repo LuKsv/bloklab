@@ -16,6 +16,7 @@ public sealed class PaletteTool : Control, IThemed
     private ThemePalette _palette = Theme.Light;
     private bool _checked;
     private bool _hover;
+    private Point? _pressedAt;
 
     /// <summary>A palette button for <paramref name="tool"/>.</summary>
     public PaletteTool(EditorTool tool, string iconName, string label, string shortcut, string hint)
@@ -78,6 +79,47 @@ public sealed class PaletteTool : Control, IThemed
     {
         Size text = TextRenderer.MeasureText(Label, Font);
         return new Size(Math.Max(LogicalToDeviceUnits(72), text.Width + LogicalToDeviceUnits(16)), LogicalToDeviceUnits(30) + text.Height + LogicalToDeviceUnits(10));
+    }
+
+    /// <summary>Raised when the user starts dragging the tool out of the palette (before the drag begins).</summary>
+    public event EventHandler? DragStarting;
+
+    /// <summary>The data a drag of this tool carries (the canvas accepts it, see <see cref="Canvas.DiagramCanvas.ToolDataFormat"/>).</summary>
+    public DataObject DragData()
+    {
+        var data = new DataObject();
+        data.SetData(Canvas.DiagramCanvas.ToolDataFormat, Tool.ToString());
+        return data;
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.Button == MouseButtons.Left)
+        {
+            _pressedAt = e.Location;
+        }
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (_pressedAt is Point start && e.Button == MouseButtons.Left)
+        {
+            Size drag = SystemInformation.DragSize;
+            if (Math.Abs(e.X - start.X) > drag.Width / 2 || Math.Abs(e.Y - start.Y) > drag.Height / 2)
+            {
+                _pressedAt = null;
+                DragStarting?.Invoke(this, EventArgs.Empty);
+                DoDragDrop(DragData(), DragDropEffects.Copy);
+            }
+        }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        _pressedAt = null;
     }
 
     /// <summary>Clicks the button from code (as a mouse click or Space/Enter would).</summary>

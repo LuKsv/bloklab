@@ -26,7 +26,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: kontrolka `DiagramCanvas` (podwójne buforowanie, `OnPaint`, wygładzanie krawędzi): delikatna siatka, bloki z zaokrąglonymi rogami i wzorem, sumatory ze znakami, rozgałęzienia, przewody z `WireRouter`, groty strzałek, wejście i wyjście; powiększanie i przesuwanie widoku. Pozycje i trasy z `Engine.Diagrams.Layout`, bez własnej geometrii; grubości linii, kolory i rozmiary z tokenów (docs/UX.md §9.1).
   Gotowe, gdy: przykłady z `examples/` rysują się czytelnie; testy transformacji współrzędnych (ekran ↔ siatka); Sprawdź: przykład 07 w Forms i na stronie obok siebie wygląda tak samo.
 
-- [ ] **WIN-006** Paleta i wstawianie elementów — M3 — po: WIN-005, EDI-005
+- [x] **WIN-006** Paleta i wstawianie elementów — M3 — po: WIN-005, EDI-005
   Zrób: paleta z podpisanymi ikonami (blok, sumator, rozgałęzienie, wejście, wyjście), wstawianie klikiem i przeciągnięciem z „duchem” elementu, przyciąganie do siatki, nazwy automatyczne.
   Gotowe, gdy: testy wstawiania przez `Editing`; Sprawdź: zbudowanie toru z pięciu elementów.
 

@@ -355,6 +355,7 @@ public sealed class MainForm : Form
                 Margin = new Padding(0, 0, 0, Theme.Space(2)),
             };
             button.Click += (_, _) => Editor.SetTool(Editor.Tool == tool ? EditorTool.Select : tool);
+            button.DragStarting += (_, _) => Editor.SetTool(tool);
             tips.SetToolTip(button, hint);
             palette.Controls.Add(button);
         }
