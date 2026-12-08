@@ -1,9 +1,9 @@
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Engine.Diagrams.SignalFlow;
-using BlokLab.Web.State;
+using BlokLab.Editing;
 
-namespace BlokLab.Web.Tests.State;
+namespace BlokLab.Editing.Tests;
 
 public sealed class EditorStateTests
 {
@@ -20,7 +20,7 @@ public sealed class EditorStateTests
             .Connect(PortRef.Out("sum"), PortRef.In("g"))
             .Connect(PortRef.Out("g"), PortRef.In("p"))
             .Connect(PortRef.Out("p"), PortRef.In("y"));
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(_ => original, "Otwórz przykład 01");
         Wire feedbackSource = original.Wires.Single(wire => wire.From.ElementId == "p");
         GridPoint branchPosition = new(9, 0);
@@ -53,7 +53,7 @@ public sealed class EditorStateTests
             .Connect(PortRef.Out("u"), PortRef.In("g1"))
             .Connect(PortRef.Out("g1"), PortRef.In("g2"))
             .Connect(PortRef.Out("g2"), PortRef.In("y"));
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(_ => diagram, "Otwórz schemat");
         state.SetSelection(["g1", "g2"]);
 
@@ -95,7 +95,7 @@ public sealed class EditorStateTests
             .Connect(PortRef.Out("p"), PortRef.In("y"))
             .Connect(PortRef.Out("p"), PortRef.In("h"))
             .Connect(PortRef.Out("h"), PortRef.In("sum", 1));
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(_ => diagram, "Otwórz przykład");
         state.SetSelection(["sum", "g", "p", "h"]);
         string script = Assert.IsType<string>(state.CopySelection());
@@ -120,7 +120,7 @@ public sealed class EditorStateTests
     [Fact]
     public void Apply_UndoAndRedo_RestoresDiagramSnapshots()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram.WithTitle("Pierwsza zmiana"), "Zmień tytuł");
 
         Assert.True(state.CanUndo);
@@ -135,7 +135,7 @@ public sealed class EditorStateTests
     [Fact]
     public void Apply_NewEditAfterUndo_ClearsRedoHistory()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram.WithTitle("Pierwsza zmiana"), "Zmień tytuł");
         state.Undo();
 
@@ -148,7 +148,7 @@ public sealed class EditorStateTests
     [Fact]
     public void Apply_MergeKey_GroupsConsecutiveChangesIntoOneUndoEntry()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram.WithTitle("Początek przeciągania"), "Przesuń element", "drag-1");
         state.Apply(diagram => diagram.WithTitle("Koniec przeciągania"), "Przesuń element", "drag-1");
 
@@ -162,7 +162,7 @@ public sealed class EditorStateTests
     [Fact]
     public void Apply_LimitsUndoHistoryToTwoHundredEntries()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         for (int index = 1; index <= 201; index++)
         {
             int current = index;
@@ -181,7 +181,7 @@ public sealed class EditorStateTests
     [Fact]
     public void SetSelectionAndTool_NotifySubscribersOnlyWhenStateChanges()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         int changes = 0;
         state.Changed += (_, _) => changes++;
         Diagram diagram = state.Diagram.AddElement(new InputElement("e1", "U", default));
@@ -199,7 +199,7 @@ public sealed class EditorStateTests
     [Fact]
     public void PlaceElement_UsesConventionalNamesAndSelectedGridPosition()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         (EditorTool Tool, Type Type, string Name)[] placements =
         [
             (EditorTool.AddInput, typeof(InputElement), "U"),
@@ -229,7 +229,7 @@ public sealed class EditorStateTests
     [Fact]
     public void CreatePreviewElement_DoesNotChangeDiagramAndUsesNextName()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.SetTool(EditorTool.AddBlock);
 
         Element preview = Assert.IsType<BlockElement>(state.CreatePreviewElement(new GridPoint(4, 7)));
@@ -245,7 +245,7 @@ public sealed class EditorStateTests
     [Fact]
     public void SelectElement_ShiftTogglesMembershipAndPlainClickReplacesSelection()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram
             .AddElement(new InputElement("e1", "U", default))
             .AddElement(new OutputElement("e2", "Y", default)), "Dodaj elementy");
@@ -262,7 +262,7 @@ public sealed class EditorStateTests
     [Fact]
     public void SelectInRectangle_ReplacesSelectionWithIntersectingElementBounds()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram
             .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
             .AddElement(new BlockElement("e2", "G1", new GridPoint(10, 10), null, Orientation.Right)), "Dodaj elementy");
@@ -278,7 +278,7 @@ public sealed class EditorStateTests
     [Fact]
     public void MoveSelectionBy_MergesGestureUpdatesAndMovesOnlySelectedElements()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram initial = Diagram.Empty
             .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
             .AddElement(new BlockElement("e2", "G1", new GridPoint(6, 0), null, Orientation.Right))
@@ -291,7 +291,7 @@ public sealed class EditorStateTests
         state.MoveSelectionBy(new GridPoint(1, 0), "drag-1");
         state.MoveSelectionBy(new GridPoint(0, 2), "drag-1");
 
-        Assert.Equal("przesunięcie U, G1", state.UndoDescription);
+        Assert.Equal(string.Format(TestTexts.Instance.EditorHistoryMoveDescription, "U, G1"), state.UndoDescription);
         Assert.Equal(new GridPoint(1, 2), state.Diagram.Elements[0].Position);
         Assert.Equal(new GridPoint(7, 2), state.Diagram.Elements[1].Position);
         Assert.Equal(initial.Elements[2].Position, state.Diagram.Elements[2].Position);
@@ -304,7 +304,7 @@ public sealed class EditorStateTests
     [Fact]
     public void DeleteSelection_RemovesConnectedWiresAndCanUndoAllChanges()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram initial = Diagram.Empty
             .AddElement(new InputElement("e1", "U", default))
             .AddElement(new BlockElement("e2", "G1", default, null, Orientation.Right))
@@ -326,7 +326,7 @@ public sealed class EditorStateTests
     [Fact]
     public void DeleteSelection_CollapsesBranchWithOneRemainingOutput()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram initial = Diagram.Empty
             .AddElement(new InputElement("e1", "U", default))
             .AddElement(new BranchElement("e2", "P1", default))
@@ -352,7 +352,7 @@ public sealed class EditorStateTests
     [Fact]
     public void DeleteSelection_RemovesBranchWithoutAnIncomingSignalAndItsOutputs()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram diagram = Diagram.Empty
             .AddElement(new InputElement("e1", "U", default))
             .AddElement(new BranchElement("e2", "P1", default))
@@ -371,7 +371,7 @@ public sealed class EditorStateTests
     [Fact]
     public void UndoAndRedo_TenOperationsRestoreTheFullHistoryInOrder()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         for (int index = 1; index <= 10; index++)
         {
             int current = index;
@@ -399,7 +399,7 @@ public sealed class EditorStateTests
     [Fact]
     public void ConnectPorts_OutputAndFreeInputDragBuildsUtoSumBlockOutputChain()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram diagram = Diagram.Empty
             .AddElement(new InputElement("e1", "U", default))
             .AddElement(new SumElement("e2", "S1", default, [new(Sign.Plus, Side.Left)], Orientation.Right))
@@ -431,7 +431,7 @@ public sealed class EditorStateTests
     [Fact]
     public void ConnectPorts_RejectsOccupiedInputAndReportsWhy()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram
             .AddElement(new InputElement("e1", "U", default))
             .AddElement(new InputElement("e2", "Z", default))
@@ -439,7 +439,7 @@ public sealed class EditorStateTests
             .Connect(PortRef.Out("e1"), PortRef.In("e3")), "Wczytaj schemat");
 
         Assert.False(state.BeginConnection(PortRef.In("e3"), out string? error));
-        Assert.Equal(Ui.EditorConnectInputOccupied, error);
+        Assert.Equal(TestTexts.Instance.EditorConnectInputOccupied, error);
         Assert.True(state.BeginConnection(PortRef.Out("e2"), out error));
         Assert.False(state.CanCompleteConnection(PortRef.In("e3"), out error));
         Assert.Contains("jest już podłączone", error, StringComparison.OrdinalIgnoreCase);
@@ -458,7 +458,7 @@ public sealed class EditorStateTests
         PortDirection startDirection,
         string expectedName)
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram diagram = startDirection == PortDirection.Output
             ? Diagram.Empty.AddElement(new InputElement("e1", "U", default))
             : Diagram.Empty.AddElement(new OutputElement("e2", "Y", default));
@@ -483,13 +483,13 @@ public sealed class EditorStateTests
     [Fact]
     public void InsertConnectedElement_FromInput_RejectsOutputElement()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram.AddElement(new OutputElement("e1", "Y", default)), "Wczytaj schemat");
         Assert.True(state.BeginConnection(PortRef.In("e1"), out _));
 
         Assert.False(state.InsertConnectedElement(EditorTool.AddOutput, default, out string? error));
 
-        Assert.Equal(Ui.EditorQuickMenuOutputUnavailable, error);
+        Assert.Equal(TestTexts.Instance.EditorQuickMenuOutputUnavailable, error);
         Assert.Single(state.Diagram.Elements);
         Assert.Empty(state.Diagram.Wires);
     }
@@ -497,7 +497,7 @@ public sealed class EditorStateTests
     [Fact]
     public void ConnectFromWireBranch_SplitsExistingWireAndAddsThirdOutputWithOneUndo()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram diagram = Diagram.Empty
             .AddElement(new InputElement("e1", "U", default))
             .AddElement(new BlockElement("e2", "G1", new GridPoint(6, 0), null, Orientation.Right))
@@ -525,7 +525,7 @@ public sealed class EditorStateTests
     [Fact]
     public void InsertElementOnWireBranch_AddsQuickMenuElementAndAllThreeWireSegments()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram diagram = Diagram.Empty
             .AddElement(new InputElement("e1", "U", default))
             .AddElement(new OutputElement("e2", "Y", new GridPoint(8, 0)))
@@ -545,7 +545,7 @@ public sealed class EditorStateTests
     [Fact]
     public void SumInputChanges_ToggleSignAndSide_AreUndoable()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         SumElement sum = new("e1", "S1", default, [new(Sign.Plus, Side.Left), new(Sign.Minus, Side.Bottom)], Orientation.Right);
         state.Apply(diagram => diagram.AddElement(sum), "Dodaj sumator");
 
@@ -564,7 +564,7 @@ public sealed class EditorStateTests
     [Fact]
     public void SumInputCount_RemovingConnectedInputRequiresConfirmationAndDisconnectsOnApproval()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram diagram = Diagram.Empty
             .AddElement(new InputElement("e1", "U", default))
             .AddElement(new SumElement("e2", "S1", default,
@@ -590,7 +590,7 @@ public sealed class EditorStateTests
     [Fact]
     public void SumInputCount_OnlyAllowsTwoToFourInputs()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram.AddElement(new SumElement("e1", "S1", default,
             [new(Sign.Plus, Side.Left), new(Sign.Plus, Side.Bottom)], Orientation.Right)), "Dodaj sumator");
 
@@ -602,7 +602,7 @@ public sealed class EditorStateTests
     [Fact]
     public void FlipSelectedBlock_ChangesPortGeometryAndWireRoutes_AndCanUndo()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram diagram = Diagram.Empty
             .AddElement(new InputElement("e1", "U", default))
             .AddElement(new BlockElement("e2", "G1", new GridPoint(6, 0), "2", Orientation.Right))
@@ -636,7 +636,7 @@ public sealed class EditorStateTests
     [Fact]
     public void FlipSelectedElements_TogglesFourDirectionsAndSkipsOtherTypes()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram
             .AddElement(new BlockElement("e1", "G1", default, null, Orientation.Up))
             .AddElement(new SumElement("e2", "S1", default, [new(Sign.Plus, Side.Left)], Orientation.Down)), "Dodaj elementy");
@@ -651,7 +651,7 @@ public sealed class EditorStateTests
     [Fact]
     public void ElementProperties_RenameAndOrientationChangesAreUndoable()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
 
         Assert.True(state.RenameElement("e1", "H1", out string? error));
@@ -669,7 +669,7 @@ public sealed class EditorStateTests
     [Fact]
     public void ElementProperties_BlockValueRejectsInvalidExpressionAndAcceptsSymbolicValue()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
 
         Assert.False(state.SetBlockValue("e1", "1/(s+", out string? error));
@@ -686,7 +686,7 @@ public sealed class EditorStateTests
     [Fact]
     public void AddQuickChainElement_U_S_G_G_Y_BuildsConnectedChainWithExpectedPositions()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         (EditorTool Tool, string Name, Type Type)[] actions =
         [
             (EditorTool.AddInput, "U", typeof(InputElement)),
@@ -724,7 +724,7 @@ public sealed class EditorStateTests
     [Fact]
     public void AddQuickChainElement_WithoutSelectionUsesCursorAndWithSelectedBlockKeepsOrientation()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Assert.True(state.AddQuickChainElement(EditorTool.AddBlock, new GridPoint(2, 4), out _));
         Assert.Equal(new GridPoint(2, 4), state.Diagram.Elements[0].Position);
 

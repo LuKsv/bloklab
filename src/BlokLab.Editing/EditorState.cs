@@ -3,11 +3,13 @@ using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Engine.Diagrams.Script;
 
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>Mutable editor session over immutable diagram snapshots.</summary>
-public sealed class EditorState
+public sealed class EditorState(EditorTexts texts)
 {
+    private readonly EditorTexts _texts = texts ?? throw new ArgumentNullException(nameof(texts));
+
     private const int HistoryLimit = 200;
     private readonly List<HistoryEntry> _undo = [];
     private readonly List<HistoryEntry> _redo = [];
@@ -122,7 +124,7 @@ public sealed class EditorState
     public bool Arrange()
     {
         Diagram before = Diagram;
-        Apply(diagram => diagram.Elements.IsEmpty ? diagram : AutoLayout.Arrange(diagram), Ui.EditorHistoryArrange);
+        Apply(diagram => diagram.Elements.IsEmpty ? diagram : AutoLayout.Arrange(diagram), _texts.EditorHistoryArrange);
         BreakMerge();
         FitViewRequests++;
         Changed?.Invoke(this, EventArgs.Empty);
@@ -284,7 +286,7 @@ public sealed class EditorState
             }
 
             return diagram;
-        }, string.Format(Ui.EditorHistoryMoveDescription, string.Join(", ", Diagram.Elements
+        }, string.Format(_texts.EditorHistoryMoveDescription, string.Join(", ", Diagram.Elements
             .Where(element => _selection.Contains(element.Id))
             .Select(element => element.Name))), mergeKey);
     }
@@ -339,7 +341,7 @@ public sealed class EditorState
         }
 
         changed = RemoveUnneededBranches(changed);
-        Apply(_ => changed, selectedIds.Length == 0 ? Ui.EditorHistoryDeleteWireDescription : Ui.EditorHistoryDeleteDescription);
+        Apply(_ => changed, selectedIds.Length == 0 ? _texts.EditorHistoryDeleteWireDescription : _texts.EditorHistoryDeleteDescription);
     }
 
     /// <summary>Starts a wire connection from an output port or an unconnected input port.</summary>
@@ -351,13 +353,13 @@ public sealed class EditorState
         Element? element = Diagram.Elements.FirstOrDefault(candidate => candidate.Id == port.ElementId);
         if (element is null || !element.Ports().Any(candidate => candidate.Reference == port))
         {
-            error = Ui.EditorConnectMissingPort;
+            error = _texts.EditorConnectMissingPort;
             return false;
         }
 
         if (port.Direction == PortDirection.Input && Diagram.IncomingWire(port) is not null)
         {
-            error = Ui.EditorConnectInputOccupied;
+            error = _texts.EditorConnectInputOccupied;
             return false;
         }
 
@@ -375,7 +377,7 @@ public sealed class EditorState
     {
         if (ConnectionStart is not PortRef start)
         {
-            error = Ui.EditorConnectNoActiveConnection;
+            error = _texts.EditorConnectNoActiveConnection;
             return false;
         }
 
@@ -408,7 +410,7 @@ public sealed class EditorState
         Element source = Diagram.Elements.Single(element => element.Id == from.ElementId);
         Element destination = Diagram.Elements.Single(element => element.Id == to.ElementId);
         ConnectionStart = null;
-        Apply(diagram => diagram.Connect(from, to), string.Format(Ui.EditorHistoryConnectDescription, source.Name, destination.Name));
+        Apply(diagram => diagram.Connect(from, to), string.Format(_texts.EditorHistoryConnectDescription, source.Name, destination.Name));
         return true;
     }
 
@@ -421,14 +423,14 @@ public sealed class EditorState
     {
         if (ConnectionStart is not PortRef start)
         {
-            error = Ui.EditorConnectNoActiveConnection;
+            error = _texts.EditorConnectNoActiveConnection;
             return false;
         }
 
         if (tool is not (EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddOutput)
             || (start.Direction == PortDirection.Input && tool == EditorTool.AddOutput))
         {
-            error = start.Direction == PortDirection.Input ? Ui.EditorQuickMenuOutputUnavailable : Ui.EditorConnectDropHint;
+            error = start.Direction == PortDirection.Input ? _texts.EditorQuickMenuOutputUnavailable : _texts.EditorConnectDropHint;
             return false;
         }
 
@@ -437,7 +439,7 @@ public sealed class EditorState
             EditorTool.AddBlock => new BlockElement("", Naming.NextBlockName(Diagram), position, null, Orientation.Right),
             EditorTool.AddSum => new SumElement("", Naming.NextSumName(Diagram), position, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Plus, Side.Bottom)], Orientation.Right),
             EditorTool.AddOutput => new OutputElement("", Naming.NextOutputName(Diagram), position),
-            _ => throw new InvalidOperationException(Ui.EditorConnectDropHint),
+            _ => throw new InvalidOperationException(_texts.EditorConnectDropHint),
         };
         Diagram changed = Diagram.AddElement(element);
         Element added = changed.Elements[^1];
@@ -455,7 +457,7 @@ public sealed class EditorState
         }
 
         ConnectionStart = null;
-        Apply(_ => changed, string.Format(Ui.EditorHistoryInsertConnectedDescription, added.Name));
+        Apply(_ => changed, string.Format(_texts.EditorHistoryInsertConnectedDescription, added.Name));
         error = null;
         return true;
     }
@@ -482,7 +484,7 @@ public sealed class EditorState
         {
             (Diagram changed, BranchElement branch) = SplitWire(wireId, branchPosition);
             changed = changed.Connect(PortRef.Out(branch.Id), target);
-            Apply(_ => changed, string.Format(Ui.EditorHistoryInsertConnectedDescription, branch.Name));
+            Apply(_ => changed, string.Format(_texts.EditorHistoryInsertConnectedDescription, branch.Name));
             error = null;
             return true;
         }
@@ -498,7 +500,7 @@ public sealed class EditorState
     {
         if (tool is not (EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddOutput))
         {
-            error = Ui.EditorConnectDropHint;
+            error = _texts.EditorConnectDropHint;
             return false;
         }
 
@@ -510,12 +512,12 @@ public sealed class EditorState
                 EditorTool.AddBlock => new BlockElement("", Naming.NextBlockName(changed), elementPosition, null, Orientation.Right),
                 EditorTool.AddSum => new SumElement("", Naming.NextSumName(changed), elementPosition, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Plus, Side.Bottom)], Orientation.Right),
                 EditorTool.AddOutput => new OutputElement("", Naming.NextOutputName(changed), elementPosition),
-                _ => throw new InvalidOperationException(Ui.EditorConnectDropHint),
+                _ => throw new InvalidOperationException(_texts.EditorConnectDropHint),
             };
             changed = changed.AddElement(element);
             Element added = changed.Elements[^1];
             changed = changed.Connect(PortRef.Out(branch.Id), PortRef.In(added.Id));
-            Apply(_ => changed, string.Format(Ui.EditorHistoryInsertConnectedDescription, added.Name));
+            Apply(_ => changed, string.Format(_texts.EditorHistoryInsertConnectedDescription, added.Name));
             error = null;
             return true;
         }
@@ -537,7 +539,7 @@ public sealed class EditorState
 
         SumInput input = sum.Inputs[inputIndex];
         SumElement changed = sum with { Inputs = sum.Inputs.SetItem(inputIndex, input with { Sign = input.Sign == Sign.Plus ? Sign.Minus : Sign.Plus }) };
-        Apply(diagram => diagram.ReplaceElement(changed), string.Format(Ui.EditorHistoryEditSumDescription, sum.Name));
+        Apply(diagram => diagram.ReplaceElement(changed), string.Format(_texts.EditorHistoryEditSumDescription, sum.Name));
         return true;
     }
 
@@ -552,7 +554,7 @@ public sealed class EditorState
         }
 
         SumElement changed = sum with { Inputs = sum.Inputs.SetItem(inputIndex, sum.Inputs[inputIndex] with { Side = side }) };
-        Apply(diagram => diagram.ReplaceElement(changed), string.Format(Ui.EditorHistoryEditSumDescription, sum.Name));
+        Apply(diagram => diagram.ReplaceElement(changed), string.Format(_texts.EditorHistoryEditSumDescription, sum.Name));
         return true;
     }
 
@@ -594,7 +596,7 @@ public sealed class EditorState
         }
 
         changedDiagram = changedDiagram.ReplaceElement(changed);
-        Apply(_ => changedDiagram, string.Format(Ui.EditorHistoryEditSumDescription, sum.Name));
+        Apply(_ => changedDiagram, string.Format(_texts.EditorHistoryEditSumDescription, sum.Name));
         return true;
     }
 
@@ -621,7 +623,7 @@ public sealed class EditorState
             changed = changed.ReplaceElement(flipped);
         }
 
-        Apply(_ => changed, string.Format(Ui.EditorHistoryFlipDescription, string.Join(", ", selected.Select(element => element.Name))));
+        Apply(_ => changed, string.Format(_texts.EditorHistoryFlipDescription, string.Join(", ", selected.Select(element => element.Name))));
         return true;
     }
 
@@ -631,7 +633,7 @@ public sealed class EditorState
         Element? element = Diagram.Elements.FirstOrDefault(candidate => candidate.Id == elementId);
         if (element is null)
         {
-            error = Ui.EditorElementMissing;
+            error = _texts.EditorElementMissing;
             return false;
         }
 
@@ -644,7 +646,7 @@ public sealed class EditorState
         try
         {
             Diagram changed = Diagram.Rename(elementId, name);
-            Apply(_ => changed, string.Format(Ui.EditorHistoryRenameDescription, element.Name));
+            Apply(_ => changed, string.Format(_texts.EditorHistoryRenameDescription, element.Name));
             error = null;
             return true;
         }
@@ -660,13 +662,13 @@ public sealed class EditorState
     {
         if (Diagram.Elements.FirstOrDefault(candidate => candidate.Id == elementId) is not BlockElement block)
         {
-            error = Ui.EditorElementMissing;
+            error = _texts.EditorElementMissing;
             return false;
         }
 
         string? normalizedValue = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         BlockEditDraft draft = BlockEditDraft.Parse(Diagram, elementId,
-            normalizedValue is null ? block.Name : $"{block.Name} = {normalizedValue}");
+            normalizedValue is null ? block.Name : $"{block.Name} = {normalizedValue}", _texts.ExpressionDivideByZero);
         if (!draft.IsValid)
         {
             error = draft.Preview.Error;
@@ -680,7 +682,7 @@ public sealed class EditorState
         }
 
         BlockElement changed = block with { Value = draft.Value };
-        Apply(diagram => diagram.ReplaceElement(changed), string.Format(Ui.EditorHistoryValueDescription, block.Name));
+        Apply(diagram => diagram.ReplaceElement(changed), string.Format(_texts.EditorHistoryValueDescription, block.Name));
         error = null;
         return true;
     }
@@ -690,7 +692,7 @@ public sealed class EditorState
     {
         if (!Enum.IsDefined(orientation))
         {
-            error = Ui.EditorElementOrientationInvalid;
+            error = _texts.EditorElementOrientationInvalid;
             return false;
         }
 
@@ -703,7 +705,7 @@ public sealed class EditorState
         };
         if (element is null || changed is null)
         {
-            error = element is null ? Ui.EditorElementMissing : Ui.EditorElementOrientationInvalid;
+            error = element is null ? _texts.EditorElementMissing : _texts.EditorElementOrientationInvalid;
             return false;
         }
 
@@ -713,7 +715,7 @@ public sealed class EditorState
             return true;
         }
 
-        Apply(diagram => diagram.ReplaceElement(changed), string.Format(Ui.EditorHistoryOrientationDescription, element.Name));
+        Apply(diagram => diagram.ReplaceElement(changed), string.Format(_texts.EditorHistoryOrientationDescription, element.Name));
         error = null;
         return true;
     }
@@ -727,7 +729,7 @@ public sealed class EditorState
     {
         if (tool is not (EditorTool.AddInput or EditorTool.AddBlock or EditorTool.AddSum or EditorTool.AddOutput))
         {
-            error = Ui.EditorQuickChainConnectionError;
+            error = _texts.EditorQuickChainConnectionError;
             return false;
         }
 
@@ -751,7 +753,7 @@ public sealed class EditorState
             EditorTool.AddSum => new SumElement("", Naming.NextSumName(Diagram), position,
                 [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Plus, Side.Bottom)], orientation),
             EditorTool.AddOutput => new OutputElement("", Naming.NextOutputName(Diagram), position),
-            _ => throw new InvalidOperationException(Ui.EditorQuickChainConnectionError),
+            _ => throw new InvalidOperationException(_texts.EditorQuickChainConnectionError),
         };
 
         try
@@ -763,7 +765,7 @@ public sealed class EditorState
                 changed = changed.Connect(PortRef.Out(selected.Id), PortRef.In(added.Id));
             }
 
-            Apply(_ => changed, string.Format(Ui.EditorHistoryQuickChainDescription, added.Name));
+            Apply(_ => changed, string.Format(_texts.EditorHistoryQuickChainDescription, added.Name));
             SetSelection([added.Id]);
             error = null;
             return true;
@@ -781,13 +783,13 @@ public sealed class EditorState
         if ((wireId is null) == (branchElementId is null)
             || Diagram.Elements.FirstOrDefault(element => element.Id == sumElementId) is not SumElement sum)
         {
-            error = Ui.EditorQuickFeedbackSelectionError;
+            error = _texts.EditorQuickFeedbackSelectionError;
             return false;
         }
 
         if (wireId is not null && branchPosition is null)
         {
-            error = Ui.EditorQuickFeedbackSelectionError;
+            error = _texts.EditorQuickFeedbackSelectionError;
             return false;
         }
 
@@ -805,7 +807,7 @@ public sealed class EditorState
             }
             else
             {
-                error = Ui.EditorQuickFeedbackSelectionError;
+                error = _texts.EditorQuickFeedbackSelectionError;
                 return false;
             }
 
@@ -816,7 +818,7 @@ public sealed class EditorState
             {
                 if (inputs.Length >= 4)
                 {
-                    error = Ui.EditorQuickFeedbackSumFull;
+                    error = _texts.EditorQuickFeedbackSumFull;
                     return false;
                 }
 
@@ -836,7 +838,7 @@ public sealed class EditorState
             feedback = (BlockElement)changed.Elements[^1];
             changed = changed.Connect(PortRef.Out(branch.Id), PortRef.In(feedback.Id));
             changed = changed.Connect(PortRef.Out(feedback.Id), PortRef.In(sum.Id, inputIndex));
-            Apply(_ => changed, string.Format(Ui.EditorHistoryQuickFeedbackDescription, feedback.Name, sum.Name));
+            Apply(_ => changed, string.Format(_texts.EditorHistoryQuickFeedbackDescription, feedback.Name, sum.Name));
             SetSelection([feedback.Id]);
             error = null;
             return true;
@@ -894,7 +896,7 @@ public sealed class EditorState
 
         if (string.IsNullOrWhiteSpace(script))
         {
-            error = Ui.EditorClipboardEmpty;
+            error = _texts.EditorClipboardEmpty;
             return false;
         }
 
@@ -914,7 +916,7 @@ public sealed class EditorState
             {
                 if (changed.Values.TryGetValue(name, out string? existing) && existing != expression)
                 {
-                    error = string.Format(Ui.EditorClipboardParameterConflict, name);
+                    error = string.Format(_texts.EditorClipboardParameterConflict, name);
                     return false;
                 }
 
@@ -936,7 +938,7 @@ public sealed class EditorState
                     SumElement => Naming.NextSumName(changed),
                     BranchElement => Naming.NextBranchName(changed),
                     BlockElement block => Naming.NextBlockName(changed, block.Orientation),
-                    _ => throw new DiagramException(Ui.EditorClipboardInvalid),
+                    _ => throw new DiagramException(_texts.EditorClipboardInvalid),
                 };
                 Element pasted = element with
                 {
@@ -957,7 +959,7 @@ public sealed class EditorState
                     new PortRef(ids[wire.To.ElementId], PortDirection.Input, wire.To.Index));
             }
 
-            Apply(_ => changed, Ui.EditorHistoryPasteDescription);
+            Apply(_ => changed, _texts.EditorHistoryPasteDescription);
             SetSelection(pastedIds);
             _pasteCount++;
             error = null;
@@ -965,7 +967,7 @@ public sealed class EditorState
         }
         catch (Exception exception) when (exception is FormatException or DiagramException or OverflowException)
         {
-            error = exception is FormatException ? exception.Message : Ui.EditorClipboardInvalid;
+            error = exception is FormatException ? exception.Message : _texts.EditorClipboardInvalid;
             return false;
         }
     }
@@ -1075,7 +1077,7 @@ public sealed class EditorState
     private (Diagram Diagram, BranchElement Branch) SplitWire(string wireId, GridPoint position)
     {
         Wire wire = Diagram.Wires.FirstOrDefault(candidate => candidate.Id == wireId)
-            ?? throw new DiagramException(Ui.EditorConnectMissingPort);
+            ?? throw new DiagramException(_texts.EditorConnectMissingPort);
         BranchElement branch = new("", Naming.NextBranchName(Diagram), position);
         Diagram changed = Diagram.Disconnect(wire.Id).AddElement(branch);
         branch = (BranchElement)changed.Elements[^1];
@@ -1121,7 +1123,7 @@ public sealed class EditorState
     {
         Element element = CreateElement(Diagram, Tool, position, "");
 
-        Apply(diagram => diagram.AddElement(element), string.Format(Ui.EditorHistoryAddDescription, element.Name));
+        Apply(diagram => diagram.AddElement(element), string.Format(_texts.EditorHistoryAddDescription, element.Name));
         return Diagram.Elements[^1];
     }
 

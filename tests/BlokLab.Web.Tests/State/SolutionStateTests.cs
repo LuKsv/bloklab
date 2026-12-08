@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
@@ -12,7 +13,7 @@ public sealed class SolutionStateTests
 
     private static (EditorState Editor, SolutionState Solutions) Create(string script)
     {
-        EditorState editor = new();
+        EditorState editor = new(Ui.EditorTexts);
         editor.Load(AutoLayout.Arrange(BlokScriptParser.Parse(script)), "test");
         return (editor, new SolutionState(editor));
     }

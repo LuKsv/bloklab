@@ -1,3 +1,5 @@
+using BlokLab.Editing;
+
 namespace BlokLab.Web;
 
 /// <summary>All user-facing texts of the web app (Polish). Components never contain literal UI strings.</summary>
@@ -312,4 +314,38 @@ public static class Ui
     public const string NotFoundHeading = "Nie ma takiej strony";
     public const string NotFoundText = "Sprawdź adres albo wróć na stronę główną.";
     public const string NotFoundHomeLink = "Wróć na stronę główną";
+
+    /// <summary>Texts of the shared editor core (BlokLab.Editing), taken from the constants above.</summary>
+    public static readonly EditorTexts EditorTexts = new()
+    {
+        EditorClipboardEmpty = EditorClipboardEmpty,
+        EditorClipboardInvalid = EditorClipboardInvalid,
+        EditorClipboardParameterConflict = EditorClipboardParameterConflict,
+        EditorConnectDropHint = EditorConnectDropHint,
+        EditorConnectInputOccupied = EditorConnectInputOccupied,
+        EditorConnectMissingPort = EditorConnectMissingPort,
+        EditorConnectNoActiveConnection = EditorConnectNoActiveConnection,
+        EditorElementMissing = EditorElementMissing,
+        EditorElementOrientationInvalid = EditorElementOrientationInvalid,
+        EditorHistoryAddDescription = EditorHistoryAddDescription,
+        EditorHistoryArrange = EditorHistoryArrange,
+        EditorHistoryConnectDescription = EditorHistoryConnectDescription,
+        EditorHistoryDeleteDescription = EditorHistoryDeleteDescription,
+        EditorHistoryDeleteWireDescription = EditorHistoryDeleteWireDescription,
+        EditorHistoryEditSumDescription = EditorHistoryEditSumDescription,
+        EditorHistoryFlipDescription = EditorHistoryFlipDescription,
+        EditorHistoryInsertConnectedDescription = EditorHistoryInsertConnectedDescription,
+        EditorHistoryMoveDescription = EditorHistoryMoveDescription,
+        EditorHistoryOrientationDescription = EditorHistoryOrientationDescription,
+        EditorHistoryPasteDescription = EditorHistoryPasteDescription,
+        EditorHistoryQuickChainDescription = EditorHistoryQuickChainDescription,
+        EditorHistoryQuickFeedbackDescription = EditorHistoryQuickFeedbackDescription,
+        EditorHistoryRenameDescription = EditorHistoryRenameDescription,
+        EditorHistoryValueDescription = EditorHistoryValueDescription,
+        EditorQuickChainConnectionError = EditorQuickChainConnectionError,
+        EditorQuickFeedbackSelectionError = EditorQuickFeedbackSelectionError,
+        EditorQuickFeedbackSumFull = EditorQuickFeedbackSumFull,
+        EditorQuickMenuOutputUnavailable = EditorQuickMenuOutputUnavailable,
+        ExpressionDivideByZero = ExpressionDivideByZero,
+    };
 }

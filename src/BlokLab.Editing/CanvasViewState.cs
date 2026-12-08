@@ -1,7 +1,7 @@
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
 
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>Pure view transform state for zooming, panning, and grid conversion on the editor canvas.</summary>
 public sealed class CanvasViewState

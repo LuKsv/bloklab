@@ -6,7 +6,7 @@
 |---|---|---|
 | `src/BlokLab.Algebra` | dokładne liczby, wielomiany, funkcje wymierne, parser wyrażeń, drzewo wyświetlania i formatowanie (tekst, Unicode, LaTeX, MathML) | nic |
 | `src/BlokLab.Engine` | model schematu, BlokScript, graf sygnałów, Mason, równania, przekształcenia, sprawdzanie kroków, układ i trasowanie, obliczenia liczbowe, model rozwiązania | Algebra |
-| `src/BlokLab.Editing` | (od WIN-001) wspólny rdzeń edytora bez UI: `EditorState`, polecenia edycji, cofanie, rejestr skrótów, układ wzorów | Engine, Algebra |
+| `src/BlokLab.Editing` | wspólny rdzeń edytora bez UI (WIN-001): `EditorState`, polecenia edycji, cofanie, `ShortcutRegistry`, `ScriptSync`, `CanvasViewState`, podświetlenia; napisy dostaje z zewnątrz (`EditorTexts`) | Engine, Algebra |
 | `src/BlokLab.Web` | aplikacja Blazor WebAssembly (standalone): edytor, panel rozwiązania, zapis i udostępnianie | Editing, Engine, Algebra |
 | `src/BlokLab.WinForms` | (od WIN-020) aplikacja Windows Forms na zajęcia: płótno rysowane w `OnPaint`, paleta, panel rozwiązania; tylko Windows (net10.0-windows) | Editing, Engine, Algebra |
 | `src/BlokLab.Cli` | narzędzie konsolowe `bloklab`: rozwiązywanie plików `.blok` (dla testów i agentów AI) | Engine |
@@ -42,7 +42,7 @@ BlokLab.Engine.Diagrams.Checking     EquivalenceChecker, SignalTest, StepDiagnos
 BlokLab.Engine.Diagrams.Layout       ElementGeometry, WireRouter, AutoLayout, Tidy
 BlokLab.Engine.Numeric               podstawianie wartości, bieguny i zera, symulacja odpowiedzi (M6)
 BlokLab.Engine.Tasks                 (M9) ITaskType i rejestr typów zadań
-BlokLab.Editing                      EditorState, polecenia edycji, Shortcuts (wspólne dla Web i WinForms)
+BlokLab.Editing                      EditorState, EditorTexts, EditorTool, ShortcutRegistry, ScriptSync, CanvasViewState, DiagramHighlight, BlockEditDraft, ExpressionPreview (wspólne dla Web i WinForms)
 ```
 
 Jeden publiczny typ na plik, nazwa pliku = nazwa typu, foldery odpowiadają przestrzeniom nazw.
@@ -164,13 +164,13 @@ src/BlokLab.Web/
   Components/Editor/    Palette, Toolbar, PropertiesPanel, StatusBar, ScriptView, ShortcutsHelp
   Components/Solution/  SolutionPanel, ResultView, StepCard, MathView, RichTextView, MiniDiagram, Playback
   Components/Charts/    LineChart, PoleZeroMap
-  State/                EditorState, SolutionState, AppSettings  (czyste C#, testowalne)
-  Services/             BrowserApi (jedyne miejsce z IJSRuntime), Shortcuts, Storage
+  State/                SolutionState, TransferSolutions, DiagramCheck, AppSettings  (czyste C#, testowalne; EditorState jest w BlokLab.Editing)
+  Services/             BrowserApi (jedyne miejsce z IJSRuntime), Shortcuts (nakładka JS na ShortcutRegistry z Editing), Storage
   Ui.cs                 wszystkie napisy interfejsu (po polsku)
   wwwroot/              index.html, css/app.css, js/interop.js
 ```
 
-- Stan: `EditorState` trzyma bieżący `Diagram`, zaznaczenie, narzędzie i stosy cofania (lista niezmiennych diagramów). Komponenty subskrybują zdarzenie `Changed`.
+- Stan: `EditorState` (z `BlokLab.Editing`) trzyma bieżący `Diagram`, zaznaczenie, narzędzie i stosy cofania (lista niezmiennych diagramów). Komponenty subskrybują zdarzenie `Changed`. Napisy (opisy w historii, komunikaty) dostaje jako `EditorTexts` zbudowane w `Ui.cs` i zarejestrowane w `Program.cs`.
 - Renderowanie: SVG. Elementy i przewody w osobnych warstwach, `@key` po `Id`, `ShouldRender` tam, gdzie się da: przeciąganie ma działać płynnie (60 kl./s przy 40 elementach).
 - Wzory: MathML generowany w C# (`MathMLFormatter`), wstawiany jako `MarkupString`. W blokach na rysunku: `foreignObject` z MathML.
 - JavaScript tylko w `wwwroot/js/interop.js` (moduł ES) i tylko przez `BrowserApi`: wymiary elementów, przechwytywanie wskaźnika, schowek, pobieranie pliku, `localStorage`. Żadnych bibliotek JS (wykresy i wzory robimy sami).

@@ -1,4 +1,4 @@
-namespace BlokLab.Web.Services;
+namespace BlokLab.Editing;
 
 /// <summary>One line of the shortcut help: keys as shown to the user and what they do.</summary>
 /// <param name="Group">Help group the line belongs to.</param>

@@ -1,4 +1,4 @@
-namespace BlokLab.Web.Services;
+namespace BlokLab.Editing;
 
 /// <summary>Shortcut metadata used for matching keys and displaying the help list.</summary>
 /// <param name="Id">Stable action id.</param>

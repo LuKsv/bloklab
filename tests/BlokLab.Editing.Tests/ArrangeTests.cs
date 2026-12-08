@@ -1,9 +1,9 @@
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Engine.Diagrams.Script;
-using BlokLab.Web.State;
+using BlokLab.Editing;
 
-namespace BlokLab.Web.Tests.State;
+namespace BlokLab.Editing.Tests;
 
 public sealed class ArrangeTests
 {
@@ -26,7 +26,7 @@ public sealed class ArrangeTests
     [Fact]
     public void Arrange_ScatteredDiagram_MatchesAutoLayoutAsOneUndoStep()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         Diagram scattered = Scattered();
         state.Load(scattered, "test");
         int fitRequests = state.FitViewRequests;
@@ -38,7 +38,7 @@ public sealed class ArrangeTests
             expected.Elements.Select(element => (element.Name, element.Position)),
             state.Diagram.Elements.Select(element => (element.Name, element.Position)));
         Assert.Equal(scattered.Wires, state.Diagram.Wires);
-        Assert.Equal(Ui.EditorHistoryArrange, state.UndoDescription);
+        Assert.Equal(TestTexts.Instance.EditorHistoryArrange, state.UndoDescription);
         Assert.Equal(fitRequests + 1, state.FitViewRequests);
 
         Assert.True(state.Undo());
@@ -48,7 +48,7 @@ public sealed class ArrangeTests
     [Fact]
     public void Arrange_ResultHasNoOverlappingElements()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Load(Scattered(), "test");
 
         state.Arrange();
@@ -69,7 +69,7 @@ public sealed class ArrangeTests
     [Fact]
     public void Arrange_EmptyDiagram_ChangesNothing()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
 
         Assert.False(state.Arrange());
         Assert.Null(state.UndoDescription);

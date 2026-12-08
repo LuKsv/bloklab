@@ -1,14 +1,14 @@
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Script;
-using BlokLab.Web.State;
+using BlokLab.Editing;
 
-namespace BlokLab.Web.Tests.State;
+namespace BlokLab.Editing.Tests;
 
 public sealed class WireDeletionTests
 {
     private static EditorState Load(string script)
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Load(BlokScriptParser.Parse(script), "test");
         return state;
     }
@@ -34,7 +34,7 @@ public sealed class WireDeletionTests
         Assert.Single(state.Diagram.Wires);
         Assert.Equal(3, state.Diagram.Elements.Length);
         Assert.Null(state.SelectedWireId);
-        Assert.Equal(Ui.EditorHistoryDeleteWireDescription, state.UndoDescription);
+        Assert.Equal(TestTexts.Instance.EditorHistoryDeleteWireDescription, state.UndoDescription);
 
         Assert.True(state.Undo());
         Assert.Equal(2, state.Diagram.Wires.Length);

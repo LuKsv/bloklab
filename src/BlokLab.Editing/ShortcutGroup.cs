@@ -1,4 +1,4 @@
-namespace BlokLab.Web.Services;
+namespace BlokLab.Editing;
 
 /// <summary>Groups of the shortcut help list, in the order of docs/UX.md §2.</summary>
 public enum ShortcutGroup

@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Engine.Diagrams.Script;
@@ -11,7 +12,7 @@ public sealed class ScriptViewTests : BunitContext
 {
     private const string Loop = "tytuł: Pętla\nwejścia: U\nwyjścia: Y\nU -> S1 -> G1 -> P1 -> Y\nP1 -> H1 -> -S1\n";
 
-    public ScriptViewTests() => Services.AddScoped<EditorState>();
+    public ScriptViewTests() => Services.AddSingleton(Ui.EditorTexts).AddScoped<EditorState>();
 
     private EditorState Editor => Services.GetRequiredService<EditorState>();
 

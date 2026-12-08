@@ -2,7 +2,7 @@ using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Engine.Diagrams.Script;
 
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>Keeps the drawing and its BlokScript text in step (text view, EDI-023).</summary>
 public static class ScriptSync

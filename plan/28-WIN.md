@@ -6,7 +6,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
 **Wygląd (D11):** wersja Forms jest bliźniakiem strony i ma wyglądać nowocześnie. Każdy krok z interfejsem robi się według docs/UX.md §9 (wspólne tokeny, czcionki, ikony, napisy) i przechodzi listę kontrolną z §9.5; w odpowiedzi „Sprawdź:” zawsze zawiera porównanie z tą samą rzeczą na stronie.
 **Demo w M1:** kroki WIN-020 do WIN-023 dają wcześnie działające okno „Wyrażenie” (bliźniak strony `/wyrazenie`), zanim powstanie edytor.
 
-- [ ] **WIN-001** Wspólny rdzeń edytora (BlokLab.Editing) — M3 — po: EDI-009
+- [x] **WIN-001** Wspólny rdzeń edytora (BlokLab.Editing) — M3 — po: EDI-009
   Zrób: nowy projekt `src/BlokLab.Editing` (net10.0, bez UI, zależy od Engine i Algebra) z logiką, którą dziś ma `Web/State` i `Web/Services/Shortcuts`: `EditorState` (diagram, zaznaczenie, narzędzie, stos cofania), polecenia edycji, rejestr skrótów (bez JS). `Web` korzysta z tego projektu. Testy przenieś do `tests/BlokLab.Editing.Tests`. Zaktualizuj docs/ARCHITECTURE.md §1, §2, §7.
   Gotowe, gdy: Web działa jak przed zmianą (testy bUnit zielone), `Editing` nie zależy od Blazora ani Windows Forms.
 

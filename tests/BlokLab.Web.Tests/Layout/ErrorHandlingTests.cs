@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using BlokLab.Web.Layout;
 using BlokLab.Web.Services;
 using BlokLab.Web.State;
@@ -14,6 +15,7 @@ public class ErrorHandlingTests : BunitContext
     public ErrorHandlingTests()
     {
         Services.AddScoped<BrowserApi>();
+        Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
         Services.AddScoped<Shortcuts>();

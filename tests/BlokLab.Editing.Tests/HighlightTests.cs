@@ -1,8 +1,8 @@
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Script;
-using BlokLab.Web.State;
+using BlokLab.Editing;
 
-namespace BlokLab.Web.Tests.State;
+namespace BlokLab.Editing.Tests;
 
 public sealed class HighlightTests
 {
@@ -39,7 +39,7 @@ public sealed class HighlightTests
     [Fact]
     public void HighlightReference_SetsAndClears_WithoutTouchingHistory()
     {
-        EditorState state = new();
+        EditorState state = new(TestTexts.Instance);
         state.Load(Loop, "test");
         int changes = 0;
         state.Changed += (_, _) => changes++;

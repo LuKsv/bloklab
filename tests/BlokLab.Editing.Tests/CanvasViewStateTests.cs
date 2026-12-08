@@ -1,7 +1,7 @@
 using BlokLab.Engine.Diagrams;
-using BlokLab.Web.State;
+using BlokLab.Editing;
 
-namespace BlokLab.Web.Tests.State;
+namespace BlokLab.Editing.Tests;
 
 public sealed class CanvasViewStateTests
 {

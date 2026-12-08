@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using System.Diagnostics;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
@@ -16,6 +17,7 @@ public sealed class CanvasPerformanceTests : BunitContext
     {
         _output = output;
         Services.AddScoped<BrowserApi>();
+        Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
         Services.AddScoped<NotificationCenter>();

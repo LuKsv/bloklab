@@ -985,7 +985,7 @@
     {
         if (_editingBlockId is string id)
         {
-            _blockEditDraft = BlockEditDraft.Parse(Editor.Diagram, id, _blockEditText);
+            _blockEditDraft = BlockEditDraft.Parse(Editor.Diagram, id, _blockEditText, Ui.ExpressionDivideByZero);
         }
     }
 

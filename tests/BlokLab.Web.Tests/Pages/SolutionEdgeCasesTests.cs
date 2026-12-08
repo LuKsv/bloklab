@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Engine.Diagrams.Script;
@@ -14,6 +15,7 @@ public sealed class SolutionEdgeCasesTests : BunitContext
     public SolutionEdgeCasesTests()
     {
         Services.AddScoped<BrowserApi>();
+        Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
         Services.AddScoped<NotificationCenter>();

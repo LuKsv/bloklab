@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Wspólny rdzeń edytora (WIN-001): stan, polecenia edycji, cofanie, rejestr skrótów. Bez Blazora i bez Windows Forms. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BlokLab.Engine\BlokLab.Engine.csproj" />
+    <ProjectReference Include="..\BlokLab.Algebra\BlokLab.Algebra.csproj" />
+  </ItemGroup>
+
+</Project>

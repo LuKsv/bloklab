@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using System.Collections.Immutable;
 using BlokLab.Engine.Diagrams;
 

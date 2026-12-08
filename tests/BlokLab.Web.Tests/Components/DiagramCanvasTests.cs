@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using BlokLab.Web.Components.Canvas;
 using BlokLab.Web.Services;
 using BlokLab.Web.State;
@@ -17,6 +18,7 @@ public sealed class DiagramCanvasTests : BunitContext
     public DiagramCanvasTests()
     {
         Services.AddScoped<BrowserApi>();
+        Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
         Services.AddScoped<NotificationCenter>();

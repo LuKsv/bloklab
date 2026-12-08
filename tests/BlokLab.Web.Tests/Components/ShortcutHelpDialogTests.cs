@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using BlokLab.Web.Components.Help;
 using BlokLab.Web.Layout;
 using BlokLab.Web.Pages;
@@ -13,6 +14,7 @@ public class ShortcutHelpDialogTests : BunitContext
     public ShortcutHelpDialogTests()
     {
         Services.AddScoped<BrowserApi>();
+        Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
         Services.AddScoped<Shortcuts>();

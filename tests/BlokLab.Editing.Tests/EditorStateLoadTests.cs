@@ -1,14 +1,14 @@
 using BlokLab.Engine.Diagrams;
-using BlokLab.Web.State;
+using BlokLab.Editing;
 
-namespace BlokLab.Web.Tests.State;
+namespace BlokLab.Editing.Tests;
 
 public sealed class EditorStateLoadTests
 {
     [Fact]
     public void IsModified_FalseAtStartTrueAfterEditFalseAfterUndo()
     {
-        EditorState editor = new();
+        EditorState editor = new(TestTexts.Instance);
         Assert.False(editor.IsModified);
 
         editor.Apply(diagram => diagram.AddElement(new InputElement("u", "U", default)), "Dodaj wejście");
@@ -21,7 +21,7 @@ public sealed class EditorStateLoadTests
     [Fact]
     public void Load_ReplacesDiagramClearsSelectionAndResetsModified()
     {
-        EditorState editor = new();
+        EditorState editor = new(TestTexts.Instance);
         editor.Apply(diagram => diagram.AddElement(new InputElement("u", "U", default)), "Dodaj wejście");
         editor.SelectElement("u");
         Diagram example = Diagram.Empty.WithTitle("Przykład").AddElement(new OutputElement("y", "Y", default));

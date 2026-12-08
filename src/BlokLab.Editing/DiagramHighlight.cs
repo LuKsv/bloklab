@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using BlokLab.Engine.Diagrams;
 
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>Elements and wires drawn with one highlight style.</summary>
 /// <param name="ElementIds">Highlighted element ids.</param>

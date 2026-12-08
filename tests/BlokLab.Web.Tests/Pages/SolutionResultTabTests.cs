@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Web.Pages;
@@ -14,6 +15,7 @@ public sealed class SolutionResultTabTests : BunitContext
     public SolutionResultTabTests()
     {
         Services.AddScoped<BrowserApi>();
+        Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
         Services.AddScoped<NotificationCenter>();

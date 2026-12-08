@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using System.Collections.Immutable;
 using BlokLab.Algebra.Display;
 using BlokLab.Algebra;

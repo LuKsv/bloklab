@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using BlokLab.Web;
 using BlokLab.Web.Services;
 using BlokLab.Web.State;
@@ -9,6 +10,7 @@ builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddScoped<BrowserApi>();
 builder.Services.AddScoped<Shortcuts>();
+builder.Services.AddSingleton(Ui.EditorTexts);
 builder.Services.AddScoped<EditorState>();
 builder.Services.AddScoped<SolutionState>();
 builder.Services.AddScoped<NotificationCenter>();

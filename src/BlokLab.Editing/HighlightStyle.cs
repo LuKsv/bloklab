@@ -1,4 +1,4 @@
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>Highlight colours of docs/UX.md §3; each also changes line width or dashing, not only colour.</summary>
 public enum HighlightStyle

@@ -2,7 +2,7 @@ using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
 
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>
 /// What the „Wyrażenie” page shows for a typed formula (pure C#): the formula as typed and its simplified form,
@@ -18,8 +18,11 @@ public sealed record ExpressionPreview(MathNode? Typed, MathNode? Simplified, st
     public bool IsEmpty => Typed is null && Error is null;
 
     /// <summary>Analyses <paramref name="text"/>.</summary>
-    public static ExpressionPreview Of(string? text)
+    /// <param name="text">The typed formula.</param>
+    /// <param name="divideByZeroMessage">Message (from the interface texts) shown when the formula divides by zero.</param>
+    public static ExpressionPreview Of(string? text, string divideByZeroMessage)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(divideByZeroMessage);
         if (string.IsNullOrWhiteSpace(text))
         {
             return new(null, null, null, null);
@@ -40,7 +43,7 @@ public sealed record ExpressionPreview(MathNode? Typed, MathNode? Simplified, st
         }
         catch (DivideByZeroException)
         {
-            return new(typed, null, Ui.ExpressionDivideByZero, null);
+            return new(typed, null, divideByZeroMessage, null);
         }
     }
 }

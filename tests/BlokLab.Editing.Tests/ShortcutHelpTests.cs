@@ -1,13 +1,13 @@
-using BlokLab.Web.Services;
+using BlokLab.Editing;
 
-namespace BlokLab.Web.Tests.Services;
+namespace BlokLab.Editing.Tests;
 
 public sealed class ShortcutHelpTests
 {
     [Fact]
     public void Help_GroupsInDocumentOrderAndMergesAlternativeKeys()
     {
-        Shortcuts shortcuts = new();
+        ShortcutRegistry shortcuts = new();
         shortcuts.Register("help", "?", "Pomoc skrótów", () => { }, requiresShift: true, group: ShortcutGroup.Help);
         shortcuts.Register("undo", "z", "Cofnij", () => { }, requiresControlOrMeta: true);
         shortcuts.Register("redo", "y", "Ponów", () => { }, requiresControlOrMeta: true);
@@ -31,11 +31,11 @@ public sealed class ShortcutHelpTests
     [Fact]
     public void Describe_IsListedButNotDispatchedAndCanBeRemoved()
     {
-        Shortcuts shortcuts = new();
+        ShortcutRegistry shortcuts = new();
         shortcuts.Describe("delete", "Delete", "Usuń zaznaczone", ShortcutGroup.Editing);
 
         Assert.Empty(shortcuts.Actions);
-        Assert.False(shortcuts.OnKeyDown("Delete", ctrlKey: false, metaKey: false, shiftKey: false, isTextInput: false));
+        Assert.False(shortcuts.Dispatch("Delete", ctrlKey: false, metaKey: false, shiftKey: false, isTextInput: false));
         Assert.Single(shortcuts.Help);
 
         Assert.True(shortcuts.Unregister("delete"));
@@ -45,7 +45,7 @@ public sealed class ShortcutHelpTests
     [Fact]
     public void Describe_RejectsIdUsedByRegisteredAction()
     {
-        Shortcuts shortcuts = new();
+        ShortcutRegistry shortcuts = new();
         shortcuts.Register("undo", "z", "Cofnij", () => { }, requiresControlOrMeta: true);
 
         Assert.Throws<ArgumentException>(() => shortcuts.Describe("undo", "Ctrl+Z", "Cofnij", ShortcutGroup.Editing));
@@ -57,5 +57,5 @@ public sealed class ShortcutHelpTests
     [InlineData("?", false, true, "?")]
     [InlineData("Enter", true, false, "Ctrl+Enter")]
     public void Display_FormatsKeyCombination(string key, bool control, bool shift, string expected) =>
-        Assert.Equal(expected, Shortcuts.Display(new ShortcutAction("id", key, "opis", control, shift)));
+        Assert.Equal(expected, ShortcutRegistry.Display(new ShortcutAction("id", key, "opis", control, shift)));
 }

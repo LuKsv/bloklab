@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using BlokLab.Web.Pages;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Web.Services;
@@ -13,6 +14,7 @@ public sealed class EditorPageTests : BunitContext
     public EditorPageTests()
     {
         Services.AddScoped<BrowserApi>();
+        Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
         Services.AddScoped<NotificationCenter>();

@@ -1,3 +1,4 @@
+using BlokLab.Editing;
 using System.Collections.Immutable;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
@@ -9,7 +10,7 @@ namespace BlokLab.Web.Tests.Components;
 
 public sealed class DiagramWireViewTests : BunitContext
 {
-    public DiagramWireViewTests() => Services.AddScoped<EditorState>();
+    public DiagramWireViewTests() => Services.AddSingleton(Ui.EditorTexts).AddScoped<EditorState>();
 
     [Fact]
     public void Render_FeedbackFromReversedBlock_UsesRouterPathAndArrowAtInput()

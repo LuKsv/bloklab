@@ -64,14 +64,14 @@
 
 @code {
     private string _text = "";
-    private ExpressionPreview _preview = ExpressionPreview.Of("");
+    private ExpressionPreview _preview = ExpressionPreview.Of("", Ui.ExpressionDivideByZero);
 
     private void OnInput(ChangeEventArgs e) => Show(e.Value?.ToString() ?? "");
 
     private void Show(string text)
     {
         _text = text;
-        _preview = ExpressionPreview.Of(text);
+        _preview = ExpressionPreview.Of(text, Ui.ExpressionDivideByZero);
     }
 
     // The text split around the error position; at the end of the text a space is marked.

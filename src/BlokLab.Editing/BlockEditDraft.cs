@@ -1,7 +1,7 @@
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Diagrams;
 
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>Parsed, non-persistent block edit text and its live formula preview.</summary>
 /// <param name="Name">The block name entered by the user.</param>
@@ -16,8 +16,9 @@ public sealed record BlockEditDraft(string Name, string? Value, ExpressionPrevie
     /// <param name="diagram">Diagram containing the edited block.</param>
     /// <param name="blockId">Identifier of the block being edited.</param>
     /// <param name="text">Text in the form “name = expression”, or just “name”.</param>
+    /// <param name="divideByZeroMessage">Message (from the interface texts) shown when the value divides by zero.</param>
     /// <returns>The draft, including a formula preview or a positioned error.</returns>
-    public static BlockEditDraft Parse(Diagram diagram, string blockId, string? text)
+    public static BlockEditDraft Parse(Diagram diagram, string blockId, string? text, string divideByZeroMessage)
     {
         ArgumentNullException.ThrowIfNull(diagram);
         ArgumentException.ThrowIfNullOrWhiteSpace(blockId);
@@ -46,7 +47,7 @@ public sealed record BlockEditDraft(string Name, string? Value, ExpressionPrevie
         }
 
         string expression = value ?? name;
-        ExpressionPreview preview = ExpressionPreview.Of(expression);
+        ExpressionPreview preview = ExpressionPreview.Of(expression, divideByZeroMessage);
         if (preview.ErrorPosition is int position && value is not null)
         {
             int expressionStart = source.IndexOf('=') + 1;

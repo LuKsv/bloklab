@@ -1,4 +1,4 @@
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>Active interaction mode of the diagram editor.</summary>
 public enum EditorTool

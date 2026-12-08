@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Script;
 
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>The diagram read from the text view, or the errors that prevent it.</summary>
 /// <param name="Diagram">New diagram when the text is correct.</param>
