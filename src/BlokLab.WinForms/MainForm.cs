@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
+using BlokLab.WinForms.Canvas;
+using BlokLab.WinForms.Examples;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Settings;
 using BlokLab.WinForms.Theming;
@@ -34,7 +36,6 @@ public sealed class MainForm : Form
     private readonly ToolStripButton _solveButton;
     private readonly ToolStripStatusLabel _propertiesStatus;
     private readonly ToolStripStatusLabel _stateStatus;
-    private readonly Label _canvasHint;
     private readonly Func<bool> _systemPrefersDark;
     private readonly WindowSettingsStore? _settings;
     private ThemeMode _themeMode = ThemeMode.System;
@@ -79,6 +80,7 @@ public sealed class MainForm : Form
         _menu = new MenuStrip { AccessibleName = Ui.MenuBarLabel };
         _menu.Items.Add(new ToolStripMenuItem(Ui.MenuFile, image: null,
             new ToolStripMenuItem(Ui.MenuNew, image: null, (_, _) => NewDiagram()) { ShortcutKeys = Keys.Control | Keys.N },
+            BuildExamplesMenu(),
             new ToolStripSeparator(),
             new ToolStripMenuItem(Ui.MenuExit, image: null, (_, _) => Close())));
         _menu.Items.Add(new ToolStripMenuItem(Ui.MenuEdit, image: null, _undoMenuItem, _redoMenuItem));
@@ -111,9 +113,9 @@ public sealed class MainForm : Form
 
         // Body: palette | (canvas | solution).
         PalettePanel = BuildPalette();
-        CanvasArea = new Panel { Dock = DockStyle.Fill, AccessibleName = Ui.EditorCanvasLabel, AccessibleRole = AccessibleRole.Graphic, TabStop = true };
-        _canvasHint = new MutedLabel { Text = Ui.EditorCanvasEmpty, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, AccessibleName = Ui.EditorCanvasEmpty };
-        CanvasArea.Controls.Add(_canvasHint);
+        CanvasArea = new Panel { Dock = DockStyle.Fill, AccessibleName = Ui.EditorCanvasLabel, AccessibleRole = AccessibleRole.Pane };
+        Canvas = new DiagramCanvas(Editor) { Dock = DockStyle.Fill };
+        CanvasArea.Controls.Add(Canvas);
         SolutionPanel = BuildSolutionPanel();
 
         Body = new FlatSplitContainer(p => p.Surface, p => p.Bg)
@@ -208,6 +210,9 @@ public sealed class MainForm : Form
 
     /// <summary>The area of the canvas (the canvas itself comes in WIN-005).</summary>
     public Panel CanvasArea { get; }
+
+    /// <summary>The canvas with the diagram (WIN-005).</summary>
+    public DiagramCanvas Canvas { get; }
 
     /// <summary>The solution panel on the right.</summary>
     public Panel SolutionPanel { get; }
@@ -389,6 +394,26 @@ public sealed class MainForm : Form
         }
     }
 
+    // Plik → Przykłady: the examples of the website; opening one fits it into the canvas.
+    private ToolStripMenuItem BuildExamplesMenu()
+    {
+        var menu = new ToolStripMenuItem(Ui.MenuExamples);
+        foreach (string file in ExampleFiles.FileNames)
+        {
+            string title = ExampleFiles.Title(file).Replace("&", "&&", StringComparison.Ordinal);
+            menu.DropDownItems.Add(new ToolStripMenuItem(title, image: null, (_, _) => OpenExample(file)) { Tag = file });
+        }
+
+        return menu;
+    }
+
+    /// <summary>Opens the example <paramref name="fileName"/> (undoable, like „Otwórz przykład” on the website).</summary>
+    public void OpenExample(string fileName)
+    {
+        Editor.Load(ExampleFiles.Load(fileName), string.Format(Ui.EditorHistoryOpenExample, ExampleFiles.Title(fileName)));
+        Canvas.FitToView();
+    }
+
     private void ShowExpressionWindow()
     {
         var window = new Pages.ExpressionForm(Palette);
@@ -425,7 +450,6 @@ public sealed class MainForm : Form
         _solveButton.ToolTipText = diagram.Elements.IsEmpty
             ? Ui.EditorSolveNeedsDiagram
             : canSolve ? Ui.EditorSolveShortcut : string.Format(Ui.EditorIssuesCount, errors);
-        _canvasHint.Visible = diagram.Elements.IsEmpty;
 
         string selected = Editor.Selection.Count == 0
             ? Ui.EditorNothingSelected

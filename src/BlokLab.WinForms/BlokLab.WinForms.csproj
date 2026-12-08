@@ -20,6 +20,8 @@
     <EmbeddedResource Include="app.ico" LogicalName="BlokLab.WinForms.app.ico" />
     <!-- Ikony strony (docs/UX.md §9.2): te same pliki, dołączone jako zasoby, bez kopii. -->
     <EmbeddedResource Include="..\BlokLab.Web\wwwroot\icons\*.svg" LogicalName="BlokLab.WinForms.icons.%(Filename).svg" Link="Icons\%(Filename).svg" />
+    <!-- Przykłady z folderu examples (te same co na stronie), jako zasoby: examples/NN-nazwa.blok. -->
+    <EmbeddedResource Include="..\..\examples\*.blok" LogicalName="examples/%(Filename)%(Extension)" Link="Examples\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

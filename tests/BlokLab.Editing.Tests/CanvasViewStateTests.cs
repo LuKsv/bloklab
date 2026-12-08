@@ -1,3 +1,4 @@
+using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Editing;
 
@@ -44,5 +45,44 @@ public sealed class CanvasViewStateTests
         view.PanBy(15, -8);
 
         Assert.Equal((x + 15, y - 8), view.Transform.Transform(new GridPoint(0, 0)));
+    }
+
+    [Fact]
+    public void Fit_WithMaximumScale_DoesNotEnlargeASmallDiagram_AndCentresIt()
+    {
+        Diagram diagram = Diagram.Empty.AddElement(new SumElement("e1", "S1", new GridPoint(10, 20), [new(Sign.Plus, Side.Left)], Orientation.Right));
+        CanvasViewState view = new();
+
+        view.Fit(diagram, 800, 600, padding: 12, maximumScale: 20);
+
+        Assert.Equal(20, view.Transform.Scale);
+        Assert.Equal(1, view.Zoom);
+        // The centre of the 2 × 2 sum (11, 21) is in the middle of the viewport.
+        Assert.Equal((400d, 300d), view.Transform.Transform(new GridPoint(11, 21)));
+    }
+
+    [Fact]
+    public void Fit_EmptyDiagram_WithMaximumScale_UsesThatScaleAroundTheOrigin()
+    {
+        CanvasViewState view = new();
+
+        view.Fit(Diagram.Empty, 800, 600, maximumScale: 16);
+
+        Assert.Equal(new ViewportTransform(16, 400, 300), view.Transform);
+    }
+
+    [Fact]
+    public void Fit_LargeDiagram_IsNotAffectedByTheMaximumScale()
+    {
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
+            .AddElement(new OutputElement("e2", "Y", new GridPoint(200, 0)));
+        CanvasViewState free = new();
+        CanvasViewState capped = new();
+
+        free.Fit(diagram, 800, 600);
+        capped.Fit(diagram, 800, 600, maximumScale: 20);
+
+        Assert.Equal(free.Transform, capped.Transform);
     }
 }

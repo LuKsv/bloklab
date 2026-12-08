@@ -251,6 +251,24 @@ public class MainWindowLayoutTests
     }
 
     [Fact]
+    public void ExamplesMenu_ListsEveryExample_AndOpensOneIntoTheCanvas()
+    {
+        using var form = new MainForm(() => false);
+        ToolStripMenuItem examples = Items(form.MainMenuStrip!.Items).OfType<ToolStripMenuItem>().Single(i => i.Text == Ui.MenuExamples);
+
+        Assert.Equal(Examples.ExampleFiles.FileNames.Length, examples.DropDownItems.Count);
+        Assert.True(Examples.ExampleFiles.FileNames.Length >= 20);
+        examples.DropDownItems.Cast<ToolStripItem>().Single(i => (string?)i.Tag == "07-ogata-zazebione.blok").PerformClick();
+
+        Assert.Equal("Trzy zazębione pętle (Ogata)", form.Editor.Diagram.Title);
+        Assert.Equal(string.Format(Ui.WindowTitleWithDiagram, "Trzy zazębione pętle (Ogata)"), form.Text);
+        Assert.Same(form.Editor, form.Canvas.Editor);
+        Assert.True(form.SolveButton.Enabled);
+        Assert.True(form.Editor.Undo());
+        Assert.Empty(form.Editor.Diagram.Elements);
+    }
+
+    [Fact]
     public void ExpressionWindow_HostsTheExpressionView()
     {
         using var window = new WinForms.Pages.ExpressionForm(Theme.Dark);

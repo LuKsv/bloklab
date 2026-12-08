@@ -18,10 +18,22 @@ public sealed class CanvasViewState
     /// <summary>Current zoom relative to the fitted diagram size.</summary>
     public double Zoom => Transform.Scale / _fitScale;
 
-    /// <summary>Fits <paramref name="diagram"/> to the given viewport and resets zoom and pan.</summary>
-    public void Fit(Diagram diagram, double width, double height, double padding = 12)
+    /// <summary>
+    /// Fits <paramref name="diagram"/> to the given viewport and resets zoom and pan; a small diagram is not enlarged beyond
+    /// <paramref name="maximumScale"/> viewport units per grid unit but centred at that scale (also an empty one).
+    /// </summary>
+    public void Fit(Diagram diagram, double width, double height, double padding = 12, double maximumScale = double.PositiveInfinity)
     {
-        Transform = ViewportTransform.Fit(diagram, width, height, padding);
+        ViewportTransform fitted = ViewportTransform.Fit(diagram, width, height, padding);
+        if (fitted.Scale > maximumScale || (diagram.Elements.IsEmpty && double.IsFinite(maximumScale)))
+        {
+            GridRectangle bounds = DiagramBounds.GetBounds(diagram);
+            double centerX = bounds.X + (bounds.Width / 2d);
+            double centerY = bounds.Y + (bounds.Height / 2d);
+            fitted = new ViewportTransform(maximumScale, (width / 2) - (centerX * maximumScale), (height / 2) - (centerY * maximumScale));
+        }
+
+        Transform = fitted;
         _fitScale = Transform.Scale;
     }
 

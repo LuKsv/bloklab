@@ -1,0 +1,544 @@
+using System.Collections.Immutable;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using BlokLab.Algebra.Display;
+using BlokLab.Algebra.Parsing;
+using BlokLab.Editing;
+using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.Layout;
+using BlokLab.WinForms.Formulas;
+using BlokLab.WinForms.Theming;
+using Orientation = BlokLab.Engine.Diagrams.Orientation;
+
+namespace BlokLab.WinForms.Canvas;
+
+/// <summary>
+/// Draws the diagram of an <see cref="EditorState"/> like the website's canvas (docs/UX.md §3 and §9.2): a light dot
+/// grid, blocks with rounded corners and their formula, summing junctions with signs, branch dots, input and output
+/// arrows and wires routed by <see cref="WireRouter"/> with arrow heads. Positions and routes come from
+/// <c>Engine.Diagrams.Layout</c>; sizes are in grid units, the same numbers the website's SVG uses. The view zooms with
+/// the mouse wheel around the cursor and pans with the middle button (or Space and drag).
+/// </summary>
+public sealed class DiagramCanvas : Control, IThemed
+{
+    /// <summary>Grid scale in pixels per grid unit (at 96 DPI) for an empty or small diagram.</summary>
+    public const float DefaultScale = 20F;
+
+    // Sizes in grid units, as in src/BlokLab.Web/Components/Canvas/*.razor(.css).
+    internal const float OutlineWidth = 0.08F;
+    internal const float SelectedOutlineWidth = 0.15F;
+    internal const float WireWidth = 0.1F;
+    internal const float SelectedWireWidth = 0.18F;
+    internal const float DirectionWidth = 0.06F;
+    internal const float BlockRadius = 0.35F;
+    internal const float BlockFormulaInset = 0.35F;
+    internal const float BlockFormulaSize = 0.85F;
+    internal const float LabelSize = 1F;
+    internal const float SumRadius = 0.9F;
+    internal const float BranchRadius = 0.32F;
+    internal const float PortRadius = 0.28F;
+    internal const float GridStep = 2F;
+    internal const float GridDotRadius = 0.08F;
+
+    private readonly MathNodeRenderer _math = new();
+    private readonly GdiMathFont _label = new(Theme.UiFontFamily);
+    private readonly Dictionary<string, MathNode> _formulas = new(StringComparer.Ordinal);
+    private ThemePalette _palette = Theme.Light;
+    private Diagram? _routedDiagram;
+    private ImmutableDictionary<string, ImmutableArray<GridPoint>> _routes = ImmutableDictionary<string, ImmutableArray<GridPoint>>.Empty;
+    private bool _fitted;
+    private Point? _panFrom;
+    private bool _spaceDown;
+
+    /// <summary>A canvas showing the diagram of <paramref name="editor"/>.</summary>
+    public DiagramCanvas(EditorState editor)
+    {
+        Editor = editor ?? throw new ArgumentNullException(nameof(editor));
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+        TabStop = true;
+        AccessibleName = Ui.EditorCanvasLabel;
+        AccessibleRole = AccessibleRole.Graphic;
+        Editor.Changed += OnEditorChanged;
+    }
+
+    /// <summary>The editor whose diagram is drawn.</summary>
+    public EditorState Editor { get; }
+
+    /// <summary>The zoom and pan of the view (shared logic with the website).</summary>
+    public CanvasViewState View { get; } = new();
+
+    /// <summary>The largest scale when fitting, in pixels per grid unit at the current DPI.</summary>
+    public float MaximumFitScale => DefaultScale * DeviceDpi / 96F;
+
+    /// <summary>The colours in use.</summary>
+    public ThemePalette Palette => _palette;
+
+    /// <summary>Fits the whole diagram into the canvas (as „Dopasuj” on the website); a small one is centred at the default scale.</summary>
+    public void FitToView()
+    {
+        if (ClientSize.Width <= 30 || ClientSize.Height <= 30)
+        {
+            return;
+        }
+
+        View.Fit(Editor.Diagram, ClientSize.Width, ClientSize.Height, padding: Math.Min(24, (Math.Min(ClientSize.Width, ClientSize.Height) / 2) - 1), maximumScale: MaximumFitScale);
+        _fitted = true;
+        Invalidate();
+    }
+
+    /// <summary>Screen position (client pixels) of a grid point.</summary>
+    public PointF GridToScreen(double x, double y) =>
+        new((float)((x * View.Transform.Scale) + View.Transform.OffsetX), (float)((y * View.Transform.Scale) + View.Transform.OffsetY));
+
+    /// <summary>The grid point nearest to a screen position (client pixels).</summary>
+    public GridPoint ScreenToGrid(Point point) => View.ToGridPoint(point.X, point.Y);
+
+    /// <summary>Zooms by a mouse-wheel turn (<paramref name="wheelDelta"/> as in <see cref="MouseEventArgs.Delta"/>) around <paramref name="anchor"/>.</summary>
+    public void ZoomAt(int wheelDelta, Point anchor)
+    {
+        // The website gets about 100 per notch, wheel down positive; Windows gives 120 per notch, wheel up positive.
+        View.ZoomAt(-wheelDelta * 100d / SystemInformation.MouseWheelScrollDelta, anchor.X, anchor.Y);
+        Invalidate();
+    }
+
+    /// <summary>Moves the view by a screen distance.</summary>
+    public void PanBy(int dx, int dy)
+    {
+        View.PanBy(dx, dy);
+        Invalidate();
+    }
+
+    /// <inheritdoc/>
+    public void ApplyTheme(ThemePalette palette)
+    {
+        _palette = palette ?? throw new ArgumentNullException(nameof(palette));
+        BackColor = palette.Surface;
+        Invalidate();
+    }
+
+    /// <summary>The routes of every wire of the current diagram (computed once per diagram).</summary>
+    internal ImmutableDictionary<string, ImmutableArray<GridPoint>> Routes
+    {
+        get
+        {
+            if (!ReferenceEquals(_routedDiagram, Editor.Diagram))
+            {
+                _routes = WireRouter.RouteAll(Editor.Diagram);
+                _routedDiagram = Editor.Diagram;
+            }
+
+            return _routes;
+        }
+    }
+
+    /// <summary>The formula shown in a block: its value, or its name when it has none or the value cannot be read (as on the website).</summary>
+    internal MathNode BlockFormula(BlockElement block)
+    {
+        string expression = block.Value ?? block.Name;
+        if (!_formulas.TryGetValue(expression, out MathNode? node))
+        {
+            ParseResult parsed = ExprParser.Parse(expression);
+            if (!parsed.IsSuccess)
+            {
+                parsed = ExprParser.Parse(block.Name);
+            }
+
+            node = parsed.IsSuccess ? DisplayBuilder.FromExpr(parsed.Value!) : new MathNode.Text(block.Name);
+            _formulas[expression] = node;
+        }
+
+        return node;
+    }
+
+    private void OnEditorChanged(object? sender, EventArgs e)
+    {
+        // The first drawing (or a fresh one after „Nowy schemat”) is fitted; edits keep the view where it is.
+        if (!_fitted || Editor.Diagram.Elements.IsEmpty)
+        {
+            _fitted = false;
+            FitToView();
+        }
+
+        Invalidate();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        if (!_fitted)
+        {
+            FitToView();
+        }
+    }
+
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        _fitted = false;
+        FitToView();
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        ZoomAt(e.Delta, e.Location);
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        Focus();
+        if (e.Button == MouseButtons.Middle || (e.Button == MouseButtons.Left && (_spaceDown || Editor.Tool == EditorTool.Pan)))
+        {
+            _panFrom = e.Location;
+            Cursor = Cursors.SizeAll;
+        }
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (_panFrom is { } from)
+        {
+            PanBy(e.X - from.X, e.Y - from.Y);
+            _panFrom = e.Location;
+        }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (_panFrom is not null)
+        {
+            _panFrom = null;
+            Cursor = Cursors.Default;
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.KeyCode == Keys.Space)
+        {
+            _spaceDown = true;
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        base.OnKeyUp(e);
+        if (e.KeyCode == Keys.Space)
+        {
+            _spaceDown = false;
+        }
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.Clear(_palette.Surface);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+        Render(g);
+    }
+
+    /// <summary>Draws the canvas (grid, wires, elements or the empty hint) on <paramref name="g"/>; also used to render into a bitmap.</summary>
+    public void Render(Graphics g)
+    {
+        ArgumentNullException.ThrowIfNull(g);
+        float scale = (float)View.Transform.Scale;
+        DrawGrid(g, scale);
+        Diagram diagram = Editor.Diagram;
+        if (diagram.Elements.IsEmpty)
+        {
+            DrawEmptyHint(g);
+            return;
+        }
+
+        foreach (Wire wire in diagram.Wires)
+        {
+            if (Routes.TryGetValue(wire.Id, out ImmutableArray<GridPoint> route) && route.Length >= 2)
+            {
+                bool selected = Editor.SelectedWireId == wire.Id;
+                DrawWire(g, route, selected ? _palette.Accent : _palette.TextMuted, (selected ? SelectedWireWidth : WireWidth) * scale);
+            }
+        }
+
+        foreach (Element element in diagram.Elements)
+        {
+            DrawElement(g, diagram, element, scale, Editor.Selection.Contains(element.Id));
+        }
+    }
+
+    // A dot every two grid units, only where the canvas is visible; left out when the dots would merge.
+    private void DrawGrid(Graphics g, float scale)
+    {
+        float step = GridStep * scale;
+        if (step < 6)
+        {
+            return;
+        }
+
+        float radius = Math.Max(0.75F, GridDotRadius * scale);
+        using var brush = new SolidBrush(Color.FromArgb(153, _palette.Border));
+        double firstX = Math.Floor(-View.Transform.OffsetX / scale / GridStep) * GridStep;
+        double firstY = Math.Floor(-View.Transform.OffsetY / scale / GridStep) * GridStep;
+        for (double y = firstY; ; y += GridStep)
+        {
+            PointF row = GridToScreen(firstX, y + 0.12);
+            if (row.Y > ClientSize.Height + step)
+            {
+                break;
+            }
+
+            for (double x = firstX; ; x += GridStep)
+            {
+                PointF dot = GridToScreen(x + 0.12, y + 0.12);
+                if (dot.X > ClientSize.Width + step)
+                {
+                    break;
+                }
+
+                g.FillEllipse(brush, dot.X - radius, dot.Y - radius, 2 * radius, 2 * radius);
+            }
+        }
+    }
+
+    private void DrawEmptyHint(Graphics g)
+    {
+        Rectangle area = ClientRectangle;
+        area.Inflate(-LogicalToDeviceUnits(24), 0);
+        TextRenderer.DrawText(g, Ui.EditorCanvasEmpty, Font, area, _palette.TextMuted,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+    }
+
+    private void DrawWire(Graphics g, ImmutableArray<GridPoint> route, Color color, float width)
+    {
+        PointF[] points = [.. route.Select(p => GridToScreen(p.X, p.Y))];
+        using var pen = new Pen(color, Math.Max(1F, width)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+        g.DrawLines(pen, points);
+        DrawArrowHead(g, points[^2], points[^1], color, Math.Max(1F, width));
+    }
+
+    // The website's marker: a triangle four stroke widths long, its tip half a stroke width past the end of the line.
+    private static void DrawArrowHead(Graphics g, PointF from, PointF to, Color color, float strokeWidth)
+    {
+        float dx = to.X - from.X;
+        float dy = to.Y - from.Y;
+        float length = MathF.Sqrt((dx * dx) + (dy * dy));
+        if (length < 0.001F)
+        {
+            return;
+        }
+
+        float ux = dx / length;
+        float uy = dy / length;
+        float size = 4 * strokeWidth;
+        PointF tip = new(to.X + (ux * 0.5F * strokeWidth), to.Y + (uy * 0.5F * strokeWidth));
+        PointF back = new(tip.X - (ux * size), tip.Y - (uy * size));
+        PointF left = new(back.X - (uy * size / 2), back.Y + (ux * size / 2));
+        PointF right = new(back.X + (uy * size / 2), back.Y - (ux * size / 2));
+        using var brush = new SolidBrush(color);
+        g.FillPolygon(brush, [tip, left, right]);
+    }
+
+    private void DrawElement(Graphics g, Diagram diagram, Element element, float scale, bool selected)
+    {
+        Color outline = selected ? _palette.Accent : _palette.Text;
+        float outlineWidth = Math.Max(1F, (selected ? SelectedOutlineWidth : OutlineWidth) * scale);
+        float x = element.Position.X;
+        float y = element.Position.Y;
+        switch (element)
+        {
+            case BlockElement block:
+                DrawBlock(g, block, scale, outline, outlineWidth);
+                break;
+            case SumElement sum:
+                DrawSum(g, sum, scale, outline, outlineWidth);
+                break;
+            case BranchElement:
+                {
+                    PointF center = GridToScreen(x, y);
+                    float r = BranchRadius * scale;
+                    using var brush = new SolidBrush(selected ? _palette.Accent : _palette.Text);
+                    g.FillEllipse(brush, center.X - r, center.Y - r, 2 * r, 2 * r);
+                    break;
+                }
+
+            case InputElement or OutputElement:
+                {
+                    PointF[] arrow = [.. new (float X, float Y)[] { (0, 0.25F), (2, 0.25F), (3, 1), (2, 1.75F), (0, 1.75F) }.Select(p => GridToScreen(x + p.X, y + p.Y))];
+                    using (var fill = new SolidBrush(_palette.Surface))
+                    {
+                        g.FillPolygon(fill, arrow);
+                    }
+
+                    using (var pen = new Pen(outline, outlineWidth) { LineJoin = LineJoin.Round })
+                    {
+                        g.DrawPolygon(pen, arrow);
+                    }
+
+                    DrawLabel(g, element.Name, x + 1.4F, y + 1.35F, LabelSize * scale);
+                    break;
+                }
+        }
+
+        DrawPorts(g, diagram, element, scale);
+        if (element is SumElement signs)
+        {
+            DrawSumSigns(g, signs, scale);
+        }
+    }
+
+    private void DrawBlock(Graphics g, BlockElement block, float scale, Color outline, float outlineWidth)
+    {
+        GridRectangle bounds = new ElementGeometry(block).Bounds;
+        PointF topLeft = GridToScreen(bounds.X, bounds.Y);
+        RectangleF rect = new(topLeft.X, topLeft.Y, bounds.Width * scale, bounds.Height * scale);
+        using (GraphicsPath path = RoundedRectangle.Path(rect, BlockRadius * scale))
+        {
+            using var fill = new SolidBrush(_palette.Surface);
+            using var pen = new Pen(outline, outlineWidth);
+            g.FillPath(fill, path);
+            g.DrawPath(pen, path);
+        }
+
+        if (block.Value is not null)
+        {
+            DrawLabel(g, block.Name, bounds.X + (bounds.Width / 2F), bounds.Y - 0.45F, LabelSize * scale);
+        }
+
+        // The formula fills the block minus a small margin and shrinks when it does not fit (as the website's MathML does).
+        float inset = BlockFormulaInset * scale;
+        SizeF area = new(rect.Width - (2 * inset), rect.Height - (2 * inset));
+        if (area.Width > 2 && area.Height > 2)
+        {
+            MathBox box = _math.MeasureToFit(BlockFormula(block), area, Math.Max(MathLayout.MinimumSize, BlockFormulaSize * scale));
+            float left = rect.Left + ((rect.Width - box.Width) / 2);
+            float baseline = rect.Top + ((rect.Height - box.Height) / 2) + box.Ascent;
+            GraphicsState state = g.Save();
+            g.SetClip(rect);
+            _math.Draw(g, box, new PointF(left, baseline), _palette.Text);
+            g.Restore(state);
+        }
+
+        // The short arrow inside the block that shows the direction of the signal.
+        (float x1, float y1, float x2, float y2) = block.Orientation switch
+        {
+            Orientation.Left => (2F, bounds.Height / 2F, 1F, bounds.Height / 2F),
+            Orientation.Up => (bounds.Width / 2F, 2F, bounds.Width / 2F, 1F),
+            Orientation.Down => (bounds.Width / 2F, bounds.Height - 2F, bounds.Width / 2F, bounds.Height - 1F),
+            _ => (bounds.Width - 2F, bounds.Height / 2F, bounds.Width - 1F, bounds.Height / 2F),
+        };
+        DrawDirection(g, bounds.X + x1, bounds.Y + y1, bounds.X + x2, bounds.Y + y2, scale);
+    }
+
+    private void DrawSum(Graphics g, SumElement sum, float scale, Color outline, float outlineWidth)
+    {
+        float x = sum.Position.X;
+        float y = sum.Position.Y;
+        PointF center = GridToScreen(x + 1, y + 1);
+        float r = SumRadius * scale;
+        using (var fill = new SolidBrush(_palette.Surface))
+        {
+            g.FillEllipse(fill, center.X - r, center.Y - r, 2 * r, 2 * r);
+        }
+
+        using (var pen = new Pen(outline, outlineWidth))
+        {
+            g.DrawEllipse(pen, center.X - r, center.Y - r, 2 * r, 2 * r);
+        }
+
+        (float x1, float y1, float x2, float y2) = sum.Orientation switch
+        {
+            Orientation.Left => (0.2F, 1F, -0.75F, 1F),
+            Orientation.Up => (1F, 0.2F, 1F, -0.75F),
+            Orientation.Down => (1F, 1.8F, 1F, 2.75F),
+            _ => (1.8F, 1F, 2.75F, 1F),
+        };
+        DrawDirection(g, x + x1, y + y1, x + x2, y + y2, scale);
+        DrawLabel(g, "Σ", x + 1, y + 1.3F, 1.2F * scale);
+    }
+
+    // The signs of the inputs, drawn after the ports so that a port never hides a sign.
+    private void DrawSumSigns(Graphics g, SumElement sum, float scale)
+    {
+        float x = sum.Position.X;
+        float y = sum.Position.Y;
+        foreach (SumInput input in sum.Inputs)
+        {
+            (float sx, float sy) = input.Side switch
+            {
+                Side.Top => (1F, -0.15F),
+                Side.Bottom => (1F, 2.15F),
+                Side.Right => (2.15F, 1.3F),
+                _ => (-0.15F, 1.3F),
+            };
+            DrawLabel(g, input.Sign == Sign.Plus ? "+" : "−", x + sx, y + sy, LabelSize * scale);
+        }
+    }
+
+    private void DrawDirection(Graphics g, float x1, float y1, float x2, float y2, float scale)
+    {
+        PointF from = GridToScreen(x1, y1);
+        PointF to = GridToScreen(x2, y2);
+        float width = Math.Max(1F, DirectionWidth * scale);
+        using var pen = new Pen(_palette.TextMuted, width);
+        g.DrawLine(pen, from, to);
+        DrawArrowHead(g, from, to, _palette.TextMuted, width);
+    }
+
+    private void DrawPorts(Graphics g, Diagram diagram, Element element, float scale)
+    {
+        var geometry = new ElementGeometry(element);
+        float r = PortRadius * scale;
+        if (r < 1.5F)
+        {
+            return;
+        }
+
+        using var free = new SolidBrush(_palette.Surface);
+        using var connected = new SolidBrush(_palette.TextMuted);
+        using var freeOutline = new Pen(_palette.TextMuted, 1F);
+        using var connectedOutline = new Pen(_palette.Surface, 1F);
+        foreach (ElementPort port in geometry.Ports)
+        {
+            GridPoint position = geometry.PortPosition(port.Reference);
+            PointF center = GridToScreen(position.X, position.Y);
+            bool isConnected = port.Reference.Direction == PortDirection.Input
+                ? diagram.IncomingWire(port.Reference) is not null
+                : !diagram.OutgoingWires(port.Reference).IsEmpty;
+            RectangleF circle = new(center.X - r, center.Y - r, 2 * r, 2 * r);
+            g.FillEllipse(isConnected ? connected : free, circle);
+            g.DrawEllipse(isConnected ? connectedOutline : freeOutline, circle);
+        }
+    }
+
+    // Text centred on (x, baseline) in grid units, like SVG text with text-anchor="middle".
+    private void DrawLabel(Graphics g, string text, float x, float baseline, float size)
+    {
+        if (size < 3)
+        {
+            return;
+        }
+
+        PointF at = GridToScreen(x, baseline);
+        float width = _label.Width(text, size);
+        using var brush = new SolidBrush(_palette.Text);
+        _label.Draw(g, text, size, at.X - (width / 2), at.Y, brush);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Editor.Changed -= OnEditorChanged;
+            _math.Dispose();
+            _label.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+}

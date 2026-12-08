@@ -84,6 +84,7 @@ public static class Ui
     public const string EditorSolveNeedsDiagram = "Najpierw narysuj schemat z wejściem i wyjściem.";
     public const string EditorSolveBlocked = "Popraw schemat, żeby go rozwiązać (błędy: {0}). {1}";
     public const string MenuExpression = "Wyrażenie";
+    public const string MenuExamples = "Przykłady";
     public const string MenuAbout = "O projekcie";
     public const string AboutHeading = "O BlokLab";
     public const string AboutLead = "BlokLab pomaga rozwiązywać schematy blokowe z automatyki dokładnie i krok po kroku.";
@@ -128,6 +129,7 @@ public static class Ui
     public const string WindowLayoutLabel = "Układ okna";
     public const string StatusLine = "{0}: {1}";
     public const string EditorHistoryNewDescription = "Nowy schemat";
+    public const string EditorHistoryOpenExample = "Otwórz przykład: {0}";
     // Editor (shared core BlokLab.Editing; the same texts as on the website)
     public const string EditorClipboardEmpty = "Schowek jest pusty lub przeglądarka nie udostępniła jego zawartości. Skopiuj schemat skrótem Ctrl+C.";
     public const string EditorClipboardInvalid = "Schowek nie zawiera poprawnego BlokScriptu. Skopiuj fragment schematu ponownie.";

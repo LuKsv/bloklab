@@ -22,7 +22,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: układ z docs/UX.md §1 (paleta po lewej, płótno pośrodku, rozwiązanie po prawej, pasek stanu) na `SplitContainer`ach z cienkimi, płaskimi rozdzielaczami; menu Plik/Edycja/Widok/Pomoc i pasek narzędzi z rendererem w kolorach `Theme` (docs/UX.md §9.4), ikony z `wwwroot/icons` z podpisami, przycisk „Rozwiąż” w kolorze akcentu; przełącznik motywu w menu Widok; okno pamięta rozmiar, położenie i szerokość paneli.
   Gotowe, gdy: okno zmienia rozmiar bez błędów układu i migotania, napisy z `Ui.cs`, test: każda kontrolka ma `AccessibleName`; Sprawdź: układ okna obok strony w obu motywach i przy skali 150%.
 
-- [ ] **WIN-005** Płótno: rysowanie schematu — M3 — po: WIN-003, WIN-004, LAY-005, MOD-006
+- [x] **WIN-005** Płótno: rysowanie schematu — M3 — po: WIN-003, WIN-004, LAY-005, MOD-006
   Zrób: kontrolka `DiagramCanvas` (podwójne buforowanie, `OnPaint`, wygładzanie krawędzi): delikatna siatka, bloki z zaokrąglonymi rogami i wzorem, sumatory ze znakami, rozgałęzienia, przewody z `WireRouter`, groty strzałek, wejście i wyjście; powiększanie i przesuwanie widoku. Pozycje i trasy z `Engine.Diagrams.Layout`, bez własnej geometrii; grubości linii, kolory i rozmiary z tokenów (docs/UX.md §9.1).
   Gotowe, gdy: przykłady z `examples/` rysują się czytelnie; testy transformacji współrzędnych (ekran ↔ siatka); Sprawdź: przykład 07 w Forms i na stronie obok siebie wygląda tak samo.
 
