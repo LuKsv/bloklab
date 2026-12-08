@@ -116,7 +116,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: klik w przewód zaznacza go (szerszy niewidoczny obszar trafienia), Delete usuwa.
   Gotowe, gdy: testy.
 
-- [ ] **EDI-029** Uporządkuj schemat — M3 — po: LAY-006, EDI-009
+- [x] **EDI-029** Uporządkuj schemat — M3 — po: LAY-006, EDI-009
   Zrób: przycisk „Uporządkuj” uruchamia auto-układ, jedna operacja cofania.
   Gotowe, gdy: Sprawdź: bałagan z rozrzuconymi elementami zamienia się w czytelny schemat.
 

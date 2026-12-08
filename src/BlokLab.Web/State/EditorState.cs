@@ -72,6 +72,21 @@ public sealed class EditorState
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Counts requests to fit the canvas view to the diagram; the canvas fits whenever the number changes.</summary>
+    public int FitViewRequests { get; private set; }
+
+    /// <summary>Rearranges the whole diagram with the automatic layout as one undoable edit and fits the view to it.</summary>
+    /// <returns>True when the layout changed anything.</returns>
+    public bool Arrange()
+    {
+        Diagram before = Diagram;
+        Apply(diagram => diagram.Elements.IsEmpty ? diagram : AutoLayout.Arrange(diagram), Ui.EditorHistoryArrange);
+        BreakMerge();
+        FitViewRequests++;
+        Changed?.Invoke(this, EventArgs.Empty);
+        return !ReferenceEquals(before, Diagram);
+    }
+
     /// <summary>Description of the operation currently available to undo, or null when none is available.</summary>
     public string? UndoDescription => _undo.Count == 0 ? null : _undo[^1].Description;
 

@@ -71,6 +71,9 @@ public static class Ui
     public const string EditorHistoryMoveDescription = "przesunięcie {0}";
     public const string EditorHistoryDeleteDescription = "Usuń zaznaczone elementy";
     public const string EditorHistoryDeleteWireDescription = "Usuń przewód";
+    public const string EditorHistoryArrange = "Uporządkuj schemat";
+    public const string EditorArrange = "Uporządkuj";
+    public const string EditorArrangeHint = "Ułóż cały schemat automatycznie: tor główny w linii, sprzężenia pod spodem (da się cofnąć)";
     public const string EditorUndoShortcut = "Ctrl+Z";
     public const string EditorRedoShortcut = "Ctrl+Y";
     public const string EditorRedoShiftShortcut = "Ctrl+Shift+Z";

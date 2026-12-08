@@ -75,6 +75,24 @@ public sealed class EditorPageTests : BunitContext
 #endif
 
     [Fact]
+    public void ArrangeButton_DisabledWhenEmpty_ArrangesLoadedDiagram()
+    {
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+        Assert.True(page.Find(".arrange-button").HasAttribute("disabled"));
+        Assert.Equal(Ui.EditorArrangeHint, page.Find(".arrange-button").GetAttribute("title"));
+
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = BlokLab.Engine.Diagrams.Script.BlokScriptParser.Parse("wejścia: U\nwyjścia: Y\nU -> G1 -> Y\n");
+        page.InvokeAsync(() => editor.Load(diagram, "test"));
+        page.Find(".arrange-button").Click();
+
+        Assert.Equal(Ui.EditorHistoryArrange, editor.UndoDescription);
+        Assert.NotEqual(
+            diagram.Elements.Select(element => element.Position),
+            editor.Diagram.Elements.Select(element => element.Position));
+    }
+
+    [Fact]
     public void SolutionPanel_CanCollapseAndPersistWidth()
     {
         IRenderedComponent<EditorPage> page = Render<EditorPage>();

@@ -40,6 +40,10 @@
             <button type="button" class="script-toggle" title="@Ui.EditorScriptToggleHint" aria-pressed="@(_scriptVisible ? "true" : "false")" @onclick="ToggleScript">
                 <span class="palette-tool-label">@Ui.EditorScriptToggle</span><kbd>@Ui.EditorScriptToggleShortcut</kbd>
             </button>
+            <button type="button" class="script-toggle arrange-button" title="@Ui.EditorArrangeHint"
+                    disabled="@Editor.Diagram.Elements.IsEmpty" @onclick="() => Editor.Arrange()">
+                <span class="palette-tool-label">@Ui.EditorArrange</span>
+            </button>
         </aside>
 
         <div class="editor-canvas-area">

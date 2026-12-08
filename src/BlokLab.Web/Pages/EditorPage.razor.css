@@ -52,6 +52,11 @@
     cursor: pointer;
 }
 
+.script-toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
 .palette-tool[aria-pressed="true"],
 .script-toggle[aria-pressed="true"] {
     border-color: var(--bl-accent);

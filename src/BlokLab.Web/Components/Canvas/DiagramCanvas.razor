@@ -194,7 +194,11 @@
     private string GridWidth => SvgNumber(_width / _view.Transform.Scale);
     private string GridHeight => SvgNumber(_height / _view.Transform.Scale);
 
-    protected override void OnInitialized() => Editor.Changed += HandleEditorChanged;
+    protected override void OnInitialized()
+    {
+        _handledFitViewRequests = Editor.FitViewRequests;
+        Editor.Changed += HandleEditorChanged;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -1078,5 +1082,16 @@
         };
     }
 
-    private void HandleEditorChanged(object? sender, EventArgs eventArgs) => _ = InvokeAsync(StateHasChanged);
+    private int _handledFitViewRequests;
+
+    private void HandleEditorChanged(object? sender, EventArgs eventArgs)
+    {
+        if (Editor.FitViewRequests != _handledFitViewRequests)
+        {
+            _handledFitViewRequests = Editor.FitViewRequests;
+            FitView();
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
 }
