@@ -152,13 +152,23 @@ public static class Ui
     public const string EditorSolutionLabel = "Rozwiązanie";
     public const string EditorCollapseSolution = "Zwiń panel rozwiązania";
     public const string EditorExpandSolution = "Rozwiń panel rozwiązania";
-    public const string EditorSolutionEmpty = "Rozwiązanie pojawi się po wczytaniu schematu.";
+    public const string EditorSolutionEmpty = "Narysuj schemat albo otwórz przykład, a potem kliknij „Rozwiąż”.";
     public const string EditorPanelWidthLabel = "Szerokość panelu rozwiązania";
     public const string EditorPanelWidthUnavailable = "Nie można zapamiętać szerokości panelu. Możesz zmienić ją ponownie suwakiem.";
     public const string EditorPropertiesLabel = "Właściwości";
     public const string EditorNothingSelected = "Nie zaznaczono elementu";
     public const string EditorStatusLabel = "Stan";
     public const string EditorStatusEmpty = "Dodaj element do schematu";
+    public const string EditorStatusOk = "Schemat jest kompletny";
+    public const string EditorIssuesLabel = "Problemy w schemacie";
+    public const string EditorIssuesCount = "Problemy: {0}";
+    public const string EditorIssueSelect = "Zaznacz element, którego dotyczy problem: {0}";
+    public const string EditorIssueWarning = "Uwaga";
+    public const string EditorSolve = "Rozwiąż";
+    public const string EditorSolveNeedsDiagram = "Najpierw narysuj schemat z wejściem i wyjściem.";
+    public const string EditorSolveBlocked = "Popraw schemat, żeby go rozwiązać (błędy: {0}). {1}";
+    public const string EditorSolutionTransfer = "Transmitancja";
+    public const string EditorSolutionOutdated = "Schemat się zmienił: rozwiąż ponownie.";
 
     public const string EditorToolInputShortcut = "U";
     public const string EditorToolOutputShortcut = "Y";

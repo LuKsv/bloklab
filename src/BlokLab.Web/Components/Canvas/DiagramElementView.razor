@@ -114,7 +114,7 @@
             ? ValidTargets.Contains(port) ? "port-target-valid" : "port-target-invalid"
             : IsConnected(port)
                 ? "port-connected"
-                : "port-free";
+                : "port-free port-unconnected";
 
     private string PortTitle(PortRef port) => Editor.ConnectionStart is null
         ? Ui.EditorConnectPort

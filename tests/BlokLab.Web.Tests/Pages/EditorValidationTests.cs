@@ -1,0 +1,89 @@
+using BlokLab.Engine.Diagrams;
+using BlokLab.Web.Pages;
+using BlokLab.Web.Services;
+using BlokLab.Web.State;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BlokLab.Web.Tests.Pages;
+
+public sealed class EditorValidationTests : BunitContext
+{
+    public EditorValidationTests()
+    {
+        Services.AddScoped<BrowserApi>();
+        Services.AddScoped<EditorState>();
+        Services.AddScoped<NotificationCenter>();
+        Services.AddSingleton<ExampleLibrary>();
+        Bunit.BunitJSModuleInterop module = JSInterop.SetupModule("./js/interop.js");
+        module.Setup<string?>("getStorageItem", _ => true).SetResult(null);
+        module.Setup<ElementSize>("getElementSize", _ => true).SetResult(new ElementSize(800, 600));
+        module.SetupVoid("setStorageItem", _ => true).SetVoidResult();
+    }
+
+    private EditorState Editor => Services.GetRequiredService<EditorState>();
+
+    [Fact]
+    public void EmptyDiagram_SolveDisabledWithHint()
+    {
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        Assert.True(page.Find(".editor-solve").HasAttribute("disabled"));
+        Assert.Equal(Ui.EditorSolveNeedsDiagram, page.Find(".solve-blocked-reason").TextContent);
+        Assert.Empty(page.FindAll(".editor-issue"));
+    }
+
+    [Fact]
+    public void CompleteExample_SolveShowsBothMethods()
+    {
+        Editor.Load(Services.GetRequiredService<ExampleLibrary>().Load("01-pojedyncza-petla.blok"), "Otwórz przykład 01");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        Assert.False(page.Find(".editor-solve").HasAttribute("disabled"));
+        Assert.Contains(Ui.EditorStatusOk, page.Find(".editor-status-ok").TextContent, StringComparison.Ordinal);
+        page.Find(".editor-solve").Click();
+
+        Assert.Equal($"{Ui.EditorSolutionTransfer} Y/U", page.Find(".editor-transfer").GetAttribute("aria-label"));
+        Assert.Contains("Wzór Masona", page.Find(".editor-transfer").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RemovedWire_ShowsProblemPulsingPortAndBlocksSolve()
+    {
+        Editor.Load(Services.GetRequiredService<ExampleLibrary>().Load("01-pojedyncza-petla.blok"), "Otwórz przykład 01");
+        BlockElement g1 = (BlockElement)Editor.Diagram.FindByName("G1")!;
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        Editor.Apply(diagram => diagram.Disconnect(diagram.Wires.Single(wire => wire.To.ElementId == g1.Id).Id), "Usuń przewód");
+
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(".editor-issue.issue-error")));
+        Assert.True(page.Find(".editor-solve").HasAttribute("disabled"));
+        Assert.StartsWith("Popraw schemat", page.Find(".solve-blocked-reason").TextContent, StringComparison.Ordinal);
+        Assert.Contains(page.FindAll("circle.port-unconnected"), port => port.GetAttribute("data-port-ref") == PortRef.In(g1.Id).ToString());
+    }
+
+    [Fact]
+    public void ClickOnProblem_SelectsItsElement()
+    {
+        Editor.Load(Services.GetRequiredService<ExampleLibrary>().Load("01-pojedyncza-petla.blok"), "Otwórz przykład 01");
+        BlockElement g1 = (BlockElement)Editor.Diagram.FindByName("G1")!;
+        Editor.Apply(diagram => diagram.Disconnect(diagram.Wires.Single(wire => wire.To.ElementId == g1.Id).Id), "Usuń przewód");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        page.FindAll(".editor-issue-select").First(button => button.TextContent.Contains("G1", StringComparison.Ordinal)).Click();
+
+        Assert.Contains(g1.Id, Editor.Selection);
+    }
+
+    [Fact]
+    public void ChangeAfterSolving_MarksSolutionOutdated()
+    {
+        Editor.Load(Services.GetRequiredService<ExampleLibrary>().Load("01-pojedyncza-petla.blok"), "Otwórz przykład 01");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+        page.Find(".editor-solve").Click();
+        Assert.Empty(page.FindAll(".solution-outdated"));
+
+        Editor.Apply(diagram => diagram.WithTitle("Zmieniony"), "Zmień tytuł");
+
+        page.WaitForAssertion(() => Assert.Equal(Ui.EditorSolutionOutdated, page.Find(".solution-outdated").TextContent));
+    }
+}

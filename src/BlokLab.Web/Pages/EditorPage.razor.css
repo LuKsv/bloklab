@@ -258,3 +258,70 @@
         grid-template-columns: 10rem minmax(0, 1fr) 18rem;
     }
 }
+
+/* Walidacja i „Rozwiąż” (EDI-022) */
+
+.solve-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bl-space-2);
+    margin-bottom: var(--bl-space-2);
+}
+
+.editor-solve:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.solve-blocked-reason,
+.solution-outdated {
+    margin: 0;
+    padding: var(--bl-space-2);
+    border-radius: var(--bl-radius);
+    background: var(--bl-error-bg);
+    color: var(--bl-error-text);
+    font-size: 0.875rem;
+}
+
+.editor-issues {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--bl-space-2);
+}
+
+.editor-issues ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bl-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.editor-issue {
+    padding: 0 var(--bl-space-2);
+    border-left: 3px solid var(--bl-hl-replaced);
+    background: var(--bl-error-bg);
+    color: var(--bl-error-text);
+}
+
+.editor-issue.issue-warning {
+    border-left-color: var(--bl-hl-affected);
+}
+
+.editor-issue-select {
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    text-decoration: underline dotted;
+}
+
+.editor-issue-select:focus-visible {
+    outline: 2px solid var(--bl-focus);
+}

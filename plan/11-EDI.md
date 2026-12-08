@@ -88,7 +88,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: Ctrl+0 dopasowuje widok do schematu, Ctrl++ / Ctrl+− przybliża, przyciski na płótnie.
   Gotowe, gdy: Sprawdź: duży przykład mieści się po Ctrl+0.
 
-- [ ] **EDI-022** Walidacja na płótnie — M3 — po: EDI-003, MOD-006
+- [x] **EDI-022** Walidacja na płótnie — M3 — po: EDI-003, MOD-006
   Zrób: niepodłączone porty pulsują na czerwono, lista problemów w pasku dolnym, klik w problem zaznacza element; „Rozwiąż” nieaktywne przy błędach (z podpowiedzią dlaczego).
   Gotowe, gdy: test bUnit. Sprawdź: usuń przewód i zobacz komunikat.
 

@@ -6,6 +6,7 @@
 @using BlokLab.Engine.Diagrams.SignalFlow
 @using BlokLab.Engine.Solutions
 @using BlokLab.Web.Components.Solution
+@using BlokLab.Web.State
 
 <PageTitle>@Ui.TextPageTitle</PageTitle>
 
@@ -67,25 +68,8 @@
             return;
         }
 
-        CrossCheck.Verify(diagram);
-        ImmutableArray<TransferSolutions>.Builder transfers = ImmutableArray.CreateBuilder<TransferSolutions>();
-        foreach (MasonResult result in MasonSolver.SolveAll(diagram))
-        {
-            Solution masonSolution = MasonExplainer.Explain(diagram, result);
-            Solution equationsSolution = CramerExplainer.Explain(diagram, result.InputName, result.OutputName);
-            string[] verifiedBy = [masonSolution.Method, equationsSolution.Method];
-            transfers.Add(new TransferSolutions(
-                result.InputName,
-                result.OutputName,
-                WithVerification(masonSolution, verifiedBy),
-                WithVerification(equationsSolution, verifiedBy)));
-        }
-
-        _transfers = transfers.ToImmutable();
+        _transfers = TransferSolutions.SolveAll(diagram);
     }
 
-    private static Solution WithVerification(Solution solution, IEnumerable<string> verifiedBy) =>
-        new(solution.Title, solution.Method, solution.Steps, solution.Result, solution.Warnings, verifiedBy);
 
-    private sealed record TransferSolutions(string InputName, string OutputName, Solution Mason, Solution Equations);
 }

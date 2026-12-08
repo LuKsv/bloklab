@@ -114,3 +114,22 @@
     stroke: var(--bl-text-muted);
     stroke-width: 0.06;
 }
+
+/* Niepodłączone porty pulsują na czerwono (EDI-022); bez animacji przy ograniczonym ruchu. */
+.port-unconnected {
+    stroke: var(--bl-hl-replaced);
+    stroke-width: 0.12;
+    animation: port-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes port-pulse {
+    0%, 100% { fill: var(--bl-surface); }
+    50% { fill: var(--bl-hl-replaced); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .port-unconnected {
+        animation: none;
+        stroke-width: 0.16;
+    }
+}

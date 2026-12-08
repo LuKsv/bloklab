@@ -1,4 +1,6 @@
 @page "/"
+@using System.Collections.Immutable
+@using BlokLab.Web.Components.Solution
 @implements IDisposable
 @inject BrowserApi Browser
 @inject EditorState Editor
@@ -47,7 +49,32 @@
             @if (_solutionVisible)
             {
                 <div class="solution-panel-content">
-                    <p>@Ui.EditorSolutionEmpty</p>
+                    <div class="solve-row">
+                        <button type="button" class="button-primary editor-solve" disabled="@(!Check.CanSolve)"
+                                title="@(Check.SolveBlockedReason ?? Ui.EditorSolve)" aria-describedby="solve-blocked-reason" @onclick="Solve">
+                            @Ui.EditorSolve
+                        </button>
+                        @if (Check.SolveBlockedReason is string reason)
+                        {
+                            <p id="solve-blocked-reason" class="solve-blocked-reason">@reason</p>
+                        }
+                    </div>
+                    @if (_solvedDiagram is not null && !ReferenceEquals(_solvedDiagram, Editor.Diagram))
+                    {
+                        <p class="solution-outdated" role="status">@Ui.EditorSolutionOutdated</p>
+                    }
+                    @if (_transfers.IsEmpty)
+                    {
+                        <p>@Ui.EditorSolutionEmpty</p>
+                    }
+                    @foreach (TransferSolutions transfer in _transfers)
+                    {
+                        <section class="editor-transfer" aria-label="@($"{Ui.EditorSolutionTransfer} {transfer.OutputName}/{transfer.InputName}")">
+                            <h3>@Ui.EditorSolutionTransfer @transfer.OutputName/@transfer.InputName</h3>
+                            <SolutionView Solution="transfer.Mason" />
+                            <SolutionView Solution="transfer.Equations" />
+                        </section>
+                    }
                     <label for="solution-width">@Ui.EditorPanelWidthLabel</label>
                     <input id="solution-width" type="range" min="280" max="640" step="10" value="@_solutionWidth"
                            aria-label="@Ui.EditorPanelWidthLabel" @oninput="SetSolutionWidthAsync" />
@@ -127,7 +154,36 @@
         {
             <span>@Ui.EditorPropertiesLabel: @Ui.EditorNothingSelected</span>
         }
-        <span>@Ui.EditorStatusLabel: @Ui.EditorStatusEmpty</span>
+        @if (Check.IsEmpty)
+        {
+            <span>@Ui.EditorStatusLabel: @Ui.EditorStatusEmpty</span>
+        }
+        else if (Check.Issues.IsEmpty)
+        {
+            <span class="editor-status-ok">@Ui.EditorStatusLabel: @Ui.EditorStatusOk</span>
+        }
+        else
+        {
+            <section class="editor-issues" aria-label="@Ui.EditorIssuesLabel">
+                <strong>@string.Format(Ui.EditorIssuesCount, Check.Issues.Length)</strong>
+                <ul>
+                    @foreach (Issue issue in Check.Issues)
+                    {
+                        <li class="editor-issue @(issue.Severity == IssueSeverity.Error ? "issue-error" : "issue-warning")">
+                            @if (issue.ElementIds.IsEmpty)
+                            {
+                                <span>@IssueText(issue)</span>
+                            }
+                            else
+                            {
+                                <button type="button" class="editor-issue-select" title="@string.Format(Ui.EditorIssueSelect, issue.Message)"
+                                        @onclick="() => SelectIssue(issue)">@IssueText(issue)</button>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
     </footer>
 </section>
 
@@ -151,7 +207,43 @@
         _ => Orientation.Right,
     };
 
+    private DiagramCheck? _check;
+    private Diagram? _checkedDiagram;
+    private Diagram? _solvedDiagram;
+    private ImmutableArray<TransferSolutions> _transfers = [];
+
+    // Validation is recomputed only when the diagram itself changes (not on selection or tool changes).
+    private DiagramCheck Check
+    {
+        get
+        {
+            if (_check is null || !ReferenceEquals(_checkedDiagram, Editor.Diagram))
+            {
+                _checkedDiagram = Editor.Diagram;
+                _check = DiagramCheck.Of(Editor.Diagram);
+            }
+
+            return _check;
+        }
+    }
+
     protected override void OnInitialized() => Editor.Changed += HandleEditorChanged;
+
+    private void Solve()
+    {
+        if (!Check.CanSolve)
+        {
+            return;
+        }
+
+        _solvedDiagram = Editor.Diagram;
+        _transfers = TransferSolutions.SolveAll(Editor.Diagram);
+    }
+
+    private void SelectIssue(Issue issue) => Editor.SetSelection(issue.ElementIds);
+
+    private static string IssueText(Issue issue) =>
+        issue.Severity == IssueSeverity.Error ? issue.Message : $"{Ui.EditorIssueWarning}: {issue.Message}";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
