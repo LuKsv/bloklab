@@ -62,3 +62,8 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Wybór:** kryterium LAY-003 sprawdza przykłady 03 i 07 z pozycjami ustawionymi w teście, a nie po auto-układzie.
 - **Dlaczego:** auto-układ powstaje w LAY-006, który zależy od LAY-003, więc stare kryterium tworzyło cykl i blokowało cały tor LAY → EDI.
 - **Odrzucone:** podział LAY-006 na dwa kroki (więcej zmian w planie, ten sam efekt).
+
+## D14 (2026-12-08) Wersja 0.1.0 wydana, ale jeszcze nie rozpowszechniana
+- **Wybór:** tag `v0.1.0` i wpis w CHANGELOG (lista funkcji i znanych braków). Strona zostaje pod tym samym adresem, ale użytkownik nie pokazuje jej jeszcze znajomym z roku, więc nie zbieramy na razie uwag w plan/INBOX.md.
+- **Dlaczego:** decyzja użytkownika (DEP-003). Brakuje jeszcze przekształceń „krok po kroku” i rozpoznawania zdjęć, czyli tego, co ma być główną zaletą dla studentów.
+- **Odrzucone:** pokazanie znajomym już teraz; odłożenie tagu do czasu zakładki „Krok po kroku”.

@@ -11,7 +11,7 @@ Kroki z „(decyzja)” wymagają wyboru użytkownika: przedstaw opcje z rekomen
   Zrób: numer wersji (`Version` z Directory.Build.props) i skrót commita (z CI) w stopce aplikacji; `CHANGELOG.md`.
   Gotowe, gdy: na opublikowanej stronie widać wersję i commit.
 
-- [ ] **DEP-003** Pierwsza wersja publiczna 0.1 (decyzja) — M3 — po: DEP-002, EDI-023, SOL-008
+- [x] **DEP-003** Pierwsza wersja publiczna 0.1 (decyzja) — M3 — po: DEP-002, EDI-023, SOL-008
   Zrób: z użytkownikiem: lista działających funkcji i znanych braków, tag `v0.1.0`, wpis w CHANGELOG; zapytaj, czy pokazać znajomym z roku (i zbierać uwagi w plan/INBOX.md).
   Gotowe, gdy: tag wypchnięty, CHANGELOG uzupełniony.
 
