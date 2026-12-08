@@ -6,6 +6,7 @@
 @using BlokLab.Web.Theming
 @using BlokLab.Web.Services
 @using BlokLab.Web.State
+@using BlokLab.Web.Components.Help
 
 <div class="app" data-theme="@ThemeAttribute">
     <header class="topbar">
@@ -36,6 +37,8 @@
                 <span>@Ui.ShortcutRedo</span><kbd>@Ui.EditorRedoShortcut</kbd>
             </button>
         </div>
+        <button type="button" class="shortcut-help-button" aria-label="@Ui.ShortcutHelp" title="@Ui.ShortcutHelpButtonHint"
+                aria-haspopup="dialog" @onclick="OpenShortcutHelp">@Ui.ShortcutHelpKey</button>
         <ThemeToggle @bind-Mode="_theme" />
     </header>
     <main class="content">
@@ -43,6 +46,7 @@
             @Body
         </PageErrorBoundary>
     </main>
+    <ShortcutHelpDialog Visible="_shortcutHelpVisible" OnClose="CloseShortcutHelp" />
     <NotificationCenterView />
     <AppFooter />
 </div>
@@ -50,6 +54,7 @@
 @code {
     private ThemeMode _theme = ThemeMode.System;
     private PageErrorBoundary? _errorBoundary;
+    private bool _shortcutHelpVisible;
     private string UndoTooltip => Editor.UndoDescription is string description
         ? string.Format(Ui.EditorUndoTooltip, description, Ui.EditorUndoShortcut)
         : string.Format(Ui.EditorUndoUnavailable, Ui.EditorUndoShortcut);
@@ -60,6 +65,7 @@
     protected override void OnInitialized()
     {
         Editor.Changed += HandleEditorChanged;
+        Shortcuts.Register("help-shortcuts", Ui.ShortcutHelpKey, Ui.ShortcutHelp, () => _ = InvokeAsync(ToggleShortcutHelp), requiresShift: true, group: ShortcutGroup.Help);
         Shortcuts.Register("undo", "z", Ui.ShortcutUndo, () => Editor.Undo(), requiresControlOrMeta: true);
         Shortcuts.Register("redo", "y", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true);
         Shortcuts.Register("redo-shift", "z", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true, requiresShift: true);
@@ -81,6 +87,16 @@
 
     // A new page (Body) after an error: show it instead of the old error.
     protected override void OnParametersSet() => _errorBoundary?.Recover();
+
+    private void OpenShortcutHelp() => _shortcutHelpVisible = true;
+
+    private void CloseShortcutHelp() => _shortcutHelpVisible = false;
+
+    private void ToggleShortcutHelp()
+    {
+        _shortcutHelpVisible = !_shortcutHelpVisible;
+        StateHasChanged();
+    }
 
     private void Undo() => Editor.Undo();
 

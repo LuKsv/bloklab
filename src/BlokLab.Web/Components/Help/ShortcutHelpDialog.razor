@@ -1,0 +1,64 @@
+@using System.Collections.Immutable
+@inject Shortcuts Shortcuts
+
+@if (Visible)
+{
+    <div class="shortcut-help-backdrop" @onclick="Close"></div>
+    <section class="shortcut-help" role="dialog" aria-modal="true" aria-labelledby="shortcut-help-title" @onkeydown="KeyDown">
+        <header class="shortcut-help-header">
+            <h2 id="shortcut-help-title">@Ui.ShortcutHelpTitle</h2>
+            <button type="button" class="shortcut-help-close" @ref="_closeButton" @onclick="Close">@Ui.ShortcutHelpClose</button>
+        </header>
+        @foreach (IGrouping<ShortcutGroup, ShortcutHelpItem> group in Shortcuts.Help.GroupBy(item => item.Group))
+        {
+            <table class="shortcut-help-group" data-group="@group.Key">
+                <caption>@GroupName(group.Key)</caption>
+                <thead>
+                    <tr><th scope="col">@Ui.ShortcutHelpKeysColumn</th><th scope="col">@Ui.ShortcutHelpActionColumn</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (ShortcutHelpItem item in group)
+                    {
+                        <tr><td><kbd>@item.Keys</kbd></td><td>@item.Description</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+        <p class="shortcut-help-note">@Ui.ShortcutHelpNote</p>
+    </section>
+}
+
+@code {
+    private ElementReference _closeButton;
+    private bool _focusPending;
+
+    /// <summary>Whether the dialog is shown.</summary>
+    [Parameter] public bool Visible { get; set; }
+
+    /// <summary>Called when the user closes the dialog (button, Escape or click outside).</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override void OnParametersSet() => _focusPending = Visible;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusPending)
+        {
+            _focusPending = false;
+            await _closeButton.FocusAsync();
+        }
+    }
+
+    public static string GroupName(ShortcutGroup group) => group switch
+    {
+        ShortcutGroup.Elements => Ui.ShortcutGroupElements,
+        ShortcutGroup.Editing => Ui.ShortcutGroupEditing,
+        ShortcutGroup.View => Ui.ShortcutGroupView,
+        ShortcutGroup.Solving => Ui.ShortcutGroupSolving,
+        _ => Ui.ShortcutGroupHelp,
+    };
+
+    private Task Close() => OnClose.InvokeAsync();
+
+    private Task KeyDown(KeyboardEventArgs args) => args.Key == "Escape" ? Close() : Task.CompletedTask;
+}

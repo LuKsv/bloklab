@@ -96,7 +96,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: panel z tekstem (Ctrl+E): rysunek → tekst na żywo; tekst → rysunek po 500 ms bez pisania (pozycje elementów o tych samych nazwach zachowane, nowe układane auto-układem); błędy parsera z numerami linii.
   Gotowe, gdy: testy synchronizacji. Sprawdź: dopisz w tekście `P1 -> H2 -> -S1` i zobacz nowe sprzężenie.
 
-- [ ] **EDI-024** Pomoc skrótów — M3 — po: WEB-010
+- [x] **EDI-024** Pomoc skrótów — M3 — po: WEB-010
   Zrób: `?` otwiera okno z listą skrótów (z rejestru `Shortcuts`, pogrupowane jak w docs/UX.md §2).
   Gotowe, gdy: test bUnit.
 

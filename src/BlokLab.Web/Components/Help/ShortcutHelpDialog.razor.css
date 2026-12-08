@@ -1,0 +1,90 @@
+.shortcut-help-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--bl-text) 35%, transparent);
+}
+
+.shortcut-help {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 41;
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    padding: var(--bl-space-4, 1rem);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 8px 32px color-mix(in srgb, var(--bl-text) 25%, transparent);
+}
+
+.shortcut-help-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bl-space-2);
+}
+
+.shortcut-help-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.shortcut-help-close {
+    padding: var(--bl-space-1) var(--bl-space-2);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: transparent;
+    color: var(--bl-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.shortcut-help-group {
+    width: 100%;
+    margin-top: var(--bl-space-3, 0.75rem);
+    border-collapse: collapse;
+}
+
+.shortcut-help-group caption {
+    padding-bottom: var(--bl-space-1);
+    font-weight: 600;
+    text-align: left;
+}
+
+.shortcut-help-group thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+.shortcut-help-group td {
+    padding: var(--bl-space-1) var(--bl-space-2) var(--bl-space-1) 0;
+    border-top: 1px solid var(--bl-border);
+    vertical-align: top;
+}
+
+.shortcut-help-group td:first-child {
+    width: 12rem;
+    white-space: nowrap;
+}
+
+.shortcut-help-group kbd {
+    padding: 0 var(--bl-space-1);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+.shortcut-help-note {
+    margin: var(--bl-space-3, 0.75rem) 0 0;
+    color: var(--bl-text-muted);
+    font-size: 0.85rem;
+}

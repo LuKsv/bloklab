@@ -201,7 +201,8 @@ h1:focus {
     gap: var(--bl-space-1);
 }
 
-.history-button {
+.history-button,
+.shortcut-help-button {
     display: inline-flex;
     align-items: center;
     gap: var(--bl-space-1);
@@ -215,7 +216,8 @@ h1:focus {
     cursor: pointer;
 }
 
-.history-button:hover:not(:disabled) {
+.history-button:hover:not(:disabled),
+.shortcut-help-button:hover {
     border-color: var(--bl-accent);
 }
 

@@ -242,10 +242,35 @@
     protected override void OnInitialized()
     {
         Editor.Changed += HandleEditorChanged;
-        Shortcuts.Register(TextViewShortcutId, "e", Ui.ShortcutTextView, () => _ = InvokeAsync(ToggleScriptAndRender), requiresControlOrMeta: true);
+        Shortcuts.Register(TextViewShortcutId, "e", Ui.ShortcutTextView, () => _ = InvokeAsync(ToggleScriptAndRender), requiresControlOrMeta: true, group: ShortcutGroup.View);
+        foreach ((string id, string keys, string description, ShortcutGroup group) in CanvasShortcuts)
+        {
+            Shortcuts.Describe(id, keys, description, group);
+        }
     }
 
     private const string TextViewShortcutId = "editor-text-view";
+
+    // Keys handled by DiagramCanvas itself (only while the canvas has focus); listed so the help shows them.
+    private static readonly (string Id, string Keys, string Description, ShortcutGroup Group)[] CanvasShortcuts =
+    [
+        ("canvas-add-input", Ui.EditorToolInputShortcut, Ui.ShortcutAddInput, ShortcutGroup.Elements),
+        ("canvas-add-output", Ui.EditorToolOutputShortcut, Ui.ShortcutAddOutput, ShortcutGroup.Elements),
+        ("canvas-add-block", Ui.EditorToolBlockShortcut, Ui.ShortcutAddBlock, ShortcutGroup.Elements),
+        ("canvas-add-sum", Ui.EditorToolSumShortcut, Ui.ShortcutAddSum, ShortcutGroup.Elements),
+        ("canvas-feedback", Ui.EditorToolBranchShortcut, Ui.ShortcutAddFeedback, ShortcutGroup.Elements),
+        ("canvas-edit", "Enter", Ui.ShortcutEditBlock, ShortcutGroup.Editing),
+        ("canvas-flip", "Ctrl+I", Ui.ShortcutFlip, ShortcutGroup.Editing),
+        ("canvas-move", "Strzałki", Ui.ShortcutMove, ShortcutGroup.Editing),
+        ("canvas-next", "Tab", Ui.ShortcutNextElement, ShortcutGroup.Editing),
+        ("canvas-delete", "Delete / Backspace", Ui.ShortcutDelete, ShortcutGroup.Editing),
+        ("canvas-copy", "Ctrl+C", Ui.ShortcutCopy, ShortcutGroup.Editing),
+        ("canvas-paste", "Ctrl+V", Ui.ShortcutPaste, ShortcutGroup.Editing),
+        ("canvas-duplicate", "Ctrl+D", Ui.ShortcutDuplicate, ShortcutGroup.Editing),
+        ("canvas-cancel", "Esc", Ui.ShortcutCancel, ShortcutGroup.Editing),
+        ("canvas-fit", "Ctrl+0", Ui.ShortcutFit, ShortcutGroup.View),
+        ("canvas-zoom", "Ctrl++ / Ctrl+-", Ui.ShortcutZoom, ShortcutGroup.View),
+    ];
 
     private void ToggleScript() => _scriptVisible = !_scriptVisible;
 
@@ -307,6 +332,10 @@
     {
         Editor.Changed -= HandleEditorChanged;
         Shortcuts.Unregister(TextViewShortcutId);
+        foreach ((string id, _, _, _) in CanvasShortcuts)
+        {
+            Shortcuts.Unregister(id);
+        }
     }
 
     private void ChooseTool(EditorTool tool) => Editor.SetTool(tool);
