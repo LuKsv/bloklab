@@ -63,6 +63,10 @@ public static class Ui
     // Test window with sample formulas (dotnet run -- --wzory)
     public const string FormulaPreviewTitle = "BlokLab: podgląd wzorów";
 
+    /// <summary>The diagram whose Cramer solution the test window shows (examples/07-ogata-zazebione.blok).</summary>
+    public const string FormulaPreviewScript =
+        "wejścia: U\nwyjścia: Y\nU -> S1 -> S2 -> G1 -> S3 -> G2 -> P1 -> G3 -> P2 -> Y\nP1 -> H1 -> +S2\nP2 -> H2 -> -S3\nP2 -> -S1";
+
     // Editor (shared core BlokLab.Editing; the same texts as on the website)
     public const string EditorClipboardEmpty = "Schowek jest pusty lub przeglądarka nie udostępniła jego zawartości. Skopiuj schemat skrótem Ctrl+C.";
     public const string EditorClipboardInvalid = "Schowek nie zawiera poprawnego BlokScriptu. Skopiuj fragment schematu ponownie.";

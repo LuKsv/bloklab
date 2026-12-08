@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using BlokLab.WinForms.Controls;
 using BlokLab.Editing;
 using BlokLab.WinForms.Theming;
@@ -49,7 +48,7 @@ public sealed class ExpressionPage : Panel, IThemed
         }
 
         _typed = new ResultCard(Ui.ExpressionAsTyped);
-        _simplified = new ResultCard(Ui.ExpressionSimplified, copy ?? CopyToWindowsClipboard);
+        _simplified = new ResultCard(Ui.ExpressionSimplified, copy ?? WindowsClipboard.SetText);
         Controls.AddRange([_heading, _lead, _inputLabel, _field, _examples, _hint, _error, _typed, _simplified]);
         Refresh("");
         ResumeLayout(performLayout: false);
@@ -184,19 +183,5 @@ public sealed class ExpressionPage : Panel, IThemed
         int height = TextRenderer.MeasureText(label.Text, label.Font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
         label.SetBounds(left, y, width, height);
         return y + height;
-    }
-
-    // The clipboard can be busy (another program holds it): then say so instead of failing.
-    private static bool CopyToWindowsClipboard(string text)
-    {
-        try
-        {
-            Clipboard.SetText(text);
-            return true;
-        }
-        catch (ExternalException)
-        {
-            return false;
-        }
     }
 }

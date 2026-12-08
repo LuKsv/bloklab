@@ -31,6 +31,9 @@ public sealed class MathLayout(IMathFont font)
     private const float ScriptGapEm = 0.05F;
     private const float FenceWidthEm = 0.38F;
     private const float FenceStrokeEm = 0.07F;
+    private const float BracketWidthEm = 0.3F;
+    private const float ColumnSpacingEm = 0.8F;
+    private const float RowSpacingEm = 0.35F;
 
     private readonly IMathFont _font = font ?? throw new ArgumentNullException(nameof(font));
 
@@ -57,6 +60,31 @@ public sealed class MathLayout(IMathFont font)
         return Row(math.Elements(), new Style(size, block, 0));
     }
 
+    /// <summary>
+    /// The boxes of <paramref name="node"/> at the largest size not above <paramref name="size"/> that fits into
+    /// <paramref name="area"/> (formulas inside blocks on the canvas); never below <paramref name="minimumSize"/>,
+    /// so a formula that cannot fit comes out at the minimum size and the caller clips it.
+    /// </summary>
+    public MathBox LayoutToFit(MathNode node, SizeF area, float size, float minimumSize = MinimumSize)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minimumSize);
+        float current = size;
+        MathBox box = Layout(node, current);
+        // Widths and heights grow almost linearly with the size: shrink by the ratio, then in small steps for rounding.
+        for (int attempt = 0; attempt < 12 && !Fits(box, area) && current > minimumSize; attempt++)
+        {
+            float ratio = MathF.Min(area.Width / MathF.Max(box.Width, 0.001F), area.Height / MathF.Max(box.Height, 0.001F));
+            current = MathF.Max(minimumSize, MathF.Min(current * 0.95F, current * ratio));
+            box = Layout(node, current);
+        }
+
+        return box;
+    }
+
+    private static bool Fits(MathBox box, SizeF area) => box.Width <= area.Width + 0.01F && box.Height <= area.Height + 0.01F;
+
     private MathBox Element(XElement e, Style style) => e.Name.LocalName switch
     {
         "mrow" => Row(e.Elements(), style),
@@ -67,6 +95,8 @@ public sealed class MathLayout(IMathFont font)
         "msub" => Scripts(Child(e, 0), Child(e, 1), null, style),
         "msup" => Scripts(Child(e, 0), null, Child(e, 1), style),
         "msubsup" => Scripts(Child(e, 0), Child(e, 1), Child(e, 2), style),
+        "mtable" => Table(e, style),
+        "mtd" => Row(e.Elements(), style),
         _ => throw new InvalidOperationException($"Unsupported MathML element <{e.Name.LocalName}>."),
     };
 
@@ -87,6 +117,12 @@ public sealed class MathLayout(IMathFont font)
         {
             MathBox inner = Row(children.Skip(1).SkipLast(1), style);
             return Fenced(inner, style);
+        }
+
+        if (children.Count >= 3 && IsMo(children[0], "[") && IsMo(children[^1], "]"))
+        {
+            MathBox inner = Row(children.Skip(1).SkipLast(1), style);
+            return Bracketed(inner, style);
         }
 
         var boxes = new List<MathBox>(children.Count);
@@ -282,6 +318,83 @@ public sealed class MathLayout(IMathFont font)
         items.AddRange(inner.ItemsAt(width, 0));
         items.Add(new MathPrimitive.Fence(Opening: false, width + inner.Width, top, width, bottom, stroke));
         return new MathBox((2 * width) + inner.Width, -top, bottom, items.ToImmutable());
+    }
+
+    // A table (a matrix): cells centred in their columns, rows on their own baselines, the whole centred on the math axis.
+    // MathML Core: a table is not in display style; spacing 0.8 em between columns, a little air between rows.
+    private MathBox Table(XElement table, Style style)
+    {
+        Style cellStyle = style with { Display = false };
+        List<List<MathBox>> rows = [.. table.Elements().Select(row => row.Elements().Select(cell => Element(cell, cellStyle)).ToList())];
+        int columns = rows.Count == 0 ? 0 : rows.Max(row => row.Count);
+        if (columns == 0)
+        {
+            return MathBox.Empty;
+        }
+
+        float size = style.Size;
+        float[] widths = new float[columns];
+        foreach (List<MathBox> row in rows)
+        {
+            for (int c = 0; c < row.Count; c++)
+            {
+                widths[c] = Math.Max(widths[c], row[c].Width);
+            }
+        }
+
+        float columnGap = ColumnSpacingEm * size;
+        float rowGap = RowSpacingEm * size;
+        float width = widths.Sum() + (columnGap * (columns - 1));
+        float lineAscent = AscentEm * size;
+        float lineDescent = DescentEm * size;
+        var baselines = new float[rows.Count];
+        float y = 0;
+        for (int r = 0; r < rows.Count; r++)
+        {
+            // Every row is at least one line tall, so matrices of single letters keep even rows.
+            float ascent = Math.Max(lineAscent, rows[r].Max(box => box.Ascent));
+            float descent = Math.Max(lineDescent, rows[r].Max(box => box.Descent));
+            baselines[r] = y + ascent;
+            y += ascent + descent + (r < rows.Count - 1 ? rowGap : 0);
+        }
+
+        // Centre the table on the math axis.
+        float shift = -(AxisEm * size) - (y / 2);
+        var items = ImmutableArray.CreateBuilder<MathPrimitive>();
+        for (int r = 0; r < rows.Count; r++)
+        {
+            float x = 0;
+            for (int c = 0; c < columns; c++)
+            {
+                if (c < rows[r].Count)
+                {
+                    MathBox cell = rows[r][c];
+                    items.AddRange(cell.ItemsAt(x + ((widths[c] - cell.Width) / 2), shift + baselines[r]));
+                }
+
+                x += widths[c] + columnGap;
+            }
+        }
+
+        return new MathBox(width, -shift, y + shift, items.ToImmutable());
+    }
+
+    // Square brackets around content (a matrix): straight strokes with short serifs, stretched like parentheses.
+    private MathBox Bracketed(MathBox inner, Style style)
+    {
+        float size = style.Size;
+        float axis = AxisEm * size;
+        float half = Math.Max(Math.Max(inner.Ascent - axis, inner.Descent + axis), (AscentEm * size) - axis) + (0.08F * size);
+        float top = -axis - half;
+        float bottom = -axis + half;
+        float width = BracketWidthEm * size;
+        float stroke = Math.Max(1F, FenceStrokeEm * size);
+        float gap = 0.1F * size;
+        var items = ImmutableArray.CreateBuilder<MathPrimitive>();
+        items.Add(new MathPrimitive.SquareBracket(Opening: true, 0, top, width, bottom, stroke));
+        items.AddRange(inner.ItemsAt(width + gap, 0));
+        items.Add(new MathPrimitive.SquareBracket(Opening: false, width + gap + inner.Width + gap, top, width, bottom, stroke));
+        return new MathBox((2 * (width + gap)) + inner.Width, -top, bottom, items.ToImmutable());
     }
 
     /// <summary>

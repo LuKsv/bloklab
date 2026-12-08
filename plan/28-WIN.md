@@ -14,7 +14,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: szkielet i CI są już z WIN-020; teraz `src/BlokLab.WinForms` dostaje referencję do `BlokLab.Editing` (stan edytora, polecenia, rejestr skrótów), okno trzyma jeden `EditorState`. Bez nowych widoków.
   Gotowe, gdy: build bez ostrzeżeń na Windows i Linuksie, CI zielone w obu zadaniach, test: okno tworzy `EditorState` i reaguje na jego zdarzenie `Changed` (bez wyświetlania).
 
-- [ ] **WIN-003** Renderer wzorów: pełna wersja — M3 — po: WIN-002, WIN-022
+- [x] **WIN-003** Renderer wzorów: pełna wersja — M3 — po: WIN-002, WIN-022
   Zrób: rozbudowa `MathNodeRenderer` z WIN-022 o wszystko, czego potrzebuje rozwiązanie: równania `a = b = c`, tekst w linii ze wzorami (`RichText`), wyróżnianie odwołań (kolor i podkreślenie, jak na stronie), wzory wewnątrz bloków na płótnie (dopasowanie do rozmiaru bloku), kopiowanie wzoru jako tekst i LaTeX.
   Gotowe, gdy: testy pudełek dla nowych węzłów; Sprawdź: wzory z przykładu Ogaty obok tych samych wzorów na stronie (MathML): te same proporcje, kursywa zmiennych, odstępy wokół znaków.
 

@@ -20,6 +20,10 @@ public sealed class MathNodeRenderer : IDisposable
     /// <summary>The boxes of <paramref name="node"/> at <paramref name="size"/> pixels per em (see <see cref="MathLayout.Layout"/>).</summary>
     public MathBox Measure(MathNode node, float size, bool block = false) => _layout.Layout(node, size, block);
 
+    /// <summary>The boxes of <paramref name="node"/> shrunk to fit <paramref name="area"/> (see <see cref="MathLayout.LayoutToFit"/>).</summary>
+    public MathBox MeasureToFit(MathNode node, SizeF area, float size, float minimumSize = MathLayout.MinimumSize) =>
+        _layout.LayoutToFit(node, area, size, minimumSize);
+
     /// <summary>Draws <paramref name="box"/> with the left end of its baseline at <paramref name="origin"/>.</summary>
     public void Draw(Graphics g, MathBox box, PointF origin, Color color)
     {
@@ -50,10 +54,29 @@ public sealed class MathNodeRenderer : IDisposable
                     }
 
                     break;
+                case MathPrimitive.SquareBracket q:
+                    DrawSquareBracket(g, brush, q, origin);
+                    break;
             }
         }
 
         g.Restore(state);
+    }
+
+    // A square bracket: a vertical stroke on the outer side and two serifs pointing at the content.
+    private static void DrawSquareBracket(Graphics g, Brush brush, MathPrimitive.SquareBracket q, PointF origin)
+    {
+        float left = origin.X + q.X;
+        float top = MathF.Round(origin.Y + q.Top);
+        float bottom = MathF.Round(origin.Y + q.Bottom);
+        float stroke = MathF.Max(1F, MathF.Round(q.Stroke));
+        float serif = MathF.Max(1F, MathF.Round(q.Stroke * 0.8F));
+        float stem = q.Opening ? left + (q.Width * 0.25F) : left + (q.Width * 0.75F) - stroke;
+        float serifLeft = q.Opening ? stem : left + (q.Width * 0.15F);
+        float serifWidth = q.Opening ? (left + (q.Width * 0.85F)) - stem : (stem + stroke) - serifLeft;
+        g.FillRectangle(brush, stem, top, stroke, bottom - top);
+        g.FillRectangle(brush, serifLeft, top, serifWidth, serif);
+        g.FillRectangle(brush, serifLeft, bottom - serif, serifWidth, serif);
     }
 
     // A parenthesis as a crescent: an outer and an inner curve, thickest in the middle, like the font glyph.

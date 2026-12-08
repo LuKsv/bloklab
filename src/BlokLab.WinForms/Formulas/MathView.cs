@@ -6,6 +6,7 @@ namespace BlokLab.WinForms.Formulas;
 /// <summary>
 /// Shows one formula, like the website's <c>MathView</c>: a block formula (on its own line, centred, larger) or an
 /// inline one. Sizes follow the website (body text 12 pt; block formulas ×1.35, inline ×1.1) and the monitor DPI.
+/// The right-click menu copies the formula as text or LaTeX, like the website's copy buttons.
 /// </summary>
 public sealed class MathView : Control
 {
@@ -20,11 +21,37 @@ public sealed class MathView : Control
     private bool _block = true;
     private MathBox? _box;
 
-    /// <summary>An empty view.</summary>
+    private readonly Func<string, bool> _copy;
+
+    /// <summary>An empty view that copies to the Windows clipboard.</summary>
     public MathView()
+        : this(BlokLab.WinForms.Controls.WindowsClipboard.SetText)
     {
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
     }
+
+    /// <summary>An empty view that copies with <paramref name="copy"/> (true when the text was copied; tests use a fake).</summary>
+    public MathView(Func<string, bool> copy)
+    {
+        _copy = copy ?? throw new ArgumentNullException(nameof(copy));
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        CopyTextItem = new ToolStripMenuItem(Ui.CopyAsText, image: null, (_, _) => CopyAsText());
+        CopyLatexItem = new ToolStripMenuItem(Ui.CopyAsLatex, image: null, (_, _) => CopyAsLatex());
+        ContextMenuStrip = new ContextMenuStrip();
+        ContextMenuStrip.Items.AddRange([CopyTextItem, CopyLatexItem]);
+        ContextMenuStrip.Opening += (_, e) => e.Cancel = _node is null;
+    }
+
+    /// <summary>„Kopiuj jako tekst” in the right-click menu.</summary>
+    public ToolStripMenuItem CopyTextItem { get; }
+
+    /// <summary>„Kopiuj jako LaTeX” in the right-click menu.</summary>
+    public ToolStripMenuItem CopyLatexItem { get; }
+
+    /// <summary>Copies the formula as plain text (the same text as the website's button); false when nothing was copied.</summary>
+    public bool CopyAsText() => _node is not null && _copy(TextFormatter.Format(_node));
+
+    /// <summary>Copies the formula as LaTeX; false when nothing was copied.</summary>
+    public bool CopyAsLatex() => _node is not null && _copy(LatexFormatter.Format(_node));
 
     /// <summary>The formula; <see langword="null"/> shows nothing.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -98,6 +125,7 @@ public sealed class MathView : Control
     {
         if (disposing)
         {
+            ContextMenuStrip?.Dispose();
             _renderer.Dispose();
         }
 

@@ -30,12 +30,16 @@ public abstract record MathPrimitive
     /// <summary>A parenthesis drawn as a curve, stretched to <paramref name="Top"/>…<paramref name="Bottom"/> (taller than the font glyph).</summary>
     public sealed record Fence(bool Opening, float X, float Top, float Width, float Bottom, float Stroke) : MathPrimitive;
 
+    /// <summary>A square bracket (around a matrix) from <paramref name="Top"/> to <paramref name="Bottom"/>: a vertical stroke with serifs.</summary>
+    public sealed record SquareBracket(bool Opening, float X, float Top, float Width, float Bottom, float Stroke) : MathPrimitive;
+
     /// <summary>This primitive moved by (<paramref name="dx"/>, <paramref name="dy"/>).</summary>
     public MathPrimitive Offset(float dx, float dy) => this switch
     {
         TextRun t => t with { X = t.X + dx, Baseline = t.Baseline + dy },
         Bar b => b with { X = b.X + dx, Top = b.Top + dy },
         Fence f => f with { X = f.X + dx, Top = f.Top + dy, Bottom = f.Bottom + dy },
+        SquareBracket b => b with { X = b.X + dx, Top = b.Top + dy, Bottom = b.Bottom + dy },
         _ => throw new InvalidOperationException($"Unknown primitive {GetType().Name}."),
     };
 }

@@ -10,11 +10,16 @@ public sealed class GdiMathFont : IMathFont, IDisposable
     private readonly Bitmap _measureBitmap = new(1, 1);
     private readonly Graphics _measure;
     private readonly StringFormat _format;
+    private readonly FontStyle _style;
 
-    /// <summary>The font <paramref name="familyName"/>, by default <see cref="Theming.Theme.MathFontFamily"/>.</summary>
-    public GdiMathFont(string familyName = Theming.Theme.MathFontFamily)
+    /// <summary>
+    /// The font <paramref name="familyName"/>, by default <see cref="Theming.Theme.MathFontFamily"/>, in
+    /// <paramref name="style"/> (prose next to formulas uses the interface font, bold for emphasis).
+    /// </summary>
+    public GdiMathFont(string familyName = Theming.Theme.MathFontFamily, FontStyle style = FontStyle.Regular)
     {
         _family = new FontFamily(familyName);
+        _style = style;
         _measure = Graphics.FromImage(_measureBitmap);
         _measure.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         _format = (StringFormat)StringFormat.GenericTypographic.Clone();
@@ -40,7 +45,7 @@ public sealed class GdiMathFont : IMathFont, IDisposable
     {
         Font font = FontOf(size);
         // GDI+ places the top of the line cell at y; the baseline is the cell ascent below it.
-        float cellAscent = size * _family.GetCellAscent(FontStyle.Regular) / _family.GetEmHeight(FontStyle.Regular);
+        float cellAscent = size * _family.GetCellAscent(_style) / _family.GetEmHeight(_style);
         g.DrawString(text, font, brush, x, baseline - cellAscent, _format);
     }
 
@@ -50,7 +55,7 @@ public sealed class GdiMathFont : IMathFont, IDisposable
         int key = (int)MathF.Round(size * 10);
         if (!_fonts.TryGetValue(key, out Font? font))
         {
-            font = new Font(_family, key / 10F, FontStyle.Regular, GraphicsUnit.Pixel);
+            font = new Font(_family, key / 10F, _style, GraphicsUnit.Pixel);
             _fonts.Add(key, font);
         }
 
