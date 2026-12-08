@@ -24,7 +24,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: wybór pary (Y/U, Y/Z, E/U…), duży wzór, wersja po podstawieniu wartości, kopiowanie (tekst, LaTeX, MathML).
   Gotowe, gdy: test bUnit. Sprawdź: przykład 06 ma dwie pary.
 
-- [ ] **SOL-006** Podświetlanie na schemacie — M3 — po: SOL-002, EDI-003
+- [x] **SOL-006** Podświetlanie na schemacie — M3 — po: SOL-002, EDI-003
   Zrób: `EditorState.Highlights` (zbiory Id + styl z docs/UX.md §3); najechanie na odwołanie w rozwiązaniu podświetla elementy i przewody.
   Gotowe, gdy: testy stanu. Sprawdź: najechanie na „G1” w rozwiązaniu podświetla blok.
 

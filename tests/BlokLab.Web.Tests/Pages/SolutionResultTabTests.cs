@@ -91,4 +91,21 @@ public sealed class SolutionResultTabTests : BunitContext
 
         Assert.Contains(expected, _module.VerifyInvoke("copyText").Arguments[0] as string, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void HoveringMasonReference_HighlightsElementsOnCanvas()
+    {
+        IRenderedComponent<EditorPage> page = SolveExample("01-pojedyncza-petla.blok");
+        page.Find("[role=tab][data-tab=Mason]").Click();
+        var reference = page.FindAll(".rich-text-reference").First(item => item.TextContent.Contains("G1", StringComparison.Ordinal));
+
+        reference.MouseEnter();
+
+        Assert.Contains("hl-path", page.Find("g.diagram-element[data-element-name=G1]").ClassList);
+        Assert.NotEmpty(page.FindAll("path.diagram-wire.hl-path"));
+
+        page.FindAll(".rich-text-reference").First(item => item.TextContent.Contains("G1", StringComparison.Ordinal)).MouseLeave();
+
+        Assert.Empty(page.FindAll(".hl-path"));
+    }
 }

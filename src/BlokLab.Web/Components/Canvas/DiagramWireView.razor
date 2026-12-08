@@ -1,7 +1,7 @@
 <path class="diagram-wire-hit" data-wire-id="@Wire.Id" d="@PathData" role="button" tabindex="0"
       aria-label="@Ui.EditorWireBranchHint" @onpointerdown:stopPropagation
       @onpointerdown="args => OnPointerDown.InvokeAsync(args)" />
-<path class="diagram-wire @(Editor.SelectedWireId == Wire.Id ? "selected" : null)" data-wire-id="@Wire.Id" d="@PathData" marker-end="url(#diagram-arrow)" pointer-events="none" />
+<path class="diagram-wire @(Editor.SelectedWireId == Wire.Id ? "selected" : null) @HighlightClass" data-wire-id="@Wire.Id" d="@PathData" marker-end="url(#diagram-arrow)" pointer-events="none" />
 
 @code {
     [Inject]
@@ -20,7 +20,9 @@
     public EventCallback<PointerEventArgs> OnPointerDown { get; set; }
 
     private string PathData { get; set; } = string.Empty;
-    private (string Path, bool Selected)? _rendered;
+    private (string Path, bool Selected, string? Highlight)? _rendered;
+
+    private string? HighlightClass => Editor.HighlightOfWire(Wire.Id) is HighlightStyle style ? DiagramHighlight.CssClass(style) : null;
 
     protected override void OnParametersSet() => PathData = string.Join(" ", WireRouter.Route(Diagram, Wire)
         .Select((point, index) => $"{(index == 0 ? "M" : "L")} {point.X} {point.Y}"));
@@ -28,7 +30,7 @@
     // Only wires whose route or selection changed are drawn again.
     protected override bool ShouldRender()
     {
-        (string, bool) current = (PathData, Editor.SelectedWireId == Wire.Id);
+        (string, bool, string?) current = (PathData, Editor.SelectedWireId == Wire.Id, HighlightClass);
         if (current == _rendered)
         {
             return false;
@@ -42,7 +44,7 @@
     {
         if (firstRender)
         {
-            _rendered = (PathData, Editor.SelectedWireId == Wire.Id);
+            _rendered = (PathData, Editor.SelectedWireId == Wire.Id, HighlightClass);
         }
     }
 }

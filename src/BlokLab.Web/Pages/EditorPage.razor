@@ -137,7 +137,7 @@
                             {
                                 @foreach (TransferSolutions transfer in Solutions.Transfers)
                                 {
-                                    <SolutionView Solution="@(Solutions.Tab == SolutionTab.Mason ? transfer.Mason : transfer.Equations)" />
+                                    <SolutionView Solution="@(Solutions.Tab == SolutionTab.Mason ? transfer.Mason : transfer.Equations)" OnRefHover="HighlightReference" />
                                 }
                             }
                         </div>
@@ -382,6 +382,10 @@
         }
     }
 
+    // Highlights refer to the solved diagram; after an edit they could point at moved or deleted elements, so they are skipped.
+    private void HighlightReference(ImmutableArray<string> elementIds) =>
+        Editor.HighlightReference(Solutions.IsOutdated ? [] : elementIds);
+
     private void TabKeyDown(KeyboardEventArgs args)
     {
         int index = Array.FindIndex(SolutionTabs, item => item.Tab == Solutions.Tab);
@@ -444,6 +448,7 @@
         Shortcuts.Unregister(TextViewShortcutId);
         Shortcuts.Unregister(SolveShortcutId);
         Solutions.Changed -= HandleSolutionsChanged;
+        Editor.SetHighlights([]);
         foreach ((string id, _, _, _) in CanvasShortcuts)
         {
             Shortcuts.Unregister(id);

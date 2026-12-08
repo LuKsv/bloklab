@@ -3,7 +3,7 @@
 @using System.Xml.Linq
 @inject EditorState Editor
 
-<g class="diagram-element @(Editor.Selection.Contains(Element.Id) ? "selected" : "")" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)" @onpointerdown="SelectElement"
+<g class="diagram-element @(Editor.Selection.Contains(Element.Id) ? "selected" : "") @HighlightClass" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)" @onpointerdown="SelectElement"
    @ondblclick="args => OnDoubleClick.InvokeAsync(args)" @ondblclick:stopPropagation
    @oncontextmenu="args => OnContextMenu.InvokeAsync(args)" @oncontextmenu:preventDefault @oncontextmenu:stopPropagation>
     @if (Element is BlockElement block)
@@ -112,12 +112,15 @@
         }
     }
 
+    private string? HighlightClass => Editor.HighlightOfElement(Element.Id) is HighlightStyle style ? DiagramHighlight.CssClass(style) : null;
+
     private RenderKey CurrentRenderKey() => new(
         Element,
         Editor.Selection.Contains(Element.Id),
+        HighlightClass,
         string.Join(' ', Element.Ports().Select(port => PortClass(port.Reference))));
 
-    private sealed record RenderKey(Element Element, bool Selected, string PortClasses);
+    private sealed record RenderKey(Element Element, bool Selected, string? Highlight, string PortClasses);
 
     private async Task SelectElement(PointerEventArgs args)
     {

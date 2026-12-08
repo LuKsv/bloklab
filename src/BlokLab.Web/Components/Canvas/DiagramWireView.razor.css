@@ -22,3 +22,24 @@
 .diagram-wire-hit:hover + .diagram-wire:not(.selected) {
     stroke: var(--bl-accent);
 }
+
+.diagram-wire.hl-path {
+    stroke: var(--bl-hl-path);
+    stroke-width: 0.22;
+}
+
+.diagram-wire.hl-new {
+    stroke: var(--bl-hl-new);
+    stroke-width: 0.22;
+}
+
+.diagram-wire.hl-affected {
+    stroke: var(--bl-hl-affected);
+    stroke-width: 0.18;
+}
+
+.diagram-wire.hl-replaced {
+    stroke: var(--bl-hl-replaced);
+    stroke-dasharray: 0.3 0.2;
+    opacity: 0.6;
+}

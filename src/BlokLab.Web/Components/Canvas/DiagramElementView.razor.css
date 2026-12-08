@@ -24,6 +24,51 @@
     fill: var(--bl-accent);
 }
 
+.hl-path .block-shape,
+.hl-path .sum-shape,
+.hl-path .signal-element {
+    stroke: var(--bl-hl-path);
+    stroke-width: 0.2;
+}
+
+.hl-path .branch-dot {
+    fill: var(--bl-hl-path);
+}
+
+.hl-new .block-shape,
+.hl-new .sum-shape,
+.hl-new .signal-element {
+    stroke: var(--bl-hl-new);
+    stroke-width: 0.22;
+}
+
+.hl-new .branch-dot {
+    fill: var(--bl-hl-new);
+}
+
+.hl-affected .block-shape,
+.hl-affected .sum-shape,
+.hl-affected .signal-element {
+    stroke: var(--bl-hl-affected);
+    stroke-width: 0.18;
+}
+
+.hl-affected .branch-dot {
+    fill: var(--bl-hl-affected);
+}
+
+.hl-replaced .block-shape,
+.hl-replaced .sum-shape,
+.hl-replaced .signal-element {
+    stroke: var(--bl-hl-replaced);
+    stroke-dasharray: 0.3 0.2;
+    opacity: 0.6;
+}
+
+.hl-replaced .branch-dot {
+    fill: var(--bl-hl-replaced);
+}
+
 .element-port {
     stroke-width: 0.08;
     vector-effect: non-scaling-stroke;

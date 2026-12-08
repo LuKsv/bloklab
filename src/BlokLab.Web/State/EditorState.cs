@@ -72,6 +72,41 @@ public sealed class EditorState
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Elements and wires currently highlighted on the canvas (not part of the diagram or its history).</summary>
+    public ImmutableArray<DiagramHighlight> Highlights { get; private set; } = [];
+
+    /// <summary>Replaces the canvas highlights; an empty list clears them.</summary>
+    public void SetHighlights(ImmutableArray<DiagramHighlight> highlights)
+    {
+        if (highlights.IsDefault)
+        {
+            highlights = [];
+        }
+
+        if (Highlights.SequenceEqual(highlights))
+        {
+            return;
+        }
+
+        Highlights = highlights;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Highlights the elements of a solution reference (path or loop) with the wires between them; empty ids clear the highlight.</summary>
+    public void HighlightReference(IReadOnlyList<string> elementIds)
+    {
+        ArgumentNullException.ThrowIfNull(elementIds);
+        SetHighlights(elementIds.Count == 0 ? [] : [DiagramHighlight.ForReference(Diagram, elementIds)]);
+    }
+
+    /// <summary>The highlight style of an element, or null when it is not highlighted (the first matching highlight wins).</summary>
+    public HighlightStyle? HighlightOfElement(string elementId) =>
+        Highlights.FirstOrDefault(highlight => highlight.ElementIds.Contains(elementId))?.Style;
+
+    /// <summary>The highlight style of a wire, or null when it is not highlighted.</summary>
+    public HighlightStyle? HighlightOfWire(string wireId) =>
+        Highlights.FirstOrDefault(highlight => highlight.WireIds.Contains(wireId))?.Style;
+
     /// <summary>Counts requests to fit the canvas view to the diagram; the canvas fits whenever the number changes.</summary>
     public int FitViewRequests { get; private set; }
 
