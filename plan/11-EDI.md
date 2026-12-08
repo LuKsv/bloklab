@@ -104,7 +104,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: pusta kanwa pokazuje wskazówkę z docs/UX.md §6 i przycisk „Otwórz przykład”; wskazówka znika po wstawieniu elementu.
   Gotowe, gdy: test bUnit.
 
-- [ ] **EDI-026** Wydajność płótna — M3 — po: EDI-007
+- [x] **EDI-026** Wydajność płótna — M3 — po: EDI-007
   Zrób: pomiar (licznik klatek w trybie Debug); `@key`, `ShouldRender`, osobna warstwa przewodów, przeliczanie tylko dotkniętych przewodów, ograniczenie zdarzeń ruchu wskaźnika do jednego na klatkę.
   Gotowe, gdy: przeciąganie przy 40 elementach bez widocznych zacięć (opisz pomiar w odpowiedzi).
 

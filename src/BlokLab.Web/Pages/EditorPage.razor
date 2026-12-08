@@ -7,6 +7,7 @@
 @inject EditorState Editor
 @inject NotificationCenter Notifications
 @inject Shortcuts Shortcuts
+@inject NavigationManager Navigation
 
 <PageTitle>@Ui.EditorPageTitle</PageTitle>
 
@@ -103,6 +104,10 @@
     }
 
     <footer class="editor-status-bar">
+        @if (ShowFrameCounter)
+        {
+            <output class="frame-counter" @ref="_frameCounter"></output>
+        }
         @if (SelectedElement is Element selectedElement)
         {
             <section class="element-properties" aria-label="@Ui.EditorPropertiesLabel">
@@ -247,6 +252,13 @@
     }
 
     private bool _scriptVisible;
+    private ElementReference _frameCounter;
+#if DEBUG
+    // Measuring aid for canvas performance: open the editor with ?fps in Debug builds.
+    private bool ShowFrameCounter => Navigation.Uri.Contains("?fps", StringComparison.Ordinal);
+#else
+    private bool ShowFrameCounter => false;
+#endif
 
     protected override void OnInitialized()
     {
@@ -310,6 +322,11 @@
         if (!firstRender)
         {
             return;
+        }
+
+        if (ShowFrameCounter)
+        {
+            await Browser.StartFrameCounterAsync(_frameCounter, Ui.EditorFrameCounter);
         }
 
         try

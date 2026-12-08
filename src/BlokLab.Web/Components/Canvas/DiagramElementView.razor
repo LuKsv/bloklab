@@ -83,6 +83,37 @@
     [Parameter]
     public IReadOnlySet<PortRef> ValidTargets { get; set; } = new HashSet<PortRef>();
 
+    private RenderKey? _rendered;
+    private (string Expression, MarkupString Markup)? _formula;
+
+    // Skips re-rendering while nothing this view shows has changed (for example while another element is dragged).
+    protected override bool ShouldRender()
+    {
+        RenderKey current = CurrentRenderKey();
+        if (current == _rendered)
+        {
+            return false;
+        }
+
+        _rendered = current;
+        return true;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _rendered = CurrentRenderKey();
+        }
+    }
+
+    private RenderKey CurrentRenderKey() => new(
+        Element,
+        Editor.Selection.Contains(Element.Id),
+        string.Join(' ', Element.Ports().Select(port => PortClass(port.Reference))));
+
+    private sealed record RenderKey(Element Element, bool Selected, string PortClasses);
+
     private async Task SelectElement(PointerEventArgs args)
     {
         if (args.Button != 0 || Editor.Tool != EditorTool.Select)
@@ -140,9 +171,21 @@
 
     private static ElementGeometry Geometry(Element element) => new(element);
 
-    private static MarkupString BlockFormula(BlockElement block)
+    private MarkupString BlockFormula(BlockElement block)
     {
         string expression = block.Value ?? block.Name;
+        if (_formula is (string cachedExpression, MarkupString cached) && cachedExpression == expression)
+        {
+            return cached;
+        }
+
+        MarkupString markup = FormatFormula(block, expression);
+        _formula = (expression, markup);
+        return markup;
+    }
+
+    private static MarkupString FormatFormula(BlockElement block, string expression)
+    {
         ParseResult parsed = ExprParser.Parse(expression);
         if (!parsed.IsSuccess)
         {

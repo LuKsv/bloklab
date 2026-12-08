@@ -175,6 +175,7 @@ public static class Ui
     public const string EditorCanvasLabel = "Płótno schematu";
     public const string EditorCanvasEmpty = "Zacznij od wejścia: naciśnij U albo przeciągnij Wejście z palety. Możesz też otworzyć przykład.";
     public const string EditorCanvasEmptyOpenExample = "Otwórz przykład";
+    public const string EditorFrameCounter = "{0} klatek/s";
     public const string EditorCanvasFit = "Dopasuj cały schemat do widoku";
     public const string EditorCanvasFitShort = "Dopasuj";
     public const string EditorCanvasZoomIn = "Powiększ widok";

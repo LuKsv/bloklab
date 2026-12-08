@@ -29,6 +29,10 @@ public sealed class BrowserApi(IJSRuntime js) : IAsyncDisposable
     public async ValueTask RegisterShortcutsAsync(DotNetObjectReference<Shortcuts> reference, IReadOnlyCollection<ShortcutAction> actions) =>
         await (await GetModuleAsync()).InvokeVoidAsync("registerShortcuts", reference, actions);
 
+    /// <summary>Shows frames per second in <paramref name="element"/> (a Debug measuring aid); <paramref name="format"/> has a <c>{0}</c> slot.</summary>
+    public async ValueTask StartFrameCounterAsync(ElementReference element, string format) =>
+        await (await GetModuleAsync()).InvokeVoidAsync("startFrameCounter", element, format);
+
     /// <summary>Stops the global keyboard listener.</summary>
     public async ValueTask UnregisterShortcutsAsync() =>
         await (await GetModuleAsync()).InvokeVoidAsync("unregisterShortcuts");

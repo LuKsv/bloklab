@@ -19,6 +19,30 @@
     [Parameter]
     public EventCallback<PointerEventArgs> OnPointerDown { get; set; }
 
-    private string PathData => string.Join(" ", WireRouter.Route(Diagram, Wire)
+    private string PathData { get; set; } = string.Empty;
+    private (string Path, bool Selected)? _rendered;
+
+    protected override void OnParametersSet() => PathData = string.Join(" ", WireRouter.Route(Diagram, Wire)
         .Select((point, index) => $"{(index == 0 ? "M" : "L")} {point.X} {point.Y}"));
+
+    // Only wires whose route or selection changed are drawn again.
+    protected override bool ShouldRender()
+    {
+        (string, bool) current = (PathData, Editor.SelectedWireId == Wire.Id);
+        if (current == _rendered)
+        {
+            return false;
+        }
+
+        _rendered = current;
+        return true;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _rendered = (PathData, Editor.SelectedWireId == Wire.Id);
+        }
+    }
 }

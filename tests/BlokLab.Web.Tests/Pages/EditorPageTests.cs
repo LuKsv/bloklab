@@ -40,6 +40,7 @@ public sealed class EditorPageTests : BunitContext
     public void EmptyCanvas_ShowsFirstStepsHintAndExampleLink_UntilAnElementIsAdded()
     {
         IRenderedComponent<EditorPage> page = Render<EditorPage>();
+        Assert.Empty(page.FindAll(".frame-counter"));
 
         var hint = page.Find(".editor-canvas-area .canvas-empty");
         Assert.Equal(Ui.EditorCanvasEmpty, hint.QuerySelector("p")?.TextContent);
@@ -59,6 +60,19 @@ public sealed class EditorPageTests : BunitContext
         page.InvokeAsync(() => editor.Undo());
         page.WaitForAssertion(() => Assert.Single(page.FindAll(".canvas-empty")));
     }
+
+#if DEBUG
+    [Fact]
+    public void FrameCounter_StartsWithFpsQueryInDebugBuilds()
+    {
+        _module.SetupVoid("startFrameCounter", _ => true).SetVoidResult();
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("/?fps");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        Assert.NotNull(page.Find("output.frame-counter"));
+        Assert.Equal(Ui.EditorFrameCounter, _module.VerifyInvoke("startFrameCounter").Arguments[1]);
+    }
+#endif
 
     [Fact]
     public void SolutionPanel_CanCollapseAndPersistWidth()

@@ -24,7 +24,7 @@
         <g class="diagram-wires">
             @foreach (Wire wire in Editor.Diagram.Wires)
             {
-                <DiagramWireView Diagram="Editor.Diagram" Wire="wire" OnPointerDown="args => BeginWireConnection(wire, args)" />
+                <DiagramWireView @key="wire.Id" Diagram="Editor.Diagram" Wire="wire" OnPointerDown="args => BeginWireConnection(wire, args)" />
             }
         </g>
         @if (ConnectionPreviewPath is string connectionPath)
@@ -33,7 +33,7 @@
         }
         @foreach (Element element in Editor.Diagram.Elements)
         {
-            <DiagramElementView Element="element" OnPointerDown="args => BeginElementMove(element.Id, args)"
+            <DiagramElementView @key="element.Id" Element="element" OnPointerDown="args => BeginElementMove(element.Id, args)"
                                 OnPortPointerDown="BeginPortConnection" OnDoubleClick="args => BeginBlockEdit(element)"
                                 OnSumSignClick="index => ToggleSumSign(element.Id, index)"
                                 ValidTargets="ValidConnectionTargets" />
@@ -190,6 +190,8 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // A render that was already queued has happened, so a pending skip no longer applies.
+        _skipRender = false;
         if (!firstRender)
         {
             return;
@@ -307,7 +309,40 @@
         }
     }
 
+    // Pointer moves that change nothing on screen (the same grid cell, plain hovering) skip the render.
     private void ContinuePointer(PointerEventArgs args)
+    {
+        PointerVisualState before = CurrentPointerVisualState();
+        ContinuePointerCore(args);
+        _skipRender = CurrentPointerVisualState() == before;
+    }
+
+    protected override bool ShouldRender()
+    {
+        if (_skipRender)
+        {
+            _skipRender = false;
+            return false;
+        }
+
+        return true;
+    }
+
+    private PointerVisualState CurrentPointerVisualState() => new(
+        Editor.Diagram, Editor.Selection, _view.Transform, _previewPosition, _selectionEnd, _connectionPointer, _wireWasDragged);
+
+    private sealed record PointerVisualState(
+        Diagram Diagram,
+        object Selection,
+        ViewportTransform Transform,
+        GridPoint? PreviewPosition,
+        GridPoint? SelectionEnd,
+        (double X, double Y)? ConnectionPointer,
+        bool WireWasDragged);
+
+    private bool _skipRender;
+
+    private void ContinuePointerCore(PointerEventArgs args)
     {
         RememberPointerPosition(args.OffsetX, args.OffsetY);
         if (_isPanning)

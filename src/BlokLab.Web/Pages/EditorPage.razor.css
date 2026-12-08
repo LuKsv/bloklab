@@ -357,3 +357,8 @@
 .editor-issue-select:focus-visible {
     outline: 2px solid var(--bl-focus);
 }
+
+.frame-counter {
+    color: var(--bl-text-muted);
+    font-variant-numeric: tabular-nums;
+}

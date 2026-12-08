@@ -103,3 +103,21 @@ function downloadBlob(fileName, blob) {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
+
+export function startFrameCounter(element, format) {
+    let frames = 0;
+    let last = performance.now();
+    const tick = now => {
+        frames++;
+        if (now - last >= 1000) {
+            element.textContent = format.replace("{0}", String(Math.round(frames * 1000 / (now - last))));
+            frames = 0;
+            last = now;
+        }
+
+        if (element.isConnected) {
+            requestAnimationFrame(tick);
+        }
+    };
+    requestAnimationFrame(tick);
+}
