@@ -28,7 +28,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: `EditorState.Highlights` (zbiory Id + styl z docs/UX.md §3); najechanie na odwołanie w rozwiązaniu podświetla elementy i przewody.
   Gotowe, gdy: testy stanu. Sprawdź: najechanie na „G1” w rozwiązaniu podświetla blok.
 
-- [ ] **SOL-007** Zakładka Mason — M3 — po: SOL-005, SOL-006, MAS-010
+- [x] **SOL-007** Zakładka Mason — M3 — po: SOL-005, SOL-006, MAS-010
   Zrób: ścieżki i pętle (najechanie = podświetlenie całej ścieżki lub pętli na schemacie), pętle niestykające się, Δ, Δk, wynik.
   Gotowe, gdy: test bUnit. Sprawdź: przykład 07, najedź na każdą pętlę.
 

@@ -1,0 +1,138 @@
+@using System.Collections.Immutable
+@using BlokLab.Algebra
+@using BlokLab.Algebra.Display
+@using BlokLab.Engine.Diagrams
+@using BlokLab.Engine.Diagrams.SignalFlow
+
+<section class="mason-view" aria-label="@($"{Ui.SolutionTabMason} {Result.OutputName}/{Result.InputName}")">
+    <h3 class="mason-pair">@Result.OutputName/@Result.InputName</h3>
+    <p class="mason-hint">@Ui.MasonHoverHint</p>
+    <p class="mason-general">@Ui.MasonGeneralFormula</p>
+
+    <h4>@Ui.MasonPathsTitle</h4>
+    <ul class="mason-list mason-paths">
+        @foreach ((ForwardPath path, int index) in Result.Paths.Select((item, position) => (item, position)))
+        {
+            <li class="mason-item" tabindex="0" data-path="@(index + 1)"
+                @onmouseenter="() => Hover([IdsOf(path.NodeIds)])" @onmouseleave="ClearHover"
+                @onfocus="() => Hover([IdsOf(path.NodeIds)])" @onblur="ClearHover">
+                <span class="mason-route">@Route(path.NodeIds, closed: false)</span>
+                <MathView Node="GainEquation(Ui.MasonPathPrefix, index, path.Gain, path.Sign)" />
+            </li>
+        }
+    </ul>
+
+    <h4>@Ui.MasonLoopsTitle</h4>
+    @if (Result.Loops.IsEmpty)
+    {
+        <p>@Ui.MasonNoLoops</p>
+    }
+    else
+    {
+        <ul class="mason-list mason-loops">
+            @foreach ((SignalFlowLoop loop, int index) in Result.Loops.Select((item, position) => (item, position)))
+            {
+                <li class="mason-item" tabindex="0" data-loop="@(index + 1)"
+                    @onmouseenter="() => Hover([IdsOf(loop.NodeIds)])" @onmouseleave="ClearHover"
+                    @onfocus="() => Hover([IdsOf(loop.NodeIds)])" @onblur="ClearHover">
+                    <span class="mason-route">@Route(loop.NodeIds, closed: true)</span>
+                    <MathView Node="GainEquation(Ui.MasonLoopPrefix, index, loop.Gain, loop.Sign)" />
+                </li>
+            }
+        </ul>
+
+        <h4>@Ui.MasonNonTouchingTitle</h4>
+        @if (Result.NonTouching.IsEmpty)
+        {
+            <p>@Ui.MasonNoNonTouching</p>
+        }
+        else
+        {
+            <ul class="mason-list mason-non-touching">
+                @foreach (ImmutableArray<SignalFlowLoop> set in Result.NonTouching)
+                {
+                    <li class="mason-item" tabindex="0"
+                        @onmouseenter="() => Hover([.. set.Select(loop => IdsOf(loop.NodeIds))])" @onmouseleave="ClearHover"
+                        @onfocus="() => Hover([.. set.Select(loop => IdsOf(loop.NodeIds))])" @onblur="ClearHover">
+                        <span class="mason-route">@SetLabel(set)</span>
+                        <MathView Node="SetProduct(set)" />
+                    </li>
+                }
+            </ul>
+        }
+    }
+
+    <h4>@Ui.MasonDeltaTitle</h4>
+    <MathView Node="MathNode.EquationOf(new MathNode.Text(Ui.MasonDeltaSymbol), DisplayBuilder.FromPolynomial(Result.Delta.Polynomial))" Block="true" />
+
+    <h4>@Ui.MasonDeltaKTitle</h4>
+    @foreach ((LoopDeterminant deltaK, int index) in Result.DeltaK.Select((item, position) => (item, position)))
+    {
+        <MathView Node="MathNode.EquationOf(new MathNode.Text(Label(Ui.MasonDeltaSymbol, index)), DisplayBuilder.FromPolynomial(deltaK.Polynomial))" Block="true" />
+    }
+
+    <h4>@Ui.MasonResultTitle</h4>
+    @if (Equation is MathNode equation)
+    {
+        <MathView Node="equation" Block="true" Copyable="true" />
+        @if (EquationWithValues is MathNode withValues)
+        {
+            <MathView Node="withValues" Block="true" Copyable="true" />
+        }
+    }
+    else
+    {
+        <p class="mason-singular">@Ui.MasonSingular</p>
+    }
+</section>
+
+@code {
+    private Dictionary<string, SignalFlowNode> _nodes = new(StringComparer.Ordinal);
+
+    /// <summary>Mason's analysis of one input → output pair.</summary>
+    [Parameter, EditorRequired] public MasonResult Result { get; set; } = default!;
+
+    /// <summary>The final equation in block symbols, or null for a singular system.</summary>
+    [Parameter] public MathNode? Equation { get; set; }
+
+    /// <summary>The final equation after substituting values, if any.</summary>
+    [Parameter] public MathNode? EquationWithValues { get; set; }
+
+    /// <summary>Raised with element id sequences (one per path or loop) to highlight; empty when the pointer leaves.</summary>
+    [Parameter] public EventCallback<ImmutableArray<ImmutableArray<string>>> OnHover { get; set; }
+
+    protected override void OnParametersSet() =>
+        _nodes = Result.Graph?.Nodes.ToDictionary(node => node.Id, StringComparer.Ordinal) ?? new(StringComparer.Ordinal);
+
+    private ImmutableArray<string> IdsOf(ImmutableArray<string> nodeIds) =>
+        [.. nodeIds.Select(id => _nodes.GetValueOrDefault(id)?.Element?.Id).OfType<string>()];
+
+    private string Route(ImmutableArray<string> nodeIds, bool closed)
+    {
+        string[] names = [.. nodeIds.Select(id => _nodes.GetValueOrDefault(id)?.Name ?? id)];
+        return string.Join(" → ", closed && names.Length > 0 ? [.. names, names[0]] : names);
+    }
+
+    private string SetLabel(ImmutableArray<SignalFlowLoop> set) =>
+        string.Join(" · ", set.Select(loop => Label(Ui.MasonLoopPrefix, Result.Loops.IndexOf(loop))));
+
+    private static string Label(string prefix, int index) => $"{prefix}{index + 1}";
+
+    private static MathNode GainEquation(string prefix, int index, Monomial gain, Sign sign) =>
+        MathNode.EquationOf(new MathNode.Text(Label(prefix, index)), DisplayBuilder.FromPolynomial(Signed(gain, sign)));
+
+    // A set of k non-touching loops enters Δ with the sign (−1)^k times the loop signs, as in MasonExplainer.
+    private static MathNode SetProduct(ImmutableArray<SignalFlowLoop> set)
+    {
+        Monomial gain = set.Aggregate(Monomial.One, (product, loop) => product * loop.Gain);
+        Sign sign = set.Aggregate(set.Length % 2 == 0 ? Sign.Plus : Sign.Minus, (product, loop) => product == loop.Sign ? Sign.Plus : Sign.Minus);
+        return DisplayBuilder.FromPolynomial(Signed(gain, sign));
+    }
+
+    private static Polynomial Signed(Monomial gain, Sign sign) =>
+        Polynomial.FromTerms([(gain, sign == Sign.Plus ? BigRational.One : new BigRational(-1))]);
+
+    private Task Hover(ImmutableArray<ImmutableArray<string>> references) => OnHover.InvokeAsync(references);
+
+    private Task ClearHover() => OnHover.InvokeAsync([]);
+}

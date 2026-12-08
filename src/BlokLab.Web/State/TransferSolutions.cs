@@ -18,6 +18,9 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
     /// <summary>The result as an equation in block symbols, such as <c>Y/U = G1/(1+G1H1)</c>; null for a singular system.</summary>
     public MathNode? Equation { get; init; }
 
+    /// <summary>Mason's analysis (paths, loops, determinants) behind <see cref="Mason"/>.</summary>
+    public MasonResult? Analysis { get; init; }
+
     /// <summary>The same equation after substituting block and parameter values; null when no value changes it.</summary>
     public MathNode? EquationWithValues { get; init; }
 
@@ -42,6 +45,7 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
                 WithVerification(mason, verifiedBy),
                 WithVerification(equations, verifiedBy))
             {
+                Analysis = result,
                 Equation = result.Result is null ? null : MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.Result)),
                 EquationWithValues = hasValues ? MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.ValueSubstitutedResult!)) : null,
             });

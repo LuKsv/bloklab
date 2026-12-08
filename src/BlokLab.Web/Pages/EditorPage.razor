@@ -133,11 +133,25 @@
                             {
                                 <p class="solution-coming-soon">@Ui.SolutionStepsComingSoon</p>
                             }
+                            else if (Solutions.Tab == SolutionTab.Mason)
+                            {
+                                @foreach (TransferSolutions transfer in Solutions.Transfers)
+                                {
+                                    @if (transfer.Analysis is not null)
+                                    {
+                                        <MasonView Result="transfer.Analysis" Equation="transfer.Equation" EquationWithValues="transfer.EquationWithValues" OnHover="HighlightReferences" />
+                                    }
+                                    else
+                                    {
+                                        <SolutionView Solution="transfer.Mason" OnRefHover="HighlightReference" />
+                                    }
+                                }
+                            }
                             else
                             {
                                 @foreach (TransferSolutions transfer in Solutions.Transfers)
                                 {
-                                    <SolutionView Solution="@(Solutions.Tab == SolutionTab.Mason ? transfer.Mason : transfer.Equations)" OnRefHover="HighlightReference" />
+                                    <SolutionView Solution="transfer.Equations" OnRefHover="HighlightReference" />
                                 }
                             }
                         </div>
@@ -385,6 +399,9 @@
     // Highlights refer to the solved diagram; after an edit they could point at moved or deleted elements, so they are skipped.
     private void HighlightReference(ImmutableArray<string> elementIds) =>
         Editor.HighlightReference(Solutions.IsOutdated ? [] : elementIds);
+
+    private void HighlightReferences(ImmutableArray<ImmutableArray<string>> references) =>
+        Editor.HighlightReferences(Solutions.IsOutdated ? [] : references.Select(ids => (IReadOnlyList<string>)ids));
 
     private void TabKeyDown(KeyboardEventArgs args)
     {

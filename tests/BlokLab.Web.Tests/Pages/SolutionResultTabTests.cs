@@ -1,4 +1,5 @@
 using BlokLab.Algebra.Display;
+using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Web.Pages;
 using BlokLab.Web.Services;
 using BlokLab.Web.State;
@@ -93,19 +94,48 @@ public sealed class SolutionResultTabTests : BunitContext
     }
 
     [Fact]
-    public void HoveringMasonReference_HighlightsElementsOnCanvas()
+    public void Example07_HoveringEachLoop_HighlightsExactlyThatLoop()
     {
-        IRenderedComponent<EditorPage> page = SolveExample("01-pojedyncza-petla.blok");
+        IRenderedComponent<EditorPage> page = SolveExample("07-ogata-zazebione.blok");
         page.Find("[role=tab][data-tab=Mason]").Click();
-        var reference = page.FindAll(".rich-text-reference").First(item => item.TextContent.Contains("G1", StringComparison.Ordinal));
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        MasonResult analysis = Services.GetRequiredService<SolutionState>().SelectedPair!.Analysis!;
+        Dictionary<string, SignalFlowNode> nodes = analysis.Graph!.Nodes.ToDictionary(node => node.Id);
 
-        reference.MouseEnter();
+        Assert.Equal(analysis.Paths.Length, page.FindAll(".mason-paths .mason-item").Count);
+        Assert.Equal(analysis.Loops.Length, page.FindAll(".mason-loops .mason-item").Count);
+        Assert.True(analysis.Loops.Length >= 3);
+        for (int index = 0; index < analysis.Loops.Length; index++)
+        {
+            page.Find($".mason-loops .mason-item[data-loop='{index + 1}']").MouseEnter();
 
-        Assert.Contains("hl-path", page.Find("g.diagram-element[data-element-name=G1]").ClassList);
-        Assert.NotEmpty(page.FindAll("path.diagram-wire.hl-path"));
+            string[] expected = [.. analysis.Loops[index].NodeIds.Select(id => nodes[id].Element?.Name).OfType<string>().Order(StringComparer.Ordinal)];
+            string[] highlighted = [.. page.FindAll("g.diagram-element.hl-path").Select(element => element.GetAttribute("data-element-name")!).Order(StringComparer.Ordinal)];
+            Assert.Equal(expected, highlighted);
+            Assert.NotEmpty(page.FindAll("path.diagram-wire.hl-path"));
 
-        page.FindAll(".rich-text-reference").First(item => item.TextContent.Contains("G1", StringComparison.Ordinal)).MouseLeave();
+            page.Find($".mason-loops .mason-item[data-loop='{index + 1}']").MouseLeave();
+            Assert.Empty(page.FindAll(".hl-path"));
+        }
 
-        Assert.Empty(page.FindAll(".hl-path"));
+        Assert.Empty(editor.Highlights);
+    }
+
+    [Fact]
+    public void NonTouchingSet_HighlightsEveryLoopOfTheSet_AndKeyboardFocusWorks()
+    {
+        IRenderedComponent<EditorPage> page = SolveExample("04-petle-niestykajace.blok");
+        page.Find("[role=tab][data-tab=Mason]").Click();
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        MasonResult analysis = Services.GetRequiredService<SolutionState>().SelectedPair!.Analysis!;
+        Assert.NotEmpty(analysis.NonTouching);
+
+        page.Find(".mason-non-touching .mason-item").Focus();
+
+        Assert.Equal(analysis.NonTouching[0].Length, editor.Highlights.Length);
+
+        page.Find(".mason-non-touching .mason-item").Blur();
+        Assert.Empty(editor.Highlights);
+        Assert.NotEmpty(page.FindAll(".mason-view .math-view"));
     }
 }

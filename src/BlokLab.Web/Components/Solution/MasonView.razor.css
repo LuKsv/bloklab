@@ -1,0 +1,40 @@
+.mason-view h4 {
+    margin: var(--bl-space-3) 0 var(--bl-space-1);
+    font-size: 0.9rem;
+}
+
+.mason-hint,
+.mason-general {
+    margin: 0 0 var(--bl-space-1);
+    color: var(--bl-text-muted);
+    font-size: 0.85rem;
+}
+
+.mason-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mason-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--bl-space-2);
+    padding: var(--bl-space-1) var(--bl-space-2);
+    border-left: 3px solid transparent;
+    border-radius: var(--bl-radius);
+    cursor: default;
+}
+
+.mason-item:hover,
+.mason-item:focus {
+    border-left-color: var(--bl-hl-path);
+    background: color-mix(in srgb, var(--bl-hl-path) 8%, transparent);
+    outline: none;
+}
+
+.mason-route {
+    color: var(--bl-text-muted);
+    font-size: 0.85rem;
+}

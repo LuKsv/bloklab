@@ -99,6 +99,13 @@ public sealed class EditorState
         SetHighlights(elementIds.Count == 0 ? [] : [DiagramHighlight.ForReference(Diagram, elementIds)]);
     }
 
+    /// <summary>Highlights several references at once (for example every loop of a non-touching set).</summary>
+    public void HighlightReferences(IEnumerable<IReadOnlyList<string>> references)
+    {
+        ArgumentNullException.ThrowIfNull(references);
+        SetHighlights([.. references.Where(ids => ids.Count > 0).Select(ids => DiagramHighlight.ForReference(Diagram, ids))]);
+    }
+
     /// <summary>The highlight style of an element, or null when it is not highlighted (the first matching highlight wins).</summary>
     public HighlightStyle? HighlightOfElement(string elementId) =>
         Highlights.FirstOrDefault(highlight => highlight.ElementIds.Contains(elementId))?.Style;
