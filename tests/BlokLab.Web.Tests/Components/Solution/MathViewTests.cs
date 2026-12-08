@@ -62,11 +62,11 @@ public class MathViewTests : BunitContext
     }
 
     [Fact]
-    public void Copyable_TwoButtonsWithLabels()
+    public void Copyable_ThreeButtonsWithLabels()
     {
         var buttons = RenderView(copyable: true).FindAll(".math-copy button");
 
-        Assert.Equal([Ui.CopyAsText, Ui.CopyAsLatex], buttons.Select(b => b.TextContent));
+        Assert.Equal([Ui.CopyAsText, Ui.CopyAsLatex, Ui.CopyAsMathML], buttons.Select(b => b.TextContent));
     }
 
     [Fact]

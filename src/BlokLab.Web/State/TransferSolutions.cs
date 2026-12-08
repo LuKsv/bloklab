@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using BlokLab.Algebra.Display;
+using BlokLab.Algebra;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Equations;
 using BlokLab.Engine.Diagrams.SignalFlow;
@@ -13,6 +15,12 @@ namespace BlokLab.Web.State;
 /// <param name="Equations">Solution by the signal equations (Cramer's rule).</param>
 public sealed record TransferSolutions(string InputName, string OutputName, Solution Mason, Solution Equations)
 {
+    /// <summary>The result as an equation in block symbols, such as <c>Y/U = G1/(1+G1H1)</c>; null for a singular system.</summary>
+    public MathNode? Equation { get; init; }
+
+    /// <summary>The same equation after substituting block and parameter values; null when no value changes it.</summary>
+    public MathNode? EquationWithValues { get; init; }
+
     /// <summary>Solves every input → output pair with both methods after checking that they agree.</summary>
     public static ImmutableArray<TransferSolutions> SolveAll(Diagram diagram)
     {
@@ -24,11 +32,19 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
             Solution mason = MasonExplainer.Explain(diagram, result);
             Solution equations = CramerExplainer.Explain(diagram, result.InputName, result.OutputName);
             string[] verifiedBy = [mason.Method, equations.Method];
+            MathNode transfer = new MathNode.Fraction(
+                MathNode.FromSymbol(new Symbol(result.OutputName)),
+                MathNode.FromSymbol(new Symbol(result.InputName)));
+            bool hasValues = result.ValueSubstitutedResult is not null && result.ValueSubstitutedResult != result.Result;
             transfers.Add(new TransferSolutions(
                 result.InputName,
                 result.OutputName,
                 WithVerification(mason, verifiedBy),
-                WithVerification(equations, verifiedBy)));
+                WithVerification(equations, verifiedBy))
+            {
+                Equation = result.Result is null ? null : MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.Result)),
+                EquationWithValues = hasValues ? MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.ValueSubstitutedResult!)) : null,
+            });
         }
 
         return transfers.ToImmutable();

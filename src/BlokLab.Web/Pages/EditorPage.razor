@@ -2,6 +2,7 @@
 @using System.Collections.Immutable
 @using BlokLab.Web.Components.Solution
 @using BlokLab.Web.Components.Editor
+@using BlokLab.Algebra.Display
 @implements IDisposable
 @inject BrowserApi Browser
 @inject EditorState Editor
@@ -103,15 +104,29 @@
                             }
                         </div>
                         <div id="solution-tab-panel" class="solution-tab-panel" role="tabpanel" aria-labelledby="@($"solution-tab-{Solutions.Tab}")">
-                            @if (Solutions.Tab == SolutionTab.Result)
+                            @if (Solutions.Tab == SolutionTab.Result && Solutions.SelectedPair is TransferSolutions pair)
                             {
-                                @foreach (TransferSolutions transfer in Solutions.Transfers)
+                                @if (Solutions.Transfers.Length > 1)
                                 {
-                                    <section class="editor-transfer" aria-label="@($"{Ui.EditorSolutionTransfer} {transfer.OutputName}/{transfer.InputName}")">
-                                        <h3>@Ui.EditorSolutionTransfer @transfer.OutputName/@transfer.InputName</h3>
-                                        <MathView Node="transfer.Mason.Result" Block="true" Copyable="true" />
-                                    </section>
+                                    <div class="solution-pairs" role="radiogroup" aria-label="@Ui.SolutionPairLabel">
+                                        @foreach ((TransferSolutions transfer, int index) in Solutions.Transfers.Select((item, position) => (item, position)))
+                                        {
+                                            <button type="button" role="radio" class="solution-pair" aria-checked="@(index == Solutions.PairIndex ? "true" : "false")"
+                                                    @onclick="() => Solutions.SelectPair(index)">@transfer.OutputName/@transfer.InputName</button>
+                                        }
+                                    </div>
                                 }
+                                <section class="editor-transfer solution-result" aria-label="@($"{Ui.EditorSolutionTransfer} {pair.OutputName}/{pair.InputName}")">
+                                    <h3>@Ui.SolutionResultSymbolic</h3>
+                                    <MathView Node="@(pair.Equation ?? pair.Mason.Result)" Block="true" Copyable="true" />
+                                    @if (pair.EquationWithValues is MathNode withValues)
+                                    {
+                                        <h3>@Ui.SolutionResultWithValues</h3>
+                                        <div class="solution-result-values">
+                                            <MathView Node="withValues" Block="true" Copyable="true" />
+                                        </div>
+                                    }
+                                </section>
                                 <p class="solution-verified-note">@Ui.SolutionResultVerified</p>
                             }
                             else if (Solutions.Tab == SolutionTab.Steps)

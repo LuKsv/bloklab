@@ -23,7 +23,7 @@ else
     [Parameter]
     public bool Block { get; set; }
 
-    /// <summary>Show the buttons that copy the formula as text and as LaTeX.</summary>
+    /// <summary>Show the buttons that copy the formula as text, LaTeX and MathML.</summary>
     [Parameter]
     public bool Copyable { get; set; }
 
@@ -35,12 +35,15 @@ else
     private RenderFragment? CopyBar => Copyable ? @<span class="math-copy">
         <button type="button" @onclick="CopyText">@Ui.CopyAsText</button>
         <button type="button" @onclick="CopyLatex">@Ui.CopyAsLatex</button>
+        <button type="button" @onclick="CopyMathML">@Ui.CopyAsMathML</button>
         <span class="math-copy-status" role="status">@_status</span>
     </span> : null;
 
     private Task CopyText() => Copy(TextFormatter.Format(Node));
 
     private Task CopyLatex() => Copy(LatexFormatter.Format(Node));
+
+    private Task CopyMathML() => Copy(MathMLFormatter.Format(Node, Block));
 
     private async Task Copy(string text) =>
         _status = await Browser.CopyTextAsync(text) ? Ui.Copied : Ui.CopyFailed;

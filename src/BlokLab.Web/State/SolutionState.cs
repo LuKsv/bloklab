@@ -19,6 +19,12 @@ public sealed class SolutionState(EditorState editor)
     /// <summary>Solutions of every input → output pair of <see cref="SolvedDiagram"/>.</summary>
     public ImmutableArray<TransferSolutions> Transfers { get; private set; } = [];
 
+    /// <summary>Index of the input → output pair shown in the Result tab.</summary>
+    public int PairIndex { get; private set; }
+
+    /// <summary>The pair shown in the Result tab, or null without results.</summary>
+    public TransferSolutions? SelectedPair => Transfers.IsEmpty ? null : Transfers[PairIndex];
+
     /// <summary>Why the last solve produced no results (Polish), or null.</summary>
     public string? Error { get; private set; }
 
@@ -33,6 +39,7 @@ public sealed class SolutionState(EditorState editor)
     public bool Solve()
     {
         Diagram diagram = editor.Diagram;
+        (string Input, string Output)? previousPair = SelectedPair is TransferSolutions selected ? (selected.InputName, selected.OutputName) : null;
         DiagramCheck check = DiagramCheck.Of(diagram);
         SolvedDiagram = diagram;
         Transfers = [];
@@ -54,8 +61,25 @@ public sealed class SolutionState(EditorState editor)
             }
         }
 
+        // After solving again the same pair stays chosen when it still exists.
+        int kept = previousPair is (string input, string output)
+            ? Transfers.IndexOf(Transfers.FirstOrDefault(transfer => transfer.InputName == input && transfer.OutputName == output)!)
+            : -1;
+        PairIndex = Math.Max(kept, 0);
         Changed?.Invoke(this, EventArgs.Empty);
         return Error is null;
+    }
+
+    /// <summary>Chooses the input → output pair shown in the Result tab.</summary>
+    public void SelectPair(int index)
+    {
+        if (index < 0 || index >= Transfers.Length || index == PairIndex)
+        {
+            return;
+        }
+
+        PairIndex = index;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Shows another tab of the solution panel.</summary>

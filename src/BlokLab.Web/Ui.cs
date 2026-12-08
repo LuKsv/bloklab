@@ -28,6 +28,7 @@ public static class Ui
     // Formulas (MathView)
     public const string CopyAsText = "Kopiuj jako tekst";
     public const string CopyAsLatex = "Kopiuj jako LaTeX";
+    public const string CopyAsMathML = "Kopiuj jako MathML";
     public const string Copied = "Skopiowano.";
     public const string CopyFailed = "Nie udało się skopiować. Zaznacz wzór i naciśnij Ctrl+C.";
 
@@ -198,6 +199,9 @@ public static class Ui
     public const string SolutionTabMason = "Mason";
     public const string SolutionTabEquations = "Równania";
     public const string SolutionStepsComingSoon = "Rozwiązanie przez przekształcenia schematu (z rysunkiem po każdym kroku) pojawi się w kolejnej wersji. Do tego czasu zobacz zakładki „Mason” i „Równania”.";
+    public const string SolutionPairLabel = "Para wyjście/wejście";
+    public const string SolutionResultSymbolic = "Wynik w symbolach bloków";
+    public const string SolutionResultWithValues = "Po podstawieniu wartości";
     public const string SolutionResultVerified = "Wynik sprawdzony dwiema metodami: wzorem Masona i równaniami (Cramer).";
     public const string SolutionInconsistent = "Dwie metody dały różne wyniki, więc nie pokazujemy żadnego. To błąd programu: zgłoś go i dołącz schemat (widok tekstowy, Ctrl+E).";
     public const string ShortcutSolve = "Rozwiąż schemat";

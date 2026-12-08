@@ -20,7 +20,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: panel z zakładkami (Wynik, Krok po kroku, Mason, Równania), przycisk „Rozwiąż” (Ctrl+Enter); `SolutionState` (czyste C#): uruchamia solvery, trzyma wyniki, unieważnia je po zmianie schematu („Schemat się zmienił: rozwiąż ponownie”).
   Gotowe, gdy: testy `SolutionState`. Sprawdź: zmiana schematu po rozwiązaniu pokazuje komunikat.
 
-- [ ] **SOL-005** Zakładka Wynik — M3 — po: SOL-004, MAS-009
+- [x] **SOL-005** Zakładka Wynik — M3 — po: SOL-004, MAS-009
   Zrób: wybór pary (Y/U, Y/Z, E/U…), duży wzór, wersja po podstawieniu wartości, kopiowanie (tekst, LaTeX, MathML).
   Gotowe, gdy: test bUnit. Sprawdź: przykład 06 ma dwie pary.
 
