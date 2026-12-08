@@ -1,10 +1,11 @@
 using System.ComponentModel;
+using BlokLab.Editing;
 using BlokLab.WinForms.Theming;
 using Microsoft.Win32;
 
 namespace BlokLab.WinForms;
 
-/// <summary>The main window: title, logo, View menu with the theme, and the „Wyrażenie” view (WIN-020, WIN-021, WIN-023).</summary>
+/// <summary>The main window: title, logo, View menu with the theme, the „Wyrażenie” view (WIN-020, WIN-021, WIN-023) and the one editor state (WIN-002).</summary>
 public sealed class MainForm : Form
 {
     private readonly MenuStrip _menu;
@@ -22,6 +23,8 @@ public sealed class MainForm : Form
     public MainForm(Func<bool> systemPrefersDark)
     {
         _systemPrefersDark = systemPrefersDark;
+        Editor = new EditorState(Ui.EditorTexts);
+        Editor.Changed += OnEditorChanged;
         SuspendLayout();
         Text = Ui.AppName;
         Icon = AppIcon.Load();
@@ -68,6 +71,9 @@ public sealed class MainForm : Form
         }
     }
 
+    /// <summary>The state of the diagram editor (shared with the website through BlokLab.Editing); the window keeps exactly one.</summary>
+    public EditorState Editor { get; }
+
     /// <summary>The „Wyrażenie” view that fills the window.</summary>
     public Pages.ExpressionPage Page { get; }
 
@@ -97,6 +103,13 @@ public sealed class MainForm : Form
         Theme.Apply(this, Palette);
     }
 
+    // The title follows the diagram: „Title · BlokLab”, or just „BlokLab” when it has none.
+    private void OnEditorChanged(object? sender, EventArgs e)
+    {
+        string title = Editor.Diagram.Title.Trim();
+        Text = title.Length == 0 ? Ui.AppName : string.Format(Ui.WindowTitleWithDiagram, title);
+    }
+
     private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
     {
         if (_themeMode == ThemeMode.System && e.Category == UserPreferenceCategory.General && !IsDisposed)
@@ -116,6 +129,7 @@ public sealed class MainForm : Form
         if (disposing)
         {
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            Editor.Changed -= OnEditorChanged;
             Icon?.Dispose();
         }
 

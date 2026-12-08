@@ -10,7 +10,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: nowy projekt `src/BlokLab.Editing` (net10.0, bez UI, zależy od Engine i Algebra) z logiką, którą dziś ma `Web/State` i `Web/Services/Shortcuts`: `EditorState` (diagram, zaznaczenie, narzędzie, stos cofania), polecenia edycji, rejestr skrótów (bez JS). `Web` korzysta z tego projektu. Testy przenieś do `tests/BlokLab.Editing.Tests`. Zaktualizuj docs/ARCHITECTURE.md §1, §2, §7.
   Gotowe, gdy: Web działa jak przed zmianą (testy bUnit zielone), `Editing` nie zależy od Blazora ani Windows Forms.
 
-- [ ] **WIN-002** Podłączenie rdzenia edytora do WinForms — M3 — po: WIN-001, WIN-023
+- [x] **WIN-002** Podłączenie rdzenia edytora do WinForms — M3 — po: WIN-001, WIN-023
   Zrób: szkielet i CI są już z WIN-020; teraz `src/BlokLab.WinForms` dostaje referencję do `BlokLab.Editing` (stan edytora, polecenia, rejestr skrótów), okno trzyma jeden `EditorState`. Bez nowych widoków.
   Gotowe, gdy: build bez ostrzeżeń na Windows i Linuksie, CI zielone w obu zadaniach, test: okno tworzy `EditorState` i reaguje na jego zdarzenie `Changed` (bez wyświetlania).
 

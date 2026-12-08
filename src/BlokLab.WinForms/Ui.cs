@@ -1,3 +1,5 @@
+using BlokLab.Editing;
+
 namespace BlokLab.WinForms;
 
 /// <summary>
@@ -8,6 +10,9 @@ public static class Ui
 {
     // Application
     public const string AppName = "BlokLab";
+
+    /// <summary>Window title when the diagram has a title (as page titles on the website: „X · BlokLab”).</summary>
+    public const string WindowTitleWithDiagram = "{0} · BlokLab";
 
     // Menu (Windows: the letter after & is the Alt shortcut)
     public const string MenuView = "&Widok";
@@ -57,4 +62,68 @@ public static class Ui
 
     // Test window with sample formulas (dotnet run -- --wzory)
     public const string FormulaPreviewTitle = "BlokLab: podgląd wzorów";
+
+    // Editor (shared core BlokLab.Editing; the same texts as on the website)
+    public const string EditorClipboardEmpty = "Schowek jest pusty lub przeglądarka nie udostępniła jego zawartości. Skopiuj schemat skrótem Ctrl+C.";
+    public const string EditorClipboardInvalid = "Schowek nie zawiera poprawnego BlokScriptu. Skopiuj fragment schematu ponownie.";
+    public const string EditorClipboardParameterConflict = "Parametr {0} ma już w schemacie inną wartość. Zmień ją przed wklejeniem fragmentu.";
+    public const string EditorConnectDropHint = "Upuść przewód na zgodnym porcie wejściowym lub wyjściowym.";
+    public const string EditorConnectInputOccupied = "To wejście jest już połączone. Zacznij przeciąganie od wolnego wejścia.";
+    public const string EditorConnectMissingPort = "Nie znaleziono tego portu. Wybierz widoczny port elementu.";
+    public const string EditorConnectNoActiveConnection = "Najpierw zacznij przeciąganie od portu elementu.";
+    public const string EditorElementMissing = "Nie znaleziono zaznaczonego elementu.";
+    public const string EditorElementOrientationInvalid = "Wybierz prawidłowy kierunek elementu.";
+    public const string EditorHistoryAddDescription = "Dodaj {0}";
+    public const string EditorHistoryArrange = "Uporządkuj schemat";
+    public const string EditorHistoryConnectDescription = "Połącz {0} z {1}";
+    public const string EditorHistoryDeleteDescription = "Usuń zaznaczone elementy";
+    public const string EditorHistoryDeleteWireDescription = "Usuń przewód";
+    public const string EditorHistoryEditSumDescription = "Edytuj sumator {0}";
+    public const string EditorHistoryFlipDescription = "Odwróć: {0}";
+    public const string EditorHistoryInsertConnectedDescription = "Wstaw {0} i połącz przewodem";
+    public const string EditorHistoryMoveDescription = "przesunięcie {0}";
+    public const string EditorHistoryOrientationDescription = "Zmień kierunek {0}";
+    public const string EditorHistoryPasteDescription = "Wklej fragment schematu";
+    public const string EditorHistoryQuickChainDescription = "Szybkie wstawienie {0}";
+    public const string EditorHistoryQuickFeedbackDescription = "Szybkie sprzężenie {0} → {1}";
+    public const string EditorHistoryRenameDescription = "Zmień nazwę {0}";
+    public const string EditorHistoryValueDescription = "Zmień wartość bloku {0}";
+    public const string EditorQuickChainConnectionError = "Nie można dodać elementu za zaznaczonym elementem. Sprawdź jego wyjście.";
+    public const string EditorQuickFeedbackSelectionError = "Zaznacz przewód lub kropkę rozgałęzienia, Shift+kliknij jeden sumator, a potem naciśnij H.";
+    public const string EditorQuickFeedbackSumFull = "Ten sumator ma już cztery wejścia. Usuń jedno wejście, aby dodać sprzężenie zwrotne.";
+    public const string EditorQuickMenuOutputUnavailable = "Wyjście nie może połączyć się z tym wejściem.";
+
+    /// <summary>Texts the shared editor core uses for history descriptions and messages.</summary>
+    public static readonly EditorTexts EditorTexts = new()
+    {
+        EditorClipboardEmpty = EditorClipboardEmpty,
+        EditorClipboardInvalid = EditorClipboardInvalid,
+        EditorClipboardParameterConflict = EditorClipboardParameterConflict,
+        EditorConnectDropHint = EditorConnectDropHint,
+        EditorConnectInputOccupied = EditorConnectInputOccupied,
+        EditorConnectMissingPort = EditorConnectMissingPort,
+        EditorConnectNoActiveConnection = EditorConnectNoActiveConnection,
+        EditorElementMissing = EditorElementMissing,
+        EditorElementOrientationInvalid = EditorElementOrientationInvalid,
+        EditorHistoryAddDescription = EditorHistoryAddDescription,
+        EditorHistoryArrange = EditorHistoryArrange,
+        EditorHistoryConnectDescription = EditorHistoryConnectDescription,
+        EditorHistoryDeleteDescription = EditorHistoryDeleteDescription,
+        EditorHistoryDeleteWireDescription = EditorHistoryDeleteWireDescription,
+        EditorHistoryEditSumDescription = EditorHistoryEditSumDescription,
+        EditorHistoryFlipDescription = EditorHistoryFlipDescription,
+        EditorHistoryInsertConnectedDescription = EditorHistoryInsertConnectedDescription,
+        EditorHistoryMoveDescription = EditorHistoryMoveDescription,
+        EditorHistoryOrientationDescription = EditorHistoryOrientationDescription,
+        EditorHistoryPasteDescription = EditorHistoryPasteDescription,
+        EditorHistoryQuickChainDescription = EditorHistoryQuickChainDescription,
+        EditorHistoryQuickFeedbackDescription = EditorHistoryQuickFeedbackDescription,
+        EditorHistoryRenameDescription = EditorHistoryRenameDescription,
+        EditorHistoryValueDescription = EditorHistoryValueDescription,
+        EditorQuickChainConnectionError = EditorQuickChainConnectionError,
+        EditorQuickFeedbackSelectionError = EditorQuickFeedbackSelectionError,
+        EditorQuickFeedbackSumFull = EditorQuickFeedbackSumFull,
+        EditorQuickMenuOutputUnavailable = EditorQuickMenuOutputUnavailable,
+        ExpressionDivideByZero = ExpressionDivideByZero,
+    };
 }

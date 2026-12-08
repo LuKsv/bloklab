@@ -25,6 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BlokLab.Editing\BlokLab.Editing.csproj" />
     <ProjectReference Include="..\BlokLab.Engine\BlokLab.Engine.csproj" />
     <ProjectReference Include="..\BlokLab.Algebra\BlokLab.Algebra.csproj" />
   </ItemGroup>

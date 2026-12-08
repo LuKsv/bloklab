@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 using BlokLab.WinForms.Controls;
-using BlokLab.WinForms.State;
+using BlokLab.Editing;
 using BlokLab.WinForms.Theming;
 
 namespace BlokLab.WinForms.Pages;
@@ -56,7 +56,7 @@ public sealed class ExpressionPage : Panel, IThemed
     }
 
     /// <summary>What the page shows now.</summary>
-    public ExpressionPreview Preview { get; private set; } = ExpressionPreview.Of("");
+    public ExpressionPreview Preview { get; private set; } = ExpressionPreview.Of("", Ui.ExpressionDivideByZero);
 
     /// <summary>The field where the formula is typed.</summary>
     public TextBox Input => _field.Input;
@@ -100,7 +100,7 @@ public sealed class ExpressionPage : Panel, IThemed
 
     private void Refresh(string text)
     {
-        Preview = ExpressionPreview.Of(text);
+        Preview = ExpressionPreview.Of(text, Ui.ExpressionDivideByZero);
         _field.Invalid = Preview.Error is not null;
         _field.MarkPosition = Preview.ErrorPosition;
         _hint.Visible = ShowsHint;

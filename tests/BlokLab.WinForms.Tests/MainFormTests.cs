@@ -109,6 +109,38 @@ public class MainFormTests
         Assert.Equal(Theme.UiFontFamily, form.Font.FontFamily.Name);
     }
 
+    [Fact]
+    public void Window_HoldsOneEmptyEditorState()
+    {
+        using var form = new MainForm(() => false);
+
+        Assert.NotNull(form.Editor);
+        Assert.Same(form.Editor, form.Editor);
+        Assert.Empty(form.Editor.Diagram.Elements);
+        Assert.False(form.Editor.CanUndo);
+    }
+
+    [Fact]
+    public void EditorChange_UpdatesTheWindowTitle_AndUndoRestoresIt()
+    {
+        using var form = new MainForm(() => false);
+
+        form.Editor.Apply(diagram => diagram.WithTitle("Zadanie 3"), "Zmień tytuł");
+
+        Assert.Equal(string.Format(Ui.WindowTitleWithDiagram, "Zadanie 3"), form.Text);
+        Assert.Equal("Zadanie 3 · BlokLab", form.Text);
+
+        Assert.True(form.Editor.Undo());
+        Assert.Equal(Ui.AppName, form.Text);
+    }
+
+    [Fact]
+    public void EditorTexts_AreTheWindowsFormsTexts()
+    {
+        Assert.Equal(Ui.EditorHistoryArrange, Ui.EditorTexts.EditorHistoryArrange);
+        Assert.Equal(Ui.ExpressionDivideByZero, Ui.EditorTexts.ExpressionDivideByZero);
+    }
+
     // The background of src/BlokLab.Web/wwwroot/favicon.svg (the accent colour of the light theme).
     internal static readonly Color LogoAccent = ColorTranslator.FromHtml("#1f5fae");
 }
