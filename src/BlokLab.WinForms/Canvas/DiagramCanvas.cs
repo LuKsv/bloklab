@@ -19,7 +19,9 @@ namespace BlokLab.WinForms.Canvas;
 /// <c>Engine.Diagrams.Layout</c>; sizes are in grid units, the same numbers the website's SVG uses. The view zooms with
 /// the mouse wheel around the cursor and pans with the middle button (or Space and drag). With a placement tool of the
 /// palette chosen, a half-transparent „ghost” follows the cursor on the grid and a click (or a drop from the palette)
-/// puts the element there (WIN-006).
+/// puts the element there (WIN-006). With the selection tool the mouse selects (click, Shift+click, a frame), moves the
+/// selection, connects ports by dragging, starts a branch from a wire and Delete removes the selection (WIN-007); all
+/// through <see cref="EditorState"/>, so every change can be undone.
 /// </summary>
 public sealed class DiagramCanvas : Control, IThemed
 {
@@ -53,6 +55,252 @@ public sealed class DiagramCanvas : Control, IThemed
     private bool _spaceDown;
     private GridPoint? _previewPosition;
     private bool _wasEmpty = true;
+    private Gesture _gesture = Gesture.Idle;
+    private Point _gestureStart;
+    private GridPoint _lastMoveGrid;
+    private int _moveCount;
+    private Point? _pointer;
+    private string? _branchWireId;
+    private GridPoint _branchPoint;
+
+    private enum Gesture
+    {
+        Idle,
+        Moving,
+        Frame,
+        Connecting,
+        Branching,
+    }
+
+    /// <summary>The selection frame being drawn, in client pixels, or null.</summary>
+    internal Rectangle? Frame => _gesture == Gesture.Frame && _pointer is Point p ? Normalized(_gestureStart, p) : null;
+
+    /// <summary>Whether a wire is being dragged out of a port or a wire.</summary>
+    internal bool IsConnecting => _gesture is Gesture.Connecting or Gesture.Branching;
+
+    /// <summary>What lies under <paramref name="point"/> (client pixels): a port, an element body or a wire, in that order.</summary>
+    public CanvasHit HitTest(Point point)
+    {
+        Diagram diagram = Editor.Diagram;
+        float scale = (float)View.Transform.Scale;
+        float portReach = Math.Max(PortRadius * scale, LogicalToDeviceUnits(6));
+        CanvasHit? port = null;
+        float best = float.MaxValue;
+        foreach (Element element in diagram.Elements)
+        {
+            var geometry = new ElementGeometry(element);
+            foreach (ElementPort candidate in geometry.Ports)
+            {
+                GridPoint at = geometry.PortPosition(candidate.Reference);
+                float distance = Distance(point, GridToScreen(at.X, at.Y));
+                if (distance <= portReach && distance < best)
+                {
+                    (port, best) = (new CanvasHit.Port(candidate.Reference), distance);
+                }
+            }
+        }
+
+        if (port is not null)
+        {
+            return port;
+        }
+
+        // Later elements are drawn on top, so they are hit first.
+        for (int i = diagram.Elements.Length - 1; i >= 0; i--)
+        {
+            Element element = diagram.Elements[i];
+            if (element is BranchElement)
+            {
+                PointF center = GridToScreen(element.Position.X, element.Position.Y);
+                if (Distance(point, center) <= Math.Max(BranchRadius * scale, LogicalToDeviceUnits(5)))
+                {
+                    return new CanvasHit.Element(element.Id);
+                }
+
+                continue;
+            }
+
+            GridRectangle bounds = new ElementGeometry(element).Bounds;
+            PointF topLeft = GridToScreen(bounds.X, bounds.Y);
+            if (new RectangleF(topLeft.X, topLeft.Y, bounds.Width * scale, bounds.Height * scale).Contains(point))
+            {
+                return new CanvasHit.Element(element.Id);
+            }
+        }
+
+        float wireReach = Math.Max(0.4F * scale, LogicalToDeviceUnits(4));
+        foreach (Engine.Diagrams.Wire wire in diagram.Wires)
+        {
+            if (!Routes.TryGetValue(wire.Id, out ImmutableArray<GridPoint> route))
+            {
+                continue;
+            }
+
+            for (int i = 1; i < route.Length; i++)
+            {
+                PointF a = GridToScreen(route[i - 1].X, route[i - 1].Y);
+                PointF b = GridToScreen(route[i].X, route[i].Y);
+                (float distance, float t) = SegmentDistance(point, a, b);
+                if (distance <= wireReach)
+                {
+                    // Routes are axis-aligned on whole grid units, so the rounded projection stays on the wire.
+                    GridPoint on = new(
+                        (int)Math.Round(route[i - 1].X + ((route[i].X - route[i - 1].X) * t), MidpointRounding.AwayFromZero),
+                        (int)Math.Round(route[i - 1].Y + ((route[i].Y - route[i - 1].Y) * t), MidpointRounding.AwayFromZero));
+                    return new CanvasHit.Wire(wire.Id, on);
+                }
+            }
+        }
+
+        return new CanvasHit.None();
+    }
+
+    /// <summary>The mouse button went down at <paramref name="point"/> (also used by tests instead of real mouse messages).</summary>
+    internal void PointerDown(Point point, bool shift)
+    {
+        _pointer = point;
+        _gestureStart = point;
+        if (Editor.Tool != EditorTool.Select)
+        {
+            PlaceAt(point);
+            return;
+        }
+
+        switch (HitTest(point))
+        {
+            case CanvasHit.Port port:
+                if (Editor.BeginConnection(port.Reference, out _))
+                {
+                    _gesture = Gesture.Connecting;
+                }
+
+                break;
+            case CanvasHit.Element element:
+                if (shift)
+                {
+                    Editor.SelectElement(element.ElementId, additive: true);
+                }
+                else if (!Editor.Selection.Contains(element.ElementId))
+                {
+                    Editor.SelectElement(element.ElementId);
+                }
+
+                _gesture = Gesture.Moving;
+                _lastMoveGrid = ScreenToGrid(point);
+                _moveCount++;
+                break;
+            case CanvasHit.Wire wire:
+                Editor.SelectWire(wire.WireId, wire.PointOnWire, additive: shift);
+                _gesture = Gesture.Branching;
+                _branchWireId = wire.WireId;
+                _branchPoint = wire.PointOnWire;
+                break;
+            default:
+                _gesture = Gesture.Frame;
+                break;
+        }
+
+        Invalidate();
+    }
+
+    /// <summary>The mouse moved to <paramref name="point"/> with the button held (or not, for the ghost and the cursor).</summary>
+    internal void PointerMove(Point point)
+    {
+        _pointer = point;
+        switch (_gesture)
+        {
+            case Gesture.Moving:
+                GridPoint grid = ScreenToGrid(point);
+                if (grid != _lastMoveGrid)
+                {
+                    Editor.MoveSelectionBy(new GridPoint(grid.X - _lastMoveGrid.X, grid.Y - _lastMoveGrid.Y), mergeKey: $"canvas-move-{_moveCount}");
+                    _lastMoveGrid = grid;
+                }
+
+                break;
+            case Gesture.Idle:
+                PreviewAt(point);
+                Cursor = CursorFor(HitTest(point));
+                break;
+            default:
+                Invalidate();
+                break;
+        }
+    }
+
+    /// <summary>The mouse button was released at <paramref name="point"/>.</summary>
+    internal void PointerUp(Point point)
+    {
+        _pointer = point;
+        Gesture gesture = _gesture;
+        _gesture = Gesture.Idle;
+        switch (gesture)
+        {
+            case Gesture.Connecting:
+                if (HitTest(point) is CanvasHit.Port target && target.Reference != Editor.ConnectionStart)
+                {
+                    Editor.CompleteConnection(target.Reference, out _);
+                }
+                else
+                {
+                    Editor.CancelConnection();
+                }
+
+                break;
+            case Gesture.Branching:
+                if (_branchWireId is string wireId && HitTest(point) is CanvasHit.Port branchTarget)
+                {
+                    Editor.ConnectFromWireBranch(wireId, _branchPoint, branchTarget.Reference, out _);
+                }
+
+                _branchWireId = null;
+                break;
+            case Gesture.Frame:
+                Rectangle frame = Normalized(_gestureStart, point);
+                if (frame.Width < 3 && frame.Height < 3)
+                {
+                    Editor.SetSelection([]);
+                }
+                else
+                {
+                    GridPoint a = ScreenToGrid(frame.Location);
+                    GridPoint b = ScreenToGrid(new Point(frame.Right, frame.Bottom));
+                    Editor.SelectInRectangle(new GridRectangle(a.X, a.Y, b.X - a.X, b.Y - a.Y));
+                }
+
+                break;
+        }
+
+        Invalidate();
+    }
+
+    /// <summary>The cursor for what lies under the mouse and the current tool.</summary>
+    internal Cursor CursorFor(CanvasHit hit) => Editor.Tool switch
+    {
+        EditorTool.Pan => Cursors.Hand,
+        EditorTool.Select => hit switch
+        {
+            CanvasHit.Port or CanvasHit.Wire => Cursors.Cross,
+            CanvasHit.Element => Cursors.SizeAll,
+            _ => Cursors.Default,
+        },
+        _ => Cursors.Cross,
+    };
+
+    private static Rectangle Normalized(Point a, Point b) =>
+        Rectangle.FromLTRB(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X), Math.Max(a.Y, b.Y));
+
+    private static float Distance(PointF a, PointF b) => MathF.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)));
+
+    // Distance from p to the segment a–b and the position of the nearest point along it (0 at a, 1 at b).
+    private static (float Distance, float T) SegmentDistance(PointF p, PointF a, PointF b)
+    {
+        float dx = b.X - a.X;
+        float dy = b.Y - a.Y;
+        float lengthSquared = (dx * dx) + (dy * dy);
+        float t = lengthSquared < 0.0001F ? 0 : Math.Clamp((((p.X - a.X) * dx) + ((p.Y - a.Y) * dy)) / lengthSquared, 0, 1);
+        return (Distance(p, new PointF(a.X + (t * dx), a.Y + (t * dy))), t);
+    }
 
     /// <summary>The data format of a palette tool dragged onto the canvas.</summary>
     public const string ToolDataFormat = "BlokLab.EditorTool";
@@ -293,7 +541,7 @@ public sealed class DiagramCanvas : Control, IThemed
         }
         else if (e.Button == MouseButtons.Left)
         {
-            PlaceAt(e.Location);
+            PointerDown(e.Location, (ModifierKeys & Keys.Shift) != 0);
         }
     }
 
@@ -307,7 +555,7 @@ public sealed class DiagramCanvas : Control, IThemed
         }
         else
         {
-            PreviewAt(e.Location);
+            PointerMove(e.Location);
         }
     }
 
@@ -319,7 +567,14 @@ public sealed class DiagramCanvas : Control, IThemed
             _panFrom = null;
             Cursor = Cursors.Default;
         }
+        else if (e.Button == MouseButtons.Left)
+        {
+            PointerUp(e.Location);
+        }
     }
+
+    /// <summary>Handles a key as if it was pressed on the canvas (tests).</summary>
+    internal void PressKey(Keys key) => OnKeyDown(new KeyEventArgs(key));
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -327,6 +582,18 @@ public sealed class DiagramCanvas : Control, IThemed
         if (e.KeyCode == Keys.Space)
         {
             _spaceDown = true;
+            e.Handled = true;
+        }
+        else if (e.KeyCode is Keys.Delete or Keys.Back)
+        {
+            Editor.DeleteSelection();
+            e.Handled = true;
+        }
+        else if (e.KeyCode == Keys.Escape)
+        {
+            _gesture = Gesture.Idle;
+            Editor.CancelConnection();
+            Editor.SetTool(EditorTool.Select);
             e.Handled = true;
         }
     }
@@ -383,6 +650,42 @@ public sealed class DiagramCanvas : Control, IThemed
         }
 
         DrawGhost(g, diagram, scale);
+        DrawGestures(g, diagram);
+    }
+
+    // The selection frame and the wire being dragged out of a port or a wire (dashed, in the accent colour).
+    private void DrawGestures(Graphics g, Diagram diagram)
+    {
+        if (Frame is Rectangle frame)
+        {
+            using var fill = new SolidBrush(Color.FromArgb(30, _palette.Accent));
+            using var pen = new Pen(_palette.Accent, 1F) { DashStyle = DashStyle.Dash };
+            g.FillRectangle(fill, frame);
+            g.DrawRectangle(pen, frame);
+        }
+
+        if (!IsConnecting || _pointer is not Point pointer)
+        {
+            return;
+        }
+
+        PointF? start = null;
+        if (_gesture == Gesture.Connecting && Editor.ConnectionStart is PortRef port
+            && diagram.Elements.FirstOrDefault(e => e.Id == port.ElementId) is Element owner)
+        {
+            GridPoint at = new ElementGeometry(owner).PortPosition(port);
+            start = GridToScreen(at.X, at.Y);
+        }
+        else if (_gesture == Gesture.Branching)
+        {
+            start = GridToScreen(_branchPoint.X, _branchPoint.Y);
+        }
+
+        if (start is PointF from && Distance(from, pointer) > 3)
+        {
+            using var pen = new Pen(_palette.Accent, Math.Max(1.5F, WireWidth * (float)View.Transform.Scale)) { DashStyle = DashStyle.Dash };
+            g.DrawLine(pen, from, pointer);
+        }
     }
 
     // The element being placed, half transparent, in the palette colours with an alpha channel.

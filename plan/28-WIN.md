@@ -30,7 +30,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: paleta z podpisanymi ikonami (blok, sumator, rozgałęzienie, wejście, wyjście), wstawianie klikiem i przeciągnięciem z „duchem” elementu, przyciąganie do siatki, nazwy automatyczne.
   Gotowe, gdy: testy wstawiania przez `Editing`; Sprawdź: zbudowanie toru z pięciu elementów.
 
-- [ ] **WIN-007** Mysz: zaznaczanie, przesuwanie, łączenie — M3 — po: WIN-006, EDI-010
+- [x] **WIN-007** Mysz: zaznaczanie, przesuwanie, łączenie — M3 — po: WIN-006, EDI-010
   Zrób: zaznaczanie (klik, ramka), przesuwanie, łączenie portów przeciąganiem, rozgałęzienie z przewodu, usuwanie; kursory zależne od narzędzia.
   Gotowe, gdy: testy wyszukiwania elementu pod kursorem (hit-testing); Sprawdź: połączenie dwóch bloków.
 
