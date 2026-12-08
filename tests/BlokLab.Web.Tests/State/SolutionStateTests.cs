@@ -15,7 +15,7 @@ public sealed class SolutionStateTests
     {
         EditorState editor = new(Ui.EditorTexts);
         editor.Load(AutoLayout.Arrange(BlokScriptParser.Parse(script)), "test");
-        return (editor, new SolutionState(editor));
+        return (editor, new SolutionState(editor, Ui.EditorTexts));
     }
 
     [Fact]

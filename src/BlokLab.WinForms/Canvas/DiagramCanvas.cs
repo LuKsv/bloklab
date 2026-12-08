@@ -912,7 +912,10 @@ public sealed class DiagramCanvas : Control, IThemed
             if (Routes.TryGetValue(wire.Id, out ImmutableArray<GridPoint> route) && route.Length >= 2)
             {
                 bool selected = Editor.SelectedWireId == wire.Id;
-                DrawWire(g, route, selected ? _palette.Accent : _palette.TextMuted, (selected ? SelectedWireWidth : WireWidth) * scale);
+                (Color color, float width) = HighlightOf(wire.Id, wires: true) is HighlightStyle style
+                    ? (HighlightColor(style), HighlightWidth(style, wire: true))
+                    : selected ? (_palette.Accent, SelectedWireWidth) : (_palette.TextMuted, WireWidth);
+                DrawWire(g, route, color, width * scale);
             }
         }
 
@@ -1027,6 +1030,38 @@ public sealed class DiagramCanvas : Control, IThemed
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
     }
 
+    // The first highlight (from the solution panel) that contains the element or wire, or null.
+    private HighlightStyle? HighlightOf(string id, bool wires)
+    {
+        foreach (DiagramHighlight highlight in Editor.Highlights)
+        {
+            if ((wires ? highlight.WireIds : highlight.ElementIds).Contains(id))
+            {
+                return highlight.Style;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The colour of a highlight (docs/UX.md §3, the website's <c>--bl-hl-*</c>).</summary>
+    internal Color HighlightColor(HighlightStyle style) => style switch
+    {
+        HighlightStyle.New => _palette.HlNew,
+        HighlightStyle.Replaced => _palette.HlReplaced,
+        HighlightStyle.Affected => _palette.HlAffected,
+        _ => _palette.HlPath,
+    };
+
+    // Line widths of the website's .hl-* rules: a highlight is thicker, not only another colour.
+    private static float HighlightWidth(HighlightStyle style, bool wire) => style switch
+    {
+        HighlightStyle.New => 0.22F,
+        HighlightStyle.Affected => 0.18F,
+        HighlightStyle.Replaced => wire ? WireWidth : OutlineWidth,
+        _ => wire ? 0.22F : 0.2F,
+    };
+
     private void DrawWire(Graphics g, ImmutableArray<GridPoint> route, Color color, float width)
     {
         PointF[] points = [.. route.Select(p => GridToScreen(p.X, p.Y))];
@@ -1059,8 +1094,9 @@ public sealed class DiagramCanvas : Control, IThemed
 
     private void DrawElement(Graphics g, Diagram diagram, Element element, float scale, bool selected)
     {
-        Color outline = selected ? _palette.Accent : _palette.Text;
-        float outlineWidth = Math.Max(1F, (selected ? SelectedOutlineWidth : OutlineWidth) * scale);
+        HighlightStyle? highlight = HighlightOf(element.Id, wires: false);
+        Color outline = highlight is HighlightStyle style ? HighlightColor(style) : selected ? _palette.Accent : _palette.Text;
+        float outlineWidth = Math.Max(1F, (highlight is HighlightStyle h ? HighlightWidth(h, wire: false) : selected ? SelectedOutlineWidth : OutlineWidth) * scale);
         float x = element.Position.X;
         float y = element.Position.Y;
         switch (element)
@@ -1075,7 +1111,7 @@ public sealed class DiagramCanvas : Control, IThemed
                 {
                     PointF center = GridToScreen(x, y);
                     float r = BranchRadius * scale;
-                    using var brush = new SolidBrush(selected ? _palette.Accent : _palette.Text);
+                    using var brush = new SolidBrush(highlight is not null || selected ? outline : _palette.Text);
                     g.FillEllipse(brush, center.X - r, center.Y - r, 2 * r, 2 * r);
                     break;
                 }

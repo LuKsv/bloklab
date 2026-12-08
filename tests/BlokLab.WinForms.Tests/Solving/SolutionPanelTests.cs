@@ -1,0 +1,152 @@
+using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
+using BlokLab.Editing;
+using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.SignalFlow;
+using BlokLab.WinForms.Controls;
+using BlokLab.WinForms.Examples;
+using BlokLab.WinForms.Formulas;
+using BlokLab.WinForms.Solving;
+using Orientation = BlokLab.Engine.Diagrams.Orientation;
+
+namespace BlokLab.WinForms.Tests.Solving;
+
+/// <summary>The solution panel (WIN-010): Wynik, Mason and Równania, highlights on the canvas, Polish messages.</summary>
+public class SolutionPanelTests
+{
+    public static TheoryData<string> Examples()
+    {
+        var data = new TheoryData<string>();
+        foreach (string file in ExampleFiles.FileNames)
+        {
+            data.Add(file);
+        }
+
+        return data;
+    }
+
+    private static MainForm Solved(string example)
+    {
+        var form = new MainForm(() => false);
+        form.OpenExample(example);
+        Assert.True(form.Solve(), example);
+        return form;
+    }
+
+    [Theory]
+    [MemberData(nameof(Examples))]
+    public void EveryExample_ResultMatchesItsExpectedLines(string example)
+    {
+        using MainForm form = Solved(example);
+        Diagram diagram = form.Editor.Diagram;
+        Assert.NotEmpty(diagram.Expectations);
+
+        foreach (DiagramExpectation expectation in diagram.Expectations)
+        {
+            TransferSolutions transfer = Assert.Single(form.Solutions.Transfers,
+                t => t.InputName == expectation.InputName && t.OutputName == expectation.OutputName);
+            MasonResult analysis = Assert.IsType<MasonResult>(transfer.Analysis);
+            RationalFunction? actual = expectation.Mode == DiagramExpectationMode.Numeric
+                ? analysis.ValueSubstitutedResult ?? analysis.Result
+                : analysis.Result;
+            Assert.Equal(BlockValues.Parse(expectation.Expression), actual);
+        }
+
+        Assert.Null(form.Solutions.Error);
+        Assert.Contains(form.SolutionPanel.Content.Controls.Cast<Control>(), c => c is ResultCard { Node: not null } || c.Text == Ui.SolutionSingular);
+    }
+
+    [Fact]
+    public void BeforeSolving_PanelInvitesToSolve()
+    {
+        using var form = new MainForm(() => false);
+
+        Assert.Contains(Ui.EditorSolutionEmpty, form.SolutionPanel.Texts);
+        Assert.Empty(form.SolutionPanel.TabButtons);
+    }
+
+    [Fact]
+    public void ResultTab_ShowsTheEquationWithCopyButtons()
+    {
+        using MainForm form = Solved("01-pojedyncza-petla.blok");
+
+        Assert.Equal([Ui.SolutionTabResult, Ui.SolutionTabSteps, Ui.SolutionTabMason, Ui.SolutionTabEquations], form.SolutionPanel.TabButtons.Select(b => b.Text));
+        ResultCard card = Assert.Single(form.SolutionPanel.Content.Controls.OfType<ResultCard>(), c => c.Title == Ui.SolutionResultSymbolic);
+        Assert.Equal(TextFormatter.Format(form.Solutions.SelectedPair!.Equation!), TextFormatter.Format(card.Node!));
+        Assert.NotNull(card.CopyTextButton);
+        Assert.Contains(Ui.SolutionResultVerified, form.SolutionPanel.Texts);
+    }
+
+    [Fact]
+    public void MasonTab_ListsPathsAndLoops_AndHoverHighlightsThemOnTheCanvas()
+    {
+        using MainForm form = Solved("01-pojedyncza-petla.blok");
+
+        form.Solutions.Show(SolutionTab.Mason);
+
+        Assert.Equal(SolutionTab.Mason, form.Solutions.Tab);
+        string[] texts = [.. form.SolutionPanel.Texts];
+        Assert.Contains(Ui.MasonPathsTitle, texts);
+        Assert.Contains(Ui.MasonLoopsTitle, texts);
+        StackPanel item = form.SolutionPanel.Content.Controls.OfType<StackPanel>().First();
+        item.GetType().GetMethod("OnMouseEnter", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(item, [EventArgs.Empty]);
+        DiagramHighlight highlight = Assert.Single(form.Editor.Highlights);
+        Assert.Equal(HighlightStyle.Path, highlight.Style);
+        Assert.NotEmpty(highlight.ElementIds);
+        Assert.Same(item, form.SolutionPanel.Content.Controls.OfType<StackPanel>().First()); // hovering does not rebuild the panel
+
+        item.GetType().GetMethod("OnMouseLeave", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(item, [EventArgs.Empty]);
+        Assert.Empty(form.Editor.Highlights);
+    }
+
+    [Fact]
+    public void EquationsTab_ShowsSubstitutionAndCramer()
+    {
+        using MainForm form = Solved("01-pojedyncza-petla.blok");
+
+        form.Solutions.Show(SolutionTab.Equations);
+
+        string[] texts = [.. form.SolutionPanel.Texts];
+        Assert.Contains(Ui.SolutionCramerSummary, texts);
+        Assert.Contains(form.Solutions.Transfers[0].Equations.Title, texts);
+    }
+
+    [Fact]
+    public void StepsTab_SaysItComesLater()
+    {
+        using MainForm form = Solved("01-pojedyncza-petla.blok");
+
+        form.Solutions.Show(SolutionTab.Steps);
+
+        Assert.Contains(Ui.SolutionStepsComingSoon, form.SolutionPanel.Texts);
+    }
+
+    [Fact]
+    public void EditAfterSolving_MarksTheResultOutdated()
+    {
+        using MainForm form = Solved("01-pojedyncza-petla.blok");
+        Element g1 = form.Editor.Diagram.Elements.Single(e => e.Name == "G1");
+
+        form.Editor.SetSelection([g1.Id]);
+        form.Editor.MoveSelectionBy(new GridPoint(1, 0));
+
+        Assert.Contains(Ui.EditorSolutionOutdated, form.SolutionPanel.Texts);
+    }
+
+    [Fact]
+    public void BrokenDiagram_ListsProblemsInPolish_AndDoesNotSolve()
+    {
+        using var form = new MainForm(() => false);
+        form.Editor.Apply(d => d.AddElement(new InputElement("u", "U", default)).AddElement(new BlockElement("g", "G1", new GridPoint(6, 0), null, Orientation.Right)), "test");
+
+        Assert.False(form.Solve());
+
+        string[] texts = [.. form.SolutionPanel.Texts];
+        Assert.Contains(Ui.SolutionIssuesTitle, texts);
+        Assert.DoesNotContain(texts, t => t.Contains("exception", StringComparison.OrdinalIgnoreCase) || t.Contains("null", StringComparison.Ordinal));
+        LinkLabel issue = form.SolutionPanel.Content.Controls.OfType<LinkLabel>().First();
+        Assert.False(string.IsNullOrWhiteSpace(issue.Text));
+    }
+}

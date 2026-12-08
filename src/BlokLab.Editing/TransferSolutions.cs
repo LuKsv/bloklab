@@ -1,4 +1,3 @@
-using BlokLab.Editing;
 using System.Collections.Immutable;
 using BlokLab.Algebra.Display;
 using BlokLab.Algebra;
@@ -7,7 +6,7 @@ using BlokLab.Engine.Diagrams.Equations;
 using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Engine.Solutions;
 
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>Solutions of one input → output transfer by Mason's formula and by the signal equations.</summary>
 /// <param name="InputName">Input name.</param>

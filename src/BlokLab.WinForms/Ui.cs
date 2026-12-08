@@ -113,6 +113,7 @@ public static class Ui
     public const string EditorSolveShortcut = "Ctrl+Enter";
     public const string EditorSolveNeedsDiagram = "Najpierw narysuj schemat z wejściem i wyjściem.";
     public const string EditorSolveBlocked = "Popraw schemat, żeby go rozwiązać (błędy: {0}). {1}";
+    public const string SolutionInconsistent = "Dwie metody dały różne wyniki, więc nie pokazujemy żadnego. To błąd programu: zgłoś go i dołącz schemat (widok tekstowy, Ctrl+E).";
     public const string MenuExpression = "Wyrażenie";
     public const string MenuExamples = "Przykłady";
     public const string MenuAbout = "O projekcie";
@@ -124,6 +125,39 @@ public static class Ui
     public const string EditorCanvasEmpty = "Zacznij od wejścia: naciśnij U albo przeciągnij Wejście z palety. Możesz też otworzyć przykład.";
     public const string EditorSolutionLabel = "Rozwiązanie";
     public const string EditorSolutionEmpty = "Narysuj schemat albo otwórz przykład, a potem kliknij „Rozwiąż”.";
+    public const string SolutionTabResult = "Wynik";
+    public const string SolutionTabSteps = "Krok po kroku";
+    public const string SolutionTabMason = "Mason";
+    public const string SolutionTabEquations = "Równania";
+    public const string SolutionTabsLabel = "Widok rozwiązania";
+    public const string SolutionPairLabel = "Para wyjście/wejście";
+    public const string SolutionResultSymbolic = "Wynik w symbolach bloków";
+    public const string SolutionResultWithValues = "Po podstawieniu wartości";
+    public const string SolutionSingular = "Układ osobliwy: Δ = 0 (pętla algebraiczna bez dynamiki), więc transmitancja nie istnieje. Sprawdź znaki w sumatorach i wartości bloków w pętli.";
+    public const string SolutionResultVerified = "Wynik sprawdzony dwiema metodami: wzorem Masona i równaniami (Cramer).";
+    public const string SolutionStepsComingSoon = "Rozwiązanie przez przekształcenia schematu (z rysunkiem po każdym kroku) pojawi się w kolejnej wersji. Do tego czasu zobacz zakładki „Mason” i „Równania”.";
+    public const string SolutionEquationsPair = "Równania dla pary {0}";
+    public const string SolutionCramerSummary = "Wzory Cramera (macierz układu równań)";
+    public const string EditorSolutionOutdated = "Schemat się zmienił: rozwiąż ponownie.";
+    public const string SolutionIssuesTitle = "Popraw schemat, żeby go rozwiązać:";
+    public const string EditorSolutionTransfer = "Transmitancja";
+    public const string SolutionPairName = "{0}/{1}";
+    public const string SolutionTransferName = "{0} {1}";
+    public const string MasonHoverHint = "Najedź na ścieżkę albo pętlę (albo przejdź do niej klawiszem Tab), żeby zobaczyć ją na schemacie.";
+    public const string MasonGeneralFormula = "Wzór Masona: T = (P₁Δ₁ + P₂Δ₂ + …) / Δ";
+    public const string MasonPathsTitle = "Ścieżki w przód";
+    public const string MasonLoopsTitle = "Pętle";
+    public const string MasonNoLoops = "Schemat nie ma pętli, więc Δ = 1.";
+    public const string MasonNonTouchingTitle = "Pętle niestykające się";
+    public const string MasonNoNonTouching = "Nie ma pętli, które nie stykają się ze sobą.";
+    public const string MasonDeltaTitle = "Wyznacznik Δ";
+    public const string MasonDeltaKTitle = "Wyznaczniki Δₖ (pętle niestykające się z daną ścieżką)";
+    public const string MasonResultTitle = "Wynik";
+    public const string MasonSingular = "Układ osobliwy: Δ = 0.";
+    public const string MasonDeltaSymbol = "Δ";
+    public const string MasonPathPrefix = "P";
+    public const string MasonLoopPrefix = "L";
+    public const string EditorIssueSelect = "Zaznacz element, którego dotyczy problem: {0}";
     public const string EditorPropertiesLabel = "Właściwości";
     public const string EditorNothingSelected = "Nie zaznaczono elementu";
     public const string EditorBlockEditLabel = "Nazwa i wartość bloku";
@@ -229,6 +263,9 @@ public static class Ui
         EditorHistoryDeleteDescription = EditorHistoryDeleteDescription,
         EditorHistoryDeleteWireDescription = EditorHistoryDeleteWireDescription,
         EditorHistoryEditBlockDescription = EditorHistoryEditBlockDescription,
+        EditorSolveNeedsDiagram = EditorSolveNeedsDiagram,
+        EditorSolveBlocked = EditorSolveBlocked,
+        SolutionInconsistent = SolutionInconsistent,
         EditorHistoryEditSumDescription = EditorHistoryEditSumDescription,
         EditorHistoryFlipDescription = EditorHistoryFlipDescription,
         EditorHistoryInsertConnectedDescription = EditorHistoryInsertConnectedDescription,

@@ -96,7 +96,7 @@ public sealed class MainForm : Form
         // Tool bar: undo, redo and the main action in the accent colour.
         _undoButton = new ToolStripButton(Ui.ShortcutUndo, image: null, (_, _) => Editor.Undo()) { AccessibleName = Ui.ShortcutUndo };
         _redoButton = new ToolStripButton(Ui.ShortcutRedo, image: null, (_, _) => Editor.Redo()) { AccessibleName = Ui.ShortcutRedo };
-        _solveButton = new ToolStripButton(Ui.EditorSolve, image: null, (_, _) => SolveRequested?.Invoke(this, EventArgs.Empty))
+        _solveButton = new ToolStripButton(Ui.EditorSolve, image: null, (_, _) => Solve())
         {
             Tag = ThemeRenderer.PrimaryItem,
             AccessibleName = Ui.EditorSolve,
@@ -118,7 +118,8 @@ public sealed class MainForm : Form
         CanvasArea.Controls.Add(Canvas);
         Properties = new PropertiesBar(Editor) { Dock = DockStyle.Bottom };
         CanvasArea.Controls.Add(Properties);
-        SolutionPanel = BuildSolutionPanel();
+        Solutions = new SolutionState(Editor, Ui.EditorTexts);
+        SolutionPanel = new Solving.SolutionPanel(Editor, Solutions, WindowsClipboard.SetText) { Dock = DockStyle.Fill };
 
         Body = new FlatSplitContainer(p => p.Surface, p => p.Bg)
         {
@@ -196,10 +197,7 @@ public sealed class MainForm : Form
         shortcuts.Register("redo-shift", "z", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true, requiresShift: true);
         shortcuts.Register("editor-solve", "Enter", Ui.ShortcutSolve, () =>
         {
-            if (_solveButton.Enabled)
-            {
-                SolveRequested?.Invoke(this, EventArgs.Empty);
-            }
+            Solve();
         }, requiresControlOrMeta: true, group: ShortcutGroup.Solving);
         (string Id, string Keys, string Description, ShortcutGroup Group)[] canvas =
         [
@@ -273,7 +271,7 @@ public sealed class MainForm : Form
         _stateStatus.Text = message;
     }
 
-    /// <summary>Raised by „Rozwiąż”; the solution panel (WIN-010) answers it.</summary>
+    /// <summary>Raised after „Rozwiąż” (or Ctrl+Enter) has solved the diagram.</summary>
     public event EventHandler? SolveRequested;
 
     /// <summary>The chosen theme; changing it recolours the window at once.</summary>
@@ -317,7 +315,24 @@ public sealed class MainForm : Form
     public DiagramCanvas Canvas { get; }
 
     /// <summary>The solution panel on the right.</summary>
-    public Panel SolutionPanel { get; }
+    public Solving.SolutionPanel SolutionPanel { get; }
+
+    /// <summary>The results of „Rozwiąż” (shared logic with the website).</summary>
+    public SolutionState Solutions { get; }
+
+    /// <summary>Solves the diagram when it can be solved (as „Rozwiąż” and Ctrl+Enter) and shows the solution panel.</summary>
+    public bool Solve()
+    {
+        if (Editor.Diagram.Elements.IsEmpty || Solutions.BlockedReason(Editor.Diagram) is not null)
+        {
+            return false;
+        }
+
+        Solutions.Solve();
+        SolutionCollapsed = false;
+        SolveRequested?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
 
     /// <summary>The tools of the palette, in the order of the website.</summary>
     public IReadOnlyList<PaletteTool> PaletteTools => [.. PalettePanel.Controls.OfType<PaletteTool>()];
@@ -465,29 +480,6 @@ public sealed class MainForm : Form
         return palette;
     }
 
-    private Panel BuildSolutionPanel()
-    {
-        var panel = new Panel
-        {
-            Dock = DockStyle.Fill,
-            Padding = new Padding(Theme.Space(4)),
-            AccessibleName = Ui.EditorSolutionLabel,
-            AccessibleRole = AccessibleRole.Pane,
-        };
-        var empty = new MutedLabel { Text = Ui.EditorSolutionEmpty, Dock = DockStyle.Top, AutoSize = false, Height = 48, AccessibleName = Ui.EditorSolutionEmpty };
-        var heading = new Label
-        {
-            Text = Ui.EditorSolutionLabel,
-            Dock = DockStyle.Top,
-            AutoSize = false,
-            Height = 28,
-            Font = new Font(Theme.UiFontFamily, 11F, FontStyle.Bold),
-            AccessibleName = Ui.EditorSolutionLabel,
-        };
-        panel.Controls.Add(empty);
-        panel.Controls.Add(heading);
-        return panel;
-    }
 
     private void NewDiagram()
     {

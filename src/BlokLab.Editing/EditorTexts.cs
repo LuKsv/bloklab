@@ -96,4 +96,13 @@ public sealed record EditorTexts
 
     /// <summary>Text for <c>ExpressionDivideByZero</c>.</summary>
     public required string ExpressionDivideByZero { get; init; }
+
+    /// <summary>Text for <c>EditorSolveNeedsDiagram</c>.</summary>
+    public required string EditorSolveNeedsDiagram { get; init; }
+
+    /// <summary>Text for <c>EditorSolveBlocked</c> (<c>{0}</c> the number of errors, <c>{1}</c> the first of them).</summary>
+    public required string EditorSolveBlocked { get; init; }
+
+    /// <summary>Text for <c>SolutionInconsistent</c>.</summary>
+    public required string SolutionInconsistent { get; init; }
 }

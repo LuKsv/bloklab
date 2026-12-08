@@ -1,4 +1,4 @@
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>Tabs of the solution panel.</summary>
 public enum SolutionTab

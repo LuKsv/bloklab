@@ -1,15 +1,14 @@
-using BlokLab.Editing;
 using System.Collections.Immutable;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Equations;
 
-namespace BlokLab.Web.State;
+namespace BlokLab.Editing;
 
 /// <summary>
 /// Runs the solvers for the editor's diagram and keeps the results. A later edit does not erase them;
 /// it marks them outdated until the user solves again.
 /// </summary>
-public sealed class SolutionState(EditorState editor)
+public sealed class SolutionState(EditorState editor, EditorTexts texts)
 {
     /// <summary>Raised when results, error or the chosen tab change.</summary>
     public event EventHandler? Changed;
@@ -41,13 +40,12 @@ public sealed class SolutionState(EditorState editor)
     {
         Diagram diagram = editor.Diagram;
         (string Input, string Output)? previousPair = SelectedPair is TransferSolutions selected ? (selected.InputName, selected.OutputName) : null;
-        DiagramCheck check = DiagramCheck.Of(diagram);
         SolvedDiagram = diagram;
         Transfers = [];
         Error = null;
-        if (!check.CanSolve)
+        if (BlockedReason(diagram) is string reason)
         {
-            Error = check.SolveBlockedReason;
+            Error = reason;
         }
         else
         {
@@ -58,7 +56,7 @@ public sealed class SolutionState(EditorState editor)
             catch (InternalConsistencyException)
             {
                 // Correctness first: when the two methods disagree no result is shown.
-                Error = Ui.SolutionInconsistent;
+                Error = texts.SolutionInconsistent;
             }
         }
 
@@ -93,5 +91,18 @@ public sealed class SolutionState(EditorState editor)
 
         Tab = tab;
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Why <paramref name="diagram"/> cannot be solved (Polish: empty, or the number of errors and the first one), or null.</summary>
+    public string? BlockedReason(Diagram diagram)
+    {
+        ArgumentNullException.ThrowIfNull(diagram);
+        if (diagram.Elements.IsEmpty)
+        {
+            return texts.EditorSolveNeedsDiagram;
+        }
+
+        Issue[] errors = [.. DiagramValidator.Validate(diagram).Where(issue => issue.Severity == IssueSeverity.Error)];
+        return errors.Length == 0 ? null : string.Format(texts.EditorSolveBlocked, errors.Length, errors[0].Message);
     }
 }

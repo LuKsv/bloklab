@@ -1,0 +1,504 @@
+using System.Collections.Immutable;
+using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
+using BlokLab.Editing;
+using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.SignalFlow;
+using BlokLab.Engine.Solutions;
+using BlokLab.WinForms.Controls;
+using BlokLab.WinForms.Formulas;
+using BlokLab.WinForms.Theming;
+
+namespace BlokLab.WinForms.Solving;
+
+/// <summary>
+/// The solution panel, the twin of the website's <c>.editor-solution</c> (EditorPage.razor, SolutionView.razor,
+/// MasonView.razor): what blocks solving, the tabs Wynik / Krok po kroku / Mason / Równania with the results of
+/// <see cref="SolutionState"/>, and the paths, loops and references of the steps highlighted on the canvas while the
+/// mouse is over them.
+/// </summary>
+public sealed class SolutionPanel : Panel, IThemed
+{
+    private const string Muted = "muted";
+    private const string Strong = "strong";
+    private const string Problem = "problem";
+    private const string Selected = "selected";
+
+    private static readonly (SolutionTab Tab, string Label)[] Tabs =
+    [
+        (SolutionTab.Result, Ui.SolutionTabResult),
+        (SolutionTab.Steps, Ui.SolutionTabSteps),
+        (SolutionTab.Mason, Ui.SolutionTabMason),
+        (SolutionTab.Equations, Ui.SolutionTabEquations),
+    ];
+
+    private readonly EditorState _editor;
+    private readonly Func<string, bool> _copy;
+    private readonly Panel _scroll;
+    private ThemePalette _palette = Theme.Light;
+    private StackPanel _content;
+    private Diagram? _checkedDiagram;
+    private string? _blockedReason;
+    private ImmutableArray<Issue> _errors = [];
+    private (bool Outdated, string? Blocked) _shown;
+
+    /// <summary>A panel showing <paramref name="solutions"/> of <paramref name="editor"/>; <paramref name="copy"/> puts formulas on the clipboard.</summary>
+    public SolutionPanel(EditorState editor, SolutionState solutions, Func<string, bool> copy)
+    {
+        _editor = editor ?? throw new ArgumentNullException(nameof(editor));
+        Solutions = solutions ?? throw new ArgumentNullException(nameof(solutions));
+        _copy = copy ?? throw new ArgumentNullException(nameof(copy));
+        AccessibleName = Ui.EditorSolutionLabel;
+        AccessibleRole = AccessibleRole.Pane;
+        _scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, AccessibleName = Ui.EditorSolutionLabel };
+        _content = new StackPanel { AccessibleName = Ui.EditorSolutionLabel };
+        _scroll.Controls.Add(_content);
+        Controls.Add(_scroll);
+        _scroll.Resize += (_, _) => ArrangeContent();
+        Solutions.Changed += (_, _) => Rebuild();
+        _editor.Changed += OnEditorChanged;
+        Rebuild();
+    }
+
+    /// <summary>The results shown.</summary>
+    public SolutionState Solutions { get; }
+
+    /// <summary>The column with the current content (headings, formulas, tabs).</summary>
+    public StackPanel Content => _content;
+
+    /// <summary>The tab buttons, in the order Wynik, Krok po kroku, Mason, Równania (empty without results).</summary>
+    public IReadOnlyList<Button> TabButtons { get; private set; } = [];
+
+    /// <summary>Every text shown, in order (for tests and screen readers).</summary>
+    public IEnumerable<string> Texts => Descendants(_content).Select(control => control switch
+    {
+        MathView { Node: { } node } => TextFormatter.Format(node),
+        ResultCard { Node: { } node } card => $"{card.Title}: {TextFormatter.Format(node)}",
+        RichTextView { Content: { } text } => string.Concat(text.Segments.Select(SegmentText)),
+        _ => control.Text,
+    }).Where(text => !string.IsNullOrEmpty(text));
+
+    /// <inheritdoc/>
+    public void ApplyTheme(ThemePalette palette)
+    {
+        _palette = palette ?? throw new ArgumentNullException(nameof(palette));
+        BackColor = palette.Surface;
+        ForeColor = palette.Text;
+        _scroll.BackColor = palette.Surface;
+        Style(_content);
+    }
+
+    private void OnEditorChanged(object? sender, EventArgs e)
+    {
+        // Highlights also change the editor; rebuild only when what the panel says about the diagram changes.
+        if (!ReferenceEquals(_checkedDiagram, _editor.Diagram) && _shown != State())
+        {
+            Rebuild();
+        }
+    }
+
+    private (bool Outdated, string? Blocked) State()
+    {
+        if (!ReferenceEquals(_checkedDiagram, _editor.Diagram))
+        {
+            _checkedDiagram = _editor.Diagram;
+            _blockedReason = Solutions.BlockedReason(_editor.Diagram);
+            _errors = _editor.Diagram.Elements.IsEmpty
+                ? []
+                : [.. DiagramValidator.Validate(_editor.Diagram).Where(issue => issue.Severity == IssueSeverity.Error)];
+        }
+
+        return (Solutions.IsOutdated, _blockedReason);
+    }
+
+    private void Rebuild()
+    {
+        _shown = State();
+        var content = new StackPanel { AccessibleName = Ui.EditorSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(4))) };
+        TabButtons = [];
+        Add(content, new WrapLabel(Ui.EditorSolutionLabel) { Tag = Strong, Font = new Font(Theme.UiFontFamily, 11F, FontStyle.Bold) });
+        if (Solutions.IsOutdated)
+        {
+            Add(content, new WrapLabel(Ui.EditorSolutionOutdated) { Tag = Muted, AccessibleRole = AccessibleRole.StaticText });
+        }
+
+        if (!_editor.Diagram.Elements.IsEmpty && !_errors.IsEmpty)
+        {
+            Add(content, new WrapLabel(Ui.SolutionIssuesTitle));
+            foreach (Issue issue in _errors)
+            {
+                var link = new LinkLabel { Text = issue.Message, AutoSize = false, AccessibleName = string.Format(Ui.EditorIssueSelect, issue.Message) };
+                link.LinkClicked += (_, _) => _editor.SetSelection(issue.ElementIds);
+                Add(content, link);
+            }
+        }
+
+        if (Solutions.Error is string error)
+        {
+            Add(content, new WrapLabel(error) { Tag = Problem, AccessibleRole = AccessibleRole.Alert, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(2))) });
+        }
+        else if (Solutions.Transfers.IsEmpty)
+        {
+            Add(content, new WrapLabel(Ui.EditorSolutionEmpty) { Tag = Muted });
+        }
+        else
+        {
+            AddTabs(content);
+            switch (Solutions.Tab)
+            {
+                case SolutionTab.Result:
+                    AddResult(content);
+                    break;
+                case SolutionTab.Steps:
+                    Add(content, new WrapLabel(Ui.SolutionStepsComingSoon) { Tag = Muted });
+                    break;
+                case SolutionTab.Mason:
+                    foreach (TransferSolutions transfer in Solutions.Transfers)
+                    {
+                        if (transfer.Analysis is MasonResult analysis)
+                        {
+                            AddMason(content, analysis, transfer.Equation, transfer.EquationWithValues);
+                        }
+                        else
+                        {
+                            AddSolution(content, transfer.Mason);
+                        }
+                    }
+
+                    break;
+                default:
+                    foreach (TransferSolutions transfer in Solutions.Transfers)
+                    {
+                        Add(content, new WrapLabel(string.Format(Ui.SolutionEquationsPair, Pair(transfer.OutputName, transfer.InputName))) { Tag = Strong });
+                        if (transfer.Substitution is Solution substitution)
+                        {
+                            AddSolution(content, substitution);
+                        }
+
+                        Add(content, new WrapLabel(Ui.SolutionCramerSummary) { Tag = Strong });
+                        AddSolution(content, transfer.Equations);
+                    }
+
+                    break;
+            }
+        }
+
+        StackPanel old = _content;
+        _content = content;
+        _scroll.SuspendLayout();
+        _scroll.Controls.Add(content);
+        _scroll.Controls.Remove(old);
+        old.Dispose();
+        Style(content);
+        ArrangeContent();
+        _scroll.ResumeLayout();
+    }
+
+    private void ArrangeContent()
+    {
+        int width = Math.Max(1, _scroll.ClientSize.Width);
+        _content.Arrange(width);
+        if (_content.Height > _scroll.ClientSize.Height && _content.Width <= width)
+        {
+            // A vertical scroll bar appears: give the column the remaining width.
+            _content.Arrange(Math.Max(1, width - SystemInformation.VerticalScrollBarWidth));
+        }
+
+        _content.Location = new Point(_scroll.AutoScrollPosition.X, _scroll.AutoScrollPosition.Y);
+    }
+
+    private void AddTabs(StackPanel content)
+    {
+        var bar = new FlowLayoutPanel { AutoSize = true, WrapContents = true, AccessibleName = Ui.SolutionTabsLabel, AccessibleRole = AccessibleRole.PageTabList };
+        var buttons = new List<Button>();
+        foreach ((SolutionTab tab, string label) in Tabs)
+        {
+            var button = new Button
+            {
+                Text = label,
+                AutoSize = true,
+                AccessibleName = label,
+                AccessibleRole = AccessibleRole.PageTab,
+                Tag = tab == Solutions.Tab ? Selected : null,
+            };
+            button.Click += (_, _) => Solutions.Show(tab);
+            bar.Controls.Add(button);
+            buttons.Add(button);
+        }
+
+        TabButtons = buttons;
+        Add(content, bar);
+    }
+
+    private void AddResult(StackPanel content)
+    {
+        if (Solutions.Transfers.Length > 1)
+        {
+            var pairs = new FlowLayoutPanel { AutoSize = true, WrapContents = true, AccessibleName = Ui.SolutionPairLabel };
+            for (int i = 0; i < Solutions.Transfers.Length; i++)
+            {
+                int index = i;
+                TransferSolutions transfer = Solutions.Transfers[i];
+                string name = Pair(transfer.OutputName, transfer.InputName);
+                var button = new Button { Text = name, AccessibleName = name, AutoSize = true, Tag = index == Solutions.PairIndex ? Selected : null };
+                button.Click += (_, _) => Solutions.SelectPair(index);
+                pairs.Controls.Add(button);
+            }
+
+            Add(content, pairs);
+        }
+
+        if (Solutions.SelectedPair is not TransferSolutions pair)
+        {
+            return;
+        }
+
+        if (pair.Equation is MathNode equation)
+        {
+            Add(content, new ResultCard(Ui.SolutionResultSymbolic, _copy) { Node = equation, AccessibleName = string.Format(Ui.SolutionTransferName, Ui.EditorSolutionTransfer, Pair(pair.OutputName, pair.InputName)) });
+        }
+        else
+        {
+            Add(content, new WrapLabel(Ui.SolutionSingular) { Tag = Problem, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(2))) });
+        }
+
+        if (pair.EquationWithValues is MathNode withValues)
+        {
+            Add(content, new ResultCard(Ui.SolutionResultWithValues, _copy) { Node = withValues });
+        }
+
+        foreach (string warning in pair.Mason.Warnings)
+        {
+            Add(content, new WrapLabel(warning));
+        }
+
+        Add(content, new WrapLabel(Ui.SolutionResultVerified) { Tag = Muted });
+    }
+
+    // MasonView.razor: paths, loops, non-touching sets, Δ, Δₖ and the result; paths and loops light up on the canvas.
+    private void AddMason(StackPanel content, MasonResult result, MathNode? equation, MathNode? withValues)
+    {
+        Dictionary<string, SignalFlowNode> nodes = result.Graph?.Nodes.ToDictionary(node => node.Id, StringComparer.Ordinal) ?? new(StringComparer.Ordinal);
+        ImmutableArray<string> IdsOf(ImmutableArray<string> nodeIds) => [.. nodeIds.Select(id => nodes.GetValueOrDefault(id)?.Element?.Id).OfType<string>()];
+        string Route(ImmutableArray<string> nodeIds, bool closed)
+        {
+            string[] names = [.. nodeIds.Select(id => nodes.GetValueOrDefault(id)?.Name ?? id)];
+            return string.Join(" → ", closed && names.Length > 0 ? [.. names, names[0]] : names);
+        }
+
+        Add(content, new WrapLabel(Pair(result.OutputName, result.InputName)) { Tag = Strong, Font = new Font(Theme.UiFontFamily, 10F, FontStyle.Bold) });
+        Add(content, new WrapLabel(Ui.MasonHoverHint) { Tag = Muted });
+        Add(content, new WrapLabel(Ui.MasonGeneralFormula));
+
+        Add(content, new WrapLabel(Ui.MasonPathsTitle) { Tag = Strong });
+        for (int i = 0; i < result.Paths.Length; i++)
+        {
+            ForwardPath path = result.Paths[i];
+            AddHoverItem(content, Route(path.NodeIds, closed: false), GainEquation(Ui.MasonPathPrefix, i, path.Gain, path.Sign), [IdsOf(path.NodeIds)]);
+        }
+
+        Add(content, new WrapLabel(Ui.MasonLoopsTitle) { Tag = Strong });
+        if (result.Loops.IsEmpty)
+        {
+            Add(content, new WrapLabel(Ui.MasonNoLoops));
+        }
+        else
+        {
+            for (int i = 0; i < result.Loops.Length; i++)
+            {
+                SignalFlowLoop loop = result.Loops[i];
+                AddHoverItem(content, Route(loop.NodeIds, closed: true), GainEquation(Ui.MasonLoopPrefix, i, loop.Gain, loop.Sign), [IdsOf(loop.NodeIds)]);
+            }
+
+            Add(content, new WrapLabel(Ui.MasonNonTouchingTitle) { Tag = Strong });
+            if (result.NonTouching.IsEmpty)
+            {
+                Add(content, new WrapLabel(Ui.MasonNoNonTouching));
+            }
+            else
+            {
+                foreach (ImmutableArray<SignalFlowLoop> set in result.NonTouching)
+                {
+                    string label = string.Join(" · ", set.Select(loop => Label(Ui.MasonLoopPrefix, result.Loops.IndexOf(loop))));
+                    AddHoverItem(content, label, SetProduct(set), [.. set.Select(loop => IdsOf(loop.NodeIds))]);
+                }
+            }
+        }
+
+        Add(content, new WrapLabel(Ui.MasonDeltaTitle) { Tag = Strong });
+        Add(content, Formula(MathNode.EquationOf(new MathNode.Text(Ui.MasonDeltaSymbol), DisplayBuilder.FromPolynomial(result.Delta.Polynomial)), block: true));
+        Add(content, new WrapLabel(Ui.MasonDeltaKTitle) { Tag = Strong });
+        for (int i = 0; i < result.DeltaK.Length; i++)
+        {
+            Add(content, Formula(MathNode.EquationOf(new MathNode.Text(Label(Ui.MasonDeltaSymbol, i)), DisplayBuilder.FromPolynomial(result.DeltaK[i].Polynomial)), block: true));
+        }
+
+        Add(content, new WrapLabel(Ui.MasonResultTitle) { Tag = Strong });
+        if (equation is not null)
+        {
+            Add(content, new ResultCard(Ui.MasonResultTitle, _copy) { Node = equation });
+            if (withValues is not null)
+            {
+                Add(content, new ResultCard(Ui.SolutionResultWithValues, _copy) { Node = withValues });
+            }
+        }
+        else
+        {
+            Add(content, new WrapLabel(Ui.MasonSingular) { Tag = Problem });
+        }
+    }
+
+    // A path, a loop or a set of loops: its route and gain; while the mouse is over it, it lights up on the canvas.
+    private void AddHoverItem(StackPanel content, string route, MathNode gain, ImmutableArray<ImmutableArray<string>> references)
+    {
+        var item = new StackPanel { Gap = 2, AccessibleRole = AccessibleRole.ListItem, AccessibleName = route, Margin = new Padding(LogicalToDeviceUnits(Theme.Space(3)), 0, 0, 0) };
+        var label = new WrapLabel(route) { Tag = Muted };
+        MathView formula = Formula(gain, block: false);
+        item.Controls.Add(label);
+        item.Controls.Add(formula);
+        foreach (Control control in new Control[] { item, label, formula })
+        {
+            control.MouseEnter += (_, _) => _editor.HighlightReferences(references.Select(ids => (IReadOnlyList<string>)ids));
+            control.MouseLeave += (_, _) => _editor.HighlightReference([]);
+        }
+
+        Add(content, item);
+    }
+
+    // SolutionView.razor: title, method, the agreeing methods, numbered steps, the result and warnings.
+    private void AddSolution(StackPanel content, Solution solution)
+    {
+        Add(content, new WrapLabel(solution.Title) { Tag = Strong, Font = new Font(Theme.UiFontFamily, 10F, FontStyle.Bold) });
+        Add(content, new WrapLabel(solution.Method) { Tag = Muted });
+        if (!solution.VerifiedBy.IsEmpty)
+        {
+            Add(content, new WrapLabel(string.Format(Ui.StatusLine, Ui.SolutionVerifiedByTitle, string.Join(", ", solution.VerifiedBy))) { Tag = Muted });
+        }
+
+        foreach (SolutionStep step in solution.Steps)
+        {
+            Add(content, new WrapLabel($"{step.Number}. {step.Title}") { Tag = Strong });
+            var body = new RichTextView { Content = step.Body, AccessibleName = string.Concat(step.Body.Segments.Select(SegmentText)) };
+            body.ReferenceHover += (_, e) => _editor.HighlightReference(e.ElementIds);
+            Add(content, body);
+            foreach (MathNode formula in step.Formulas)
+            {
+                Add(content, Formula(formula, block: true));
+            }
+        }
+
+        Add(content, new WrapLabel(Ui.SolutionResultTitle) { Tag = Strong });
+        Add(content, Formula(solution.Result, block: true));
+        if (!solution.Warnings.IsEmpty)
+        {
+            Add(content, new WrapLabel(Ui.SolutionWarningsTitle) { Tag = Strong });
+            foreach (string warning in solution.Warnings)
+            {
+                Add(content, new WrapLabel(warning));
+            }
+        }
+    }
+
+    private MathView Formula(MathNode node, bool block) =>
+        new(_copy) { Node = node, Block = block, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
+
+    private static void Add(StackPanel content, Control control) => content.Controls.Add(control);
+
+    private static string Label(string prefix, int index) => $"{prefix}{index + 1}";
+
+    private static string Pair(string output, string input) => string.Format(Ui.SolutionPairName, output, input);
+
+    private static MathNode GainEquation(string prefix, int index, Monomial gain, Sign sign) =>
+        MathNode.EquationOf(new MathNode.Text(Label(prefix, index)), DisplayBuilder.FromPolynomial(Signed(gain, sign)));
+
+    // A set of k non-touching loops enters Δ with the sign (−1)^k times the loop signs, as in MasonExplainer.
+    private static MathNode SetProduct(ImmutableArray<SignalFlowLoop> set)
+    {
+        Monomial gain = set.Aggregate(Monomial.One, (product, loop) => product * loop.Gain);
+        Sign sign = set.Aggregate(set.Length % 2 == 0 ? Sign.Plus : Sign.Minus, (product, loop) => product == loop.Sign ? Sign.Plus : Sign.Minus);
+        return DisplayBuilder.FromPolynomial(Signed(gain, sign));
+    }
+
+    private static Polynomial Signed(Monomial gain, Sign sign) =>
+        Polynomial.FromTerms([(gain, sign == Sign.Plus ? BigRational.One : new BigRational(-1))]);
+
+    private static string SegmentText(RichText.Segment segment) => segment switch
+    {
+        RichText.TextSegment text => text.Text,
+        RichText.StrongSegment strong => strong.Text,
+        RichText.ReferenceSegment reference => reference.Label,
+        RichText.MathSegment math => TextFormatter.Format(math.Node),
+        _ => "",
+    };
+
+    private static IEnumerable<Control> Descendants(Control root)
+    {
+        foreach (Control child in root.Controls)
+        {
+            yield return child;
+            if (child is not ResultCard)
+            {
+                foreach (Control nested in Descendants(child))
+                {
+                    yield return nested;
+                }
+            }
+        }
+    }
+
+    private void Style(Control root)
+    {
+        Theme.Apply(root, _palette);
+        foreach (Control control in Descendants(root).Prepend(root))
+        {
+            switch (control)
+            {
+                case StackPanel or FlowLayoutPanel:
+                    control.BackColor = _palette.Surface;
+                    break;
+                case Button { Tag: Selected } selected:
+                    selected.BackColor = _palette.Accent;
+                    selected.ForeColor = _palette.AccentText;
+                    selected.FlatAppearance.BorderColor = _palette.Accent;
+                    selected.FlatAppearance.MouseOverBackColor = _palette.Accent;
+                    break;
+                case Label { Tag: Muted } muted:
+                    muted.ForeColor = _palette.TextMuted;
+                    break;
+                case Label { Tag: Problem } problem:
+                    problem.ForeColor = _palette.ErrorText;
+                    problem.BackColor = _palette.ErrorBg;
+                    break;
+                case LinkLabel:
+                    break;
+                case Label { Tag: Strong } strong:
+                    strong.ForeColor = _palette.Text;
+                    if (!strong.Font.Bold)
+                    {
+                        strong.Font = new Font(strong.Font, FontStyle.Bold);
+                    }
+
+                    break;
+                case Label label:
+                    label.ForeColor = _palette.Text;
+                    break;
+                case MathView math:
+                    math.ForeColor = _palette.Text;
+                    break;
+                case RichTextView rich:
+                    rich.ForeColor = _palette.Text;
+                    break;
+            }
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _editor.Changed -= OnEditorChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+}

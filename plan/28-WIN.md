@@ -42,7 +42,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: skróty z rejestru `Editing` (te same co w wersji webowej), Ctrl+Z/Y, kopiuj, wklej, duplikuj, nawigacja klawiaturą.
   Gotowe, gdy: testy mapowania klawiszy na polecenia; Sprawdź: zbudowanie toru samymi klawiszami.
 
-- [ ] **WIN-010** Panel rozwiązania: Wynik, Mason, Równania — M3 — po: WIN-003, WIN-008, STP-002, MAS-010, ROW-006, ROW-008
+- [x] **WIN-010** Panel rozwiązania: Wynik, Mason, Równania — M3 — po: WIN-003, WIN-008, STP-002, MAS-010, ROW-006, ROW-008
   Zrób: przycisk Rozwiąż, zakładki z `Solution` (tekst ze wzorami z `RichText`, kroki, wynik w postaci kanonicznej), podświetlanie odwołań na schemacie po najechaniu, komunikaty o błędnym schemacie po polsku (docs/UX.md §7).
   Gotowe, gdy: wynik dla każdego przykładu z `examples/` zgodny z `oczekiwane`; Sprawdź: rozwiązanie przykładu Ogaty.
 

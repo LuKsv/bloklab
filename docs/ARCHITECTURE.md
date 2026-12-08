@@ -42,7 +42,7 @@ BlokLab.Engine.Diagrams.Checking     EquivalenceChecker, SignalTest, StepDiagnos
 BlokLab.Engine.Diagrams.Layout       ElementGeometry, WireRouter, AutoLayout, Tidy
 BlokLab.Engine.Numeric               podstawianie wartości, bieguny i zera, symulacja odpowiedzi (M6)
 BlokLab.Engine.Tasks                 (M9) ITaskType i rejestr typów zadań
-BlokLab.Editing                      EditorState, EditorTexts, EditorTool, ShortcutRegistry, ScriptSync, CanvasViewState, DiagramHighlight, BlockEditDraft, ExpressionPreview (wspólne dla Web i WinForms)
+BlokLab.Editing                      EditorState, EditorTexts, EditorTool, ShortcutRegistry, ScriptSync, CanvasViewState, DiagramHighlight, BlockEditDraft, ExpressionPreview, SolutionState, TransferSolutions (wspólne dla Web i WinForms)
 ```
 
 Jeden publiczny typ na plik, nazwa pliku = nazwa typu, foldery odpowiadają przestrzeniom nazw.
@@ -164,7 +164,7 @@ src/BlokLab.Web/
   Components/Editor/    Palette, Toolbar, PropertiesPanel, StatusBar, ScriptView, ShortcutsHelp
   Components/Solution/  SolutionPanel, ResultView, StepCard, MathView, RichTextView, MiniDiagram, Playback
   Components/Charts/    LineChart, PoleZeroMap
-  State/                SolutionState, TransferSolutions, DiagramCheck, AppSettings  (czyste C#, testowalne; EditorState jest w BlokLab.Editing)
+  State/                DiagramCheck, AppSettings  (czyste C#, testowalne; EditorState, SolutionState i TransferSolutions są w BlokLab.Editing)
   Services/             BrowserApi (jedyne miejsce z IJSRuntime), Shortcuts (nakładka JS na ShortcutRegistry z Editing), Storage
   Ui.cs                 wszystkie napisy interfejsu (po polsku)
   wwwroot/              index.html, css/app.css, js/interop.js
