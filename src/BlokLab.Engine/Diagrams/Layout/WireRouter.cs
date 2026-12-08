@@ -231,10 +231,18 @@ public static class WireRouter
             return PlanFeedback(start, end, sourceSide, destinationSide, sourceIsPoint);
         }
 
-        // A branch is a point: going back to the left, it leaves vertically instead of running along the main path.
-        if (sourceIsPoint && end.X < start.X && IsHorizontal(destinationSide))
+        // A branch is a point on a wire: towards another row it leaves vertically instead of running along that wire.
+        if (sourceIsPoint && start.Y != end.Y && IsHorizontal(destinationSide)
+            && ((end.X < start.X && destinationSide == Side.Right) || (end.X > start.X && destinationSide == Side.Left)))
         {
             return WirePlan.Fixed([start, new GridPoint(start.X, end.Y), end], ends);
+        }
+
+        // From a branch point into a top or bottom input in another row: vertical, across between the rows, vertical.
+        if (sourceIsPoint && IsVertical(destinationSide) && start.X != end.X && start.Y != end.Y)
+        {
+            int betweenRows = (int)(((long)start.Y + end.Y) / 2);
+            return WirePlan.Fixed([start, new GridPoint(start.X, betweenRows), new GridPoint(end.X, betweenRows), end], ends);
         }
 
         if (IsHorizontal(sourceSide) && IsHorizontal(destinationSide))

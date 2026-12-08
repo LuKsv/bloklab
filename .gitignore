@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Testy z zatwierdzonymi plikami (docs/TESTING.md §4)
+*.received.txt

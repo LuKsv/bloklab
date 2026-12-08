@@ -24,7 +24,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: położenie kropki rozgałęzienia, wspólny odcinek do kropki, wyznaczanie punktu na przewodzie najbliższego kursorowi (dla EDI-012).
   Gotowe, gdy: testy.
 
-- [ ] **LAY-006** Auto-układ — M3 — po: LAY-003, MOD-004
+- [x] **LAY-006** Auto-układ — M3 — po: LAY-003, MOD-004
   Zrób: `AutoLayout.Arrange(diagram)`: tor główny (najdłuższa ścieżka wejście → wyjście po usunięciu krawędzi zwrotnych z DFS) w jednym rzędzie, równe odstępy; sprzężenia w rzędach poniżej (bloki odwrócone, wejścia sumatorów od dołu); ścieżki równoległe i zakłócenia powyżej; kilka wyjść; deterministycznie.
   Gotowe, gdy: przykłady 01–15 bez nakładania elementów; pozycje dla 03 i 07 zgodne z zatwierdzonym plikiem.
 

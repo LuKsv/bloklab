@@ -1,0 +1,12 @@
+G1 16,-2
+G2 30,-2
+G3 42,-2
+H1 22,12 odwrócony
+H2 35,5 odwrócony
+P1 39,0
+P2 51,0
+S1 6,-1 wejścia: + z lewej, − od dołu
+S2 11,-1 wejścia: + z lewej, + od dołu
+S3 25,-1 wejścia: + z lewej, − od dołu
+U 0,-1
+Y 54,-1
