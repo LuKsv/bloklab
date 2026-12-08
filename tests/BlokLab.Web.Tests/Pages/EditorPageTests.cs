@@ -37,6 +37,30 @@ public sealed class EditorPageTests : BunitContext
     }
 
     [Fact]
+    public void EmptyCanvas_ShowsFirstStepsHintAndExampleLink_UntilAnElementIsAdded()
+    {
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        var hint = page.Find(".editor-canvas-area .canvas-empty");
+        Assert.Equal(Ui.EditorCanvasEmpty, hint.QuerySelector("p")?.TextContent);
+        var link = page.Find(".canvas-empty-example");
+        Assert.Equal(Ui.EditorCanvasEmptyOpenExample, link.TextContent);
+        Assert.Equal("przyklady", link.GetAttribute("href"));
+
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        page.InvokeAsync(() =>
+        {
+            editor.SetTool(EditorTool.AddInput);
+            editor.PlaceElement(new GridPoint(4, 4));
+        });
+
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".canvas-empty")));
+
+        page.InvokeAsync(() => editor.Undo());
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".canvas-empty")));
+    }
+
+    [Fact]
     public void SolutionPanel_CanCollapseAndPersistWidth()
     {
         IRenderedComponent<EditorPage> page = Render<EditorPage>();

@@ -100,7 +100,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: `?` otwiera okno z listą skrótów (z rejestru `Shortcuts`, pogrupowane jak w docs/UX.md §2).
   Gotowe, gdy: test bUnit.
 
-- [ ] **EDI-025** Pusty stan i pierwsze kroki — M3 — po: EDI-004, WEB-013
+- [x] **EDI-025** Pusty stan i pierwsze kroki — M3 — po: EDI-004, WEB-013
   Zrób: pusta kanwa pokazuje wskazówkę z docs/UX.md §6 i przycisk „Otwórz przykład”; wskazówka znika po wstawieniu elementu.
   Gotowe, gdy: test bUnit.
 

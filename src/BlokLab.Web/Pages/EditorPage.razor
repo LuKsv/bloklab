@@ -41,7 +41,16 @@
             </button>
         </aside>
 
-        <DiagramCanvas />
+        <div class="editor-canvas-area">
+            <DiagramCanvas />
+            @if (Editor.Diagram.Elements.IsEmpty)
+            {
+                <div class="canvas-empty" role="note">
+                    <p>@Ui.EditorCanvasEmpty</p>
+                    <a class="canvas-empty-example" href="przyklady">@Ui.EditorCanvasEmptyOpenExample</a>
+                </div>
+            }
+        </div>
 
         <aside class="editor-solution @( _solutionVisible ? "" : "solution-collapsed")" aria-label="@Ui.EditorSolutionLabel">
             <header class="solution-panel-header">

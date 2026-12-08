@@ -36,7 +36,6 @@ public sealed class DiagramCanvasTests : BunitContext
         Assert.Equal("0 0 400 300", svg.GetAttribute("viewBox"));
         Assert.Equal(Ui.EditorCanvasLabel, svg.GetAttribute("aria-label"));
         Assert.NotNull(canvas.Find("pattern#diagram-grid"));
-        Assert.Contains(Ui.EditorCanvasEmpty, canvas.Find("text.canvas-empty").TextContent, StringComparison.Ordinal);
     }
 
     [Fact]

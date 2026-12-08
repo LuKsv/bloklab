@@ -1,6 +1,5 @@
 @implements IDisposable
 @using BlokLab.Algebra.Display
-@using System.Xml.Linq
 @inject BrowserApi Browser
 @inject EditorState Editor
 @inject NotificationCenter Notifications
@@ -120,10 +119,6 @@
             <text x="14" y="19" text-anchor="middle">−</text>
         </g>
     </g>
-    @if (Editor.Diagram.Elements.IsEmpty)
-    {
-        @CanvasEmptyLabel
-    }
 </svg>
 
 @code {
@@ -190,13 +185,6 @@
     private string GridTop => SvgNumber(-_view.Transform.OffsetY / _view.Transform.Scale);
     private string GridWidth => SvgNumber(_width / _view.Transform.Scale);
     private string GridHeight => SvgNumber(_height / _view.Transform.Scale);
-    private MarkupString CanvasEmptyLabel => new(new XElement(
-        XNamespace.Get("http://www.w3.org/2000/svg") + "text",
-        new XAttribute("class", "canvas-empty"),
-        new XAttribute("x", SvgNumber(_width / 2)),
-        new XAttribute("y", SvgNumber(_height / 2)),
-        new XAttribute("text-anchor", "middle"),
-        Ui.EditorCanvasEmpty).ToString(SaveOptions.DisableFormatting));
 
     protected override void OnInitialized() => Editor.Changed += HandleEditorChanged;
 

@@ -148,12 +148,6 @@
     fill: var(--bl-text-muted);
 }
 
-.canvas-empty {
-    fill: var(--bl-text-muted);
-    font: 1rem system-ui, sans-serif;
-    pointer-events: none;
-}
-
 .canvas-view-controls {
     fill: var(--bl-surface);
     color: var(--bl-text);
