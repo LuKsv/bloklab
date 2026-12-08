@@ -100,6 +100,14 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Gotowe, gdy: test logiki okna bez wyświetlania (wpisanie „1/(s+1) + 1/(s+2)” daje (2s + 3)/(s² + 3s + 2), błędne wejście daje komunikat i pozycję); lista kontrolna docs/UX.md §9.5.
   Sprawdź: `dotnet run --project src/BlokLab.WinForms`, wpisz `K/(Ts+1)` i błędne `1/(s+`, porównaj ze stroną `/wyrazenie` w obu motywach.
 
-- [ ] **WIN-024** Szlif wyglądu wersji 0.1 (przegląd bliźniaczy) — M3 — po: WIN-010
+- [ ] **WIN-025** Przegląd bliźniaczy przy skali 100% i poprawki — M3 — po: WIN-010
+  Zrób: zrzuty Forms i strony obok siebie dla przykładów 01 i 07 (Ogata) w obu motywach przy 100%, poprawki znalezionych niezgodności (kolory, napisy, wzory, ucinanie treści), zrzuty Forms w `docs/img/winforms/` i w README.
+  Gotowe, gdy: punkty 1 i 3 listy §9.5 odhaczone dla 100% (wpis w commicie), testy zielone. Sprawdź: porównaj zrzuty z README ze stroną.
+
+- [ ] **WIN-026** Skala 150% i 200% oraz przeniesienie okna między monitorami (wymaga użytkownika) — M3 — po: WIN-025
+  Zrób: przegląd okna przy 150% i 200% na prawdziwym monitorze (ustawienia ekranu Windows) i po przeciągnięciu okna na monitor z inną skalą; poprawki (czcionki ustawione wprost, menu, paski narzędzi i stanu mają rosnąć razem z resztą okna), zrzuty 150/200% w `docs/img/winforms/`.
+  Gotowe, gdy: punkty 2, 4 i 5 listy §9.5 odhaczone (wpis w commicie). Sprawdź: uruchom okno przy 150% i 200%.
+
+- [ ] **WIN-024** Szlif wyglądu wersji 0.1 (przegląd bliźniaczy) — M3 — po: WIN-010, WIN-025, WIN-026
   Zrób: przegląd całego okna według docs/UX.md §9.5: zrzuty Forms i strony obok siebie dla przykładów 01, 07 i Ogaty (oba motywy, skala 100/150/200%), poprawki niezgodności (kolory, odstępy, ikony, napisy, wzory), migotanie, kolejność fokusu, puste stany z docs/UX.md §6. Zapisz zrzuty w `docs/img/winforms/` i dodaj je do README.
   Gotowe, gdy: lista kontrolna §9.5 odhaczona dla każdego widoku (wpis w commicie), testy zgodności motywu i napisów zielone. Sprawdź: porównaj zrzuty z README ze stroną.
