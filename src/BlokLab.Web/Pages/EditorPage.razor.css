@@ -367,3 +367,46 @@
     color: var(--bl-text-muted);
     font-variant-numeric: tabular-nums;
 }
+
+.editor-solve kbd {
+    margin-left: var(--bl-space-1);
+    font: inherit;
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+.solution-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bl-space-1);
+    margin: var(--bl-space-3) 0;
+    border-bottom: 1px solid var(--bl-border);
+}
+
+.solution-tab {
+    padding: var(--bl-space-1) var(--bl-space-2);
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: var(--bl-radius) var(--bl-radius) 0 0;
+    background: transparent;
+    color: var(--bl-text-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.solution-tab[aria-selected="true"] {
+    border-color: var(--bl-border);
+    background: var(--bl-bg);
+    color: var(--bl-text);
+    font-weight: 600;
+}
+
+.solution-error {
+    color: var(--bl-error-text, var(--bl-text));
+}
+
+.solution-verified-note,
+.solution-coming-soon {
+    color: var(--bl-text-muted);
+    font-size: 0.875rem;
+}

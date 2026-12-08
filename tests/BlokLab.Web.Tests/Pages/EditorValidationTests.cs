@@ -12,6 +12,7 @@ public sealed class EditorValidationTests : BunitContext
     {
         Services.AddScoped<BrowserApi>();
         Services.AddScoped<EditorState>();
+        Services.AddScoped<SolutionState>();
         Services.AddScoped<NotificationCenter>();
         Services.AddScoped<Shortcuts>();
         Services.AddSingleton<ExampleLibrary>();
@@ -46,7 +47,37 @@ public sealed class EditorValidationTests : BunitContext
         page.Find(".editor-solve").Click();
 
         Assert.Equal($"{Ui.EditorSolutionTransfer} Y/U", page.Find(".editor-transfer").GetAttribute("aria-label"));
-        Assert.Contains("Wzór Masona", page.Find(".editor-transfer").TextContent, StringComparison.Ordinal);
+        Assert.Equal(
+            [Ui.SolutionTabResult, Ui.SolutionTabSteps, Ui.SolutionTabMason, Ui.SolutionTabEquations],
+            page.FindAll("[role=tab]").Select(tab => tab.TextContent));
+        Assert.Equal("true", page.Find("[role=tab][data-tab=Result]").GetAttribute("aria-selected"));
+
+        page.Find("[role=tab][data-tab=Mason]").Click();
+        Assert.Contains("Wzór Masona", page.Find("[role=tabpanel]").TextContent, StringComparison.Ordinal);
+
+        page.Find("[role=tab][data-tab=Mason]").KeyDown("ArrowRight");
+        Assert.Equal("true", page.Find("[role=tab][data-tab=Equations]").GetAttribute("aria-selected"));
+        Assert.Contains("Cramer", page.Find("[role=tabpanel]").TextContent, StringComparison.Ordinal);
+
+        page.Find("[role=tab][data-tab=Steps]").Click();
+        Assert.Equal(Ui.SolutionStepsComingSoon, page.Find(".solution-coming-soon").TextContent);
+    }
+
+    [Fact]
+    public void SolvedThenEdited_ShowsOutdatedMessage_CtrlEnterSolvesAgain()
+    {
+        Editor.Load(Services.GetRequiredService<ExampleLibrary>().Load("01-pojedyncza-petla.blok"), "Otwórz przykład 01");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+        page.Find(".editor-solve").Click();
+        Assert.Empty(page.FindAll(".solution-outdated"));
+
+        Element block = Editor.Diagram.Elements.OfType<BlockElement>().First();
+        page.InvokeAsync(() => Editor.Apply(diagram => diagram.MoveElement(block.Id, block.Position with { Y = block.Position.Y + 2 }), "przesuń"));
+        Assert.Equal(Ui.EditorSolutionOutdated, page.Find(".solution-outdated").TextContent);
+
+        Shortcuts shortcuts = Services.GetRequiredService<Shortcuts>();
+        page.InvokeAsync(() => shortcuts.OnKeyDown("Enter", ctrlKey: true, metaKey: false, shiftKey: false, isTextInput: false));
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".solution-outdated")));
     }
 
     [Fact]

@@ -14,6 +14,7 @@ public sealed class EditorPageTests : BunitContext
     {
         Services.AddScoped<BrowserApi>();
         Services.AddScoped<EditorState>();
+        Services.AddScoped<SolutionState>();
         Services.AddScoped<NotificationCenter>();
         Services.AddScoped<Shortcuts>();
         _module = JSInterop.SetupModule("./js/interop.js");

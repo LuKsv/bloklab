@@ -7,6 +7,7 @@
 @inject EditorState Editor
 @inject NotificationCenter Notifications
 @inject Shortcuts Shortcuts
+@inject SolutionState Solutions
 @inject NavigationManager Navigation
 
 <PageTitle>@Ui.EditorPageTitle</PageTitle>
@@ -70,29 +71,61 @@
                 <div class="solution-panel-content">
                     <div class="solve-row">
                         <button type="button" class="button-primary editor-solve" disabled="@(!Check.CanSolve)"
-                                title="@(Check.SolveBlockedReason ?? Ui.EditorSolve)" aria-describedby="solve-blocked-reason" @onclick="Solve">
-                            @Ui.EditorSolve
+                                title="@(Check.SolveBlockedReason ?? $"{Ui.EditorSolve} ({Ui.EditorSolveShortcut})")" aria-describedby="solve-blocked-reason" @onclick="Solve">
+                            @Ui.EditorSolve <kbd>@Ui.EditorSolveShortcut</kbd>
                         </button>
                         @if (Check.SolveBlockedReason is string reason)
                         {
                             <p id="solve-blocked-reason" class="solve-blocked-reason">@reason</p>
                         }
                     </div>
-                    @if (_solvedDiagram is not null && !ReferenceEquals(_solvedDiagram, Editor.Diagram))
+                    @if (Solutions.IsOutdated)
                     {
                         <p class="solution-outdated" role="status">@Ui.EditorSolutionOutdated</p>
                     }
-                    @if (_transfers.IsEmpty)
+                    @if (Solutions.Error is string solveError)
+                    {
+                        <p class="solution-error" role="alert">@solveError</p>
+                    }
+                    else if (Solutions.Transfers.IsEmpty)
                     {
                         <p>@Ui.EditorSolutionEmpty</p>
                     }
-                    @foreach (TransferSolutions transfer in _transfers)
+                    else
                     {
-                        <section class="editor-transfer" aria-label="@($"{Ui.EditorSolutionTransfer} {transfer.OutputName}/{transfer.InputName}")">
-                            <h3>@Ui.EditorSolutionTransfer @transfer.OutputName/@transfer.InputName</h3>
-                            <SolutionView Solution="transfer.Mason" />
-                            <SolutionView Solution="transfer.Equations" />
-                        </section>
+                        <div class="solution-tabs" role="tablist" aria-label="@Ui.SolutionTabsLabel">
+                            @foreach ((SolutionTab tab, string label) in SolutionTabs)
+                            {
+                                <button type="button" role="tab" id="@($"solution-tab-{tab}")" class="solution-tab" data-tab="@tab"
+                                        aria-selected="@(Solutions.Tab == tab ? "true" : "false")" aria-controls="solution-tab-panel"
+                                        tabindex="@(Solutions.Tab == tab ? "0" : "-1")"
+                                        @onclick="() => Solutions.Show(tab)" @onkeydown="TabKeyDown">@label</button>
+                            }
+                        </div>
+                        <div id="solution-tab-panel" class="solution-tab-panel" role="tabpanel" aria-labelledby="@($"solution-tab-{Solutions.Tab}")">
+                            @if (Solutions.Tab == SolutionTab.Result)
+                            {
+                                @foreach (TransferSolutions transfer in Solutions.Transfers)
+                                {
+                                    <section class="editor-transfer" aria-label="@($"{Ui.EditorSolutionTransfer} {transfer.OutputName}/{transfer.InputName}")">
+                                        <h3>@Ui.EditorSolutionTransfer @transfer.OutputName/@transfer.InputName</h3>
+                                        <MathView Node="transfer.Mason.Result" Block="true" Copyable="true" />
+                                    </section>
+                                }
+                                <p class="solution-verified-note">@Ui.SolutionResultVerified</p>
+                            }
+                            else if (Solutions.Tab == SolutionTab.Steps)
+                            {
+                                <p class="solution-coming-soon">@Ui.SolutionStepsComingSoon</p>
+                            }
+                            else
+                            {
+                                @foreach (TransferSolutions transfer in Solutions.Transfers)
+                                {
+                                    <SolutionView Solution="@(Solutions.Tab == SolutionTab.Mason ? transfer.Mason : transfer.Equations)" />
+                                }
+                            }
+                        </div>
                     }
                     <label for="solution-width">@Ui.EditorPanelWidthLabel</label>
                     <input id="solution-width" type="range" min="280" max="640" step="10" value="@_solutionWidth"
@@ -237,8 +270,13 @@
 
     private DiagramCheck? _check;
     private Diagram? _checkedDiagram;
-    private Diagram? _solvedDiagram;
-    private ImmutableArray<TransferSolutions> _transfers = [];
+    private static readonly (SolutionTab Tab, string Label)[] SolutionTabs =
+    [
+        (SolutionTab.Result, Ui.SolutionTabResult),
+        (SolutionTab.Steps, Ui.SolutionTabSteps),
+        (SolutionTab.Mason, Ui.SolutionTabMason),
+        (SolutionTab.Equations, Ui.SolutionTabEquations),
+    ];
 
     // Validation is recomputed only when the diagram itself changes (not on selection or tool changes).
     private DiagramCheck Check
@@ -267,6 +305,8 @@
     protected override void OnInitialized()
     {
         Editor.Changed += HandleEditorChanged;
+        Shortcuts.Register(SolveShortcutId, "Enter", Ui.ShortcutSolve, () => _ = InvokeAsync(SolveAndRender), requiresControlOrMeta: true, group: ShortcutGroup.Solving);
+        Solutions.Changed += HandleSolutionsChanged;
         Shortcuts.Register(TextViewShortcutId, "e", Ui.ShortcutTextView, () => _ = InvokeAsync(ToggleScriptAndRender), requiresControlOrMeta: true, group: ShortcutGroup.View);
         foreach ((string id, string keys, string description, ShortcutGroup group) in CanvasShortcuts)
         {
@@ -275,6 +315,15 @@
     }
 
     private const string TextViewShortcutId = "editor-text-view";
+    private const string SolveShortcutId = "editor-solve";
+
+    private void SolveAndRender()
+    {
+        Solve();
+        StateHasChanged();
+    }
+
+    private void HandleSolutionsChanged(object? sender, EventArgs args) => _ = InvokeAsync(StateHasChanged);
 
     // Keys handled by DiagramCanvas itself (only while the canvas has focus); listed so the help shows them.
     private static readonly (string Id, string Keys, string Description, ShortcutGroup Group)[] CanvasShortcuts =
@@ -308,13 +357,28 @@
 
     private void Solve()
     {
-        if (!Check.CanSolve)
+        if (Check.CanSolve)
         {
-            return;
+            Solutions.Solve();
+            if (!_solutionVisible)
+            {
+                _solutionVisible = true;
+            }
         }
+    }
 
-        _solvedDiagram = Editor.Diagram;
-        _transfers = TransferSolutions.SolveAll(Editor.Diagram);
+    private void TabKeyDown(KeyboardEventArgs args)
+    {
+        int index = Array.FindIndex(SolutionTabs, item => item.Tab == Solutions.Tab);
+        int next = args.Key switch
+        {
+            "ArrowRight" => (index + 1) % SolutionTabs.Length,
+            "ArrowLeft" => (index + SolutionTabs.Length - 1) % SolutionTabs.Length,
+            "Home" => 0,
+            "End" => SolutionTabs.Length - 1,
+            _ => index,
+        };
+        Solutions.Show(SolutionTabs[next].Tab);
     }
 
     private void SelectIssue(Issue issue) => Editor.SetSelection(issue.ElementIds);
@@ -363,6 +427,8 @@
     {
         Editor.Changed -= HandleEditorChanged;
         Shortcuts.Unregister(TextViewShortcutId);
+        Shortcuts.Unregister(SolveShortcutId);
+        Solutions.Changed -= HandleSolutionsChanged;
         foreach ((string id, _, _, _) in CanvasShortcuts)
         {
             Shortcuts.Unregister(id);

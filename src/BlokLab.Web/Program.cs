@@ -10,6 +10,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddScoped<BrowserApi>();
 builder.Services.AddScoped<Shortcuts>();
 builder.Services.AddScoped<EditorState>();
+builder.Services.AddScoped<SolutionState>();
 builder.Services.AddScoped<NotificationCenter>();
 builder.Services.AddSingleton<ExampleLibrary>();
 

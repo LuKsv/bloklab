@@ -16,7 +16,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: `SolutionView` dla dowolnego `Solution`: tytuł, numerowane kroki (tytuł, treść, wzory), wynik, ostrzeżenia, „zgodne metody”.
   Gotowe, gdy: test bUnit dla rozwiązania z MAS-010.
 
-- [ ] **SOL-004** Panel rozwiązania i przycisk Rozwiąż — M3 — po: WEB-014, MOD-006, SOL-003
+- [x] **SOL-004** Panel rozwiązania i przycisk Rozwiąż — M3 — po: WEB-014, MOD-006, SOL-003
   Zrób: panel z zakładkami (Wynik, Krok po kroku, Mason, Równania), przycisk „Rozwiąż” (Ctrl+Enter); `SolutionState` (czyste C#): uruchamia solvery, trzyma wyniki, unieważnia je po zmianie schematu („Schemat się zmienił: rozwiąż ponownie”).
   Gotowe, gdy: testy `SolutionState`. Sprawdź: zmiana schematu po rozwiązaniu pokazuje komunikat.
 

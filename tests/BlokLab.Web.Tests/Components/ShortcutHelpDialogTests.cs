@@ -14,6 +14,7 @@ public class ShortcutHelpDialogTests : BunitContext
     {
         Services.AddScoped<BrowserApi>();
         Services.AddScoped<EditorState>();
+        Services.AddScoped<SolutionState>();
         Services.AddScoped<Shortcuts>();
         Services.AddScoped<NotificationCenter>();
         var module = JSInterop.SetupModule("./js/interop.js");

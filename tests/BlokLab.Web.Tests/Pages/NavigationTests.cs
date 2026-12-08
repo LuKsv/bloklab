@@ -12,6 +12,7 @@ public sealed class NavigationTests : BunitContext
     {
         Services.AddScoped<BrowserApi>();
         Services.AddScoped<EditorState>();
+        Services.AddScoped<SolutionState>();
         Services.AddScoped<Shortcuts>();
         Services.AddScoped<NotificationCenter>();
         Services.AddSingleton<ExampleLibrary>();

@@ -12,6 +12,7 @@ public sealed class ExamplesPageTests : BunitContext
     public ExamplesPageTests()
     {
         Services.AddScoped<EditorState>();
+        Services.AddScoped<SolutionState>();
         Services.AddSingleton<ExampleLibrary>();
     }
 

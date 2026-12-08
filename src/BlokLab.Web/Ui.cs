@@ -192,6 +192,16 @@ public static class Ui
     public const string EditorCanvasZoomIn = "Powiększ widok";
     public const string EditorCanvasZoomOut = "Pomniejsz widok";
     public const string EditorSolutionLabel = "Rozwiązanie";
+    public const string SolutionTabsLabel = "Widok rozwiązania";
+    public const string SolutionTabResult = "Wynik";
+    public const string SolutionTabSteps = "Krok po kroku";
+    public const string SolutionTabMason = "Mason";
+    public const string SolutionTabEquations = "Równania";
+    public const string SolutionStepsComingSoon = "Rozwiązanie przez przekształcenia schematu (z rysunkiem po każdym kroku) pojawi się w kolejnej wersji. Do tego czasu zobacz zakładki „Mason” i „Równania”.";
+    public const string SolutionResultVerified = "Wynik sprawdzony dwiema metodami: wzorem Masona i równaniami (Cramer).";
+    public const string SolutionInconsistent = "Dwie metody dały różne wyniki, więc nie pokazujemy żadnego. To błąd programu: zgłoś go i dołącz schemat (widok tekstowy, Ctrl+E).";
+    public const string ShortcutSolve = "Rozwiąż schemat";
+    public const string EditorSolveShortcut = "Ctrl+Enter";
     public const string EditorCollapseSolution = "Zwiń panel rozwiązania";
     public const string EditorExpandSolution = "Rozwiń panel rozwiązania";
     public const string EditorSolutionEmpty = "Narysuj schemat albo otwórz przykład, a potem kliknij „Rozwiąż”.";

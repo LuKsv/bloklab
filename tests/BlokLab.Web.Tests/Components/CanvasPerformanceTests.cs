@@ -17,6 +17,7 @@ public sealed class CanvasPerformanceTests : BunitContext
         _output = output;
         Services.AddScoped<BrowserApi>();
         Services.AddScoped<EditorState>();
+        Services.AddScoped<SolutionState>();
         Services.AddScoped<NotificationCenter>();
         var module = JSInterop.SetupModule("./js/interop.js");
         module.Setup<ElementSize>("getElementSize", _ => true).SetResult(new ElementSize(1200, 800));

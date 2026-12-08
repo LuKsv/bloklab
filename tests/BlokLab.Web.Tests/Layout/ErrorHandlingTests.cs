@@ -15,6 +15,7 @@ public class ErrorHandlingTests : BunitContext
     {
         Services.AddScoped<BrowserApi>();
         Services.AddScoped<EditorState>();
+        Services.AddScoped<SolutionState>();
         Services.AddScoped<Shortcuts>();
         Services.AddScoped<NotificationCenter>();
         var Module = JSInterop.SetupModule("./js/interop.js");
