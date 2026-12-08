@@ -1,0 +1,123 @@
+@using System.Collections.Immutable
+@using BlokLab.Engine.Diagrams
+@using BlokLab.Engine.Diagrams.Script
+@using BlokLab.Web.State
+@implements IDisposable
+@inject EditorState Editor
+
+<section class="script-view" aria-label="@Ui.EditorScriptLabel">
+    <header class="script-view-header">
+        <h2>@Ui.EditorScriptLabel</h2>
+        <button type="button" class="script-view-close" aria-label="@Ui.EditorScriptClose" title="@Ui.EditorScriptClose" @onclick="OnClose">×</button>
+    </header>
+    <p class="script-view-help">@Ui.EditorScriptHelp</p>
+    <textarea class="script-view-text" spellcheck="false" rows="8" aria-label="@Ui.EditorScriptLabel"
+              aria-invalid="@(!_errors.IsEmpty ? "true" : "false")"
+              value="@_text" @oninput="TextChanged"></textarea>
+    @if (!_errors.IsEmpty)
+    {
+        <div class="script-view-errors" role="alert">
+            <strong>@Ui.EditorScriptErrorsTitle</strong>
+            <ul>
+                @foreach (BlokScriptDiagnostic error in _errors)
+                {
+                    <li>@error.Message</li>
+                }
+            </ul>
+        </div>
+    }
+</section>
+
+@code {
+    private string _text = "";
+    private ImmutableArray<BlokScriptDiagnostic> _errors = [];
+    private Diagram? _fromText;
+    private bool _userEditing;
+    private CancellationTokenSource? _debounce;
+
+    /// <summary>Called when the user closes the panel.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    /// <summary>Quiet time after typing before the text is applied to the drawing.</summary>
+    [Parameter]
+    public int DebounceMilliseconds { get; set; } = 500;
+
+    protected override void OnInitialized()
+    {
+        _text = ScriptSync.ToText(Editor.Diagram);
+        Editor.Changed += HandleEditorChanged;
+    }
+
+    public void Dispose()
+    {
+        Editor.Changed -= HandleEditorChanged;
+        _debounce?.Cancel();
+        _debounce?.Dispose();
+    }
+
+    private async Task TextChanged(ChangeEventArgs args)
+    {
+        _text = args.Value?.ToString() ?? "";
+        _userEditing = true;
+        _debounce?.Cancel();
+        _debounce?.Dispose();
+        _debounce = new CancellationTokenSource();
+        CancellationToken token = _debounce.Token;
+        try
+        {
+            await Task.Delay(DebounceMilliseconds, token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        ApplyText();
+    }
+
+    private void ApplyText()
+    {
+        _userEditing = false;
+        ScriptSyncResult result = ScriptSync.FromText(Editor.Diagram, _text);
+        _errors = result.Errors;
+        if (result.Diagram is not Diagram diagram)
+        {
+            StateHasChanged();
+            return;
+        }
+
+        // Nothing to do when the text describes the drawing as it already is.
+        if (ScriptSync.ToText(diagram) == ScriptSync.ToText(Editor.Diagram) && SamePlaces(diagram, Editor.Diagram))
+        {
+            StateHasChanged();
+            return;
+        }
+
+        _fromText = diagram;
+        Editor.Apply(_ => diagram, Ui.EditorScriptHistoryDescription);
+        StateHasChanged();
+    }
+
+    private void HandleEditorChanged(object? sender, EventArgs args)
+    {
+        // A change that came from this text keeps the user's own wording; any other change rewrites the text,
+        // unless the user is in the middle of typing.
+        if (ReferenceEquals(Editor.Diagram, _fromText) || _userEditing)
+        {
+            return;
+        }
+
+        string text = ScriptSync.ToText(Editor.Diagram);
+        if (text != _text)
+        {
+            _text = text;
+            _errors = [];
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private static bool SamePlaces(Diagram first, Diagram second) =>
+        first.Elements.Length == second.Elements.Length
+        && first.Elements.All(element => second.FindByName(element.Name) is Element other && other.Position == element.Position);
+}

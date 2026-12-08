@@ -92,7 +92,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: niepodłączone porty pulsują na czerwono, lista problemów w pasku dolnym, klik w problem zaznacza element; „Rozwiąż” nieaktywne przy błędach (z podpowiedzią dlaczego).
   Gotowe, gdy: test bUnit. Sprawdź: usuń przewód i zobacz komunikat.
 
-- [ ] **EDI-023** Widok tekstowy (BlokScript) — M3 — po: EDI-022, DSL-007, LAY-006
+- [x] **EDI-023** Widok tekstowy (BlokScript) — M3 — po: EDI-022, DSL-007, LAY-006
   Zrób: panel z tekstem (Ctrl+E): rysunek → tekst na żywo; tekst → rysunek po 500 ms bez pisania (pozycje elementów o tych samych nazwach zachowane, nowe układane auto-układem); błędy parsera z numerami linii.
   Gotowe, gdy: testy synchronizacji. Sprawdź: dopisz w tekście `P1 -> H2 -> -S1` i zobacz nowe sprzężenie.
 

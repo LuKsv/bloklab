@@ -13,11 +13,14 @@ public sealed class EditorValidationTests : BunitContext
         Services.AddScoped<BrowserApi>();
         Services.AddScoped<EditorState>();
         Services.AddScoped<NotificationCenter>();
+        Services.AddScoped<Shortcuts>();
         Services.AddSingleton<ExampleLibrary>();
         Bunit.BunitJSModuleInterop module = JSInterop.SetupModule("./js/interop.js");
         module.Setup<string?>("getStorageItem", _ => true).SetResult(null);
         module.Setup<ElementSize>("getElementSize", _ => true).SetResult(new ElementSize(800, 600));
         module.SetupVoid("setStorageItem", _ => true).SetVoidResult();
+        module.SetupVoid("registerShortcuts", _ => true).SetVoidResult();
+        module.SetupVoid("unregisterShortcuts", _ => true).SetVoidResult();
     }
 
     private EditorState Editor => Services.GetRequiredService<EditorState>();

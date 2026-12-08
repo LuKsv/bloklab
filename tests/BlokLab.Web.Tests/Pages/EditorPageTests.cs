@@ -15,10 +15,13 @@ public sealed class EditorPageTests : BunitContext
         Services.AddScoped<BrowserApi>();
         Services.AddScoped<EditorState>();
         Services.AddScoped<NotificationCenter>();
+        Services.AddScoped<Shortcuts>();
         _module = JSInterop.SetupModule("./js/interop.js");
         _module.Setup<string?>("getStorageItem", _ => true).SetResult(null);
         _module.Setup<ElementSize>("getElementSize", _ => true).SetResult(new ElementSize(800, 600));
         _module.SetupVoid("setStorageItem", _ => true).SetVoidResult();
+        _module.SetupVoid("registerShortcuts", _ => true).SetVoidResult();
+        _module.SetupVoid("unregisterShortcuts", _ => true).SetVoidResult();
     }
 
     [Fact]
@@ -146,5 +149,31 @@ public sealed class EditorPageTests : BunitContext
 
         Assert.Equal("2", Assert.IsType<BlockElement>(editor.Diagram.Elements[0]).Value);
         Assert.NotEmpty(page.FindAll(".element-property-error"));
+    }
+
+    [Fact]
+    public void TextButton_TogglesScriptViewWithCurrentDiagram()
+    {
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+        Assert.Empty(page.FindAll(".script-view"));
+
+        page.Find(".script-toggle").Click();
+        Assert.Single(page.FindAll(".script-view"));
+        Assert.Equal("true", page.Find(".script-toggle").GetAttribute("aria-pressed"));
+
+        page.Find(".script-view-close").Click();
+        Assert.Empty(page.FindAll(".script-view"));
+    }
+
+    [Fact]
+    public void CtrlE_IsRegisteredAsShortcutAndTogglesScriptView()
+    {
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+        Shortcuts shortcuts = Services.GetRequiredService<Shortcuts>();
+
+        Assert.Contains(shortcuts.Actions, action => action.Key == "e" && action.RequiresControlOrMeta);
+        page.InvokeAsync(() => shortcuts.OnKeyDown("e", ctrlKey: true, metaKey: false, shiftKey: false, isTextInput: false));
+
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".script-view")));
     }
 }

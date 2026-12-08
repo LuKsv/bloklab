@@ -35,7 +35,8 @@
     font-size: 1rem;
 }
 
-.palette-tool {
+.palette-tool,
+.script-toggle {
     display: flex;
     align-items: center;
     width: 100%;
@@ -51,7 +52,8 @@
     cursor: pointer;
 }
 
-.palette-tool[aria-pressed="true"] {
+.palette-tool[aria-pressed="true"],
+.script-toggle[aria-pressed="true"] {
     border-color: var(--bl-accent);
     background: color-mix(in srgb, var(--bl-accent) 10%, var(--bl-surface));
 }
@@ -60,7 +62,8 @@
     flex: 1;
 }
 
-.palette-tool kbd {
+.palette-tool kbd,
+.script-toggle kbd {
     padding: 0 var(--bl-space-1);
     border: 1px solid var(--bl-border);
     border-radius: var(--bl-radius);

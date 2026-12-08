@@ -1,10 +1,12 @@
 @page "/"
 @using System.Collections.Immutable
 @using BlokLab.Web.Components.Solution
+@using BlokLab.Web.Components.Editor
 @implements IDisposable
 @inject BrowserApi Browser
 @inject EditorState Editor
 @inject NotificationCenter Notifications
+@inject Shortcuts Shortcuts
 
 <PageTitle>@Ui.EditorPageTitle</PageTitle>
 
@@ -33,6 +35,9 @@
             <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolBranchHint" aria-pressed="@(Editor.Tool == EditorTool.AddBranch ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBranch)" @ondragstart="() => ChooseTool(EditorTool.AddBranch)">
                 <img class="palette-icon" src="icons/branch.svg" alt="" aria-hidden="true" />
                 <span class="palette-tool-label">@Ui.EditorToolBranch</span><kbd>@Ui.EditorToolBranchShortcut</kbd>
+            </button>
+            <button type="button" class="script-toggle" title="@Ui.EditorScriptToggleHint" aria-pressed="@(_scriptVisible ? "true" : "false")" @onclick="ToggleScript">
+                <span class="palette-tool-label">@Ui.EditorScriptToggle</span><kbd>@Ui.EditorScriptToggleShortcut</kbd>
             </button>
         </aside>
 
@@ -82,6 +87,11 @@
             }
         </aside>
     </div>
+
+    @if (_scriptVisible)
+    {
+        <ScriptView OnClose="ToggleScript" />
+    }
 
     <footer class="editor-status-bar">
         @if (SelectedElement is Element selectedElement)
@@ -227,7 +237,23 @@
         }
     }
 
-    protected override void OnInitialized() => Editor.Changed += HandleEditorChanged;
+    private bool _scriptVisible;
+
+    protected override void OnInitialized()
+    {
+        Editor.Changed += HandleEditorChanged;
+        Shortcuts.Register(TextViewShortcutId, "e", Ui.ShortcutTextView, () => _ = InvokeAsync(ToggleScriptAndRender), requiresControlOrMeta: true);
+    }
+
+    private const string TextViewShortcutId = "editor-text-view";
+
+    private void ToggleScript() => _scriptVisible = !_scriptVisible;
+
+    private void ToggleScriptAndRender()
+    {
+        ToggleScript();
+        StateHasChanged();
+    }
 
     private void Solve()
     {
@@ -254,6 +280,15 @@
 
         try
         {
+            await Shortcuts.AttachAsync(Browser);
+        }
+        catch (JSException)
+        {
+            // Without the browser listener the shortcut is unavailable; the "Tekst" button still works.
+        }
+
+        try
+        {
             string? storedWidth = await Browser.GetStorageItemAsync(WidthStorageKey);
             if (int.TryParse(storedWidth, NumberStyles.Integer, CultureInfo.InvariantCulture, out int width)
                 && width is >= MinimumSolutionWidth and <= MaximumSolutionWidth)
@@ -268,7 +303,11 @@
         }
     }
 
-    public void Dispose() => Editor.Changed -= HandleEditorChanged;
+    public void Dispose()
+    {
+        Editor.Changed -= HandleEditorChanged;
+        Shortcuts.Unregister(TextViewShortcutId);
+    }
 
     private void ChooseTool(EditorTool tool) => Editor.SetTool(tool);
 

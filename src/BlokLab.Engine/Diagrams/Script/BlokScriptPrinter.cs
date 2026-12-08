@@ -7,7 +7,12 @@ namespace BlokLab.Engine.Diagrams.Script;
 public static class BlokScriptPrinter
 {
     /// <summary>Prints declarations, main paths, remaining connection chains, values and expected transfers deterministically.</summary>
-    public static string Print(Diagram diagram)
+    public static string Print(Diagram diagram) => Print(diagram, includePositions: true);
+
+    /// <summary>Prints the diagram; without positions the <c>@Name x,y</c> lines are left out (for a readable text view).</summary>
+    /// <param name="diagram">Diagram to print.</param>
+    /// <param name="includePositions">Whether to append element positions and orientations.</param>
+    public static string Print(Diagram diagram, bool includePositions)
     {
         ArgumentNullException.ThrowIfNull(diagram);
         List<string> lines = [];
@@ -87,7 +92,7 @@ public static class BlokScriptPrinter
             lines.Add($"oczekiwane {expectation.OutputName}/{expectation.InputName} = {expectation.Expression}");
         }
 
-        bool hasLayout = diagram.Elements.Any(element => element.Position != default || OrientationOf(element) != Orientation.Right);
+        bool hasLayout = includePositions && diagram.Elements.Any(element => element.Position != default || OrientationOf(element) != Orientation.Right);
         if (hasLayout)
         {
             foreach (Element element in diagram.Elements.OrderBy(item => item.Name, StringComparer.Ordinal))
