@@ -151,7 +151,16 @@
                             {
                                 @foreach (TransferSolutions transfer in Solutions.Transfers)
                                 {
-                                    <SolutionView Solution="transfer.Equations" OnRefHover="HighlightReference" />
+                                    <section class="equations-pair" aria-label="@string.Format(Ui.SolutionEquationsPair, $"{transfer.OutputName}/{transfer.InputName}")">
+                                        @if (transfer.Substitution is not null)
+                                        {
+                                            <SolutionView Solution="transfer.Substitution" OnRefHover="HighlightReference" />
+                                        }
+                                        <details class="cramer-details" open="@(transfer.Substitution is null)">
+                                            <summary>@Ui.SolutionCramerSummary</summary>
+                                            <SolutionView Solution="transfer.Equations" OnRefHover="HighlightReference" />
+                                        </details>
+                                    </section>
                                 }
                             }
                         </div>

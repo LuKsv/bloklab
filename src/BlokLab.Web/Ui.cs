@@ -216,6 +216,8 @@ public static class Ui
     public const string MasonLoopPrefix = "L";
     public const string MasonDeltaSymbol = "Δ";
     public const string MasonSingular = "Układ osobliwy: Δ = 0.";
+    public const string SolutionCramerSummary = "Wzory Cramera (macierz układu równań)";
+    public const string SolutionEquationsPair = "Równania dla pary {0}";
     public const string SolutionResultVerified = "Wynik sprawdzony dwiema metodami: wzorem Masona i równaniami (Cramer).";
     public const string SolutionInconsistent = "Dwie metody dały różne wyniki, więc nie pokazujemy żadnego. To błąd programu: zgłoś go i dołącz schemat (widok tekstowy, Ctrl+E).";
     public const string ShortcutSolve = "Rozwiąż schemat";

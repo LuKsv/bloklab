@@ -138,4 +138,28 @@ public sealed class SolutionResultTabTests : BunitContext
         Assert.Empty(editor.Highlights);
         Assert.NotEmpty(page.FindAll(".mason-view .math-view"));
     }
+
+    [Fact]
+    public void Example06_EquationsTab_ShowsSubstitutionPerPairAndCollapsedCramer()
+    {
+        IRenderedComponent<EditorPage> page = SolveExample("06-zaklocenie.blok");
+
+        page.Find("[role=tab][data-tab=Equations]").Click();
+
+        var pairs = page.FindAll(".equations-pair");
+        Assert.Equal(
+            [string.Format(Ui.SolutionEquationsPair, "Y/U"), string.Format(Ui.SolutionEquationsPair, "Y/Z")],
+            pairs.Select(pair => pair.GetAttribute("aria-label")));
+        foreach (var pair in pairs)
+        {
+            string[] stepTitles = [.. pair.QuerySelectorAll(":scope > .solution-view .solution-step h3").Select(title => title.TextContent)];
+            Assert.Contains(stepTitles, title => title.Contains("Równania sygnałów", StringComparison.Ordinal));
+            Assert.True(stepTitles.Length >= 3, string.Join(" | ", stepTitles));
+
+            var cramer = pair.QuerySelector("details.cramer-details")!;
+            Assert.False(cramer.HasAttribute("open"));
+            Assert.Equal(Ui.SolutionCramerSummary, cramer.QuerySelector("summary")!.TextContent);
+            Assert.Contains("<mtable", cramer.InnerHtml, StringComparison.Ordinal);
+        }
+    }
 }

@@ -32,7 +32,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: ścieżki i pętle (najechanie = podświetlenie całej ścieżki lub pętli na schemacie), pętle niestykające się, Δ, Δk, wynik.
   Gotowe, gdy: test bUnit. Sprawdź: przykład 07, najedź na każdą pętlę.
 
-- [ ] **SOL-008** Zakładka Równania — M3 — po: SOL-005, ROW-006, ROW-007
+- [x] **SOL-008** Zakładka Równania — M3 — po: SOL-005, ROW-006, ROW-007
   Zrób: równania sygnałów, podstawianie krok po kroku, rozwijana sekcja „Wzory Cramera” z macierzą.
   Gotowe, gdy: test bUnit. Sprawdź: przykład 06.
 
