@@ -104,9 +104,10 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: zrzuty Forms i strony obok siebie dla przykładów 01 i 07 (Ogata) w obu motywach przy natywnej skali ekranu (100% albo 125%), poprawki znalezionych niezgodności (kolory, napisy, wzory, ucinanie treści), zrzuty Forms w `docs/img/winforms/` i w README.
   Gotowe, gdy: punkty 1 i 3 listy §9.5 odhaczone dla tej skali (wpis w commicie), testy zielone. Sprawdź: porównaj zrzuty z README ze stroną.
 
-- [ ] **WIN-026** Skala 150% i 200% oraz przeniesienie okna między monitorami (wymaga użytkownika) — M3 — po: WIN-025
+- [!] **WIN-026** Skala 150% i 200% oraz przeniesienie okna między monitorami (wymaga użytkownika) — M3 — po: WIN-025
   Zrób: przegląd okna przy 150% i 200% na prawdziwym monitorze (ustawienia ekranu Windows) i po przeciągnięciu okna na monitor z inną skalą; poprawki (czcionki ustawione wprost, menu, paski narzędzi i stanu mają rosnąć razem z resztą okna), zrzuty 150/200% w `docs/img/winforms/`.
   Gotowe, gdy: punkty 2, 4 i 5 listy §9.5 odhaczone (wpis w commicie). Sprawdź: uruchom okno przy 150% i 200%.
+  Blokada: ten komputer ma ekran 125%; zmiana skali symulowana komunikatem WM_DPICHANGED zostawia menu, paski i nagłówki z czcionką ustawioną wprost w starym rozmiarze, a tego nie da się odróżnić od prawdziwego działania bez monitora 150%/200%. Potrzebne: uruchomienie okna przez użytkownika przy 150% i 200% (Ustawienia → Ekran → Skala) i zrzuty albo opis, co się rozjeżdża.
 
 - [ ] **WIN-024** Szlif wyglądu wersji 0.1 (przegląd bliźniaczy) — M3 — po: WIN-010, WIN-025, WIN-026
   Zrób: przegląd całego okna według docs/UX.md §9.5: zrzuty Forms i strony obok siebie dla przykładów 01, 07 i Ogaty (oba motywy, skala 100/150/200%), poprawki niezgodności (kolory, odstępy, ikony, napisy, wzory), migotanie, kolejność fokusu, puste stany z docs/UX.md §6. Zapisz zrzuty w `docs/img/winforms/` i dodaj je do README.
