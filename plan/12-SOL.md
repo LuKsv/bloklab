@@ -36,7 +36,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: równania sygnałów, podstawianie krok po kroku, rozwijana sekcja „Wzory Cramera” z macierzą.
   Gotowe, gdy: test bUnit. Sprawdź: przykład 06.
 
-- [ ] **SOL-009** Komunikaty i przypadki brzegowe — M3 — po: SOL-005
+- [x] **SOL-009** Komunikaty i przypadki brzegowe — M3 — po: SOL-005
   Zrób: Δ = 0, brak ścieżki (wynik 0), schemat z błędami (lista, klik → element), bardzo długie wzory (przewijanie poziome, bez rozjeżdżania panelu).
   Gotowe, gdy: testy bUnit dla każdego przypadku.
 

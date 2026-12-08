@@ -84,6 +84,21 @@
                     {
                         <p class="solution-outdated" role="status">@Ui.EditorSolutionOutdated</p>
                     }
+                    @if (!Check.IsEmpty && !Check.CanSolve)
+                    {
+                        <section class="solution-issues" aria-label="@Ui.EditorIssuesLabel">
+                            <p>@Ui.SolutionIssuesTitle</p>
+                            <ul>
+                                @foreach (Issue issue in Check.Issues.Where(item => item.Severity == IssueSeverity.Error))
+                                {
+                                    <li>
+                                        <button type="button" class="solution-issue" title="@string.Format(Ui.EditorIssueSelect, issue.Message)"
+                                                @onclick="() => SelectIssue(issue)">@issue.Message</button>
+                                    </li>
+                                }
+                            </ul>
+                        </section>
+                    }
                     @if (Solutions.Error is string solveError)
                     {
                         <p class="solution-error" role="alert">@solveError</p>
@@ -117,8 +132,15 @@
                                     </div>
                                 }
                                 <section class="editor-transfer solution-result" aria-label="@($"{Ui.EditorSolutionTransfer} {pair.OutputName}/{pair.InputName}")">
-                                    <h3>@Ui.SolutionResultSymbolic</h3>
-                                    <MathView Node="@(pair.Equation ?? pair.Mason.Result)" Block="true" Copyable="true" />
+                                    @if (pair.Equation is MathNode equation)
+                                    {
+                                        <h3>@Ui.SolutionResultSymbolic</h3>
+                                        <MathView Node="equation" Block="true" Copyable="true" />
+                                    }
+                                    else
+                                    {
+                                        <p class="solution-singular" role="status">@Ui.SolutionSingular</p>
+                                    }
                                     @if (pair.EquationWithValues is MathNode withValues)
                                     {
                                         <h3>@Ui.SolutionResultWithValues</h3>
@@ -127,6 +149,15 @@
                                         </div>
                                     }
                                 </section>
+                                @if (!pair.Mason.Warnings.IsEmpty)
+                                {
+                                    <ul class="solution-result-warnings" role="status">
+                                        @foreach (string warning in pair.Mason.Warnings)
+                                        {
+                                            <li>@warning</li>
+                                        }
+                                    </ul>
+                                }
                                 <p class="solution-verified-note">@Ui.SolutionResultVerified</p>
                             }
                             else if (Solutions.Tab == SolutionTab.Steps)

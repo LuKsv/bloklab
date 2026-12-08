@@ -463,3 +463,39 @@
     cursor: pointer;
     font-weight: 600;
 }
+
+.solution-singular,
+.solution-result-warnings {
+    padding: var(--bl-space-2);
+    border-left: 4px solid var(--bl-hl-affected);
+    background: color-mix(in srgb, var(--bl-hl-affected) 8%, transparent);
+    font-size: 0.9rem;
+}
+
+.solution-result-warnings {
+    margin: var(--bl-space-2) 0;
+    padding-left: var(--bl-space-4);
+}
+
+.solution-issues ul {
+    margin: 0;
+    padding-left: var(--bl-space-4);
+}
+
+.solution-issue {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--bl-accent);
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Long formulas scroll sideways inside the panel instead of widening it. */
+.solution-tab-panel {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+}

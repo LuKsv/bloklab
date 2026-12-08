@@ -66,10 +66,21 @@ public static class MasonSolver
         }
 
         RationalFunction result = new(numerator, delta.Polynomial);
-        MasonResult solved = new(source.Name, sink.Element!.Name, paths, loops, nonTouching, delta, deltaK, result, null);
+        RationalFunction? withValues = MasonValueSubstitutor.Substitute(result, diagram);
+        MasonResult solved = new(
+            source.Name,
+            sink.Element!.Name,
+            paths,
+            loops,
+            nonTouching,
+            delta,
+            deltaK,
+            result,
+            withValues is null ? MasonValueSubstitutor.SingularAfterSubstitutionMessage : null);
         return solved with
         {
-            ValueSubstitutedResult = MasonValueSubstitutor.Substitute(result, diagram),
+            ValueSubstitutedResult = withValues,
+            IsSingularAfterSubstitution = withValues is null,
             Graph = graph,
         };
     }

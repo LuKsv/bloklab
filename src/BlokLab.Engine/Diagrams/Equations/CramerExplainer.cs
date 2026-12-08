@@ -43,7 +43,14 @@ public static class CramerExplainer
             return new Solution(title, "Wzory Cramera", steps, new MathNode.Text("Układ osobliwy"), [SingularMessage]);
         }
 
-        RationalFunction withValues = MasonValueSubstitutor.Substitute(transfer, diagram)!;
+        RationalFunction? substituted = MasonValueSubstitutor.Substitute(transfer, diagram);
+        if (substituted is null)
+        {
+            steps.Add(new SolutionStep(steps.Count + 1, "Wynik", "cramer.singular", new RichTextBuilder().AddText(MasonValueSubstitutor.SingularAfterSubstitutionMessage).Build()));
+            return new Solution(title, "Wzory Cramera", steps, new MathNode.Text("Układ osobliwy"), [MasonValueSubstitutor.SingularAfterSubstitutionMessage]);
+        }
+
+        RationalFunction withValues = substituted;
         MathNode input = SignalEquationDisplayBuilder.SignalNode(inputName);
         MathNode output = SignalEquationDisplayBuilder.SignalNode(outputName);
         MathNode ratio = new MathNode.Fraction(output, input);

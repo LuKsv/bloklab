@@ -30,7 +30,7 @@ public static class MasonExplainer
         steps.Add(ExplainDeltaK(result.DeltaK));
         steps.Add(ExplainResult(result, nodes));
 
-        MathNode finalResult = result.IsSingular
+        MathNode finalResult = result.IsSingular || result.IsSingularAfterSubstitution
             ? new MathNode.Text("Układ osobliwy")
             : DisplayBuilder.FromRational(result.ValueSubstitutedResult ?? result.Result!);
         string title = string.IsNullOrWhiteSpace(diagram.Title)

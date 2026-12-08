@@ -59,7 +59,14 @@ public static class SubstitutionSolver
         }
 
         RationalFunction transfer = elimination.Transfer(output, out MathNode? collected);
-        RationalFunction withValues = MasonValueSubstitutor.Substitute(transfer, diagram)!;
+        RationalFunction? substituted = MasonValueSubstitutor.Substitute(transfer, diagram);
+        if (substituted is null)
+        {
+            steps.Add(new SolutionStep(steps.Count + 1, "Wynik", "substitution.singular", new RichTextBuilder().AddText(MasonValueSubstitutor.SingularAfterSubstitutionMessage).Build()));
+            return new Solution(title, Method, steps, new MathNode.Text("Układ osobliwy"), [MasonValueSubstitutor.SingularAfterSubstitutionMessage]);
+        }
+
+        RationalFunction withValues = substituted;
         steps.Add(ExplainResult(steps.Count + 1, inputName, outputName, transfer, withValues, collected));
         string[] warnings = transfer.IsZero ? [$"Sygnał {inputName} nie wpływa na {outputName}, więc transmitancja wynosi 0."] : [];
         return new Solution(title, Method, steps, DisplayBuilder.FromRational(withValues), warnings);

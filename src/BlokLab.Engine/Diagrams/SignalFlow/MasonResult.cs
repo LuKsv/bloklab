@@ -32,4 +32,7 @@ public sealed record MasonResult(
 
     /// <summary>Transfer after substituting assigned block and parameter values; unassigned symbols remain.</summary>
     public RationalFunction? ValueSubstitutedResult { get; init; }
+
+    /// <summary>Whether the symbolic result exists but Δ becomes zero after substituting the block values.</summary>
+    public bool IsSingularAfterSubstitution { get; init; }
 }

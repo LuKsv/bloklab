@@ -59,7 +59,9 @@ math {
 }
 
 .math-block {
+    max-width: 100%;
     margin: var(--bl-space-4) 0;
+    overflow-x: auto;
     text-align: center;
 }
 
