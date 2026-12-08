@@ -117,7 +117,14 @@ public static class Ui
     // Navigation pages
     public const string ExamplesPageTitle = "Przykłady · BlokLab";
     public const string ExamplesHeading = "Przykłady schematów";
-    public const string ExamplesLead = "Galeria przykładów będzie dostępna w kolejnych krokach rozwoju edytora.";
+    public const string ExamplesLead = "Gotowe schematy z rozwiązaniami. Otwórz przykład, a schemat pojawi się w edytorze, ułożony automatycznie.";
+    public const string ExamplesListLabel = "Lista przykładów";
+    public const string ExamplesOpen = "Otwórz";
+    public const string ExamplesOpenLabel = "Otwórz przykład {0}: {1}";
+    public const string ExamplesHistoryDescription = "Otwórz przykład {0}";
+    public const string ExamplesConfirmQuestion = "Bieżący schemat ma niezapisane zmiany. Otworzyć przykład {0} „{1}” zamiast niego? Zmianę można cofnąć (Ctrl+Z).";
+    public const string ExamplesConfirmOpen = "Otwórz przykład";
+    public const string ExamplesConfirmCancel = "Zostaw mój schemat";
     public const string HelpPageTitle = "Pomoc · BlokLab";
     public const string HelpHeading = "Pomoc";
     public const string HelpLead = "Wpisz schemat na stronie Tekst albo sprawdź zapis transmitancji na stronie Wyrażenie.";

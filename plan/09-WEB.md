@@ -53,7 +53,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: trasy `/` (edytor), `/tekst`, `/wyrazenie`, `/przyklady`, `/pomoc`, `/o-projekcie`; menu w pasku górnym; strona „Nie znaleziono”.
   Gotowe, gdy: test bUnit nawigacji. Sprawdź: wszystkie linki działają.
 
-- [ ] **WEB-013** Wczytywanie przykładów — M3 — po: WEB-012, WEB-008, DSL-007, LAY-006
+- [x] **WEB-013** Wczytywanie przykładów — M3 — po: WEB-012, WEB-008, DSL-007, LAY-006
   Zrób: pliki `examples/*.blok` wbudowane w aplikację jako zasoby; menu „Przykłady” w pasku górnym otwiera schemat (auto-układ) z pytaniem, gdy bieżący schemat ma niezapisane zmiany.
   Gotowe, gdy: test: wszystkie przykłady wczytują się w aplikacji. Sprawdź: otwórz przykład 07.
 

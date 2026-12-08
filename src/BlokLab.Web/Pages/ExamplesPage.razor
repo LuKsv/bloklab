@@ -1,8 +1,69 @@
 @page "/przyklady"
+@using BlokLab.Web.Services
+@using BlokLab.Web.State
+@inject ExampleLibrary Library
+@inject EditorState Editor
+@inject NavigationManager Navigation
 
 <PageTitle>@Ui.ExamplesPageTitle</PageTitle>
 
 <article class="intro">
     <h1>@Ui.ExamplesHeading</h1>
     <p class="lead">@Ui.ExamplesLead</p>
+
+    @if (_pending is ExampleInfo pending)
+    {
+        <div class="examples-confirm" role="alertdialog" aria-labelledby="examples-confirm-text">
+            <p id="examples-confirm-text">@string.Format(Ui.ExamplesConfirmQuestion, pending.Number, pending.Title)</p>
+            <div class="examples-confirm-actions">
+                <button type="button" class="button-primary examples-confirm-open" @onclick="ConfirmOpen">@Ui.ExamplesConfirmOpen</button>
+                <button type="button" class="button-secondary examples-confirm-cancel" @onclick="Cancel">@Ui.ExamplesConfirmCancel</button>
+            </div>
+        </div>
+    }
+
+    <ol class="examples-list" aria-label="@Ui.ExamplesListLabel">
+        @foreach (ExampleInfo example in Library.Examples)
+        {
+            <li @key="example.FileName" class="examples-item">
+                <span class="examples-number">@example.Number</span>
+                <span class="examples-title">@example.Title</span>
+                <button type="button" class="button-primary examples-open"
+                        aria-label="@string.Format(Ui.ExamplesOpenLabel, example.Number, example.Title)"
+                        @onclick="() => Open(example)">@Ui.ExamplesOpen</button>
+            </li>
+        }
+    </ol>
 </article>
+
+@code {
+    private ExampleInfo? _pending;
+
+    private void Open(ExampleInfo example)
+    {
+        if (Editor.IsModified)
+        {
+            _pending = example;
+            return;
+        }
+
+        Load(example);
+    }
+
+    private void ConfirmOpen()
+    {
+        if (_pending is ExampleInfo example)
+        {
+            _pending = null;
+            Load(example);
+        }
+    }
+
+    private void Cancel() => _pending = null;
+
+    private void Load(ExampleInfo example)
+    {
+        Editor.Load(Library.Load(example.FileName), string.Format(Ui.ExamplesHistoryDescription, example.Number));
+        Navigation.NavigateTo("");
+    }
+}

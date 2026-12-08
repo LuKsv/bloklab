@@ -16,6 +16,11 @@
     <ProjectReference Include="..\BlokLab.Algebra\BlokLab.Algebra.csproj" />
   </ItemGroup>
 
+  <!-- Przykłady z folderu examples wbudowane jako zasoby (WEB-013): examples/NN-nazwa.blok. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\examples\*.blok" LogicalName="examples/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- Wersja i commit (z gita, przez Source Link) dla stopki: AssemblyMetadata „BuildVersion” i „BuildCommit”. -->
   <Target Name="AddBuildInfoMetadata" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="InitializeSourceControlInformation">
     <ItemGroup>

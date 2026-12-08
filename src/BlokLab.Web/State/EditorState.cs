@@ -18,6 +18,7 @@ public sealed class EditorState
     private string? _copiedScript;
     private string? _pasteScript;
     private int _pasteCount;
+    private Diagram _cleanDiagram = Diagram.Empty;
 
     /// <summary>Raised after the diagram, selection, tool, or history changes.</summary>
     public event EventHandler? Changed;
@@ -42,6 +43,34 @@ public sealed class EditorState
 
     /// <summary>Whether an undone edit can be restored again.</summary>
     public bool CanRedo => _redo.Count > 0;
+
+    /// <summary>Whether the diagram differs from the last opened one (or from the empty start), so opening another would lose work.</summary>
+    public bool IsModified => !ReferenceEquals(Diagram, _cleanDiagram) && !Diagram.Elements.IsEmpty;
+
+    /// <summary>Opens <paramref name="diagram"/> in place of the current one; the change can be undone.</summary>
+    /// <param name="diagram">Diagram to open.</param>
+    /// <param name="description">Short description for the undo history.</param>
+    public void Load(Diagram diagram, string description)
+    {
+        ArgumentNullException.ThrowIfNull(diagram);
+        ArgumentException.ThrowIfNullOrWhiteSpace(description);
+        ConnectionStart = null;
+        Tool = EditorTool.Select;
+        _selection = _selection.Clear();
+        _selectedWireId = null;
+        _selectedWirePosition = null;
+        if (ReferenceEquals(diagram, Diagram))
+        {
+            _cleanDiagram = diagram;
+            Changed?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        Apply(_ => diagram, description);
+        BreakMerge();
+        _cleanDiagram = diagram;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>Description of the operation currently available to undo, or null when none is available.</summary>
     public string? UndoDescription => _undo.Count == 0 ? null : _undo[^1].Description;

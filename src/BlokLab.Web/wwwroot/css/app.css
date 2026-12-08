@@ -596,3 +596,59 @@ h1:focus {
     outline: 2px solid var(--bl-focus);
     outline-offset: 2px;
 }
+
+/* Strona „Przykłady” (WEB-013) */
+
+.examples-list {
+    list-style: none;
+    margin: var(--bl-space-4) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--bl-space-2);
+}
+
+.examples-item {
+    display: flex;
+    align-items: center;
+    gap: var(--bl-space-4);
+    padding: var(--bl-space-2) var(--bl-space-4);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+}
+
+.examples-number {
+    min-width: 2ch;
+    color: var(--bl-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.examples-title {
+    flex: 1;
+}
+
+.examples-confirm {
+    margin: var(--bl-space-4) 0;
+    padding: var(--bl-space-4);
+    border-left: 4px solid var(--bl-accent);
+    background: var(--bl-surface);
+}
+
+.examples-confirm p {
+    margin: 0 0 var(--bl-space-2);
+}
+
+.examples-confirm-actions {
+    display: flex;
+    gap: var(--bl-space-2);
+}
+
+.button-secondary {
+    padding: var(--bl-space-2) var(--bl-space-4);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: transparent;
+    color: var(--bl-text);
+    font: inherit;
+    cursor: pointer;
+}
