@@ -18,6 +18,15 @@
 - Strona działa w przeglądarce, także offline, **bez serwera i bez AI**. AI tylko opcjonalnie: zdjęcie zadania → schemat do poprawienia.
 - Potem kolejne typy zadań: stabilność (Routh, Hurwitz), uchyb ustalony, odpowiedzi czasowe, charakterystyki Bodego, równania stanu, obwody RLC.
 
+### Wersja Windows Forms
+
+Przykład Ogaty (07) rozwiązany w oknie Windows Forms, w motywie jasnym i ciemnym (skala ekranu 125%):
+
+| Jasny | Ciemny |
+|---|---|
+| ![Przykład 07 (Ogata) w wersji Windows Forms, motyw jasny](docs/img/winforms/07-ogata-jasny.png) | ![Przykład 07 (Ogata) w wersji Windows Forms, motyw ciemny](docs/img/winforms/07-ogata-ciemny.png) |
+| ![Przykład 01 w wersji Windows Forms, motyw jasny](docs/img/winforms/01-jasny.png) | ![Przykład 01 w wersji Windows Forms, motyw ciemny](docs/img/winforms/01-ciemny.png) |
+
 ## Jak budujemy: wpisujesz GO
 Projekt powstaje krok po kroku z agentem AI w VS Code (GitHub Copilot w trybie Agent, Codex albo Claude Code).
 

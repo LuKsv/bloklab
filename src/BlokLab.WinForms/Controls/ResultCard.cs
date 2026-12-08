@@ -12,7 +12,7 @@ namespace BlokLab.WinForms.Controls;
 public sealed class ResultCard : Control, IThemed
 {
     private readonly MutedLabel _title = new() { AutoSize = false };
-    private readonly MathView _math = new() { Block = true };
+    private readonly MathView _math = new() { Block = true, FitWidth = true };
     private readonly FlowLayoutPanel? _copyBar;
     private readonly Label? _status;
     private readonly Func<string, bool>? _copy;

@@ -209,7 +209,7 @@ public sealed class SolutionPanel : Panel, IThemed
 
     private void AddTabs(StackPanel content)
     {
-        var bar = new FlowLayoutPanel { AutoSize = true, WrapContents = true, AccessibleName = Ui.SolutionTabsLabel, AccessibleRole = AccessibleRole.PageTabList };
+        var bar = new FlowLayoutPanel { WrapContents = true, AccessibleName = Ui.SolutionTabsLabel, AccessibleRole = AccessibleRole.PageTabList };
         var buttons = new List<Button>();
         foreach ((SolutionTab tab, string label) in Tabs)
         {
@@ -234,7 +234,7 @@ public sealed class SolutionPanel : Panel, IThemed
     {
         if (Solutions.Transfers.Length > 1)
         {
-            var pairs = new FlowLayoutPanel { AutoSize = true, WrapContents = true, AccessibleName = Ui.SolutionPairLabel };
+            var pairs = new FlowLayoutPanel { WrapContents = true, AccessibleName = Ui.SolutionPairLabel };
             for (int i = 0; i < Solutions.Transfers.Length; i++)
             {
                 int index = i;

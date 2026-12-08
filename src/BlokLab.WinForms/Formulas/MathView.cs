@@ -77,6 +77,26 @@ public sealed class MathView : Control
         }
     }
 
+    /// <summary>Whether a formula wider than the view is drawn smaller so that it fits (down to the smallest readable size).</summary>
+    [DefaultValue(false)]
+    public bool FitWidth { get; set; }
+
+    /// <summary>
+    /// The laid-out formula for <paramref name="width"/> pixels: with <see cref="FitWidth"/> a wider formula is shrunk,
+    /// to at most 60 % of its size (smaller would be hard to read); null without a formula.
+    /// </summary>
+    internal MathBox? BoxFor(int width)
+    {
+        if (Box is not { } box || _node is null)
+        {
+            return null;
+        }
+
+        return FitWidth && box.Width > width && width > 0
+            ? _renderer.MeasureToFit(_node, new SizeF(width, float.MaxValue), FormulaPixels, FormulaPixels * 0.6F)
+            : box;
+    }
+
     /// <summary>The font size of the formula in pixels at the current DPI.</summary>
     public float FormulaPixels => (_block ? BlockPoints : InlinePoints) * DeviceDpi / 72F;
 
@@ -102,7 +122,10 @@ public sealed class MathView : Control
         }
 
         Rectangle area = new(Padding.Left, Padding.Top, ClientSize.Width - Padding.Horizontal, ClientSize.Height - Padding.Vertical);
-        float x = _block ? area.Left + ((area.Width - box.Width) / 2) : area.Left;
+        box = BoxFor(area.Width) ?? box;
+
+        // Too wide even so: the beginning (such as „Y/U =”) stays visible, the end is cut.
+        float x = _block && box.Width <= area.Width ? area.Left + ((area.Width - box.Width) / 2) : area.Left;
         float baseline = area.Top + ((area.Height - box.Height) / 2) + box.Ascent;
         _renderer.Draw(e.Graphics, box, new PointF(MathF.Round(x), MathF.Round(baseline)), ForeColor);
     }
