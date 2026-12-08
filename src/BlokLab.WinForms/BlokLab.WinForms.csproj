@@ -18,6 +18,8 @@
   <ItemGroup>
     <!-- Ta sama ikona także w oknie (Form.Icon), nie tylko w pliku .exe. -->
     <EmbeddedResource Include="app.ico" LogicalName="BlokLab.WinForms.app.ico" />
+    <!-- Ikony strony (docs/UX.md §9.2): te same pliki, dołączone jako zasoby, bez kopii. -->
+    <EmbeddedResource Include="..\BlokLab.Web\wwwroot\icons\*.svg" LogicalName="BlokLab.WinForms.icons.%(Filename).svg" Link="Icons\%(Filename).svg" />
   </ItemGroup>
 
   <ItemGroup>

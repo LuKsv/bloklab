@@ -18,9 +18,26 @@ public sealed class ThemeRenderer : ToolStripProfessionalRenderer
     /// <summary>The palette this renderer draws with.</summary>
     public ThemePalette Palette => _palette;
 
+    /// <summary>Put in <see cref="ToolStripItem.Tag"/> of the main action (“Rozwiąż”): drawn in the accent colour, like on the website.</summary>
+    public static object PrimaryItem { get; } = new();
+
+    protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e)
+    {
+        if (e.Item.Tag != PrimaryItem)
+        {
+            base.OnRenderButtonBackground(e);
+            return;
+        }
+
+        Rectangle bounds = new(1, 1, e.Item.Width - 3, e.Item.Height - 3);
+        Color fill = e.Item.Enabled ? _palette.Accent : _palette.Bg;
+        Color border = e.Item.Enabled ? (e.Item.Selected || e.Item.Pressed ? _palette.Focus : _palette.Accent) : _palette.Border;
+        RoundedRectangle.Paint(e.Graphics, bounds, Theme.Radius, fill, border, e.Item.Selected ? 2 : 1);
+    }
+
     protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
     {
-        e.TextColor = e.Item.Enabled ? _palette.Text : _palette.TextMuted;
+        e.TextColor = !e.Item.Enabled ? _palette.TextMuted : e.Item.Tag == PrimaryItem ? _palette.AccentText : _palette.Text;
         base.OnRenderItemText(e);
     }
 

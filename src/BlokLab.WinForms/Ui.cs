@@ -67,6 +67,67 @@ public static class Ui
     public const string FormulaPreviewScript =
         "wejścia: U\nwyjścia: Y\nU -> S1 -> S2 -> G1 -> S3 -> G2 -> P1 -> G3 -> P2 -> Y\nP1 -> H1 -> +S2\nP2 -> H2 -> -S3\nP2 -> -S1";
 
+
+    // Main window (WIN-004): the same words as the editor page of the website
+    public const string ShortcutUndo = "Cofnij";
+    public const string ShortcutRedo = "Ponów";
+    public const string EditorUndoTooltip = "Cofnij: {0} ({1})";
+    public const string EditorRedoTooltip = "Ponów: {0} ({1} lub {2})";
+    public const string EditorUndoUnavailable = "Nie ma operacji do cofnięcia ({0})";
+    public const string EditorRedoUnavailable = "Nie ma operacji do ponowienia ({0} lub {1})";
+    public const string EditorUndoShortcut = "Ctrl+Z";
+    public const string EditorRedoShortcut = "Ctrl+Y";
+    public const string EditorRedoShiftShortcut = "Ctrl+Shift+Z";
+    public const string EditorHistoryControlsLabel = "Historia zmian";
+    public const string EditorSolve = "Rozwiąż";
+    public const string EditorSolveShortcut = "Ctrl+Enter";
+    public const string EditorSolveNeedsDiagram = "Najpierw narysuj schemat z wejściem i wyjściem.";
+    public const string EditorSolveBlocked = "Popraw schemat, żeby go rozwiązać (błędy: {0}). {1}";
+    public const string MenuExpression = "Wyrażenie";
+    public const string MenuAbout = "O projekcie";
+    public const string AboutHeading = "O BlokLab";
+    public const string AboutLead = "BlokLab pomaga rozwiązywać schematy blokowe z automatyki dokładnie i krok po kroku.";
+    public const string ExpressionPageTitle = "Wyrażenie · BlokLab";
+    public const string EditorPaletteLabel = "Paleta";
+    public const string EditorCanvasLabel = "Płótno schematu";
+    public const string EditorCanvasEmpty = "Zacznij od wejścia: naciśnij U albo przeciągnij Wejście z palety. Możesz też otworzyć przykład.";
+    public const string EditorSolutionLabel = "Rozwiązanie";
+    public const string EditorSolutionEmpty = "Narysuj schemat albo otwórz przykład, a potem kliknij „Rozwiąż”.";
+    public const string EditorPropertiesLabel = "Właściwości";
+    public const string EditorNothingSelected = "Nie zaznaczono elementu";
+    public const string EditorStatusLabel = "Stan";
+    public const string EditorStatusEmpty = "Dodaj element do schematu";
+    public const string EditorStatusOk = "Schemat jest kompletny";
+    public const string EditorIssuesCount = "Problemy: {0}";
+    public const string EditorToolInput = "Wejście";
+    public const string EditorToolOutput = "Wyjście";
+    public const string EditorToolBlock = "Blok";
+    public const string EditorToolSum = "Sumator";
+    public const string EditorToolBranch = "Rozgałęzienie";
+    public const string EditorToolInputShortcut = "U";
+    public const string EditorToolOutputShortcut = "Y";
+    public const string EditorToolBlockShortcut = "G";
+    public const string EditorToolSumShortcut = "S";
+    public const string EditorToolBranchShortcut = "H";
+    public const string EditorToolInputHint = "Dodaj wejście (U)";
+    public const string EditorToolOutputHint = "Dodaj wyjście (Y)";
+    public const string EditorToolBlockHint = "Dodaj blok (G)";
+    public const string EditorToolSumHint = "Dodaj sumator (S)";
+    public const string EditorToolBranchHint = "Dodaj rozgałęzienie (H)";
+
+    // Main window: Windows only (docs/UX.md §9.3)
+    public const string MenuFile = "&Plik";
+    public const string MenuEdit = "&Edycja";
+    public const string MenuHelpWindows = "Pomo&c";
+    public const string MenuNew = "&Nowy schemat";
+    public const string MenuExit = "Za&kończ";
+    public const string MenuSolutionPanel = "Panel &rozwiązania";
+    public const string MenuBarLabel = "Menu";
+    public const string ToolbarLabel = "Pasek narzędzi";
+    public const string StatusBarLabel = "Pasek stanu";
+    public const string WindowLayoutLabel = "Układ okna";
+    public const string StatusLine = "{0}: {1}";
+    public const string EditorHistoryNewDescription = "Nowy schemat";
     // Editor (shared core BlokLab.Editing; the same texts as on the website)
     public const string EditorClipboardEmpty = "Schowek jest pusty lub przeglądarka nie udostępniła jego zawartości. Skopiuj schemat skrótem Ctrl+C.";
     public const string EditorClipboardInvalid = "Schowek nie zawiera poprawnego BlokScriptu. Skopiuj fragment schematu ponownie.";

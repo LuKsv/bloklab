@@ -1,3 +1,5 @@
+using BlokLab.WinForms.Theming;
+
 namespace BlokLab.WinForms;
 
 internal static class Program
@@ -12,7 +14,7 @@ internal static class Program
         ApplicationConfiguration.Initialize();
         using Form form = args.Contains(FormulaPreviewArgument, StringComparer.OrdinalIgnoreCase)
             ? new Formulas.FormulaPreviewForm()
-            : new MainForm();
+            : new MainForm(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser());
         Application.Run(form);
     }
 }

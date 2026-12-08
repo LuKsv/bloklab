@@ -18,7 +18,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: rozbudowa `MathNodeRenderer` z WIN-022 o wszystko, czego potrzebuje rozwiązanie: równania `a = b = c`, tekst w linii ze wzorami (`RichText`), wyróżnianie odwołań (kolor i podkreślenie, jak na stronie), wzory wewnątrz bloków na płótnie (dopasowanie do rozmiaru bloku), kopiowanie wzoru jako tekst i LaTeX.
   Gotowe, gdy: testy pudełek dla nowych węzłów; Sprawdź: wzory z przykładu Ogaty obok tych samych wzorów na stronie (MathML): te same proporcje, kursywa zmiennych, odstępy wokół znaków.
 
-- [ ] **WIN-004** Okno główne i menu — M3 — po: WIN-002
+- [x] **WIN-004** Okno główne i menu — M3 — po: WIN-002
   Zrób: układ z docs/UX.md §1 (paleta po lewej, płótno pośrodku, rozwiązanie po prawej, pasek stanu) na `SplitContainer`ach z cienkimi, płaskimi rozdzielaczami; menu Plik/Edycja/Widok/Pomoc i pasek narzędzi z rendererem w kolorach `Theme` (docs/UX.md §9.4), ikony z `wwwroot/icons` z podpisami, przycisk „Rozwiąż” w kolorze akcentu; przełącznik motywu w menu Widok; okno pamięta rozmiar, położenie i szerokość paneli.
   Gotowe, gdy: okno zmienia rozmiar bez błędów układu i migotania, napisy z `Ui.cs`, test: każda kontrolka ma `AccessibleName`; Sprawdź: układ okna obok strony w obu motywach i przy skali 150%.
 

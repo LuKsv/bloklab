@@ -1,30 +1,59 @@
 using System.ComponentModel;
 using BlokLab.Editing;
+using BlokLab.Engine.Diagrams;
+using BlokLab.WinForms.Controls;
+using BlokLab.WinForms.Settings;
 using BlokLab.WinForms.Theming;
 using Microsoft.Win32;
 
 namespace BlokLab.WinForms;
 
-/// <summary>The main window: title, logo, View menu with the theme, the „Wyrażenie” view (WIN-020, WIN-021, WIN-023) and the one editor state (WIN-002).</summary>
+/// <summary>
+/// The main window (WIN-004), laid out as the editor page of the website (docs/UX.md §1): menu and tool bar at the top,
+/// palette on the left, canvas in the middle, solution on the right, status bar at the bottom; thin flat splitters
+/// between the panels. It holds the one <see cref="EditorState"/> (WIN-002) and remembers its size, position, panel
+/// widths and theme (docs/UX.md §9.3).
+/// </summary>
 public sealed class MainForm : Form
 {
+    /// <summary>The palette width at 96 DPI when nothing is remembered.</summary>
+    public const int DefaultPaletteWidth = 104;
+
+    /// <summary>The solution panel width at 96 DPI when nothing is remembered.</summary>
+    public const int DefaultSolutionWidth = 360;
+
+    private static readonly Size DefaultClientSize = new(1024, 700);
+
     private readonly MenuStrip _menu;
     private readonly ToolStripMenuItem _themeMenu;
-    private ThemeMode _themeMode = ThemeMode.System;
+    private readonly ToolStripMenuItem _undoMenuItem;
+    private readonly ToolStripMenuItem _redoMenuItem;
+    private readonly ToolStripMenuItem _solutionPanelMenuItem;
+    private readonly ToolStripButton _undoButton;
+    private readonly ToolStripButton _redoButton;
+    private readonly ToolStripButton _solveButton;
+    private readonly ToolStripStatusLabel _propertiesStatus;
+    private readonly ToolStripStatusLabel _stateStatus;
+    private readonly Label _canvasHint;
     private readonly Func<bool> _systemPrefersDark;
+    private readonly WindowSettingsStore? _settings;
+    private ThemeMode _themeMode = ThemeMode.System;
 
-    /// <summary>A window that follows the Windows theme setting.</summary>
+    /// <summary>A window that follows the Windows theme setting and remembers nothing.</summary>
     public MainForm()
         : this(Theme.SystemPrefersDark)
     {
     }
 
-    /// <summary>A window with a custom source of the Windows theme setting (for tests).</summary>
-    public MainForm(Func<bool> systemPrefersDark)
+    /// <summary>
+    /// A window with a custom source of the Windows theme setting (for tests); with <paramref name="settings"/> it starts
+    /// as it was left and saves its layout when it closes.
+    /// </summary>
+    public MainForm(Func<bool> systemPrefersDark, WindowSettingsStore? settings = null)
     {
         _systemPrefersDark = systemPrefersDark;
+        _settings = settings;
         Editor = new EditorState(Ui.EditorTexts);
-        Editor.Changed += OnEditorChanged;
         SuspendLayout();
         Text = Ui.AppName;
         Icon = AppIcon.Load();
@@ -35,29 +64,116 @@ public sealed class MainForm : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(640, 480);
-        ClientSize = new Size(1024, 700);
+        ClientSize = DefaultClientSize;
 
+        // Menu: Plik / Edycja / Widok / Pomoc.
         _themeMenu = new ToolStripMenuItem(Ui.ThemeLabel);
         foreach (ThemeMode mode in Enum.GetValues<ThemeMode>())
         {
             _themeMenu.DropDownItems.Add(new ToolStripMenuItem(ThemeName(mode), image: null, (_, _) => ThemeMode = mode) { Tag = mode });
         }
 
-        _menu = new MenuStrip { AccessibleName = Ui.MenuView.Replace("&", "", StringComparison.Ordinal) };
-        _menu.Items.Add(new ToolStripMenuItem(Ui.MenuView, image: null, _themeMenu));
+        _undoMenuItem = new ToolStripMenuItem(Ui.ShortcutUndo, image: null, (_, _) => Editor.Undo()) { ShortcutKeys = Keys.Control | Keys.Z };
+        _redoMenuItem = new ToolStripMenuItem(Ui.ShortcutRedo, image: null, (_, _) => Editor.Redo()) { ShortcutKeys = Keys.Control | Keys.Y };
+        _solutionPanelMenuItem = new ToolStripMenuItem(Ui.MenuSolutionPanel, image: null, (_, _) => SolutionCollapsed = !SolutionCollapsed) { Checked = true };
+        _menu = new MenuStrip { AccessibleName = Ui.MenuBarLabel };
+        _menu.Items.Add(new ToolStripMenuItem(Ui.MenuFile, image: null,
+            new ToolStripMenuItem(Ui.MenuNew, image: null, (_, _) => NewDiagram()) { ShortcutKeys = Keys.Control | Keys.N },
+            new ToolStripSeparator(),
+            new ToolStripMenuItem(Ui.MenuExit, image: null, (_, _) => Close())));
+        _menu.Items.Add(new ToolStripMenuItem(Ui.MenuEdit, image: null, _undoMenuItem, _redoMenuItem));
+        _menu.Items.Add(new ToolStripMenuItem(Ui.MenuView, image: null,
+            _themeMenu,
+            _solutionPanelMenuItem,
+            new ToolStripSeparator(),
+            new ToolStripMenuItem(Ui.MenuExpression, image: null, (_, _) => ShowExpressionWindow())));
+        _menu.Items.Add(new ToolStripMenuItem(Ui.MenuHelpWindows, image: null,
+            new ToolStripMenuItem(Ui.MenuAbout, image: null, (_, _) => MessageBox.Show(this, Ui.AboutLead, Ui.AboutHeading))));
         MainMenuStrip = _menu;
 
-        // Before the editor exists (M3) the window shows the „Wyrażenie” view, the twin of the website's /wyrazenie.
-        Page = new Pages.ExpressionPage { Dock = DockStyle.Fill };
-        Controls.Add(Page);
+        // Tool bar: undo, redo and the main action in the accent colour.
+        _undoButton = new ToolStripButton(Ui.ShortcutUndo, image: null, (_, _) => Editor.Undo()) { AccessibleName = Ui.ShortcutUndo };
+        _redoButton = new ToolStripButton(Ui.ShortcutRedo, image: null, (_, _) => Editor.Redo()) { AccessibleName = Ui.ShortcutRedo };
+        _solveButton = new ToolStripButton(Ui.EditorSolve, image: null, (_, _) => SolveRequested?.Invoke(this, EventArgs.Empty))
+        {
+            Tag = ThemeRenderer.PrimaryItem,
+            AccessibleName = Ui.EditorSolve,
+            Margin = new Padding(Theme.Space(2), 2, Theme.Space(2), 2),
+            Padding = new Padding(Theme.Space(3), Theme.Space(1), Theme.Space(3), Theme.Space(1)),
+        };
+        Toolbar = new ToolStrip
+        {
+            AccessibleName = Ui.ToolbarLabel,
+            GripStyle = ToolStripGripStyle.Hidden,
+            Padding = new Padding(Theme.Space(2), Theme.Space(1), Theme.Space(2), Theme.Space(1)),
+        };
+        Toolbar.Items.AddRange([_undoButton, _redoButton, new ToolStripSeparator(), _solveButton]);
+
+        // Body: palette | (canvas | solution).
+        PalettePanel = BuildPalette();
+        CanvasArea = new Panel { Dock = DockStyle.Fill, AccessibleName = Ui.EditorCanvasLabel, AccessibleRole = AccessibleRole.Graphic, TabStop = true };
+        _canvasHint = new MutedLabel { Text = Ui.EditorCanvasEmpty, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, AccessibleName = Ui.EditorCanvasEmpty };
+        CanvasArea.Controls.Add(_canvasHint);
+        SolutionPanel = BuildSolutionPanel();
+
+        Body = new FlatSplitContainer(p => p.Surface, p => p.Bg)
+        {
+            Dock = DockStyle.Fill,
+            FixedPanel = FixedPanel.Panel1,
+            AccessibleName = Ui.WindowLayoutLabel,
+        };
+        Workspace = new FlatSplitContainer(p => p.Surface, p => p.Surface)
+        {
+            Dock = DockStyle.Fill,
+            FixedPanel = FixedPanel.Panel2,
+            AccessibleName = Ui.WindowLayoutLabel,
+        };
+        Body.Panel1.AccessibleName = Ui.EditorPaletteLabel;
+        Body.Panel2.AccessibleName = Ui.WindowLayoutLabel;
+        Workspace.Panel1.AccessibleName = Ui.EditorCanvasLabel;
+        Workspace.Panel2.AccessibleName = Ui.EditorSolutionLabel;
+        Body.Panel1.Controls.Add(PalettePanel);
+        Body.Panel2.Controls.Add(Workspace);
+        Workspace.Panel1.Controls.Add(CanvasArea);
+        Workspace.Panel2.Controls.Add(SolutionPanel);
+
+        // Status bar: properties of the selection and the state of the diagram.
+        _propertiesStatus = new ToolStripStatusLabel { TextAlign = ContentAlignment.MiddleLeft };
+        _stateStatus = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
+        StatusBar = new StatusStrip { AccessibleName = Ui.StatusBarLabel, SizingGrip = false };
+        StatusBar.Items.AddRange([_propertiesStatus, new ToolStripSeparator(), _stateStatus]);
+
+        // Docking: the filling control first, the edges after it.
+        Controls.Add(Body);
+        Controls.Add(StatusBar);
+        Controls.Add(Toolbar);
         Controls.Add(_menu);
-        ActiveControl = Page.Input;
         ResumeLayout(performLayout: false);
         PerformLayout();
+
+        // Panel sizes once the splitters have their real width (after DPI scaling of the window).
+        Body.Panel1MinSize = LogicalToDeviceUnits(72);
+        Workspace.Panel1MinSize = LogicalToDeviceUnits(160);
+        Workspace.Panel2MinSize = LogicalToDeviceUnits(200);
+        SetPaletteWidth(LogicalToDeviceUnits(DefaultPaletteWidth));
+        SetSolutionWidth(LogicalToDeviceUnits(DefaultSolutionWidth));
+
+        Editor.Changed += OnEditorChanged;
+        UpdateFromEditor();
+        if (_settings?.Load() is { } saved)
+        {
+            Restore(saved);
+        }
 
         ApplyTheme();
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
     }
+
+    /// <summary>The state of the diagram editor (shared with the website through BlokLab.Editing); the window keeps exactly one.</summary>
+    public EditorState Editor { get; }
+
+    /// <summary>Raised by „Rozwiąż”; the solution panel (WIN-010) answers it.</summary>
+    public event EventHandler? SolveRequested;
 
     /// <summary>The chosen theme; changing it recolours the window at once.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -71,18 +187,63 @@ public sealed class MainForm : Form
         }
     }
 
-    /// <summary>The state of the diagram editor (shared with the website through BlokLab.Editing); the window keeps exactly one.</summary>
-    public EditorState Editor { get; }
-
-    /// <summary>The „Wyrażenie” view that fills the window.</summary>
-    public Pages.ExpressionPage Page { get; }
-
     /// <summary>The colours in use now.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ThemePalette Palette { get; private set; } = Theme.Light;
 
+    /// <summary>The tool bar under the menu.</summary>
+    public ToolStrip Toolbar { get; }
+
+    /// <summary>The status bar at the bottom.</summary>
+    public StatusStrip StatusBar { get; }
+
+    /// <summary>The splitter between the palette and the rest.</summary>
+    public FlatSplitContainer Body { get; }
+
+    /// <summary>The splitter between the canvas and the solution panel.</summary>
+    public FlatSplitContainer Workspace { get; }
+
+    /// <summary>The palette with the element tools.</summary>
+    public FlowLayoutPanel PalettePanel { get; }
+
+    /// <summary>The area of the canvas (the canvas itself comes in WIN-005).</summary>
+    public Panel CanvasArea { get; }
+
+    /// <summary>The solution panel on the right.</summary>
+    public Panel SolutionPanel { get; }
+
+    /// <summary>The tools of the palette, in the order of the website.</summary>
+    public IReadOnlyList<PaletteTool> PaletteTools => [.. PalettePanel.Controls.OfType<PaletteTool>()];
+
+    /// <summary>„Rozwiąż” in the tool bar.</summary>
+    internal ToolStripButton SolveButton => _solveButton;
+
+    /// <summary>„Cofnij” in the tool bar.</summary>
+    internal ToolStripButton UndoButton => _undoButton;
+
     /// <summary>The menu items of View → Theme, in the order System, Light, Dark.</summary>
     internal IReadOnlyList<ToolStripMenuItem> ThemeMenuItems => _themeMenu.DropDownItems.OfType<ToolStripMenuItem>().ToList();
+
+    /// <summary>The texts of the status bar: properties and state.</summary>
+    internal (string Properties, string State) StatusTexts => (_propertiesStatus.Text ?? "", _stateStatus.Text ?? "");
+
+    /// <summary>The width of the palette in pixels.</summary>
+    public int PaletteWidth => Body.SplitterDistance;
+
+    /// <summary>The width of the solution panel in pixels.</summary>
+    public int SolutionWidth => Workspace.Width - Workspace.SplitterDistance - Workspace.SplitterWidth;
+
+    /// <summary>Whether the solution panel is hidden (View → Solution panel).</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool SolutionCollapsed
+    {
+        get => Workspace.Panel2Collapsed;
+        set
+        {
+            Workspace.Panel2Collapsed = value;
+            _solutionPanelMenuItem.Checked = !value;
+        }
+    }
 
     /// <summary>The name of a theme as shown in the menu and on the website.</summary>
     public static string ThemeName(ThemeMode mode) => mode switch
@@ -91,6 +252,190 @@ public sealed class MainForm : Form
         ThemeMode.Dark => Ui.ThemeDark,
         _ => Ui.ThemeSystem,
     };
+
+    /// <summary>What the window would remember now.</summary>
+    public WindowSettings CurrentSettings()
+    {
+        Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+        return new WindowSettings(
+            bounds.Left,
+            bounds.Top,
+            bounds.Width,
+            bounds.Height,
+            WindowState == FormWindowState.Maximized,
+            DeviceToLogical(PaletteWidth),
+            DeviceToLogical(SolutionCollapsed ? _lastSolutionWidth : SolutionWidth),
+            SolutionCollapsed,
+            _themeMode);
+    }
+
+    private int _lastSolutionWidth;
+
+    /// <summary>Puts the window as <paramref name="saved"/> says; a position off every screen is ignored.</summary>
+    public void Restore(WindowSettings saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        var bounds = new Rectangle(saved.Left, saved.Top, saved.Width, saved.Height);
+        if (bounds.Width >= MinimumSize.Width && bounds.Height >= MinimumSize.Height
+            && Screen.AllScreens.Any(screen => screen.WorkingArea.IntersectsWith(bounds)))
+        {
+            StartPosition = FormStartPosition.Manual;
+            Bounds = bounds;
+        }
+
+        if (saved.Maximized)
+        {
+            WindowState = FormWindowState.Maximized;
+        }
+
+        SetPaletteWidth(LogicalToDeviceUnits(saved.PaletteWidth));
+        SetSolutionWidth(LogicalToDeviceUnits(saved.SolutionWidth));
+        SolutionCollapsed = saved.SolutionCollapsed;
+        _themeMode = Enum.IsDefined(saved.Theme) ? saved.Theme : ThemeMode.System;
+    }
+
+    /// <summary>Sets the palette width in pixels, kept within the window.</summary>
+    public void SetPaletteWidth(int width)
+    {
+        int max = Math.Max(Body.Panel1MinSize, Body.Width - Body.Panel2MinSize - Body.SplitterWidth);
+        Body.SplitterDistance = Math.Clamp(width, Body.Panel1MinSize, max);
+    }
+
+    /// <summary>Sets the solution panel width in pixels, kept within the window.</summary>
+    public void SetSolutionWidth(int width)
+    {
+        int max = Math.Max(Workspace.Panel2MinSize, Workspace.Width - Workspace.Panel1MinSize - Workspace.SplitterWidth);
+        int solution = Math.Clamp(width, Workspace.Panel2MinSize, max);
+        Workspace.SplitterDistance = Math.Max(Workspace.Panel1MinSize, Workspace.Width - solution - Workspace.SplitterWidth);
+        _lastSolutionWidth = SolutionWidth;
+    }
+
+    private int DeviceToLogical(int pixels) => (int)Math.Round(pixels * 96.0 / DeviceDpi);
+
+    private FlowLayoutPanel BuildPalette()
+    {
+        var palette = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            AutoScroll = true,
+            Padding = new Padding(Theme.Space(2)),
+            AccessibleName = Ui.EditorPaletteLabel,
+            AccessibleRole = AccessibleRole.ToolBar,
+        };
+        palette.Controls.Add(new Label
+        {
+            Text = Ui.EditorPaletteLabel,
+            AutoSize = true,
+            Font = new Font(Theme.UiFontFamily, 9F, FontStyle.Bold),
+            Margin = new Padding(Theme.Space(1), 0, 0, Theme.Space(2)),
+            AccessibleName = Ui.EditorPaletteLabel,
+        });
+        (EditorTool Tool, string Icon, string Label, string Shortcut, string Hint)[] tools =
+        [
+            (EditorTool.AddInput, "input", Ui.EditorToolInput, Ui.EditorToolInputShortcut, Ui.EditorToolInputHint),
+            (EditorTool.AddOutput, "output", Ui.EditorToolOutput, Ui.EditorToolOutputShortcut, Ui.EditorToolOutputHint),
+            (EditorTool.AddBlock, "block", Ui.EditorToolBlock, Ui.EditorToolBlockShortcut, Ui.EditorToolBlockHint),
+            (EditorTool.AddSum, "sum", Ui.EditorToolSum, Ui.EditorToolSumShortcut, Ui.EditorToolSumHint),
+            (EditorTool.AddBranch, "branch", Ui.EditorToolBranch, Ui.EditorToolBranchShortcut, Ui.EditorToolBranchHint),
+        ];
+        var tips = new ToolTip();
+        Disposed += (_, _) => tips.Dispose();
+        foreach ((EditorTool tool, string icon, string label, string shortcut, string hint) in tools)
+        {
+            var button = new PaletteTool(tool, icon, label, shortcut, hint)
+            {
+                Size = new Size(84, 58),
+                Margin = new Padding(0, 0, 0, Theme.Space(2)),
+            };
+            button.Click += (_, _) => Editor.SetTool(Editor.Tool == tool ? EditorTool.Select : tool);
+            tips.SetToolTip(button, hint);
+            palette.Controls.Add(button);
+        }
+
+        return palette;
+    }
+
+    private Panel BuildSolutionPanel()
+    {
+        var panel = new Panel
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(Theme.Space(4)),
+            AccessibleName = Ui.EditorSolutionLabel,
+            AccessibleRole = AccessibleRole.Pane,
+        };
+        var empty = new MutedLabel { Text = Ui.EditorSolutionEmpty, Dock = DockStyle.Top, AutoSize = false, Height = 48, AccessibleName = Ui.EditorSolutionEmpty };
+        var heading = new Label
+        {
+            Text = Ui.EditorSolutionLabel,
+            Dock = DockStyle.Top,
+            AutoSize = false,
+            Height = 28,
+            Font = new Font(Theme.UiFontFamily, 11F, FontStyle.Bold),
+            AccessibleName = Ui.EditorSolutionLabel,
+        };
+        panel.Controls.Add(empty);
+        panel.Controls.Add(heading);
+        return panel;
+    }
+
+    private void NewDiagram()
+    {
+        if (!Editor.Diagram.Elements.IsEmpty || !string.IsNullOrWhiteSpace(Editor.Diagram.Title))
+        {
+            Editor.Load(Diagram.Empty, Ui.EditorHistoryNewDescription);
+        }
+    }
+
+    private void ShowExpressionWindow()
+    {
+        var window = new Pages.ExpressionForm(Palette);
+        window.FormClosed += (_, _) => window.Dispose();
+        window.Show(this);
+    }
+
+    private void OnEditorChanged(object? sender, EventArgs e) => UpdateFromEditor();
+
+    // Title, tools, undo/redo, the solve button and the status bar follow the editor.
+    private void UpdateFromEditor()
+    {
+        Diagram diagram = Editor.Diagram;
+        string title = diagram.Title.Trim();
+        Text = title.Length == 0 ? Ui.AppName : string.Format(Ui.WindowTitleWithDiagram, title);
+
+        foreach (PaletteTool tool in PaletteTools)
+        {
+            tool.Checked = tool.Tool == Editor.Tool;
+        }
+
+        _undoButton.Enabled = _undoMenuItem.Enabled = Editor.CanUndo;
+        _redoButton.Enabled = _redoMenuItem.Enabled = Editor.CanRedo;
+        _undoButton.ToolTipText = Editor.CanUndo
+            ? string.Format(Ui.EditorUndoTooltip, Editor.UndoDescription, Ui.EditorUndoShortcut)
+            : string.Format(Ui.EditorUndoUnavailable, Ui.EditorUndoShortcut);
+        _redoButton.ToolTipText = Editor.CanRedo
+            ? string.Format(Ui.EditorRedoTooltip, Editor.RedoDescription, Ui.EditorRedoShortcut, Ui.EditorRedoShiftShortcut)
+            : string.Format(Ui.EditorRedoUnavailable, Ui.EditorRedoShortcut, Ui.EditorRedoShiftShortcut);
+
+        int errors = diagram.Elements.IsEmpty ? 0 : DiagramValidator.Validate(diagram).Count(issue => issue.Severity == IssueSeverity.Error);
+        bool canSolve = !diagram.Elements.IsEmpty && errors == 0;
+        _solveButton.Enabled = canSolve;
+        _solveButton.ToolTipText = diagram.Elements.IsEmpty
+            ? Ui.EditorSolveNeedsDiagram
+            : canSolve ? Ui.EditorSolveShortcut : string.Format(Ui.EditorIssuesCount, errors);
+        _canvasHint.Visible = diagram.Elements.IsEmpty;
+
+        string selected = Editor.Selection.Count == 0
+            ? Ui.EditorNothingSelected
+            : string.Join(", ", diagram.Elements.Where(element => Editor.Selection.Contains(element.Id)).Select(element => element.Name));
+        string state = diagram.Elements.IsEmpty ? Ui.EditorStatusEmpty
+            : errors > 0 ? string.Format(Ui.EditorIssuesCount, errors)
+            : Ui.EditorStatusOk;
+        _propertiesStatus.Text = string.Format(Ui.StatusLine, Ui.EditorPropertiesLabel, selected);
+        _stateStatus.Text = string.Format(Ui.StatusLine, Ui.EditorStatusLabel, state);
+    }
 
     private void ApplyTheme()
     {
@@ -101,13 +446,6 @@ public sealed class MainForm : Form
         }
 
         Theme.Apply(this, Palette);
-    }
-
-    // The title follows the diagram: „Title · BlokLab”, or just „BlokLab” when it has none.
-    private void OnEditorChanged(object? sender, EventArgs e)
-    {
-        string title = Editor.Diagram.Title.Trim();
-        Text = title.Length == 0 ? Ui.AppName : string.Format(Ui.WindowTitleWithDiagram, title);
     }
 
     private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
@@ -122,6 +460,15 @@ public sealed class MainForm : Form
     {
         base.OnHandleCreated(e);
         Theme.Apply(this, Palette);
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (!e.Cancel)
+        {
+            _settings?.Save(CurrentSettings());
+        }
     }
 
     protected override void Dispose(bool disposing)

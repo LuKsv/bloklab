@@ -1,0 +1,16 @@
+namespace BlokLab.WinForms.Settings;
+
+/// <summary>
+/// What the main window remembers between runs (docs/UX.md §9.3): position and size (of the normal, not maximised
+/// window), whether it was maximised, the widths of the palette and the solution panel at 96 DPI, and the theme.
+/// </summary>
+public sealed record WindowSettings(
+    int Left,
+    int Top,
+    int Width,
+    int Height,
+    bool Maximized,
+    int PaletteWidth,
+    int SolutionWidth,
+    bool SolutionCollapsed,
+    Theming.ThemeMode Theme);

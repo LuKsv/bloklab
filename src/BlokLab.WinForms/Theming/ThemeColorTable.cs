@@ -8,6 +8,9 @@ internal sealed class ThemeColorTable(ThemePalette p) : ProfessionalColorTable
     public override Color ToolStripGradientBegin => p.Surface;
     public override Color ToolStripGradientMiddle => p.Surface;
     public override Color ToolStripGradientEnd => p.Surface;
+    public override Color StatusStripGradientBegin => p.Surface;
+    public override Color StatusStripGradientEnd => p.Surface;
+    public override Color StatusStripBorder => p.Border;
     public override Color ToolStripBorder => p.Border;
     public override Color ToolStripDropDownBackground => p.Surface;
     public override Color ImageMarginGradientBegin => p.Surface;
