@@ -44,6 +44,6 @@ internal static partial class CodeText
     [GeneratedRegex(@"\$?@?""(?<text>(?:[^""\\]|\\.)*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„”](?:[^""\\]|\\.)*)""")]
     private static partial Regex PolishLiteral();
 
-    [GeneratedRegex(@"(?:\b(?:Text|ToolTipText|AccessibleName|AccessibleDescription)\s*=|\b(?:MessageBox\.Show|SetToolTip)\s*\([^""]*?)\s*\$?@?""(?<text>(?:[^""\\]|\\.)*)""")]
+    [GeneratedRegex(@"(?:\b(?:Text|ToolTipText|AccessibleName|AccessibleDescription)\s*=|\b(?:MessageBox\.Show|SetToolTip)\s*\([^""\r\n]*?)\s*\$?@?""(?<text>(?:[^""\\]|\\.)*)""")]
     private static partial Regex ReadableProperty();
 }

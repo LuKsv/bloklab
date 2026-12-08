@@ -74,8 +74,8 @@ public sealed class MainForm : Form
             _themeMenu.DropDownItems.Add(new ToolStripMenuItem(ThemeName(mode), image: null, (_, _) => ThemeMode = mode) { Tag = mode });
         }
 
-        _undoMenuItem = new ToolStripMenuItem(Ui.ShortcutUndo, image: null, (_, _) => Editor.Undo()) { ShortcutKeys = Keys.Control | Keys.Z };
-        _redoMenuItem = new ToolStripMenuItem(Ui.ShortcutRedo, image: null, (_, _) => Editor.Redo()) { ShortcutKeys = Keys.Control | Keys.Y };
+        _undoMenuItem = new ToolStripMenuItem(Ui.ShortcutUndo, image: null, (_, _) => Editor.Undo()) { ShortcutKeyDisplayString = Ui.EditorUndoShortcut };
+        _redoMenuItem = new ToolStripMenuItem(Ui.ShortcutRedo, image: null, (_, _) => Editor.Redo()) { ShortcutKeyDisplayString = Ui.EditorRedoShortcut };
         _solutionPanelMenuItem = new ToolStripMenuItem(Ui.MenuSolutionPanel, image: null, (_, _) => SolutionCollapsed = !SolutionCollapsed) { Checked = true };
         _menu = new MenuStrip { AccessibleName = Ui.MenuBarLabel };
         _menu.Items.Add(new ToolStripMenuItem(Ui.MenuFile, image: null,
@@ -162,6 +162,8 @@ public sealed class MainForm : Form
         SetPaletteWidth(LogicalToDeviceUnits(DefaultPaletteWidth));
         SetSolutionWidth(LogicalToDeviceUnits(DefaultSolutionWidth));
 
+        Shortcuts = CreateShortcuts();
+        Canvas.Notice += (_, message) => ShowNotice(message);
         Editor.Changed += OnEditorChanged;
         UpdateFromEditor();
         if (_settings?.Load() is { } saved)
@@ -175,6 +177,101 @@ public sealed class MainForm : Form
 
     /// <summary>The state of the diagram editor (shared with the website through BlokLab.Editing); the window keeps exactly one.</summary>
     public EditorState Editor { get; }
+
+    /// <summary>
+    /// The keyboard shortcuts of the window, from the same registry as the website (<c>BlokLab.Editing</c>): the window
+    /// dispatches Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z and Ctrl+Enter; the canvas handles its own keys, described here for the help.
+    /// </summary>
+    public ShortcutRegistry Shortcuts { get; }
+
+    /// <summary>The last message shown in the status bar after a key could not do its job, or null.</summary>
+    internal string? LastNotice { get; private set; }
+
+    // The same ids, keys and descriptions as the website (MainLayout.razor, EditorPage.razor).
+    private ShortcutRegistry CreateShortcuts()
+    {
+        var shortcuts = new ShortcutRegistry();
+        shortcuts.Register("undo", "z", Ui.ShortcutUndo, () => Editor.Undo(), requiresControlOrMeta: true);
+        shortcuts.Register("redo", "y", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true);
+        shortcuts.Register("redo-shift", "z", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true, requiresShift: true);
+        shortcuts.Register("editor-solve", "Enter", Ui.ShortcutSolve, () =>
+        {
+            if (_solveButton.Enabled)
+            {
+                SolveRequested?.Invoke(this, EventArgs.Empty);
+            }
+        }, requiresControlOrMeta: true, group: ShortcutGroup.Solving);
+        (string Id, string Keys, string Description, ShortcutGroup Group)[] canvas =
+        [
+            ("canvas-add-input", Ui.EditorToolInputShortcut, Ui.ShortcutAddInput, ShortcutGroup.Elements),
+            ("canvas-add-output", Ui.EditorToolOutputShortcut, Ui.ShortcutAddOutput, ShortcutGroup.Elements),
+            ("canvas-add-block", Ui.EditorToolBlockShortcut, Ui.ShortcutAddBlock, ShortcutGroup.Elements),
+            ("canvas-add-sum", Ui.EditorToolSumShortcut, Ui.ShortcutAddSum, ShortcutGroup.Elements),
+            ("canvas-feedback", Ui.EditorToolBranchShortcut, Ui.ShortcutAddFeedback, ShortcutGroup.Elements),
+            ("canvas-edit", Ui.ShortcutKeysEdit, Ui.ShortcutEditBlock, ShortcutGroup.Editing),
+            ("canvas-flip", Ui.ShortcutKeysFlip, Ui.ShortcutFlip, ShortcutGroup.Editing),
+            ("canvas-move", Ui.ShortcutKeysMove, Ui.ShortcutMove, ShortcutGroup.Editing),
+            ("canvas-next", Ui.ShortcutKeysNext, Ui.ShortcutNextElement, ShortcutGroup.Editing),
+            ("canvas-delete", Ui.ShortcutKeysDelete, Ui.ShortcutDelete, ShortcutGroup.Editing),
+            ("canvas-copy", Ui.ShortcutKeysCopy, Ui.ShortcutCopy, ShortcutGroup.Editing),
+            ("canvas-paste", Ui.ShortcutKeysPaste, Ui.ShortcutPaste, ShortcutGroup.Editing),
+            ("canvas-duplicate", Ui.ShortcutKeysDuplicate, Ui.ShortcutDuplicate, ShortcutGroup.Editing),
+            ("canvas-cancel", Ui.ShortcutKeysCancel, Ui.ShortcutCancel, ShortcutGroup.Editing),
+            ("canvas-fit", Ui.ShortcutKeysFit, Ui.ShortcutFit, ShortcutGroup.View),
+            ("canvas-zoom", Ui.ShortcutKeysZoom, Ui.ShortcutZoom, ShortcutGroup.View),
+        ];
+        foreach ((string id, string keys, string description, ShortcutGroup group) in canvas)
+        {
+            shortcuts.Describe(id, keys, description, group);
+        }
+
+        return shortcuts;
+    }
+
+    /// <summary>
+    /// Dispatches <paramref name="keyData"/> (key and modifiers) to <see cref="Shortcuts"/>; nothing happens while a text
+    /// field has the focus (<paramref name="isTextInput"/>), so Ctrl+Z there undoes typing.
+    /// </summary>
+    internal bool HandleShortcut(Keys keyData, bool isTextInput)
+    {
+        bool shift = (keyData & Keys.Shift) != 0;
+        return KeyNames.Of(keyData, shift) is string key
+            && Shortcuts.Dispatch(key, (keyData & Keys.Control) != 0, metaKey: false, shift, isTextInput);
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if ((keyData & Keys.Alt) == 0 && HandleShortcut(keyData, FocusedControl(this) is TextBoxBase or ComboBox))
+        {
+            return true;
+        }
+
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    private static Control? FocusedControl(Control root)
+    {
+        if (root.Focused)
+        {
+            return root;
+        }
+
+        foreach (Control child in root.Controls)
+        {
+            if (child.ContainsFocus)
+            {
+                return FocusedControl(child);
+            }
+        }
+
+        return null;
+    }
+
+    private void ShowNotice(string message)
+    {
+        LastNotice = message;
+        _stateStatus.Text = message;
+    }
 
     /// <summary>Raised by „Rozwiąż”; the solution panel (WIN-010) answers it.</summary>
     public event EventHandler? SolveRequested;

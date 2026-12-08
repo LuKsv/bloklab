@@ -698,28 +698,175 @@ public sealed class DiagramCanvas : Control, IThemed
         }
     }
 
-    /// <summary>Handles a key as if it was pressed on the canvas (tests).</summary>
+    /// <summary>Handles a key (with modifiers, e.g. <c>Keys.Control | Keys.C</c>) as if it was pressed on the canvas (tests).</summary>
     internal void PressKey(Keys key) => OnKeyDown(new KeyEventArgs(key));
 
+    /// <summary>Raised with a Polish message when a key could not do its job (e.g. an empty clipboard).</summary>
+    public event EventHandler<string>? Notice;
+
+    /// <summary>Copies text to the clipboard (true when copied); tests replace the Windows clipboard.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    internal Func<string, bool> CopyText { get; set; } = BlokLab.WinForms.Controls.WindowsClipboard.SetText;
+
+    /// <summary>Reads text from the clipboard (null when empty); tests replace the Windows clipboard.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    internal Func<string?> ReadText { get; set; } = BlokLab.WinForms.Controls.WindowsClipboard.GetText;
+
+    // Arrows, Tab, Enter and Escape belong to the canvas (they would otherwise move the focus or press a button).
+    protected override bool IsInputKey(Keys keyData) =>
+        (keyData & Keys.KeyCode) is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Tab or Keys.Enter or Keys.Escape
+        || base.IsInputKey(keyData);
+
+    // The keys of the website's canvas (DiagramCanvas.razor, KeyDown); listed in the shortcut help by MainForm.
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.KeyCode == Keys.Space)
+        e.Handled = HandleKey(e.KeyCode, e.Control, e.Shift, e.Alt);
+        if (e.Handled)
+        {
+            e.SuppressKeyPress = true;
+            Invalidate();
+        }
+    }
+
+    private bool HandleKey(Keys key, bool control, bool shift, bool alt)
+    {
+        if (key == Keys.Space)
         {
             _spaceDown = true;
-            e.Handled = true;
+            return true;
         }
-        else if (e.KeyCode is Keys.Delete or Keys.Back)
+
+        if (control)
         {
-            Editor.DeleteSelection();
-            e.Handled = true;
+            switch (key)
+            {
+                case Keys.C:
+                    if (Editor.CopySelection() is string script && !CopyText(script))
+                    {
+                        Notice?.Invoke(this, Ui.ClipboardWriteErrorWindows);
+                    }
+
+                    return true;
+                case Keys.V:
+                    string? text = ReadText();
+                    if (string.IsNullOrWhiteSpace(text))
+                    {
+                        Notice?.Invoke(this, Ui.ClipboardEmptyWindows);
+                    }
+                    else if (!Editor.PasteSelection(text, out string? pasteError))
+                    {
+                        Notice?.Invoke(this, pasteError ?? Ui.ClipboardEmptyWindows);
+                    }
+
+                    return true;
+                case Keys.D:
+                    if (!Editor.DuplicateSelection(out string? duplicateError) && duplicateError is not null)
+                    {
+                        Notice?.Invoke(this, duplicateError);
+                    }
+
+                    return true;
+                case Keys.I:
+                    Editor.FlipSelectedElements();
+                    return true;
+                case Keys.D0 or Keys.NumPad0:
+                    FitToView();
+                    return true;
+                case Keys.Oemplus or Keys.Add:
+                    ZoomAt(SystemInformation.MouseWheelScrollDelta, new Point(ClientSize.Width / 2, ClientSize.Height / 2));
+                    return true;
+                case Keys.OemMinus or Keys.Subtract:
+                    ZoomAt(-SystemInformation.MouseWheelScrollDelta, new Point(ClientSize.Width / 2, ClientSize.Height / 2));
+                    return true;
+                default:
+                    return false;
+            }
         }
-        else if (e.KeyCode == Keys.Escape)
+
+        if (alt)
         {
-            _gesture = Gesture.Idle;
-            Editor.CancelConnection();
-            Editor.SetTool(EditorTool.Select);
-            e.Handled = true;
+            return false;
+        }
+
+        int step = shift ? 5 : 1;
+        GridPoint? delta = key switch
+        {
+            Keys.Left => new GridPoint(-step, 0),
+            Keys.Right => new GridPoint(step, 0),
+            Keys.Up => new GridPoint(0, -step),
+            Keys.Down => new GridPoint(0, step),
+            _ => null,
+        };
+        if (delta is GridPoint move)
+        {
+            Editor.MoveSelectionBy(move);
+            return true;
+        }
+
+        EditorTool? quick = key switch
+        {
+            Keys.U => EditorTool.AddInput,
+            Keys.G => EditorTool.AddBlock,
+            Keys.S => EditorTool.AddSum,
+            Keys.Y => EditorTool.AddOutput,
+            _ => null,
+        };
+        if (quick is EditorTool tool)
+        {
+            GridPoint at = ScreenToGrid(_pointer ?? new Point(ClientSize.Width / 2, ClientSize.Height / 2));
+            if (!Editor.AddQuickChainElement(tool, at, out string? error))
+            {
+                Notice?.Invoke(this, error ?? Ui.EditorQuickChainConnectionError);
+            }
+
+            return true;
+        }
+
+        switch (key)
+        {
+            case Keys.Tab:
+                Editor.SelectNextElement(shift);
+                return true;
+            case Keys.H:
+                QuickFeedback();
+                return true;
+            case Keys.Enter when Editor.Selection.Count == 1
+                && Editor.Diagram.Elements.FirstOrDefault(element => Editor.Selection.Contains(element.Id)) is BlockElement block:
+                BeginBlockEdit(block.Id);
+                return true;
+            case Keys.Delete or Keys.Back:
+                Editor.DeleteSelection();
+                return true;
+            case Keys.Escape:
+                _gesture = Gesture.Idle;
+                Editor.CancelConnection();
+                Editor.SetTool(EditorTool.Select);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    // H: a feedback loop from the selected wire (or branch dot) to the selected summing junction, as on the website.
+    private void QuickFeedback()
+    {
+        Element[] selected = [.. Editor.Diagram.Elements.Where(element => Editor.Selection.Contains(element.Id))];
+        string[] sums = [.. selected.OfType<SumElement>().Select(sum => sum.Id)];
+        string[] branches = [.. selected.OfType<BranchElement>().Select(branch => branch.Id)];
+        string? wireId = Editor.SelectedWireId;
+        string? sumId = sums.Length == 1 ? sums[0] : null;
+        string? branchId = wireId is null && branches.Length == 1 ? branches[0] : null;
+        if (sumId is not null && ((wireId is not null && Editor.SelectedWirePosition is not null) || branchId is not null))
+        {
+            if (!Editor.CreateQuickFeedbackLoop(wireId, Editor.SelectedWirePosition, branchId, sumId, out string? error))
+            {
+                Notice?.Invoke(this, error ?? Ui.EditorQuickFeedbackSelectionError);
+            }
+        }
+        else
+        {
+            Notice?.Invoke(this, Ui.EditorQuickFeedbackSelectionError);
         }
     }
 

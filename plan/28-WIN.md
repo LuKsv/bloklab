@@ -38,7 +38,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: dwuklik otwiera edycję transmitancji (z walidacją i komunikatem po polsku), edycja znaków sumatora, odwracanie elementu, panel właściwości.
   Gotowe, gdy: testy po stronie `Editing`; Sprawdź: zmiana transmitancji bloku odświeża rysunek.
 
-- [ ] **WIN-009** Skróty klawiszowe, cofnij i schowek — M3 — po: WIN-007, EDI-019, EDI-020
+- [x] **WIN-009** Skróty klawiszowe, cofnij i schowek — M3 — po: WIN-007, EDI-019, EDI-020
   Zrób: skróty z rejestru `Editing` (te same co w wersji webowej), Ctrl+Z/Y, kopiuj, wklej, duplikuj, nawigacja klawiaturą.
   Gotowe, gdy: testy mapowania klawiszy na polecenia; Sprawdź: zbudowanie toru samymi klawiszami.
 

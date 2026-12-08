@@ -56,6 +56,7 @@ public class UiTextTests
     [InlineData("/* komentarz po polsku: żółw */ int x = 1;")]
     [InlineData("throw new InvalidOperationException($\"Missing embedded resource {name}.\");")]
     [InlineData("var url = \"https://github.com\"; // adres")]
+    [InlineData("MessageBox.Show(this, Ui.AboutLead);\nshortcuts.Register(\"undo\", \"z\");")]
     public void Scanner_AllowsCodeCommentsAndTechnicalStrings(string source)
     {
         Assert.Empty(CodeText.FindLiteralTexts(source));
