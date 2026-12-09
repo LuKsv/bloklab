@@ -180,6 +180,9 @@ public static class Ui
     public const string EditorToolSum = "Sumator";
     public const string EditorToolBranch = "Rozgałęzienie";
     public const string EditorCanvasLabel = "Płótno schematu";
+
+    /// <summary>Accessible name of the read-only thumbnail of a diagram.</summary>
+    public const string MiniDiagramLabel = "Miniatura schematu";
     public const string EditorCanvasEmpty = "Zacznij od wejścia: naciśnij U albo przeciągnij Wejście z palety. Możesz też otworzyć przykład.";
     public const string EditorCanvasEmptyOpenExample = "Otwórz przykład";
     public const string EditorContextMenuLabel = "Menu elementu";

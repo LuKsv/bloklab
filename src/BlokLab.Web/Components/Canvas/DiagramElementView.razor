@@ -3,7 +3,7 @@
 @using System.Xml.Linq
 @inject EditorState Editor
 
-<g class="diagram-element @(Editor.Selection.Contains(Element.Id) ? "selected" : "") @HighlightClass" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)" @onpointerdown="SelectElement"
+<g class="diagram-element @(IsSelected ? "selected" : "") @HighlightClass" data-element-id="@Element.Id" data-element-name="@Element.Name" transform="translate(@Element.Position.X @Element.Position.Y)" @onpointerdown="SelectElement"
    @ondblclick="args => OnDoubleClick.InvokeAsync(args)" @ondblclick:stopPropagation
    @oncontextmenu="args => OnContextMenu.InvokeAsync(args)" @oncontextmenu:preventDefault @oncontextmenu:stopPropagation>
     @if (Element is BlockElement block)
@@ -17,14 +17,14 @@
             <foreignObject class="block-formula-host" x="0.35" y="0.35" width="@(Geometry(block).Bounds.Width - 0.7)" height="@(Geometry(block).Bounds.Height - 0.7)">
                 <div xmlns="http://www.w3.org/1999/xhtml" class="block-formula">@BlockFormula(block)</div>
             </foreignObject>
-            <path class="signal-direction" d="@DirectionPath(block.Orientation, Geometry(block).Bounds.Width, Geometry(block).Bounds.Height)" marker-end="url(#diagram-arrow)" />
+            <path class="signal-direction" d="@DirectionPath(block.Orientation, Geometry(block).Bounds.Width, Geometry(block).Bounds.Height)" marker-end="url(#@ArrowId)" />
         </g>
     }
     else if (Element is SumElement sum)
     {
         <g class="diagram-sum" data-orientation="@sum.Orientation">
             <circle class="sum-shape" cx="1" cy="1" r="0.9" />
-            <path class="signal-direction" d="@SumDirectionPath(sum.Orientation)" marker-end="url(#diagram-arrow)" />
+            <path class="signal-direction" d="@SumDirectionPath(sum.Orientation)" marker-end="url(#@ArrowId)" />
             @SvgText("sum-name", "1", "1.3", "middle", "Σ")
             @foreach ((SumInput input, int inputIndex) in sum.Inputs.Select((sumInput, index) => (sumInput, index)))
             {
@@ -50,7 +50,7 @@
         <path class="signal-element output-element" d="M 0 0.25 H 2 L 3 1 L 2 1.75 H 0 Z" />
         @SvgText("signal-name", "1.4", "1.35", "middle", output.Name)
     }
-    @foreach (ElementPort port in Element.Ports())
+    @foreach (ElementPort port in (ReadOnly ? [] : Element.Ports()))
     {
         <circle class="element-port @PortClass(port.Reference)" data-port-ref="@port.Reference.ToString()"
                 cx="@SvgNumber(LocalPortPosition(port.Reference).X)" cy="@SvgNumber(LocalPortPosition(port.Reference).Y)" r="0.28"
@@ -88,6 +88,20 @@
     [Parameter]
     public IReadOnlySet<PortRef> ValidTargets { get; set; } = new HashSet<PortRef>();
 
+    /// <summary>Draws the element for reading only: no ports, no selection (used by the diagram thumbnail).</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>Highlight that replaces the one the editor gives this element (used by the diagram thumbnail).</summary>
+    [Parameter]
+    public HighlightStyle? Highlight { get; set; }
+
+    /// <summary>Id of the arrow marker in the surrounding svg.</summary>
+    [Parameter]
+    public string ArrowId { get; set; } = "diagram-arrow";
+
+    private bool IsSelected => !ReadOnly && Editor.Selection.Contains(Element.Id);
+
     private RenderKey? _rendered;
     private (string Expression, MarkupString Markup)? _formula;
 
@@ -112,13 +126,13 @@
         }
     }
 
-    private string? HighlightClass => Editor.HighlightOfElement(Element.Id) is HighlightStyle style ? DiagramHighlight.CssClass(style) : null;
+    private string? HighlightClass => (ReadOnly ? Highlight : Highlight ?? Editor.HighlightOfElement(Element.Id)) is HighlightStyle style ? DiagramHighlight.CssClass(style) : null;
 
     private RenderKey CurrentRenderKey() => new(
         Element,
-        Editor.Selection.Contains(Element.Id),
+        IsSelected,
         HighlightClass,
-        string.Join(' ', Element.Ports().Select(port => PortClass(port.Reference))));
+        ReadOnly ? string.Empty : string.Join(' ', Element.Ports().Select(port => PortClass(port.Reference))));
 
     private sealed record RenderKey(Element Element, bool Selected, string? Highlight, string PortClasses);
 

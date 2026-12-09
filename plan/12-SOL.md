@@ -40,7 +40,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: Δ = 0, brak ścieżki (wynik 0), schemat z błędami (lista, klik → element), bardzo długie wzory (przewijanie poziome, bez rozjeżdżania panelu).
   Gotowe, gdy: testy bUnit dla każdego przypadku.
 
-- [ ] **SOL-010** Miniatura schematu — M4 — po: EDI-003, LAY-007
+- [x] **SOL-010** Miniatura schematu — M4 — po: EDI-003, LAY-007
   Zrób: `MiniDiagram` wyświetla dowolny `Diagram` tylko do odczytu, dopasowany do ramki, z wyróżnieniami (dodane, usunięte, zmienione); używa tych samych komponentów co płótno.
   Gotowe, gdy: test bUnit.
 

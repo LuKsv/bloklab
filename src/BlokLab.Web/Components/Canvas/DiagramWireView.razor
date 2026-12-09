@@ -1,7 +1,10 @@
-<path class="diagram-wire-hit" data-wire-id="@Wire.Id" d="@PathData" role="button" tabindex="0"
-      aria-label="@Ui.EditorWireBranchHint" @onpointerdown:stopPropagation
-      @onpointerdown="args => OnPointerDown.InvokeAsync(args)" />
-<path class="diagram-wire @(Editor.SelectedWireId == Wire.Id ? "selected" : null) @HighlightClass" data-wire-id="@Wire.Id" d="@PathData" marker-end="url(#diagram-arrow)" pointer-events="none" />
+@if (!ReadOnly)
+{
+    <path class="diagram-wire-hit" data-wire-id="@Wire.Id" d="@PathData" role="button" tabindex="0"
+          aria-label="@Ui.EditorWireBranchHint" @onpointerdown:stopPropagation
+          @onpointerdown="args => OnPointerDown.InvokeAsync(args)" />
+}
+<path class="diagram-wire @(IsSelected ? "selected" : null) @HighlightClass" data-wire-id="@Wire.Id" d="@PathData" marker-end="url(#@ArrowId)" pointer-events="none" />
 
 @code {
     [Inject]
@@ -19,10 +22,24 @@
     [Parameter]
     public EventCallback<PointerEventArgs> OnPointerDown { get; set; }
 
+    /// <summary>Draws the wire for reading only: no selection, no hit area (used by the diagram thumbnail).</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>Highlight that replaces the one the editor gives this wire (used by the diagram thumbnail).</summary>
+    [Parameter]
+    public HighlightStyle? Highlight { get; set; }
+
+    /// <summary>Id of the arrow marker in the surrounding svg.</summary>
+    [Parameter]
+    public string ArrowId { get; set; } = "diagram-arrow";
+
+    private bool IsSelected => !ReadOnly && Editor.SelectedWireId == Wire.Id;
+
     private string PathData { get; set; } = string.Empty;
     private (string Path, bool Selected, string? Highlight)? _rendered;
 
-    private string? HighlightClass => Editor.HighlightOfWire(Wire.Id) is HighlightStyle style ? DiagramHighlight.CssClass(style) : null;
+    private string? HighlightClass => (ReadOnly ? Highlight : Highlight ?? Editor.HighlightOfWire(Wire.Id)) is HighlightStyle style ? DiagramHighlight.CssClass(style) : null;
 
     protected override void OnParametersSet() => PathData = string.Join(" ", WireRouter.Route(Diagram, Wire)
         .Select((point, index) => $"{(index == 0 ? "M" : "L")} {point.X} {point.Y}"));
@@ -30,7 +47,7 @@
     // Only wires whose route or selection changed are drawn again.
     protected override bool ShouldRender()
     {
-        (string, bool, string?) current = (PathData, Editor.SelectedWireId == Wire.Id, HighlightClass);
+        (string, bool, string?) current = (PathData, IsSelected, HighlightClass);
         if (current == _rendered)
         {
             return false;
@@ -44,7 +61,7 @@
     {
         if (firstRender)
         {
-            _rendered = (PathData, Editor.SelectedWireId == Wire.Id, HighlightClass);
+            _rendered = (PathData, IsSelected, HighlightClass);
         }
     }
 }

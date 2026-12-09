@@ -1,0 +1,8 @@
+.mini-diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 16rem;
+    pointer-events: none;
+    user-select: none;
+}

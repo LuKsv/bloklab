@@ -1,0 +1,54 @@
+@using System.Collections.Immutable
+@using BlokLab.Editing
+@using BlokLab.Engine.Diagrams.Layout
+@inject EditorState Editor
+
+<svg class="mini-diagram" role="img" aria-label="@Ui.MiniDiagramLabel" viewBox="@ViewBox" preserveAspectRatio="xMidYMid meet">
+    <defs>
+        <marker id="@_arrowId" viewBox="0 0 4 4" refX="3.5" refY="2" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M 0 0 L 4 2 L 0 4 Z" class="arrow-head" />
+        </marker>
+    </defs>
+    <g class="diagram-wires">
+        @foreach (Wire wire in Diagram.Wires)
+        {
+            <DiagramWireView @key="wire.Id" Diagram="Diagram" Wire="wire" ReadOnly="true" ArrowId="@_arrowId" Highlight="StyleOfWire(wire.Id)" />
+        }
+    </g>
+    @foreach (Element element in Diagram.Elements)
+    {
+        <DiagramElementView @key="element.Id" Element="element" ReadOnly="true" ArrowId="@_arrowId" Highlight="StyleOfElement(element.Id)" />
+    }
+</svg>
+
+@code {
+    private static int _counter;
+    private readonly string _arrowId = $"mini-arrow-{Interlocked.Increment(ref _counter)}";
+
+    /// <summary>The diagram to show (read only).</summary>
+    [Parameter, EditorRequired]
+    public Diagram Diagram { get; set; } = default!;
+
+    /// <summary>Elements and wires to mark (new, replaced, affected, path).</summary>
+    [Parameter]
+    public IReadOnlyList<DiagramHighlight> Highlights { get; set; } = ImmutableArray<DiagramHighlight>.Empty;
+
+    // The frame fits the diagram with a margin; an empty diagram gets a small empty frame.
+    private string ViewBox
+    {
+        get
+        {
+            GridRectangle bounds = DiagramBounds.GetBounds(Diagram);
+            const int Margin = 1;
+            int width = Math.Max(bounds.Width + (2 * Margin), 8);
+            int height = Math.Max(bounds.Height + (2 * Margin), 4);
+            return $"{bounds.X - Margin} {bounds.Y - Margin} {width} {height}";
+        }
+    }
+
+    private HighlightStyle? StyleOfElement(string id) =>
+        Highlights.FirstOrDefault(highlight => highlight.ElementIds.Contains(id))?.Style;
+
+    private HighlightStyle? StyleOfWire(string id) =>
+        Highlights.FirstOrDefault(highlight => highlight.WireIds.Contains(id))?.Style;
+}
