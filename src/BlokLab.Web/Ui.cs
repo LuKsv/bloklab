@@ -203,6 +203,11 @@ public static class Ui
     public const string SolutionTabSteps = "Krok po kroku";
     public const string SolutionTabMason = "Mason";
     public const string SolutionTabEquations = "Równania";
+    public const string VersionTabsLabel = "Wersje dokumentu";
+    public const string VersionMyStep = "Mój krok";
+    public const string VersionMyStepHint = "Skopiuj bieżącą wersję do nowej zakładki i przekształć ją samodzielnie";
+    public const string VersionCheck = "Sprawdź";
+    public const string VersionCheckHint = "Porównaj tę wersję z poprzednią zakładką";
     public const string SolutionLearningMode = "Tryb nauki (odsłaniaj kroki po jednym)";
     public const string SolutionRevealNext = "Pokaż następny krok";
     public const string SolutionLegendLabel = "Legenda: wzory bloków zastępczych";

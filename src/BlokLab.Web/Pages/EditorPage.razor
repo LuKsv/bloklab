@@ -5,6 +5,7 @@
 @using BlokLab.Algebra.Display
 @using BlokLab.Engine.Solutions
 @using BlokLab.Engine.Diagrams.Script
+@using BlokLab.Engine.Diagrams.Checking
 @implements IDisposable
 @inject BrowserApi Browser
 @inject EditorState Editor
@@ -52,6 +53,31 @@
         </aside>
 
         <div class="editor-canvas-area">
+            <div class="version-bar">
+                <div class="version-tabs" role="group" aria-label="@Ui.VersionTabsLabel">
+                    @foreach ((string name, int index) in Editor.VersionNames.Select((name, index) => (name, index)))
+                    {
+                        <button type="button" class="version-tab" data-version="@index" aria-pressed="@(index == Editor.ActiveVersion ? "true" : "false")"
+                                @onclick="() => SelectVersion(index)">@name</button>
+                    }
+                </div>
+                <button type="button" class="version-add" title="@Ui.VersionMyStepHint" @onclick="AddVersion">@Ui.VersionMyStep</button>
+                <button type="button" class="version-check" disabled="@(Editor.ActiveVersion == 0)" title="@Ui.VersionCheckHint" @onclick="CheckStep">@Ui.VersionCheck</button>
+            </div>
+            @if (_checkError is not null)
+            {
+                <p class="step-check step-check-error" role="alert">@_checkError</p>
+            }
+            else if (_diagnosis is StepDiagnosis diagnosis)
+            {
+                <section class="step-check @(diagnosis.IsCorrect ? "step-check-ok" : "step-check-bad")" role="status">
+                    <p class="step-check-message">@(diagnosis.IsCorrect ? "✓" : "✗") @diagnosis.Message</p>
+                    @if (diagnosis.Hint is not null)
+                    {
+                        <p class="step-check-hint">@diagnosis.Hint</p>
+                    }
+                </section>
+            }
             @if (Playback.Active)
             {
                 <StepPlayer />
@@ -669,8 +695,67 @@
         }
     }
 
+    private StepDiagnosis? _diagnosis;
+    private string? _checkError;
+    private Diagram? _stepCheckedDiagram;
+
+    private void SelectVersion(int index)
+    {
+        Editor.SelectVersion(index);
+        ClearCheck();
+    }
+
+    private void AddVersion()
+    {
+        Editor.AddVersion();
+        ClearCheck();
+    }
+
+    private void ClearCheck()
+    {
+        _diagnosis = null;
+        _checkError = null;
+        _stepCheckedDiagram = null;
+        Editor.SetHighlights([]);
+    }
+
+    // Compares the version being edited with the one before it and shows the verdict; the first changed signal is highlighted.
+    private void CheckStep()
+    {
+        if (Editor.ActiveVersion == 0)
+        {
+            return;
+        }
+
+        Document document = Editor.ToDocument();
+        Diagram previous = document.Versions[Editor.ActiveVersion - 1].Diagram;
+        _stepCheckedDiagram = Editor.Diagram;
+        try
+        {
+            _diagnosis = StepDiagnoser.Diagnose(previous, Editor.Diagram);
+            _checkError = null;
+            Editor.SetHighlights(_diagnosis.ElementId is string id && Editor.Diagram.Elements.Any(element => element.Id == id)
+                ? [new DiagramHighlight([id], [], HighlightStyle.Affected)]
+                : []);
+        }
+        catch (DiagramException exception)
+        {
+            _diagnosis = null;
+            _checkError = exception.Message;
+            Editor.SetHighlights([]);
+        }
+    }
+
     private void HandleEditorChanged(object? sender, EventArgs eventArgs)
     {
+        // An edit makes the verdict out of date.
+        if (_stepCheckedDiagram is not null && !ReferenceEquals(_stepCheckedDiagram, Editor.Diagram))
+        {
+            _diagnosis = null;
+            _checkError = null;
+            _stepCheckedDiagram = null;
+        }
+
         if (_pendingSumResize is (string SumId, int _) pending && !Editor.Selection.Contains(pending.SumId))
         {
             _pendingSumResize = null;

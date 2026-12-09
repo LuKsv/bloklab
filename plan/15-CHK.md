@@ -19,7 +19,7 @@ Dokumenty: docs/MATH.md §3 (test sygnałów), §10 (typowe błędy), docs/UX.md
   Zrób: `Document` z listą wersji (Zadanie, Krok 1, …), aktywna wersja w `EditorState`, cofanie w obrębie wersji; wersje w zapisie JSON (pole opcjonalne, stare pliki dalej się wczytują).
   Gotowe, gdy: testy stanu i zapisu.
 
-- [ ] **CHK-005** Interfejs: Mój krok i Sprawdź — M5 — po: CHK-004, CHK-003, SOL-006
+- [x] **CHK-005** Interfejs: Mój krok i Sprawdź — M5 — po: CHK-004, CHK-003, SOL-006
   Zrób: zakładki wersji nad płótnem, przycisk „Mój krok” (kopia bieżącej wersji), „Sprawdź” (porównanie z poprzednią wersją): ✓ albo ✗ z podświetleniem pierwszego zmienionego sygnału i podpowiedzią.
   Gotowe, gdy: test bUnit. Sprawdź: w przykładzie 11 przenieś odgałęzienie bez bloku `1/G3` i zobacz podpowiedź.
 
