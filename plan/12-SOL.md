@@ -44,7 +44,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: `MiniDiagram` wyświetla dowolny `Diagram` tylko do odczytu, dopasowany do ramki, z wyróżnieniami (dodane, usunięte, zmienione); używa tych samych komponentów co płótno.
   Gotowe, gdy: test bUnit.
 
-- [ ] **SOL-011** Zakładka Krok po kroku — M4 — po: SOL-010, RED-026
+- [x] **SOL-011** Zakładka Krok po kroku — M4 — po: SOL-010, RED-026
   Zrób: karty kroków wg docs/UX.md §4: numer, nazwa reguły, opis, wzory (ogólny → podstawienie → wynik), miniatura po kroku; krok 0 „Przyjmujemy Z = 0”, gdy dotyczy; karta „Wynik”.
   Gotowe, gdy: test bUnit. Sprawdź: przykład 07 krok po kroku.
 

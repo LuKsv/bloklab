@@ -1,0 +1,38 @@
+.step-cards {
+    display: grid;
+    gap: var(--bl-space-3);
+    color: var(--bl-text);
+}
+
+.step-card-list {
+    display: grid;
+    gap: var(--bl-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step-card {
+    padding: var(--bl-space-3) var(--bl-space-4);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+}
+
+.step-card-title {
+    margin: 0 0 var(--bl-space-2);
+}
+
+.step-card-diagram {
+    margin-top: var(--bl-space-2);
+    max-height: 12rem;
+}
+
+.step-card-diagram ::deep .mini-diagram {
+    width: 100%;
+    max-height: 12rem;
+}
+
+.step-result {
+    border-color: var(--bl-hl-new);
+}

@@ -62,7 +62,7 @@ public sealed class EditorValidationTests : BunitContext
         Assert.Contains("Cramer", page.Find("[role=tabpanel]").TextContent, StringComparison.Ordinal);
 
         page.Find("[role=tab][data-tab=Steps]").Click();
-        Assert.Equal(Ui.SolutionStepsComingSoon, page.Find(".solution-coming-soon").TextContent);
+        Assert.NotEmpty(page.FindAll(".step-card"));
     }
 
     [Fact]

@@ -3,6 +3,7 @@
 @using BlokLab.Web.Components.Solution
 @using BlokLab.Web.Components.Editor
 @using BlokLab.Algebra.Display
+@using BlokLab.Engine.Solutions
 @implements IDisposable
 @inject BrowserApi Browser
 @inject EditorState Editor
@@ -162,7 +163,19 @@
                             }
                             else if (Solutions.Tab == SolutionTab.Steps)
                             {
-                                <p class="solution-coming-soon">@Ui.SolutionStepsComingSoon</p>
+                                @foreach (TransferSolutions transfer in Solutions.Transfers)
+                                {
+                                    <section class="steps-pair" aria-label="@string.Format(Ui.SolutionStepsPair, $"{transfer.OutputName}/{transfer.InputName}")">
+                                        @if (transfer.Reduction is Solution reduction)
+                                        {
+                                            <StepCards Solution="reduction" OnRefHover="HighlightReference" />
+                                        }
+                                        else
+                                        {
+                                            <p class="solution-singular" role="status">@Ui.SolutionStepsSingular</p>
+                                        }
+                                    </section>
+                                }
                             }
                             else if (Solutions.Tab == SolutionTab.Mason)
                             {

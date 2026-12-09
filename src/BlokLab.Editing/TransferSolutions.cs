@@ -3,6 +3,7 @@ using BlokLab.Algebra.Display;
 using BlokLab.Algebra;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Equations;
+using BlokLab.Engine.Diagrams.Reduction;
 using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Engine.Solutions;
 
@@ -20,6 +21,9 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
 
     /// <summary>Solution by step-by-step substitution of the signal equations; null for a singular system.</summary>
     public Solution? Substitution { get; init; }
+
+    /// <summary>Step-by-step solution by transforming the diagram, with a diagram snapshot in every step; null for a singular system.</summary>
+    public Solution? Reduction { get; init; }
 
     /// <summary>Mason's analysis (paths, loops, determinants) behind <see cref="Mason"/>.</summary>
     public MasonResult? Analysis { get; init; }
@@ -49,6 +53,7 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
                 WithVerification(equations, verifiedBy))
             {
                 Analysis = result,
+                Reduction = result.IsSingular ? null : ReductionSolution.Build(diagram, result.InputName, result.OutputName),
                 Substitution = result.IsSingular ? null : SubstitutionSolver.Solve(diagram, result.InputName, result.OutputName),
                 Equation = result.Result is null ? null : MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.Result)),
                 EquationWithValues = hasValues ? MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.ValueSubstitutedResult!)) : null,

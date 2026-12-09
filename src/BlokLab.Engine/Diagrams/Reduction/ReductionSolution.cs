@@ -41,6 +41,15 @@ public static class ReductionSolution
             return new Solution(title, Method, [], new MathNode.Text("Układ osobliwy"), mason.Message is null ? [] : [mason.Message]);
         }
 
+        if (mason.Paths.IsEmpty)
+        {
+            // No path from the input to the output: nothing to transform, the transfer is zero.
+            MathNode zero = MathNode.EquationOf(
+                new MathNode.Fraction(MathNode.FromSymbol(new Symbol(output)), MathNode.FromSymbol(new Symbol(input))),
+                DisplayBuilder.FromRational(mason.Result));
+            return new Solution(title, Method, [], zero, mason.Message is null ? [] : [mason.Message], ["Wzór Masona"]);
+        }
+
         ReductionResult reduction = ReductionEngine.Solve(diagram, input, output, options);
         List<SolutionStep> steps =
         [

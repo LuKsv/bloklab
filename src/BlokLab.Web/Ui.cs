@@ -203,7 +203,9 @@ public static class Ui
     public const string SolutionTabSteps = "Krok po kroku";
     public const string SolutionTabMason = "Mason";
     public const string SolutionTabEquations = "Równania";
-    public const string SolutionStepsComingSoon = "Rozwiązanie przez przekształcenia schematu (z rysunkiem po każdym kroku) pojawi się w kolejnej wersji. Do tego czasu zobacz zakładki „Mason” i „Równania”.";
+    public const string SolutionStepsPair = "Kroki dla pary {0}";
+    public const string SolutionStepsSingular = "Dla tej pary nie ma kroków: układ jest osobliwy.";
+    public const string SolutionStepCardTitle = "Krok {0} · {1}";
     public const string SolutionPairLabel = "Para wyjście/wejście";
     public const string SolutionResultSymbolic = "Wynik w symbolach bloków";
     public const string SolutionResultWithValues = "Po podstawieniu wartości";

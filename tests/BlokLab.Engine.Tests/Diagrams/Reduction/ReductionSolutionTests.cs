@@ -48,6 +48,29 @@ public class ReductionSolutionTests
     }
 
     [Fact]
+    public void NoPath_GivesZeroWithoutSteps()
+    {
+        Diagram diagram = BlokScriptParser.Parse("wejścia: U, Z\nwyjścia: Y, W\nU -> G1 -> Y\nZ -> G2 -> W\n");
+
+        Solution solution = ReductionSolution.Build(diagram, "U", "W");
+
+        Assert.Empty(solution.Steps);
+        Assert.Contains("0", UnicodeFormatter.Format(solution.Result));
+        Assert.Single(solution.Warnings);
+    }
+
+    [Fact]
+    public void OtherOutputFedOnlyByTheDroppedInput_DoesNotBreakTheChecksAfterSuperposition()
+    {
+        Diagram diagram = BlokScriptParser.Parse("wejścia: U, Z\nwyjścia: Y, W\nU -> G1 -> Y\nZ -> G2 -> W\n");
+
+        Solution solution = ReductionSolution.Build(diagram, "U", "Y", new ReductionOptions { ExactCheck = true });
+
+        Assert.Contains(solution.Steps, step => step.RuleId == "superposition");
+        Assert.Equal(["Wzór Masona"], solution.VerifiedBy);
+    }
+
+    [Fact]
     public void MasonFallback_IsReportedAsAWarning()
     {
         Diagram diagram = Example("07");

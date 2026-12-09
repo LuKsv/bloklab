@@ -1,0 +1,69 @@
+@using System.Collections.Immutable
+@using BlokLab.Algebra.Display
+@using BlokLab.Editing
+@using BlokLab.Engine.Diagrams
+@using BlokLab.Engine.Solutions
+
+<section class="step-cards">
+    <ol class="step-card-list">
+        @foreach (SolutionStep step in Solution.Steps)
+        {
+            <li class="step-card" data-rule="@step.RuleId">
+                <h3 class="step-card-title">@string.Format(Ui.SolutionStepCardTitle, step.Number, step.Title)</h3>
+                <RichTextView Text="step.Body" OnRefHover="OnRefHover" />
+                @if (!step.Formulas.IsEmpty)
+                {
+                    <div class="solution-formulas">
+                        @foreach (MathNode formula in step.Formulas)
+                        {
+                            <MathView Node="formula" Block="true" />
+                        }
+                    </div>
+                }
+                @if (step.Snapshot is Diagram snapshot)
+                {
+                    <div class="step-card-diagram">
+                        <MiniDiagram Diagram="snapshot" Highlights="HighlightsOf(step)" />
+                    </div>
+                }
+            </li>
+        }
+    </ol>
+
+    <section class="step-card step-result" aria-labelledby="@_resultId">
+        <h3 id="@_resultId" class="step-card-title">@Ui.SolutionResultTitle</h3>
+        <MathView Node="Solution.Result" Block="true" />
+    </section>
+
+    @if (!Solution.Warnings.IsEmpty)
+    {
+        <aside class="solution-warnings" role="status">
+            <ul>
+                @foreach (string warning in Solution.Warnings)
+                {
+                    <li>@warning</li>
+                }
+            </ul>
+        </aside>
+    }
+</section>
+
+@code {
+    private static int _counter;
+    private readonly string _resultId = $"step-result-{Interlocked.Increment(ref _counter)}";
+
+    /// <summary>The step-by-step solution (by transforming the diagram) to show as cards.</summary>
+    [Parameter, EditorRequired]
+    public Solution Solution { get; set; } = default!;
+
+    /// <summary>Raised when the pointer enters or leaves an element reference in a step.</summary>
+    [Parameter]
+    public EventCallback<ImmutableArray<string>> OnRefHover { get; set; }
+
+    // New elements green, changed ones amber; removed ones are not in the diagram after the step.
+    private static IReadOnlyList<DiagramHighlight> HighlightsOf(SolutionStep step) =>
+    [
+        new DiagramHighlight([.. step.Highlights.Added], [], HighlightStyle.New),
+        new DiagramHighlight([.. step.Highlights.Changed], [], HighlightStyle.Affected),
+    ];
+}

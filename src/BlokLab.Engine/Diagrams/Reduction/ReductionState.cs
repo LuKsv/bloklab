@@ -57,7 +57,7 @@ public sealed record ReductionState
     /// </summary>
     public RationalFunction? TransferFunction(string input, string output)
     {
-        RationalFunction? result = MasonSolver.Solve(Diagram, input, output).Result;
+        RationalFunction? result = SolveMason(input, output).Result;
         if (result is null)
         {
             return null;
@@ -70,6 +70,20 @@ public sealed record ReductionState
         }
 
         return result.SubstituteAll(blocks);
+    }
+
+    // Other outputs do not influence the transfer; a state right after the superposition may leave one of them unconnected,
+    // which makes the whole diagram invalid, so then the transfer is taken from the diagram with only the chosen output.
+    private MasonResult SolveMason(string input, string output)
+    {
+        try
+        {
+            return MasonSolver.Solve(Diagram, input, output);
+        }
+        catch (DiagramException) when (Diagram.Elements.OfType<OutputElement>().Count() > 1)
+        {
+            return MasonSolver.Solve(Diagram.WithOnlyOutput(output).Diagram, input, output);
+        }
     }
 
     /// <summary>The same reduction with another diagram; transfers of blocks that are gone are dropped.</summary>
