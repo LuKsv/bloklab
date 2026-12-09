@@ -21,7 +21,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: rozgałęzienie z odgałęzieniami, które przez pojedyncze bloki albo same przewody (wzmocnienie 1) trafiają do tego samego sumatora; nowy blok σ1·A + σ2·B (+ …) wchodzi do sumatora ze znakiem `+`.
   Gotowe, gdy: testy: dwie i trzy gałęzie, gałąź bez bloku, różne znaki.
 
-- [ ] **RED-005** Reguła: sprzężenie zwrotne — M4 — po: RED-003
+- [x] **RED-005** Reguła: sprzężenie zwrotne — M4 — po: RED-003
   Zrób: wszystkie warianty z docs/MATH.md §2.3: tor sprzężenia z blokiem albo bez, pusty tor główny, znak ±, sumator z innymi wejściami, rozgałęzienie z innymi wyjściami; wzór ogólny → podstawienie → wynik uproszczony.
   Gotowe, gdy: testy każdego wariantu.
 
