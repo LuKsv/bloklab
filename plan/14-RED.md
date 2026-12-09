@@ -81,7 +81,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: szablony opisów po polsku dla każdej reguły (nazwa z docs/MATH.md, elementy jako `Ref`, wzór ogólny, podstawienie, wynik), np. „Bloki G_z1 i H1 tworzą pętlę ujemnego sprzężenia zwrotnego.”
   Gotowe, gdy: zatwierdzony tekst kroków przykładu 07 (pokaż użytkownikowi).
 
-- [ ] **RED-020** Rozmieszczenie po krokach — M4 — po: RED-016, LAY-009
+- [x] **RED-020** Rozmieszczenie po krokach — M4 — po: RED-016, LAY-009
   Zrób: każdy krok ustawia pozycje nowych elementów wg LAY-009, schemat po kroku jest czytelny (bez nakładania).
   Gotowe, gdy: testy: brak nakładania elementów we wszystkich krokach przykładów 01–15.
 
