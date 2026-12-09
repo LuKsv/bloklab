@@ -41,7 +41,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: przed redukcją: krok 0 „Przyjmujemy Z = 0 (zasada superpozycji)” z rysunkiem; wyjście wewnętrzne (np. E) i usunięcie pozostałych wyjść.
   Gotowe, gdy: przykład 06 (Y/U i Y/Z) i 14 (wszystkie cztery pary).
 
-- [ ] **RED-010** Testy redukcji prostych — M4 — po: RED-009, EX-003
+- [x] **RED-010** Testy redukcji prostych — M4 — po: RED-009, EX-003
   Zrób: test na plikach przykładów.
   Gotowe, gdy: przykłady 01, 02, 03, 04, 05, 06, 08, 09, 12, 13, 14 kończą się bez przenoszenia węzłów, wynik ≡ oczekiwanie (wszystkie pary).
 
