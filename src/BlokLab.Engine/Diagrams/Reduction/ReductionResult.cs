@@ -12,4 +12,8 @@ public sealed record ReductionResult(
     ImmutableArray<ReductionStep> Steps,
     ReductionState Final,
     bool IsComplete,
-    RationalFunction? Transfer);
+    RationalFunction? Transfer)
+{
+    /// <summary>True when the search of moves stopped at its limit of states or time.</summary>
+    public bool LimitExceeded { get; init; }
+}

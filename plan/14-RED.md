@@ -65,7 +65,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: reguły 3.5 i 3.7 (zamiana kolejności sąsiednich sumatorów, zamiana i łączenie rozgałęzień).
   Gotowe, gdy: testy.
 
-- [ ] **RED-016** Przeszukiwanie przeniesień — M4 — po: RED-007, RED-011, RED-012, RED-013, RED-014, RED-015
+- [x] **RED-016** Przeszukiwanie przeniesień — M4 — po: RED-007, RED-011, RED-012, RED-013, RED-014, RED-015
   Zrób: gdy sterownik zachłanny utknie: przeszukiwanie „najpierw najlepszy” po sekwencjach co najwyżej 3 przeniesień (po każdym redukcje proste) z kryteriami z docs/MATH.md §8.4; powtórzone stany wykrywane kluczem `StructuralKey`; limit 20 000 stanów i 2 s; remisy rozstrzygane deterministycznie.
   Gotowe, gdy: przykłady 07, 10, 11, 15 kończą się, wynik ≡ oczekiwanie; 07 i 11 z jednym przeniesieniem i bez bloków `1/G`.
 

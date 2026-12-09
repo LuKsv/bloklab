@@ -55,17 +55,6 @@ public class ReductionEngineTests
     }
 
     [Fact]
-    public void InterlockedLoops_StopWithoutCompletion()
-    {
-        Diagram diagram = Example("07-ogata-zazebione.blok");
-
-        ReductionResult result = ReductionEngine.Solve(diagram, "U", "Y");
-
-        Assert.False(result.IsComplete);
-        Assert.Null(result.Transfer);
-    }
-
-    [Fact]
     public void DiagramThatStartsUntidy_GetsACleanupStepFirst()
     {
         Diagram diagram = BlokScriptParser.Parse("wejścia: U\nwyjścia: Y\nU -> S1 -> G1 -> Y\n");

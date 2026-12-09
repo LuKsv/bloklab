@@ -19,6 +19,18 @@ public sealed record ReductionOptions
         false;
 #endif
 
+    /// <summary>Rules that move branches and junction inputs, used when the simple rules are stuck; the standard ones when null.</summary>
+    public ImmutableArray<IReductionRule>? MoveRules { get; init; }
+
+    /// <summary>Largest number of moves in a sequence.</summary>
+    public int MaxMoves { get; init; } = 3;
+
+    /// <summary>Largest number of states the search of moves looks at.</summary>
+    public int MaxStates { get; init; } = 20_000;
+
+    /// <summary>Time limit of the search of moves, in milliseconds.</summary>
+    public int TimeLimitMilliseconds { get; init; } = 2_000;
+
     /// <summary>Seed of the random points of the quick test.</summary>
     public int Seed { get; init; } = 20260101;
 }

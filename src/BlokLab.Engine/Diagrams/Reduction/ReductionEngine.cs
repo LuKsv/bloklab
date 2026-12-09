@@ -11,6 +11,10 @@ namespace BlokLab.Engine.Diagrams.Reduction;
 /// </summary>
 public static class ReductionEngine
 {
+    /// <summary>The rules that move branches and junction inputs (docs/MATH.md §3.1–§3.5), in the fixed order of the search.</summary>
+    public static ImmutableArray<IReductionRule> MoveRules { get; } =
+        [new BranchBeforeBlockRule(), new SumInputBehindBlockRule(), new BranchAfterBlockRule(), new SumInputBeforeBlockRule(), new SumSwapRule()];
+
     /// <summary>The simple rules in order of priority.</summary>
     public static ImmutableArray<IReductionRule> SimpleRules { get; } = [new SeriesRule(), new ParallelRule(), new SumMergeRule(), new FeedbackRule()];
 
@@ -42,7 +46,38 @@ public static class ReductionEngine
             state = first.State;
         }
 
-        int limit = 8 + (4 * diagram.Elements.Length);
+        (state, ImmutableArray<ReductionStep> greedy) = Greedy(state, rules, diagram.Elements.Length);
+        foreach (ReductionStep step in greedy)
+        {
+            Verify(step, input, output, options);
+            steps.Add(step);
+        }
+
+        bool limitExceeded = false;
+        if (!IsOneBlock(state.Diagram) && options.MaxMoves > 0)
+        {
+            (ImmutableArray<ReductionStep> Steps, ReductionState Final)? found = TransferSearch.Find(state, rules, options.MoveRules ?? MoveRules, options, out limitExceeded);
+            if (found is { } result)
+            {
+                foreach (ReductionStep step in result.Steps)
+                {
+                    Verify(step, input, output, options);
+                    steps.Add(step);
+                }
+
+                state = result.Final;
+            }
+        }
+
+        bool complete = IsOneBlock(state.Diagram);
+        return new ReductionResult([.. steps], state, complete, complete ? state.TransferFunction(input, output) : null) { LimitExceeded = limitExceeded };
+    }
+
+    // All simple reductions, one after another, until nothing fits.
+    internal static (ReductionState State, ImmutableArray<ReductionStep> Steps) Greedy(ReductionState state, ImmutableArray<IReductionRule> rules, int size)
+    {
+        List<ReductionStep> steps = [];
+        int limit = 8 + (4 * size);
         for (int round = 0; round < limit; round++)
         {
             ReductionStep? step = NextStep(state, rules);
@@ -51,13 +86,11 @@ public static class ReductionEngine
                 break;
             }
 
-            Verify(step, input, output, options);
             steps.Add(step);
             state = step.After;
         }
 
-        bool complete = IsOneBlock(state.Diagram);
-        return new ReductionResult([.. steps], state, complete, complete ? state.TransferFunction(input, output) : null);
+        return (state, [.. steps]);
     }
 
     private static ReductionStep? NextStep(ReductionState state, ImmutableArray<IReductionRule> rules)
@@ -88,7 +121,7 @@ public static class ReductionEngine
         }
     }
 
-    private static bool IsOneBlock(Diagram diagram) =>
+    internal static bool IsOneBlock(Diagram diagram) =>
         diagram.Elements.Length == 3
         && diagram.Elements.OfType<InputElement>().Count() == 1
         && diagram.Elements.OfType<OutputElement>().Count() == 1
