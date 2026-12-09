@@ -89,9 +89,10 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: blok wypadkowy upraszczany do postaci z docs/MATH.md §7 z pokazaniem mnożenia licznika i mianownika przez wspólny mianownik.
   Gotowe, gdy: przykład 07 kończy się wzorem identycznym jak oczekiwanie (także porządek wyrazów).
 
-- [ ] **RED-022** Reguła zaawansowana: odgałęzienie przez sumator — M4 — po: RED-016
+- [!] **RED-022** Reguła zaawansowana: odgałęzienie przez sumator — M4 — po: RED-016
   Zrób: reguła 3.8 w obu kierunkach; używana tylko wtedy, gdy przeszukiwanie bez niej nie znajdzie rozwiązania.
   Gotowe, gdy: testy przed/po; schemat testowy wymagający tej reguły kończy się bez ścieżki awaryjnej.
+  Blokada: reguła 3.8, jej testy przed/po i etap w silniku (ReductionOptions.UseBranchThroughSum) są gotowe, ale nie znalazłem schematu, którego bez niej nie da się sprowadzić do jednego bloku (ok. 10 tys. losowych schematów z sumatorami i odgałęzieniami, także przy MaxMoves=2 i bez ruchów standardowych). Potrzebne: schemat z zajęć wymagający przeniesienia odgałęzienia przez sumator albo zgoda na złagodzenie kryterium do testu samej reguły.
 
 - [ ] **RED-023** Opcje przekształceń — M4 — po: RED-016
   Zrób: `ReductionOptions` (unikaj `1/G`: tak/nie, maksymalna liczba przeniesień, limit czasu, reguła 3.8 tak/nie); domyślne wg docs/MATH.md §8.

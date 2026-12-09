@@ -59,7 +59,15 @@ public static class ReductionEngine
         bool limitExceeded = false;
         if (!IsOneBlock(state.Diagram) && options.MaxMoves > 0)
         {
-            (ImmutableArray<ReductionStep> Steps, ReductionState Final)? found = TransferSearch.Find(state, rules, options.MoveRules ?? MoveRules, options, out limitExceeded);
+            ImmutableArray<IReductionRule> moves = options.MoveRules ?? MoveRules;
+            (ImmutableArray<ReductionStep> Steps, ReductionState Final)? found = TransferSearch.Find(state, rules, moves, options, out limitExceeded);
+            if (found is null && options.UseBranchThroughSum)
+            {
+                // Advanced stage (docs/MATH.md §3.8): only when the search without it did not finish.
+                found = TransferSearch.Find(state, rules, [.. moves, new BranchThroughSumRule()], options, out bool advancedLimit);
+                limitExceeded |= advancedLimit;
+            }
+
             if (found is { } result)
             {
                 foreach (ReductionStep step in result.Steps)

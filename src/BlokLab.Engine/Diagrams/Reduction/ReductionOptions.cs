@@ -22,6 +22,9 @@ public sealed record ReductionOptions
     /// <summary>Rules that move branches and junction inputs, used when the simple rules are stuck; the standard ones when null.</summary>
     public ImmutableArray<IReductionRule>? MoveRules { get; init; }
 
+    /// <summary>Try the advanced rule of moving a branch through a junction (docs/MATH.md §3.8) when the standard moves fail.</summary>
+    public bool UseBranchThroughSum { get; init; } = true;
+
     /// <summary>Largest number of moves in a sequence.</summary>
     public int MaxMoves { get; init; } = 3;
 
