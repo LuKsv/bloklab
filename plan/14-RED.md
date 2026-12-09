@@ -105,7 +105,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: test Perf: schemat z 25 elementami i 3 parami zazębionych pętli < 300 ms (Release).
   Gotowe, gdy: test przechodzi.
 
-- [ ] **RED-026** Rozwiązanie z przekształceń — M4 — po: RED-019, RED-009
+- [x] **RED-026** Rozwiązanie z przekształceń — M4 — po: RED-019, RED-009
   Zrób: `ReductionSolution`: składa `Solution` dla każdej pary wejście → wyjście (krok 0, kroki, wynik, migawki schematów do miniatur, wyróżnienia).
   Gotowe, gdy: test dla przykładu 14 (cztery rozwiązania).
 
