@@ -45,7 +45,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: test na plikach przykładów.
   Gotowe, gdy: przykłady 01, 02, 03, 04, 05, 06, 08, 09, 12, 13, 14 kończą się bez przenoszenia węzłów, wynik ≡ oczekiwanie (wszystkie pary).
 
-- [ ] **RED-011** Reguła: odgałęzienie przed blok — M4 — po: RED-002
+- [x] **RED-011** Reguła: odgałęzienie przed blok — M4 — po: RED-002
   Zrób: reguła 3.1 dla pojedynczego odgałęzienia; blok kompensujący `G`; nowe rozgałęzienie albo dołączenie do istniejącego przed blokiem.
   Gotowe, gdy: testy przed/po + transmitancja zachowana.
 
