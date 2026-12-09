@@ -31,6 +31,6 @@ Dokumenty: docs/MATH.md §3 (test sygnałów), §10 (typowe błędy), docs/UX.md
   Zrób: przycisk „Podpowiedź”: poziom 1 nazwa reguły, poziom 2 elementy, poziom 3 cały krok (z RED).
   Gotowe, gdy: test bUnit.
 
-- [ ] **CHK-008** Scenariusze testowe — M5 — po: CHK-003
+- [x] **CHK-008** Scenariusze testowe — M5 — po: CHK-003
   Zrób: 20 scenariuszy (dobre i złe kroki w przykładach 03, 07, 11) z oczekiwanymi diagnozami.
   Gotowe, gdy: wszystkie przechodzą.
