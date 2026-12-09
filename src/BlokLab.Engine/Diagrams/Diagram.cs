@@ -206,6 +206,13 @@ public sealed record Diagram
         return Copy(elements: Elements.SetItem(index, Elements[index] with { Name = name }));
     }
 
+    /// <summary>
+    /// A text that is the same for diagrams differing only in ids, names, positions, wire routes or the order of
+    /// elements and wires, and different when a connection, a sign, an element kind or a block's transfer function
+    /// differs. Used to recognise a state already seen while searching for transformations.
+    /// </summary>
+    public string StructuralKey() => Diagrams.StructuralKey.Of(this);
+
     /// <summary>Returns the wire entering a port, or null when the input is not connected.</summary>
     /// <exception cref="DiagramException">The element or input port does not exist.</exception>
     public Wire? IncomingWire(PortRef input)

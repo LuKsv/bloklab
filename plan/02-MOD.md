@@ -48,7 +48,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `docs/FORMAT.md`: pola, przykład, zasady wersjonowania i migracji.
   Gotowe, gdy: przykład z dokumentu wczytuje się w teście.
 
-- [ ] **MOD-012** Klucz strukturalny schematu — M4 — po: MOD-004, ALG-022
+- [x] **MOD-012** Klucz strukturalny schematu — M4 — po: MOD-004, ALG-022
   Zrób: `Diagram.StructuralKey()`: napis niezależny od Id, nazw, pozycji i kolejności elementów; liczą się rodzaje, połączenia, znaki i transmitancje bloków (postać kanoniczna). Do wykrywania powtórzonych stanów w przeszukiwaniu przekształceń.
   Gotowe, gdy: schematy różniące się tylko Id, nazwami lub pozycjami mają ten sam klucz; zmiana znaku albo połączenia daje inny klucz.
 
