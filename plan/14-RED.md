@@ -29,7 +29,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: sumator, którego wyjście idzie tylko do drugiego sumatora, łączymy z nim (reguła 3.6); znaki zachowane.
   Gotowe, gdy: testy.
 
-- [ ] **RED-007** Sterownik zachłanny — M4 — po: RED-004, RED-005, RED-006
+- [x] **RED-007** Sterownik zachłanny — M4 — po: RED-004, RED-005, RED-006
   Zrób: `ReductionEngine`: porządkowanie i redukcje proste wg priorytetu z docs/MATH.md §8.3, aż zostanie jeden blok albo nic nie pasuje; stała kolejność dopasowań.
   Gotowe, gdy: przykład 01 i 03 kończą się jednym blokiem.
 
