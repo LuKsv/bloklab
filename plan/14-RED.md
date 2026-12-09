@@ -101,7 +101,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: 300 losowych schematów (stałe ziarno): redukcja kończy się (albo ścieżka awaryjna), każdy krok zachowuje transmitancję, wynik ≡ Mason.
   Gotowe, gdy: test przechodzi; przy błędzie wypisuje ziarno i schemat w BlokScript.
 
-- [ ] **RED-025** Wydajność przekształceń — M4 — po: RED-016
+- [x] **RED-025** Wydajność przekształceń — M4 — po: RED-016
   Zrób: test Perf: schemat z 25 elementami i 3 parami zazębionych pętli < 300 ms (Release).
   Gotowe, gdy: test przechodzi.
 
