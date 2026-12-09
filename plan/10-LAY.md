@@ -36,7 +36,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: `Tidy.Resolve(diagram)`: usuń nakładanie elementów minimalnymi przesunięciami, zachowaj względny układ.
   Gotowe, gdy: testy z nachodzącymi elementami.
 
-- [ ] **LAY-009** Rozmieszczanie wyników przekształceń — M4 — po: LAY-008
+- [x] **LAY-009** Rozmieszczanie wyników przekształceń — M4 — po: LAY-008
   Zrób: zasady z docs/ARCHITECTURE.md §6: nowy blok w miejscu pierwszego zastąpionego elementu, blok kompensujący w połowie odgałęzienia, przeniesiony sumator obok bloku; potem `Tidy`.
   Gotowe, gdy: testy dla każdej reguły przekształceń (wywołanie z RED-020).
 
