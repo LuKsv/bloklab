@@ -116,7 +116,7 @@ public static class UnicodeFormatter
         return new(text.ToString(), sum.Terms.Count == 1 ? Level.Negation : Level.Sum, open);
     }
 
-    // Factors side by side; a fraction number (3/4) always in parentheses, so that 3/4s is never read as 3/(4s).
+    // Factors side by side; a fraction number (3/4) and a fraction followed by other factors always in parentheses, so that 3/4s is never read as 3/(4s).
     private static Piece WriteProduct(MathNode.Product product)
     {
         var text = new StringBuilder();
@@ -126,7 +126,7 @@ public static class UnicodeFormatter
             MathNode factor = product.Factors[i];
             Piece piece = factor is MathNode.Number { Value.IsInteger: false, Style: NumberStyle.Fraction }
                 ? new($"({Write(factor).Text})", Level.Atom)
-                : Wrapped(factor, i == 0 ? Level.Multiplicative : Level.Power);
+                : Wrapped(factor, i == 0 && !(factor is MathNode.Fraction && product.Factors.Count > 1) ? Level.Multiplicative : Level.Power);
             if (i > 0 && (previous.Open || (piece.Text.Length > 0 && char.IsAsciiDigit(piece.Text[0]))))
             {
                 text.Append('·');

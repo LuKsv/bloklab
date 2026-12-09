@@ -115,7 +115,7 @@ public sealed class SumInputBehindBlockRule : IReductionRule
         string compensatorId = work.Elements.OfType<BlockElement>().Single(item => item.Name == name).Id;
         work = work.Connect(moved.From, PortRef.In(compensatorId)).Connect(PortRef.Out(compensatorId), PortRef.In(behindId, behindIndex));
         added.Add(compensatorId);
-        ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, state.TransferOf(block.Id));
+        ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, state.TransferOf(block.Id), state.TextOf(block.Id));
 
         Element behindElement = Find(work, behindId);
         RichTextBuilder description = new RichTextBuilder()

@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
+using BlokLab.Algebra.Parsing;
 using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Engine.Solutions;
 
@@ -79,6 +80,11 @@ public static class ReductionEngine
             return new ReductionResult([.. steps], state, false, mason) { LimitExceeded = limitExceeded, UsedMasonFallback = true };
         }
 
+        if (complete && ResultFormStep(state, input, output) is ReductionStep form)
+        {
+            steps.Add(form);
+        }
+
         return new ReductionResult([.. steps], state, complete, complete ? state.TransferFunction(input, output) : null) { LimitExceeded = limitExceeded };
     }
 
@@ -136,6 +142,38 @@ public static class ReductionEngine
         && diagram.Elements.OfType<OutputElement>().Count() == 1
         && diagram.Elements.OfType<BlockElement>().Count() == 1
         && diagram.Wires.Length == 2;
+
+    // The last step (docs/MATH.md §8, point 7): the block built by the steps, written out, becomes the result in the form
+    // of §7 (numerator and denominator multiplied by the common denominator, common factors cancelled). Left out when
+    // the block already is in that form.
+    private static ReductionStep? ResultFormStep(ReductionState state, string input, string output)
+    {
+        BlockElement block = state.Diagram.Elements.OfType<BlockElement>().Single();
+        RationalFunction? transfer = state.TransferFunction(input, output);
+        if (!state.Definitions.TryGetValue(block.Id, out string? definition))
+        {
+            return null;
+        }
+
+        ParseResult written = ExprParser.Parse(definition);
+        if (transfer is null || !written.IsSuccess)
+        {
+            return null;
+        }
+
+        MathNode left = new MathNode.Fraction(MathNode.FromSymbol(new Symbol(output)), MathNode.FromSymbol(new Symbol(input)));
+        MathNode unsimplified = MathNode.EquationOf(left, DisplayBuilder.FromExpr(written.Value!));
+        MathNode simplified = MathNode.EquationOf(left, DisplayBuilder.FromRational(transfer));
+        if (TextFormatter.Format(unsimplified) == TextFormatter.Format(simplified))
+        {
+            return null;
+        }
+
+        RichTextBuilder description = new RichTextBuilder()
+            .AddText("Zapisujemy wynik w postaci ułamka: mnożymy licznik i mianownik przez wspólny mianownik wszystkich ułamków i skracamy wspólne czynniki. ")
+            .AddText("Mianownik zaczyna się od wyrazu wolnego, a symbole stoją w ustalonym porządku.");
+        return new ReductionStep("result-form", "Postać wyniku", [block.Id], state, state, [unsimplified, simplified], description.Build(), SolutionStep.ElementHighlights.Empty);
+    }
 
     // The last step when the reduction did not finish: the result by Mason's formula and the message about it.
     private static ReductionStep FallbackStep(ReductionState state, string input, string output, RationalFunction? result)

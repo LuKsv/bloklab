@@ -85,7 +85,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: każdy krok ustawia pozycje nowych elementów wg LAY-009, schemat po kroku jest czytelny (bez nakładania).
   Gotowe, gdy: testy: brak nakładania elementów we wszystkich krokach przykładów 01–15.
 
-- [ ] **RED-021** Ostatni krok: postać wyniku — M4 — po: RED-019
+- [x] **RED-021** Ostatni krok: postać wyniku — M4 — po: RED-019
   Zrób: blok wypadkowy upraszczany do postaci z docs/MATH.md §7 z pokazaniem mnożenia licznika i mianownika przez wspólny mianownik.
   Gotowe, gdy: przykład 07 kończy się wzorem identycznym jak oczekiwanie (także porządek wyrazów).
 

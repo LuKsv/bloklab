@@ -70,7 +70,7 @@ public sealed class BranchAfterBlockRule : IReductionRule
         string compensatorId = work.Elements.OfType<BlockElement>().Single(item => item.Name == name).Id;
         work = work.Connect(PortRef.Out(behind.Id), PortRef.In(compensatorId)).Connect(PortRef.Out(compensatorId), exit.To);
         RationalFunction inverse = RationalFunction.One / state.TransferOf(block.Id);
-        ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, inverse);
+        ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, inverse, $"1/({state.TextOf(block.Id)})");
 
         RichTextBuilder description = new RichTextBuilder()
             .AddText("Odgałęzienie do ").AddReference(target.Id, target.Name).AddText(" bierze sygnał sprzed bloku ").AddReference(block.Id, block.Name)

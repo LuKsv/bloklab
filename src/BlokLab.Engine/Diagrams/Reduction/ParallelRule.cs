@@ -64,7 +64,7 @@ public sealed class ParallelRule : IReductionRule
         int kept = arms.Min(arm => arm.IntoSum.To.Index);
         HashSet<int> gone = [.. arms.Select(arm => arm.IntoSum.To.Index).Where(index => index != kept)];
         Diagram rewired = Rewire(diagram, branch, sum, arms, kept, gone, name, out string createdId);
-        ReductionState after = named.WithDiagram(rewired).WithTransfer(createdId, transfer);
+        ReductionState after = named.WithDiagram(rewired).WithTransfer(createdId, transfer, Definition(state, arms, sum));
 
         BlockElement[] blocks = [.. arms.Where(arm => arm.Block is not null).Select(arm => arm.Block!)];
         RichTextBuilder description = new RichTextBuilder()
@@ -85,6 +85,20 @@ public sealed class ParallelRule : IReductionRule
         }
 
         return ReductionStepBuilder.Finish(this, state, match, after, description, formulas, [createdId], blocks.Select(block => block.Id), [sum.Id, branch.Id]);
+    }
+
+    // Sum of the arms with their signs, nothing simplified.
+    private static string Definition(ReductionState state, Arm[] arms, SumElement sum)
+    {
+        List<string> terms = [];
+        foreach (Arm arm in arms)
+        {
+            string term = arm.Block is null ? "1" : $"({state.TextOf(arm.Block.Id)})";
+            bool plus = sum.Inputs[arm.IntoSum.To.Index].Sign == Sign.Plus;
+            terms.Add(terms.Count == 0 ? (plus ? term : $"-{term}") : $"{(plus ? "+" : "-")} {term}");
+        }
+
+        return string.Join(' ', terms);
     }
 
     private static Diagram Rewire(Diagram diagram, BranchElement branch, SumElement sum, Arm[] arms, int kept, HashSet<int> gone, string name, out string createdId)

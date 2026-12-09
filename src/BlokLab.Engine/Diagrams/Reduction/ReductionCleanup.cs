@@ -158,7 +158,7 @@ public static class ReductionCleanup
         }
 
         return new Change(
-            named.WithDiagram(rewired).WithTransfer(created.Id, RationalFunction.Constant(-1)),
+            named.WithDiagram(rewired).WithTransfer(created.Id, RationalFunction.Constant(-1), "-1"),
             new CleanupAction("minus-one-block", $"Sumator {sum.Name} ma jedno wejście ze znakiem −. Zastępujemy go blokiem {name} o transmitancji −1."),
             [created.Id],
             [sum.Id],

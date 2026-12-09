@@ -46,4 +46,9 @@ Wyjście bloku G_z6 idzie tylko do bloku G_z7, więc łączymy je szeregowo w je
   G_z8 = G_z6·G_z7
   G_z8 = (G₄ + G₁G₂G₃ + G₂G₄H₁)/(1 + G₂H₁ + G₁G₂G₃H₂)
 
+9. Postać wyniku
+Zapisujemy wynik w postaci ułamka: mnożymy licznik i mianownik przez wspólny mianownik wszystkich ułamków i skracamy wspólne czynniki. Mianownik zaczyna się od wyrazu wolnego, a symbole stoją w ustalonym porządku.
+  Y/U = ((G₄ + G₁G₂G₃ + G₂G₄H₁)/(1 + G₂H₁))((1 + G₂H₁)/(1 + G₂H₁ + G₁G₂G₃H₂))
+  Y/U = (G₄ + G₁G₂G₃ + G₂G₄H₁)/(1 + G₂H₁ + G₁G₂G₃H₂)
+
 Wynik: Y/U = (G₄ + G₁G₂G₃ + G₂G₄H₁)/(1 + G₂H₁ + G₁G₂G₃H₂)

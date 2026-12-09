@@ -127,7 +127,7 @@ public sealed class SumInputBeforeBlockRule : IReductionRule
         work = work.Connect(moved.From, PortRef.In(compensatorId)).Connect(PortRef.Out(compensatorId), PortRef.In(beforeId, beforeIndex));
         added.Add(compensatorId);
         RationalFunction inverse = RationalFunction.One / state.TransferOf(block.Id);
-        ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, inverse);
+        ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, inverse, $"1/({state.TextOf(block.Id)})");
 
         RichTextBuilder description = new RichTextBuilder()
             .AddText("Wejście ").AddReference(source.Id, source.Name).AddText(" sumatora ").AddReference(sum.Id, sum.Name)

@@ -103,7 +103,7 @@ public sealed class FeedbackRule : IReductionRule
         work = ResultPlacement.Place(work, new BlockElement(string.Empty, name, position, null, loop.Main?.Orientation ?? Orientation.Right), position);
         string createdId = work.Elements.OfType<BlockElement>().Single(item => item.Name == name).Id;
         work = work.Connect(PortRef.Out(loop.Sum.Id), PortRef.In(createdId)).Connect(PortRef.Out(createdId), PortRef.In(loop.Branch.Id));
-        ReductionState after = named.WithDiagram(work).WithTransfer(createdId, transfer);
+        ReductionState after = named.WithDiagram(work).WithTransfer(createdId, transfer, Definition(state, loop));
 
         string g = loop.Main?.Name ?? "1";
         string h = loop.Feedback?.Name ?? "1";
@@ -129,6 +129,16 @@ public sealed class FeedbackRule : IReductionRule
         removedIds.AddRange(loop.Feedback is null ? [] : [loop.Feedback.Id]);
         return ReductionStepBuilder.Finish(this, state, match, after, description, formulas, [createdId], removedIds, [loop.Sum.Id, loop.Branch.Id]);
     }
+
+    // G/(1 ± G·H) with every operand written as its simplified transfer function; a missing path is left out.
+    private static string Definition(ReductionState state, Loop loop)
+    {
+        string g = DefinitionOfMain(state, loop);
+        string product = loop.Feedback is null ? $"({g})" : $"({g})*({state.TextOf(loop.Feedback.Id)})";
+        return $"({g})/(1 {(loop.Sign == Sign.Minus ? "+" : "-")} {product})";
+    }
+
+    private static string DefinitionOfMain(ReductionState state, Loop loop) => loop.Main is null ? "1" : state.TextOf(loop.Main.Id);
 
     private static string Substituted(string g, string h, string op) =>
         g == "1" && h == "1" ? $"1/(1 {op} 1)" : g == "1" ? $"1/(1 {op} {h})" : h == "1" ? $"{g}/(1 {op} {g})" : $"{g}/(1 {op} {g}*{h})";

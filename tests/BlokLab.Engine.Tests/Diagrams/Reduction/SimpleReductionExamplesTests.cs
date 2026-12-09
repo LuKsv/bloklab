@@ -15,7 +15,7 @@ public class SimpleReductionExamplesTests
         "12-regulator-p.blok", "13-szybki-zapis.blok", "14-zaklocenie-i-uchyb.blok",
     ];
 
-    private static readonly string[] Allowed = ["cleanup", "superposition", "output-selection", "series", "parallel", "sum-merge", "feedback"];
+    private static readonly string[] Allowed = ["cleanup", "superposition", "output-selection", "series", "parallel", "sum-merge", "feedback", "result-form"];
 
     [Theory]
     [MemberData(nameof(Files))]

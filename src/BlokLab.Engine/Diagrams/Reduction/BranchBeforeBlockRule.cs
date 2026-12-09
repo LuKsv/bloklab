@@ -65,7 +65,7 @@ public sealed class BranchBeforeBlockRule : IReductionRule
         work = ResultPlacement.Place(work, new BlockElement(string.Empty, name, position, null, block.Orientation), position);
         string compensatorId = work.Elements.OfType<BlockElement>().Single(item => item.Name == name).Id;
         work = work.Connect(PortRef.Out(before.Id), PortRef.In(compensatorId)).Connect(PortRef.Out(compensatorId), exit.To);
-        ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, state.TransferOf(block.Id));
+        ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, state.TransferOf(block.Id), state.TextOf(block.Id));
 
         RichTextBuilder description = new RichTextBuilder()
             .AddText("Odgałęzienie do ").AddReference(target.Id, target.Name).AddText(" bierze sygnał zza bloku ").AddReference(block.Id, block.Name)

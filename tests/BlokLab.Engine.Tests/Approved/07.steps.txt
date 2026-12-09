@@ -44,4 +44,9 @@ Sygnał z węzła P2 wraca prosto do sumatora S2 ze znakiem −: to ujemne sprz�
   G_z7 = G_z6/(1 + G_z6)
   G_z7 = G₁G₂G₃/(1 + G₁G₂G₃ − G₁G₂H₁ + G₂G₃H₂)
 
+9. Postać wyniku
+Zapisujemy wynik w postaci ułamka: mnożymy licznik i mianownik przez wspólny mianownik wszystkich ułamków i skracamy wspólne czynniki. Mianownik zaczyna się od wyrazu wolnego, a symbole stoją w ustalonym porządku.
+  Y/U = G₁G₂G₃/(1 − G₁G₂H₁ + G₂G₃H₂)/(1 + G₁G₂G₃/(1 − G₁G₂H₁ + G₂G₃H₂))
+  Y/U = G₁G₂G₃/(1 + G₁G₂G₃ − G₁G₂H₁ + G₂G₃H₂)
+
 Wynik: Y/U = G₁G₂G₃/(1 + G₁G₂G₃ − G₁G₂H₁ + G₂G₃H₂)

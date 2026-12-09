@@ -11,4 +11,9 @@ Sygnał z węzła P2 wraca przez blok H1 do sumatora S1 ze znakiem −: to ujemn
   G_z2 = G_z1/(1 + G_z1·H₁)
   G_z2 = (G₁ + G₂)/(1 + G₁H₁ + G₂H₁)
 
+3. Postać wyniku
+Zapisujemy wynik w postaci ułamka: mnożymy licznik i mianownik przez wspólny mianownik wszystkich ułamków i skracamy wspólne czynniki. Mianownik zaczyna się od wyrazu wolnego, a symbole stoją w ustalonym porządku.
+  Y/U = (G₁ + G₂)/(1 + (G₁ + G₂)H₁)
+  Y/U = (G₁ + G₂)/(1 + G₁H₁ + G₂H₁)
+
 Wynik: Y/U = (G₁ + G₂)/(1 + G₁H₁ + G₂H₁)

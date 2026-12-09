@@ -58,7 +58,7 @@ public sealed class SeriesRule : IReductionRule
             wired = wired.Connect(PortRef.Out(created.Id), wire.To);
         }
 
-        ReductionState after = named.WithDiagram(wired).WithTransfer(created.Id, transfer);
+        ReductionState after = named.WithDiagram(wired).WithTransfer(created.Id, transfer, $"({state.TextOf(first.Id)})*({state.TextOf(second.Id)})");
         RichTextBuilder description = new RichTextBuilder()
             .AddText("Wyjście bloku ").AddReference(first.Id, first.Name)
             .AddText(" idzie tylko do bloku ").AddReference(second.Id, second.Name)
