@@ -6,6 +6,7 @@
 @using BlokLab.Engine.Solutions
 @using BlokLab.Engine.Diagrams.Script
 @using BlokLab.Engine.Diagrams.Checking
+@using BlokLab.Engine.Diagrams.Reduction
 @implements IDisposable
 @inject BrowserApi Browser
 @inject EditorState Editor
@@ -62,8 +63,37 @@
                     }
                 </div>
                 <button type="button" class="version-add" title="@Ui.VersionMyStepHint" @onclick="AddVersion">@Ui.VersionMyStep</button>
+                <button type="button" class="step-hint-button" title="@Ui.HintButtonHint" @onclick="ShowHint">@Ui.HintButton</button>
                 <button type="button" class="version-check" disabled="@(Editor.ActiveVersion == 0)" title="@Ui.VersionCheckHint" @onclick="CheckStep">@Ui.VersionCheck</button>
             </div>
+            @if (_hintLevel > 0)
+            {
+                <section class="step-hint" role="status" aria-label="@Ui.HintButton">
+                    @if (_hintStep is null)
+                    {
+                        <p>@Ui.HintNothingToDo</p>
+                    }
+                    else
+                    {
+                        <p class="step-hint-rule">@string.Format(Ui.HintRule, _hintStep.Title)</p>
+                        @if (_hintLevel >= 2)
+                        {
+                            <p class="step-hint-elements">@string.Format(Ui.HintElements, string.Join(", ", _hintStep.ElementIds.Select(id => _hintStep.Before.Diagram.Elements.FirstOrDefault(e => e.Id == id)?.Name ?? id)))</p>
+                        }
+
+                        @if (_hintLevel >= 3)
+                        {
+                            <div class="step-hint-full">
+                                <RichTextView Text="_hintStep.Description" />
+                                @foreach (MathNode formula in _hintStep.Formulas)
+                                {
+                                    <MathView Node="formula" Block="true" />
+                                }
+                            </div>
+                        }
+                    }
+                </section>
+            }
             @if (_checkError is not null)
             {
                 <p class="step-check step-check-error" role="alert">@_checkError</p>
@@ -710,6 +740,34 @@
         }
     }
 
+    private int _hintLevel;
+    private ReductionStep? _hintStep;
+    private Diagram? _hintDiagram;
+
+    // Level 1: the rule, level 2: also the elements, level 3: the whole step. Another click goes one level deeper.
+    private void ShowHint()
+    {
+        if (_hintLevel == 0 || !ReferenceEquals(_hintDiagram, Editor.Diagram))
+        {
+            _hintDiagram = Editor.Diagram;
+            _hintLevel = 1;
+            string? input = Editor.Diagram.Elements.OfType<InputElement>().FirstOrDefault()?.Name;
+            string? output = Editor.Diagram.Elements.OfType<OutputElement>().FirstOrDefault()?.Name;
+            try
+            {
+                _hintStep = input is null || output is null ? null : StepHint.Next(Editor.Diagram, input, output);
+            }
+            catch (DiagramException)
+            {
+                _hintStep = null;
+            }
+
+            return;
+        }
+
+        _hintLevel = Math.Min(3, _hintLevel + 1);
+    }
+
     private string _answer = "";
     private AnswerCheck? _answerCheck;
     private string? _answerPair;
@@ -775,7 +833,14 @@
 
     private void HandleEditorChanged(object? sender, EventArgs eventArgs)
     {
-        // An edit makes the verdict out of date.
+        // An edit makes the verdict and the hint out of date.
+        if (_hintLevel > 0 && !ReferenceEquals(_hintDiagram, Editor.Diagram))
+        {
+            _hintLevel = 0;
+            _hintStep = null;
+            _hintDiagram = null;
+        }
+
         if (_stepCheckedDiagram is not null && !ReferenceEquals(_stepCheckedDiagram, Editor.Diagram))
         {
             _diagnosis = null;

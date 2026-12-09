@@ -570,3 +570,19 @@
 .answer-bad {
     color: var(--bl-error-text);
 }
+
+.step-hint {
+    position: absolute;
+    top: 3rem;
+    right: var(--bl-space-3);
+    z-index: 2;
+    max-width: 24rem;
+    padding: var(--bl-space-2) var(--bl-space-3);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+}
+
+.step-hint p {
+    margin: 0;
+}

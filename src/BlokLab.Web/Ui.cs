@@ -203,6 +203,11 @@ public static class Ui
     public const string SolutionTabSteps = "Krok po kroku";
     public const string SolutionTabMason = "Mason";
     public const string SolutionTabEquations = "Równania";
+    public const string HintButton = "Podpowiedź";
+    public const string HintButtonHint = "Pokaż następny krok stopniowo: reguła, elementy, cały krok";
+    public const string HintNothingToDo = "Nie ma już kroku do wykonania: schemat jest sprowadzony do jednego bloku.";
+    public const string HintRule = "Reguła: {0}";
+    public const string HintElements = "Elementy: {0}";
     public const string AnswerLabel = "Moja odpowiedź";
     public const string AnswerCheck = "Sprawdź odpowiedź";
     public const string VersionTabsLabel = "Wersje dokumentu";

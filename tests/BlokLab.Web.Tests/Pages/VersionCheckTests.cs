@@ -108,4 +108,25 @@ public sealed class VersionCheckTests : BunitContext
         Assert.Contains("błędna", page.Find(".my-answer-result.answer-bad").TextContent, StringComparison.Ordinal);
         Assert.Contains("znak", page.Find(".my-answer-hint").TextContent, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Hint_GrowsFromRuleToElementsToTheWholeStep_AndResetsAfterAnEdit()
+    {
+        Editor.Load(BlokScriptParser.Parse("wejścia: U\nwyjścia: Y\nU -> G1 -> G2 -> Y\n"), "Otwórz");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+
+        page.Find(".step-hint-button").Click();
+        Assert.Contains("szeregowe", page.Find(".step-hint-rule").TextContent, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(page.FindAll(".step-hint-elements"));
+
+        page.Find(".step-hint-button").Click();
+        Assert.Contains("G1, G2", page.Find(".step-hint-elements").TextContent, StringComparison.Ordinal);
+        Assert.Empty(page.FindAll(".step-hint-full"));
+
+        page.Find(".step-hint-button").Click();
+        Assert.NotEmpty(page.Find(".step-hint-full").TextContent);
+
+        Editor.Apply(d => d.RemoveElement(d.Elements.First(e => e.Name == "G2").Id), "Usuń blok");
+        Assert.Empty(page.FindAll(".step-hint"));
+    }
 }

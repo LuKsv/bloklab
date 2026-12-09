@@ -27,7 +27,7 @@ Dokumenty: docs/MATH.md §3 (test sygnałów), §10 (typowe błędy), docs/UX.md
   Zrób: pole „Moja odpowiedź: Y/U = …”: każda równoważna postać jest dobra; przy błędzie osobne porównanie liczników i mianowników (Δ) i wskazówka (np. brak iloczynu pętli niestykających się).
   Gotowe, gdy: testy dla poprawnej odpowiedzi w innej postaci i dla 3 typowych błędów.
 
-- [ ] **CHK-007** Podpowiedzi stopniowane — M5 — po: RED-019, SOL-014
+- [x] **CHK-007** Podpowiedzi stopniowane — M5 — po: RED-019, SOL-014
   Zrób: przycisk „Podpowiedź”: poziom 1 nazwa reguły, poziom 2 elementy, poziom 3 cały krok (z RED).
   Gotowe, gdy: test bUnit.
 
