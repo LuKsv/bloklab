@@ -93,7 +93,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: reguła 3.8 w obu kierunkach; używana tylko wtedy, gdy przeszukiwanie bez niej nie znajdzie rozwiązania.
   Gotowe, gdy: testy przed/po; reguła jest etapem silnika, używanym tylko po nieudanym przeszukiwaniu (zmienione za zgodą użytkownika: żaden znaleziony schemat jej nie wymaga).
 
-- [ ] **RED-023** Opcje przekształceń — M4 — po: RED-016
+- [x] **RED-023** Opcje przekształceń — M4 — po: RED-016
   Zrób: `ReductionOptions` (unikaj `1/G`: tak/nie, maksymalna liczba przeniesień, limit czasu, reguła 3.8 tak/nie); domyślne wg docs/MATH.md §8.
   Gotowe, gdy: testy pokazujące wpływ opcji na wybraną drogę.
 

@@ -25,6 +25,9 @@ public sealed record ReductionOptions
     /// <summary>Try the advanced rule of moving a branch through a junction (docs/MATH.md §3.8) when the standard moves fail.</summary>
     public bool UseBranchThroughSum { get; init; } = true;
 
+    /// <summary>Prefer the sequences of moves with fewer inverse blocks 1/G (docs/MATH.md §8, point 4.2); when false they are not counted.</summary>
+    public bool AvoidInverseBlocks { get; init; } = true;
+
     /// <summary>Largest number of moves in a sequence.</summary>
     public int MaxMoves { get; init; } = 3;
 

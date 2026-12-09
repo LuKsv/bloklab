@@ -58,7 +58,7 @@ internal static class TransferSearch
                         ReductionStep move = rule.Apply(state, match);
                         (ReductionState after, ImmutableArray<ReductionStep> reduced) = ReductionEngine.Greedy(move.After, simple, state.Diagram.Elements.Length);
                         ImmutableArray<ReductionStep> path = [.. steps, move, .. reduced];
-                        int cost = inverse + (rule.Id is "branch-after-block" or "sum-input-before-block" ? 1 : 0);
+                        int cost = inverse + (options.AvoidInverseBlocks && rule.Id is "branch-after-block" or "sum-input-before-block" ? 1 : 0);
                         ImmutableArray<int> where = [.. order, ruleIndex, matchIndex];
                         if (ReductionEngine.IsOneBlock(after.Diagram))
                         {
