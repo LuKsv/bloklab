@@ -4,7 +4,7 @@ using BlokLab.Algebra;
 namespace BlokLab.Engine.Diagrams;
 
 /// <summary>An immutable block diagram whose elements and wires retain insertion order.</summary>
-public sealed record Diagram
+public sealed partial record Diagram
 {
     private Diagram(
         ImmutableArray<Element> elements,

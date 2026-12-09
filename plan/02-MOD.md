@@ -52,7 +52,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `Diagram.StructuralKey()`: napis niezależny od Id, nazw, pozycji i kolejności elementów; liczą się rodzaje, połączenia, znaki i transmitancje bloków (postać kanoniczna). Do wykrywania powtórzonych stanów w przeszukiwaniu przekształceń.
   Gotowe, gdy: schematy różniące się tylko Id, nazwami lub pozycjami mają ten sam klucz; zmiana znaku albo połączenia daje inny klucz.
 
-- [ ] **MOD-013** Superpozycja: jedno wejście — M4 — po: MOD-004
+- [x] **MOD-013** Superpozycja: jedno wejście — M4 — po: MOD-004
   Zrób: `Diagram.WithOnlyInput(name)`: usuń pozostałe wejścia, ich przewody i odpowiadające wejścia sumatorów, potem elementy, które straciły zasilanie; zwróć opis zmian (do kroku „Przyjmujemy Z = 0”).
   Gotowe, gdy: przykłady 06 i 14 dla każdego wejścia.
 
