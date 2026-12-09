@@ -5,7 +5,7 @@ Dokumenty: docs/MATH.md §2, §3, §8, §9 (źródło prawdy), docs/ARCHITECTURE
 Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Reduction`).
 Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontrola, że transmitancja się nie zmienia.
 
-- [ ] **RED-001** Model przekształceń — M4 — po: MOD-012, STP-002, MAS-007
+- [x] **RED-001** Model przekształceń — M4 — po: MOD-012, STP-002, MAS-007
   Zrób: `ReductionState` (Diagram, transmitancje bloków w atomach oryginalnych bloków, licznik nazw `G_z…`), `IReductionRule`, `RuleMatch`, `ReductionStep` (reguła, elementy, schemat przed i po, wzory, opis, wyróżnienia) wg docs/ARCHITECTURE.md §5.
   Gotowe, gdy: testy tworzenia stanu z przykładu 01.
 
