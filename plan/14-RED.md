@@ -97,7 +97,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: `ReductionOptions` (unikaj `1/G`: tak/nie, maksymalna liczba przeniesień, limit czasu, reguła 3.8 tak/nie); domyślne wg docs/MATH.md §8.
   Gotowe, gdy: testy pokazujące wpływ opcji na wybraną drogę.
 
-- [ ] **RED-024** Test własnościowy przekształceń — M4 — po: RED-016, EX-005
+- [x] **RED-024** Test własnościowy przekształceń — M4 — po: RED-016, EX-005
   Zrób: 300 losowych schematów (stałe ziarno): redukcja kończy się (albo ścieżka awaryjna), każdy krok zachowuje transmitancję, wynik ≡ Mason.
   Gotowe, gdy: test przechodzi; przy błędzie wypisuje ziarno i schemat w BlokScript.
 
