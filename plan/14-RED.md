@@ -13,7 +13,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: usuń sumator z jednym wejściem `+`, blok o transmitancji 1, rozgałęzienie z jednym wyjściem; sumator z jednym wejściem `−` wg docs/MATH.md §8.2 (przeniesienie znaku albo blok −1); połącz sąsiednie rozgałęzienia. Wywoływane po każdej regule, zmiany należą do tego samego kroku.
   Gotowe, gdy: test dla każdego przypadku; transmitancja zachowana.
 
-- [ ] **RED-003** Reguła: połączenie szeregowe — M4 — po: RED-002
+- [x] **RED-003** Reguła: połączenie szeregowe — M4 — po: RED-002
   Zrób: blok → blok, gdy wyjście pierwszego idzie tylko do drugiego; nowy blok `G_zN = G_a·G_b`; wzór ogólny i podstawienie.
   Gotowe, gdy: testy (2 i 3 bloki w szeregu, w pętli i poza nią).
 

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using BlokLab.Algebra;
+using BlokLab.Engine.Diagrams.SignalFlow;
 
 namespace BlokLab.Engine.Diagrams.Reduction;
 
@@ -41,6 +42,28 @@ public sealed record ReductionState
         Transfers.TryGetValue(blockId, out RationalFunction? transfer)
             ? transfer
             : throw new ArgumentException($"No block {blockId}.", nameof(blockId));
+
+    /// <summary>
+    /// The transfer function from an input to an output of the current diagram in atoms of the original blocks: Mason's
+    /// result with every block replaced by its transfer function. Null when the system is singular. Equal before and
+    /// after every step of a correct reduction.
+    /// </summary>
+    public RationalFunction? TransferFunction(string input, string output)
+    {
+        RationalFunction? result = MasonSolver.Solve(Diagram, input, output).Result;
+        if (result is null)
+        {
+            return null;
+        }
+
+        Dictionary<Symbol, RationalFunction> blocks = [];
+        foreach (BlockElement block in Diagram.Elements.OfType<BlockElement>())
+        {
+            blocks[new Symbol(block.Name)] = TransferOf(block.Id);
+        }
+
+        return result.SubstituteAll(blocks);
+    }
 
     /// <summary>The same reduction with another diagram; transfers of blocks that are gone are dropped.</summary>
     public ReductionState WithDiagram(Diagram diagram)
