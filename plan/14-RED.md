@@ -49,7 +49,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: reguła 3.1 dla pojedynczego odgałęzienia; blok kompensujący `G`; nowe rozgałęzienie albo dołączenie do istniejącego przed blokiem.
   Gotowe, gdy: testy przed/po + transmitancja zachowana.
 
-- [ ] **RED-012** Reguła: odgałęzienie za blok — M4 — po: RED-011
+- [x] **RED-012** Reguła: odgałęzienie za blok — M4 — po: RED-011
   Zrób: reguła 3.2; blok kompensujący `1/G`.
   Gotowe, gdy: testy przed/po + transmitancja zachowana.
 
