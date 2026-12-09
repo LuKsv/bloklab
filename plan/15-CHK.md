@@ -7,7 +7,7 @@ Dokumenty: docs/MATH.md §3 (test sygnałów), §10 (typowe błędy), docs/UX.md
   Zrób: `EquivalenceChecker.Compare(a, b)`: dla par wejście/wyjście o tych samych nazwach: równoważne albo nie (z obiema transmitancjami); wejścia i wyjścia tylko w jednym schemacie jako informacja.
   Gotowe, gdy: testy na parach poprawnych i błędnych.
 
-- [ ] **CHK-002** Test sygnałów — M5 — po: CHK-001
+- [x] **CHK-002** Test sygnałów — M5 — po: CHK-001
   Zrób: dla elementów obecnych w obu wersjach (to samo Id) porównaj transmitancję od każdego wejścia do sygnału na wyjściu elementu; lista zmienionych sygnałów i „pierwszy” zmieniony wzdłuż przepływu.
   Gotowe, gdy: przesunięte odgałęzienie bez kompensacji wskazuje właściwy sygnał.
 
