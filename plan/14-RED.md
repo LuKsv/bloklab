@@ -73,7 +73,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: gdy przeszukiwanie przekroczy limit: wynik z Masona i komunikat z docs/MATH.md §8.6; kroki wykonane do tego miejsca zostają pokazane.
   Gotowe, gdy: test z bardzo małym limitem wymusza ścieżkę awaryjną.
 
-- [ ] **RED-018** Testy pętli zazębionych — M4 — po: RED-016, EX-003
+- [x] **RED-018** Testy pętli zazębionych — M4 — po: RED-016, EX-003
   Zrób: test na plikach przykładów 07, 10, 11, 15 (wszystkie pary), każdy krok sprawdzony dokładnie.
   Gotowe, gdy: testy przechodzą bez ścieżki awaryjnej.
 

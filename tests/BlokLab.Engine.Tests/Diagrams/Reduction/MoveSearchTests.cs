@@ -35,6 +35,7 @@ public class MoveSearchTests
 
             Assert.True(result.IsComplete, pair);
             Assert.False(result.LimitExceeded, pair);
+            Assert.False(result.UsedMasonFallback, pair);
             RationalFunction actual = expected.Mode == DiagramExpectationMode.Numeric ? result.Transfer!.SubstituteAll(values) : result.Transfer!;
             Assert.True(RationalFunction.IsEquivalent(BlockValues.Parse(expected.Expression), actual), pair);
         }
