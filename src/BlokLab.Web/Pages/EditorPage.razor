@@ -10,6 +10,7 @@
 @inject NotificationCenter Notifications
 @inject Shortcuts Shortcuts
 @inject SolutionState Solutions
+@inject StepPlayback Playback
 @inject NavigationManager Navigation
 
 <PageTitle>@Ui.EditorPageTitle</PageTitle>
@@ -50,8 +51,15 @@
         </aside>
 
         <div class="editor-canvas-area">
-            <DiagramCanvas />
-            @if (Editor.Diagram.Elements.IsEmpty)
+            @if (Playback.Active)
+            {
+                <StepPlayer />
+            }
+            else
+            {
+                <DiagramCanvas />
+            }
+            @if (Editor.Diagram.Elements.IsEmpty && !Playback.Active)
             {
                 <div class="canvas-empty" role="note">
                     <p>@Ui.EditorCanvasEmpty</p>
@@ -168,7 +176,7 @@
                                     <section class="steps-pair" aria-label="@string.Format(Ui.SolutionStepsPair, $"{transfer.OutputName}/{transfer.InputName}")">
                                         @if (transfer.Reduction is Solution reduction)
                                         {
-                                            <StepCards Solution="reduction" OnRefHover="HighlightReference" />
+                                            <StepCards Solution="reduction" OnRefHover="HighlightReference" OnShowLarge="index => Playback.Start(reduction, index)" />
                                         }
                                         else
                                         {
@@ -389,6 +397,7 @@
         Editor.Changed += HandleEditorChanged;
         Shortcuts.Register(SolveShortcutId, "Enter", Ui.ShortcutSolve, () => _ = InvokeAsync(SolveAndRender), requiresControlOrMeta: true, group: ShortcutGroup.Solving);
         Solutions.Changed += HandleSolutionsChanged;
+        Playback.Changed += HandlePlaybackChanged;
         Shortcuts.Register(TextViewShortcutId, "e", Ui.ShortcutTextView, () => _ = InvokeAsync(ToggleScriptAndRender), requiresControlOrMeta: true, group: ShortcutGroup.View);
         foreach ((string id, string keys, string description, ShortcutGroup group) in CanvasShortcuts)
         {
@@ -405,7 +414,18 @@
         StateHasChanged();
     }
 
-    private void HandleSolutionsChanged(object? sender, EventArgs args) => _ = InvokeAsync(StateHasChanged);
+    private void HandleSolutionsChanged(object? sender, EventArgs args)
+    {
+        // A new solve replaces the solutions: the step being played no longer belongs to the current results.
+        if (Playback.Active && !Solutions.Transfers.Any(transfer => ReferenceEquals(transfer.Reduction, Playback.Solution)))
+        {
+            Playback.Close();
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void HandlePlaybackChanged(object? sender, EventArgs args) => _ = InvokeAsync(StateHasChanged);
 
     // Keys handled by DiagramCanvas itself (only while the canvas has focus); listed so the help shows them.
     private static readonly (string Id, string Keys, string Description, ShortcutGroup Group)[] CanvasShortcuts =
@@ -518,6 +538,7 @@
         Shortcuts.Unregister(TextViewShortcutId);
         Shortcuts.Unregister(SolveShortcutId);
         Solutions.Changed -= HandleSolutionsChanged;
+        Playback.Changed -= HandlePlaybackChanged;
         Editor.SetHighlights([]);
         foreach ((string id, _, _, _) in CanvasShortcuts)
         {
@@ -529,6 +550,24 @@
 
     private void HandleEditorKeyDown(KeyboardEventArgs args)
     {
+        if (Playback.Active)
+        {
+            switch (args.Key)
+            {
+                case "Escape":
+                    Playback.Close();
+                    break;
+                case "ArrowLeft":
+                    Playback.Previous();
+                    break;
+                case "ArrowRight":
+                    Playback.Next();
+                    break;
+            }
+
+            return;
+        }
+
         if (args.Key == "Escape")
         {
             Editor.SetTool(EditorTool.Select);

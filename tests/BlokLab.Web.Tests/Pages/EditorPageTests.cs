@@ -17,6 +17,7 @@ public sealed class EditorPageTests : BunitContext
         Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
+        Services.AddScoped<StepPlayback>();
         Services.AddScoped<NotificationCenter>();
         Services.AddScoped<Shortcuts>();
         _module = JSInterop.SetupModule("./js/interop.js");

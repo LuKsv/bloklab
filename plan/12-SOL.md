@@ -48,7 +48,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: karty kroków wg docs/UX.md §4: numer, nazwa reguły, opis, wzory (ogólny → podstawienie → wynik), miniatura po kroku; krok 0 „Przyjmujemy Z = 0”, gdy dotyczy; karta „Wynik”.
   Gotowe, gdy: test bUnit. Sprawdź: przykład 07 krok po kroku.
 
-- [ ] **SOL-012** Tryb odtwarzania — M4 — po: SOL-011
+- [x] **SOL-012** Tryb odtwarzania — M4 — po: SOL-011
   Zrób: „Pokaż duży”: płótno pokazuje schemat z kroku N (tylko do odczytu), przyciski ◀ ▶ i strzałki, przełącznik przed/po, Esc wraca do edycji.
   Gotowe, gdy: testy stanu odtwarzania. Sprawdź: przejdź przez kroki przykładu 07 strzałkami.
 

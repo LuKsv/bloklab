@@ -1,0 +1,34 @@
+@using BlokLab.Editing
+@inject StepPlayback Playback
+@implements IDisposable
+
+@if (Playback.Step is { } step && Playback.Diagram is { } diagram)
+{
+    <section class="step-player" aria-label="@Ui.StepPlayerLabel">
+        <header class="step-player-bar">
+            <button type="button" class="step-player-previous" aria-label="@Ui.StepPlayerPrevious" disabled="@(!Playback.CanGoBack)" @onclick="Playback.Previous">◀</button>
+            <span class="step-player-position" aria-live="polite">@string.Format(Ui.StepPlayerPosition, Playback.Position + 1, Playback.Count): @step.Title</span>
+            <button type="button" class="step-player-next" aria-label="@Ui.StepPlayerNext" disabled="@(!Playback.CanGoForward)" @onclick="Playback.Next">▶</button>
+            <button type="button" class="step-player-before" aria-pressed="@(Playback.ShowBefore ? "true" : "false")" disabled="@(!Playback.CanGoBack)" @onclick="Playback.ToggleBefore">@Ui.StepPlayerBefore</button>
+            <button type="button" class="step-player-close" @onclick="Playback.Close">@Ui.StepPlayerClose</button>
+        </header>
+        <div class="step-player-diagram">
+            <MiniDiagram Diagram="diagram" Highlights="@(Playback.ShowBefore ? [] : Highlights(step))" />
+        </div>
+        <p class="step-player-hint">@Ui.StepPlayerHint</p>
+    </section>
+}
+
+@code {
+    protected override void OnInitialized() => Playback.Changed += HandleChanged;
+
+    public void Dispose() => Playback.Changed -= HandleChanged;
+
+    private void HandleChanged(object? sender, EventArgs args) => _ = InvokeAsync(StateHasChanged);
+
+    private static IReadOnlyList<DiagramHighlight> Highlights(BlokLab.Engine.Solutions.SolutionStep step) =>
+    [
+        new DiagramHighlight([.. step.Highlights.Added], [], HighlightStyle.New),
+        new DiagramHighlight([.. step.Highlights.Changed], [], HighlightStyle.Affected),
+    ];
+}

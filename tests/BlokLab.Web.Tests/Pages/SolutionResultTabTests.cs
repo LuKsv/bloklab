@@ -18,6 +18,7 @@ public sealed class SolutionResultTabTests : BunitContext
         Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
+        Services.AddScoped<StepPlayback>();
         Services.AddScoped<NotificationCenter>();
         Services.AddScoped<Shortcuts>();
         Services.AddSingleton<ExampleLibrary>();

@@ -21,6 +21,7 @@ public sealed class DiagramCanvasTests : BunitContext
         Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
+        Services.AddScoped<StepPlayback>();
         Services.AddScoped<NotificationCenter>();
         _module = JSInterop.SetupModule("./js/interop.js");
         _module.Setup<ElementSize>("getElementSize", _ => true).SetResult(new ElementSize(400, 300));

@@ -15,6 +15,7 @@ public sealed class ExamplesPageTests : BunitContext
         Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
+        Services.AddScoped<StepPlayback>();
         Services.AddSingleton<ExampleLibrary>();
     }
 

@@ -15,6 +15,7 @@ public class ThemeToggleTests : BunitContext
         Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
+        Services.AddScoped<StepPlayback>();
         Services.AddScoped<Shortcuts>();
         Services.AddScoped<NotificationCenter>();
         var Module = JSInterop.SetupModule("./js/interop.js");

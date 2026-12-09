@@ -15,6 +15,7 @@ public sealed class EditorValidationTests : BunitContext
         Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
+        Services.AddScoped<StepPlayback>();
         Services.AddScoped<NotificationCenter>();
         Services.AddScoped<Shortcuts>();
         Services.AddSingleton<ExampleLibrary>();
@@ -121,5 +122,33 @@ public sealed class EditorValidationTests : BunitContext
         Editor.Apply(diagram => diagram.WithTitle("Zmieniony"), "Zmień tytuł");
 
         page.WaitForAssertion(() => Assert.Equal(Ui.EditorSolutionOutdated, page.Find(".solution-outdated").TextContent));
+    }
+
+    [Fact]
+    public void ShowLarge_PlaysTheStepOnTheCanvas_ArrowsMove_BeforeAfterAndEscapeReturn()
+    {
+        Editor.Load(Services.GetRequiredService<ExampleLibrary>().Load("07-ogata-zazebione.blok"), "Otwórz przykład 07");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+        page.Find(".editor-solve").Click();
+        page.Find("[role=tab][data-tab=Steps]").Click();
+
+        page.FindAll(".step-show-large")[1].Click();
+
+        Assert.NotNull(page.Find(".step-player"));
+        Assert.Empty(page.FindAll(".diagram-canvas"));
+        string first = page.Find(".step-player-position").TextContent;
+        Assert.StartsWith("Krok 2 z ", first);
+
+        page.Find(".editor-page").KeyDown("ArrowRight");
+        Assert.NotEqual(first, page.Find(".step-player-position").TextContent);
+        page.Find(".editor-page").KeyDown("ArrowLeft");
+        Assert.Equal(first, page.Find(".step-player-position").TextContent);
+
+        page.Find(".step-player-before").Click();
+        Assert.Equal("true", page.Find(".step-player-before").GetAttribute("aria-pressed"));
+
+        page.Find(".editor-page").KeyDown("Escape");
+        Assert.Empty(page.FindAll(".step-player"));
+        Assert.NotEmpty(page.FindAll(".diagram-canvas"));
     }
 }

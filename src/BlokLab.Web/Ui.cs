@@ -203,6 +203,14 @@ public static class Ui
     public const string SolutionTabSteps = "Krok po kroku";
     public const string SolutionTabMason = "Mason";
     public const string SolutionTabEquations = "Równania";
+    public const string SolutionShowLarge = "Pokaż duży ▸";
+    public const string StepPlayerLabel = "Odtwarzanie kroków";
+    public const string StepPlayerPrevious = "Poprzedni krok";
+    public const string StepPlayerNext = "Następny krok";
+    public const string StepPlayerBefore = "Przed krokiem";
+    public const string StepPlayerClose = "Wróć do edycji";
+    public const string StepPlayerPosition = "Krok {0} z {1}";
+    public const string StepPlayerHint = "Strzałki ◀ ▶ zmieniają krok, Esc wraca do edycji.";
     public const string SolutionStepsPair = "Kroki dla pary {0}";
     public const string SolutionStepsSingular = "Dla tej pary nie ma kroków: układ jest osobliwy.";
     public const string SolutionStepCardTitle = "Krok {0} · {1}";

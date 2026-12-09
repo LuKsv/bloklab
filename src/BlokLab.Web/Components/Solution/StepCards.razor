@@ -25,6 +25,7 @@
                     <div class="step-card-diagram">
                         <MiniDiagram Diagram="snapshot" Highlights="HighlightsOf(step)" />
                     </div>
+                    <button type="button" class="step-show-large" @onclick="() => OnShowLarge.InvokeAsync(step.Number - 1)">@Ui.SolutionShowLarge</button>
                 }
             </li>
         }
@@ -55,6 +56,10 @@
     /// <summary>The step-by-step solution (by transforming the diagram) to show as cards.</summary>
     [Parameter, EditorRequired]
     public Solution Solution { get; set; } = default!;
+
+    /// <summary>Raised with the zero-based index of a step when "Pokaż duży" is clicked.</summary>
+    [Parameter]
+    public EventCallback<int> OnShowLarge { get; set; }
 
     /// <summary>Raised when the pointer enters or leaves an element reference in a step.</summary>
     [Parameter]

@@ -15,6 +15,7 @@ public sealed class NavigationTests : BunitContext
         Services.AddSingleton(Ui.EditorTexts);
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
+        Services.AddScoped<StepPlayback>();
         Services.AddScoped<Shortcuts>();
         Services.AddScoped<NotificationCenter>();
         Services.AddSingleton<ExampleLibrary>();
