@@ -109,7 +109,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: `ReductionSolution`: składa `Solution` dla każdej pary wejście → wyjście (krok 0, kroki, wynik, migawki schematów do miniatur, wyróżnienia).
   Gotowe, gdy: test dla przykładu 14 (cztery rozwiązania).
 
-- [ ] **RED-027** Długie wyrażenia w blokach — M4 — po: RED-019
+- [x] **RED-027** Długie wyrażenia w blokach — M4 — po: RED-019
   Zrób: gdy wyrażenie bloku zastępczego jest długie, w bloku tylko nazwa (`G_z3`), a wzór w legendzie pod rysunkiem kroku.
   Gotowe, gdy: test progu długości; Sprawdź: przykład 15.
 

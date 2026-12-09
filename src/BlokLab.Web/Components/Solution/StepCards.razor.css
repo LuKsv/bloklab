@@ -36,3 +36,10 @@
 .step-result {
     border-color: var(--bl-hl-new);
 }
+
+.step-legend {
+    margin: var(--bl-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--bl-text-muted);
+}

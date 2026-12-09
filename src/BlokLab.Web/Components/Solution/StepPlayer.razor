@@ -15,6 +15,15 @@
         <div class="step-player-diagram">
             <MiniDiagram Diagram="diagram" Highlights="@(Playback.ShowBefore ? [] : Highlights(step))" />
         </div>
+        @if (!step.Legend.IsEmpty)
+        {
+            <ul class="step-legend" aria-label="@Ui.SolutionLegendLabel">
+                @foreach (BlokLab.Algebra.Display.MathNode definition in step.Legend)
+                {
+                    <li><BlokLab.Web.Components.Solution.MathView Node="definition" /></li>
+                }
+            </ul>
+        }
         <p class="step-player-hint">@Ui.StepPlayerHint</p>
     </section>
 }

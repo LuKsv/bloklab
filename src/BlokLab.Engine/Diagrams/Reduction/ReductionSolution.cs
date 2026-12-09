@@ -57,7 +57,8 @@ public static class ReductionSolution
         ];
         foreach (ReductionStep step in reduction.Steps)
         {
-            steps.Add(new SolutionStep(steps.Count + 1, step.Title, step.RuleId, step.Description, step.Formulas, step.After.Diagram, step.Highlights));
+            (Diagram shown, ImmutableArray<MathNode> legend) = ReductionLegend.Of(step.After);
+            steps.Add(new SolutionStep(steps.Count + 1, step.Title, step.RuleId, step.Description, step.Formulas, shown, step.Highlights, legend));
         }
 
         RationalFunction transfer = reduction.Transfer ?? mason.Result;

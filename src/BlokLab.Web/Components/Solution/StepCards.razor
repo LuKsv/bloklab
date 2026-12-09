@@ -25,6 +25,15 @@
                     <div class="step-card-diagram">
                         <MiniDiagram Diagram="snapshot" Highlights="HighlightsOf(step)" />
                     </div>
+                    @if (!step.Legend.IsEmpty)
+                    {
+                        <ul class="step-legend" aria-label="@Ui.SolutionLegendLabel">
+                            @foreach (MathNode definition in step.Legend)
+                            {
+                                <li><MathView Node="definition" /></li>
+                            }
+                        </ul>
+                    }
                     <button type="button" class="step-show-large" @onclick="() => OnShowLarge.InvokeAsync(step.Number - 1)">@Ui.SolutionShowLarge</button>
                 }
             </li>

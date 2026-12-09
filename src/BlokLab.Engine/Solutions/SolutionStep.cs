@@ -14,7 +14,8 @@ public sealed record SolutionStep
         RichText body,
         IEnumerable<MathNode>? formulas = null,
         object? snapshot = null,
-        ElementHighlights? highlights = null)
+        ElementHighlights? highlights = null,
+        IEnumerable<MathNode>? legend = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(number);
         ArgumentNullException.ThrowIfNull(title);
@@ -30,6 +31,7 @@ public sealed record SolutionStep
             throw new ArgumentException("Formula lists cannot contain null entries.", nameof(formulas));
         }
 
+        Legend = legend is null ? [] : [.. legend];
         Snapshot = snapshot;
         Highlights = highlights ?? ElementHighlights.Empty;
     }
@@ -48,6 +50,9 @@ public sealed record SolutionStep
 
     /// <summary>Formulas associated with the step.</summary>
     public ImmutableArray<MathNode> Formulas { get; }
+
+    /// <summary>Definitions of blocks whose expression is too long to show inside the block, shown under the drawing (for example <c>G_z3 = …</c>).</summary>
+    public ImmutableArray<MathNode> Legend { get; }
 
     /// <summary>Optional immutable state after the step, for example a <see cref="Diagrams.Diagram"/>.</summary>
     public object? Snapshot { get; }

@@ -56,4 +56,22 @@ public sealed class StepCardsTests : BunitContext
         Assert.Contains(Ui.SolutionResultTitle, cards.Find(".step-result h3").TextContent);
         Assert.NotEmpty(cards.Find(".step-result math, .step-result .math-view").TextContent);
     }
+
+    [Fact]
+    public void Legend_IsShownUnderTheMiniatureOnlyWhenTheStepHasOne()
+    {
+        Engine.Solutions.Solution source = Example07();
+        BlokLab.Algebra.Display.MathNode definition = BlokLab.Algebra.Display.MathNode.EquationOf(
+            BlokLab.Algebra.Display.MathNode.FromSymbol(new BlokLab.Algebra.Symbol("G_z3")),
+            BlokLab.Algebra.Display.MathNode.FromSymbol(new BlokLab.Algebra.Symbol("G1")));
+        SolutionStep first = source.Steps[0];
+        Engine.Solutions.Solution withLegend = new(source.Title, source.Method,
+            [new SolutionStep(first.Number, first.Title, first.RuleId, first.Body, first.Formulas, first.Snapshot, first.Highlights, [definition]), .. source.Steps.Skip(1)],
+            source.Result);
+
+        IRenderedComponent<StepCards> cards = Render<StepCards>(p => p.Add(c => c.Solution, withLegend));
+
+        Assert.Equal(source.Steps.Count(step => !step.Legend.IsEmpty) + 1, cards.FindAll(".step-legend").Count);
+        Assert.Equal(source.Steps.Skip(1).Count(step => !step.Legend.IsEmpty) > 0, source.Steps.Any(step => !step.Legend.IsEmpty));
+    }
 }
