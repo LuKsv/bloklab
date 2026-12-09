@@ -80,4 +80,79 @@ public class DiagramReductionTests
 
         Assert.Contains("wejścia", error.Message, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("02-uchyb.blok")]
+    [InlineData("14-zaklocenie-i-uchyb.blok")]
+    public void WithOnlyOutput_EveryOutput_KeepsItsTransfers(string file)
+    {
+        Diagram diagram = Example(file);
+        string[] inputs = [.. diagram.Elements.OfType<InputElement>().Select(e => e.Name)];
+
+        foreach (string output in diagram.Elements.OfType<OutputElement>().Select(e => e.Name))
+        {
+            DiagramReduction reduction = diagram.WithOnlyOutput(output);
+
+            Assert.Single(reduction.Diagram.Elements.OfType<OutputElement>());
+            Assert.Empty(DiagramValidator.Validate(reduction.Diagram).Where(issue => issue.Severity == IssueSeverity.Error));
+            foreach (string input in reduction.Diagram.Elements.OfType<InputElement>().Select(e => e.Name))
+            {
+                Assert.Equal(
+                    MasonSolver.Solve(diagram, input, output).Result,
+                    MasonSolver.Solve(reduction.Diagram, input, output).Result);
+            }
+
+            Assert.All(inputs.Except(reduction.RemovedElements.Select(e => e.Name)), name => Assert.NotNull(reduction.Diagram.FindByName(name)));
+        }
+    }
+
+    [Fact]
+    public void WithOnlyOutput_Example02_OutputE_DropsTheForwardPathAndMergesThePickoff()
+    {
+        Diagram diagram = Example("02-uchyb.blok");
+
+        DiagramReduction reduction = diagram.WithOnlyOutput("E");
+
+        Assert.Equal(["Y"], reduction.RemovedElements.OfType<OutputElement>().Select(e => e.Name));
+        Assert.Contains(reduction.Diagram.Elements, e => e.Name == "H1");
+        Assert.DoesNotContain(reduction.Diagram.Elements.OfType<BranchElement>(), branch =>
+            reduction.Diagram.Wires.Count(wire => wire.From.ElementId == branch.Id) < 2);
+    }
+
+    [Fact]
+    public void WithOutputAt_AddsAnOutputOnAnySignal_InsertingAPickoffWhenNeeded()
+    {
+        Diagram diagram = Example("01-pojedyncza-petla.blok");
+
+        Diagram withError = diagram.WithOutputAt("S1", "E");
+
+        Assert.Single(withError.Elements.OfType<OutputElement>(), e => e.Name == "E");
+        Assert.Empty(DiagramValidator.Validate(withError).Where(issue => issue.Severity == IssueSeverity.Error));
+        Assert.Equal(BlokLab.Algebra.Parsing.ExprParser.Parse("1/(1+G1*H1)").Value!.ToRationalFunction(), MasonSolver.Solve(withError, "U", "E").Result);
+        Assert.Equal(MasonSolver.Solve(diagram, "U", "Y").Result, MasonSolver.Solve(withError, "U", "Y").Result);
+    }
+
+    [Fact]
+    public void WithOutputAt_UnusedSignalAndExistingBranch_NeedNoNewPickoffOrJustOne()
+    {
+        Diagram diagram = BlokScriptParser.Parse("wejścia: U\nwyjścia: Y\nU -> G1 -> G2 -> Y\n");
+
+        Diagram withMiddle = diagram.WithOutputAt("G1", "M");
+
+        Assert.Equal(BlokLab.Algebra.Parsing.ExprParser.Parse("G1").Value!.ToRationalFunction(), MasonSolver.Solve(withMiddle, "U", "M").Result);
+        Assert.Single(withMiddle.Elements.OfType<BranchElement>());
+        Diagram again = withMiddle.WithOutputAt("G1", "N");
+        Assert.Single(again.Elements.OfType<BranchElement>());
+        Assert.Empty(DiagramValidator.Validate(again).Where(issue => issue.Severity == IssueSeverity.Error));
+    }
+
+    [Fact]
+    public void WithOutputAt_Errors_ExplainInPolish()
+    {
+        Diagram diagram = Example("01-pojedyncza-petla.blok");
+
+        Assert.Throws<DiagramException>(() => diagram.WithOutputAt("Nie", "E"));
+        Assert.Throws<DiagramException>(() => diagram.WithOutputAt("Y", "E"));
+        Assert.Throws<DiagramException>(() => diagram.WithOutputAt("S1", "Y"));
+    }
 }

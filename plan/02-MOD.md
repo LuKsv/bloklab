@@ -56,7 +56,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams`), testy: `tests/BlokLab
   Zrób: `Diagram.WithOnlyInput(name)`: usuń pozostałe wejścia, ich przewody i odpowiadające wejścia sumatorów, potem elementy, które straciły zasilanie; zwróć opis zmian (do kroku „Przyjmujemy Z = 0”).
   Gotowe, gdy: przykłady 06 i 14 dla każdego wejścia.
 
-- [ ] **MOD-014** Wybór wyjścia — M4 — po: MOD-004
+- [x] **MOD-014** Wybór wyjścia — M4 — po: MOD-004
   Zrób: `Diagram.WithOnlyOutput(name)` (usuń inne wyjścia i elementy, które nie wpływają na wybrane wyjście) oraz `Diagram.WithOutputAt(signal, name)` (nowe wyjście na dowolnym sygnale, z rozgałęzieniem).
   Gotowe, gdy: przykład 02 (wyjście E) i 14 (Y oraz E).
 
