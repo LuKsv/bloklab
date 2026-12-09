@@ -25,7 +25,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: wszystkie warianty z docs/MATH.md §2.3: tor sprzężenia z blokiem albo bez, pusty tor główny, znak ±, sumator z innymi wejściami, rozgałęzienie z innymi wyjściami; wzór ogólny → podstawienie → wynik uproszczony.
   Gotowe, gdy: testy każdego wariantu.
 
-- [ ] **RED-006** Reguła: połączenie sumatorów — M4 — po: RED-002
+- [x] **RED-006** Reguła: połączenie sumatorów — M4 — po: RED-002
   Zrób: sumator, którego wyjście idzie tylko do drugiego sumatora, łączymy z nim (reguła 3.6); znaki zachowane.
   Gotowe, gdy: testy.
 
