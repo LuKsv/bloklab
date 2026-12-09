@@ -57,7 +57,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: reguła 3.3 dla pojedynczego wejścia; kompensacja `G` na tym wejściu; nowy sumator za blokiem albo dołączenie do istniejącego.
   Gotowe, gdy: testy przed/po + transmitancja zachowana.
 
-- [ ] **RED-014** Reguła: wejście sumatora przed blok — M4 — po: RED-013
+- [x] **RED-014** Reguła: wejście sumatora przed blok — M4 — po: RED-013
   Zrób: reguła 3.4; kompensacja `1/G`.
   Gotowe, gdy: testy przed/po + transmitancja zachowana.
 
