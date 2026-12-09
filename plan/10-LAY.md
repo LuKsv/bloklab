@@ -32,7 +32,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: `Bounds(diagram)` (z przewodami), skala i przesunięcie dla „dopasuj do ekranu” i miniatur.
   Gotowe, gdy: testy.
 
-- [ ] **LAY-008** Porządkowanie po zmianie — M4 — po: LAY-006
+- [x] **LAY-008** Porządkowanie po zmianie — M4 — po: LAY-006
   Zrób: `Tidy.Resolve(diagram)`: usuń nakładanie elementów minimalnymi przesunięciami, zachowaj względny układ.
   Gotowe, gdy: testy z nachodzącymi elementami.
 
