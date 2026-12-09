@@ -198,6 +198,21 @@
                                         }
                                     </ul>
                                 }
+                                <section class="my-answer" aria-label="@Ui.AnswerLabel">
+                                    <label>
+                                        @Ui.AnswerLabel (@pair.OutputName/@pair.InputName =)
+                                        <input type="text" class="my-answer-input" @bind="_answer" @bind:event="oninput" autocomplete="off" />
+                                    </label>
+                                    <button type="button" class="my-answer-check" @onclick="() => CheckAnswer(pair)">@Ui.AnswerCheck</button>
+                                    @if (_answerCheck is AnswerCheck answerCheck && _answerPair == $"{pair.OutputName}/{pair.InputName}")
+                                    {
+                                        <p class="my-answer-result @(answerCheck.IsCorrect ? "answer-ok" : "answer-bad")" role="status">@answerCheck.Message</p>
+                                        @if (answerCheck.Hint is not null)
+                                        {
+                                            <p class="my-answer-hint">@answerCheck.Hint</p>
+                                        }
+                                    }
+                                </section>
                                 <p class="solution-verified-note">@(pair.VerifiedMethods.Length >= 3 ? Ui.SolutionResultVerifiedThree : Ui.SolutionResultVerified)</p>
                             }
                             else if (Solutions.Tab == SolutionTab.Steps)
@@ -693,6 +708,18 @@
         {
             Notifications.ShowInformation(Ui.EditorPanelWidthUnavailable);
         }
+    }
+
+    private string _answer = "";
+    private AnswerCheck? _answerCheck;
+    private string? _answerPair;
+
+    private void CheckAnswer(TransferSolutions pair)
+    {
+        _answerPair = $"{pair.OutputName}/{pair.InputName}";
+        _answerCheck = Solutions.SolvedDiagram is Diagram solved
+            ? AnswerChecker.Check(solved, pair.InputName, pair.OutputName, _answer)
+            : null;
     }
 
     private StepDiagnosis? _diagnosis;

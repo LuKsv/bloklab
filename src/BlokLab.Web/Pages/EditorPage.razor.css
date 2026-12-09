@@ -552,3 +552,21 @@
 .step-check p {
     margin: 0;
 }
+
+.my-answer {
+    display: grid;
+    gap: var(--bl-space-2);
+    margin-top: var(--bl-space-3);
+}
+
+.my-answer p {
+    margin: 0;
+}
+
+.answer-ok {
+    color: var(--bl-hl-new);
+}
+
+.answer-bad {
+    color: var(--bl-error-text);
+}

@@ -203,6 +203,8 @@ public static class Ui
     public const string SolutionTabSteps = "Krok po kroku";
     public const string SolutionTabMason = "Mason";
     public const string SolutionTabEquations = "Równania";
+    public const string AnswerLabel = "Moja odpowiedź";
+    public const string AnswerCheck = "Sprawdź odpowiedź";
     public const string VersionTabsLabel = "Wersje dokumentu";
     public const string VersionMyStep = "Mój krok";
     public const string VersionMyStepHint = "Skopiuj bieżącą wersję do nowej zakładki i przekształć ją samodzielnie";

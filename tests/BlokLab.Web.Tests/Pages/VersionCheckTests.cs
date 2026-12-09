@@ -91,4 +91,21 @@ public sealed class VersionCheckTests : BunitContext
         Editor.Apply(d => d.RemoveElement(Id(d, "H1")), "Usuń blok");
         Assert.Empty(page.FindAll(".step-check"));
     }
+
+    [Fact]
+    public void MyAnswer_EquivalentFormIsCorrect_WrongSignGetsAHint()
+    {
+        Editor.Load(Services.GetRequiredService<ExampleLibrary>().Load("01-pojedyncza-petla.blok"), "Otwórz przykład 01");
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+        page.Find(".editor-solve").Click();
+
+        page.Find(".my-answer-input").Input("G1/(H1*G1 + 1)");
+        page.Find(".my-answer-check").Click();
+        Assert.Contains("poprawna", page.Find(".my-answer-result.answer-ok").TextContent, StringComparison.Ordinal);
+
+        page.Find(".my-answer-input").Input("G1/(1 - G1*H1)");
+        page.Find(".my-answer-check").Click();
+        Assert.Contains("błędna", page.Find(".my-answer-result.answer-bad").TextContent, StringComparison.Ordinal);
+        Assert.Contains("znak", page.Find(".my-answer-hint").TextContent, StringComparison.Ordinal);
+    }
 }

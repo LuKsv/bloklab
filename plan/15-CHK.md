@@ -23,7 +23,7 @@ Dokumenty: docs/MATH.md §3 (test sygnałów), §10 (typowe błędy), docs/UX.md
   Zrób: zakładki wersji nad płótnem, przycisk „Mój krok” (kopia bieżącej wersji), „Sprawdź” (porównanie z poprzednią wersją): ✓ albo ✗ z podświetleniem pierwszego zmienionego sygnału i podpowiedzią.
   Gotowe, gdy: test bUnit. Sprawdź: w przykładzie 11 przenieś odgałęzienie bez bloku `1/G3` i zobacz podpowiedź.
 
-- [ ] **CHK-006** Sprawdzenie odpowiedzi końcowej — M5 — po: CHK-001, ALG-019
+- [x] **CHK-006** Sprawdzenie odpowiedzi końcowej — M5 — po: CHK-001, ALG-019
   Zrób: pole „Moja odpowiedź: Y/U = …”: każda równoważna postać jest dobra; przy błędzie osobne porównanie liczników i mianowników (Δ) i wskazówka (np. brak iloczynu pętli niestykających się).
   Gotowe, gdy: testy dla poprawnej odpowiedzi w innej postaci i dla 3 typowych błędów.
 
