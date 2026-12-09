@@ -20,6 +20,7 @@ public sealed class SolveCommandTests
     [InlineData("mason")]
     [InlineData("rownania")]
     [InlineData("cramer")]
+    [InlineData("przeksztalcenia")]
     public void Solve_TextFormat_ParsesBackToEveryExpectationOfEveryExample(string method)
     {
         foreach (string path in Directory.EnumerateFiles(CliRun.ExamplesDirectory, "*.blok").Order(StringComparer.Ordinal))
@@ -41,7 +42,7 @@ public sealed class SolveCommandTests
     [Fact]
     public void Solve_Example06_AllThreeMethodsGiveTheSameResult()
     {
-        string[] outputs = [.. new[] { "mason", "rownania", "cramer" }
+        string[] outputs = [.. new[] { "mason", "rownania", "cramer", "przeksztalcenia" }
             .Select(method => CliRun.Of("solve", CliRun.Example("06"), "--metoda", method, "--format", "text"))
             .Select(run => run.ExitCode == 0 ? run.Output : run.Error)];
 
@@ -54,6 +55,7 @@ public sealed class SolveCommandTests
     [InlineData("mason", "Wzór Masona")]
     [InlineData("rownania", "Metoda podstawiania")]
     [InlineData("cramer", "Wzory Cramera")]
+    [InlineData("przeksztalcenia", "Przekształcenia schematu")]
     public void Solve_DetailsWithMethod_DescribesSelectedMethod(string method, string description)
     {
         CliRun run = CliRun.Of("solve", CliRun.Example("06"), "--para", "Y/U", "--metoda", method, "--szczegoly");
@@ -66,6 +68,7 @@ public sealed class SolveCommandTests
     [InlineData("mason")]
     [InlineData("rownania")]
     [InlineData("cramer")]
+    [InlineData("przeksztalcenia")]
     public void Solve_WithValues_PrintsSymbolicAndSubstitutedResult(string method)
     {
         CliRun run = CliRun.Of("solve", CliRun.Example("09"), "--format", "text", "--metoda", method);

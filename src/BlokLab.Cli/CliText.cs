@@ -17,7 +17,7 @@ public static class CliText
         Opcje solve:
           --para Y/U                   tylko transmitancja od wejścia U do wyjścia Y
           --format unicode|text|latex  postać wzorów (text wczytuje się z powrotem jako wyrażenie)
-          --metoda mason|rownania|cramer
+          --metoda mason|rownania|cramer|przeksztalcenia
                                        metoda rozwiązania (domyślnie mason)
           --szczegoly                  pełny opis rozwiązania krok po kroku
         """;
@@ -32,7 +32,7 @@ public static class CliText
     public const string InvalidPair = "Opcja --para wymaga postaci WYJŚCIE/WEJŚCIE, np. „--para Y/U”.";
     public const string InvalidFormat = "Nieznany format „{0}”. Dostępne: unicode, text, latex.";
     public const string UnknownOption = "Nieznana opcja „{0}”. Wpisz „bloklab help”, żeby zobaczyć listę opcji.";
-    public const string InvalidMethod = "Nieznana metoda „{0}”. Dostępne: mason, rownania, cramer.";
+    public const string InvalidMethod = "Nieznana metoda „{0}”. Dostępne: mason, rownania, cramer, przeksztalcenia.";
     public const string NotAnOutput = "{0} nie jest wyjściem schematu. Wyjścia: {1}.";
     public const string NotAnInput = "{0} nie jest wejściem schematu. Wejścia: {1}.";
     public const string Singular = "Układ jest osobliwy, więc nie można wyznaczyć transmitancji.";

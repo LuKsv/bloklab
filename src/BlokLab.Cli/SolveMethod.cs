@@ -11,4 +11,7 @@ public enum SolveMethod
 
     /// <summary>Signal equations solved with Cramer's rule.</summary>
     Cramer,
+
+    /// <summary>Step-by-step reduction of the diagram (transformation rules).</summary>
+    Reduction,
 }

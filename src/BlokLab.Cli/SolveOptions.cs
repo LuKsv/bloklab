@@ -70,6 +70,9 @@ public sealed record SolveOptions(string File, string? Output, string? Input, Ou
                         case "cramer":
                             method = SolveMethod.Cramer;
                             break;
+                        case "przeksztalcenia" or "przekształcenia" or "kroki" or "reduction":
+                            method = SolveMethod.Reduction;
+                            break;
                         default:
                             error = CliApp.Format(CliText.InvalidMethod, methodText ?? "");
                             return null;

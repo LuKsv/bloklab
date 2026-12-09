@@ -3,6 +3,7 @@ using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Equations;
+using BlokLab.Engine.Diagrams.Reduction;
 using BlokLab.Engine.Diagrams.Script;
 using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Engine.Solutions;
@@ -122,6 +123,10 @@ internal static class SolveCommand
                 RationalFunction? transfer = CramerSolver.Solve(diagram, input, outputName);
                 Solution explanation = CramerExplainer.Explain(diagram, input, outputName);
                 return new MethodResult(transfer, MasonValueSubstitutor.Substitute(transfer, diagram), explanation.Warnings.FirstOrDefault(), explanation);
+            case SolveMethod.Reduction:
+                ReductionResult reduction = ReductionEngine.Solve(diagram, input, outputName);
+                Solution steps = ReductionSolution.Build(diagram, input, outputName);
+                return new MethodResult(reduction.Transfer, MasonValueSubstitutor.Substitute(reduction.Transfer, diagram), steps.Warnings.FirstOrDefault(), steps);
             default:
                 MasonResult mason = MasonSolver.Solve(diagram, input, outputName);
                 return new MethodResult(mason.Result, mason.ValueSubstitutedResult, mason.Message, MasonExplainer.Explain(diagram, mason));

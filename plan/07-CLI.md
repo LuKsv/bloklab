@@ -15,7 +15,7 @@ Projekt: `src/BlokLab.Cli` (bez zewnętrznych bibliotek do argumentów).
   Zrób: `--metoda mason|rownania|cramer` wybiera opis rozwiązania.
   Gotowe, gdy: dla przykładu 06 wszystkie trzy metody dają ten sam wynik.
 
-- [ ] **CLI-004** solve --kroki (przekształcenia) — M4 — po: CLI-002, RED-026
+- [x] **CLI-004** solve --kroki (przekształcenia) — M4 — po: CLI-002, RED-026
   Zrób: `--metoda przeksztalcenia` wypisuje kroki przekształceń (tekst z `SolutionTextWriter`).
   Gotowe, gdy: przykład 07 wypisuje komplet kroków zakończonych poprawnym wynikiem.
 
