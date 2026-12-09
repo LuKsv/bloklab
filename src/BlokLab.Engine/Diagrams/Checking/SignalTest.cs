@@ -74,7 +74,7 @@ public static class SignalTest
     {
         try
         {
-            return (true, MasonSolver.Solve(probe, input, ProbeName).Result);
+            return (true, MasonSolver.Solve(probe, input, ProbeName).ValueSubstitutedResult);
         }
         catch (DiagramException)
         {

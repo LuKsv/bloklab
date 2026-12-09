@@ -11,7 +11,7 @@ Dokumenty: docs/MATH.md §3 (test sygnałów), §10 (typowe błędy), docs/UX.md
   Zrób: dla elementów obecnych w obu wersjach (to samo Id) porównaj transmitancję od każdego wejścia do sygnału na wyjściu elementu; lista zmienionych sygnałów i „pierwszy” zmieniony wzdłuż przepływu.
   Gotowe, gdy: przesunięte odgałęzienie bez kompensacji wskazuje właściwy sygnał.
 
-- [ ] **CHK-003** Diagnoza typowych błędów — M5 — po: CHK-002, RED-014
+- [x] **CHK-003** Diagnoza typowych błędów — M5 — po: CHK-002, RED-014
   Zrób: rozpoznaj operację (różnica schematów: przesunięte odgałęzienie lub wejście sumatora względem bloku, połączone bloki, zamienione sumatory) i sprawdź warianty poprawki (brak kompensacji, `G` zamiast `1/G`, zły znak); jeśli któryś przywraca równoważność, podaj go jako podpowiedź (docs/MATH.md §10).
   Gotowe, gdy: testy dla każdego błędu z docs/MATH.md §10 (1–3).
 

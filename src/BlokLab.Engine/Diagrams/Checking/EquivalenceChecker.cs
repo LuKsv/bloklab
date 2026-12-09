@@ -29,8 +29,8 @@ public static class EquivalenceChecker
                 pairs.Add(new PairComparison(
                     input,
                     output,
-                    MasonSolver.Solve(first, input, output).Result,
-                    MasonSolver.Solve(second, input, output).Result));
+                    MasonSolver.Solve(first, input, output).ValueSubstitutedResult,
+                    MasonSolver.Solve(second, input, output).ValueSubstitutedResult));
             }
         }
 
