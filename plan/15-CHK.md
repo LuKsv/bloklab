@@ -3,7 +3,7 @@
 Cel: student sam przekształca schemat, a program mówi, czy krok jest poprawny, a jeśli nie, gdzie jest błąd i co poprawić. To odróżnia BlokLab od „dawania gotowców”.
 Dokumenty: docs/MATH.md §3 (test sygnałów), §10 (typowe błędy), docs/UX.md §5.
 
-- [ ] **CHK-001** Porównanie dwóch schematów — M5 — po: MAS-008, ALG-016
+- [x] **CHK-001** Porównanie dwóch schematów — M5 — po: MAS-008, ALG-016
   Zrób: `EquivalenceChecker.Compare(a, b)`: dla par wejście/wyjście o tych samych nazwach: równoważne albo nie (z obiema transmitancjami); wejścia i wyjścia tylko w jednym schemacie jako informacja.
   Gotowe, gdy: testy na parach poprawnych i błędnych.
 
