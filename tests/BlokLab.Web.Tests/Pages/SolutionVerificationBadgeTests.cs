@@ -24,6 +24,7 @@ public sealed class SolutionVerificationBadgeTests : BunitContext
             provider.GetRequiredService<EditorTexts>(),
             diagram => _disagree ? throw new InternalConsistencyException("U", "Y", null, null) : TransferSolutions.SolveAll(diagram)));
         Services.AddScoped<StepPlayback>();
+        Services.AddScoped<LearningMode>();
         Services.AddScoped<NotificationCenter>();
         Services.AddScoped<Shortcuts>();
         Services.AddSingleton<ExampleLibrary>();

@@ -19,6 +19,7 @@ public sealed class SolutionEdgeCasesTests : BunitContext
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
         Services.AddScoped<StepPlayback>();
+        Services.AddScoped<LearningMode>();
         Services.AddScoped<NotificationCenter>();
         Services.AddScoped<Shortcuts>();
         var module = JSInterop.SetupModule("./js/interop.js");

@@ -203,6 +203,8 @@ public static class Ui
     public const string SolutionTabSteps = "Krok po kroku";
     public const string SolutionTabMason = "Mason";
     public const string SolutionTabEquations = "Równania";
+    public const string SolutionLearningMode = "Tryb nauki (odsłaniaj kroki po jednym)";
+    public const string SolutionRevealNext = "Pokaż następny krok";
     public const string SolutionLegendLabel = "Legenda: wzory bloków zastępczych";
     public const string SolutionShowLarge = "Pokaż duży ▸";
     public const string StepPlayerLabel = "Odtwarzanie kroków";

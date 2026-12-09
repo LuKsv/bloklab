@@ -56,7 +56,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: „✓ Sprawdzone 3 metodami” (przekształcenia, Mason, równania); przy niezgodności czerwony komunikat „To błąd programu” z przyciskiem kopiowania schematu do zgłoszenia.
   Gotowe, gdy: test bUnit obu stanów.
 
-- [ ] **SOL-014** Tryb nauki — M5 — po: SOL-011
+- [x] **SOL-014** Tryb nauki — M5 — po: SOL-011
   Zrób: przełącznik „Tryb nauki”: kroki ukryte, odsłaniane pojedynczo przyciskiem „Pokaż następny krok”.
   Gotowe, gdy: test bUnit.
 

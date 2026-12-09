@@ -20,6 +20,7 @@ public sealed class ElementContextMenuTests : BunitContext
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
         Services.AddScoped<StepPlayback>();
+        Services.AddScoped<LearningMode>();
         Services.AddScoped<NotificationCenter>();
         var module = JSInterop.SetupModule("./js/interop.js");
         module.Setup<ElementSize>("getElementSize", _ => true).SetResult(new ElementSize(800, 600));

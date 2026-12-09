@@ -13,7 +13,7 @@ namespace BlokLab.Web.Tests.Components.Solution;
 
 public sealed class StepCardsTests : BunitContext
 {
-    public StepCardsTests() => Services.AddSingleton(Ui.EditorTexts).AddScoped<EditorState>().AddScoped<BrowserApi>();
+    public StepCardsTests() => Services.AddSingleton(Ui.EditorTexts).AddScoped<EditorState>().AddScoped<BrowserApi>().AddScoped<LearningMode>();
 
     private static Engine.Solutions.Solution Example07()
     {
@@ -73,5 +73,25 @@ public sealed class StepCardsTests : BunitContext
 
         Assert.Equal(source.Steps.Count(step => !step.Legend.IsEmpty) + 1, cards.FindAll(".step-legend").Count);
         Assert.Equal(source.Steps.Skip(1).Count(step => !step.Legend.IsEmpty) > 0, source.Steps.Any(step => !step.Legend.IsEmpty));
+    }
+
+    [Fact]
+    public void LearningMode_HidesStepsAndTheResult_UntilRevealed()
+    {
+        Engine.Solutions.Solution solution = Example07();
+        IRenderedComponent<StepCards> cards = Render<StepCards>(p => p.Add(c => c.Solution, solution));
+
+        cards.Find(".learning-toggle input").Change(true);
+
+        Assert.Single(cards.FindAll("li.step-card"));
+        Assert.Empty(cards.FindAll(".step-result"));
+        for (int i = 1; i < solution.Steps.Length; i++)
+        {
+            cards.Find(".learning-next").Click();
+            Assert.Equal(i + 1, cards.FindAll("li.step-card").Count);
+        }
+
+        Assert.Empty(cards.FindAll(".learning-next"));
+        Assert.Single(cards.FindAll(".step-result"));
     }
 }

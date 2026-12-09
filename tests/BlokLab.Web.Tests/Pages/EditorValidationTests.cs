@@ -16,6 +16,7 @@ public sealed class EditorValidationTests : BunitContext
         Services.AddScoped<EditorState>();
         Services.AddScoped<SolutionState>();
         Services.AddScoped<StepPlayback>();
+        Services.AddScoped<LearningMode>();
         Services.AddScoped<NotificationCenter>();
         Services.AddScoped<Shortcuts>();
         Services.AddSingleton<ExampleLibrary>();

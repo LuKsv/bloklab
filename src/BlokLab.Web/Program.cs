@@ -14,6 +14,7 @@ builder.Services.AddSingleton(Ui.EditorTexts);
 builder.Services.AddScoped<EditorState>();
 builder.Services.AddScoped<SolutionState>();
 builder.Services.AddScoped<StepPlayback>();
+builder.Services.AddScoped<LearningMode>();
 builder.Services.AddScoped<NotificationCenter>();
 builder.Services.AddSingleton<ExampleLibrary>();
 

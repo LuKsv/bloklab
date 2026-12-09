@@ -3,10 +3,16 @@
 @using BlokLab.Editing
 @using BlokLab.Engine.Diagrams
 @using BlokLab.Engine.Solutions
+@inject LearningMode Learning
+@implements IDisposable
 
 <section class="step-cards">
+    <label class="learning-toggle">
+        <input type="checkbox" checked="@Learning.Enabled" @onchange="Learning.Toggle" />
+        @Ui.SolutionLearningMode
+    </label>
     <ol class="step-card-list">
-        @foreach (SolutionStep step in Solution.Steps)
+        @foreach (SolutionStep step in Solution.Steps.Take(Learning.VisibleCount(Solution)))
         {
             <li class="step-card" data-rule="@step.RuleId">
                 <h3 class="step-card-title">@string.Format(Ui.SolutionStepCardTitle, step.Number, step.Title)</h3>
@@ -40,10 +46,17 @@
         }
     </ol>
 
+    @if (!Learning.IsComplete(Solution))
+    {
+        <button type="button" class="learning-next" @onclick="() => Learning.RevealNext(Solution)">@Ui.SolutionRevealNext</button>
+    }
+    else
+    {
     <section class="step-card step-result" aria-labelledby="@_resultId">
         <h3 id="@_resultId" class="step-card-title">@Ui.SolutionResultTitle</h3>
         <MathView Node="Solution.Result" Block="true" />
     </section>
+    }
 
     @if (!Solution.Warnings.IsEmpty)
     {
@@ -61,6 +74,12 @@
 @code {
     private static int _counter;
     private readonly string _resultId = $"step-result-{Interlocked.Increment(ref _counter)}";
+
+    protected override void OnInitialized() => Learning.Changed += HandleLearningChanged;
+
+    public void Dispose() => Learning.Changed -= HandleLearningChanged;
+
+    private void HandleLearningChanged(object? sender, EventArgs args) => _ = InvokeAsync(StateHasChanged);
 
     /// <summary>The step-by-step solution (by transforming the diagram) to show as cards.</summary>
     [Parameter, EditorRequired]
