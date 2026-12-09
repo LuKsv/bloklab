@@ -22,7 +22,7 @@ public class ApprovedStepsTests
         string file = Directory.EnumerateFiles(Examples, $"{number}-*.blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(file));
         DiagramExpectation pair = diagram.Expectations[0];
-        string actual = ReductionTextWriter.Write(ReductionEngine.Solve(diagram, pair.InputName, pair.OutputName, new ReductionOptions { ExactCheck = true }), pair.InputName, pair.OutputName);
+        string actual = ReductionTextWriter.Write(ReductionEngine.Solve(diagram, pair.InputName, pair.OutputName, new ReductionOptions { ExactCheck = true }), pair.InputName, pair.OutputName).ReplaceLineEndings("\n");
         string approvedPath = Path.Combine(Approved, $"{number}.steps.txt");
         string receivedPath = Path.Combine(Approved, $"{number}.steps.received.txt");
 
