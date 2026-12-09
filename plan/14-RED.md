@@ -69,7 +69,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: gdy sterownik zachłanny utknie: przeszukiwanie „najpierw najlepszy” po sekwencjach co najwyżej 3 przeniesień (po każdym redukcje proste) z kryteriami z docs/MATH.md §8.4; powtórzone stany wykrywane kluczem `StructuralKey`; limit 20 000 stanów i 2 s; remisy rozstrzygane deterministycznie.
   Gotowe, gdy: przykłady 07, 10, 11, 15 kończą się, wynik ≡ oczekiwanie; 07 i 11 z jednym przeniesieniem i bez bloków `1/G`.
 
-- [ ] **RED-017** Awaryjnie: wynik metodą Masona — M4 — po: RED-016
+- [x] **RED-017** Awaryjnie: wynik metodą Masona — M4 — po: RED-016
   Zrób: gdy przeszukiwanie przekroczy limit: wynik z Masona i komunikat z docs/MATH.md §8.6; kroki wykonane do tego miejsca zostają pokazane.
   Gotowe, gdy: test z bardzo małym limitem wymusza ścieżkę awaryjną.
 

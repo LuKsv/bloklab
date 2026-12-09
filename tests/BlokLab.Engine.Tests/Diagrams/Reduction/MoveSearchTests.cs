@@ -64,18 +64,48 @@ public class MoveSearchTests
     [Fact]
     public void WithoutMoves_InterlockedLoopsStayUnfinished()
     {
-        ReductionResult result = ReductionEngine.Solve(Load("07-ogata-zazebione.blok"), "U", "Y", new ReductionOptions { MaxMoves = 0 });
+        ReductionResult result = ReductionEngine.Solve(Load("07-ogata-zazebione.blok"), "U", "Y", new ReductionOptions { MaxMoves = 0, MasonFallback = false });
 
         Assert.False(result.IsComplete);
         Assert.Null(result.Transfer);
     }
 
     [Fact]
-    public void TinyLimit_StopsTheSearch_AndSaysSo()
+    public void TinyLimit_StopsTheSearch_AndMasonGivesTheResult()
     {
-        ReductionResult result = ReductionEngine.Solve(Load("07-ogata-zazebione.blok"), "U", "Y", new ReductionOptions { MaxStates = 1 });
+        Diagram diagram = Load("07-ogata-zazebione.blok");
+
+        ReductionResult result = ReductionEngine.Solve(diagram, "U", "Y", new ReductionOptions { MaxStates = 1 });
 
         Assert.False(result.IsComplete);
         Assert.True(result.LimitExceeded);
+        Assert.True(result.UsedMasonFallback);
+        Assert.True(RationalFunction.IsEquivalent(BlockValues.Parse(diagram.Expectations[0].Expression), result.Transfer!));
+        ReductionStep last = result.Steps[^1];
+        Assert.Equal("mason-fallback", last.RuleId);
+        Assert.Contains("wzorem Masona", last.Description.ToPlainText(), StringComparison.Ordinal);
+        Assert.Contains("Nie znalazłem klasycznej drogi przekształceń", ReductionResult.FallbackMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void StepsDoneBeforeTheLimit_AreKept()
+    {
+        Diagram diagram = Load("11-dwie-petle-zazebione.blok");
+        ReductionResult without = ReductionEngine.Solve(diagram, "U", "Y", new ReductionOptions { MaxStates = 1, MasonFallback = false });
+
+        ReductionResult with = ReductionEngine.Solve(diagram, "U", "Y", new ReductionOptions { MaxStates = 1 });
+
+        Assert.Equal(without.Steps.Select(s => s.RuleId), with.Steps.Take(with.Steps.Length - 1).Select(s => s.RuleId));
+        Assert.Equal("mason-fallback", with.Steps[^1].RuleId);
+    }
+
+    [Fact]
+    public void CompleteReduction_HasNoFallback()
+    {
+        ReductionResult result = ReductionEngine.Solve(Load("01-pojedyncza-petla.blok"), "U", "Y");
+
+        Assert.True(result.IsComplete);
+        Assert.False(result.UsedMasonFallback);
+        Assert.DoesNotContain(result.Steps, s => s.RuleId == "mason-fallback");
     }
 }

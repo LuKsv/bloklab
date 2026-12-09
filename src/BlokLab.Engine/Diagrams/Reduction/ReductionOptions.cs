@@ -31,6 +31,9 @@ public sealed record ReductionOptions
     /// <summary>Time limit of the search of moves, in milliseconds.</summary>
     public int TimeLimitMilliseconds { get; init; } = 2_000;
 
+    /// <summary>When the reduction does not finish, give the result by Mason's formula with a message (docs/MATH.md §8, point 6).</summary>
+    public bool MasonFallback { get; init; } = true;
+
     /// <summary>Seed of the random points of the quick test.</summary>
     public int Seed { get; init; } = 20260101;
 }

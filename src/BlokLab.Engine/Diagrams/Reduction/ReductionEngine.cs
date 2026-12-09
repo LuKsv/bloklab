@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
 using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
+using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Engine.Solutions;
 
 namespace BlokLab.Engine.Diagrams.Reduction;
@@ -70,6 +72,13 @@ public static class ReductionEngine
         }
 
         bool complete = IsOneBlock(state.Diagram);
+        if (!complete && options.MasonFallback)
+        {
+            RationalFunction? mason = MasonSolver.Solve(diagram, input, output).Result;
+            steps.Add(FallbackStep(state, input, output, mason));
+            return new ReductionResult([.. steps], state, false, mason) { LimitExceeded = limitExceeded, UsedMasonFallback = true };
+        }
+
         return new ReductionResult([.. steps], state, complete, complete ? state.TransferFunction(input, output) : null) { LimitExceeded = limitExceeded };
     }
 
@@ -127,6 +136,22 @@ public static class ReductionEngine
         && diagram.Elements.OfType<OutputElement>().Count() == 1
         && diagram.Elements.OfType<BlockElement>().Count() == 1
         && diagram.Wires.Length == 2;
+
+    // The last step when the reduction did not finish: the result by Mason's formula and the message about it.
+    private static ReductionStep FallbackStep(ReductionState state, string input, string output, RationalFunction? result)
+    {
+        MathNode transfer = new MathNode.Fraction(MathNode.FromSymbol(new Symbol(output)), MathNode.FromSymbol(new Symbol(input)));
+        MathNode formula = result is null ? new MathNode.Text("Układ osobliwy") : MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result));
+        return new ReductionStep(
+            "mason-fallback",
+            "Wynik wzorem Masona",
+            [],
+            state,
+            state,
+            [formula],
+            new RichTextBuilder().AddText(ReductionResult.FallbackMessage).Build(),
+            SolutionStep.ElementHighlights.Empty);
+    }
 
     private static ReductionStep CleanupStep(ReductionState before, CleanupResult cleanup)
     {

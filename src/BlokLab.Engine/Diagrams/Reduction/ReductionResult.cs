@@ -16,4 +16,10 @@ public sealed record ReductionResult(
 {
     /// <summary>True when the search of moves stopped at its limit of states or time.</summary>
     public bool LimitExceeded { get; init; }
+
+    /// <summary>True when the reduction did not finish and <see cref="Transfer"/> comes from Mason's formula.</summary>
+    public bool UsedMasonFallback { get; init; }
+
+    /// <summary>The message shown when Mason's formula had to be used (docs/MATH.md §8, point 6).</summary>
+    public const string FallbackMessage = "Nie znalazłem klasycznej drogi przekształceń, wynik policzony wzorem Masona.";
 }
