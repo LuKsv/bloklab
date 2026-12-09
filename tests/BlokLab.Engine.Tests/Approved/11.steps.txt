@@ -1,0 +1,36 @@
+Przekształcenia: Y/U
+
+1. Przeniesienie odgałęzienia przed blok
+Odgałęzienie do Y bierze sygnał zza bloku G3. Przenosimy je przed ten blok i wstawiamy w nie blok G_z1 o tej samej transmitancji. Węzeł P2 ma jedno wyjście, więc go usuwamy.
+  G_z1 = G₃
+
+2. Połączenie szeregowe
+Wyjście bloku G3 idzie tylko do bloku H2, więc łączymy je szeregowo w jeden blok G_z2.
+  G = G₁G₂
+  G_z2 = G₃H₂
+
+3. Sprzężenie zwrotne
+Sygnał z węzła P1 wraca przez blok G_z2 do sumatora S2 ze znakiem −: to ujemne sprzężenie zwrotne. Zastępujemy pętlę blokiem G_z3. Sumator S2 ma jedno wejście ze znakiem +, więc go usuwamy.
+  G_z = G/(1 + GH)
+  G_z3 = G₂/(1 + G₂G_z2)
+  G_z3 = G₂/(1 + G₂G₃H₂)
+
+4. Połączenie szeregowe
+Wyjście bloku G1 idzie tylko do bloku G_z3, więc łączymy je szeregowo w jeden blok G_z4.
+  G = G₁G₂
+  G_z4 = G₁G_z3
+  G_z4 = G₁G₂/(1 + G₂G₃H₂)
+
+5. Sprzężenie zwrotne
+Sygnał z węzła P1 wraca przez blok H1 do sumatora S1 ze znakiem −: to ujemne sprzężenie zwrotne. Zastępujemy pętlę blokiem G_z5. Sumator S1 ma jedno wejście ze znakiem +, więc go usuwamy. Węzeł P1 ma jedno wyjście, więc go usuwamy.
+  G_z = G/(1 + GH)
+  G_z5 = G_z4/(1 + G_z4·H₁)
+  G_z5 = G₁G₂/(1 + G₁G₂H₁ + G₂G₃H₂)
+
+6. Połączenie szeregowe
+Wyjście bloku G_z5 idzie tylko do bloku G_z1, więc łączymy je szeregowo w jeden blok G_z6.
+  G = G₁G₂
+  G_z6 = G_z5·G_z1
+  G_z6 = G₁G₂G₃/(1 + G₁G₂H₁ + G₂G₃H₂)
+
+Wynik: Y/U = G₁G₂G₃/(1 + G₁G₂H₁ + G₂G₃H₂)

@@ -1,0 +1,49 @@
+Przekształcenia: Y/U
+
+1. Sprzężenie zwrotne
+Sygnał z węzła P2 wraca przez blok H1 do sumatora S2 ze znakiem −: to ujemne sprzężenie zwrotne. Zastępujemy pętlę blokiem G_z1. Sumator S2 ma jedno wejście ze znakiem +, więc go usuwamy. Węzeł P2 ma jedno wyjście, więc go usuwamy.
+  G_z = G/(1 + GH)
+  G_z1 = G₂/(1 + G₂H₁)
+
+2. Połączenie szeregowe
+Wyjście bloku G1 idzie tylko do bloku G_z1, więc łączymy je szeregowo w jeden blok G_z2.
+  G = G₁G₂
+  G_z2 = G₁G_z1
+  G_z2 = G₁G₂/(1 + G₂H₁)
+
+3. Połączenie szeregowe
+Wyjście bloku G_z2 idzie tylko do bloku G3, więc łączymy je szeregowo w jeden blok G_z3.
+  G = G₁G₂
+  G_z3 = G_z2·G₃
+  G_z3 = G₁G₂G₃/(1 + G₂H₁)
+
+4. Przeniesienie wejścia sumatora za blok
+Wejście P1 sumatora S1 przenosimy za blok G_z3 do sumatora S3 i wstawiamy w nie blok G_z4 o tej samej transmitancji. Sumator S1 ma jedno wejście ze znakiem −. Usuwamy go i odwracamy znak wejścia sumatora S3.
+  G·(x ± z) = G·x ± G·z
+  G_z4 = G_z3
+
+5. Połączenie szeregowe
+Wyjście bloku H2 idzie tylko do bloku G_z3, więc łączymy je szeregowo w jeden blok G_z5.
+  G = G₁G₂
+  G_z5 = H₂G_z3
+  G_z5 = G₁G₂G₃H₂/(1 + G₂H₁)
+
+6. Połączenie równoległe
+Z węzła P1 odchodzą dwie gałęzie, które kończą się w tym samym sumatorze S3. Łączymy je równolegle w jeden blok G_z6. Węzeł P1 ma jedno wyjście, więc go usuwamy.
+  G = σ₁G₁ + σ₂G₂ + …
+  G_z6 = G₄ + G_z4
+  G_z6 = (G₄ + G₁G₂G₃ + G₂G₄H₁)/(1 + G₂H₁)
+
+7. Sprzężenie zwrotne
+Sygnał z węzła P3 wraca przez blok G_z5 do sumatora S3 ze znakiem −: to ujemne sprzężenie zwrotne. Zastępujemy pętlę blokiem G_z7. Sumator S3 ma jedno wejście ze znakiem +, więc go usuwamy. Węzeł P3 ma jedno wyjście, więc go usuwamy.
+  G_z = G/(1 + GH)
+  G_z7 = 1/(1 + G_z5)
+  G_z7 = (1 + G₂H₁)/(1 + G₂H₁ + G₁G₂G₃H₂)
+
+8. Połączenie szeregowe
+Wyjście bloku G_z6 idzie tylko do bloku G_z7, więc łączymy je szeregowo w jeden blok G_z8.
+  G = G₁G₂
+  G_z8 = G_z6·G_z7
+  G_z8 = (G₄ + G₁G₂G₃ + G₂G₄H₁)/(1 + G₂H₁ + G₁G₂G₃H₂)
+
+Wynik: Y/U = (G₄ + G₁G₂G₃ + G₂G₄H₁)/(1 + G₂H₁ + G₁G₂G₃H₂)

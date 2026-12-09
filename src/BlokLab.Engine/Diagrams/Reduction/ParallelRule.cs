@@ -68,8 +68,8 @@ public sealed class ParallelRule : IReductionRule
 
         BlockElement[] blocks = [.. arms.Where(arm => arm.Block is not null).Select(arm => arm.Block!)];
         RichTextBuilder description = new RichTextBuilder()
-            .AddText("Z węzła ").AddReference(branch.Id, branch.Name).AddText(" odchodzi ").AddText(arms.Length.ToString(System.Globalization.CultureInfo.InvariantCulture))
-            .AddText(arms.Length < 5 ? " gałęzie, które kończą się w tym samym sumatorze " : " gałęzi, które kończą się w tym samym sumatorze ")
+            .AddText("Z węzła ").AddReference(branch.Id, branch.Name).AddText(arms.Length switch { 2 => " odchodzą dwie gałęzie", 3 => " odchodzą trzy gałęzie", 4 => " odchodzą cztery gałęzie", _ => $" odchodzi {arms.Length} gałęzi" })
+            .AddText(", które kończą się w tym samym sumatorze ")
             .AddReference(sum.Id, sum.Name).AddText(". Łączymy je równolegle w jeden blok ").AddReference(createdId, name).AddText(".");
         string substituted = string.Join(' ', terms);
         MathNode substitution = MathNode.EquationOf(Name(name), DisplayBuilder.FromExpr(ExprParser.Parse(substituted).Value!));
