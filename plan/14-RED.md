@@ -61,7 +61,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: reguła 3.4; kompensacja `1/G`.
   Gotowe, gdy: testy przed/po + transmitancja zachowana.
 
-- [ ] **RED-015** Reguły: zamiana sumatorów i rozgałęzień — M4 — po: RED-006
+- [x] **RED-015** Reguły: zamiana sumatorów i rozgałęzień — M4 — po: RED-006
   Zrób: reguły 3.5 i 3.7 (zamiana kolejności sąsiednich sumatorów, zamiana i łączenie rozgałęzień).
   Gotowe, gdy: testy.
 
