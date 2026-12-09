@@ -37,7 +37,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: po każdym kroku porównanie transmitancji wejście → wyjście (Mason) przed i po: w aplikacji `ProbablyEqual`, w testach i trybie Debug dokładnie; niezgodność → wyjątek z nazwą reguły (błąd programu).
   Gotowe, gdy: test z celowo zepsutą regułą wykrywa błąd.
 
-- [ ] **RED-009** Superpozycja i wybór wyjścia — M4 — po: RED-007, MOD-013, MOD-014
+- [x] **RED-009** Superpozycja i wybór wyjścia — M4 — po: RED-007, MOD-013, MOD-014
   Zrób: przed redukcją: krok 0 „Przyjmujemy Z = 0 (zasada superpozycji)” z rysunkiem; wyjście wewnętrzne (np. E) i usunięcie pozostałych wyjść.
   Gotowe, gdy: przykład 06 (Y/U i Y/Z) i 14 (wszystkie cztery pary).
 

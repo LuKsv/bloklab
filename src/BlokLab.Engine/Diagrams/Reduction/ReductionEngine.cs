@@ -27,8 +27,12 @@ public static class ReductionEngine
         ArgumentNullException.ThrowIfNull(diagram);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(output);
-        ReductionState state = ReductionState.Start(diagram);
-        List<ReductionStep> steps = [];
+        (ReductionState state, List<ReductionStep> steps) = ReductionPreparation.Prepare(diagram, input, output);
+        foreach (ReductionStep preparation in steps)
+        {
+            Verify(preparation, input, output, options);
+        }
+
         CleanupResult first = ReductionCleanup.Run(state);
         if (first.Actions.Length > 0)
         {

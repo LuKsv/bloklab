@@ -75,4 +75,52 @@ public class ReductionEngineTests
         Assert.Equal("cleanup", result.Steps[0].RuleId);
         Assert.True(result.IsComplete);
     }
+
+    private static void AssertPairs(string file)
+    {
+        Diagram diagram = Example(file);
+        Assert.NotEmpty(diagram.Expectations);
+        foreach (DiagramExpectation expected in diagram.Expectations)
+        {
+            ReductionResult result = ReductionEngine.Solve(diagram, expected.InputName, expected.OutputName, new ReductionOptions { ExactCheck = true });
+
+            Assert.True(result.IsComplete, $"{file} {expected.OutputName}/{expected.InputName}");
+            Assert.True(RationalFunction.IsEquivalent(BlockValues.Parse(expected.Expression), result.Transfer!), $"{file} {expected.OutputName}/{expected.InputName}");
+        }
+    }
+
+    [Fact]
+    public void Example06_BothPairs_MatchTheExpectation() => AssertPairs("06-zaklocenie.blok");
+
+    [Fact]
+    public void Example14_AllFourPairs_MatchTheExpectation() => AssertPairs("14-zaklocenie-i-uchyb.blok");
+
+    [Fact]
+    public void Superposition_IsTheFirstStep_AndSaysWhatIsZero()
+    {
+        ReductionResult result = ReductionEngine.Solve(Example("06-zaklocenie.blok"), "U", "Y");
+
+        ReductionStep first = result.Steps[0];
+        Assert.Equal("superposition", first.RuleId);
+        Assert.Contains("Przyjmujemy Z = 0 (zasada superpozycji)", first.Description.ToPlainText(), StringComparison.Ordinal);
+        Assert.DoesNotContain(first.After.Diagram.Elements, e => e.Name == "Z");
+        Assert.NotEmpty(first.Highlights.Removed);
+    }
+
+    [Fact]
+    public void InternalOutput_RemovesWhatDoesNotInfluenceIt()
+    {
+        ReductionResult result = ReductionEngine.Solve(Example("14-zaklocenie-i-uchyb.blok"), "U", "E");
+
+        Assert.Contains(result.Steps, s => s.RuleId == "output-selection");
+        Assert.DoesNotContain(result.Final.Diagram.Elements, e => e.Name == "Y");
+    }
+
+    [Fact]
+    public void SingleInputAndOutput_HaveNoPreparationSteps()
+    {
+        ReductionResult result = ReductionEngine.Solve(Example("01-pojedyncza-petla.blok"), "U", "Y");
+
+        Assert.DoesNotContain(result.Steps, s => s.RuleId is "superposition" or "output-selection");
+    }
 }
