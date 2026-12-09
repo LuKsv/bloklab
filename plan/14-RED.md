@@ -9,7 +9,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: `ReductionState` (Diagram, transmitancje bloków w atomach oryginalnych bloków, licznik nazw `G_z…`), `IReductionRule`, `RuleMatch`, `ReductionStep` (reguła, elementy, schemat przed i po, wzory, opis, wyróżnienia) wg docs/ARCHITECTURE.md §5.
   Gotowe, gdy: testy tworzenia stanu z przykładu 01.
 
-- [ ] **RED-002** Porządkowanie — M4 — po: RED-001
+- [x] **RED-002** Porządkowanie — M4 — po: RED-001
   Zrób: usuń sumator z jednym wejściem `+`, blok o transmitancji 1, rozgałęzienie z jednym wyjściem; sumator z jednym wejściem `−` wg docs/MATH.md §8.2 (przeniesienie znaku albo blok −1); połącz sąsiednie rozgałęzienia. Wywoływane po każdej regule, zmiany należą do tego samego kroku.
   Gotowe, gdy: test dla każdego przypadku; transmitancja zachowana.
 
