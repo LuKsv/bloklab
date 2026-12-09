@@ -33,7 +33,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: `ReductionEngine`: porządkowanie i redukcje proste wg priorytetu z docs/MATH.md §8.3, aż zostanie jeden blok albo nic nie pasuje; stała kolejność dopasowań.
   Gotowe, gdy: przykład 01 i 03 kończą się jednym blokiem.
 
-- [ ] **RED-008** Kontrola po każdym kroku — M4 — po: RED-007, ALG-016
+- [x] **RED-008** Kontrola po każdym kroku — M4 — po: RED-007, ALG-016
   Zrób: po każdym kroku porównanie transmitancji wejście → wyjście (Mason) przed i po: w aplikacji `ProbablyEqual`, w testach i trybie Debug dokładnie; niezgodność → wyjątek z nazwą reguły (błąd programu).
   Gotowe, gdy: test z celowo zepsutą regułą wykrywa błąd.
 

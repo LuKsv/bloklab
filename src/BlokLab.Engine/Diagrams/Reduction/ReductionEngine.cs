@@ -18,8 +18,12 @@ public static class ReductionEngine
     /// <param name="diagram">Diagram with one input and one output to reduce.</param>
     /// <param name="input">Name of the input.</param>
     /// <param name="output">Name of the output.</param>
-    public static ReductionResult Solve(Diagram diagram, string input, string output)
+    /// <param name="options">Rules and the kind of check; defaults when null.</param>
+    /// <exception cref="ReductionCheckException">A step changed the transfer function (a bug in the rule).</exception>
+    public static ReductionResult Solve(Diagram diagram, string input, string output, ReductionOptions? options = null)
     {
+        options ??= new ReductionOptions();
+        ImmutableArray<IReductionRule> rules = options.Rules ?? SimpleRules;
         ArgumentNullException.ThrowIfNull(diagram);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(output);
@@ -28,19 +32,22 @@ public static class ReductionEngine
         CleanupResult first = ReductionCleanup.Run(state);
         if (first.Actions.Length > 0)
         {
-            steps.Add(CleanupStep(state, first));
+            ReductionStep cleanup = CleanupStep(state, first);
+            Verify(cleanup, input, output, options);
+            steps.Add(cleanup);
             state = first.State;
         }
 
         int limit = 8 + (4 * diagram.Elements.Length);
         for (int round = 0; round < limit; round++)
         {
-            ReductionStep? step = NextStep(state);
+            ReductionStep? step = NextStep(state, rules);
             if (step is null)
             {
                 break;
             }
 
+            Verify(step, input, output, options);
             steps.Add(step);
             state = step.After;
         }
@@ -49,9 +56,9 @@ public static class ReductionEngine
         return new ReductionResult([.. steps], state, complete, complete ? state.TransferFunction(input, output) : null);
     }
 
-    private static ReductionStep? NextStep(ReductionState state)
+    private static ReductionStep? NextStep(ReductionState state, ImmutableArray<IReductionRule> rules)
     {
-        foreach (IReductionRule rule in SimpleRules)
+        foreach (IReductionRule rule in rules)
         {
             RuleMatch? match = rule.FindMatches(state).FirstOrDefault();
             if (match is not null)
@@ -61,6 +68,20 @@ public static class ReductionEngine
         }
 
         return null;
+    }
+
+    // After every step the transfer function from the input to the output must be the same (docs/MATH.md §9).
+    private static void Verify(ReductionStep step, string input, string output, ReductionOptions options)
+    {
+        RationalFunction? before = step.Before.TransferFunction(input, output);
+        RationalFunction? after = step.After.TransferFunction(input, output);
+        bool same = before is null || after is null
+            ? before is null && after is null
+            : options.ExactCheck ? RationalFunction.IsEquivalent(before, after) : RationalFunction.ProbablyEqual(before, after, options.Seed);
+        if (!same)
+        {
+            throw new ReductionCheckException(step.RuleId, $"Reguła „{step.Title}” ({step.RuleId}) zmieniła transmitancję {input} → {output}. To błąd programu.");
+        }
     }
 
     private static bool IsOneBlock(Diagram diagram) =>
