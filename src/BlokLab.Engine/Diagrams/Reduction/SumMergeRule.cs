@@ -92,7 +92,7 @@ public sealed class SumMergeRule : IReductionRule
     private static Sign Flip(Sign sign) => sign == Sign.Plus ? Sign.Minus : Sign.Plus;
 
     // The wanted side when it is free; otherwise the first free one (the junction has three input sides).
-    private static Side FreeSide(List<SumInput> used, Side wanted)
+    internal static Side FreeSide(List<SumInput> used, Side wanted)
     {
         if (used.All(input => input.Side != wanted))
         {
