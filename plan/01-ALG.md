@@ -120,7 +120,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: komentarze XML dla publicznych typów i metod `BlokLab.Algebra` (`GenerateDocumentationFile` w tym projekcie), `src/BlokLab.Algebra/README.md` z przykładami użycia.
   Gotowe, gdy: build bez ostrzeżeń (brak komentarza = błąd kompilacji).
 
-- [ ] **ALG-030** Wielomian jednej zmiennej (gęsty) — M6 — po: ALG-016
+- [x] **ALG-030** Wielomian jednej zmiennej (gęsty) — M6 — po: ALG-016
   Zrób: `UnivariatePolynomial` (współczynniki od najwyższej potęgi), konwersja z `Polynomial` w `s`, schemat Hornera (dla `BigRational` i `Complex`), pochodna, sprowadzenie do całkowitych współczynników.
   Gotowe, gdy: testy wartości i pochodnej.
 
