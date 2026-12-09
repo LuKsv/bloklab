@@ -77,10 +77,9 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: test na plikach przykładów 07, 10, 11, 15 (wszystkie pary), każdy krok sprawdzony dokładnie.
   Gotowe, gdy: testy przechodzą bez ścieżki awaryjnej.
 
-- [!] **RED-019** Opisy kroków — M4 — po: RED-016, STP-002
+- [x] **RED-019** Opisy kroków — M4 — po: RED-016, STP-002
   Zrób: szablony opisów po polsku dla każdej reguły (nazwa z docs/MATH.md, elementy jako `Ref`, wzór ogólny, podstawienie, wynik), np. „Bloki G_z1 i H1 tworzą pętlę ujemnego sprzężenia zwrotnego.”
   Gotowe, gdy: zatwierdzony tekst kroków przykładu 07 (pokaż użytkownikowi).
-  Blokada: opisy kroków są już w regułach, ale kryterium wymaga, żebyś obejrzał i zatwierdził tekst kroków przykładu 07. Tekst jest w raporcie; napisz „OK” albo uwagi.
 
 - [ ] **RED-020** Rozmieszczenie po krokach — M4 — po: RED-016, LAY-009
   Zrób: każdy krok ustawia pozycje nowych elementów wg LAY-009, schemat po kroku jest czytelny (bez nakładania).
