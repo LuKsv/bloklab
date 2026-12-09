@@ -17,7 +17,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: blok → blok, gdy wyjście pierwszego idzie tylko do drugiego; nowy blok `G_zN = G_a·G_b`; wzór ogólny i podstawienie.
   Gotowe, gdy: testy (2 i 3 bloki w szeregu, w pętli i poza nią).
 
-- [ ] **RED-004** Reguła: połączenie równoległe — M4 — po: RED-003
+- [x] **RED-004** Reguła: połączenie równoległe — M4 — po: RED-003
   Zrób: rozgałęzienie z odgałęzieniami, które przez pojedyncze bloki albo same przewody (wzmocnienie 1) trafiają do tego samego sumatora; nowy blok σ1·A + σ2·B (+ …) wchodzi do sumatora ze znakiem `+`.
   Gotowe, gdy: testy: dwie i trzy gałęzie, gałąź bez bloku, różne znaki.
 
