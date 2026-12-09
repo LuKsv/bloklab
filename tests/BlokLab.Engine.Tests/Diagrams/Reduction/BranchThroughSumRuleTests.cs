@@ -67,6 +67,19 @@ public class BranchThroughSumRuleTests
     }
 
     [Fact]
+    public void EngineStage_IsUsedOnlyAfterTheSearchFails_SoSolvableDiagramsAreUnchanged()
+    {
+        Diagram diagram = BlokScriptParser.Parse("wejścia: U\nwyjścia: Y, W\nU -> S1 -> G1 -> P1 -> Y\nP1 -> H1 -> -S1\nP1 -> G2 -> W\n");
+
+        ReductionResult on = ReductionEngine.Solve(diagram, "U", "Y", new ReductionOptions { ExactCheck = true });
+        ReductionResult off = ReductionEngine.Solve(diagram, "U", "Y", new ReductionOptions { ExactCheck = true, UseBranchThroughSum = false });
+
+        Assert.True(on.IsComplete);
+        Assert.Equal(off.Steps.Select(s => s.RuleId), on.Steps.Select(s => s.RuleId));
+        Assert.DoesNotContain(on.Steps, s => s.RuleId == "branch-through-sum");
+    }
+
+    [Fact]
     public void NoMatch_WhenTheJunctionHasOneInput_OrNoNodeIsAround()
     {
         Assert.Empty(Rule.FindMatches(Start("wejścia: U\nwyjścia: Y\nU -> S1 -> G1 -> Y\n")));
