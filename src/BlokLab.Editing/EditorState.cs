@@ -21,6 +21,20 @@ public sealed class EditorState(EditorTexts texts)
     private string? _pasteScript;
     private int _pasteCount;
     private Diagram _cleanDiagram = Diagram.Empty;
+    private readonly List<VersionSlot> _slots = [new(Document.TaskName, Diagram.Empty)];
+    private int _activeVersion;
+    private int _cleanVersionCount = 1;
+
+    private sealed class VersionSlot(string name, Diagram diagram)
+    {
+        public string Name { get; set; } = name;
+
+        public Diagram Diagram { get; set; } = diagram;
+
+        public List<HistoryEntry> Undo { get; set; } = [];
+
+        public List<HistoryEntry> Redo { get; set; } = [];
+    }
 
     /// <summary>Raised after the diagram, selection, tool, or history changes.</summary>
     public event EventHandler? Changed;
@@ -47,7 +61,7 @@ public sealed class EditorState(EditorTexts texts)
     public bool CanRedo => _redo.Count > 0;
 
     /// <summary>Whether the diagram differs from the last opened one (or from the empty start), so opening another would lose work.</summary>
-    public bool IsModified => !ReferenceEquals(Diagram, _cleanDiagram) && !Diagram.Elements.IsEmpty;
+    public bool IsModified => (!ReferenceEquals(Diagram, _cleanDiagram) && !Diagram.Elements.IsEmpty) || _slots.Count != _cleanVersionCount;
 
     /// <summary>Opens <paramref name="diagram"/> in place of the current one; the change can be undone.</summary>
     /// <param name="diagram">Diagram to open.</param>
@@ -71,6 +85,84 @@ public sealed class EditorState(EditorTexts texts)
         Apply(_ => diagram, description);
         BreakMerge();
         _cleanDiagram = diagram;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Names of the document versions in tab order ("Zadanie", "Krok 1", …).</summary>
+    public ImmutableArray<string> VersionNames => [.. _slots.Select(slot => slot.Name)];
+
+    /// <summary>Index of the version being edited.</summary>
+    public int ActiveVersion => _activeVersion;
+
+    /// <summary>
+    /// Adds a version that starts as a copy of the current diagram and makes it active ("Mój krok"). Each version
+    /// has its own undo history.
+    /// </summary>
+    /// <param name="name">Name of the version; "Krok N" when null.</param>
+    public void AddVersion(string? name = null)
+    {
+        SaveActiveVersion();
+        VersionSlot slot = new(name ?? ToDocument().NextStepName(), Diagram);
+        _slots.Add(slot);
+        ActivateVersion(_slots.Count - 1);
+    }
+
+    /// <summary>Switches to another version; its diagram and its undo history come back as they were.</summary>
+    /// <returns>False when the index is not a version or is already active.</returns>
+    public bool SelectVersion(int index)
+    {
+        if (index < 0 || index >= _slots.Count || index == _activeVersion)
+        {
+            return false;
+        }
+
+        SaveActiveVersion();
+        ActivateVersion(index);
+        return true;
+    }
+
+    /// <summary>The whole document: every version and the active one.</summary>
+    public Document ToDocument()
+    {
+        SaveActiveVersion();
+        return new Document(_slots.Select(slot => new DocumentVersion(slot.Name, slot.Diagram)), _activeVersion);
+    }
+
+    /// <summary>Opens a whole document in place of the current one; the history starts empty.</summary>
+    public void LoadDocument(Document document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        _slots.Clear();
+        _slots.AddRange(document.Versions.Select(version => new VersionSlot(version.Name, version.Diagram)));
+        _activeVersion = -1;
+        ActivateVersion(document.ActiveIndex);
+        _cleanDiagram = Diagram;
+        _cleanVersionCount = _slots.Count;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void SaveActiveVersion()
+    {
+        VersionSlot slot = _slots[_activeVersion];
+        slot.Diagram = Diagram;
+        slot.Undo = [.. _undo];
+        slot.Redo = [.. _redo];
+    }
+
+    private void ActivateVersion(int index)
+    {
+        VersionSlot slot = _slots[index];
+        _activeVersion = index;
+        Diagram = slot.Diagram;
+        _undo.Clear();
+        _undo.AddRange(slot.Undo);
+        _redo.Clear();
+        _redo.AddRange(slot.Redo);
+        ConnectionStart = null;
+        Tool = EditorTool.Select;
+        _selection = _selection.Clear();
+        _selectedWireId = null;
+        _selectedWirePosition = null;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

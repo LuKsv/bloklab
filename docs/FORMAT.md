@@ -11,6 +11,7 @@ Schemat zapisujemy jako UTF-8 JSON. Pierwsze pola identyfikują format i jego we
 | `wires` | Połączenia w kolejności utworzenia: Id przewodu, port źródłowy i docelowy, punkty pośrednie oraz opcjonalna etykieta. Port zawiera Id elementu, kierunek (`Input`/`Output`) i indeks od zera. |
 | `values` | Wartości parametrów, jako tekstowe wyrażenia pod kluczami nazw symboli. |
 | `expectations` | Oczekiwane transmitancje: `outputName`, `inputName`, `expression` oraz `mode` (`Symbolic` albo `Numeric`). |
+| `versions`, `activeVersion` | Opcjonalne (wersje dokumentu: Zadanie, Krok 1, …). Zwykłe pola opisują pierwszą wersję (zadanie), `versions` to lista kolejnych: `name` i `diagram` (taki sam obiekt jak główny). `activeVersion` to numer aktywnej wersji (0 = zadanie). Stare pliki bez tych pól wczytują się jako dokument z jedną wersją. |
 
 Rodzaje elementów (`kind`): `input`, `output`, `block`, `sum` i `branch`. Blok może mieć `value` i `orientation`. Sumator ma `orientation` oraz uporządkowaną listę `inputs` z polami `sign` (`Plus`/`Minus`) i `side` (`Left`, `Top`, `Bottom`, `Right`). Kierunek to `Right`, `Left`, `Up` albo `Down`. Współrzędne są całkowitymi jednostkami siatki, nie pikselami.
 

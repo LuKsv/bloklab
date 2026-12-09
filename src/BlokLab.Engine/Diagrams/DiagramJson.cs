@@ -11,6 +11,11 @@ public static class DiagramJson
     public static string Serialize(Diagram diagram)
     {
         ArgumentNullException.ThrowIfNull(diagram);
+        return JsonSerializer.Serialize(ToDocument(diagram), DiagramJsonContext.Default.DiagramDocument);
+    }
+
+    internal static DiagramDocument ToDocument(Diagram diagram)
+    {
         DiagramDocument document = new()
         {
             Format = "bloklab-diagram",
@@ -22,11 +27,14 @@ public static class DiagramJson
                 .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal),
             Expectations = [.. diagram.Expectations.Select(item => new ExpectationDto { OutputName = item.OutputName, InputName = item.InputName, Expression = item.Expression, Mode = item.Mode.ToString() })],
         };
-        return JsonSerializer.Serialize(document, DiagramJsonContext.Default.DiagramDocument);
+        return document;
     }
 
     /// <summary>Reads a diagram, rejecting unsupported formats and versions with a Polish message.</summary>
-    public static Diagram Deserialize(string json)
+    /// <remarks>A file with several document versions gives its first one (the task).</remarks>
+    public static Diagram Deserialize(string json) => FromDocument(ReadDocument(json));
+
+    internal static DiagramDocument ReadDocument(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
         DiagramDocument document;
@@ -50,6 +58,11 @@ public static class DiagramJson
             throw new FormatException($"Wersja pliku schematu ({document.Version}) nie jest obsługiwana. Obsługiwana wersja: 1.");
         }
 
+        return document;
+    }
+
+    internal static Diagram FromDocument(DiagramDocument document)
+    {
         try
         {
             return Build(document).NormalizeBranches();
@@ -167,6 +180,16 @@ internal sealed class DiagramDocument
     public List<WireDto>? Wires { get; set; }
     public Dictionary<string, string>? Values { get; set; }
     public List<ExpectationDto>? Expectations { get; set; }
+
+    // Optional (docs: versions of a document); the fields above describe the first version, the task.
+    public List<VersionDto>? Versions { get; set; }
+    public int? ActiveVersion { get; set; }
+}
+
+internal sealed class VersionDto
+{
+    public string? Name { get; set; }
+    public DiagramDocument? Diagram { get; set; }
 }
 
 internal sealed class ElementDto

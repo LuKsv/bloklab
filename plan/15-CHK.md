@@ -15,7 +15,7 @@ Dokumenty: docs/MATH.md §3 (test sygnałów), §10 (typowe błędy), docs/UX.md
   Zrób: rozpoznaj operację (różnica schematów: przesunięte odgałęzienie lub wejście sumatora względem bloku, połączone bloki, zamienione sumatory) i sprawdź warianty poprawki (brak kompensacji, `G` zamiast `1/G`, zły znak); jeśli któryś przywraca równoważność, podaj go jako podpowiedź (docs/MATH.md §10).
   Gotowe, gdy: testy dla każdego błędu z docs/MATH.md §10 (1–3).
 
-- [ ] **CHK-004** Wersje dokumentu — M5 — po: WEB-008, MOD-010
+- [x] **CHK-004** Wersje dokumentu — M5 — po: WEB-008, MOD-010
   Zrób: `Document` z listą wersji (Zadanie, Krok 1, …), aktywna wersja w `EditorState`, cofanie w obrębie wersji; wersje w zapisie JSON (pole opcjonalne, stare pliki dalej się wczytują).
   Gotowe, gdy: testy stanu i zapisu.
 
