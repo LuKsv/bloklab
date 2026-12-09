@@ -7,8 +7,9 @@ namespace BlokLab.Editing;
 /// <summary>
 /// Runs the solvers for the editor's diagram and keeps the results. A later edit does not erase them;
 /// it marks them outdated until the user solves again.
+/// <paramref name="solver"/> replaces the real solvers in tests; null uses <see cref="TransferSolutions.SolveAll"/>.
 /// </summary>
-public sealed class SolutionState(EditorState editor, EditorTexts texts)
+public sealed class SolutionState(EditorState editor, EditorTexts texts, Func<Diagram, ImmutableArray<TransferSolutions>>? solver = null)
 {
     /// <summary>Raised when results, error or the chosen tab change.</summary>
     public event EventHandler? Changed;
@@ -28,6 +29,9 @@ public sealed class SolutionState(EditorState editor, EditorTexts texts)
     /// <summary>Why the last solve produced no results (Polish), or null.</summary>
     public string? Error { get; private set; }
 
+    /// <summary>Whether the last solve failed because the methods disagreed (a program error, not the user's).</summary>
+    public bool IsInconsistent { get; private set; }
+
     /// <summary>The tab shown in the solution panel.</summary>
     public SolutionTab Tab { get; private set; } = SolutionTab.Result;
 
@@ -43,6 +47,7 @@ public sealed class SolutionState(EditorState editor, EditorTexts texts)
         SolvedDiagram = diagram;
         Transfers = [];
         Error = null;
+        IsInconsistent = false;
         if (BlockedReason(diagram) is string reason)
         {
             Error = reason;
@@ -51,12 +56,13 @@ public sealed class SolutionState(EditorState editor, EditorTexts texts)
         {
             try
             {
-                Transfers = TransferSolutions.SolveAll(diagram);
+                Transfers = (solver ?? TransferSolutions.SolveAll)(diagram);
             }
             catch (InternalConsistencyException)
             {
                 // Correctness first: when the two methods disagree no result is shown.
                 Error = texts.SolutionInconsistent;
+                IsInconsistent = true;
             }
         }
 

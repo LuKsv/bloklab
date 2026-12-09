@@ -235,6 +235,9 @@ public static class Ui
     public const string SolutionEquationsPair = "Równania dla pary {0}";
     public const string SolutionSingular = "Układ osobliwy: Δ = 0 (pętla algebraiczna bez dynamiki), więc transmitancja nie istnieje. Sprawdź znaki w sumatorach i wartości bloków w pętli.";
     public const string SolutionIssuesTitle = "Popraw schemat, żeby go rozwiązać:";
+    public const string SolutionResultVerifiedThree = "✓ Sprawdzone 3 metodami: przekształcenia schematu, wzorem Masona i równaniami (Cramer).";
+    public const string SolutionCopyDiagram = "Kopiuj schemat do zgłoszenia";
+    public const string SolutionCopyDiagramDone = "Schemat skopiowany. Wklej go w zgłoszeniu błędu.";
     public const string SolutionResultVerified = "Wynik sprawdzony dwiema metodami: wzorem Masona i równaniami (Cramer).";
     public const string SolutionInconsistent = "Dwie metody dały różne wyniki, więc nie pokazujemy żadnego. To błąd programu: zgłoś go i dołącz schemat (widok tekstowy, Ctrl+E).";
     public const string ShortcutSolve = "Rozwiąż schemat";

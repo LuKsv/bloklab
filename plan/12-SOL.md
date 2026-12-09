@@ -52,7 +52,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: „Pokaż duży”: płótno pokazuje schemat z kroku N (tylko do odczytu), przyciski ◀ ▶ i strzałki, przełącznik przed/po, Esc wraca do edycji.
   Gotowe, gdy: testy stanu odtwarzania. Sprawdź: przejdź przez kroki przykładu 07 strzałkami.
 
-- [ ] **SOL-013** Znaczek zgodności metod — M4 — po: SOL-011, ROW-008
+- [x] **SOL-013** Znaczek zgodności metod — M4 — po: SOL-011, ROW-008
   Zrób: „✓ Sprawdzone 3 metodami” (przekształcenia, Mason, równania); przy niezgodności czerwony komunikat „To błąd programu” z przyciskiem kopiowania schematu do zgłoszenia.
   Gotowe, gdy: test bUnit obu stanów.
 

@@ -4,6 +4,7 @@
 @using BlokLab.Web.Components.Editor
 @using BlokLab.Algebra.Display
 @using BlokLab.Engine.Solutions
+@using BlokLab.Engine.Diagrams.Script
 @implements IDisposable
 @inject BrowserApi Browser
 @inject EditorState Editor
@@ -111,6 +112,10 @@
                     @if (Solutions.Error is string solveError)
                     {
                         <p class="solution-error" role="alert">@solveError</p>
+                        @if (Solutions.IsInconsistent)
+                        {
+                            <button type="button" class="solution-copy-diagram" @onclick="CopyDiagramForReportAsync">@Ui.SolutionCopyDiagram</button>
+                        }
                     }
                     else if (Solutions.Transfers.IsEmpty)
                     {
@@ -167,7 +172,7 @@
                                         }
                                     </ul>
                                 }
-                                <p class="solution-verified-note">@Ui.SolutionResultVerified</p>
+                                <p class="solution-verified-note">@(pair.VerifiedMethods.Length >= 3 ? Ui.SolutionResultVerifiedThree : Ui.SolutionResultVerified)</p>
                             }
                             else if (Solutions.Tab == SolutionTab.Steps)
                             {
@@ -423,6 +428,14 @@
         }
 
         _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task CopyDiagramForReportAsync()
+    {
+        if (Solutions.SolvedDiagram is Diagram diagram && await Browser.CopyTextAsync(BlokScriptPrinter.Print(diagram)))
+        {
+            Notifications.ShowInformation(Ui.SolutionCopyDiagramDone);
+        }
     }
 
     private void HandlePlaybackChanged(object? sender, EventArgs args) => _ = InvokeAsync(StateHasChanged);

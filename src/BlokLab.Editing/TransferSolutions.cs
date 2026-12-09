@@ -25,6 +25,12 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
     /// <summary>Step-by-step solution by transforming the diagram, with a diagram snapshot in every step; null for a singular system.</summary>
     public Solution? Reduction { get; init; }
 
+    /// <summary>
+    /// Names of the independent methods that gave this result: Mason and the equations, and the reduction of the diagram
+    /// when it finished by itself (not by the Mason fallback).
+    /// </summary>
+    public ImmutableArray<string> VerifiedMethods { get; init; } = [];
+
     /// <summary>Mason's analysis (paths, loops, determinants) behind <see cref="Mason"/>.</summary>
     public MasonResult? Analysis { get; init; }
 
@@ -41,7 +47,14 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
         {
             Solution mason = MasonExplainer.Explain(diagram, result);
             Solution equations = CramerExplainer.Explain(diagram, result.InputName, result.OutputName);
-            string[] verifiedBy = [mason.Method, equations.Method];
+            Solution? reduction = result.IsSingular ? null : ReductionSolution.Build(diagram, result.InputName, result.OutputName);
+            bool reductionAgrees = reduction is not null && reduction.Warnings.IsEmpty && reduction.VerifiedBy.Length > 0;
+            if (reduction is not null && reduction.Warnings.IsEmpty && !reductionAgrees)
+            {
+                throw new InternalConsistencyException(result.InputName, result.OutputName, result.Result, null);
+            }
+
+            string[] verifiedBy = reductionAgrees ? [reduction!.Method, mason.Method, equations.Method] : [mason.Method, equations.Method];
             MathNode transfer = new MathNode.Fraction(
                 MathNode.FromSymbol(new Symbol(result.OutputName)),
                 MathNode.FromSymbol(new Symbol(result.InputName)));
@@ -53,7 +66,8 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
                 WithVerification(equations, verifiedBy))
             {
                 Analysis = result,
-                Reduction = result.IsSingular ? null : ReductionSolution.Build(diagram, result.InputName, result.OutputName),
+                Reduction = reduction,
+                VerifiedMethods = [.. verifiedBy],
                 Substitution = result.IsSingular ? null : SubstitutionSolver.Solve(diagram, result.InputName, result.OutputName),
                 Equation = result.Result is null ? null : MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.Result)),
                 EquationWithValues = hasValues ? MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.ValueSubstitutedResult!)) : null,

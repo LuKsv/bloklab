@@ -32,7 +32,7 @@ public sealed class SolutionStateTests
         string result = TextFormatter.Format(transfer.Mason.Result);
         Assert.Contains("G1", result, StringComparison.Ordinal);
         Assert.Contains("H1", result, StringComparison.Ordinal);
-        Assert.Equal(2, transfer.Mason.VerifiedBy.Length);
+        Assert.Equal(3, transfer.Mason.VerifiedBy.Length);
         Assert.Same(editor.Diagram, solutions.SolvedDiagram);
         Assert.False(solutions.IsOutdated);
         Assert.Null(solutions.Error);
