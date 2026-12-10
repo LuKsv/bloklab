@@ -27,7 +27,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M9 agent może je doprecyzowa�
   Zrób: nierówności „pierwsza kolumna > 0” jako nierówności wymierne w K, rozwiązanie dokładne dla stopnia ≤ 2, numeryczne w pozostałych; wynik jako przedział lub suma przedziałów K.
   Gotowe, gdy: testy podręcznikowe (np. 0 < K < 6 dla s³ + 3s² + 2s + K).
 
-- [ ] **STB-007** Kryterium Hurwitza — M9 — po: STB-001, ROW-004
+- [x] **STB-007** Kryterium Hurwitza — M9 — po: STB-001, ROW-004
   Zrób: macierz Hurwitza i minory główne krok po kroku, warunki na K.
   Gotowe, gdy: zgodność z Routhem dla 20 przypadków.
 
