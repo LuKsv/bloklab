@@ -32,11 +32,11 @@ namespace BlokLab.WinForms.Start
             headingLabel = new System.Windows.Forms.Label();
             leadLabel = new System.Windows.Forms.Label();
             tilesPanel = new System.Windows.Forms.TableLayoutPanel();
-            blocksButton = new System.Windows.Forms.Button();
-            electricalButton = new System.Windows.Forms.Button();
-            mechanicalButton = new System.Windows.Forms.Button();
-            timeButton = new System.Windows.Forms.Button();
-            frequencyButton = new System.Windows.Forms.Button();
+            blocksButton = new BlokLab.WinForms.Controls.TileButton();
+            electricalButton = new BlokLab.WinForms.Controls.TileButton();
+            mechanicalButton = new BlokLab.WinForms.Controls.TileButton();
+            timeButton = new BlokLab.WinForms.Controls.TileButton();
+            frequencyButton = new BlokLab.WinForms.Controls.TileButton();
             toolTip = new System.Windows.Forms.ToolTip(components);
             tilesPanel.SuspendLayout();
             SuspendLayout();
@@ -152,11 +152,11 @@ namespace BlokLab.WinForms.Start
         private System.Windows.Forms.Label headingLabel;
         private System.Windows.Forms.Label leadLabel;
         private System.Windows.Forms.TableLayoutPanel tilesPanel;
-        private System.Windows.Forms.Button blocksButton;
-        private System.Windows.Forms.Button electricalButton;
-        private System.Windows.Forms.Button mechanicalButton;
-        private System.Windows.Forms.Button timeButton;
-        private System.Windows.Forms.Button frequencyButton;
+        private BlokLab.WinForms.Controls.TileButton blocksButton;
+        private BlokLab.WinForms.Controls.TileButton electricalButton;
+        private BlokLab.WinForms.Controls.TileButton mechanicalButton;
+        private BlokLab.WinForms.Controls.TileButton timeButton;
+        private BlokLab.WinForms.Controls.TileButton frequencyButton;
         private System.Windows.Forms.ToolTip toolTip;
     }
 }

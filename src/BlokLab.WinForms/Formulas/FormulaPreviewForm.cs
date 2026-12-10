@@ -29,6 +29,7 @@ public sealed partial class FormulaPreviewForm : Form
     {
         Font = new Font(Theme.UiFontFamily, 9F);
         InitializeComponent();
+        Icon = AppIcon.Load();
         SuspendLayout();
         list.Padding = new Padding(Theme.Space(4));
         foreach (string sample in Samples)

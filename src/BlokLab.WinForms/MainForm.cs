@@ -422,7 +422,8 @@ public sealed partial class MainForm : Form
         {
             var button = new PaletteTool(tool, icon, label, shortcut, hint)
             {
-                Size = new Size(84, 58),
+                // Made after the window was scaled, so the size is scaled to the screen here.
+                Size = LogicalToDeviceUnits(new Size(88, 58)),
                 Margin = new Padding(0, 0, 0, Theme.Space(2)),
             };
             button.Click += (_, _) => Editor.SetTool(Editor.Tool == tool ? EditorTool.Select : tool);

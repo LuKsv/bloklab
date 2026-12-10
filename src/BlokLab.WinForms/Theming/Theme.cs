@@ -135,6 +135,12 @@ public static class Theme
                 button.FlatAppearance.MouseOverBackColor = primary ? p.Accent : p.Bg;
                 button.FlatAppearance.MouseDownBackColor = primary ? p.Accent : p.Bg;
                 break;
+            case TabPage page:
+                // With the visual style a tab page stays white in the dark theme and its labels disappear.
+                page.UseVisualStyleBackColor = false;
+                page.BackColor = p.Surface;
+                page.ForeColor = p.Text;
+                break;
             case TextBoxBase text:
                 // A text box without a border lives inside a frame that draws one (FieldBox).
                 if (text.BorderStyle != BorderStyle.None)

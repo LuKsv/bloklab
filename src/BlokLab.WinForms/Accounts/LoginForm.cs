@@ -37,6 +37,7 @@ public partial class LoginForm : Form
         ActiveControl = last is null ? logInLoginTextBox : logInPasswordTextBox;
         AcceptButton = logInButton;
         Theme.Apply(this, palette);
+        logInErrorLabel.ForeColor = createErrorLabel.ForeColor = palette.HlReplaced;
         ShowError(logInErrorLabel, null);
         ShowError(createErrorLabel, null);
     }
