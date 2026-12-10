@@ -136,18 +136,24 @@ public sealed class EditorPageTests : BunitContext
         Assert.Equal("true", page.FindAll(".palette-tool")[^1].GetAttribute("aria-pressed"));
     }
 
-    [Fact]
-    public void SecondClickOnTheActivePaletteTool_PutsItDown()
+    [Theory]
+    [InlineData(0, EditorTool.AddInput)]
+    [InlineData(1, EditorTool.AddOutput)]
+    [InlineData(2, EditorTool.AddBlock)]
+    [InlineData(3, EditorTool.AddSum)]
+    [InlineData(4, EditorTool.AddBranch)]
+    public void SecondClickOnTheActivePaletteTool_PutsItDown(int index, EditorTool tool)
     {
         IRenderedComponent<EditorPage> page = Render<EditorPage>();
         EditorState editor = Services.GetRequiredService<EditorState>();
 
-        page.FindAll(".palette-tool")[0].Click();
-        Assert.Equal(EditorTool.AddInput, editor.Tool);
-        page.FindAll(".palette-tool")[0].Click();
+        page.FindAll(".palette-tool")[index].Click();
+        Assert.Equal(tool, editor.Tool);
+        Assert.Equal("true", page.FindAll(".palette-tool")[index].GetAttribute("aria-pressed"));
+        page.FindAll(".palette-tool")[index].Click();
 
         Assert.Equal(EditorTool.Select, editor.Tool);
-        Assert.Equal("false", page.FindAll(".palette-tool")[0].GetAttribute("aria-pressed"));
+        Assert.Equal("false", page.FindAll(".palette-tool")[index].GetAttribute("aria-pressed"));
     }
 
     [Fact]
