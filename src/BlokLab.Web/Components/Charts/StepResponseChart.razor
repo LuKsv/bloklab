@@ -21,9 +21,9 @@
             <dl class="step-measures">
                 <dt>@Ui.StepMeasureFinal</dt><dd class="step-measure-final">@Fmt(measures.FinalValue)</dd>
                 <dt>@Ui.StepMeasureOvershoot</dt><dd class="step-measure-overshoot">@Fmt(measures.OvershootPercent) %</dd>
-                <dt>@Ui.StepMeasurePeak</dt><dd class="step-measure-peak">@Fmt(measures.PeakTime) s</dd>
-                <dt>@Ui.StepMeasureRise</dt><dd class="step-measure-rise">@(measures.RiseTime is { } rise ? Fmt(rise) + " s" : "—")</dd>
-                <dt>@Ui.StepMeasureSettling</dt><dd class="step-measure-settling">@(measures.SettlingTime is { } settling ? Fmt(settling) + " s" : "—")</dd>
+                <dt>@Ui.StepMeasurePeak</dt><dd class="step-measure-peak">@Fmt(measures.PeakTime) @Ui.StepUnitSeconds</dd>
+                <dt>@Ui.StepMeasureRise</dt><dd class="step-measure-rise">@(measures.RiseTime is { } rise ? Fmt(rise) + " " + Ui.StepUnitSeconds : "—")</dd>
+                <dt>@Ui.StepMeasureSettling</dt><dd class="step-measure-settling">@(measures.SettlingTime is { } settling ? Fmt(settling) + " " + Ui.StepUnitSeconds : "—")</dd>
             </dl>
         }
         else if (_measures is not null)
@@ -60,7 +60,7 @@
             notes.Add(ChartAnnotation.AtY(_measures.FinalValue, $"{Ui.StepMeasureFinalShort} = {Fmt(_measures.FinalValue)}"));
             if (_measures.SettlingTime is { } settling && settling > 0)
             {
-                notes.Add(ChartAnnotation.AtX(settling, $"{Ui.StepMeasureSettlingShort} = {Fmt(settling)} s"));
+                notes.Add(ChartAnnotation.AtX(settling, $"{Ui.StepMeasureSettlingShort} = {Fmt(settling)} {Ui.StepUnitSeconds}"));
             }
 
             if (_measures.OvershootPercent > 0.05)

@@ -191,6 +191,7 @@ public static class Ui
     public const string StepResponseTitle = "Odpowiedź skokowa";
     public const string StepResponseTimeAxis = "t [s]";
     public const string StepResponseOutputAxis = "y";
+    public const string StepUnitSeconds = "s";
     public const string StepResponseDiverged = "Układ jest niestabilny: odpowiedź rośnie bez ograniczeń, więc wykres urywa się po przekroczeniu progu.";
     public const string StepMeasureFinal = "Wartość ustalona";
     public const string StepMeasureFinalShort = "y(∞)";
