@@ -1,0 +1,298 @@
+[
+  {
+    "file": "01-pojedyncza-petla.blok",
+    "title": "Pojedyncza pętla ujemnego sprzężenia zwrotnego",
+    "description": "Jedna pętla z ujemnym sprzężeniem zwrotnym: wzór G/(1+GH).",
+    "level": "łatwy",
+    "tags": [
+      "pętla",
+      "sprzężenie ujemne"
+    ]
+  },
+  {
+    "file": "02-uchyb.blok",
+    "title": "Dwa bloki w pętli i sygnał uchybu",
+    "description": "Dwa bloki w torze głównym i wyjście będące uchybem.",
+    "level": "łatwy",
+    "tags": [
+      "pętla",
+      "uchyb"
+    ]
+  },
+  {
+    "file": "03-petle-zagniezdzone.blok",
+    "title": "Pętle zagnieżdżone",
+    "description": "Pętla wewnętrzna w zewnętrznej; kolejność redukcji od środka.",
+    "level": "średni",
+    "tags": [
+      "pętle zagnieżdżone"
+    ]
+  },
+  {
+    "file": "04-petle-niestykajace.blok",
+    "title": "Dwie pętle niestykające się",
+    "description": "Dwie pętle, które nie mają wspólnych elementów: wyznacznik Masona z iloczynem pętli.",
+    "level": "średni",
+    "tags": [
+      "pętle niestykające się",
+      "Mason"
+    ]
+  },
+  {
+    "file": "05-rownolegle-ze-sprzezeniem.blok",
+    "title": "Połączenie równoległe w pętli",
+    "description": "Dwa tory równoległe wewnątrz pętli sprzężenia zwrotnego.",
+    "level": "średni",
+    "tags": [
+      "tory równoległe",
+      "pętla"
+    ]
+  },
+  {
+    "file": "06-zaklocenie.blok",
+    "title": "Pętla z zakłóceniem",
+    "description": "Dwa wejścia: wejście sterujące i zakłócenie, transmitancje dla każdego z nich (superpozycja).",
+    "level": "łatwy",
+    "tags": [
+      "zakłócenie",
+      "superpozycja"
+    ]
+  },
+  {
+    "file": "07-ogata-zazebione.blok",
+    "title": "Trzy zazębione pętle (Ogata)",
+    "description": "Klasyczny schemat z trzema zazębionymi pętlami (Ogata).",
+    "level": "trudny",
+    "tags": [
+      "pętle zazębione",
+      "Mason"
+    ]
+  },
+  {
+    "file": "08-sprzezenie-dodatnie.blok",
+    "title": "Dodatnie sprzężenie zwrotne",
+    "description": "Pętla z dodatnim sprzężeniem: w mianowniku 1 − GH.",
+    "level": "łatwy",
+    "tags": [
+      "sprzężenie dodatnie"
+    ]
+  },
+  {
+    "file": "09-liczbowy.blok",
+    "title": "Sprzężenie jednostkowe z wartościami liczbowymi",
+    "description": "Sprzężenie jednostkowe i bloki z wartościami liczbowymi.",
+    "level": "łatwy",
+    "tags": [
+      "liczbowy",
+      "sprzężenie jednostkowe"
+    ]
+  },
+  {
+    "file": "10-sciezka-rownolegla.blok",
+    "title": "Ścieżka równoległa omijająca pętlę",
+    "description": "Tor równoległy omija pętlę; wynik jest sumą torów.",
+    "level": "średni",
+    "tags": [
+      "tory równoległe",
+      "pętla"
+    ]
+  },
+  {
+    "file": "11-dwie-petle-zazebione.blok",
+    "title": "Dwie zazębione pętle",
+    "description": "Dwie pętle dzielące wspólny blok.",
+    "level": "trudny",
+    "tags": [
+      "pętle zazębione"
+    ]
+  },
+  {
+    "file": "12-regulator-p.blok",
+    "title": "Obiekt drugiego rzędu z regulatorem P",
+    "description": "Regulator P z obiektem drugiego rzędu: wartości w osobnych liniach.",
+    "level": "łatwy",
+    "tags": [
+      "liczbowy",
+      "regulator"
+    ]
+  },
+  {
+    "file": "13-szybki-zapis.blok",
+    "title": "Szybki zapis z wartościami w nawiasach",
+    "description": "Bloki anonimowe zapisane w nawiasach kwadratowych.",
+    "level": "łatwy",
+    "tags": [
+      "liczbowy",
+      "szybki zapis"
+    ]
+  },
+  {
+    "file": "14-zaklocenie-i-uchyb.blok",
+    "title": "Zakłócenie na wyjściu obiektu i uchyb",
+    "description": "Zakłócenie na wyjściu obiektu oraz sygnał uchybu jako wyjście.",
+    "level": "średni",
+    "tags": [
+      "zakłócenie",
+      "uchyb"
+    ]
+  },
+  {
+    "file": "15-mieszany.blok",
+    "title": "Pętla wewnętrzna, zewnętrzna i ścieżka równoległa",
+    "description": "Pętla wewnętrzna, pętla zewnętrzna i równoległa ścieżka do przodu.",
+    "level": "trudny",
+    "tags": [
+      "pętle zagnieżdżone",
+      "tory równoległe",
+      "Mason"
+    ]
+  },
+  {
+    "file": "16-dwie-petle-w-kaskadzie.blok",
+    "title": "Dwie niezależne pętle w kaskadzie",
+    "description": "Dwie pętle jedna za drugą, bez wspólnych elementów.",
+    "level": "średni",
+    "tags": [
+      "pętle niestykające się"
+    ]
+  },
+  {
+    "file": "17-blok-przed-petla.blok",
+    "title": "Blok przed pętlą sprzężenia",
+    "description": "Blok przed pętlą: transmitancja pętli mnoży się przez ten blok.",
+    "level": "łatwy",
+    "tags": [
+      "pętla",
+      "szereg"
+    ]
+  },
+  {
+    "file": "18-dodatnia-w-ujemnej.blok",
+    "title": "Dodatnie sprzężenie wewnątrz ujemnego",
+    "description": "Dodatnie sprzężenie wokół jednego bloku wewnątrz ujemnego sprzężenia całości.",
+    "level": "trudny",
+    "tags": [
+      "pętle zagnieżdżone",
+      "sprzężenie dodatnie"
+    ]
+  },
+  {
+    "file": "19-zaklocenie-na-wyjsciu.blok",
+    "title": "Zakłócenie dodane na wyjściu obiektu",
+    "description": "Zakłócenie dodawane za obiektem: dwie różne transmitancje z jednego schematu.",
+    "level": "średni",
+    "tags": [
+      "zakłócenie",
+      "superpozycja"
+    ]
+  },
+  {
+    "file": "20-liczbowy-dwa-obiekty.blok",
+    "title": "Dwa obiekty inercyjne z liczbowym sprzężeniem",
+    "description": "Dwa bloki liczbowe w pętli z liczbowym blokiem sprzężenia.",
+    "level": "łatwy",
+    "tags": [
+      "liczbowy",
+      "pętla"
+    ]
+  },
+  {
+    "file": "21-kolokwium-a-dwa-tory.blok",
+    "title": "Kolokwium a) dwa tory i sprzężenie od toru h1",
+    "description": "Zadanie z kolokwium: dwa tory z sumatorami i sprzężeniem z toru h1.",
+    "level": "średni",
+    "tags": [
+      "kolokwium",
+      "tory równoległe"
+    ]
+  },
+  {
+    "file": "22-kolokwium-b-sumator-w-sprzezeniu.blok",
+    "title": "Kolokwium b) sumator w torze sprzężenia",
+    "description": "Zadanie z kolokwium: sumator w torze sprzężenia.",
+    "level": "trudny",
+    "tags": [
+      "kolokwium",
+      "pętle zazębione"
+    ]
+  },
+  {
+    "file": "23-kolokwium-c-powtorzone-bloki.blok",
+    "title": "Kolokwium c) tor równoległy i dwa sprzężenia od 2H2",
+    "description": "Zadanie z kolokwium: tor równoległy z powtórzonymi blokami i dwa sprzężenia.",
+    "level": "trudny",
+    "tags": [
+      "kolokwium",
+      "tory równoległe"
+    ]
+  },
+  {
+    "file": "24-kolokwium-d-symetryczne-tory.blok",
+    "title": "Kolokwium d) tory przez H i sprzężenie od wyjścia",
+    "description": "Zadanie z kolokwium: symetryczne tory z blokami H i sprzężenie od wyjścia.",
+    "level": "trudny",
+    "tags": [
+      "kolokwium",
+      "pętle zazębione"
+    ]
+  },
+  {
+    "file": "25-kolokwium-e-liczbowy.blok",
+    "title": "Kolokwium e) schemat z transmitancjami liczbowymi",
+    "description": "Zadanie z kolokwium: bloki s, 1/s, 2/(s+1) i sprzężenia liczbowe.",
+    "level": "trudny",
+    "tags": [
+      "kolokwium",
+      "liczbowy"
+    ]
+  },
+  {
+    "file": "26-trzy-tory-rownolegle.blok",
+    "title": "Trzy tory równoległe ze znakami",
+    "description": "Trzy tory równoległe, jeden ze znakiem minus: Y/U = G1 + G2 − G3.",
+    "level": "łatwy",
+    "tags": [
+      "tory równoległe"
+    ]
+  },
+  {
+    "file": "27-petla-w-torze-rownoleglym.blok",
+    "title": "Pętla w jednym z torów równoległych",
+    "description": "Jeden z dwóch torów równoległych zawiera pętlę sprzężenia.",
+    "level": "średni",
+    "tags": [
+      "tory równoległe",
+      "pętla"
+    ]
+  },
+  {
+    "file": "28-wejscie-odjete-w-sumatorze.blok",
+    "title": "Wejście odjęte w drugim sumatorze",
+    "description": "Wejście odejmowane w drugim sumatorze: znak minus w transmitancji.",
+    "level": "średni",
+    "tags": [
+      "znaki",
+      "superpozycja"
+    ]
+  },
+  {
+    "file": "29-kompensacja-zaklocenia.blok",
+    "title": "Kompensacja zakłócenia z wyprzedzeniem",
+    "description": "Kompensacja zakłócenia z wyprzedzeniem: czynnik 1 − G1G3.",
+    "level": "średni",
+    "tags": [
+      "zakłócenie",
+      "kompensacja"
+    ]
+  },
+  {
+    "file": "30-regulator-pi-liczbowy.blok",
+    "title": "Regulator PI i obiekt inercyjny",
+    "description": "Regulator PI jako blok liczbowy i obiekt inercyjny w ujemnym sprzężeniu.",
+    "level": "średni",
+    "tags": [
+      "liczbowy",
+      "regulator"
+    ]
+  }
+]
