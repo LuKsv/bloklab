@@ -76,7 +76,7 @@ public class SolutionPanelTests
         ResultCard card = Assert.Single(form.SolutionPanel.Content.Controls.OfType<ResultCard>(), c => c.Title == Ui.SolutionResultSymbolic);
         Assert.Equal(TextFormatter.Format(form.Solutions.SelectedPair!.Equation!), TextFormatter.Format(card.Node!));
         Assert.NotNull(card.CopyTextButton);
-        Assert.Contains(Ui.SolutionResultVerified, form.SolutionPanel.Texts);
+        Assert.Contains(form.SolutionPanel.Texts, t => t == Ui.SolutionResultVerified || t == Ui.SolutionResultVerifiedThree);
     }
 
     [Fact]
@@ -260,5 +260,41 @@ public class SolutionPanelTests
         Assert.True(form.Solve());
 
         Assert.False(form.Playback.Active);
+    }
+
+    [Fact]
+    public void Learning_HidesTheResultAndStepsUntilRevealed()
+    {
+        using MainForm form = Solved("01-pojedyncza-petla.blok");
+        form.Solutions.Show(SolutionTab.Steps);
+        int all = form.SolutionPanel.Content.Controls.OfType<StepCard>().Count();
+        Assert.Null(form.SolutionPanel.RevealButton);
+
+        form.Learning.Toggle();
+
+        Assert.True(form.Learning.Enabled);
+        Assert.True(form.SolutionPanel.Content.Controls.OfType<StepCard>().Count() < all);
+        Assert.DoesNotContain(form.SolutionPanel.Content.Controls.Cast<Control>(), c => c.Text == Ui.SolutionResultTitle);
+        Assert.NotNull(form.SolutionPanel.RevealButton);
+
+        for (int guard = 0; guard < 100 && form.SolutionPanel.RevealButton is { } next; guard++)
+        {
+            Click(next);
+        }
+
+        Assert.Equal(all, form.SolutionPanel.Content.Controls.OfType<StepCard>().Count());
+        Assert.Contains(form.SolutionPanel.Content.Controls.Cast<Control>(), c => c.Text == Ui.SolutionResultTitle);
+
+        form.Learning.Toggle();
+    }
+
+    [Theory]
+    [MemberData(nameof(Examples))]
+    public void EveryExample_ShowsTheVerifiedBadge(string example)
+    {
+        using MainForm form = Solved(example);
+        form.Solutions.Show(SolutionTab.Result);
+        string[] texts = [.. form.SolutionPanel.Texts];
+        Assert.Contains(texts, t => t == Ui.SolutionResultVerified || t == Ui.SolutionResultVerifiedThree);
     }
 }

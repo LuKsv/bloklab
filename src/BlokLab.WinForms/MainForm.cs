@@ -92,7 +92,9 @@ public sealed partial class MainForm : Form
         canvasArea.Controls.Add(StepPlayer);
         StepPlayer.BringToFront();
         Solutions.Changed += (_, _) => CloseStalePlayback();
-        SolutionPanel = new Solving.SolutionPanel(Editor, Solutions, WindowsClipboard.SetText, Playback) { Dock = DockStyle.Fill };
+        Learning = new LearningMode();
+        Learning.Changed += (_, _) => learningMenuItem.Checked = Learning.Enabled;
+        SolutionPanel = new Solving.SolutionPanel(Editor, Solutions, WindowsClipboard.SetText, Playback, Learning) { Dock = DockStyle.Fill };
         workspace.Panel2.Controls.Add(SolutionPanel);
         SumStyle = SumStyle.Signs;
         ResumeLayout(performLayout: false);
@@ -370,6 +372,9 @@ public sealed partial class MainForm : Form
         }
     }
 
+    /// <summary>Learning mode: the steps are shown one by one and the result waits for the last (Widok → Tryb nauki).</summary>
+    public LearningMode Learning { get; }
+
     /// <summary>The playback of the steps (the model behind <see cref="StepPlayer"/>).</summary>
     public StepPlayback Playback { get; }
 
@@ -536,6 +541,8 @@ public sealed partial class MainForm : Form
     private void newMenuItem_Click(object? sender, EventArgs e) => NewDiagram();
 
     private void exitMenuItem_Click(object? sender, EventArgs e) => Close();
+
+    private void learningMenuItem_Click(object? sender, EventArgs e) => Learning.Toggle();
 
     private void scriptMenuItem_Click(object? sender, EventArgs e) => ScriptVisible = !ScriptVisible;
 

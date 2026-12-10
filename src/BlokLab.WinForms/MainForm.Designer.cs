@@ -29,6 +29,7 @@ namespace BlokLab.WinForms
             viewSeparator = new System.Windows.Forms.ToolStripSeparator();
             expressionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             scriptMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            learningMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             textMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
             shortcutsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -135,7 +136,7 @@ namespace BlokLab.WinForms
             //
             // viewMenu
             //
-            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, scriptMenuItem, viewSeparator, expressionMenuItem, textMenuItem });
+            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, scriptMenuItem, learningMenuItem, viewSeparator, expressionMenuItem, textMenuItem });
             viewMenu.Name = "viewMenu";
             viewMenu.Text = Ui.MenuView;
             //
@@ -168,6 +169,12 @@ namespace BlokLab.WinForms
             scriptMenuItem.ShortcutKeyDisplayString = Ui.EditorScriptToggleShortcut;
             scriptMenuItem.Text = Ui.MenuScriptView;
             scriptMenuItem.Click += scriptMenuItem_Click;
+            //
+            // learningMenuItem
+            //
+            learningMenuItem.Name = "learningMenuItem";
+            learningMenuItem.Text = Ui.SolutionLearningMode;
+            learningMenuItem.Click += learningMenuItem_Click;
             //
             // textMenuItem
             //
@@ -389,6 +396,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripSeparator viewSeparator;
         private System.Windows.Forms.ToolStripMenuItem expressionMenuItem;
         private System.Windows.Forms.ToolStripMenuItem scriptMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem learningMenuItem;
         private System.Windows.Forms.ToolStripMenuItem textMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;
         private System.Windows.Forms.ToolStripMenuItem shortcutsMenuItem;

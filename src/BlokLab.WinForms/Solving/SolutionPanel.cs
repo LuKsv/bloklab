@@ -38,6 +38,7 @@ public sealed class SolutionPanel : Panel, IThemed
     private readonly EditorState _editor;
     private readonly Func<string, bool> _copy;
     private readonly StepPlayback? _playback;
+    private readonly LearningMode? _learning;
     private string _answer = "";
     private AnswerCheck? _answerCheck;
     private string? _answerPair;
@@ -51,9 +52,10 @@ public sealed class SolutionPanel : Panel, IThemed
     private SumStyle _sumStyle = SumStyle.Signs;
 
     /// <summary>A panel showing <paramref name="solutions"/> of <paramref name="editor"/>; <paramref name="copy"/> puts formulas on the clipboard.</summary>
-    public SolutionPanel(EditorState editor, SolutionState solutions, Func<string, bool> copy, StepPlayback? playback = null)
+    public SolutionPanel(EditorState editor, SolutionState solutions, Func<string, bool> copy, StepPlayback? playback = null, LearningMode? learning = null)
     {
         _playback = playback;
+        _learning = learning;
         _editor = editor ?? throw new ArgumentNullException(nameof(editor));
         Solutions = solutions ?? throw new ArgumentNullException(nameof(solutions));
         _copy = copy ?? throw new ArgumentNullException(nameof(copy));
@@ -65,6 +67,10 @@ public sealed class SolutionPanel : Panel, IThemed
         Controls.Add(_scroll);
         _scroll.Resize += (_, _) => ArrangeContent();
         Solutions.Changed += (_, _) => Rebuild();
+        if (_learning is not null)
+        {
+            _learning.Changed += (_, _) => Rebuild();
+        }
         _editor.Changed += OnEditorChanged;
         Rebuild();
     }
@@ -334,7 +340,7 @@ public sealed class SolutionPanel : Panel, IThemed
         }
 
         AddAnswerCheck(content, pair);
-        Add(content, new WrapLabel(Ui.SolutionResultVerified) { Tag = Muted });
+        Add(content, new WrapLabel(pair.VerifiedMethods.Length >= 3 ? Ui.SolutionResultVerifiedThree : Ui.SolutionResultVerified) { Tag = Muted, AccessibleName = Ui.SolutionResultVerified });
     }
 
     // "Moja odpowiedź": the student types the transfer function and the program says whether it is equivalent to the result.
@@ -391,7 +397,9 @@ public sealed class SolutionPanel : Panel, IThemed
             return;
         }
 
-        foreach (SolutionStep step in reduction.Steps)
+        AddLearningToggle(content);
+        int visible = _learning?.VisibleCount(reduction) ?? reduction.Steps.Length;
+        foreach (SolutionStep step in reduction.Steps.Take(visible))
         {
             var card = new StepCard(step, _copy, _sumStyle);
             card.ShowLargeRequested += (_, _) => _playback?.Start(reduction, reduction.Steps.IndexOf(step));
@@ -399,13 +407,52 @@ public sealed class SolutionPanel : Panel, IThemed
             Add(content, card);
         }
 
-        Add(content, new WrapLabel(Ui.SolutionResultTitle) { Tag = Strong });
-        Add(content, Formula(reduction.Result, block: true));
+        if (_learning is not null && !_learning.IsComplete(reduction))
+        {
+            // Learning mode: the next step is shown on request and the result stays hidden until the last one.
+            var next = new Button { Text = Ui.SolutionRevealNext, AccessibleName = Ui.SolutionRevealNext, AutoSize = true };
+            next.Click += (_, _) => _learning.RevealNext(reduction);
+            RevealButton = next;
+            Add(content, next);
+        }
+        else
+        {
+            RevealButton = null;
+            Add(content, new WrapLabel(Ui.SolutionResultTitle) { Tag = Strong });
+            Add(content, Formula(reduction.Result, block: true));
+        }
+
         foreach (string warning in reduction.Warnings)
         {
             Add(content, new WrapLabel(warning));
         }
     }
+
+    // The tick box of learning mode above the step cards (StepCards.razor).
+    private void AddLearningToggle(StackPanel content)
+    {
+        if (_learning is null)
+        {
+            return;
+        }
+
+        var toggle = new CheckBox { Text = Ui.SolutionLearningMode, AccessibleName = Ui.SolutionLearningMode, Checked = _learning.Enabled, AutoSize = true };
+        toggle.CheckedChanged += (_, _) =>
+        {
+            if (toggle.Checked != _learning.Enabled)
+            {
+                _learning.Toggle();
+            }
+        };
+        LearningToggle = toggle;
+        Add(content, toggle);
+    }
+
+    /// <summary>The tick box „Tryb nauki” of the Krok po kroku tab, or null.</summary>
+    public CheckBox? LearningToggle { get; private set; }
+
+    /// <summary>The button „Pokaż następny krok” of the Krok po kroku tab while learning mode hides steps, or null.</summary>
+    public Button? RevealButton { get; private set; }
 
     // MasonView.razor: paths, loops, non-touching sets, Δ, Δₖ and the result; paths and loops light up on the canvas.
     private void AddMason(StackPanel content, MasonResult result, MathNode? equation, MathNode? withValues)

@@ -150,7 +150,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: odpowiednik EDI-024: okno „Skróty” (menu Pomoc i klawisz `?`) z listą z `ShortcutRegistry` w grupach (elementy, edycja, widok, rozwiązywanie), te same opisy co na stronie.
   Gotowe, gdy: test (lista równa rejestrowi, grupy, otwarcie klawiszem). Sprawdź: Pomoc → Skróty.
 
-- [ ] **WIN-036** Tryb nauki i znaczek zgodności metod w Forms — M7 — po: WIN-012
+- [x] **WIN-036** Tryb nauki i znaczek zgodności metod w Forms — M7 — po: WIN-012
   Zrób: odpowiedniki SOL-013 i SOL-014: w panelu rozwiązania znaczek „sprawdzone 3 metodami” (lista metod) i tryb nauki (`LearningMode` z `BlokLab.Editing`: ukrywanie wyniku, podpowiedzi), przełącznik w menu Widok.
   Gotowe, gdy: testy (znaczek dla przykładów, tryb nauki ukrywa i odkrywa wynik, napisy z Ui.cs jak na stronie). Sprawdź: włącz tryb nauki i rozwiąż przykład.
 

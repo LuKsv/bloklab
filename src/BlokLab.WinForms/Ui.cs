@@ -509,4 +509,9 @@ public static class Ui
     public const string ShortcutGroupView = "Widok";
     public const string ShortcutGroupSolving = "Rozwiązanie";
     public const string ShortcutGroupHelp = "Pomoc";
+
+    // Learning mode and the badge of agreeing methods.
+    public const string SolutionLearningMode = "Tryb nauki (odsłaniaj kroki po jednym)";
+    public const string SolutionRevealNext = "Pokaż następny krok";
+    public const string SolutionResultVerifiedThree = "✓ Sprawdzone 3 metodami: przekształcenia schematu, wzorem Masona i równaniami (Cramer).";
 }
