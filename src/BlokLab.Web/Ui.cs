@@ -192,6 +192,13 @@ public static class Ui
     public const string StepResponseTimeAxis = "t [s]";
     public const string StepResponseOutputAxis = "y";
     public const string StepUnitSeconds = "s";
+    public const string PoleZeroMapLabel = "Mapa biegunów i zer na płaszczyźnie s";
+    public const string PoleZeroRealAxis = "Re";
+    public const string PoleZeroImaginaryAxis = "Im";
+    public const string PoleZeroPoles = "bieguny";
+    public const string PoleZeroZeros = "zera";
+    public const string PoleZeroPole = "biegun";
+    public const string PoleZeroZero = "zero";
     public const string ImpulseResponseTitle = "Odpowiedź impulsowa";
     public const string StepModeLabel = "Rodzaj odpowiedzi";
     public const string StepModeStep = "Skok";

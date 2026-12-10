@@ -83,3 +83,67 @@ public class StepResponseModeTests : BunitContext
         Assert.Contains("Diraca o wadze 1", view.Find(".step-response-dirac").TextContent, StringComparison.Ordinal);
     }
 }
+
+public class PoleZeroMapTests : BunitContext
+{
+    private IRenderedComponent<PoleZeroMap> Show(string transfer) =>
+        Render<PoleZeroMap>(p => p.Add(c => c.Roots, BlokLab.Engine.Numeric.PolesAndZeros.Of(BlockValues.Parse(transfer))));
+
+    [Fact]
+    public void DrawsPolesAsCrossesAndZerosAsCircles_AtTheirCoordinates()
+    {
+        IRenderedComponent<PoleZeroMap> map = Show("(s+3)/(s^2 + 2*s + 5)");
+
+        AngleSharp.Dom.IElement[] poles = [.. map.FindAll(".pole-marker")];
+        Assert.Equal(2, poles.Length);
+        Assert.Equal(["-1", "-1"], poles.Select(p => p.GetAttribute("data-re")!));
+        Assert.Equal(["-2", "2"], poles.Select(p => p.GetAttribute("data-im")!).Order());
+        AngleSharp.Dom.IElement zero = Assert.Single(map.FindAll(".zero-marker"));
+        Assert.Equal("-3", zero.GetAttribute("data-re"));
+        Assert.Equal("0", zero.GetAttribute("data-im"));
+        Assert.Equal(2, poles[0].QuerySelectorAll("line").Length);
+        Assert.Empty(zero.QuerySelectorAll("line"));
+    }
+
+    [Fact]
+    public void ImaginaryAxisIsHighlighted_WhenZeroIsInRange()
+    {
+        Assert.Single(Show("1/(s^2 + 4)").FindAll(".pole-zero-imaginary-axis"));
+    }
+
+    [Fact]
+    public void Hovering_ShowsTheCoordinates_AndLeavingHidesThem()
+    {
+        IRenderedComponent<PoleZeroMap> map = Show("1/(s^2 + 2*s + 5)");
+        Assert.Empty(map.FindAll(".pole-zero-readout"));
+
+        map.FindAll(".pole-marker")[0].PointerEnter();
+
+        string readout = map.Find(".pole-zero-readout").TextContent;
+        Assert.Contains("biegun", readout, StringComparison.Ordinal);
+        Assert.Contains("−1", readout, StringComparison.Ordinal);
+        Assert.Contains("2j", readout, StringComparison.Ordinal);
+
+        map.FindAll(".pole-marker")[0].PointerLeave();
+        Assert.Empty(map.FindAll(".pole-zero-readout"));
+    }
+
+    [Fact]
+    public void RepeatedPole_ShowsItsMultiplicityInTheReadout()
+    {
+        IRenderedComponent<PoleZeroMap> map = Show("1/(s+1)^3");
+
+        map.Find(".pole-marker").PointerEnter();
+
+        Assert.Contains("(×3)", map.Find(".pole-zero-readout").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void NoPolesOrZeros_StillDrawsTheEmptyPlane()
+    {
+        IRenderedComponent<PoleZeroMap> map = Show("5");
+
+        Assert.Empty(map.FindAll(".pole-marker"));
+        Assert.NotEmpty(map.FindAll(".chart-grid-line"));
+    }
+}

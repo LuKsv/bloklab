@@ -134,7 +134,7 @@
         }
     }
 
-    private static string Num(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    private static string Num(double value) => ChartSvg.Num(value);
 
     private double PxD(double x) => Left + (_x!.Fraction(x) * (Right - Left));
 
@@ -144,22 +144,8 @@
 
     private string Py(double y) => Num(PyD(y));
 
-    // Razor reads <text> inside code blocks as its own directive, so SVG text is built by hand.
-    private static RenderFragment Txt(string cssClass, string x, string y, string anchor, string content, string? transform = null) => builder =>
-    {
-        builder.OpenElement(0, "text");
-        builder.AddAttribute(1, "class", cssClass);
-        builder.AddAttribute(2, "x", x);
-        builder.AddAttribute(3, "y", y);
-        builder.AddAttribute(4, "text-anchor", anchor);
-        if (transform is not null)
-        {
-            builder.AddAttribute(5, "transform", transform);
-        }
-
-        builder.AddContent(6, content);
-        builder.CloseElement();
-    };
+    private static RenderFragment Txt(string cssClass, string x, string y, string anchor, string content, string? transform = null) =>
+        ChartSvg.Text(cssClass, x, y, anchor, content, transform);
 
     private string PointsOf(ChartSeries series) =>
         string.Join(' ', series.Points.Select(p => $"{Px(p.X)},{Py(p.Y)}"));

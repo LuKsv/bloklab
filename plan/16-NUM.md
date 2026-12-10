@@ -40,7 +40,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: przełącznik skok / impuls.
   Gotowe, gdy: odpowiedź impulsowa 1/(s+1) zgodna z e^(−t).
 
-- [ ] **NUM-010** Mapa biegunów i zer — M6 — po: NUM-003, NUM-007
+- [x] **NUM-010** Mapa biegunów i zer — M6 — po: NUM-003, NUM-007
   Zrób: płaszczyzna s (× bieguny, ○ zera), oś urojona wyróżniona, odczyt współrzędnych po najechaniu.
   Gotowe, gdy: test bUnit.
 

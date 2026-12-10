@@ -95,3 +95,35 @@
     fill: var(--bl-text-muted);
     font-size: 11px;
 }
+
+.pole-zero-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 24rem;
+    font-family: var(--bl-font-ui);
+    font-size: 12px;
+}
+
+.pole-zero-imaginary-axis {
+    stroke: var(--bl-accent);
+    stroke-width: 2;
+}
+
+.pole-marker line {
+    stroke: var(--bl-hl-replaced);
+    stroke-width: 2.5;
+}
+
+.zero-marker circle:not(.pole-zero-hit) {
+    fill: none;
+    stroke: var(--bl-hl-new);
+    stroke-width: 2.5;
+}
+
+.pole-zero-hit {
+    fill: transparent;
+}
+
+.pole-legend { color: var(--bl-hl-replaced); }
+.zero-legend { color: var(--bl-hl-new); }
