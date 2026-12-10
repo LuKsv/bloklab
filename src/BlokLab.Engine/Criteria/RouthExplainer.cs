@@ -43,7 +43,13 @@ public static class RouthExplainer
                         MathNode.Plus(MathNode.ProductOf(Wrap(above.First), Wrap(twoAbove.Cells[j + 1]))),
                         MathNode.Minus(MathNode.ProductOf(Wrap(twoAbove.First), Wrap(above.Cells[j + 1])))),
                     DisplayBuilder.FromRational(above.First));
-                formulas.Add(MathNode.EquationOf(new MathNode.Symbol("r", $"{row.Power},{j + 1}"), substituted, DisplayBuilder.FromRational(row.Cells[j])));
+                bool replaced = row.Kind == RouthRowKind.EpsilonReplaced && j == 0;
+                MathNode cellName = new MathNode.Symbol("r", $"{row.Power},{j + 1}");
+                formulas.Add(MathNode.EquationOf(cellName, substituted, replaced ? new MathNode.Number(BigRational.Zero) : DisplayBuilder.FromRational(row.Cells[j])));
+                if (replaced)
+                {
+                    formulas.Add(MathNode.EquationOf(cellName, new MathNode.Symbol("ε")));
+                }
             }
 
             formulas.Add(Matrix([.. table.Rows.Take(index + 1)]));
@@ -51,6 +57,11 @@ public static class RouthExplainer
                 .AddText($"Wiersz przy s^{row.Power}: każdy element to ")
                 .AddMath(formulaPattern, MathDisplayMode.Inline)
                 .AddText(", gdzie a jest pierwszym elementem wiersza wyżej, b pierwszym elementem dwa wiersze wyżej, a c i d to elementy stojące w następnej kolumnie (c w wierszu wyżej, d w wierszu dwa wyżej).");
+            if (row.Kind == RouthRowKind.EpsilonReplaced)
+            {
+                body.AddText(" Pierwszy element wyszedł równy zero, więc zastępujemy go małą liczbą dodatnią ε i liczymy dalej; znaki oceniamy przy ε → 0⁺.");
+            }
+
             steps.Add(new SolutionStep(steps.Count + 1, $"Wiersz s^{row.Power}", "routh.row", body.Build(), formulas));
         }
 

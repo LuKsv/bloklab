@@ -34,8 +34,16 @@ public sealed class RouthTable
     /// <summary>The first element of every row built.</summary>
     public ImmutableArray<RationalFunction> FirstColumn => [.. Rows.Select(row => row.First)];
 
-    /// <summary>Builds the table.</summary>
-    public static RouthTable Build(CharacteristicPolynomial polynomial)
+    /// <summary>The symbol standing for the small positive number of the ε method.</summary>
+    public static Symbol Epsilon { get; } = new("ε");
+
+    /// <summary>
+    /// The sign of every first element for ε → 0⁺ (1, −1 or 0); null where it depends on a parameter. Only the rows built are listed.
+    /// </summary>
+    public ImmutableArray<int?> FirstColumnSigns => [.. Rows.Select(row => LimitSign(row.First))];
+
+    /// <summary>Builds the table; with <paramref name="resolveSpecialCases"/> a zero first element is replaced by ε (numeric polynomials only), otherwise the building stops there.</summary>
+    public static RouthTable Build(CharacteristicPolynomial polynomial, bool resolveSpecialCases = false)
     {
         ArgumentNullException.ThrowIfNull(polynomial);
         int degree = polynomial.Degree;
@@ -57,7 +65,14 @@ public sealed class RouthTable
 
             if (above.First.IsZero)
             {
-                return new RouthTable(polynomial, [.. rows], RouthProblem.ZeroInFirstColumn);
+                if (!resolveSpecialCases || !polynomial.IsNumeric)
+                {
+                    return new RouthTable(polynomial, [.. rows], RouthProblem.ZeroInFirstColumn);
+                }
+
+                // The ε method: the zero becomes a small positive ε and the table goes on.
+                above = new RouthRow(above.Power, above.Cells.SetItem(0, RationalFunction.Of(Epsilon)), RouthRowKind.EpsilonReplaced);
+                rows[index - 1] = above;
             }
 
             RouthRow twoAbove = rows[index - 2];
@@ -75,6 +90,29 @@ public sealed class RouthTable
         RouthRow last = rows[^1];
         RouthProblem problem = rows.Count == degree + 1 && last.IsZero ? RouthProblem.ZeroRow : RouthProblem.None;
         return new RouthTable(polynomial, [.. rows], problem);
+    }
+
+    // The sign of a function of ε as ε → 0⁺: the sign of the lowest power in the numerator over that in the denominator.
+    private static int? LimitSign(RationalFunction value)
+    {
+        if (value.IsZero)
+        {
+            return 0;
+        }
+
+        if (value.Variables.Any(symbol => symbol != Epsilon))
+        {
+            return null;
+        }
+
+        return LowestSign(value.Numerator) * LowestSign(value.Denominator);
+    }
+
+    private static int LowestSign(Polynomial polynomial)
+    {
+        // The coefficients are listed from the highest power; the last non-zero one belongs to the lowest power.
+        BigRational lowest = polynomial.CoefficientsIn(Epsilon).Last(coefficient => !coefficient.IsZero).Terms[0].Coefficient;
+        return lowest.Sign;
     }
 
     // The coefficient with the given index counted from the highest power; zero past the end.

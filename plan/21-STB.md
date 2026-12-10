@@ -11,7 +11,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M9 agent może je doprecyzowa�
   Zrób: budowa tablicy dokładnie (elementy jako funkcje wymierne parametru), każdy wiersz jako krok z wzorem na element.
   Gotowe, gdy: 5 tablic z podręcznikowym wynikiem policzonym niezależnie.
 
-- [ ] **STB-003** Zero w pierwszej kolumnie — M9 — po: STB-002
+- [x] **STB-003** Zero w pierwszej kolumnie — M9 — po: STB-002
   Zrób: metoda ε (zastąpienie zera małą dodatnią liczbą ε, granica ε → 0+), opis w kroku.
   Gotowe, gdy: testy.
 
