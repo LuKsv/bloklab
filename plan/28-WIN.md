@@ -117,7 +117,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: `Accounts/AccountStore` w `BlokLab.WinForms`: konta zapisane lokalnie w `%AppData%\BlokLabccounts.json` (login, sól, skrót hasła PBKDF2-SHA256 z ≥ 100 000 iteracji, data utworzenia), tworzenie konta (login 3–32 znaki: litery, cyfry, `_`, `-`; hasło ≥ 6 znaków), logowanie, błędy po polsku (D15). Hasło nigdy nie jest zapisane jawnie ani wypisywane; porównanie skrótów w stałym czasie; uszkodzony plik daje pustą listę, a nie wyjątek.
   Gotowe, gdy: testy (utworzenie, duplikat loginu bez względu na wielkość liter, złe hasło, zła długość, zapis i odczyt, uszkodzony plik, brak jawnego hasła w pliku).
 
-- [ ] **WIN-028** Ekran startowy: wybór działu (projektant formularzy) — M7 — po: WIN-021
+- [x] **WIN-028** Ekran startowy: wybór działu (projektant formularzy) — M7 — po: WIN-021
   Zrób: formularz `StartForm` z plikiem `StartForm.Designer.cs` (`InitializeComponent` jak z projektanta Visual Studio, tak żeby dało się go edytować przeciąganiem kontrolek): kafelki „Schematy blokowe”, „Układy mechaniczne”, „Układy elektryczne”, „Charakterystyki czasowe i częstotliwościowe” (te same nazwy i napisy co na stronie `/`; niedostępne działy z napisem „wkrótce”). Wybór „Schematy blokowe” otwiera `MainForm`. Motyw (WIN-021) stosowany w kodzie, nie w pliku projektanta.
   Gotowe, gdy: test (kafelki, napisy równe napisom strony, niedostępne działy nieaktywne, wybór bloków zwraca właściwy dział). Sprawdź: w Visual Studio `StartForm.cs` otwiera się w projektancie.
 

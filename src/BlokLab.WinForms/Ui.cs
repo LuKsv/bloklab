@@ -14,6 +14,22 @@ public static class Ui
     /// <summary>Window title when the diagram has a title (as page titles on the website: „X · BlokLab”).</summary>
     public const string WindowTitleWithDiagram = "{0} · BlokLab";
 
+    // Start screen: choice of a section (on the website: the start page "/")
+    public const string SectionBlocks = "Schematy blokowe";
+    public const string SectionBlocksLead = "Rysuj schemat jak w Simulinku i rozwiąż go krok po kroku: przekształcenia, wzór Masona, równania, wyniki liczbowe.";
+    public const string SectionElectrical = "Układy elektryczne";
+    public const string SectionElectricalLead = "Obwody RLC, impedancje, transmitancje obwodów.";
+    public const string SectionMechanical = "Układy mechaniczne";
+    public const string SectionMechanicalLead = "Masa, sprężyna, tłumik: modele i transmitancje.";
+    public const string SectionTime = "Charakterystyki czasowe";
+    public const string SectionTimeLead = "Odpowiedź skokowa i impulsowa, miary jakości.";
+    public const string SectionFrequency = "Charakterystyki częstotliwościowe";
+    public const string SectionFrequencyLead = "Bode, Nyquist, zapas fazy i wzmocnienia.";
+    public const string SectionSoon = "wkrótce";
+    public const string SectionsHeading = "Wybierz dział";
+    public const string SectionsLead = "BlokLab zbiera narzędzia do automatyki w działach. Zacznij od schematów blokowych.";
+    public const string SectionComingSoonFormat = "{0} ({1})";
+
     // Local accounts (D15)
     public const string AccountLoginLength = "Login ma mieć od 3 do 32 znaków.";
     public const string AccountLoginChars = "W loginie użyj liter, cyfr, znaków _ i -.";
