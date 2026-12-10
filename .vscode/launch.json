@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "BlokLab (Windows Forms)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-winforms",
+      "program": "${workspaceFolder}/src/BlokLab.WinForms/bin/Debug/net10.0-windows/BlokLab.WinForms.exe",
+      "cwd": "${workspaceFolder}/src/BlokLab.WinForms/bin/Debug/net10.0-windows",
+      "console": "internalConsole"
+    }
+  ]
+}
