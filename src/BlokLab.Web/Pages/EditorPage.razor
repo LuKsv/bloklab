@@ -179,6 +179,10 @@
                     }
                     else
                     {
+                        <div class="pdf-controls">
+                            <button type="button" class="pdf-button" title="@Ui.PdfButtonHint" @onclick="PrintSolution">@Ui.PdfButton</button>
+                            <label class="pdf-auto-label"><input type="checkbox" class="pdf-auto" checked="@_autoPdf" @onchange="SetAutoPdfAsync" /> @Ui.PdfAuto</label>
+                        </div>
                         <div class="solution-tabs" role="tablist" aria-label="@Ui.SolutionTabsLabel">
                             @foreach ((SolutionTab tab, string label) in SolutionTabs)
                             {
@@ -428,8 +432,19 @@
     </footer>
 </section>
 
+
+@if (_printing && Solutions.SolvedDiagram is Diagram solvedDiagram)
+{
+    <div class="print-source" @ref="_printRoot">
+        <SolutionPrint Diagram="solvedDiagram" Transfers="Solutions.Transfers" />
+    </div>
+}
 @code {
     private const string WidthStorageKey = "bloklab.solution-panel-width";
+    private const string AutoPdfStorageKey = "bloklab.auto-pdf";
+    private ElementReference _printRoot;
+    private bool _printing;
+    private bool _autoPdf = true;
     private const int DefaultSolutionWidth = 360;
     private const int MinimumSolutionWidth = 280;
     private const int MaximumSolutionWidth = 640;
@@ -565,6 +580,29 @@
             {
                 _solutionVisible = true;
             }
+
+            _printing = _autoPdf && Solutions.SolvedDiagram is not null && !Solutions.Transfers.IsEmpty;
+        }
+    }
+
+    private void PrintSolution()
+    {
+        if (Solutions.SolvedDiagram is not null && !Solutions.Transfers.IsEmpty)
+        {
+            _printing = true;
+        }
+    }
+
+    private async Task SetAutoPdfAsync(ChangeEventArgs args)
+    {
+        _autoPdf = args.Value is true;
+        try
+        {
+            await Browser.SetStorageItemAsync(AutoPdfStorageKey, _autoPdf ? "1" : "0");
+        }
+        catch (JSException)
+        {
+            // The setting just is not remembered.
         }
     }
 
@@ -596,6 +634,17 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_printing)
+        {
+            _printing = false;
+            if (!await Browser.PrintElementAsync(_printRoot, Ui.PrintTitle))
+            {
+                Notifications.ShowInformation(Ui.PdfBlocked);
+            }
+
+            StateHasChanged();
+        }
+
         if (!firstRender)
         {
             return;
@@ -613,6 +662,15 @@
         catch (JSException)
         {
             // Without the browser listener the shortcut is unavailable; the "Tekst" button still works.
+        }
+
+        try
+        {
+            _autoPdf = await Browser.GetStorageItemAsync(AutoPdfStorageKey) != "0";
+        }
+        catch (JSException)
+        {
+            // Keeps the default (on).
         }
 
         try

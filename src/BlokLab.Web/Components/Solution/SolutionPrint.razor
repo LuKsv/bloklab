@@ -1,0 +1,87 @@
+@using System.Collections.Immutable
+@using BlokLab.Algebra.Display
+@using BlokLab.Editing
+@using BlokLab.Engine.Diagrams
+@using BlokLab.Engine.Solutions
+
+<article class="solution-print">
+    <h1>@Ui.PrintTitle</h1>
+    @if (!string.IsNullOrWhiteSpace(Diagram.Title))
+    {
+        <p class="print-diagram-title">@Diagram.Title</p>
+    }
+
+    <section class="print-diagram">
+        <h2>@Ui.PrintDiagram</h2>
+        <MiniDiagram Diagram="Diagram" />
+    </section>
+
+    @foreach (TransferSolutions transfer in Transfers)
+    {
+        <section class="print-transfer">
+            <h2>@string.Format(Ui.PrintTransfer, $"{transfer.OutputName}/{transfer.InputName}")</h2>
+            @if (transfer.Equation is MathNode equation)
+            {
+                <div class="print-result">
+                    <MathView Node="equation" Block="true" />
+                    @if (transfer.EquationWithValues is MathNode withValues)
+                    {
+                        <MathView Node="withValues" Block="true" />
+                    }
+                </div>
+            }
+
+            @if (transfer.Reduction is Solution reduction)
+            {
+                <section class="print-method">
+                    <h3>@Ui.PrintMethodReduction</h3>
+                    @foreach (SolutionStep step in reduction.Steps)
+                    {
+                        <div class="print-step">
+                            <h4>@string.Format(Ui.SolutionStepCardTitle, step.Number, step.Title)</h4>
+                            <RichTextView Text="step.Body" />
+                            @foreach (MathNode formula in step.Formulas)
+                            {
+                                <MathView Node="formula" Block="true" />
+                            }
+                            @if (step.Snapshot is Diagram snapshot)
+                            {
+                                <MiniDiagram Diagram="snapshot" />
+                            }
+                        </div>
+                    }
+                </section>
+            }
+
+            <section class="print-method">
+                <h3>@Ui.PrintMethodMason</h3>
+                <SolutionView Solution="transfer.Mason" />
+            </section>
+
+            <section class="print-method">
+                <h3>@Ui.PrintMethodEquations</h3>
+                @if (transfer.Substitution is Solution substitution)
+                {
+                    <SolutionView Solution="substitution" />
+                }
+
+                <SolutionView Solution="transfer.Equations" />
+            </section>
+
+            @if (!transfer.VerifiedMethods.IsEmpty)
+            {
+                <p class="print-verified"><strong>@Ui.SolutionVerifiedByTitle:</strong> @string.Join(", ", transfer.VerifiedMethods)</p>
+            }
+        </section>
+    }
+</article>
+
+@code {
+    /// <summary>The solved diagram.</summary>
+    [Parameter, EditorRequired]
+    public Diagram Diagram { get; set; } = default!;
+
+    /// <summary>Solutions of every input → output pair.</summary>
+    [Parameter, EditorRequired]
+    public ImmutableArray<TransferSolutions> Transfers { get; set; }
+}

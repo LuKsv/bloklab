@@ -147,6 +147,16 @@ public static class Ui
     public const string MenuExpression = "Wyrażenie";
     public const string MenuText = "Tekst";
     public const string MenuEditor = "Edytor";
+    public const string PrintTitle = "BlokLab: rozwiązanie schematu blokowego";
+    public const string PrintDiagram = "Schemat";
+    public const string PrintTransfer = "Transmitancja {0}";
+    public const string PrintMethodReduction = "Sposób 1: przekształcenia schematu";
+    public const string PrintMethodMason = "Sposób 2: wzór Masona";
+    public const string PrintMethodEquations = "Sposób 3: równania sygnałów";
+    public const string PdfButton = "Zapisz PDF";
+    public const string PdfButtonHint = "Otwiera okno drukowania: wybierz „Zapisz jako PDF”.";
+    public const string PdfAuto = "PDF po rozwiązaniu";
+    public const string PdfBlocked = "Przeglądarka zablokowała okno z PDF. Zezwól tej stronie na wyskakujące okna albo użyj przycisku „Zapisz PDF”.";
     public const string SectionBlocks = "Schematy blokowe";
     public const string SectionBlocksLead = "Rysuj schemat jak w Simulinku i rozwiąż go krok po kroku: przekształcenia, wzór Masona, równania, wyniki liczbowe.";
     public const string SectionElectrical = "Układy elektryczne";

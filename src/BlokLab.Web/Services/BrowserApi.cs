@@ -65,6 +65,22 @@ public sealed class BrowserApi(IJSRuntime js) : IAsyncDisposable
         }
     }
 
+
+    /// <summary>
+    /// Opens the content of <paramref name="element"/> in a print window (the browser's "Save as PDF" writes the file).
+    /// Best effort: false when the browser blocked the window or cannot print.
+    /// </summary>
+    public async Task<bool> PrintElementAsync(ElementReference element, string title)
+    {
+        try
+        {
+            return await (await GetModuleAsync()).InvokeAsync<bool>("printElement", element, title);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return false;
+        }
+    }
     /// <summary>Downloads a UTF-8 text file through the browser.</summary>
     public async ValueTask DownloadTextAsync(string fileName, string text, string contentType = "text/plain;charset=utf-8") =>
         await (await GetModuleAsync()).InvokeVoidAsync("downloadText", fileName, text, contentType);

@@ -121,3 +121,28 @@ export function startFrameCounter(element, format) {
     };
     requestAnimationFrame(tick);
 }
+
+// Opens the content of an element in a new window with the page's style sheets and the print dialog
+// (the browser's "Save as PDF" makes the PDF). Returns false when the window was blocked.
+export function printElement(element, title) {
+    const win = window.open('', '_blank');
+    if (!win) {
+        return false;
+    }
+
+    const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+        .map(link => `<link rel="stylesheet" href="${link.href}">`).join('');
+    win.document.write(`<!doctype html><html lang="pl" style="color-scheme: light"><head><meta charset="utf-8">`
+        + `<title>${escape(title)}</title>${styles}</head><body class="print-document">${element.innerHTML}</body></html>`);
+    win.document.close();
+    const start = () => { win.focus(); win.print(); };
+    // Wait for the style sheets, otherwise the print preview is unstyled.
+    if (win.document.readyState === 'complete') {
+        setTimeout(start, 400);
+    } else {
+        win.addEventListener('load', () => setTimeout(start, 400));
+    }
+
+    return true;
+}

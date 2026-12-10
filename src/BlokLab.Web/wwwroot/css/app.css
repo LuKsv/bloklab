@@ -737,3 +737,20 @@ a.section-tile-link:focus-visible {
     font-weight: 600;
     box-shadow: inset 0 -2px 0 var(--bl-accent);
 }
+
+/* The PDF / print window (BrowserApi.PrintElementAsync copies the solution into a clean page). */
+.print-document {
+    margin: 0;
+    padding: 1.5cm;
+    background: #fff;
+    color: #000;
+    font-family: var(--bl-font-ui);
+}
+
+.print-document .solution-print h1 { font-size: 1.5rem; }
+.print-document .print-transfer { break-before: page; }
+.print-document .print-transfer:first-of-type { break-before: auto; }
+.print-document .print-step,
+.print-document .solution-step { break-inside: avoid; }
+.print-document .mini-diagram { max-height: 9cm; }
+.print-source { display: none; }
