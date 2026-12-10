@@ -79,7 +79,11 @@ public sealed partial class MainForm : Form
         Properties = new PropertiesBar(Editor) { Dock = DockStyle.Bottom };
         canvasArea.Controls.Add(Properties);
         Solutions = new SolutionState(Editor, Ui.EditorTexts);
+        StepChecks = new StepCheckState(Editor);
+        CheckBar = new Checking.StepCheckBar(Editor, StepChecks) { Dock = DockStyle.Top };
+        canvasArea.Controls.Add(CheckBar);
         Playback = new StepPlayback();
+        Playback.Changed += (_, _) => CheckBar.Visible = !Playback.Active;
         StepPlayer = new Solving.StepPlayerPanel(Playback, WindowsClipboard.SetText) { Dock = DockStyle.Fill };
         canvasArea.Controls.Add(StepPlayer);
         StepPlayer.BringToFront();
@@ -321,6 +325,12 @@ public sealed partial class MainForm : Form
 
     /// <summary>The solution panel on the right.</summary>
     public Solving.SolutionPanel SolutionPanel { get; }
+
+    /// <summary>The student's own steps: versions, the check and the hint (the model behind <see cref="CheckBar"/>).</summary>
+    public StepCheckState StepChecks { get; }
+
+    /// <summary>The strip above the canvas with the version tabs, "Mój krok", "Podpowiedź" and "Sprawdź".</summary>
+    public Checking.StepCheckBar CheckBar { get; }
 
     /// <summary>The playback of the steps (the model behind <see cref="StepPlayer"/>).</summary>
     public StepPlayback Playback { get; }

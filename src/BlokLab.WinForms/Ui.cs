@@ -185,6 +185,51 @@ public static class Ui
     /// <summary>Name of the list with the formulas of the substitute blocks.</summary>
     public const string SolutionLegendLabel = "Legenda: wzory bloków zastępczych";
 
+    /// <summary>Name of the strip with the versions of the document above the canvas.</summary>
+    public const string VersionBarLabel = "Wersje i sprawdzanie kroków";
+
+    /// <summary>Name of the group of version tabs.</summary>
+    public const string VersionTabsLabel = "Wersje dokumentu";
+
+    /// <summary>Button that copies the current version into a new tab to transform by hand.</summary>
+    public const string VersionMyStep = "Mój krok";
+
+    /// <summary>Tooltip of "Mój krok".</summary>
+    public const string VersionMyStepHint = "Skopiuj bieżącą wersję do nowej zakładki i przekształć ją samodzielnie";
+
+    /// <summary>Button that checks the version against the previous one.</summary>
+    public const string VersionCheck = "Sprawdź";
+
+    /// <summary>Tooltip of "Sprawdź".</summary>
+    public const string VersionCheckHint = "Porównaj tę wersję z poprzednią zakładką";
+
+    /// <summary>Button that shows the next step level by level.</summary>
+    public const string HintButton = "Podpowiedź";
+
+    /// <summary>Tooltip of "Podpowiedź".</summary>
+    public const string HintButtonHint = "Pokaż następny krok stopniowo: reguła, elementy, cały krok";
+
+    /// <summary>Shown when no step is left.</summary>
+    public const string HintNothingToDo = "Nie ma już kroku do wykonania: schemat jest sprowadzony do jednego bloku.";
+
+    /// <summary>The rule of the hinted step.</summary>
+    public const string HintRule = "Reguła: {0}";
+
+    /// <summary>The elements of the hinted step.</summary>
+    public const string HintElements = "Elementy: {0}";
+
+    /// <summary>Verdict: the step is correct.</summary>
+    public const string StepCheckOk = "✓ {0}";
+
+    /// <summary>Verdict: the step is wrong.</summary>
+    public const string StepCheckBad = "✗ {0}";
+
+    /// <summary>Label of the field with the student's final answer; {0} is the output and input pair.</summary>
+    public const string AnswerLabel = "Moja odpowiedź";
+
+    /// <summary>Button that checks the student's final answer.</summary>
+    public const string AnswerCheck = "Sprawdź odpowiedź";
+
     /// <summary>Name of the playback of the steps on the canvas.</summary>
     public const string StepPlayerLabel = "Odtwarzanie kroków";
 

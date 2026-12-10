@@ -3,6 +3,7 @@ using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.Checking;
 using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Engine.Solutions;
 using BlokLab.WinForms.Canvas;
@@ -36,6 +37,9 @@ public sealed class SolutionPanel : Panel, IThemed
     private readonly EditorState _editor;
     private readonly Func<string, bool> _copy;
     private readonly StepPlayback? _playback;
+    private string _answer = "";
+    private AnswerCheck? _answerCheck;
+    private string? _answerPair;
     private readonly Panel _scroll;
     private ThemePalette _palette = Theme.Light;
     private StackPanel _content;
@@ -295,7 +299,48 @@ public sealed class SolutionPanel : Panel, IThemed
             Add(content, new WrapLabel(warning));
         }
 
+        AddAnswerCheck(content, pair);
         Add(content, new WrapLabel(Ui.SolutionResultVerified) { Tag = Muted });
+    }
+
+    // "Moja odpowiedź": the student types the transfer function and the program says whether it is equivalent to the result.
+    private void AddAnswerCheck(StackPanel content, TransferSolutions pair)
+    {
+        string key = $"{pair.OutputName}/{pair.InputName}";
+        var section = new StackPanel { Gap = 4, AccessibleName = Ui.AnswerLabel };
+        section.Controls.Add(new WrapLabel($"{Ui.AnswerLabel} ({key} =)") { Tag = Strong });
+        var field = new TextBox { Text = _answer, AccessibleName = Ui.AnswerLabel };
+        field.TextChanged += (_, _) => _answer = field.Text;
+        section.Controls.Add(field);
+        var check = new Button { Text = Ui.AnswerCheck, AccessibleName = Ui.AnswerCheck, AutoSize = true };
+        check.Click += (_, _) => CheckAnswer(pair);
+        section.Controls.Add(check);
+        AnswerField = field;
+        AnswerButton = check;
+        if (_answerCheck is AnswerCheck result && _answerPair == key)
+        {
+            section.Controls.Add(new WrapLabel(result.Message) { Tag = result.IsCorrect ? Selected + "ok" : Problem, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(2))), AccessibleRole = AccessibleRole.StaticText });
+            if (result.Hint is string hint)
+            {
+                section.Controls.Add(new WrapLabel(hint) { Tag = Muted });
+            }
+        }
+
+        Add(content, section);
+    }
+
+    /// <summary>The field "Moja odpowiedź" of the Wynik tab, or null.</summary>
+    public TextBox? AnswerField { get; private set; }
+
+    /// <summary>The button "Sprawdź odpowiedź" of the Wynik tab, or null.</summary>
+    public Button? AnswerButton { get; private set; }
+
+    /// <summary>The verdict on the typed answer for <paramref name="pair"/>; shown under the field.</summary>
+    internal void CheckAnswer(TransferSolutions pair)
+    {
+        _answerPair = $"{pair.OutputName}/{pair.InputName}";
+        _answerCheck = Solutions.SolvedDiagram is Diagram solved ? AnswerChecker.Check(solved, pair.InputName, pair.OutputName, _answer) : null;
+        Rebuild();
     }
 
     // StepCards.razor: a card for every step of the transformation of the diagram, then the result and the warnings.
@@ -517,6 +562,10 @@ public sealed class SolutionPanel : Panel, IThemed
                     break;
                 case Label { Tag: Muted } muted:
                     muted.ForeColor = _palette.TextMuted;
+                    break;
+                case Label { Tag: Selected + "ok" } ok:
+                    ok.ForeColor = _palette.Text;
+                    ok.BackColor = _palette.HlNew;
                     break;
                 case Label { Tag: Problem } problem:
                     problem.ForeColor = _palette.ErrorText;

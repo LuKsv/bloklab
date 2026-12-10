@@ -39,13 +39,13 @@ public sealed class StepPlayerPanel : Panel, IThemed
         Visible = false;
 
         Picture = new DiagramCanvas(_picture) { Dock = DockStyle.Fill, ReadOnly = true, AccessibleName = Ui.MiniDiagramLabel };
-        _hint = new Label { Dock = DockStyle.Bottom, AutoSize = false, Text = Ui.StepPlayerHint, Tag = "muted", TextAlign = ContentAlignment.MiddleLeft };
+        _hint = new Label { Dock = DockStyle.Bottom, AutoSize = false, Text = Ui.StepPlayerHint, AccessibleName = Ui.StepPlayerHint, Tag = "muted", TextAlign = ContentAlignment.MiddleLeft };
         _legend = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, AccessibleName = Ui.SolutionLegendLabel };
         _previous = new Button { Text = Ui.StepPlayerPreviousText, AccessibleName = Ui.StepPlayerPrevious, AutoSize = true };
         _next = new Button { Text = Ui.StepPlayerNextText, AccessibleName = Ui.StepPlayerNext, AutoSize = true };
         _before = new CheckBox { Text = Ui.StepPlayerBefore, AccessibleName = Ui.StepPlayerBefore, Appearance = Appearance.Button, AutoSize = true };
         _close = new Button { Text = Ui.StepPlayerClose, AccessibleName = Ui.StepPlayerClose, AutoSize = true };
-        _position = new Label { AutoSize = true, AccessibleRole = AccessibleRole.StaticText, Margin = new Padding(8, 7, 8, 0) };
+        _position = new Label { AutoSize = true, AccessibleName = Ui.StepPlayerLabel, AccessibleRole = AccessibleRole.StaticText, Margin = new Padding(8, 7, 8, 0) };
         _bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, AccessibleName = Ui.StepPlayerLabel };
         _bar.Controls.AddRange([_previous, _position, _next, _before, _close]);
 
@@ -133,6 +133,7 @@ public sealed class StepPlayerPanel : Panel, IThemed
             }
 
             _position.Text = string.Format(Ui.StepPlayerPositionTitle, _playback.Position + 1, _playback.Count, step.Title);
+            _position.AccessibleName = _position.Text;
             _picture.Load(diagram, step.Title);
             Picture.FixedHighlights = _playback.ShowBefore
                 ? []

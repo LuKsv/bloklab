@@ -59,7 +59,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: Poprzedni/Następny/Odtwórz, schemat użytkownika zmienia się na płótnie krok po kroku, powrót do własnego schematu.
   Gotowe, gdy: testy modelu odtwarzania; Sprawdź: odtworzenie rozwiązania.
 
-- [ ] **WIN-014** Sprawdź mój krok w Forms — M5 — po: WIN-013, CHK-005
+- [x] **WIN-014** Sprawdź mój krok w Forms — M5 — po: WIN-013, CHK-005
   Zrób: tryb „Mój krok” i przycisk Sprawdź na płótnie, diagnoza błędu i podpowiedzi z `Checking`.
   Gotowe, gdy: testy po stronie `Editing`; Sprawdź: poprawny i błędny krok.
 
