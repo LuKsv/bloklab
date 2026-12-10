@@ -14,6 +14,14 @@ public static class Ui
     /// <summary>Window title when the diagram has a title (as page titles on the website: „X · BlokLab”).</summary>
     public const string WindowTitleWithDiagram = "{0} · BlokLab";
 
+    // Local accounts (D15)
+    public const string AccountLoginLength = "Login ma mieć od 3 do 32 znaków.";
+    public const string AccountLoginChars = "W loginie użyj liter, cyfr, znaków _ i -.";
+    public const string AccountPasswordShort = "Hasło ma mieć co najmniej 6 znaków.";
+    public const string AccountExists = "Konto o takim loginie już istnieje. Wybierz inny login albo zaloguj się.";
+    public const string AccountWrongCredentials = "Zły login lub hasło. Sprawdź oba pola i spróbuj jeszcze raz.";
+    public const string AccountSaveFailed = "Nie udało się zapisać konta na tym komputerze. Sprawdź, czy folder AppData jest dostępny, i spróbuj jeszcze raz.";
+
     // Menu (Windows: the letter after & is the Alt shortcut)
     public const string MenuView = "&Widok";
 

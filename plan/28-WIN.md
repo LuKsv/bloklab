@@ -113,7 +113,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Zrób: przegląd całego okna według docs/UX.md §9.5: zrzuty Forms i strony obok siebie dla przykładów 01, 07 i Ogaty (oba motywy, skala 100/150/200%), poprawki niezgodności (kolory, odstępy, ikony, napisy, wzory), migotanie, kolejność fokusu, puste stany z docs/UX.md §6. Zapisz zrzuty w `docs/img/winforms/` i dodaj je do README.
   Gotowe, gdy: lista kontrolna §9.5 odhaczona dla każdego widoku (wpis w commicie), testy zgodności motywu i napisów zielone. Sprawdź: porównaj zrzuty z README ze stroną.
 
-- [ ] **WIN-027** Konta lokalne (model i zapis) — M7 — po: WIN-020
+- [x] **WIN-027** Konta lokalne (model i zapis) — M7 — po: WIN-020
   Zrób: `Accounts/AccountStore` w `BlokLab.WinForms`: konta zapisane lokalnie w `%AppData%\BlokLabccounts.json` (login, sól, skrót hasła PBKDF2-SHA256 z ≥ 100 000 iteracji, data utworzenia), tworzenie konta (login 3–32 znaki: litery, cyfry, `_`, `-`; hasło ≥ 6 znaków), logowanie, błędy po polsku (D15). Hasło nigdy nie jest zapisane jawnie ani wypisywane; porównanie skrótów w stałym czasie; uszkodzony plik daje pustą listę, a nie wyjątek.
   Gotowe, gdy: testy (utworzenie, duplikat loginu bez względu na wielkość liter, złe hasło, zła długość, zapis i odczyt, uszkodzony plik, brak jawnego hasła w pliku).
 
