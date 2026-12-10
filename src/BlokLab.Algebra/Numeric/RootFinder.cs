@@ -37,7 +37,7 @@ public static class RootFinder
     }
 
     // Yun's algorithm: p = Π part_i^i, the parts square-free and pairwise coprime.
-    private static List<(UnivariatePolynomial Part, int Multiplicity)> SquareFreeParts(UnivariatePolynomial polynomial)
+    internal static List<(UnivariatePolynomial Part, int Multiplicity)> SquareFreeParts(UnivariatePolynomial polynomial)
     {
         List<(UnivariatePolynomial, int)> parts = [];
         UnivariatePolynomial derivative = polynomial.Derivative();
@@ -82,7 +82,7 @@ public static class RootFinder
     }
 
     // Finds the rational roots of a square-free polynomial exactly and removes them from it.
-    private static List<BigRational> RationalRoots(ref UnivariatePolynomial polynomial)
+    internal static List<BigRational> RationalRoots(ref UnivariatePolynomial polynomial)
     {
         List<BigRational> found = [];
         var integers = polynomial.ToIntegerCoefficients(out _);

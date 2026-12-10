@@ -144,6 +144,53 @@ public sealed class UnivariatePolynomial : IEquatable<UnivariatePolynomial>
         return FromCoefficients(result);
     }
 
+    /// <summary>The product of two polynomials.</summary>
+    /// <param name="left">The first factor.</param>
+    /// <param name="right">The second factor.</param>
+    public static UnivariatePolynomial operator *(UnivariatePolynomial left, UnivariatePolynomial right)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        if (left.IsZero || right.IsZero)
+        {
+            return Zero;
+        }
+
+        BigRational[] result = new BigRational[left._coefficients.Length + right._coefficients.Length - 1];
+        for (int i = 0; i < left._coefficients.Length; i++)
+        {
+            for (int j = 0; j < right._coefficients.Length; j++)
+            {
+                result[i + j] += left._coefficients[i] * right._coefficients[j];
+            }
+        }
+
+        return FromCoefficients(result);
+    }
+
+    /// <summary>The polynomial with every coefficient multiplied by <paramref name="factor"/>.</summary>
+    /// <param name="polynomial">The polynomial.</param>
+    /// <param name="factor">The number.</param>
+    public static UnivariatePolynomial operator *(UnivariatePolynomial polynomial, BigRational factor)
+    {
+        ArgumentNullException.ThrowIfNull(polynomial);
+        return FromCoefficients(polynomial._coefficients.Select(c => c * factor));
+    }
+
+    /// <summary>The power of the polynomial.</summary>
+    /// <param name="exponent">The exponent, at least 0.</param>
+    public UnivariatePolynomial Pow(int exponent)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(exponent);
+        UnivariatePolynomial result = FromCoefficients([BigRational.One]);
+        for (int i = 0; i < exponent; i++)
+        {
+            result *= this;
+        }
+
+        return result;
+    }
+
     /// <summary>The monic greatest common divisor of two polynomials (zero when both are zero).</summary>
     /// <param name="a">The first polynomial.</param>
     /// <param name="b">The second polynomial.</param>

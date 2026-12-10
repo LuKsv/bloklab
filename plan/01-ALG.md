@@ -128,7 +128,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `RootFinder.Roots`: najpierw pierwiastki wymierne dokładnie (twierdzenie o pierwiastkach wymiernych), resztę metodą Abertha–Ehrlicha; krotności; pary sprzężone; sortowanie (część rzeczywista, potem urojona).
   Gotowe, gdy: s² + 2s + 5 → −1 ± 2j; (s+1)³ → −1 (×3); s⁴ − 1; losowe wielomiany stopnia ≤ 8 o znanych pierwiastkach (błąd < 1e−9).
 
-- [ ] **ALG-032** Postać iloczynowa — M6 — po: ALG-031
+- [x] **ALG-032** Postać iloczynowa — M6 — po: ALG-031
   Zrób: rozkład na czynniki nad Q: liniowe z pierwiastków wymiernych (z krotnością), reszta jako wielomian bez pierwiastków wymiernych; `MathNode` iloczynu: s(s + 1)(s + 2), (s + 1)²(s² + 2s + 5).
   Gotowe, gdy: 10 przypadków.
 
