@@ -154,6 +154,21 @@ public sealed class NumericTabTests : BunitContext
         page.WaitForAssertion(() => Assert.NotEqual(before, page.Find(".step-measure-overshoot").TextContent), TimeSpan.FromSeconds(3));
     }
 
+
+    [Fact]
+    public void FormSwitch_ShowsTheResultExpandedOrAsAProduct()
+    {
+        IRenderedComponent<EditorPage> page = OpenNumericTab("09-liczbowy.blok");
+        Assert.Equal("true", page.Find(".numeric-form-expanded").GetAttribute("aria-pressed"));
+        string expanded = page.Find(".numeric-result").InnerHtml;
+
+        page.Find(".numeric-form-factored").Click();
+
+        Assert.Equal("true", page.Find(".numeric-form-factored").GetAttribute("aria-pressed"));
+        Assert.NotEqual(expanded, page.Find(".numeric-result").InnerHtml);
+        page.Find(".numeric-form-expanded").Click();
+        Assert.Equal(expanded, page.Find(".numeric-result").InnerHtml);
+    }
     [Fact]
     public void TabIsListedAfterTheEquations()
     {

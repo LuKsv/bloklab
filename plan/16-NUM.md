@@ -48,7 +48,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: suwak dla każdego parametru liczbowego (zakres dobierany z wartości), aktualizacja wyników i wykresów z opóźnieniem 100 ms.
   Gotowe, gdy: Sprawdź: przykład 12, przesuwaj K_p i obserwuj przeregulowanie.
 
-- [ ] **NUM-012** Postać iloczynowa wyniku — M6 — po: NUM-002, ALG-032
+- [x] **NUM-012** Postać iloczynowa wyniku — M6 — po: NUM-002, ALG-032
   Zrób: przełącznik „rozwinięta / iloczynowa” dla wyniku liczbowego.
   Gotowe, gdy: test: 10/(s(s+1)) w obu postaciach.
 

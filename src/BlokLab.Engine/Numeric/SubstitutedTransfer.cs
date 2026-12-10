@@ -34,6 +34,35 @@ public sealed record SubstitutedTransfer
     /// <summary>Symbols other than <c>s</c> still in <see cref="Substituted"/>, sorted.</summary>
     public IReadOnlyList<Symbol> RemainingSymbols => Substituted?.Variables.Where(symbol => symbol != Symbol.S).ToArray() ?? [];
 
+    /// <summary>
+    /// The substituted form as a product of factors, e.g. <c>10/(s(s + 1))</c> (denominator made monic); null when there is
+    /// no result or a symbol without a value is left.
+    /// </summary>
+    public MathNode? FactoredDisplay
+    {
+        get
+        {
+            if (Substituted is not { } substituted || RemainingSymbols.Count > 0)
+            {
+                return null;
+            }
+
+            UnivariatePolynomial numerator = UnivariatePolynomial.FromPolynomial(substituted.Numerator, Symbol.S);
+            UnivariatePolynomial denominator = UnivariatePolynomial.FromPolynomial(substituted.Denominator, Symbol.S);
+            if (numerator.IsZero)
+            {
+                return new MathNode.Number(BigRational.Zero);
+            }
+
+            numerator *= BigRational.One / denominator.LeadingCoefficient;
+            denominator = denominator.Monic();
+            bool negative = !numerator.IsZero && numerator.LeadingCoefficient.Sign < 0;
+            MathNode top = FactoredPolynomial.Of(negative ? numerator * new BigRational(-1) : numerator).ToMathNode(Symbol.S);
+            MathNode result = denominator.Degree == 0 ? top : new MathNode.Fraction(top, FactoredPolynomial.Of(denominator).ToMathNode(Symbol.S));
+            return negative ? MathNode.Negate(result) : result;
+        }
+    }
+
     /// <summary>The general form shown next to the substituted form, or null.</summary>
     public MathNode? GeneralDisplay => General is null ? null : DisplayBuilder.FromRational(General);
 
@@ -48,6 +77,20 @@ public sealed record SubstitutedTransfer
         ({ } general, { } substituted) => MathNode.EquationOf(general, substituted),
     };
 
+
+    /// <summary>
+    /// <c>general = substituted</c> with the substituted form expanded or as a product of factors; the factored form
+    /// falls back to the expanded one when it is not available.
+    /// </summary>
+    public MathNode? EquationFor(bool factored)
+    {
+        if (!factored || FactoredDisplay is not { } product || GeneralDisplay is not { } general)
+        {
+            return Equation;
+        }
+
+        return general.Equals(product) ? general : MathNode.EquationOf(general, product);
+    }
     /// <summary>Solves the diagram between <paramref name="input"/> and <paramref name="output"/> and substitutes the values.</summary>
     public static SubstitutedTransfer Of(Diagram diagram, string input, string output)
     {

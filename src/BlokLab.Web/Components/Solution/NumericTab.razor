@@ -41,7 +41,11 @@
         {
             <section class="numeric-result" aria-labelledby="numeric-result-title">
                 <h3 id="numeric-result-title">@Ui.NumericResultTitle (@Pair)</h3>
-                <MathView Node="equation" Block="true" Copyable="true" />
+                <div class="numeric-form" role="group" aria-label="@Ui.NumericFormLabel">
+                    <button type="button" class="numeric-form-expanded" aria-pressed="@(!_factored ? "true" : "false")" @onclick="() => _factored = false">@Ui.NumericFormExpanded</button>
+                    <button type="button" class="numeric-form-factored" aria-pressed="@(_factored ? "true" : "false")" disabled="@(transfer.FactoredDisplay is null)" @onclick="() => _factored = true">@Ui.NumericFormFactored</button>
+                </div>
+                <MathView Node="@(transfer.EquationFor(_factored) ?? equation)" Block="true" Copyable="true" />
             </section>
         }
         else
@@ -83,6 +87,7 @@
     private SubstitutedTransfer? _transfer;
     private Stability? _stability;
     private StaticGain? _gain;
+    private bool _factored;
     private readonly Dictionary<string, ParameterRange> _ranges = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _pending = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CancellationTokenSource> _timers = new(StringComparer.Ordinal);

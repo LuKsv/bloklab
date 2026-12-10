@@ -58,3 +58,22 @@
 .numeric-stable { color: var(--bl-hl-new); }
 .numeric-marginal { color: var(--bl-hl-affected); }
 .numeric-unstable { color: var(--bl-hl-replaced); }
+
+.numeric-form {
+    display: flex;
+    gap: var(--bl-space-2);
+}
+
+.numeric-form button {
+    padding: 2px var(--bl-space-3);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+}
+
+.numeric-form button[aria-pressed="true"] {
+    border-color: var(--bl-accent);
+    background: var(--bl-accent);
+    color: var(--bl-accent-text);
+}
