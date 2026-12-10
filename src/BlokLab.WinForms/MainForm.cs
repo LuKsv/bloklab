@@ -499,6 +499,52 @@ public sealed partial class MainForm : Form
 
     private void exitMenuItem_Click(object? sender, EventArgs e) => Close();
 
+    private void printPreviewMenuItem_Click(object? sender, EventArgs e) => ShowPrintPreview();
+
+    private void printMenuItem_Click(object? sender, EventArgs e) => PrintSolution();
+
+    /// <summary>
+    /// The printout of the solution of the diagram (title, diagram, result, steps with pictures, Mason, equations), or null when
+    /// nothing is solved yet; the notice „Nie ma czego drukować” is shown then.
+    /// </summary>
+    public Printing.SolutionPrintDocument? CreatePrintDocument()
+    {
+        if (Solutions.SolvedDiagram is not Diagram solved || Solutions.Transfers.IsEmpty)
+        {
+            ShowNotice(Ui.PrintNothing);
+            return null;
+        }
+
+        return new Printing.SolutionPrintDocument(solved, Solutions.Transfers);
+    }
+
+    private void ShowPrintPreview()
+    {
+        using Printing.SolutionPrintDocument? document = CreatePrintDocument();
+        if (document is null)
+        {
+            return;
+        }
+
+        using var preview = new PrintPreviewDialog { Document = document, Text = Ui.PrintPreviewTitle, WindowState = FormWindowState.Maximized };
+        preview.ShowDialog(this);
+    }
+
+    private void PrintSolution()
+    {
+        using Printing.SolutionPrintDocument? document = CreatePrintDocument();
+        if (document is null)
+        {
+            return;
+        }
+
+        using var dialog = new PrintDialog { Document = document, UseEXDialog = true };
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            document.Print();
+        }
+    }
+
     private void undo_Click(object? sender, EventArgs e) => Editor.Undo();
 
     private void redo_Click(object? sender, EventArgs e) => Editor.Redo();

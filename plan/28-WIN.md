@@ -75,7 +75,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: eksport schematu do PNG i SVG, kopiowanie rysunku i rozwiązania do schowka (do Worda).
   Gotowe, gdy: testy generatora SVG; Sprawdź: wklejenie do Worda.
 
-- [ ] **WIN-018** Druk rozwiązania — M7 — po: WIN-012
+- [x] **WIN-018** Druk rozwiązania — M7 — po: WIN-012
   Zrób: podgląd wydruku i druk rozwiązania ze schematami (`PrintDocument`).
   Gotowe, gdy: Sprawdź: podgląd wydruku rozwiązania przykładu.
 

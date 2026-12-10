@@ -15,6 +15,9 @@ namespace BlokLab.WinForms
             newMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             examplesMenu = new System.Windows.Forms.ToolStripMenuItem();
             fileSeparator = new System.Windows.Forms.ToolStripSeparator();
+            printPreviewMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            printMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            printSeparator = new System.Windows.Forms.ToolStripSeparator();
             exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             editMenu = new System.Windows.Forms.ToolStripMenuItem();
             undoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -64,7 +67,7 @@ namespace BlokLab.WinForms
             //
             // fileMenu
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newMenuItem, examplesMenu, fileSeparator, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newMenuItem, examplesMenu, fileSeparator, printPreviewMenuItem, printMenuItem, printSeparator, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
@@ -83,6 +86,23 @@ namespace BlokLab.WinForms
             // fileSeparator
             //
             fileSeparator.Name = "fileSeparator";
+            //
+            // printPreviewMenuItem
+            //
+            printPreviewMenuItem.Name = "printPreviewMenuItem";
+            printPreviewMenuItem.Text = Ui.MenuPrintPreview;
+            printPreviewMenuItem.Click += printPreviewMenuItem_Click;
+            //
+            // printMenuItem
+            //
+            printMenuItem.Name = "printMenuItem";
+            printMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.P;
+            printMenuItem.Text = Ui.MenuPrint;
+            printMenuItem.Click += printMenuItem_Click;
+            //
+            // printSeparator
+            //
+            printSeparator.Name = "printSeparator";
             //
             // exitMenuItem
             //
@@ -331,6 +351,9 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem newMenuItem;
         private System.Windows.Forms.ToolStripMenuItem examplesMenu;
         private System.Windows.Forms.ToolStripSeparator fileSeparator;
+        private System.Windows.Forms.ToolStripMenuItem printPreviewMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem printMenuItem;
+        private System.Windows.Forms.ToolStripSeparator printSeparator;
         private System.Windows.Forms.ToolStripMenuItem exitMenuItem;
         private System.Windows.Forms.ToolStripMenuItem editMenu;
         private System.Windows.Forms.ToolStripMenuItem undoMenuItem;

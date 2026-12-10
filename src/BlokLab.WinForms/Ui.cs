@@ -467,4 +467,18 @@ public static class Ui
     public const string NumericGainTitle = "Wzmocnienie statyczne G(0)";
     public const string NumericGainInfinite = "nieskończone (układ całkuje)";
     public const string NumericPlotsTitle = "Wykresy";
+
+    // Printing the solution.
+    public const string PrintTitle = "BlokLab: rozwiązanie schematu blokowego";
+    public const string PrintDiagram = "Schemat";
+    public const string PrintTransfer = "Transmitancja {0}";
+    public const string PrintMethodReduction = "Sposób 1: przekształcenia schematu";
+    public const string PrintMethodMason = "Sposób 2: wzór Masona";
+    public const string PrintMethodEquations = "Sposób 3: równania sygnałów";
+    public const string MenuPrint = "Drukuj…";
+    public const string MenuPrintPreview = "Podgląd wydruku…";
+    public const string PrintNothing = "Nie ma czego drukować: najpierw rozwiąż schemat (przycisk Rozwiąż).";
+    public const string PrintDocumentName = "Rozwiązanie BlokLab";
+    public const string PrintPreviewTitle = "Podgląd wydruku rozwiązania";
+    public const string PrintPageNumber = "Strona {0} z {1}";
 }
