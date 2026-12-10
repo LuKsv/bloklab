@@ -15,6 +15,15 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
+  <!-- Publikacja jednego pliku .exe bez instalowania .NET (WIN-011): dotnet publish src/BlokLab.WinForms -c Release -r win-x64 -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- Ta sama ikona także w oknie (Form.Icon), nie tylko w pliku .exe. -->
     <EmbeddedResource Include="app.ico" LogicalName="BlokLab.WinForms.app.ico" />

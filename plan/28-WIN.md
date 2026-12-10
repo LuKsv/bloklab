@@ -47,7 +47,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: przycisk Rozwiąż, zakładki z `Solution` (tekst ze wzorami z `RichText`, kroki, wynik w postaci kanonicznej), podświetlanie odwołań na schemacie po najechaniu, komunikaty o błędnym schemacie po polsku (docs/UX.md §7).
   Gotowe, gdy: wynik dla każdego przykładu z `examples/` zgodny z `oczekiwane`; Sprawdź: rozwiązanie przykładu Ogaty.
 
-- [ ] **WIN-011** Wersja 0.1 Forms: plik .exe — M3 — po: WIN-009, WIN-010, WIN-024
+- [x] **WIN-011** Wersja 0.1 Forms: plik .exe — M3 — po: WIN-009, WIN-010, WIN-024
   Zrób: `dotnet publish` jednoplikowy, samodzielny (self-contained, win-x64), zadanie CI wrzuca go jako artefakt, krótka sekcja w docs/DEV.md i README o uruchomieniu (z podaniem, że wymaga Windows).
   Gotowe, gdy: plik .exe uruchamia się na czystym Windows bez instalowania .NET; Sprawdź: uruchom .exe, narysuj i rozwiąż schemat.
 

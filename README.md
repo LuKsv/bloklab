@@ -20,6 +20,8 @@
 
 ### Wersja Windows Forms
 
+Program działa tylko na Windows 64-bit. Gotowy plik `BlokLab.WinForms.exe` (jeden plik, bez instalowania .NET) jest artefaktem zadania CI; własny zbudujesz poleceniem `dotnet publish src/BlokLab.WinForms -c Release -r win-x64 -o publish`.
+
 Przykład Ogaty (07) rozwiązany w oknie Windows Forms, w motywie jasnym i ciemnym (skala ekranu 125%):
 
 | Jasny | Ciemny |

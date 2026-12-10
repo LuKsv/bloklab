@@ -68,6 +68,16 @@ jobs:
           if ($failures.Count -gt 0) { $lines += @('', '### Niezaliczone', '') + $failures }
           $lines -join "`n" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
 
+      - name: Publikacja programu (jeden plik .exe)
+        run: dotnet publish src/BlokLab.WinForms/BlokLab.WinForms.csproj -c Release -r win-x64 -o publish
+
+      - name: Plik .exe jako artefakt
+        uses: actions/upload-artifact@v7
+        with:
+          name: BlokLab-Forms-win-x64
+          path: publish/BlokLab.WinForms.exe
+          if-no-files-found: error
+
       - name: Wyniki testów (TRX)
         if: ${{ !cancelled() && hashFiles('TestResults/**/*.trx') != '' }}
         uses: actions/upload-artifact@v7

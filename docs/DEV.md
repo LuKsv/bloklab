@@ -36,7 +36,7 @@ Agent będzie prosił o zgodę na uruchamianie poleceń w terminalu (`dotnet bui
 Jeśli agent działa w piaskownicy bez internetu (np. Codex), pierwsze `dotnet restore` może wymagać Twojej zgody na dostęp do sieci (pobranie pakietów NuGet).
 
 ## 3a. Wersja Windows Forms (od kroków WIN)
-Wymaga Windows i .NET 10 SDK. Uruchomienie: `dotnet run --project src/BlokLab.WinForms`. Okno testowe ze wzorami (do porównania ze stroną): `dotnet run --project src/BlokLab.WinForms -- --wzory`. Na Linuksie/macOS projekty `*.WinForms*` tylko się kompilują (`EnableWindowsTargeting`), a `dotnet test` pomija ich testy; uruchamia je zadanie CI `windows`. Ikona okna i pliku .exe (`src/BlokLab.WinForms/app.ico`) powstaje z logo strony: `powershell -File tools/winforms-icon.ps1` (po zmianie logo wygeneruj ją ponownie).
+Wymaga Windows i .NET 10 SDK. Uruchomienie: `dotnet run --project src/BlokLab.WinForms`. Okno testowe ze wzorami (do porównania ze stroną): `dotnet run --project src/BlokLab.WinForms -- --wzory`. Na Linuksie/macOS projekty `*.WinForms*` tylko się kompilują (`EnableWindowsTargeting`), a `dotnet test` pomija ich testy; uruchamia je zadanie CI `windows`. Plik .exe (jeden, samodzielny, bez instalowania .NET; tylko Windows 64-bit): `dotnet publish src/BlokLab.WinForms -c Release -r win-x64 -o publish`, wynik `publish/BlokLab.WinForms.exe`; to samo robi zadanie CI `windows` i wrzuca plik jako artefakt „BlokLab-Forms-win-x64”. Ikona okna i pliku .exe (`src/BlokLab.WinForms/app.ico`) powstaje z logo strony: `powershell -File tools/winforms-icon.ps1` (po zmianie logo wygeneruj ją ponownie).
 
 ## 4. Przydatne polecenia
 | Polecenie | Co robi |
