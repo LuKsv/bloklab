@@ -1,0 +1,354 @@
+namespace BlokLab.WinForms
+{
+    partial class MainForm
+    {
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            menuStrip = new System.Windows.Forms.MenuStrip();
+            fileMenu = new System.Windows.Forms.ToolStripMenuItem();
+            newMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            examplesMenu = new System.Windows.Forms.ToolStripMenuItem();
+            fileSeparator = new System.Windows.Forms.ToolStripSeparator();
+            exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            editMenu = new System.Windows.Forms.ToolStripMenuItem();
+            undoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            redoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            viewMenu = new System.Windows.Forms.ToolStripMenuItem();
+            themeMenu = new System.Windows.Forms.ToolStripMenuItem();
+            solutionPanelMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            viewSeparator = new System.Windows.Forms.ToolStripSeparator();
+            expressionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            helpMenu = new System.Windows.Forms.ToolStripMenuItem();
+            aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            toolStrip = new System.Windows.Forms.ToolStrip();
+            undoButton = new System.Windows.Forms.ToolStripButton();
+            redoButton = new System.Windows.Forms.ToolStripButton();
+            toolSeparator = new System.Windows.Forms.ToolStripSeparator();
+            solveButton = new System.Windows.Forms.ToolStripButton();
+            statusStrip = new System.Windows.Forms.StatusStrip();
+            propertiesStatus = new System.Windows.Forms.ToolStripStatusLabel();
+            statusSeparator = new System.Windows.Forms.ToolStripSeparator();
+            stateStatus = new System.Windows.Forms.ToolStripStatusLabel();
+            userStatus = new System.Windows.Forms.ToolStripStatusLabel();
+            body = new BlokLab.WinForms.Controls.FlatSplitContainer();
+            palettePanel = new System.Windows.Forms.FlowLayoutPanel();
+            workspace = new BlokLab.WinForms.Controls.FlatSplitContainer();
+            canvasArea = new System.Windows.Forms.Panel();
+            menuStrip.SuspendLayout();
+            toolStrip.SuspendLayout();
+            statusStrip.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)body).BeginInit();
+            body.Panel1.SuspendLayout();
+            body.Panel2.SuspendLayout();
+            body.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)workspace).BeginInit();
+            workspace.Panel1.SuspendLayout();
+            workspace.SuspendLayout();
+            SuspendLayout();
+            //
+            // menuStrip
+            //
+            menuStrip.AccessibleName = Ui.MenuBarLabel;
+            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, viewMenu, helpMenu });
+            menuStrip.Location = new System.Drawing.Point(0, 0);
+            menuStrip.Name = "menuStrip";
+            menuStrip.Size = new System.Drawing.Size(1024, 24);
+            menuStrip.TabIndex = 0;
+            //
+            // fileMenu
+            //
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newMenuItem, examplesMenu, fileSeparator, exitMenuItem });
+            fileMenu.Name = "fileMenu";
+            fileMenu.Text = Ui.MenuFile;
+            //
+            // newMenuItem
+            //
+            newMenuItem.Name = "newMenuItem";
+            newMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.N;
+            newMenuItem.Text = Ui.MenuNew;
+            newMenuItem.Click += newMenuItem_Click;
+            //
+            // examplesMenu
+            //
+            examplesMenu.Name = "examplesMenu";
+            examplesMenu.Text = Ui.MenuExamples;
+            //
+            // fileSeparator
+            //
+            fileSeparator.Name = "fileSeparator";
+            //
+            // exitMenuItem
+            //
+            exitMenuItem.Name = "exitMenuItem";
+            exitMenuItem.Text = Ui.MenuExit;
+            exitMenuItem.Click += exitMenuItem_Click;
+            //
+            // editMenu
+            //
+            editMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { undoMenuItem, redoMenuItem });
+            editMenu.Name = "editMenu";
+            editMenu.Text = Ui.MenuEdit;
+            //
+            // undoMenuItem
+            //
+            undoMenuItem.Name = "undoMenuItem";
+            undoMenuItem.ShortcutKeyDisplayString = Ui.EditorUndoShortcut;
+            undoMenuItem.Text = Ui.ShortcutUndo;
+            undoMenuItem.Click += undo_Click;
+            //
+            // redoMenuItem
+            //
+            redoMenuItem.Name = "redoMenuItem";
+            redoMenuItem.ShortcutKeyDisplayString = Ui.EditorRedoShortcut;
+            redoMenuItem.Text = Ui.ShortcutRedo;
+            redoMenuItem.Click += redo_Click;
+            //
+            // viewMenu
+            //
+            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, solutionPanelMenuItem, viewSeparator, expressionMenuItem });
+            viewMenu.Name = "viewMenu";
+            viewMenu.Text = Ui.MenuView;
+            //
+            // themeMenu
+            //
+            themeMenu.Name = "themeMenu";
+            themeMenu.Text = Ui.ThemeLabel;
+            //
+            // solutionPanelMenuItem
+            //
+            solutionPanelMenuItem.Checked = true;
+            solutionPanelMenuItem.CheckState = System.Windows.Forms.CheckState.Checked;
+            solutionPanelMenuItem.Name = "solutionPanelMenuItem";
+            solutionPanelMenuItem.Text = Ui.MenuSolutionPanel;
+            solutionPanelMenuItem.Click += solutionPanelMenuItem_Click;
+            //
+            // viewSeparator
+            //
+            viewSeparator.Name = "viewSeparator";
+            //
+            // expressionMenuItem
+            //
+            expressionMenuItem.Name = "expressionMenuItem";
+            expressionMenuItem.Text = Ui.MenuExpression;
+            expressionMenuItem.Click += expressionMenuItem_Click;
+            //
+            // helpMenu
+            //
+            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { aboutMenuItem });
+            helpMenu.Name = "helpMenu";
+            helpMenu.Text = Ui.MenuHelpWindows;
+            //
+            // aboutMenuItem
+            //
+            aboutMenuItem.Name = "aboutMenuItem";
+            aboutMenuItem.Text = Ui.MenuAbout;
+            aboutMenuItem.Click += aboutMenuItem_Click;
+            //
+            // toolStrip
+            //
+            toolStrip.AccessibleName = Ui.ToolbarLabel;
+            toolStrip.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
+            toolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { undoButton, redoButton, toolSeparator, solveButton });
+            toolStrip.Location = new System.Drawing.Point(0, 24);
+            toolStrip.Name = "toolStrip";
+            toolStrip.Size = new System.Drawing.Size(1024, 25);
+            toolStrip.TabIndex = 1;
+            //
+            // undoButton
+            //
+            undoButton.AccessibleName = Ui.ShortcutUndo;
+            undoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            undoButton.Name = "undoButton";
+            undoButton.Text = Ui.ShortcutUndo;
+            undoButton.Click += undo_Click;
+            //
+            // redoButton
+            //
+            redoButton.AccessibleName = Ui.ShortcutRedo;
+            redoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            redoButton.Name = "redoButton";
+            redoButton.Text = Ui.ShortcutRedo;
+            redoButton.Click += redo_Click;
+            //
+            // toolSeparator
+            //
+            toolSeparator.Name = "toolSeparator";
+            //
+            // solveButton
+            //
+            solveButton.AccessibleName = Ui.EditorSolve;
+            solveButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            solveButton.Name = "solveButton";
+            solveButton.Text = Ui.EditorSolve;
+            solveButton.Click += solveButton_Click;
+            //
+            // statusStrip
+            //
+            statusStrip.AccessibleName = Ui.StatusBarLabel;
+            statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { propertiesStatus, statusSeparator, stateStatus, userStatus });
+            statusStrip.Location = new System.Drawing.Point(0, 678);
+            statusStrip.Name = "statusStrip";
+            statusStrip.SizingGrip = false;
+            statusStrip.Size = new System.Drawing.Size(1024, 22);
+            statusStrip.TabIndex = 2;
+            //
+            // propertiesStatus
+            //
+            propertiesStatus.Name = "propertiesStatus";
+            propertiesStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // statusSeparator
+            //
+            statusSeparator.Name = "statusSeparator";
+            //
+            // stateStatus
+            //
+            stateStatus.Name = "stateStatus";
+            stateStatus.Spring = true;
+            stateStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // userStatus
+            //
+            userStatus.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            userStatus.Name = "userStatus";
+            userStatus.Visible = false;
+            //
+            // body
+            //
+            body.AccessibleName = Ui.WindowLayoutLabel;
+            body.Dock = System.Windows.Forms.DockStyle.Fill;
+            body.FixedPanel = System.Windows.Forms.FixedPanel.Panel1;
+            body.Location = new System.Drawing.Point(0, 49);
+            body.Name = "body";
+            body.Panel1Shade = BlokLab.WinForms.Controls.PanelShade.Surface;
+            body.Panel2Shade = BlokLab.WinForms.Controls.PanelShade.Bg;
+            //
+            // body.Panel1
+            //
+            body.Panel1.AccessibleName = Ui.EditorPaletteLabel;
+            body.Panel1.Controls.Add(palettePanel);
+            //
+            // body.Panel2
+            //
+            body.Panel2.AccessibleName = Ui.WindowLayoutLabel;
+            body.Panel2.Controls.Add(workspace);
+            body.Size = new System.Drawing.Size(1024, 629);
+            body.SplitterDistance = 104;
+            body.TabIndex = 3;
+            //
+            // palettePanel
+            //
+            palettePanel.AccessibleName = Ui.EditorPaletteLabel;
+            palettePanel.AccessibleRole = System.Windows.Forms.AccessibleRole.ToolBar;
+            palettePanel.AutoScroll = true;
+            palettePanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            palettePanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
+            palettePanel.Location = new System.Drawing.Point(0, 0);
+            palettePanel.Name = "palettePanel";
+            palettePanel.Size = new System.Drawing.Size(104, 629);
+            palettePanel.TabIndex = 0;
+            palettePanel.WrapContents = false;
+            //
+            // workspace
+            //
+            workspace.AccessibleName = Ui.WindowLayoutLabel;
+            workspace.Dock = System.Windows.Forms.DockStyle.Fill;
+            workspace.FixedPanel = System.Windows.Forms.FixedPanel.Panel2;
+            workspace.Location = new System.Drawing.Point(0, 0);
+            workspace.Name = "workspace";
+            workspace.Panel1Shade = BlokLab.WinForms.Controls.PanelShade.Surface;
+            workspace.Panel2Shade = BlokLab.WinForms.Controls.PanelShade.Surface;
+            //
+            // workspace.Panel1
+            //
+            workspace.Panel1.AccessibleName = Ui.EditorCanvasLabel;
+            workspace.Panel1.Controls.Add(canvasArea);
+            //
+            // workspace.Panel2
+            //
+            workspace.Panel2.AccessibleName = Ui.EditorSolutionLabel;
+            workspace.Size = new System.Drawing.Size(916, 629);
+            workspace.SplitterDistance = 552;
+            workspace.TabIndex = 0;
+            //
+            // canvasArea
+            //
+            canvasArea.AccessibleName = Ui.EditorCanvasLabel;
+            canvasArea.AccessibleRole = System.Windows.Forms.AccessibleRole.Pane;
+            canvasArea.Dock = System.Windows.Forms.DockStyle.Fill;
+            canvasArea.Location = new System.Drawing.Point(0, 0);
+            canvasArea.Name = "canvasArea";
+            canvasArea.Size = new System.Drawing.Size(552, 629);
+            canvasArea.TabIndex = 0;
+            //
+            // MainForm
+            //
+            AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            ClientSize = new System.Drawing.Size(1024, 700);
+            Controls.Add(body);
+            Controls.Add(statusStrip);
+            Controls.Add(toolStrip);
+            Controls.Add(menuStrip);
+            MainMenuStrip = menuStrip;
+            MinimumSize = new System.Drawing.Size(640, 480);
+            Name = "MainForm";
+            StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            Text = Ui.AppName;
+            menuStrip.ResumeLayout(false);
+            menuStrip.PerformLayout();
+            toolStrip.ResumeLayout(false);
+            toolStrip.PerformLayout();
+            statusStrip.ResumeLayout(false);
+            statusStrip.PerformLayout();
+            body.Panel1.ResumeLayout(false);
+            body.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)body).EndInit();
+            body.ResumeLayout(false);
+            workspace.Panel1.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)workspace).EndInit();
+            workspace.ResumeLayout(false);
+            ResumeLayout(false);
+            PerformLayout();
+        }
+
+        #endregion
+
+        private System.Windows.Forms.MenuStrip menuStrip;
+        private System.Windows.Forms.ToolStripMenuItem fileMenu;
+        private System.Windows.Forms.ToolStripMenuItem newMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem examplesMenu;
+        private System.Windows.Forms.ToolStripSeparator fileSeparator;
+        private System.Windows.Forms.ToolStripMenuItem exitMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem editMenu;
+        private System.Windows.Forms.ToolStripMenuItem undoMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem redoMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem viewMenu;
+        private System.Windows.Forms.ToolStripMenuItem themeMenu;
+        private System.Windows.Forms.ToolStripMenuItem solutionPanelMenuItem;
+        private System.Windows.Forms.ToolStripSeparator viewSeparator;
+        private System.Windows.Forms.ToolStripMenuItem expressionMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem helpMenu;
+        private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
+        private System.Windows.Forms.ToolStrip toolStrip;
+        private System.Windows.Forms.ToolStripButton undoButton;
+        private System.Windows.Forms.ToolStripButton redoButton;
+        private System.Windows.Forms.ToolStripSeparator toolSeparator;
+        private System.Windows.Forms.ToolStripButton solveButton;
+        private System.Windows.Forms.StatusStrip statusStrip;
+        private System.Windows.Forms.ToolStripStatusLabel propertiesStatus;
+        private System.Windows.Forms.ToolStripSeparator statusSeparator;
+        private System.Windows.Forms.ToolStripStatusLabel stateStatus;
+        private System.Windows.Forms.ToolStripStatusLabel userStatus;
+        private BlokLab.WinForms.Controls.FlatSplitContainer body;
+        private System.Windows.Forms.FlowLayoutPanel palettePanel;
+        private BlokLab.WinForms.Controls.FlatSplitContainer workspace;
+        private System.Windows.Forms.Panel canvasArea;
+    }
+}

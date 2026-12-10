@@ -16,7 +16,7 @@ namespace BlokLab.WinForms;
 /// between the panels. It holds the one <see cref="EditorState"/> (WIN-002) and remembers its size, position, panel
 /// widths and theme (docs/UX.md §9.3).
 /// </summary>
-public sealed class MainForm : Form
+public sealed partial class MainForm : Form
 {
     /// <summary>The palette width at 96 DPI when nothing is remembered.</summary>
     public const int DefaultPaletteWidth = 104;
@@ -26,17 +26,6 @@ public sealed class MainForm : Form
 
     private static readonly Size DefaultClientSize = new(1024, 700);
 
-    private readonly MenuStrip _menu;
-    private readonly ToolStripMenuItem _themeMenu;
-    private readonly ToolStripMenuItem _undoMenuItem;
-    private readonly ToolStripMenuItem _redoMenuItem;
-    private readonly ToolStripMenuItem _solutionPanelMenuItem;
-    private readonly ToolStripButton _undoButton;
-    private readonly ToolStripButton _redoButton;
-    private readonly ToolStripButton _solveButton;
-    private readonly ToolStripStatusLabel _propertiesStatus;
-    private readonly ToolStripStatusLabel _stateStatus;
-    private readonly ToolStripStatusLabel _userStatus;
     private string? _userName;
     private readonly Func<bool> _systemPrefersDark;
     private readonly WindowSettingsStore? _settings;
@@ -57,105 +46,36 @@ public sealed class MainForm : Form
         _systemPrefersDark = systemPrefersDark;
         _settings = settings;
         Editor = new EditorState(Ui.EditorTexts);
-        SuspendLayout();
-        Text = Ui.AppName;
-        Icon = AppIcon.Load();
         Font = new Font(Theme.UiFontFamily, 9F);
 
-        // Sizes below are at 96 DPI (100%); Windows Forms scales them to the monitor (PerMonitorV2).
-        AutoScaleDimensions = new SizeF(96F, 96F);
-        AutoScaleMode = AutoScaleMode.Dpi;
-        StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(640, 480);
-        ClientSize = DefaultClientSize;
+        // The layout of the window (menu, tool bar, panels, status bar) is in MainForm.Designer.cs, as made by the
+        // Visual Studio designer; sizes there are at 96 DPI and Windows Forms scales them to the monitor (PerMonitorV2).
+        InitializeComponent();
+        SuspendLayout();
+        Icon = AppIcon.Load();
 
-        // Menu: Plik / Edycja / Widok / Pomoc.
-        _themeMenu = new ToolStripMenuItem(Ui.ThemeLabel);
+        // What depends on the DPI, the theme or the editor is set here.
         foreach (ThemeMode mode in Enum.GetValues<ThemeMode>())
         {
-            _themeMenu.DropDownItems.Add(new ToolStripMenuItem(ThemeName(mode), image: null, (_, _) => ThemeMode = mode) { Tag = mode });
+            themeMenu.DropDownItems.Add(new ToolStripMenuItem(ThemeName(mode), image: null, (_, _) => ThemeMode = mode) { Tag = mode });
         }
 
-        _undoMenuItem = new ToolStripMenuItem(Ui.ShortcutUndo, image: null, (_, _) => Editor.Undo()) { ShortcutKeyDisplayString = Ui.EditorUndoShortcut };
-        _redoMenuItem = new ToolStripMenuItem(Ui.ShortcutRedo, image: null, (_, _) => Editor.Redo()) { ShortcutKeyDisplayString = Ui.EditorRedoShortcut };
-        _solutionPanelMenuItem = new ToolStripMenuItem(Ui.MenuSolutionPanel, image: null, (_, _) => SolutionCollapsed = !SolutionCollapsed) { Checked = true };
-        _menu = new MenuStrip { AccessibleName = Ui.MenuBarLabel };
-        _menu.Items.Add(new ToolStripMenuItem(Ui.MenuFile, image: null,
-            new ToolStripMenuItem(Ui.MenuNew, image: null, (_, _) => NewDiagram()) { ShortcutKeys = Keys.Control | Keys.N },
-            BuildExamplesMenu(),
-            new ToolStripSeparator(),
-            new ToolStripMenuItem(Ui.MenuExit, image: null, (_, _) => Close())));
-        _menu.Items.Add(new ToolStripMenuItem(Ui.MenuEdit, image: null, _undoMenuItem, _redoMenuItem));
-        _menu.Items.Add(new ToolStripMenuItem(Ui.MenuView, image: null,
-            _themeMenu,
-            _solutionPanelMenuItem,
-            new ToolStripSeparator(),
-            new ToolStripMenuItem(Ui.MenuExpression, image: null, (_, _) => ShowExpressionWindow())));
-        _menu.Items.Add(new ToolStripMenuItem(Ui.MenuHelpWindows, image: null,
-            new ToolStripMenuItem(Ui.MenuAbout, image: null, (_, _) => MessageBox.Show(this, Ui.AboutLead, Ui.AboutHeading))));
-        MainMenuStrip = _menu;
+        FillExamplesMenu();
+        solveButton.Tag = ThemeRenderer.PrimaryItem;
+        solveButton.Margin = new Padding(Theme.Space(2), 2, Theme.Space(2), 2);
+        solveButton.Padding = new Padding(Theme.Space(3), Theme.Space(1), Theme.Space(3), Theme.Space(1));
+        toolStrip.Padding = new Padding(Theme.Space(2), Theme.Space(1), Theme.Space(2), Theme.Space(1));
+        palettePanel.Padding = new Padding(Theme.Space(2));
+        FillPalette();
 
-        // Tool bar: undo, redo and the main action in the accent colour.
-        _undoButton = new ToolStripButton(Ui.ShortcutUndo, image: null, (_, _) => Editor.Undo()) { AccessibleName = Ui.ShortcutUndo };
-        _redoButton = new ToolStripButton(Ui.ShortcutRedo, image: null, (_, _) => Editor.Redo()) { AccessibleName = Ui.ShortcutRedo };
-        _solveButton = new ToolStripButton(Ui.EditorSolve, image: null, (_, _) => Solve())
-        {
-            Tag = ThemeRenderer.PrimaryItem,
-            AccessibleName = Ui.EditorSolve,
-            Margin = new Padding(Theme.Space(2), 2, Theme.Space(2), 2),
-            Padding = new Padding(Theme.Space(3), Theme.Space(1), Theme.Space(3), Theme.Space(1)),
-        };
-        Toolbar = new ToolStrip
-        {
-            AccessibleName = Ui.ToolbarLabel,
-            GripStyle = ToolStripGripStyle.Hidden,
-            Padding = new Padding(Theme.Space(2), Theme.Space(1), Theme.Space(2), Theme.Space(1)),
-        };
-        Toolbar.Items.AddRange([_undoButton, _redoButton, new ToolStripSeparator(), _solveButton]);
-
-        // Body: palette | (canvas | solution).
-        PalettePanel = BuildPalette();
-        CanvasArea = new Panel { Dock = DockStyle.Fill, AccessibleName = Ui.EditorCanvasLabel, AccessibleRole = AccessibleRole.Pane };
+        // The canvas, the properties bar and the solution panel need the editor state, so they are made here.
         Canvas = new DiagramCanvas(Editor) { Dock = DockStyle.Fill };
-        CanvasArea.Controls.Add(Canvas);
+        canvasArea.Controls.Add(Canvas);
         Properties = new PropertiesBar(Editor) { Dock = DockStyle.Bottom };
-        CanvasArea.Controls.Add(Properties);
+        canvasArea.Controls.Add(Properties);
         Solutions = new SolutionState(Editor, Ui.EditorTexts);
         SolutionPanel = new Solving.SolutionPanel(Editor, Solutions, WindowsClipboard.SetText) { Dock = DockStyle.Fill };
-
-        Body = new FlatSplitContainer(p => p.Surface, p => p.Bg)
-        {
-            Dock = DockStyle.Fill,
-            FixedPanel = FixedPanel.Panel1,
-            AccessibleName = Ui.WindowLayoutLabel,
-        };
-        Workspace = new FlatSplitContainer(p => p.Surface, p => p.Surface)
-        {
-            Dock = DockStyle.Fill,
-            FixedPanel = FixedPanel.Panel2,
-            AccessibleName = Ui.WindowLayoutLabel,
-        };
-        Body.Panel1.AccessibleName = Ui.EditorPaletteLabel;
-        Body.Panel2.AccessibleName = Ui.WindowLayoutLabel;
-        Workspace.Panel1.AccessibleName = Ui.EditorCanvasLabel;
-        Workspace.Panel2.AccessibleName = Ui.EditorSolutionLabel;
-        Body.Panel1.Controls.Add(PalettePanel);
-        Body.Panel2.Controls.Add(Workspace);
-        Workspace.Panel1.Controls.Add(CanvasArea);
-        Workspace.Panel2.Controls.Add(SolutionPanel);
-
-        // Status bar: properties of the selection and the state of the diagram.
-        _propertiesStatus = new ToolStripStatusLabel { TextAlign = ContentAlignment.MiddleLeft };
-        _stateStatus = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
-        StatusBar = new StatusStrip { AccessibleName = Ui.StatusBarLabel, SizingGrip = false };
-        _userStatus = new ToolStripStatusLabel { Alignment = ToolStripItemAlignment.Right, Visible = false };
-        StatusBar.Items.AddRange([_propertiesStatus, new ToolStripSeparator(), _stateStatus, _userStatus]);
-
-        // Docking: the filling control first, the edges after it.
-        Controls.Add(Body);
-        Controls.Add(StatusBar);
-        Controls.Add(Toolbar);
-        Controls.Add(_menu);
+        workspace.Panel2.Controls.Add(SolutionPanel);
         ResumeLayout(performLayout: false);
         PerformLayout();
 
@@ -271,7 +191,7 @@ public sealed class MainForm : Form
     private void ShowNotice(string message)
     {
         LastNotice = message;
-        _stateStatus.Text = message;
+        stateStatus.Text = message;
     }
 
     /// <summary>Raised after „Rozwiąż” (or Ctrl+Enter) has solved the diagram.</summary>
@@ -294,10 +214,10 @@ public sealed class MainForm : Form
     public ThemePalette Palette { get; private set; } = Theme.Light;
 
     /// <summary>The tool bar under the menu.</summary>
-    public ToolStrip Toolbar { get; }
+    public ToolStrip Toolbar => toolStrip;
 
     /// <summary>The status bar at the bottom.</summary>
-    public StatusStrip StatusBar { get; }
+    public StatusStrip StatusBar => statusStrip;
 
     /// <summary>The logged-in user shown at the right end of the status bar; null hides it.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
@@ -307,22 +227,22 @@ public sealed class MainForm : Form
         set
         {
             _userName = value;
-            _userStatus.Text = value is null ? string.Empty : string.Format(Ui.AccountStatusFormat, value);
-            _userStatus.Visible = value is not null;
+            userStatus.Text = value is null ? string.Empty : string.Format(Ui.AccountStatusFormat, value);
+            userStatus.Visible = value is not null;
         }
     }
 
     /// <summary>The splitter between the palette and the rest.</summary>
-    public FlatSplitContainer Body { get; }
+    public FlatSplitContainer Body => body;
 
     /// <summary>The splitter between the canvas and the solution panel.</summary>
-    public FlatSplitContainer Workspace { get; }
+    public FlatSplitContainer Workspace => workspace;
 
     /// <summary>The palette with the element tools.</summary>
-    public FlowLayoutPanel PalettePanel { get; }
+    public FlowLayoutPanel PalettePanel => palettePanel;
 
     /// <summary>The area of the canvas (the canvas itself comes in WIN-005).</summary>
-    public Panel CanvasArea { get; }
+    public Panel CanvasArea => canvasArea;
 
     /// <summary>The properties of the selected element, under the canvas.</summary>
     public PropertiesBar Properties { get; }
@@ -354,16 +274,16 @@ public sealed class MainForm : Form
     public IReadOnlyList<PaletteTool> PaletteTools => [.. PalettePanel.Controls.OfType<PaletteTool>()];
 
     /// <summary>„Rozwiąż” in the tool bar.</summary>
-    internal ToolStripButton SolveButton => _solveButton;
+    internal ToolStripButton SolveButton => solveButton;
 
     /// <summary>„Cofnij” in the tool bar.</summary>
-    internal ToolStripButton UndoButton => _undoButton;
+    internal ToolStripButton UndoButton => undoButton;
 
     /// <summary>The menu items of View → Theme, in the order System, Light, Dark.</summary>
-    internal IReadOnlyList<ToolStripMenuItem> ThemeMenuItems => _themeMenu.DropDownItems.OfType<ToolStripMenuItem>().ToList();
+    internal IReadOnlyList<ToolStripMenuItem> ThemeMenuItems => themeMenu.DropDownItems.OfType<ToolStripMenuItem>().ToList();
 
     /// <summary>The texts of the status bar: properties and state.</summary>
-    internal (string Properties, string State) StatusTexts => (_propertiesStatus.Text ?? "", _stateStatus.Text ?? "");
+    internal (string Properties, string State) StatusTexts => (propertiesStatus.Text ?? "", stateStatus.Text ?? "");
 
     /// <summary>The width of the palette in pixels.</summary>
     public int PaletteWidth => Body.SplitterDistance;
@@ -379,7 +299,7 @@ public sealed class MainForm : Form
         set
         {
             Workspace.Panel2Collapsed = value;
-            _solutionPanelMenuItem.Checked = !value;
+            solutionPanelMenuItem.Checked = !value;
         }
     }
 
@@ -450,18 +370,10 @@ public sealed class MainForm : Form
 
     private int DeviceToLogical(int pixels) => (int)Math.Round(pixels * 96.0 / DeviceDpi);
 
-    private FlowLayoutPanel BuildPalette()
+    // The panel itself is in the designer; its heading and the tools are added here (they need the editor).
+    private void FillPalette()
     {
-        var palette = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            FlowDirection = FlowDirection.TopDown,
-            WrapContents = false,
-            AutoScroll = true,
-            Padding = new Padding(Theme.Space(2)),
-            AccessibleName = Ui.EditorPaletteLabel,
-            AccessibleRole = AccessibleRole.ToolBar,
-        };
+        FlowLayoutPanel palette = palettePanel;
         palette.Controls.Add(new Label
         {
             Text = Ui.EditorPaletteLabel,
@@ -492,10 +404,24 @@ public sealed class MainForm : Form
             tips.SetToolTip(button, hint);
             palette.Controls.Add(button);
         }
-
-        return palette;
     }
 
+
+    private void newMenuItem_Click(object? sender, EventArgs e) => NewDiagram();
+
+    private void exitMenuItem_Click(object? sender, EventArgs e) => Close();
+
+    private void undo_Click(object? sender, EventArgs e) => Editor.Undo();
+
+    private void redo_Click(object? sender, EventArgs e) => Editor.Redo();
+
+    private void solveButton_Click(object? sender, EventArgs e) => Solve();
+
+    private void solutionPanelMenuItem_Click(object? sender, EventArgs e) => SolutionCollapsed = !SolutionCollapsed;
+
+    private void expressionMenuItem_Click(object? sender, EventArgs e) => ShowExpressionWindow();
+
+    private void aboutMenuItem_Click(object? sender, EventArgs e) => MessageBox.Show(this, Ui.AboutLead, Ui.AboutHeading);
 
     private void NewDiagram()
     {
@@ -506,16 +432,14 @@ public sealed class MainForm : Form
     }
 
     // Plik → Przykłady: the examples of the website; opening one fits it into the canvas.
-    private ToolStripMenuItem BuildExamplesMenu()
+    private void FillExamplesMenu()
     {
-        var menu = new ToolStripMenuItem(Ui.MenuExamples);
+        ToolStripMenuItem menu = examplesMenu;
         foreach (string file in ExampleFiles.FileNames)
         {
             string title = ExampleFiles.Title(file).Replace("&", "&&", StringComparison.Ordinal);
             menu.DropDownItems.Add(new ToolStripMenuItem(title, image: null, (_, _) => OpenExample(file)) { Tag = file });
         }
-
-        return menu;
     }
 
     /// <summary>Opens the example <paramref name="fileName"/> (undoable, like „Otwórz przykład” on the website).</summary>
@@ -546,19 +470,19 @@ public sealed class MainForm : Form
             tool.Checked = tool.Tool == Editor.Tool;
         }
 
-        _undoButton.Enabled = _undoMenuItem.Enabled = Editor.CanUndo;
-        _redoButton.Enabled = _redoMenuItem.Enabled = Editor.CanRedo;
-        _undoButton.ToolTipText = Editor.CanUndo
+        undoButton.Enabled = undoMenuItem.Enabled = Editor.CanUndo;
+        redoButton.Enabled = redoMenuItem.Enabled = Editor.CanRedo;
+        undoButton.ToolTipText = Editor.CanUndo
             ? string.Format(Ui.EditorUndoTooltip, Editor.UndoDescription, Ui.EditorUndoShortcut)
             : string.Format(Ui.EditorUndoUnavailable, Ui.EditorUndoShortcut);
-        _redoButton.ToolTipText = Editor.CanRedo
+        redoButton.ToolTipText = Editor.CanRedo
             ? string.Format(Ui.EditorRedoTooltip, Editor.RedoDescription, Ui.EditorRedoShortcut, Ui.EditorRedoShiftShortcut)
             : string.Format(Ui.EditorRedoUnavailable, Ui.EditorRedoShortcut, Ui.EditorRedoShiftShortcut);
 
         int errors = diagram.Elements.IsEmpty ? 0 : DiagramValidator.Validate(diagram).Count(issue => issue.Severity == IssueSeverity.Error);
         bool canSolve = !diagram.Elements.IsEmpty && errors == 0;
-        _solveButton.Enabled = canSolve;
-        _solveButton.ToolTipText = diagram.Elements.IsEmpty
+        solveButton.Enabled = canSolve;
+        solveButton.ToolTipText = diagram.Elements.IsEmpty
             ? Ui.EditorSolveNeedsDiagram
             : canSolve ? Ui.EditorSolveShortcut : string.Format(Ui.EditorIssuesCount, errors);
 
@@ -568,8 +492,8 @@ public sealed class MainForm : Form
         string state = diagram.Elements.IsEmpty ? Ui.EditorStatusEmpty
             : errors > 0 ? string.Format(Ui.EditorIssuesCount, errors)
             : Ui.EditorStatusOk;
-        _propertiesStatus.Text = string.Format(Ui.StatusLine, Ui.EditorPropertiesLabel, selected);
-        _stateStatus.Text = string.Format(Ui.StatusLine, Ui.EditorStatusLabel, state);
+        propertiesStatus.Text = string.Format(Ui.StatusLine, Ui.EditorPropertiesLabel, selected);
+        stateStatus.Text = string.Format(Ui.StatusLine, Ui.EditorStatusLabel, state);
     }
 
     private void ApplyTheme()

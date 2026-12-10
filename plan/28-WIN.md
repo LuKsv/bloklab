@@ -126,7 +126,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: formularz `LoginForm` z plikiem `LoginForm.Designer.cs`: zakładki „Zaloguj” i „Załóż konto”, pola login, hasło, powtórz hasło, komunikaty błędów po polsku obok pól, Enter zatwierdza, ostatni login podpowiadany. `Program.Main`: `LoginForm` → `StartForm` → `MainForm`; zalogowany użytkownik widoczny w pasku stanu okna głównego.
   Gotowe, gdy: testy logiki okna bez wyświetlania (założenie konta, logowanie, błędne hasło, powtórzone hasło inne niż hasło); lista kontrolna docs/UX.md §9.5. Sprawdź: uruchom okno, załóż konto, zaloguj się, wybierz „Schematy blokowe”.
 
-- [ ] **WIN-030** Okno główne w projektancie (MainForm.Designer.cs) — M7 — po: WIN-029
+- [x] **WIN-030** Okno główne w projektancie (MainForm.Designer.cs) — M7 — po: WIN-029
   Zrób: przepisz budowanie `MainForm` z kodu na `MainForm.Designer.cs` (`InitializeComponent`): menu, paski narzędzi, panele i podział okna, listę elementów, okno właściwości, zakładki rozwiązania, pasek stanu; płótno `DiagramCanvas` i panele rysowane w kodzie zostają kontrolkami umieszczonymi w projektancie. Napisy tylko z `Ui.cs`, motyw (WIN-021) stosowany w kodzie. Zachowanie i skróty bez zmian; właściwości publiczne spoza projektanta z `[DesignerSerializationVisibility(Hidden)]`.
   Gotowe, gdy: wszystkie testy WinForms zielone bez zmian oczekiwań, `MainForm.cs` nie tworzy kontrolek (tylko zachowanie), brak literałów tekstu w kodzie. Sprawdź: w Visual Studio `MainForm.cs` otwiera się w projektancie, a F5 pokazuje to samo okno co przed zmianą.
 

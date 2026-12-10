@@ -8,8 +8,16 @@ namespace BlokLab.WinForms.Controls;
 /// </summary>
 public sealed class FlatSplitContainer : SplitContainer, IThemed
 {
-    private readonly Func<ThemePalette, Color> _panel1Color;
-    private readonly Func<ThemePalette, Color> _panel2Color;
+    private Func<ThemePalette, Color> _panel1Color;
+    private Func<ThemePalette, Color> _panel2Color;
+    private PanelShade _panel1Shade = PanelShade.Surface;
+    private PanelShade _panel2Shade = PanelShade.Bg;
+
+    /// <summary>A splitter for the form designer: the first panel in the surface colour, the second in the background colour.</summary>
+    public FlatSplitContainer()
+        : this(palette => palette.Surface, palette => palette.Bg)
+    {
+    }
 
     /// <summary>A splitter whose panels are coloured by <paramref name="panel1Color"/> and <paramref name="panel2Color"/>.</summary>
     public FlatSplitContainer(Func<ThemePalette, Color> panel1Color, Func<ThemePalette, Color> panel2Color)
@@ -21,6 +29,33 @@ public sealed class FlatSplitContainer : SplitContainer, IThemed
         TabStop = false;
         SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
     }
+
+    /// <summary>Which theme colour the first panel takes (settable in the form designer).</summary>
+    [System.ComponentModel.DefaultValue(PanelShade.Surface)]
+    public PanelShade Panel1Shade
+    {
+        get => _panel1Shade;
+        set
+        {
+            _panel1Shade = value;
+            _panel1Color = ColorOf(value);
+        }
+    }
+
+    /// <summary>Which theme colour the second panel takes (settable in the form designer).</summary>
+    [System.ComponentModel.DefaultValue(PanelShade.Bg)]
+    public PanelShade Panel2Shade
+    {
+        get => _panel2Shade;
+        set
+        {
+            _panel2Shade = value;
+            _panel2Color = ColorOf(value);
+        }
+    }
+
+    private static Func<ThemePalette, Color> ColorOf(PanelShade shade) =>
+        shade == PanelShade.Surface ? palette => palette.Surface : palette => palette.Bg;
 
     /// <summary>The colour of the splitter line.</summary>
     public Color LineColor { get; private set; } = Theme.Light.Border;
