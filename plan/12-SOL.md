@@ -60,7 +60,7 @@ Projekt: `src/BlokLab.Web` (`Components/Solution`), `SolutionState` w czystym C#
   Zrób: przełącznik „Tryb nauki”: kroki ukryte, odsłaniane pojedynczo przyciskiem „Pokaż następny krok”.
   Gotowe, gdy: test bUnit.
 
-- [ ] **SOL-015** Zakładka Liczbowo — M6 — po: NUM-008, NUM-010, SOL-005
+- [x] **SOL-015** Zakładka Liczbowo — M6 — po: NUM-008, NUM-010, SOL-005
   Zrób: panel wartości (NUM-001), wynik po podstawieniu, bieguny i zera, stabilność, wykres odpowiedzi skokowej i mapa biegunów.
   Gotowe, gdy: test bUnit. Sprawdź: przykład 12, zmień K_p.
 

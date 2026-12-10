@@ -1,0 +1,119 @@
+@using BlokLab.Algebra
+@using BlokLab.Algebra.Display
+@using BlokLab.Engine.Diagrams
+@using BlokLab.Engine.Numeric
+@using BlokLab.Web.Components.Charts
+@inject EditorState Editor
+
+<section class="numeric-tab" aria-label="@Ui.SolutionTabNumeric">
+    <section class="numeric-values" aria-labelledby="numeric-values-title">
+        <h3 id="numeric-values-title">@Ui.NumericValuesTitle</h3>
+        <ul class="numeric-value-list">
+            @foreach (ValueEntry entry in _panel.Entries)
+            {
+                <li class="numeric-value" data-name="@entry.Name">
+                    <label for="@($"numeric-value-{entry.Name}")">@entry.Name =</label>
+                    <input id="@($"numeric-value-{entry.Name}")" class="numeric-value-input" type="text" value="@entry.Text" placeholder="@Ui.NumericValueHint"
+                           aria-invalid="@(entry.Error is null ? "false" : "true")" @onchange="args => SetValue(entry.Name, args.Value?.ToString() ?? string.Empty)" />
+                    @if (entry.Error is not null)
+                    {
+                        <span class="numeric-value-error" role="alert">@entry.Error</span>
+                    }
+                    else
+                    {
+                        <span class="numeric-value-status">@(entry.HasValue ? Ui.NumericValueOk : Ui.NumericValueStaysSymbol)</span>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+
+    @if (_transfer is { } transfer)
+    {
+        @if (transfer.Equation is MathNode equation)
+        {
+            <section class="numeric-result" aria-labelledby="numeric-result-title">
+                <h3 id="numeric-result-title">@Ui.NumericResultTitle (@Pair)</h3>
+                <MathView Node="equation" Block="true" Copyable="true" />
+            </section>
+        }
+        else
+        {
+            <p class="numeric-message" role="status">@transfer.Message</p>
+        }
+
+        @if (transfer.Substituted is not null && transfer.RemainingSymbols.Count > 0)
+        {
+            <p class="numeric-message" role="status">@string.Format(Ui.NumericNeedsValues, string.Join(", ", transfer.RemainingSymbols.Select(symbol => symbol.Name)))</p>
+        }
+        else if (transfer.Substituted is { } substituted && transfer.PolesAndZeros is { } roots && _stability is { } stability && _gain is { } gain)
+        {
+            <section class="numeric-roots" aria-labelledby="numeric-roots-title">
+                <h3 id="numeric-roots-title">@Ui.NumericPolesTitle / @Ui.NumericZerosTitle</h3>
+                <p class="numeric-poles"><strong>@Ui.NumericPolesTitle:</strong> @(roots.PoleTexts.IsEmpty ? Ui.NumericNone : string.Join("; ", roots.PoleTexts))</p>
+                <p class="numeric-zeros"><strong>@Ui.NumericZerosTitle:</strong> @(roots.ZeroTexts.IsEmpty ? Ui.NumericNone : string.Join("; ", roots.ZeroTexts))</p>
+                @foreach (string warning in roots.Warnings)
+                {
+                    <p class="numeric-warning" role="status">@warning</p>
+                }
+            </section>
+            <section class="numeric-stability" aria-labelledby="numeric-stability-title">
+                <h3 id="numeric-stability-title">@Ui.NumericStabilityTitle</h3>
+                <p class="numeric-verdict numeric-@stability.Verdict.ToString().ToLowerInvariant()">@stability.Explanation</p>
+                <p class="numeric-gain"><strong>@Ui.NumericGainTitle:</strong> @(gain.Value is { } value ? ChartTicks.Label(Math.Round(value.ToDouble(), 4), 0.0001) : Ui.NumericGainInfinite)</p>
+            </section>
+            <section class="numeric-plots" aria-labelledby="numeric-plots-title">
+                <h3 id="numeric-plots-title">@Ui.NumericPlotsTitle</h3>
+                <StepResponseChart Transfer="substituted" />
+                <PoleZeroMap Roots="roots" />
+            </section>
+        }
+    }
+</section>
+
+@code {
+    private ValuePanel _panel = ValuePanel.Of(Diagram.Empty);
+    private SubstitutedTransfer? _transfer;
+    private Stability? _stability;
+    private StaticGain? _gain;
+
+    /// <summary>The diagram whose values are shown and edited (the one in the editor).</summary>
+    [Parameter, EditorRequired]
+    public Diagram Diagram { get; set; } = default!;
+
+    /// <summary>Name of the input of the transfer.</summary>
+    [Parameter, EditorRequired]
+    public string InputName { get; set; } = string.Empty;
+
+    /// <summary>Name of the output of the transfer.</summary>
+    [Parameter, EditorRequired]
+    public string OutputName { get; set; } = string.Empty;
+
+    private string Pair => $"{OutputName}/{InputName}";
+
+    protected override void OnParametersSet()
+    {
+        _panel = ValuePanel.Of(Diagram);
+        _stability = null;
+        _gain = null;
+        try
+        {
+            _transfer = _panel.Entries.Any(entry => entry.Error is not null) ? null : SubstitutedTransfer.Of(Diagram, InputName, OutputName);
+        }
+        catch (Exception exception) when (exception is FormatException or DiagramException)
+        {
+            _transfer = null;
+        }
+
+        if (_transfer?.Substituted is { } substituted && _transfer.RemainingSymbols.Count == 0 && _transfer.PolesAndZeros is { } roots)
+        {
+            _stability = Stability.Of(roots);
+            _gain = StaticGain.Of(substituted);
+        }
+    }
+
+    private void SetValue(string name, string text)
+    {
+        Editor.Apply(diagram => ValuePanel.SetText(diagram, name, text), Ui.NumericValueChange);
+    }
+}

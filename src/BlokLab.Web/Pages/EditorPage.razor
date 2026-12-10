@@ -275,6 +275,20 @@
                                     }
                                 }
                             }
+                            else if (Solutions.Tab == SolutionTab.Numeric && Solutions.SelectedPair is TransferSolutions numericPair)
+                            {
+                                @if (Solutions.Transfers.Length > 1)
+                                {
+                                    <div class="solution-pairs" role="radiogroup" aria-label="@Ui.SolutionPairLabel">
+                                        @foreach ((TransferSolutions transfer, int index) in Solutions.Transfers.Select((item, position) => (item, position)))
+                                        {
+                                            <button type="button" role="radio" class="solution-pair" aria-checked="@(index == Solutions.PairIndex ? "true" : "false")"
+                                                    @onclick="() => Solutions.SelectPair(index)">@transfer.OutputName/@transfer.InputName</button>
+                                        }
+                                    </div>
+                                }
+                                <NumericTab Diagram="Editor.Diagram" InputName="@numericPair.InputName" OutputName="@numericPair.OutputName" />
+                            }
                             else
                             {
                                 @foreach (TransferSolutions transfer in Solutions.Transfers)
@@ -442,6 +456,7 @@
         (SolutionTab.Steps, Ui.SolutionTabSteps),
         (SolutionTab.Mason, Ui.SolutionTabMason),
         (SolutionTab.Equations, Ui.SolutionTabEquations),
+        (SolutionTab.Numeric, Ui.SolutionTabNumeric),
     ];
 
     // Validation is recomputed only when the diagram itself changes (not on selection or tool changes).

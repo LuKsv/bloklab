@@ -14,4 +14,7 @@ public enum SolutionTab
 
     /// <summary>Signal equations and Cramer's rule.</summary>
     Equations,
+
+    /// <summary>Values of blocks and parameters, the numeric result, poles and zeros, stability and plots.</summary>
+    Numeric,
 }

@@ -52,7 +52,7 @@ public sealed class EditorValidationTests : BunitContext
 
         Assert.Equal($"{Ui.EditorSolutionTransfer} Y/U", page.Find(".editor-transfer").GetAttribute("aria-label"));
         Assert.Equal(
-            [Ui.SolutionTabResult, Ui.SolutionTabSteps, Ui.SolutionTabMason, Ui.SolutionTabEquations],
+            [Ui.SolutionTabResult, Ui.SolutionTabSteps, Ui.SolutionTabMason, Ui.SolutionTabEquations, Ui.SolutionTabNumeric],
             page.FindAll("[role=tab]").Select(tab => tab.TextContent));
         Assert.Equal("true", page.Find("[role=tab][data-tab=Result]").GetAttribute("aria-selected"));
 
