@@ -7,7 +7,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M9 agent może je doprecyzowa�
   Zrób: pole wielomianu (także z parametrem, np. `s^3 + 2s^2 + Ks + 1`) albo „weź mianownik z wyniku schematu”; walidacja.
   Gotowe, gdy: testy wejścia.
 
-- [ ] **STB-002** Tablica Routha — M9 — po: STB-001, ALG-015
+- [x] **STB-002** Tablica Routha — M9 — po: STB-001, ALG-015
   Zrób: budowa tablicy dokładnie (elementy jako funkcje wymierne parametru), każdy wiersz jako krok z wzorem na element.
   Gotowe, gdy: 5 tablic z podręcznikowym wynikiem policzonym niezależnie.
 

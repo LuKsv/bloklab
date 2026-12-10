@@ -1,0 +1,85 @@
+using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
+using BlokLab.Engine.Solutions;
+
+namespace BlokLab.Engine.Criteria;
+
+/// <summary>Explains the building of a Routh table: the polynomial, the two first rows, every next row with the formula of its elements, and the table.</summary>
+public static class RouthExplainer
+{
+    /// <summary>The solution with one step per row; a table that stopped early says why in a warning.</summary>
+    public static Solution Explain(RouthTable table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        List<SolutionStep> steps = [];
+        MathNode polynomial = DisplayBuilder.FromPolynomial(table.Polynomial.Polynomial);
+        steps.Add(new SolutionStep(1, "Wielomian charakterystyczny", "routh.polynomial",
+            new RichTextBuilder().AddText("Układ jest stabilny, gdy wszystkie pierwiastki wielomianu charakterystycznego mają ujemną część rzeczywistą. Badamy go tablicą Routha.").Build(),
+            [MathNode.EquationOf(new MathNode.Symbol("W"), polynomial)]));
+
+        steps.Add(new SolutionStep(2, "Dwa pierwsze wiersze", "routh.first-rows",
+            new RichTextBuilder().AddText("Pierwszy wiersz tworzą współczynniki przy kolejnych parzystych potęgach s (od najwyższej), drugi przy nieparzystych. Brakujące miejsca wypełniamy zerami.").Build(),
+            [Matrix(table.Rows.Take(2).ToArray())]));
+
+        for (int index = 2; index < table.Rows.Length; index++)
+        {
+            RouthRow row = table.Rows[index];
+            RouthRow above = table.Rows[index - 1];
+            RouthRow twoAbove = table.Rows[index - 2];
+            List<MathNode> formulas = [];
+            MathNode formulaPattern = new MathNode.Fraction(
+                MathNode.SumOf(MathNode.Plus(MathNode.ProductOf(new MathNode.Symbol("a"), new MathNode.Symbol("d"))), MathNode.Minus(MathNode.ProductOf(new MathNode.Symbol("b"), new MathNode.Symbol("c")))),
+                new MathNode.Symbol("a"));
+            formulas.Add(MathNode.EquationOf(new MathNode.Symbol("x"), formulaPattern));
+            for (int j = 0; j + 1 < row.Cells.Length; j++)
+            {
+                if (row.Cells[j].IsZero && above.Cells[j + 1].IsZero && twoAbove.Cells[j + 1].IsZero)
+                {
+                    continue;
+                }
+
+                MathNode substituted = new MathNode.Fraction(
+                    MathNode.SumOf(
+                        MathNode.Plus(MathNode.ProductOf(Wrap(above.First), Wrap(twoAbove.Cells[j + 1]))),
+                        MathNode.Minus(MathNode.ProductOf(Wrap(twoAbove.First), Wrap(above.Cells[j + 1])))),
+                    DisplayBuilder.FromRational(above.First));
+                formulas.Add(MathNode.EquationOf(new MathNode.Symbol("r", $"{row.Power},{j + 1}"), substituted, DisplayBuilder.FromRational(row.Cells[j])));
+            }
+
+            formulas.Add(Matrix([.. table.Rows.Take(index + 1)]));
+            RichTextBuilder body = new RichTextBuilder()
+                .AddText($"Wiersz przy s^{row.Power}: każdy element to ")
+                .AddMath(formulaPattern, MathDisplayMode.Inline)
+                .AddText(", gdzie a jest pierwszym elementem wiersza wyżej, b pierwszym elementem dwa wiersze wyżej, a c i d to elementy stojące w następnej kolumnie (c w wierszu wyżej, d w wierszu dwa wyżej).");
+            steps.Add(new SolutionStep(steps.Count + 1, $"Wiersz s^{row.Power}", "routh.row", body.Build(), formulas));
+        }
+
+        List<string> warnings = [];
+        if (table.Problem == RouthProblem.ZeroInFirstColumn)
+        {
+            warnings.Add($"Pierwszy element wiersza s^{table.Rows[^1].Power} jest równy zero, więc nie można liczyć dalej wprost (metoda ε).");
+        }
+        else if (table.Problem == RouthProblem.ZeroRow)
+        {
+            warnings.Add($"Cały wiersz s^{table.Rows[^1].Power} jest zerowy: potrzebny jest wielomian pomocniczy.");
+        }
+
+        MathNode result = Matrix([.. table.Rows]);
+        steps.Add(new SolutionStep(steps.Count + 1, "Tablica Routha", "routh.table",
+            new RichTextBuilder().AddText(table.IsComplete ? "Gotowa tablica; zmiany znaku w pierwszej kolumnie dają liczbę pierwiastków w prawej półpłaszczyźnie." : "Tablica zbudowana do miejsca, w którym trzeba zastosować przypadek szczególny.").Build(),
+            [result]));
+        return new Solution($"Tablica Routha dla {UnicodeFormatter.Format(polynomial)}", "Kryterium Routha", steps, result, warnings);
+    }
+
+    // A negative or compound element is put in parentheses so a product stays readable.
+    private static MathNode Wrap(RationalFunction value)
+    {
+        MathNode node = DisplayBuilder.FromRational(value);
+        return node is MathNode.Number or MathNode.Symbol ? node : new MathNode.Group(node);
+    }
+
+    // The table as a matrix: the label of the row (s^k) and the elements.
+    private static MathNode Matrix(RouthRow[] rows) =>
+        new MathNode.Matrix(new ValueList<ValueList<MathNode>>(rows.Select(row => new ValueList<MathNode>(
+            [new MathNode.Power(new MathNode.Symbol("s"), new MathNode.Number(row.Power)), .. row.Cells.Select(DisplayBuilder.FromRational)]))));
+}
