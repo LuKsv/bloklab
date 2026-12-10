@@ -36,6 +36,9 @@ public static class Ui
     public const string AccountPasswordShort = "Hasło ma mieć co najmniej 6 znaków.";
     public const string AccountExists = "Konto o takim loginie już istnieje. Wybierz inny login albo zaloguj się.";
     public const string AccountWrongCredentials = "Zły login lub hasło. Sprawdź oba pola i spróbuj jeszcze raz.";
+    public const string SettingsSumStyle = "Styl sumatora";
+    public const string SettingsSumSigns = "znaki ±";
+    public const string SettingsSumFilled = "zaczernione pole";
     public const string AccountRepeatDifferent = "Hasła się różnią. Wpisz to samo hasło w obu polach.";
     public const string AccountLoginWindowTitle = "BlokLab: logowanie";
     public const string AccountTabLogIn = "Zaloguj";

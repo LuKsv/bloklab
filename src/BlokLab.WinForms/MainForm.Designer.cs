@@ -21,6 +21,7 @@ namespace BlokLab.WinForms
             redoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             viewMenu = new System.Windows.Forms.ToolStripMenuItem();
             themeMenu = new System.Windows.Forms.ToolStripMenuItem();
+            sumStyleMenu = new System.Windows.Forms.ToolStripMenuItem();
             solutionPanelMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             viewSeparator = new System.Windows.Forms.ToolStripSeparator();
             expressionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -111,7 +112,7 @@ namespace BlokLab.WinForms
             //
             // viewMenu
             //
-            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, solutionPanelMenuItem, viewSeparator, expressionMenuItem });
+            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, viewSeparator, expressionMenuItem });
             viewMenu.Name = "viewMenu";
             viewMenu.Text = Ui.MenuView;
             //
@@ -119,6 +120,11 @@ namespace BlokLab.WinForms
             //
             themeMenu.Name = "themeMenu";
             themeMenu.Text = Ui.ThemeLabel;
+            //
+            // sumStyleMenu
+            //
+            sumStyleMenu.Name = "sumStyleMenu";
+            sumStyleMenu.Text = Ui.SettingsSumStyle;
             //
             // solutionPanelMenuItem
             //
@@ -331,6 +337,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem redoMenuItem;
         private System.Windows.Forms.ToolStripMenuItem viewMenu;
         private System.Windows.Forms.ToolStripMenuItem themeMenu;
+        private System.Windows.Forms.ToolStripMenuItem sumStyleMenu;
         private System.Windows.Forms.ToolStripMenuItem solutionPanelMenuItem;
         private System.Windows.Forms.ToolStripSeparator viewSeparator;
         private System.Windows.Forms.ToolStripMenuItem expressionMenuItem;

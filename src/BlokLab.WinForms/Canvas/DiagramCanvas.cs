@@ -68,6 +68,23 @@ public sealed class DiagramCanvas : Control, IThemed
     private GridPoint _moveApplied;
     private ImmutableArray<AlignmentGuide> _alignmentGuides = [];
 
+    private SumStyle _sumStyle = SumStyle.Signs;
+
+    /// <summary>How summing junctions are drawn: with signs, or as quarters with a filled field at a negative input.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public SumStyle SumStyle
+    {
+        get => _sumStyle;
+        set
+        {
+            if (_sumStyle != value)
+            {
+                _sumStyle = value;
+                Invalidate();
+            }
+        }
+    }
+
     /// <summary>The guide lines shown while elements are dragged (empty at other times).</summary>
     internal ImmutableArray<AlignmentGuide> AlignmentLines => _alignmentGuides;
     private int _moveCount;
@@ -1525,12 +1542,49 @@ public sealed class DiagramCanvas : Control, IThemed
             _ => (1.8F, 1F, 2.75F, 1F),
         };
         DrawDirection(g, x + x1, y + y1, x + x2, y + y2, scale);
-        DrawLabel(g, "Σ", x + 1, y + 1.3F, 1.2F * scale);
+        if (_sumStyle == SumStyle.FilledField)
+        {
+            DrawSumQuarters(g, sum, center, r, outline, outlineWidth);
+        }
+        else
+        {
+            DrawLabel(g, "Σ", x + 1, y + 1.3F, 1.2F * scale);
+        }
+    }
+
+    // Polish textbooks: two diagonals divide the circle into quarters facing the four sides; the quarter of every negative input is black.
+    private void DrawSumQuarters(Graphics g, SumElement sum, PointF center, float r, Color outline, float outlineWidth)
+    {
+        RectangleF circle = new(center.X - r, center.Y - r, 2 * r, 2 * r);
+        using (var black = new SolidBrush(_palette.Text))
+        {
+            foreach (SumInput input in sum.Inputs.Where(input => input.Sign == Sign.Minus))
+            {
+                float start = input.Side switch
+                {
+                    Side.Right => -45F,
+                    Side.Bottom => 45F,
+                    Side.Left => 135F,
+                    _ => 225F,
+                };
+                g.FillPie(black, circle, start, 90F);
+            }
+        }
+
+        float d = r * 0.7071F;
+        using var pen = new Pen(outline, outlineWidth);
+        g.DrawLine(pen, center.X - d, center.Y - d, center.X + d, center.Y + d);
+        g.DrawLine(pen, center.X + d, center.Y - d, center.X - d, center.Y + d);
     }
 
     // The signs of the inputs, drawn after the ports so that a port never hides a sign.
     private void DrawSumSigns(Graphics g, SumElement sum, float scale)
     {
+        if (_sumStyle == SumStyle.FilledField)
+        {
+            return;
+        }
+
         float x = sum.Position.X;
         float y = sum.Position.Y;
         foreach (SumInput input in sum.Inputs)

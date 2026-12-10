@@ -61,6 +61,11 @@ public sealed partial class MainForm : Form
         }
 
         FillExamplesMenu();
+        foreach ((SumStyle style, string name) in new[] { (SumStyle.Signs, Ui.SettingsSumSigns), (SumStyle.FilledField, Ui.SettingsSumFilled) })
+        {
+            sumStyleMenu.DropDownItems.Add(new ToolStripMenuItem(name, image: null, (_, _) => SumStyle = style) { Tag = style });
+        }
+
         solveButton.Tag = ThemeRenderer.PrimaryItem;
         solveButton.Margin = new Padding(Theme.Space(2), 2, Theme.Space(2), 2);
         solveButton.Padding = new Padding(Theme.Space(3), Theme.Space(1), Theme.Space(3), Theme.Space(1));
@@ -76,6 +81,7 @@ public sealed partial class MainForm : Form
         Solutions = new SolutionState(Editor, Ui.EditorTexts);
         SolutionPanel = new Solving.SolutionPanel(Editor, Solutions, WindowsClipboard.SetText) { Dock = DockStyle.Fill };
         workspace.Panel2.Controls.Add(SolutionPanel);
+        SumStyle = SumStyle.Signs;
         ResumeLayout(performLayout: false);
         PerformLayout();
 
@@ -213,6 +219,24 @@ public sealed partial class MainForm : Form
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ThemePalette Palette { get; private set; } = Theme.Light;
 
+    /// <summary>How summing junctions are drawn on the canvas (View → Summing junction style); remembered between runs.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public SumStyle SumStyle
+    {
+        get => Canvas.SumStyle;
+        set
+        {
+            Canvas.SumStyle = value;
+            foreach (ToolStripMenuItem item in SumStyleMenuItems)
+            {
+                item.Checked = item.Tag is SumStyle style && style == value;
+            }
+        }
+    }
+
+    /// <summary>The menu items of View → Summing junction style, in the order Signs, FilledField.</summary>
+    internal IReadOnlyList<ToolStripMenuItem> SumStyleMenuItems => sumStyleMenu.DropDownItems.OfType<ToolStripMenuItem>().ToList();
+
     /// <summary>The tool bar under the menu.</summary>
     public ToolStrip Toolbar => toolStrip;
 
@@ -324,7 +348,8 @@ public sealed partial class MainForm : Form
             DeviceToLogical(PaletteWidth),
             DeviceToLogical(SolutionCollapsed ? _lastSolutionWidth : SolutionWidth),
             SolutionCollapsed,
-            _themeMode);
+            _themeMode,
+            SumStyle);
     }
 
     private int _lastSolutionWidth;
@@ -350,6 +375,7 @@ public sealed partial class MainForm : Form
         SetSolutionWidth(LogicalToDeviceUnits(saved.SolutionWidth));
         SolutionCollapsed = saved.SolutionCollapsed;
         _themeMode = Enum.IsDefined(saved.Theme) ? saved.Theme : ThemeMode.System;
+        SumStyle = Enum.IsDefined(saved.SumStyle) ? saved.SumStyle : SumStyle.Signs;
     }
 
     /// <summary>Sets the palette width in pixels, kept within the window.</summary>
