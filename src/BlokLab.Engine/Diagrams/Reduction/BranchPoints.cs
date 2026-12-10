@@ -21,7 +21,7 @@ internal static class BranchPoints
         }
 
         GridPoint position = new(checked(source.Position.X + 1), source.Position.Y + 1);
-        Diagram added = diagram.Disconnect(wire.Id).AddElement(new BranchElement(string.Empty, Naming.NextBranchName(diagram), position));
+        Diagram added = diagram.Disconnect(wire.Id).AddElement(new BranchElement(string.Empty, Naming.NextNodeName(diagram), position));
         BranchElement branch = (BranchElement)added.Elements[^1];
         Diagram wired = added.Connect(PortRef.Out(source.Id), PortRef.In(branch.Id)).Connect(PortRef.Out(branch.Id), wire.To);
         return (wired, branch, true);

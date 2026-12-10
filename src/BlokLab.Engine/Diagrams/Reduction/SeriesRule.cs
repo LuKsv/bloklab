@@ -60,9 +60,8 @@ public sealed class SeriesRule : IReductionRule
 
         ReductionState after = named.WithDiagram(wired).WithTransfer(created.Id, transfer, $"({state.TextOf(first.Id)})*({state.TextOf(second.Id)})");
         RichTextBuilder description = new RichTextBuilder()
-            .AddText("Wyjście bloku ").AddReference(first.Id, first.Name)
-            .AddText(" idzie tylko do bloku ").AddReference(second.Id, second.Name)
-            .AddText(", więc łączymy je szeregowo w jeden blok ").AddReference(created.Id, name).AddText(".");
+            .AddText("Bloki ").AddReference(first.Id, first.Name).AddText(" i ").AddReference(second.Id, second.Name)
+            .AddText(" są połączone szeregowo: zastępujemy je blokiem ").AddReference(created.Id, name).AddText(".");
         MathNode general = MathNode.EquationOf(new MathNode.Text("G"), Product("G1", "G2"));
         MathNode substitution = MathNode.EquationOf(Name(name), Product(first.Name, second.Name));
         MathNode result = MathNode.EquationOf(Name(name), DisplayBuilder.FromRational(transfer));

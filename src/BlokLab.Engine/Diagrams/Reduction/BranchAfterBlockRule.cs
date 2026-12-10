@@ -73,8 +73,8 @@ public sealed class BranchAfterBlockRule : IReductionRule
         ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, inverse, $"1/({state.TextOf(block.Id)})");
 
         RichTextBuilder description = new RichTextBuilder()
-            .AddText("Odgałęzienie do ").AddReference(target.Id, target.Name).AddText(" bierze sygnał sprzed bloku ").AddReference(block.Id, block.Name)
-            .AddText(". Przenosimy je za ten blok i wstawiamy w nie blok ").AddReference(compensatorId, name).AddText(" o transmitancji odwrotnej: 1/").AddText(block.Name).AddText(".");
+            .AddText("Odgałęzienie do ").AddReference(target.Id, NodeLabel.Genitive(target)).AddText(" przenosimy za blok ").AddReference(block.Id, block.Name)
+            .AddText(" i dodajemy blok ").AddReference(compensatorId, name).AddText(" = 1/").AddText(block.Name).AddText(".");
         MathNode formula = MathNode.EquationOf(MathNode.FromSymbol(new Symbol(name)), DisplayBuilder.FromRational(inverse));
         List<string> added = [compensatorId];
         if (isNew)

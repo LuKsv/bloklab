@@ -56,7 +56,7 @@ public static class ReductionCleanup
         {
             Change? change = element switch
             {
-                SumElement { Inputs.Length: 1 } sum => sum.Inputs[0].Sign == Sign.Plus ? RemoveSingle(state, sum, "single-plus-sum", $"Sumator {sum.Name} ma jedno wejście ze znakiem +, więc go usuwamy.") : MinusSum(state, sum),
+                SumElement { Inputs.Length: 1 } sum => sum.Inputs[0].Sign == Sign.Plus ? RemoveSingle(state, sum, "single-plus-sum", $"Sumator {NodeLabel.Number(sum)} ma jedno wejście ze znakiem +, więc go usuwamy.") : MinusSum(state, sum),
                 BlockElement block when state.Transfers.TryGetValue(block.Id, out RationalFunction? transfer) && transfer == RationalFunction.One =>
                     RemoveSingle(state, block, "unit-block", $"Blok {block.Name} ma transmitancję 1, więc go usuwamy."),
                 BranchElement branch => TidyBranch(state, branch),
@@ -78,12 +78,12 @@ public static class ReductionCleanup
         Wire? entering = diagram.Wires.FirstOrDefault(wire => wire.To.ElementId == branch.Id);
         if (exits == 1)
         {
-            return RemoveSingle(state, branch, "single-output-branch", $"Węzeł {branch.Name} ma jedno wyjście, więc go usuwamy.");
+            return RemoveSingle(state, branch, "single-output-branch", $"Węzeł {NodeLabel.Number(branch)} ma jedno wyjście, więc go usuwamy.");
         }
 
         if (exits > 1 && entering is not null && diagram.Elements.Single(element => element.Id == entering.From.ElementId) is BranchElement previous)
         {
-            return RemoveSingle(state, branch, "merged-branches", $"Węzły {previous.Name} i {branch.Name} stoją jeden za drugim, więc je łączymy.");
+            return RemoveSingle(state, branch, "merged-branches", $"Węzły {NodeLabel.Number(previous)} i {NodeLabel.Number(branch)} stoją jeden za drugim, więc je łączymy.");
         }
 
         return null;
@@ -137,7 +137,7 @@ public static class ReductionCleanup
             ReductionState moved = state.WithDiagram(bypassed.ReplaceElement(flipped));
             return new Change(
                 moved,
-                new CleanupAction("sign-moved", $"Sumator {sum.Name} ma jedno wejście ze znakiem −. Usuwamy go i odwracamy znak wejścia sumatora {target.Name}."),
+                new CleanupAction("sign-moved", $"Sumator {NodeLabel.Number(sum)} ma jedno wejście ze znakiem −. Usuwamy go i odwracamy znak wejścia sumatora {NodeLabel.Number(target)}."),
                 [],
                 [sum.Id],
                 [target.Id]);
@@ -159,7 +159,7 @@ public static class ReductionCleanup
 
         return new Change(
             named.WithDiagram(rewired).WithTransfer(created.Id, RationalFunction.Constant(-1), "-1"),
-            new CleanupAction("minus-one-block", $"Sumator {sum.Name} ma jedno wejście ze znakiem −. Zastępujemy go blokiem {name} o transmitancji −1."),
+            new CleanupAction("minus-one-block", $"Sumator {NodeLabel.Number(sum)} ma jedno wejście ze znakiem −. Zastępujemy go blokiem {name} o transmitancji −1."),
             [created.Id],
             [sum.Id],
             []);

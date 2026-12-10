@@ -61,6 +61,8 @@ Klawisze elementów: `U` wejście, `Y` wyjście, `G` blok, `S` sumator, `H` sprz
 
 Nazwy nadawane automatycznie: bloki `G1, G2…`, bloki odwrócone (sprzężenia) `H1, H2…`, sumatory `S1…`, rozgałęzienia `P1…`, pierwsze wejście `U`, pierwsze wyjście `Y`, kolejne wejścia `Z, Z2…`.
 
+W rozwiązaniu krok po kroku sumatory i węzły zaczepowe mają jedną wspólną numerację 1, 2, 3… (od lewej do prawej); numer jest przy węźle na rysunku każdego kroku i w opisie („węzeł 3”). Nowy węzeł dostaje następny wolny numer. Opisy kroków są jednozdaniowe, jak na zajęciach.
+
 ## 3. Wygląd elementów
 - Blok: prostokąt, w środku wzór (MathML). Gdy blok ma nazwę i wartość, w środku wartość, nazwa nad blokiem małą czcionką.
 - Sumator: kółko. Dwa style (ustawienie): **znaki ±** przy wejściach (domyślnie) albo **zaczernione pole** dla wejścia ujemnego (notacja z polskich podręczników).

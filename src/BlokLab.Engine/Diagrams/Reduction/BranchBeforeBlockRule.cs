@@ -68,8 +68,8 @@ public sealed class BranchBeforeBlockRule : IReductionRule
         ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, state.TransferOf(block.Id), state.TextOf(block.Id));
 
         RichTextBuilder description = new RichTextBuilder()
-            .AddText("Odgałęzienie do ").AddReference(target.Id, target.Name).AddText(" bierze sygnał zza bloku ").AddReference(block.Id, block.Name)
-            .AddText(". Przenosimy je przed ten blok i wstawiamy w nie blok ").AddReference(compensatorId, name).AddText(" o tej samej transmitancji.");
+            .AddText("Odgałęzienie do ").AddReference(target.Id, NodeLabel.Genitive(target)).AddText(" przenosimy przed blok ").AddReference(block.Id, block.Name)
+            .AddText(" i dodajemy blok ").AddReference(compensatorId, name).AddText(" = ").AddText(block.Name).AddText(".");
         List<MathNode> formulas =
         [
             MathNode.EquationOf(MathNode.FromSymbol(new Symbol(name)), MathNode.FromSymbol(new Symbol(block.Name))),

@@ -103,7 +103,7 @@ public sealed class SumInputBehindBlockRule : IReductionRule
         {
             GridPoint at = new(checked(block.Position.X + new ElementGeometry(block).Bounds.Width + 2), block.Position.Y + 1);
             work = work.Disconnect(behind.Id);
-            work = work.AddElement(new SumElement(string.Empty, Naming.NextSumName(diagram), at, [new SumInput(Sign.Plus, Side.Left), new SumInput(movedInput.Sign, Side.Top)], Orientation.Right));
+            work = work.AddElement(new SumElement(string.Empty, Naming.NextNodeName(diagram), at, [new SumInput(Sign.Plus, Side.Left), new SumInput(movedInput.Sign, Side.Top)], Orientation.Right));
             behindId = work.Elements[^1].Id;
             behindIndex = 1;
             work = work.Connect(PortRef.Out(block.Id), PortRef.In(behindId, 0)).Connect(PortRef.Out(behindId), behind.To);
@@ -119,9 +119,9 @@ public sealed class SumInputBehindBlockRule : IReductionRule
 
         Element behindElement = Find(work, behindId);
         RichTextBuilder description = new RichTextBuilder()
-            .AddText("Wejście ").AddReference(source.Id, source.Name).AddText(" sumatora ").AddReference(sum.Id, sum.Name)
-            .AddText(" przenosimy za blok ").AddReference(block.Id, block.Name).AddText(" do sumatora ").AddReference(behindId, behindElement.Name)
-            .AddText(" i wstawiamy w nie blok ").AddReference(compensatorId, name).AddText(" o tej samej transmitancji.");
+            .AddText("Wejście ").AddReference(source.Id, source.Name).AddText(" z ").AddReference(sum.Id, NodeLabel.Genitive(sum))
+            .AddText(" przenosimy za blok ").AddReference(block.Id, block.Name).AddText(" do ").AddReference(behindId, NodeLabel.Genitive(behindElement))
+            .AddText(" i dodajemy blok ").AddReference(compensatorId, name).AddText(" = ").AddText(block.Name).AddText(".");
         MathNode general = MathNode.EquationOf(new MathNode.Text("G·(x ± z)"), new MathNode.Text("G·x ± G·z"));
         MathNode compensator = MathNode.EquationOf(MathNode.FromSymbol(new Symbol(name)), MathNode.FromSymbol(new Symbol(block.Name)));
         return ReductionStepBuilder.Finish(this, state, match, after, description, [general, compensator], added, [], [sum.Id, behindId]);

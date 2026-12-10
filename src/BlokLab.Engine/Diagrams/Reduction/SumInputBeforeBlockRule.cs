@@ -113,7 +113,7 @@ public sealed class SumInputBeforeBlockRule : IReductionRule
         {
             GridPoint at = new(block.Position.X - 3, block.Position.Y + 1);
             work = work.Disconnect(intoBlock.Id);
-            string sumName = Naming.NextSumName(work);
+            string sumName = Naming.NextNodeName(work);
             work = ResultPlacement.Place(work, new SumElement(string.Empty, sumName, at, [new SumInput(blockInput.Sign, Side.Left), new SumInput(movedInput.Sign, Side.Top)], Orientation.Right), at);
             beforeId = work.Elements.OfType<SumElement>().Single(item => item.Name == sumName).Id;
             beforeIndex = 1;
@@ -130,9 +130,9 @@ public sealed class SumInputBeforeBlockRule : IReductionRule
         ReductionState after = named.WithDiagram(work).WithTransfer(compensatorId, inverse, $"1/({state.TextOf(block.Id)})");
 
         RichTextBuilder description = new RichTextBuilder()
-            .AddText("Wejście ").AddReference(source.Id, source.Name).AddText(" sumatora ").AddReference(sum.Id, sum.Name)
-            .AddText(" przenosimy przed blok ").AddReference(block.Id, block.Name).AddText(" do sumatora ").AddReference(beforeId, Find(work, beforeId).Name)
-            .AddText(" i wstawiamy w nie blok ").AddReference(compensatorId, name).AddText(" o transmitancji odwrotnej: 1/").AddText(block.Name).AddText(".");
+            .AddText("Wejście ").AddReference(source.Id, source.Name).AddText(" z ").AddReference(sum.Id, NodeLabel.Genitive(sum))
+            .AddText(" przenosimy przed blok ").AddReference(block.Id, block.Name).AddText(" do ").AddReference(beforeId, NodeLabel.Genitive(Find(work, beforeId)))
+            .AddText(" i dodajemy blok ").AddReference(compensatorId, name).AddText(" = 1/").AddText(block.Name).AddText(".");
         MathNode general = MathNode.EquationOf(new MathNode.Text("G·x ± z"), new MathNode.Text("G·(x ± z/G)"));
         MathNode compensator = MathNode.EquationOf(MathNode.FromSymbol(new Symbol(name)), DisplayBuilder.FromRational(inverse));
         return ReductionStepBuilder.Finish(this, state, match, after, description, [general, compensator], added, [], [sum.Id, beforeId]);

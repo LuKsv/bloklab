@@ -117,6 +117,7 @@
 }
 
 .element-name,
+.node-number,
 .sum-sign,
 .signal-name {
     fill: var(--bl-text);
@@ -184,4 +185,9 @@
     fill: transparent;
     stroke: none;
     cursor: crosshair;
+}
+
+.node-number {
+    font-weight: 700;
+    font-size: 0.95px;
 }

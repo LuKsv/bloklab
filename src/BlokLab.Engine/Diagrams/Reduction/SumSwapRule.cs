@@ -62,9 +62,8 @@ public sealed class SumSwapRule : IReductionRule
         Element sourceA = Find(diagram, a.From.ElementId);
         Element sourceB = Find(diagram, b.From.ElementId);
         RichTextBuilder description = new RichTextBuilder()
-            .AddText("Sumatory ").AddReference(first.Id, first.Name).AddText(" i ").AddReference(second.Id, second.Name)
-            .AddText(" stoją jeden za drugim, więc zamieniamy wejścia ").AddReference(sourceA.Id, sourceA.Name).AddText(" i ")
-            .AddReference(sourceB.Id, sourceB.Name).AddText(". Wynik się nie zmienia, nic nie trzeba kompensować.");
+            .AddText("Zamieniamy wejścia ").AddReference(sourceA.Id, NodeLabel.Of(sourceA)).AddText(" i ").AddReference(sourceB.Id, NodeLabel.Of(sourceB))
+            .AddText(" między węzłami ").AddReference(first.Id, NodeLabel.Number(first)).AddText(" i ").AddReference(second.Id, NodeLabel.Number(second)).AddText(".");
         MathNode general = new MathNode.Text("(x + a) + b = (x + b) + a");
         return ReductionStepBuilder.Finish(this, state, match, state.WithDiagram(work), description, [general], [], [], [first.Id, second.Id]);
     }

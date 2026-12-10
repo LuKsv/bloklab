@@ -81,9 +81,9 @@ public sealed class SumMergeRule : IReductionRule
         }
 
         RichTextBuilder description = new RichTextBuilder()
-            .AddText("Wyjście sumatora ").AddReference(first.Id, first.Name).AddText(" idzie tylko do sumatora ")
-            .AddReference(second.Id, second.Name).AddText(", więc łączymy je w jeden sumator ").AddReference(second.Id, second.Name)
-            .AddText(". Znaki wejść zostają zachowane.");
+            .AddText("Łączymy węzły ").AddReference(first.Id, NodeLabel.Number(first)).AddText(" i ")
+            .AddReference(second.Id, NodeLabel.Number(second)).AddText(" w jeden węzeł ").AddReference(second.Id, NodeLabel.Number(second))
+            .AddText(" (znaki wejść zostają).");
         MathNode general = new MathNode.Text("(x ± a) ± b = x ± a ± b");
         ReductionState after = state.WithDiagram(work);
         return ReductionStepBuilder.Finish(this, state, match, after, description, [general], [], [first.Id], [second.Id]);

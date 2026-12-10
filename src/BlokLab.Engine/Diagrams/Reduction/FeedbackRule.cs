@@ -109,11 +109,11 @@ public sealed class FeedbackRule : IReductionRule
         string h = loop.Feedback?.Name ?? "1";
         bool negative = loop.Sign == Sign.Minus;
         RichTextBuilder description = new RichTextBuilder()
-            .AddText(loop.Feedback is null ? "Sygnał z węzła " : "Sygnał z węzła ").AddReference(loop.Branch.Id, loop.Branch.Name)
-            .AddText(loop.Feedback is null ? " wraca prosto do sumatora " : " wraca przez blok ")
-            .AddReference(loop.Feedback is null ? [loop.Sum.Id] : [loop.Feedback.Id, loop.Sum.Id], loop.Feedback is null ? loop.Sum.Name : $"{loop.Feedback.Name} do sumatora {loop.Sum.Name}")
-            .AddText(negative ? " ze znakiem −: to ujemne sprzężenie zwrotne" : " ze znakiem +: to dodatnie sprzężenie zwrotne")
-            .AddText(". Zastępujemy pętlę blokiem ").AddReference(createdId, name).AddText(".");
+            .AddText("Pętla: z ").AddReference(loop.Branch.Id, NodeLabel.Genitive(loop.Branch))
+            .AddText(loop.Feedback is null ? " wraca do " : " przez blok ")
+            .AddReference(loop.Feedback is null ? [loop.Sum.Id] : [loop.Feedback.Id, loop.Sum.Id], loop.Feedback is null ? NodeLabel.Genitive(loop.Sum) : $"{loop.Feedback.Name} do {NodeLabel.Genitive(loop.Sum)}")
+            .AddText(negative ? " ze znakiem − (ujemne sprzężenie zwrotne)" : " ze znakiem + (dodatnie sprzężenie zwrotne)")
+            .AddText(". Zastępujemy ją blokiem ").AddReference(createdId, name).AddText(".");
         string op = negative ? "+" : "-";
         MathNode general = MathNode.EquationOf(new MathNode.Text("G_z"), Parse($"G/(1 {op} G*H)"));
         MathNode substitution = MathNode.EquationOf(MathNode.FromSymbol(new Symbol(name)), Parse(Substituted(g, h, op)));

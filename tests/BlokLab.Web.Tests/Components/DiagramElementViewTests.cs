@@ -25,6 +25,18 @@ public sealed class DiagramElementViewTests : BunitContext
     }
 
     [Fact]
+    public void NumberedSumAndPickoff_ShowTheirNumber_EditorNamesStayHidden()
+    {
+        SumElement numbered = new("e1", "w3", default, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Minus, Side.Bottom)], Orientation.Right);
+        BranchElement pickoff = new("e2", "w12", default);
+        BranchElement editorNamed = new("e3", "P1", default);
+
+        Assert.Equal("3", Render<DiagramElementView>(parameters => parameters.Add(item => item.Element, numbered)).Find("text.node-number").TextContent);
+        Assert.Equal("12", Render<DiagramElementView>(parameters => parameters.Add(item => item.Element, pickoff)).Find("text.node-number").TextContent);
+        Assert.Empty(Render<DiagramElementView>(parameters => parameters.Add(item => item.Element, editorNamed)).FindAll("text.node-number"));
+    }
+
+    [Fact]
     public void SymbolicBlock_RendersItsNameWithoutValueLabel()
     {
         BlockElement block = new("e1", "G2", default, null, Orientation.Up);

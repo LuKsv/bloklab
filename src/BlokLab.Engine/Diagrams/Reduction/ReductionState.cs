@@ -43,6 +43,32 @@ public sealed record ReductionState
         return new ReductionState(diagram, transfers, 0, ImmutableDictionary<string, string>.Empty);
     }
 
+    /// <summary>
+    /// Gives every summing junction and pickoff that has no number yet the next one (1, 2, 3, … from the left to the right,
+    /// then from the top), so steps and drawings can speak of "węzeł 3"; numbers already given are kept.
+    /// </summary>
+    internal static Diagram NumberNodes(Diagram diagram)
+    {
+        Element[] unnumbered =
+        [
+            .. diagram.Elements
+                .Where(element => element is SumElement or BranchElement && Naming.NodeNumber(element.Name) is null)
+                .OrderBy(element => element.Position.X).ThenBy(element => element.Position.Y).ThenBy(element => element.Id, StringComparer.Ordinal),
+        ];
+        foreach (Element element in unnumbered)
+        {
+            string name = Naming.NextNodeName(diagram);
+            diagram = diagram.ReplaceElement(element switch
+            {
+                SumElement sum => sum with { Name = name },
+                BranchElement branch => branch with { Name = name },
+                _ => element,
+            });
+        }
+
+        return diagram;
+    }
+
     /// <summary>The transfer function of a block in atoms of the original blocks.</summary>
     /// <exception cref="ArgumentException">There is no such block.</exception>
     public RationalFunction TransferOf(string blockId) =>

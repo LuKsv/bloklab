@@ -34,6 +34,7 @@ public static class ReductionEngine
         ArgumentNullException.ThrowIfNull(diagram);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(output);
+        diagram = ReductionState.NumberNodes(diagram);
         (ReductionState state, List<ReductionStep> steps) = ReductionPreparation.Prepare(diagram, input, output);
         foreach (ReductionStep preparation in steps)
         {

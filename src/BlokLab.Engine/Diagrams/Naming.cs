@@ -37,6 +37,35 @@ public static class Naming
         return NextNumberedName(diagram, "P");
     }
 
+    /// <summary>
+    /// Returns the next name <c>w1</c>, <c>w2</c>, … for a summing junction or pickoff of a reduction: one numbering for both
+    /// kinds, so a step can say "węzeł 3" and the drawing shows the same number (see <see cref="NodeNumber"/>).
+    /// </summary>
+    public static string NextNodeName(Diagram diagram)
+    {
+        ArgumentNullException.ThrowIfNull(diagram);
+        int max = 0;
+        foreach (Element element in diagram.Elements.Where(element => element is SumElement or BranchElement))
+        {
+            if (NodeNumber(element.Name) is int number)
+            {
+                max = Math.Max(max, number);
+            }
+        }
+
+        return NextNumberedName(diagram, "w", max);
+    }
+
+    /// <summary>The number of a reduction node named <c>w3</c> (3), or null for any other name.</summary>
+    public static int? NodeNumber(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return name.Length > 1 && name[0] == 'w'
+            && int.TryParse(name.AsSpan(1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number)
+            ? number
+            : null;
+    }
+
     /// <summary>Returns U, then Z, then the next available Z number for an input.</summary>
     public static string NextInputName(Diagram diagram)
     {

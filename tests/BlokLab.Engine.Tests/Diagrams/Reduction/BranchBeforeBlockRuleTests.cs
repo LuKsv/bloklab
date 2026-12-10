@@ -53,7 +53,7 @@ public class BranchBeforeBlockRuleTests
         ReductionStep step = Apply(Start(Plain), "H1");
 
         Assert.DoesNotContain(step.After.Diagram.Elements, e => e.Name == "P1");
-        Assert.Equal(["P2"], step.After.Diagram.Elements.OfType<BranchElement>().Select(b => b.Name));
+        Assert.Equal(["w1"], step.After.Diagram.Elements.OfType<BranchElement>().Select(b => b.Name));
     }
 
     [Fact]

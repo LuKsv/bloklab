@@ -117,7 +117,7 @@ public sealed class BranchThroughSumRule : IReductionRule
         }
 
         GridPoint at = ResultPlacement.CompensatorPosition(work, node.Id, target.Id);
-        string name = Naming.NextSumName(work);
+        string name = Naming.NextNodeName(work);
         work = ResultPlacement.Place(work, new SumElement(string.Empty, name, at, [.. extra], Orientation.Right), at);
         string extraId = work.Elements.OfType<SumElement>().Single(item => item.Name == name).Id;
         added.Add(extraId);
@@ -130,11 +130,11 @@ public sealed class BranchThroughSumRule : IReductionRule
 
         RichTextBuilder description = toBehind
             ? new RichTextBuilder()
-                .AddText("Odgałęzienie do ").AddReference(target.Id, target.Name).AddText(" bierze sygnał sprzed sumatora ").AddReference(sum.Id, sum.Name)
-                .AddText(". Przenosimy je za sumator i odtwarzamy ten sygnał w nowym sumatorze ").AddReference(extraId, name).AddText(", który odejmuje pozostałe wejścia.")
+                .AddText("Odgałęzienie do ").AddReference(target.Id, NodeLabel.Genitive(target)).AddText(" przenosimy za ").AddReference(sum.Id, NodeLabel.Instrumental(sum))
+                .AddText("; sygnał odtwarza nowy ").AddReference(extraId, $"węzeł {name}").AddText(", który odejmuje pozostałe wejścia.")
             : new RichTextBuilder()
-                .AddText("Odgałęzienie do ").AddReference(target.Id, target.Name).AddText(" bierze sygnał zza sumatora ").AddReference(sum.Id, sum.Name)
-                .AddText(". Przenosimy je przed sumator i odtwarzamy ten sygnał w nowym sumatorze ").AddReference(extraId, name).AddText(", który dodaje wszystkie wejścia.");
+                .AddText("Odgałęzienie do ").AddReference(target.Id, NodeLabel.Genitive(target)).AddText(" przenosimy przed ").AddReference(sum.Id, NodeLabel.Instrumental(sum))
+                .AddText("; sygnał odtwarza nowy ").AddReference(extraId, $"węzeł {name}").AddText(", który dodaje wszystkie wejścia.");
         MathNode general = toBehind
             ? new MathNode.Text("x_k = σ_k·y − Σ σ_k·σ_i·x_i")
             : new MathNode.Text("y = Σ σ_i·x_i");
