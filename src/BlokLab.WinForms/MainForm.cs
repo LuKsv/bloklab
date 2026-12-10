@@ -36,6 +36,8 @@ public sealed class MainForm : Form
     private readonly ToolStripButton _solveButton;
     private readonly ToolStripStatusLabel _propertiesStatus;
     private readonly ToolStripStatusLabel _stateStatus;
+    private readonly ToolStripStatusLabel _userStatus;
+    private string? _userName;
     private readonly Func<bool> _systemPrefersDark;
     private readonly WindowSettingsStore? _settings;
     private ThemeMode _themeMode = ThemeMode.System;
@@ -146,7 +148,8 @@ public sealed class MainForm : Form
         _propertiesStatus = new ToolStripStatusLabel { TextAlign = ContentAlignment.MiddleLeft };
         _stateStatus = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
         StatusBar = new StatusStrip { AccessibleName = Ui.StatusBarLabel, SizingGrip = false };
-        StatusBar.Items.AddRange([_propertiesStatus, new ToolStripSeparator(), _stateStatus]);
+        _userStatus = new ToolStripStatusLabel { Alignment = ToolStripItemAlignment.Right, Visible = false };
+        StatusBar.Items.AddRange([_propertiesStatus, new ToolStripSeparator(), _stateStatus, _userStatus]);
 
         // Docking: the filling control first, the edges after it.
         Controls.Add(Body);
@@ -295,6 +298,19 @@ public sealed class MainForm : Form
 
     /// <summary>The status bar at the bottom.</summary>
     public StatusStrip StatusBar { get; }
+
+    /// <summary>The logged-in user shown at the right end of the status bar; null hides it.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public string? UserName
+    {
+        get => _userName;
+        set
+        {
+            _userName = value;
+            _userStatus.Text = value is null ? string.Empty : string.Format(Ui.AccountStatusFormat, value);
+            _userStatus.Visible = value is not null;
+        }
+    }
 
     /// <summary>The splitter between the palette and the rest.</summary>
     public FlatSplitContainer Body { get; }

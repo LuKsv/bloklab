@@ -36,6 +36,17 @@ public static class Ui
     public const string AccountPasswordShort = "Hasło ma mieć co najmniej 6 znaków.";
     public const string AccountExists = "Konto o takim loginie już istnieje. Wybierz inny login albo zaloguj się.";
     public const string AccountWrongCredentials = "Zły login lub hasło. Sprawdź oba pola i spróbuj jeszcze raz.";
+    public const string AccountRepeatDifferent = "Hasła się różnią. Wpisz to samo hasło w obu polach.";
+    public const string AccountLoginWindowTitle = "BlokLab: logowanie";
+    public const string AccountTabLogIn = "Zaloguj";
+    public const string AccountTabCreate = "Załóż konto";
+    public const string AccountLoginLabel = "Login";
+    public const string AccountPasswordLabel = "Hasło";
+    public const string AccountRepeatLabel = "Powtórz hasło";
+    public const string AccountLogInButton = "Zaloguj się";
+    public const string AccountCreateButton = "Załóż konto i zaloguj";
+    public const string AccountLocalNote = "Konta są zapisane tylko na tym komputerze. Nic nie jest wysyłane przez sieć.";
+    public const string AccountStatusFormat = "Zalogowano: {0}";
     public const string AccountSaveFailed = "Nie udało się zapisać konta na tym komputerze. Sprawdź, czy folder AppData jest dostępny, i spróbuj jeszcze raz.";
 
     // Menu (Windows: the letter after & is the Alt shortcut)

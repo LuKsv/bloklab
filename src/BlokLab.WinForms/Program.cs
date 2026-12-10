@@ -7,14 +7,46 @@ internal static class Program
     // Argument that opens the test window with sample formulas instead of the main window.
     internal const string FormulaPreviewArgument = "--wzory";
 
+    // Argument that skips the login and the choice of a section and opens the main window at once.
+    internal const string SkipStartArgument = "--bez-logowania";
+
     [STAThread]
     private static void Main(string[] args)
     {
         // DPI (PerMonitorV2), visual styles and the default font come from the project file.
         ApplicationConfiguration.Initialize();
-        using Form form = args.Contains(FormulaPreviewArgument, StringComparer.OrdinalIgnoreCase)
-            ? new Formulas.FormulaPreviewForm()
-            : new MainForm(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser());
+        if (args.Contains(FormulaPreviewArgument, StringComparer.OrdinalIgnoreCase))
+        {
+            using Form preview = new Formulas.FormulaPreviewForm();
+            Application.Run(preview);
+            return;
+        }
+
+        string? user = null;
+        if (!args.Contains(SkipStartArgument, StringComparer.OrdinalIgnoreCase))
+        {
+            // Login or a new account, then the choice of a section (D15); closing either window ends the program.
+            ThemePalette palette = Theme.SystemPrefersDark() ? Theme.Dark : Theme.Light;
+            using (Accounts.LoginForm login = new(Accounts.AccountStore.ForCurrentUser(), palette))
+            {
+                if (login.ShowDialog() != DialogResult.OK)
+                {
+                    return;
+                }
+
+                user = login.LoggedInLogin;
+            }
+
+            using (Start.StartForm start = new(palette))
+            {
+                if (start.ShowDialog() != DialogResult.OK || start.Chosen != Start.StartSection.Blocks)
+                {
+                    return;
+                }
+            }
+        }
+
+        using MainForm form = new(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser()) { UserName = user };
         Application.Run(form);
     }
 }
