@@ -17,7 +17,8 @@ Stan na 2026-12-10: wszystko robimy w aplikacji Windows Forms (D17); web jest za
 3. **Kroki:** Agent O bierze kroki kategorii WIN (`GO WIN`). Zwykłe `GO` wybiera najpierw WIN, więc Agent L zawsze podaje kategorię: `GO RED`, `GO IO`, `GO CHK` itd.
 4. **Krok z logiką i oknem naraz** (np. eksport): Agent L robi logikę w `Engine`/`Editing` z testami i wypycha; dopisuje krok WIN dla okna; Agent O go bierze.
 5. **Build i testy zielone przed pushem** (`dotnet build`, 0 ostrzeżeń; `dotnet test tests/BlokLab.<X>.Tests`).
-6. Pliki `*.csproj.user`, `.vs/`, `bin/`, `obj/` nie trafiają do gita.
+6. **Obaj pracujemy w tym samym folderze**, więc nigdy `git add -A`: dodawaj tylko swoje pliki (`git add <ścieżki>`), a przed `git pull` użyj `git pull --rebase --autostash` (cudze niezacommitowane zmiany nie mogą ginąć ani wpadać do cudzego commita).
+7. Pliki `*.csproj.user`, `.vs/`, `bin/`, `obj/` nie trafiają do gita.
 
 ## Co teraz (kolejka)
 

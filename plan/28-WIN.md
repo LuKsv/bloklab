@@ -142,3 +142,19 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: ten sam wybór stylu sumatora co na stronie (Ustawienia → Styl sumatora): w oknie głównym menu Widok → Styl sumatora (znaki ± / zaczernione pole), zapamiętywany w `WindowSettings`; `DiagramCanvas` rysuje sumator jako koło z przekątnymi (ćwiartki) i zaczernionym polem przy każdym wejściu ujemnym, bez Σ i znaków; napisy z `Ui.cs` (te same nazwy co na stronie).
   Gotowe, gdy: testy (rysowanie obu stylów w bitmapie: różne piksele, zapis i odczyt ustawienia, napisy równe napisom strony). Sprawdź: Widok → Styl sumatora → zaczernione pole zmienia rysunek sumatorów na płótnie.
 
+- [ ] **WIN-034** Widok tekstowy BlokScript i strona „Tekst” w Forms — M7 — po: WIN-030
+  Zrób: odpowiednik EDI-023 i WEB-007: panel lub okno z tekstem BlokScript zsynchronizowanym ze schematem (edycja tekstu zmienia schemat, błędy po polsku z zaznaczeniem miejsca, `ScriptSync` z `BlokLab.Editing`) oraz wczytanie samego tekstu zadania i rozwiązanie go bez rysowania.
+  Gotowe, gdy: testy (zmiana tekstu zmienia schemat i odwrotnie, błąd składni pokazuje miejsce, jedno cofnięcie). Sprawdź: wklej BlokScript przykładu i rozwiąż.
+
+- [ ] **WIN-035** Pomoc skrótów klawiszowych w Forms — M7 — po: WIN-030
+  Zrób: odpowiednik EDI-024: okno „Skróty” (menu Pomoc i klawisz `?`) z listą z `ShortcutRegistry` w grupach (elementy, edycja, widok, rozwiązywanie), te same opisy co na stronie.
+  Gotowe, gdy: test (lista równa rejestrowi, grupy, otwarcie klawiszem). Sprawdź: Pomoc → Skróty.
+
+- [ ] **WIN-036** Tryb nauki i znaczek zgodności metod w Forms — M7 — po: WIN-012
+  Zrób: odpowiedniki SOL-013 i SOL-014: w panelu rozwiązania znaczek „sprawdzone 3 metodami” (lista metod) i tryb nauki (`LearningMode` z `BlokLab.Editing`: ukrywanie wyniku, podpowiedzi), przełącznik w menu Widok.
+  Gotowe, gdy: testy (znaczek dla przykładów, tryb nauki ukrywa i odkrywa wynik, napisy z Ui.cs jak na stronie). Sprawdź: włącz tryb nauki i rozwiąż przykład.
+
+- [ ] **WIN-037** Ustawienia w Forms: siatka, separator dziesiętny, ułamki lub liczby dziesiętne — M7 — po: WIN-030
+  Zrób: okno „Ustawienia” (formularz w projektancie, Plik → Ustawienia) z tymi samymi opcjami co strona (WEB-017): motyw, styl sumatora, separator dziesiętny, ułamki lub dziesiętne, siatka; zapis w `WindowSettings`; płótno i rozwiązanie stosują ustawienia od razu.
+  Gotowe, gdy: testy (zapis i odczyt, siatka znika z płótna, separator zmienia liczby w rozwiązaniu, napisy równe napisom strony). Sprawdź: zmień ustawienia i zobacz efekt.
+
