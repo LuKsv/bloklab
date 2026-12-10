@@ -1389,6 +1389,20 @@ public sealed class DiagramCanvas : Control, IThemed
                 }
         }
 
+        // Sums and pickoffs numbered by a reduction show their number ("węzeł 3" in the step text).
+        if (element is SumElement or BranchElement && Naming.NodeNumber(element.Name) is int nodeNumber)
+        {
+            string text = nodeNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (element is SumElement)
+            {
+                DrawLabel(g, text, x + 1, y - 0.3F, LabelSize * scale);
+            }
+            else
+            {
+                DrawLabel(g, text, x + 0.7F, y - 0.55F, LabelSize * scale);
+            }
+        }
+
         DrawPorts(g, diagram, element, scale);
         if (element is SumElement signs)
         {
