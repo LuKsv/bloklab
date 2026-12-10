@@ -586,3 +586,85 @@
 .step-hint p {
     margin: 0;
 }
+
+/* Wąskie ekrany (WEB-015): paleta jako pasek nad płótnem, rozwiązanie pod płótnem, strona się przewija. */
+
+@media (max-width: 700px) {
+    .editor-workspace,
+    .editor-workspace.solution-is-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(22rem, 60vh) auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .editor-palette {
+        display: flex;
+        align-items: center;
+        gap: var(--bl-space-2);
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--bl-border);
+    }
+
+    .editor-palette h2 {
+        display: none;
+    }
+
+    .palette-tool,
+    .script-toggle {
+        flex: 0 0 auto;
+        width: auto;
+        margin-bottom: 0;
+        white-space: nowrap;
+    }
+
+    .palette-tool kbd,
+    .script-toggle kbd {
+        display: none;
+    }
+
+    .editor-solution {
+        overflow: visible;
+        border-top: 1px solid var(--bl-border);
+        border-left: none;
+    }
+
+    .solution-collapsed {
+        width: auto;
+    }
+
+    .solution-collapsed .solution-panel-header {
+        flex-direction: row-reverse;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .solution-toggle-icon::before {
+        content: "⌄";
+    }
+
+    .solution-collapsed .solution-toggle-icon::before {
+        content: "⌃";
+    }
+}
+
+/* Ekrany dotykowe: cele dotyku co najmniej 2,75 rem. */
+
+@media (pointer: coarse) {
+    .palette-tool,
+    .script-toggle,
+    .solution-toggle,
+    .editor-solve,
+    .pdf-button {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+}
+
+@media (max-width: 700px) {
+    .editor-solution label[for="solution-width"],
+    #solution-width {
+        display: none;
+    }
+}

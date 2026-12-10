@@ -754,3 +754,38 @@ a.section-tile-link:focus-visible {
 .print-document .solution-step { break-inside: avoid; }
 .print-document .mini-diagram { max-height: 9cm; }
 .print-source { display: none; }
+
+/* Wąskie ekrany (WEB-015): górny pasek zawija się, menu przewija się poziomo, paski nie są przyklejone. */
+@media (max-width: 700px) {
+    .topbar {
+        position: static;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        height: auto;
+        padding: 0.25rem 0.75rem;
+    }
+
+    .topbar-menu,
+    .topbar-submenu {
+        gap: 0.5rem;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .subbar {
+        position: static;
+        gap: 0.5rem;
+        padding: 0 0.75rem;
+        overflow-x: auto;
+    }
+}
+
+@media (pointer: coarse) {
+    .topbar-menu a,
+    .topbar-submenu a,
+    .history-button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+}

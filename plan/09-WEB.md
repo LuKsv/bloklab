@@ -61,7 +61,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: strona `/` wg docs/UX.md §1: paleta | płótno | panel rozwiązania (zwijany, z zapamiętaną szerokością), pasek dolny na właściwości i stan.
   Gotowe, gdy: test bUnit obecności sekcji. Sprawdź: zwijanie panelu, zmiana szerokości.
 
-- [ ] **WEB-015** Wąskie ekrany — M7 — po: SOL-004, EDI-021
+- [x] **WEB-015** Wąskie ekrany — M7 — po: SOL-004, EDI-021
   Zrób: układ dla telefonu i tabletu: panel rozwiązania pod płótnem lub jako wysuwana szuflada, większe cele dotyku, paleta jako pasek.
   Gotowe, gdy: Sprawdź: w narzędziach przeglądarki (390 px szerokości) da się otworzyć przykład i przeczytać rozwiązanie.
 
