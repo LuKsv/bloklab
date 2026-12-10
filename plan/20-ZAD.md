@@ -3,7 +3,7 @@
 Cel: BlokLab staje się zbiorem narzędzi do zadań z automatyki. Każdy typ zadania korzysta ze wspólnego modelu rozwiązania, wzorów, eksportu i udostępniania.
 Dokumenty: docs/ARCHITECTURE.md §9.
 
-- [ ] **ZAD-001** Abstrakcja typu zadania — M9 — po: SOL-011
+- [x] **ZAD-001** Abstrakcja typu zadania — M9 — po: SOL-011
   Zrób: `ITaskType` (Id, nazwa, ikona, trasa, komponent wejścia, solver zwracający `Solution`) i rejestr typów; schematy blokowe jako pierwszy typ.
   Gotowe, gdy: testy rejestru; edytor schematów działa jak wcześniej.
 
