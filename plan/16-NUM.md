@@ -4,7 +4,7 @@ Cel: wartości liczbowe bloków, wynik po podstawieniu, bieguny i zera, stabilno
 Dokumenty: docs/MATH.md §11.
 Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab.Web` (`Components/Charts`). Tu wolno używać `double`.
 
-- [ ] **NUM-001** Model panelu wartości — M6 — po: MOD-008
+- [x] **NUM-001** Model panelu wartości — M6 — po: MOD-008
   Zrób: lista symboli wymagających wartości (bloki i parametry), wartości jako tekst z walidacją, informacja, które symbole zostaną w wyniku.
   Gotowe, gdy: testy na przykładach 09 i 12.
 
