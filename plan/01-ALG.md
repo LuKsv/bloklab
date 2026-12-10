@@ -136,6 +136,6 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: opcja `NumberStyle` (ułamek / dziesiętny z n cyframi, przecinek albo kropka) we wszystkich formaterach.
   Gotowe, gdy: 1/2 → „0,5” w trybie dziesiętnym z przecinkiem; 1/3 → „0,333”; testy.
 
-- [ ] **ALG-034** Rozkład na ułamki proste — M10 — po: ALG-032
+- [x] **ALG-034** Rozkład na ułamki proste — M10 — po: ALG-032
   Zrób: dla funkcji wymiernej w `s`: część całkowita (dzielenie wielomianów), bieguny rzeczywiste (także wielokrotne) i pary zespolone ((As + B)/(s² + as + b)); dokładnie przy pierwiastkach wymiernych, w przeciwnym razie przybliżenie.
   Gotowe, gdy: 10 przypadków z podręcznikowymi wynikami (policzonymi niezależnie).
