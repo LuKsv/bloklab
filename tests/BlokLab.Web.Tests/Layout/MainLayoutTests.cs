@@ -52,7 +52,8 @@ public class MainLayoutTests : BunitContext
     {
         IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
 
-        var link = layout.Find("header.topbar nav a[href=wyrazenie]");
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/schematy");
+        var link = layout.Find(".subbar nav a[href=wyrazenie]");
         Assert.Equal("wyrazenie", link.GetAttribute("href"));
         Assert.Equal(Ui.MenuExpression, link.TextContent);
     }
@@ -62,7 +63,8 @@ public class MainLayoutTests : BunitContext
     {
         IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
 
-        var link = layout.Find("header.topbar nav a[href=tekst]");
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/schematy");
+        var link = layout.Find(".subbar nav a[href=tekst]");
         Assert.Equal(Ui.MenuText, link.TextContent);
     }
 
@@ -87,6 +89,7 @@ public class MainLayoutTests : BunitContext
     {
         EditorState editor = Services.GetRequiredService<EditorState>();
         IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/schematy");
         IElement undo = layout.Find(".history-button[aria-label='Cofnij']");
         IElement redo = layout.Find(".history-button[aria-label='Ponów']");
 
@@ -120,5 +123,34 @@ public class MainLayoutTests : BunitContext
         Assert.True(shortcuts.OnKeyDown("z", ctrlKey: true, metaKey: false, shiftKey: false, isTextInput: false));
         Assert.True(shortcuts.OnKeyDown("y", ctrlKey: true, metaKey: false, shiftKey: false, isTextInput: false));
         Assert.Equal("Tytuł", editor.Diagram.Title);
+    }
+
+    [Fact]
+    public void TopBar_ListsAllSections_OnlyBlocksIsOpenable_OthersAreSoon()
+    {
+        IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
+
+        Assert.Equal(["Schematy blokowe", "Układy elektryczne", "Układy mechaniczne", "Charakterystyki czasowe", "Charakterystyki częstotliwościowe"],
+            layout.FindAll("header.topbar nav [data-section]").Select(item => item.TextContent.Replace(" (wkrótce)", string.Empty, StringComparison.Ordinal)));
+        Assert.Single(layout.FindAll("header.topbar nav a[data-section]"));
+        Assert.Equal(4, layout.FindAll("header.topbar nav span.topbar-soon[aria-disabled=true]").Count);
+    }
+
+    [Fact]
+    public void ToolsBar_AppearsOnlyInTheBlocksSection_WithUndoAndRedo()
+    {
+        IRenderedComponent<MainLayout> layout = RenderWithBody("Treść");
+        Assert.Empty(layout.FindAll(".subbar"));
+        Assert.Empty(layout.FindAll(".history-button"));
+
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/przyklady");
+
+        layout.WaitForAssertion(() => Assert.Single(layout.FindAll(".subbar")));
+        Assert.Equal(["schematy", "tekst", "wyrazenie", "przyklady"], layout.FindAll(".subbar nav a").Select(link => link.GetAttribute("href")));
+        Assert.Equal("active", layout.Find("header.topbar a[data-section=blocks]").ClassName);
+        Assert.Equal(2, layout.FindAll(".history-button").Count);
+
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/pomoc");
+        layout.WaitForAssertion(() => Assert.Empty(layout.FindAll(".subbar")));
     }
 }

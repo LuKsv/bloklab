@@ -1,0 +1,31 @@
+@page "/"
+@using BlokLab.Web.Services
+
+<PageTitle>@Ui.SectionsPageTitle</PageTitle>
+
+<article class="intro home">
+    <h1>@Ui.SectionsHeading</h1>
+    <p class="lead">@Ui.SectionsLead</p>
+    <ul class="section-tiles">
+        @foreach (AppSection section in AppSection.All)
+        {
+            <li class="section-tile @(section.IsAvailable ? "" : "section-tile-soon")" data-section="@section.Id">
+                @if (section.Href is string href)
+                {
+                    <a class="section-tile-link" href="@href">
+                        <strong>@section.Title</strong>
+                        <span>@section.Lead</span>
+                    </a>
+                }
+                else
+                {
+                    <div class="section-tile-link" aria-disabled="true">
+                        <strong>@section.Title</strong>
+                        <span>@section.Lead</span>
+                        <em class="section-soon">@Ui.SectionSoon</em>
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+</article>

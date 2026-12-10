@@ -656,3 +656,84 @@ h1:focus {
     font: inherit;
     cursor: pointer;
 }
+
+/* Start page: tiles of the sections. */
+.section-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--bl-space-4);
+    margin: var(--bl-space-5) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.section-tile-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bl-space-2);
+    height: 100%;
+    padding: var(--bl-space-4);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+    background: var(--bl-surface);
+    color: var(--bl-text);
+    text-decoration: none;
+}
+
+a.section-tile-link:hover,
+a.section-tile-link:focus-visible {
+    border-color: var(--bl-accent);
+}
+
+.section-tile-soon .section-tile-link {
+    color: var(--bl-text-muted);
+    opacity: 0.75;
+}
+
+.section-soon {
+    font-size: 0.85rem;
+}
+
+/* Top bar: section tabs and the tools of the section below. */
+.topbar-soon {
+    padding: var(--bl-space-1) var(--bl-space-2);
+    color: var(--bl-text-muted);
+    cursor: default;
+}
+
+.topbar-soon small {
+    margin-left: var(--bl-space-1);
+}
+
+.subbar {
+    position: sticky;
+    top: var(--bl-topbar-height);
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0 1rem;
+    min-height: 2.25rem;
+    background: var(--bl-surface);
+    border-bottom: 1px solid var(--bl-border);
+}
+
+.topbar-submenu {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+}
+
+.topbar-submenu a {
+    padding: var(--bl-space-1) var(--bl-space-2);
+    border-radius: var(--bl-radius);
+    color: var(--bl-text);
+    text-decoration: none;
+}
+
+.topbar-submenu a.active {
+    color: var(--bl-accent);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--bl-accent);
+}

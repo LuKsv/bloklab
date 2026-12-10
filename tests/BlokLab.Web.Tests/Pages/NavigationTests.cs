@@ -29,7 +29,8 @@ public sealed class NavigationTests : BunitContext
     }
 
     [Theory]
-    [InlineData("", Ui.EditorHeading)]
+    [InlineData("", Ui.SectionsHeading)]
+    [InlineData("schematy", Ui.EditorHeading)]
     [InlineData("tekst", Ui.TextHeading)]
     [InlineData("wyrazenie", Ui.ExpressionHeading)]
     [InlineData("przyklady", Ui.ExamplesHeading)]
@@ -52,7 +53,7 @@ public sealed class NavigationTests : BunitContext
         IRenderedComponent<App> app = Render<App>();
 
         Assert.Equal(
-            ["", "tekst", "wyrazenie", "przyklady", "pomoc", "o-projekcie"],
+            ["schematy", "pomoc", "o-projekcie"],
             app.FindAll("nav.topbar-menu a").Select(link => link.GetAttribute("href")));
     }
 

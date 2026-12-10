@@ -43,7 +43,7 @@ public sealed class ExamplesPageTests : BunitContext
         Diagram arranged = Services.GetRequiredService<ExampleLibrary>().Load("07-ogata-zazebione.blok");
         Assert.Equal(arranged.Elements, editor.Diagram.Elements, (a, b) => a.Id == b.Id && a.Position == b.Position);
         Assert.Equal(arranged.Wires, editor.Diagram.Wires);
-        Assert.EndsWith("/", Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
+        Assert.EndsWith("/schematy", Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
     }
 
     [Fact]
