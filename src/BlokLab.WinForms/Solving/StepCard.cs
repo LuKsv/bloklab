@@ -54,6 +54,10 @@ public sealed class StepCard : StackPanel, IThemed
                 ],
             };
             Controls.Add(Thumbnail);
+            var large = new Button { Text = Ui.StepShowLarge, AccessibleName = string.Format(Ui.StepShowLargeFor, step.Number), AutoSize = true };
+            large.Click += (_, _) => ShowLargeRequested?.Invoke(this, EventArgs.Empty);
+            ShowLargeButton = large;
+            Controls.Add(large);
             foreach (MathNode definition in step.Legend)
             {
                 MathView line = Formula(definition, copy, block: false);
@@ -81,6 +85,12 @@ public sealed class StepCard : StackPanel, IThemed
             }
         }
     }
+
+    /// <summary>The "Pokaż duży rysunek" button, or null when the step has no picture.</summary>
+    public Button? ShowLargeButton { get; }
+
+    /// <summary>The button "Pokaż duży rysunek" was pressed.</summary>
+    public event EventHandler? ShowLargeRequested;
 
     /// <summary>The mouse entered or left a name of an element in the description.</summary>
     public event EventHandler<ReferenceHoverEventArgs>? ReferenceHover;

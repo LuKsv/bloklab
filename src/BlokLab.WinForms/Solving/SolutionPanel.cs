@@ -35,6 +35,7 @@ public sealed class SolutionPanel : Panel, IThemed
 
     private readonly EditorState _editor;
     private readonly Func<string, bool> _copy;
+    private readonly StepPlayback? _playback;
     private readonly Panel _scroll;
     private ThemePalette _palette = Theme.Light;
     private StackPanel _content;
@@ -45,8 +46,9 @@ public sealed class SolutionPanel : Panel, IThemed
     private SumStyle _sumStyle = SumStyle.Signs;
 
     /// <summary>A panel showing <paramref name="solutions"/> of <paramref name="editor"/>; <paramref name="copy"/> puts formulas on the clipboard.</summary>
-    public SolutionPanel(EditorState editor, SolutionState solutions, Func<string, bool> copy)
+    public SolutionPanel(EditorState editor, SolutionState solutions, Func<string, bool> copy, StepPlayback? playback = null)
     {
+        _playback = playback;
         _editor = editor ?? throw new ArgumentNullException(nameof(editor));
         Solutions = solutions ?? throw new ArgumentNullException(nameof(solutions));
         _copy = copy ?? throw new ArgumentNullException(nameof(copy));
@@ -313,6 +315,7 @@ public sealed class SolutionPanel : Panel, IThemed
         foreach (SolutionStep step in reduction.Steps)
         {
             var card = new StepCard(step, _copy, _sumStyle);
+            card.ShowLargeRequested += (_, _) => _playback?.Start(reduction, reduction.Steps.IndexOf(step));
             card.ReferenceHover += (_, e) => _editor.HighlightReference(e.ElementIds);
             Add(content, card);
         }

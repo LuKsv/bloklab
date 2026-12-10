@@ -55,7 +55,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: zakładka Krok po kroku: karta kroku (nazwa reguły, wzór ogólny → podstawienie → wynik) i miniatura schematu po zmianie (ten sam `DiagramCanvas` w trybie tylko do odczytu).
   Gotowe, gdy: kroki wszystkich przykładów się wyświetlają; Sprawdź: przykład z przeniesieniem węzła.
 
-- [ ] **WIN-013** Odtwarzanie kroków — M4 — po: WIN-012
+- [x] **WIN-013** Odtwarzanie kroków — M4 — po: WIN-012
   Zrób: Poprzedni/Następny/Odtwórz, schemat użytkownika zmienia się na płótnie krok po kroku, powrót do własnego schematu.
   Gotowe, gdy: testy modelu odtwarzania; Sprawdź: odtworzenie rozwiązania.
 

@@ -185,6 +185,39 @@ public static class Ui
     /// <summary>Name of the list with the formulas of the substitute blocks.</summary>
     public const string SolutionLegendLabel = "Legenda: wzory bloków zastępczych";
 
+    /// <summary>Name of the playback of the steps on the canvas.</summary>
+    public const string StepPlayerLabel = "Odtwarzanie kroków";
+
+    /// <summary>Accessible name of the button to the previous step.</summary>
+    public const string StepPlayerPrevious = "Poprzedni krok";
+
+    /// <summary>Accessible name of the button to the next step.</summary>
+    public const string StepPlayerNext = "Następny krok";
+
+    /// <summary>Text of the button to the previous step.</summary>
+    public const string StepPlayerPreviousText = "◀";
+
+    /// <summary>Text of the button to the next step.</summary>
+    public const string StepPlayerNextText = "▶";
+
+    /// <summary>Switch that shows the diagram before the step.</summary>
+    public const string StepPlayerBefore = "Przed krokiem";
+
+    /// <summary>Button that leaves the playback.</summary>
+    public const string StepPlayerClose = "Wróć do edycji";
+
+    /// <summary>Position in the playback: step number, number of steps, title of the step.</summary>
+    public const string StepPlayerPositionTitle = "Krok {0} z {1}: {2}";
+
+    /// <summary>Hint under the picture of the playback.</summary>
+    public const string StepPlayerHint = "Strzałki ◀ ▶ zmieniają krok, Esc wraca do edycji.";
+
+    /// <summary>Accessible name of the "Pokaż duży rysunek" button of step {0}.</summary>
+    public const string StepShowLargeFor = "Pokaż duży rysunek kroku {0}";
+
+    /// <summary>Button of a step card that plays the solution from that step.</summary>
+    public const string StepShowLarge = "Pokaż duży rysunek";
+
     /// <summary>Name of the picture of the diagram in a step card.</summary>
     public const string MiniDiagramLabel = "Miniatura schematu";
     public const string SolutionEquationsPair = "Równania dla pary {0}";

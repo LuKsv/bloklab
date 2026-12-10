@@ -193,4 +193,72 @@ public class SolutionPanelTests
         LinkLabel issue = form.SolutionPanel.Content.Controls.OfType<LinkLabel>().First();
         Assert.False(string.IsNullOrWhiteSpace(issue.Text));
     }
+
+    // PerformClick does nothing on a control whose window was never shown.
+    private static void Click(Button button) =>
+        typeof(Control).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(button, [EventArgs.Empty]);
+
+    private static MainForm Playing(string example, int stepIndex = 0)
+    {
+        MainForm form = Solved(example);
+        form.Solutions.Show(SolutionTab.Steps);
+        StepCard card = form.SolutionPanel.Content.Controls.OfType<StepCard>().Skip(stepIndex).First();
+        Click(card.ShowLargeButton!);
+        return form;
+    }
+
+    [Fact]
+    public void ShowLarge_StartsThePlaybackAtThatStep_AndTheCanvasIsCovered()
+    {
+        using MainForm form = Playing("01-pojedyncza-petla.blok");
+
+        Assert.True(form.Playback.Active);
+        Assert.False(form.StepPlayer.PreviousButton.Enabled);
+        Assert.Equal(string.Format(Ui.StepPlayerPositionTitle, 1, form.Playback.Count, form.Playback.Step!.Title), form.StepPlayer.PositionText);
+        Assert.Same(form.Playback.Diagram, form.StepPlayer.Picture.Editor.Diagram);
+        Assert.True(form.StepPlayer.Picture.ReadOnly);
+    }
+
+    [Fact]
+    public void Buttons_MoveBetweenStepsAndSwitchBefore()
+    {
+        using MainForm form = Playing("01-pojedyncza-petla.blok");
+        Assert.True(form.Playback.CanGoForward);
+
+        Click(form.StepPlayer.NextButton);
+
+        Assert.Equal(1, form.Playback.Position);
+        Assert.True(form.StepPlayer.PreviousButton.Enabled);
+        form.StepPlayer.BeforeButton.Checked = true;
+        Assert.True(form.Playback.ShowBefore);
+        Assert.Empty(form.StepPlayer.Picture.FixedHighlights);
+        Click(form.StepPlayer.PreviousButton);
+        Assert.Equal(0, form.Playback.Position);
+        Assert.False(form.StepPlayer.BeforeButton.Checked);
+    }
+
+    [Fact]
+    public void Keys_ArrowsMoveAndEscapeReturnsToEditing_ButNotWhileTyping()
+    {
+        using MainForm form = Playing("01-pojedyncza-petla.blok");
+
+        Assert.True(form.HandlePlaybackKey(Keys.Right, isTextInput: false));
+        Assert.Equal(1, form.Playback.Position);
+        Assert.False(form.HandlePlaybackKey(Keys.Left, isTextInput: true));
+        Assert.Equal(1, form.Playback.Position);
+        Assert.True(form.HandlePlaybackKey(Keys.Left, isTextInput: false));
+        Assert.True(form.HandlePlaybackKey(Keys.Escape, isTextInput: false));
+        Assert.False(form.Playback.Active);
+        Assert.False(form.HandlePlaybackKey(Keys.Right, isTextInput: false));
+    }
+
+    [Fact]
+    public void SolvingAgain_ClosesThePlayback()
+    {
+        using MainForm form = Playing("01-pojedyncza-petla.blok");
+
+        Assert.True(form.Solve());
+
+        Assert.False(form.Playback.Active);
+    }
 }

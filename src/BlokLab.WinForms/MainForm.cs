@@ -79,7 +79,12 @@ public sealed partial class MainForm : Form
         Properties = new PropertiesBar(Editor) { Dock = DockStyle.Bottom };
         canvasArea.Controls.Add(Properties);
         Solutions = new SolutionState(Editor, Ui.EditorTexts);
-        SolutionPanel = new Solving.SolutionPanel(Editor, Solutions, WindowsClipboard.SetText) { Dock = DockStyle.Fill };
+        Playback = new StepPlayback();
+        StepPlayer = new Solving.StepPlayerPanel(Playback, WindowsClipboard.SetText) { Dock = DockStyle.Fill };
+        canvasArea.Controls.Add(StepPlayer);
+        StepPlayer.BringToFront();
+        Solutions.Changed += (_, _) => CloseStalePlayback();
+        SolutionPanel = new Solving.SolutionPanel(Editor, Solutions, WindowsClipboard.SetText, Playback) { Dock = DockStyle.Fill };
         workspace.Panel2.Controls.Add(SolutionPanel);
         SumStyle = SumStyle.Signs;
         ResumeLayout(performLayout: false);
@@ -168,12 +173,50 @@ public sealed partial class MainForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (HandlePlaybackKey(keyData, FocusedControl(this) is TextBoxBase or ComboBox))
+        {
+            return true;
+        }
+
         if ((keyData & Keys.Alt) == 0 && HandleShortcut(keyData, FocusedControl(this) is TextBoxBase or ComboBox))
         {
             return true;
         }
 
         return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    /// <summary>Left and Right change the step, Escape returns to editing, while the steps are played and no text is being typed.</summary>
+    internal bool HandlePlaybackKey(Keys keyData, bool isTextInput)
+    {
+        if (!Playback.Active || isTextInput || (keyData & (Keys.Control | Keys.Alt | Keys.Shift)) != 0)
+        {
+            return false;
+        }
+
+        switch (keyData & Keys.KeyCode)
+        {
+            case Keys.Left:
+                Playback.Previous();
+                return true;
+            case Keys.Right:
+                Playback.Next();
+                return true;
+            case Keys.Escape:
+                Playback.Close();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    // The steps played belong to a solution; when it is gone (the diagram changed) the player closes.
+    private void CloseStalePlayback()
+    {
+        if (Playback.Active && !Solutions.Transfers.Any(transfer => ReferenceEquals(transfer.Reduction, Playback.Solution)))
+        {
+            Playback.Close();
+        }
     }
 
     private static Control? FocusedControl(Control root)
@@ -228,6 +271,7 @@ public sealed partial class MainForm : Form
         {
             Canvas.SumStyle = value;
             SolutionPanel.SumStyle = value;
+            StepPlayer.SumStyle = value;
             foreach (ToolStripMenuItem item in SumStyleMenuItems)
             {
                 item.Checked = item.Tag is SumStyle style && style == value;
@@ -277,6 +321,12 @@ public sealed partial class MainForm : Form
 
     /// <summary>The solution panel on the right.</summary>
     public Solving.SolutionPanel SolutionPanel { get; }
+
+    /// <summary>The playback of the steps (the model behind <see cref="StepPlayer"/>).</summary>
+    public StepPlayback Playback { get; }
+
+    /// <summary>The player that covers the canvas while the steps are played.</summary>
+    public Solving.StepPlayerPanel StepPlayer { get; }
 
     /// <summary>The results of „Rozwiąż” (shared logic with the website).</summary>
     public SolutionState Solutions { get; }
