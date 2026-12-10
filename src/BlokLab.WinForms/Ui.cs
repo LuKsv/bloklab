@@ -180,6 +180,9 @@ public static class Ui
     public const string EditorOrientationUp = "W górę";
     public const string EditorOrientationDown = "W dół";
     public const string EditorContextFlip = "Odwróć";
+    public const string EditorContextSizeSmall = "Rozmiar: mały";
+    public const string EditorContextSizeNormal = "Rozmiar: normalny";
+    public const string EditorContextSizeLarge = "Rozmiar: duży";
     public const string EditorStatusLabel = "Stan";
     public const string EditorStatusEmpty = "Dodaj element do schematu";
     public const string EditorStatusOk = "Schemat jest kompletny";
@@ -232,6 +235,7 @@ public static class Ui
     public const string EditorHistoryEditBlockDescription = "Edytuj blok {0}";
     public const string EditorHistoryEditSumDescription = "Edytuj sumator {0}";
     public const string EditorHistoryFlipDescription = "Odwróć: {0}";
+    public const string EditorHistoryResizeDescription = "Rozmiar: {0}";
     public const string EditorHistoryInsertConnectedDescription = "Wstaw {0} i połącz przewodem";
     public const string EditorHistoryMoveDescription = "przesunięcie {0}";
     public const string EditorHistoryOrientationDescription = "Zmień kierunek {0}";
@@ -268,6 +272,7 @@ public static class Ui
         SolutionInconsistent = SolutionInconsistent,
         EditorHistoryEditSumDescription = EditorHistoryEditSumDescription,
         EditorHistoryFlipDescription = EditorHistoryFlipDescription,
+        EditorHistoryResizeDescription = EditorHistoryResizeDescription,
         EditorHistoryInsertConnectedDescription = EditorHistoryInsertConnectedDescription,
         EditorHistoryMoveDescription = EditorHistoryMoveDescription,
         EditorHistoryOrientationDescription = EditorHistoryOrientationDescription,

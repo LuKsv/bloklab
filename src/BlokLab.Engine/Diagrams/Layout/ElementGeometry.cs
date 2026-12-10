@@ -58,11 +58,20 @@ public sealed class ElementGeometry
         _ => throw new ArgumentOutOfRangeException(nameof(side), side, "Strona portu jest nieobsługiwana."),
     };
 
+    // Length (along the signal when it runs sideways) and thickness of a block of the given size, in grid units.
+    private static (int Length, int Thickness) BlockSides(BlockSize size) => size switch
+    {
+        BlockSize.Small => (4, 2),
+        BlockSize.Normal => (6, 4),
+        BlockSize.Large => (10, 6),
+        _ => throw new ArgumentOutOfRangeException(nameof(size), size, "Rozmiar bloku jest nieobsługiwany."),
+    };
+
     private static (int Width, int Height) SizeOf(Element element) => element switch
     {
         InputElement or OutputElement => (3, 2),
-        BlockElement { Orientation: Orientation.Up or Orientation.Down } => (4, 6),
-        BlockElement => (6, 4),
+        BlockElement { Orientation: Orientation.Up or Orientation.Down } block => (BlockSides(block.Size).Thickness, BlockSides(block.Size).Length),
+        BlockElement block => BlockSides(block.Size),
         SumElement => (2, 2),
         BranchElement => (0, 0),
         _ => throw new ArgumentOutOfRangeException(nameof(element), element, "Rodzaj elementu nie ma określonej geometrii."),

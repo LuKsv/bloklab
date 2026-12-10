@@ -719,6 +719,27 @@ public sealed class EditorState(EditorTexts texts)
         return true;
     }
 
+    /// <summary>Sets the size of the selected blocks as one undoable edit.</summary>
+    /// <param name="size">The new size.</param>
+    /// <returns>True when at least one selected block changed its size.</returns>
+    public bool SetSelectedBlockSize(BlockSize size)
+    {
+        BlockElement[] blocks = [.. Diagram.Elements.OfType<BlockElement>().Where(block => _selection.Contains(block.Id) && block.Size != size)];
+        if (blocks.Length == 0)
+        {
+            return false;
+        }
+
+        Diagram changed = Diagram;
+        foreach (BlockElement block in blocks)
+        {
+            changed = changed.ReplaceElement(block with { Size = size });
+        }
+
+        Apply(_ => changed, string.Format(_texts.EditorHistoryResizeDescription, string.Join(", ", blocks.Select(block => block.Name))));
+        return true;
+    }
+
     /// <summary>Renames an element and records the change for undo.</summary>
     public bool RenameElement(string elementId, string name, out string? error)
     {

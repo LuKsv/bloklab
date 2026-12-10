@@ -111,6 +111,7 @@ public static class Ui
     public const string EditorHistoryEditSumDescription = "Edytuj sumator {0}";
     public const string EditorSumToggleSign = "Zmień znak wejścia {0} z {1}";
     public const string EditorHistoryFlipDescription = "Odwróć: {0}";
+    public const string EditorHistoryResizeDescription = "Rozmiar: {0}";
     public const string EditorElementNameLabel = "Nazwa";
     public const string EditorBlockValueLabel = "Wartość";
     public const string EditorElementOrientationLabel = "Kierunek";
@@ -188,6 +189,9 @@ public static class Ui
     public const string EditorContextMenuLabel = "Menu elementu";
     public const string EditorContextDelete = "Usuń";
     public const string EditorContextFlip = "Odwróć";
+    public const string EditorContextSizeSmall = "Rozmiar: mały";
+    public const string EditorContextSizeNormal = "Rozmiar: normalny";
+    public const string EditorContextSizeLarge = "Rozmiar: duży";
     public const string EditorContextDuplicate = "Duplikuj";
     public const string EditorContextEdit = "Edytuj";
     public const string EditorContextAddSumInput = "Dodaj wejście sumatora";
@@ -369,6 +373,7 @@ public static class Ui
         SolutionInconsistent = SolutionInconsistent,
         EditorHistoryEditSumDescription = EditorHistoryEditSumDescription,
         EditorHistoryFlipDescription = EditorHistoryFlipDescription,
+        EditorHistoryResizeDescription = EditorHistoryResizeDescription,
         EditorHistoryInsertConnectedDescription = EditorHistoryInsertConnectedDescription,
         EditorHistoryMoveDescription = EditorHistoryMoveDescription,
         EditorHistoryOrientationDescription = EditorHistoryOrientationDescription,

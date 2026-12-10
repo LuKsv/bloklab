@@ -847,6 +847,19 @@
                 commands.Add(new("flip", Ui.EditorContextFlip));
             }
 
+            // Sizes of the selected blocks: the ones they do not have yet.
+            BlockElement[] blocks = [.. selected.OfType<BlockElement>()];
+            if (blocks.Length > 0)
+            {
+                foreach ((BlockSize size, string text) in new[] { (BlockSize.Small, Ui.EditorContextSizeSmall), (BlockSize.Normal, Ui.EditorContextSizeNormal), (BlockSize.Large, Ui.EditorContextSizeLarge) })
+                {
+                    if (blocks.Any(block => block.Size != size))
+                    {
+                        commands.Add(new($"size-{size}", text));
+                    }
+                }
+            }
+
             commands.Add(new("duplicate", Ui.EditorContextDuplicate));
             if (selected is [BlockElement])
             {
@@ -902,6 +915,15 @@
                 break;
             case "flip":
                 Editor.FlipSelectedElements();
+                break;
+            case "size-Small":
+                Editor.SetSelectedBlockSize(BlockSize.Small);
+                break;
+            case "size-Normal":
+                Editor.SetSelectedBlockSize(BlockSize.Normal);
+                break;
+            case "size-Large":
+                Editor.SetSelectedBlockSize(BlockSize.Large);
                 break;
             case "duplicate":
                 if (!Editor.DuplicateSelection(out string? error))

@@ -827,6 +827,51 @@ public sealed class DiagramCanvas : Control, IThemed
         {
             PointerUp(e.Location);
         }
+        else if (e.Button == MouseButtons.Right)
+        {
+            ShowContextMenu(e.Location);
+        }
+    }
+
+    /// <summary>The commands of the menu of the right mouse button for the block under <paramref name="point"/> (null when there is none): flip and the three sizes.</summary>
+    internal ContextMenuStrip? BuildContextMenu(Point point)
+    {
+        if (Editor.Tool != EditorTool.Select || HitTest(point) is not CanvasHit.Element hit
+            || Editor.Diagram.Elements.FirstOrDefault(element => element.Id == hit.ElementId) is not BlockElement block)
+        {
+            return null;
+        }
+
+        if (!Editor.Selection.Contains(block.Id))
+        {
+            Editor.SelectElement(block.Id);
+        }
+
+        BlockSize[] current = [.. Editor.Diagram.Elements.OfType<BlockElement>().Where(candidate => Editor.Selection.Contains(candidate.Id)).Select(candidate => candidate.Size).Distinct()];
+        var menu = new ContextMenuStrip();
+        menu.Items.Add(new ToolStripMenuItem(Ui.EditorContextFlip, null, (_, _) => Editor.FlipSelectedElements()) { Name = "flip" });
+        foreach ((BlockSize size, string text) in new[] { (BlockSize.Small, Ui.EditorContextSizeSmall), (BlockSize.Normal, Ui.EditorContextSizeNormal), (BlockSize.Large, Ui.EditorContextSizeLarge) })
+        {
+            menu.Items.Add(new ToolStripMenuItem(text, null, (_, _) => Editor.SetSelectedBlockSize(size))
+            {
+                Name = $"size-{size}",
+                Checked = current.Length == 1 && current[0] == size,
+            });
+        }
+
+        return menu;
+    }
+
+    private void ShowContextMenu(Point point)
+    {
+        ContextMenuStrip? menu = BuildContextMenu(point);
+        if (menu is null)
+        {
+            return;
+        }
+
+        menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
+        menu.Show(this, point);
     }
 
     /// <summary>Handles a key (with modifiers, e.g. <c>Keys.Control | Keys.C</c>) as if it was pressed on the canvas (tests).</summary>

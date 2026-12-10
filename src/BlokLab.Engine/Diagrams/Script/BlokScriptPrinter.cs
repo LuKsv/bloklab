@@ -92,7 +92,7 @@ public static class BlokScriptPrinter
             lines.Add($"oczekiwane {expectation.OutputName}/{expectation.InputName} = {expectation.Expression}");
         }
 
-        bool hasLayout = includePositions && diagram.Elements.Any(element => element.Position != default || OrientationOf(element) != Orientation.Right);
+        bool hasLayout = includePositions && diagram.Elements.Any(element => element.Position != default || OrientationOf(element) != Orientation.Right || element is BlockElement { Size: not BlockSize.Normal });
         if (hasLayout)
         {
             foreach (Element element in diagram.Elements.OrderBy(item => item.Name, StringComparer.Ordinal))
@@ -105,7 +105,8 @@ public static class BlokScriptPrinter
                     Orientation.Down => " dół",
                     _ => throw new ArgumentOutOfRangeException(nameof(diagram), "Orientacja elementu jest nieobsługiwana."),
                 };
-                lines.Add($"@{element.Name} {element.Position.X},{element.Position.Y}{orientation}");
+                string size = element is BlockElement { Size: not BlockSize.Normal } sized ? (sized.Size == BlockSize.Small ? " mały" : " duży") : "";
+                lines.Add($"@{element.Name} {element.Position.X},{element.Position.Y}{orientation}{size}");
             }
         }
 

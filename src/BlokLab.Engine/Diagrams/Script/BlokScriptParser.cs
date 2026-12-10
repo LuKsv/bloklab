@@ -354,14 +354,25 @@ public static class BlokScriptParser
                 throw Error(position.NameToken, "Orientację można podać tylko dla bloku albo sumatora.");
             }
 
+            if (position.Size is not null && element is not BlockElement)
+            {
+                throw Error(position.NameToken, "Rozmiar można podać tylko dla bloku.");
+            }
+
             diagram = diagram.MoveElement(element.Id, position.Position);
+            if (position.Size is BlockSize blockSize && diagram.FindByName(position.Name) is BlockElement sizedBlock)
+            {
+                diagram = diagram.ReplaceElement(sizedBlock with { Size = blockSize });
+            }
+
             if (position.Orientation is Orientation orientation)
             {
-                Element rotated = element switch
+                Element current = diagram.FindByName(position.Name)!;
+                Element rotated = current switch
                 {
                     BlockElement block => block with { Position = position.Position, Orientation = orientation },
                     SumElement sum => sum with { Position = position.Position, Orientation = orientation },
-                    _ => element,
+                    _ => current,
                 };
                 diagram = diagram.ReplaceElement(rotated);
             }
@@ -476,34 +487,28 @@ public static class BlokScriptParser
             index++;
             int y = ReadCoordinate(parts, ref index, nameToken);
             Orientation? orientation = null;
-            if (index < parts.Count)
+            BlockSize? size = null;
+            while (index < parts.Count)
             {
-                if (index == parts.Count - 1 && parts[index].Kind == ScriptTokenKind.Keyword && parts[index].CanonicalValue == "flip")
+                ScriptToken word = parts[index];
+                if (word.Kind == ScriptTokenKind.Keyword && word.CanonicalValue == "flip" && orientation is null)
                 {
                     orientation = Orientation.Left;
-                    index++;
                 }
-                else if (index == parts.Count - 1 && parts[index].Kind == ScriptTokenKind.Name)
+                else if (word.Kind == ScriptTokenKind.Name && OrientationWord(word.Text) is Orientation named && orientation is null)
                 {
-                    orientation = parts[index].Text.ToLowerInvariant() switch
-                    {
-                        "góra" or "up" => Orientation.Up,
-                        "dół" or "down" => Orientation.Down,
-                        "lewo" or "left" => Orientation.Left,
-                        "prawo" or "right" => Orientation.Right,
-                        _ => null,
-                    };
-                    if (orientation is null)
-                    {
-                        throw Error(parts[index], "Orientacja to „odwrócony”, „góra” albo „dół”.");
-                    }
-
-                    index++;
+                    orientation = named;
+                }
+                else if (word.Kind == ScriptTokenKind.Name && SizeWord(word.Text) is BlockSize sized && size is null)
+                {
+                    size = sized;
                 }
                 else
                 {
-                    throw Error(parts[index], "Po pozycji można podać orientację „odwrócony”, „góra” albo „dół”.");
+                    throw Error(word, "Po pozycji można podać orientację („odwrócony”, „góra”, „dół”) i rozmiar bloku („mały”, „duży”), każdą rzecz najwyżej raz.");
                 }
+
+                index++;
             }
 
             if (index != parts.Count)
@@ -516,8 +521,25 @@ public static class BlokScriptParser
                 throw Error(nameToken, $"Pozycję elementu „{nameToken.Text}” można podać tylko raz.");
             }
 
-            positions.Add(new PositionAssignment(nameToken.Text, new GridPoint(x, y), orientation, nameToken));
+            positions.Add(new PositionAssignment(nameToken.Text, new GridPoint(x, y), orientation, size, nameToken));
         }
+
+        static Orientation? OrientationWord(string text) => text.ToLowerInvariant() switch
+        {
+            "góra" or "gora" or "up" => Orientation.Up,
+            "dół" or "dol" or "down" => Orientation.Down,
+            "lewo" or "left" or "odwrócony" or "odwrocony" => Orientation.Left,
+            "prawo" or "right" => Orientation.Right,
+            _ => null,
+        };
+
+        static BlockSize? SizeWord(string text) => text.ToLowerInvariant() switch
+        {
+            "mały" or "maly" or "small" => BlockSize.Small,
+            "normalny" or "normal" => BlockSize.Normal,
+            "duży" or "duzy" or "large" => BlockSize.Large,
+            _ => null,
+        };
 
         int ReadCoordinate(List<ScriptToken> parts, ref int index, ScriptToken nameToken)
         {
@@ -709,7 +731,7 @@ public static class BlokScriptParser
 
     private sealed record ExpectedTransfer(string OutputName, string InputName, string Expression, ScriptToken OutputToken, ScriptToken InputToken, ScriptToken ExpressionToken);
 
-    private sealed record PositionAssignment(string Name, GridPoint Position, Orientation? Orientation, ScriptToken NameToken);
+    private sealed record PositionAssignment(string Name, GridPoint Position, Orientation? Orientation, BlockSize? Size, ScriptToken NameToken);
 
     private static string ReadTitle(string line, int colonColumn)
     {

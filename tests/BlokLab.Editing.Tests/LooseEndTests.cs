@@ -155,4 +155,30 @@ public sealed class LooseEndTests
 
         Assert.Equal(new GridPoint(7, 9), editor.TidyPosition(new GridPoint(7, 9)));
     }
+
+    [Fact]
+    public void SetSelectedBlockSize_ResizesOnlySelectedBlocks_AsOneUndoableEdit()
+    {
+        EditorState editor = new(TestTexts.Instance);
+        editor.Load(Parse("wejścia: U\nwyjścia: Y\nU -> G1 -> G2 -> Y\n"), "test");
+        editor.SelectElement(Named(editor.Diagram, "G1").Id);
+
+        Assert.True(editor.SetSelectedBlockSize(BlockSize.Large));
+        Assert.Equal(BlockSize.Large, ((BlockElement)Named(editor.Diagram, "G1")).Size);
+        Assert.Equal(BlockSize.Normal, ((BlockElement)Named(editor.Diagram, "G2")).Size);
+        Assert.False(editor.SetSelectedBlockSize(BlockSize.Large));
+
+        Assert.True(editor.Undo());
+        Assert.Equal(BlockSize.Normal, ((BlockElement)Named(editor.Diagram, "G1")).Size);
+    }
+
+    [Fact]
+    public void SetSelectedBlockSize_WithoutABlockSelected_DoesNothing()
+    {
+        EditorState editor = new(TestTexts.Instance);
+        editor.Load(Parse("wejścia: U\nwyjścia: Y\nU -> G1 -> Y\n"), "test");
+        editor.SelectElement(Named(editor.Diagram, "U").Id);
+
+        Assert.False(editor.SetSelectedBlockSize(BlockSize.Small));
+    }
 }

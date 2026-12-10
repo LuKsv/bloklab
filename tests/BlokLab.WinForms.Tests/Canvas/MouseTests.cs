@@ -305,4 +305,28 @@ public class MouseTests
         canvas.Render(g);
         Assert.Null(editor.ConnectionStart);
     }
+
+    [Fact]
+    public void RightClickMenuOnABlock_OffersFlipAndSizes_AndResizes()
+    {
+        (EditorState editor, DiagramCanvas canvas) = Create(Chain);
+        Element g1 = Named(editor, "G1");
+
+        using ContextMenuStrip menu = canvas.BuildContextMenu(Center(canvas, g1))!;
+
+        Assert.Equal(["flip", "size-Small", "size-Normal", "size-Large"], menu.Items.Cast<ToolStripItem>().Select(item => item.Name));
+        Assert.True(((ToolStripMenuItem)menu.Items["size-Normal"]!).Checked);
+        Assert.Equal([g1.Id], editor.Selection);
+        menu.Items["size-Large"]!.PerformClick();
+        Assert.Equal(BlockSize.Large, ((BlockElement)Named(editor, "G1")).Size);
+    }
+
+    [Fact]
+    public void RightClickOnEmptySpaceOrANonBlock_HasNoMenu()
+    {
+        (EditorState editor, DiagramCanvas canvas) = Create(Chain);
+
+        Assert.Null(canvas.BuildContextMenu(new Point(2, 2)));
+        Assert.Null(canvas.BuildContextMenu(Center(canvas, Named(editor, "Y"))));
+    }
 }

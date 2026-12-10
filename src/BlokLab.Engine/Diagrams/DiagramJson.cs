@@ -86,7 +86,8 @@ public static class DiagramJson
             {
                 "input" => new InputElement(Required(item.Id), Required(item.Name), new GridPoint(item.X, item.Y)),
                 "output" => new OutputElement(Required(item.Id), Required(item.Name), new GridPoint(item.X, item.Y)),
-                "block" => new BlockElement(Required(item.Id), Required(item.Name), new GridPoint(item.X, item.Y), item.Value, ParseEnum<Orientation>(item.Orientation)),
+                "block" => new BlockElement(Required(item.Id), Required(item.Name), new GridPoint(item.X, item.Y), item.Value, ParseEnum<Orientation>(item.Orientation),
+                    item.Size is null ? BlockSize.Normal : ParseEnum<BlockSize>(item.Size)),
                 "sum" => new SumElement(Required(item.Id), Required(item.Name), new GridPoint(item.X, item.Y),
                     [.. NotNull(item.Inputs).Select(input => new SumInput(ParseEnum<Sign>(input.Sign), ParseEnum<Side>(input.Side)))], ParseEnum<Orientation>(item.Orientation)),
                 "branch" => new BranchElement(Required(item.Id), Required(item.Name), new GridPoint(item.X, item.Y)),
@@ -128,6 +129,7 @@ public static class DiagramJson
                 dto.Kind = "block";
                 dto.Value = block.Value;
                 dto.Orientation = block.Orientation.ToString();
+                dto.Size = block.Size == BlockSize.Normal ? null : block.Size.ToString();
                 break;
             case SumElement sum:
                 dto.Kind = "sum";
@@ -201,6 +203,7 @@ internal sealed class ElementDto
     public int Y { get; set; }
     public string? Value { get; set; }
     public string? Orientation { get; set; }
+    public string? Size { get; set; }
     public List<SumInputDto>? Inputs { get; set; }
 }
 

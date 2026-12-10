@@ -27,6 +27,7 @@ internal static class TestTexts
         SolutionInconsistent = "SolutionInconsistent",
         EditorHistoryEditSumDescription = "EditorHistoryEditSumDescription {0}",
         EditorHistoryFlipDescription = "EditorHistoryFlipDescription {0}",
+        EditorHistoryResizeDescription = "EditorHistoryResizeDescription {0}",
         EditorHistoryInsertConnectedDescription = "EditorHistoryInsertConnectedDescription {0}",
         EditorHistoryMoveDescription = "EditorHistoryMoveDescription {0}",
         EditorHistoryOrientationDescription = "EditorHistoryOrientationDescription {0}",

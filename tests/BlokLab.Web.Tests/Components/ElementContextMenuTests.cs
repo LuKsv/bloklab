@@ -44,10 +44,24 @@ public sealed class ElementContextMenuTests : BunitContext
 
         Assert.Equal([Named("G1").Id], _editor.Selection);
         Assert.Equal(Ui.EditorContextMenuLabel, canvas.Find("g.context-menu").GetAttribute("aria-label"));
-        Assert.Equal(["delete", "flip", "duplicate", "edit"], Commands(canvas));
+        Assert.Equal(["delete", "flip", "size-Small", "size-Large", "duplicate", "edit"], Commands(canvas));
         Assert.Equal(
-            [Ui.EditorContextDelete, Ui.EditorContextFlip, Ui.EditorContextDuplicate, Ui.EditorContextEdit],
+            [Ui.EditorContextDelete, Ui.EditorContextFlip, Ui.EditorContextSizeSmall, Ui.EditorContextSizeLarge, Ui.EditorContextDuplicate, Ui.EditorContextEdit],
             canvas.FindAll(".context-menu-item text").Select(text => text.TextContent));
+    }
+
+    [Fact]
+    public void SizeCommand_ResizesTheBlock_AndCanBeUndone()
+    {
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        canvas.Find("g.diagram-element[data-element-name=G1]").ContextMenu();
+
+        canvas.Find(".context-menu-item[data-command=size-Small]").Click();
+
+        Assert.Equal(BlockSize.Small, ((BlockElement)Named("G1")).Size);
+        Assert.Empty(canvas.FindAll("g.context-menu"));
+        Assert.True(_editor.Undo());
+        Assert.Equal(BlockSize.Normal, ((BlockElement)Named("G1")).Size);
     }
 
     [Fact]

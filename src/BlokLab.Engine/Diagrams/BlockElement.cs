@@ -8,12 +8,14 @@ namespace BlokLab.Engine.Diagrams;
 /// <param name="Position">Position in grid units.</param>
 /// <param name="Value">Optional expression for the block value.</param>
 /// <param name="Orientation">Direction of signal flow through the block.</param>
+/// <param name="Size">How big the block is drawn.</param>
 public sealed record BlockElement(
     string Id,
     string Name,
     GridPoint Position,
     string? Value,
-    Orientation Orientation) : Element(Id, Name, Position)
+    Orientation Orientation,
+    BlockSize Size = BlockSize.Normal) : Element(Id, Name, Position)
 {
     /// <inheritdoc />
     public override ImmutableArray<ElementPort> Ports() =>

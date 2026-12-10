@@ -55,6 +55,9 @@ public sealed record EditorTexts
     /// <summary>Text for <c>EditorHistoryEditSumDescription</c>.</summary>
     public required string EditorHistoryEditSumDescription { get; init; }
 
+    /// <summary>Text for <c>EditorHistoryResizeDescription</c>.</summary>
+    public required string EditorHistoryResizeDescription { get; init; }
+
     /// <summary>Text for <c>EditorHistoryFlipDescription</c>.</summary>
     public required string EditorHistoryFlipDescription { get; init; }
 
