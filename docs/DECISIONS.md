@@ -67,3 +67,9 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Wybór:** tag `v0.1.0` i wpis w CHANGELOG (lista funkcji i znanych braków). Strona zostaje pod tym samym adresem, ale użytkownik nie pokazuje jej jeszcze znajomym z roku, więc nie zbieramy na razie uwag w plan/INBOX.md.
 - **Dlaczego:** decyzja użytkownika (DEP-003). Brakuje jeszcze przekształceń „krok po kroku” i rozpoznawania zdjęć, czyli tego, co ma być główną zaletą dla studentów.
 - **Odrzucone:** pokazanie znajomym już teraz; odłożenie tagu do czasu zakładki „Krok po kroku”.
+
+## D15 (2026-12-10) Konta w wersji Windows Forms są tylko lokalne
+- **Wybór:** pierwsze okno wersji Forms to logowanie lub założenie konta (jak na zajęciach), ale konta leżą wyłącznie na tym komputerze (`%AppData%\BlokLabccounts.json`): login, sól i skrót hasła PBKDF2-SHA256; żadnych danych nie wysyłamy przez sieć. Po zalogowaniu wybór działu (schematy blokowe, układy mechaniczne i elektryczne, charakterystyki), potem okno główne. Okna startowe powstają w projektancie formularzy Visual Studio (pliki `*.Designer.cs`).
+- **Dlaczego:** użytkownik chce zakładać konto na początku programu i mieć formularze edytowalne w projektancie jak na zajęciach. Bez serwera nie ma gdzie trzymać wspólnych kont, a AGENTS.md zabrania wysyłania danych użytkownika bez decyzji.
+- **Konsekwencje:** konto nie chroni przed osobą, która ma dostęp do plików komputera; to identyfikacja, nie zabezpieczenie. Strona (Blazor) zostaje bez kont. Konta „w chmurze” wymagałyby serwera i osobnej decyzji.
+- **Odrzucone:** konta na serwerze (brak serwera, koszty, ochrona danych); hasło zapisane jawnie lub zwykłym skrótem bez soli.
