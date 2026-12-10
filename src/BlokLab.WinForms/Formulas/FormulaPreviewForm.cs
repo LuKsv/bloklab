@@ -12,7 +12,7 @@ namespace BlokLab.WinForms.Formulas;
 /// (<c>dotnet run --project src/BlokLab.WinForms -- --wzory</c>); below them the steps of the Cramer solution of the
 /// Ogata example (equations, matrices, text with references), as in the „Równania” tab of the website.
 /// </summary>
-public sealed class FormulaPreviewForm : Form
+public sealed partial class FormulaPreviewForm : Form
 {
     /// <summary>The sample formulas, typed as on the website's “Wyrażenie” page.</summary>
     public static IReadOnlyList<string> Samples { get; } =
@@ -27,22 +27,10 @@ public sealed class FormulaPreviewForm : Form
     /// <summary>A window with every sample, block and inline, in the theme of Windows.</summary>
     public FormulaPreviewForm()
     {
-        SuspendLayout();
-        Text = Ui.FormulaPreviewTitle;
         Font = new Font(Theme.UiFontFamily, 9F);
-        AutoScaleDimensions = new SizeF(96F, 96F);
-        AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(760, 640);
-        StartPosition = FormStartPosition.CenterScreen;
-
-        var list = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            FlowDirection = FlowDirection.TopDown,
-            WrapContents = false,
-            AutoScroll = true,
-            Padding = new Padding(Theme.Space(4)),
-        };
+        InitializeComponent();
+        SuspendLayout();
+        list.Padding = new Padding(Theme.Space(4));
         foreach (string sample in Samples)
         {
             MathNode node = DisplayBuilder.FromExpr(ExprParser.Parse(sample).Value!);
@@ -63,7 +51,6 @@ public sealed class FormulaPreviewForm : Form
             }
         }
 
-        Controls.Add(list);
         ResumeLayout(performLayout: true);
         Theme.Apply(this, Theme.Resolve(ThemeMode.System, Theme.SystemPrefersDark()));
     }

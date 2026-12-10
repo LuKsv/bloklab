@@ -24,8 +24,14 @@ public sealed class ExpressionPage : Panel, IThemed
     private readonly ResultCard _simplified;
     private bool _arranging;
 
-    /// <summary>The page with an empty field; <paramref name="copy"/> puts text on the clipboard (by default the Windows one).</summary>
-    public ExpressionPage(Func<string, bool>? copy = null)
+    /// <summary>The page with an empty field and the Windows clipboard (also what the form designer creates).</summary>
+    public ExpressionPage()
+        : this(null)
+    {
+    }
+
+    /// <summary>The view with a custom way of copying text (for tests); null uses the Windows clipboard.</summary>
+    public ExpressionPage(Func<string, bool>? copy)
     {
         SuspendLayout();
         AutoScroll = true;

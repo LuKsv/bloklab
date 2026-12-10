@@ -130,7 +130,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: przepisz budowanie `MainForm` z kodu na `MainForm.Designer.cs` (`InitializeComponent`): menu, paski narzędzi, panele i podział okna, listę elementów, okno właściwości, zakładki rozwiązania, pasek stanu; płótno `DiagramCanvas` i panele rysowane w kodzie zostają kontrolkami umieszczonymi w projektancie. Napisy tylko z `Ui.cs`, motyw (WIN-021) stosowany w kodzie. Zachowanie i skróty bez zmian; właściwości publiczne spoza projektanta z `[DesignerSerializationVisibility(Hidden)]`.
   Gotowe, gdy: wszystkie testy WinForms zielone bez zmian oczekiwań, `MainForm.cs` nie tworzy kontrolek (tylko zachowanie), brak literałów tekstu w kodzie. Sprawdź: w Visual Studio `MainForm.cs` otwiera się w projektancie, a F5 pokazuje to samo okno co przed zmianą.
 
-- [ ] **WIN-031** Pozostałe okna w projektancie — M7 — po: WIN-030
+- [x] **WIN-031** Pozostałe okna w projektancie — M7 — po: WIN-030
   Zrób: `ExpressionForm` i `FormulaPreviewForm` (oraz każde inne okno lub okno dialogowe w `BlokLab.WinForms`) dostają `*.Designer.cs` według AGENTS.md §4; wspólne okna dialogowe (ustawienia, o programie) jako osobne formularze, jeśli ich jeszcze nie ma.
   Gotowe, gdy: każda klasa `Form` w projekcie ma plik `*.Designer.cs` (test przeszukuje projekt), testy zielone.
 

@@ -31,4 +31,19 @@ public class MainFormDesignerTests
         Assert.Contains(form.SolutionPanel, form.Workspace.Panel2.Controls.Cast<Control>());
         Assert.Equal(Ui.AppName, form.Text);
     }
+
+    [Fact]
+    public void EveryWindowOfTheProject_HasADesignerFile()
+    {
+        string folder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "BlokLab.WinForms"));
+        Type[] forms = [.. typeof(MainForm).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Form)) && !type.IsAbstract)];
+
+        Assert.NotEmpty(forms);
+        foreach (Type form in forms)
+        {
+            Assert.True(
+                Directory.EnumerateFiles(folder, form.Name + ".Designer.cs", SearchOption.AllDirectories).Any(),
+                $"{form.Name} needs a {form.Name}.Designer.cs file (AGENTS.md §4).");
+        }
+    }
 }
