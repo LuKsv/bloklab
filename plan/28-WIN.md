@@ -146,7 +146,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: odpowiednik EDI-023 i WEB-007: panel lub okno z tekstem BlokScript zsynchronizowanym ze schematem (edycja tekstu zmienia schemat, błędy po polsku z zaznaczeniem miejsca, `ScriptSync` z `BlokLab.Editing`) oraz wczytanie samego tekstu zadania i rozwiązanie go bez rysowania.
   Gotowe, gdy: testy (zmiana tekstu zmienia schemat i odwrotnie, błąd składni pokazuje miejsce, jedno cofnięcie). Sprawdź: wklej BlokScript przykładu i rozwiąż.
 
-- [ ] **WIN-035** Pomoc skrótów klawiszowych w Forms — M7 — po: WIN-030
+- [x] **WIN-035** Pomoc skrótów klawiszowych w Forms — M7 — po: WIN-030
   Zrób: odpowiednik EDI-024: okno „Skróty” (menu Pomoc i klawisz `?`) z listą z `ShortcutRegistry` w grupach (elementy, edycja, widok, rozwiązywanie), te same opisy co na stronie.
   Gotowe, gdy: test (lista równa rejestrowi, grupy, otwarcie klawiszem). Sprawdź: Pomoc → Skróty.
 

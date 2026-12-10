@@ -494,4 +494,19 @@ public static class Ui
     public const string ShortcutTextView = "Widok tekstowy";
     public const string MenuScriptView = "Widok tekstowy (BlokScript)";
     public const string EditorScriptCloseText = "×";
+
+    // The shortcut help window.
+    public const string ShortcutHelp = "Pomoc skrótów";
+    public const string ShortcutHelpKey = "?";
+    public const string ShortcutHelpTitle = "Skróty klawiszowe";
+    public const string ShortcutHelpButtonHint = "Pokaż listę skrótów klawiszowych (?)";
+    public const string ShortcutHelpClose = "Zamknij";
+    public const string ShortcutHelpNote = "Skróty nie działają, gdy kursor jest w polu tekstowym. Skróty płótna działają, gdy płótno ma fokus (kliknij je).";
+    public const string ShortcutHelpKeysColumn = "Klawisze";
+    public const string ShortcutHelpActionColumn = "Czynność";
+    public const string ShortcutGroupElements = "Elementy";
+    public const string ShortcutGroupEditing = "Edycja";
+    public const string ShortcutGroupView = "Widok";
+    public const string ShortcutGroupSolving = "Rozwiązanie";
+    public const string ShortcutGroupHelp = "Pomoc";
 }

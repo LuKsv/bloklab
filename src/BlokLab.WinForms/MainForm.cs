@@ -137,6 +137,7 @@ public sealed partial class MainForm : Form
         shortcuts.Register("undo", "z", Ui.ShortcutUndo, () => Editor.Undo(), requiresControlOrMeta: true);
         shortcuts.Register("redo", "y", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true);
         shortcuts.Register("redo-shift", "z", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true, requiresShift: true);
+        shortcuts.Register("help-shortcuts", Ui.ShortcutHelpKey, Ui.ShortcutHelp, ShowShortcutHelp, requiresShift: true, group: ShortcutGroup.Help);
         shortcuts.Register("editor-script", "e", Ui.ShortcutTextView, () => ScriptVisible = !ScriptVisible, requiresControlOrMeta: true, group: ShortcutGroup.View);
         shortcuts.Register("editor-solve", "Enter", Ui.ShortcutSolve, () =>
         {
@@ -602,6 +603,32 @@ public sealed partial class MainForm : Form
     private void solutionPanelMenuItem_Click(object? sender, EventArgs e) => SolutionCollapsed = !SolutionCollapsed;
 
     private void expressionMenuItem_Click(object? sender, EventArgs e) => ShowExpressionWindow();
+
+    private void shortcutsMenuItem_Click(object? sender, EventArgs e) => ShowShortcutHelp();
+
+    /// <summary>Opens the „Skróty klawiszowe” window with the list of <see cref="Shortcuts"/> (Pomoc → Skróty klawiszowe, key „?”).</summary>
+    public void ShowShortcutHelp()
+    {
+        if (_shortcutHelp is { IsDisposed: false } open)
+        {
+            open.Close();
+            return;
+        }
+
+        var window = new Help.ShortcutHelpForm(Shortcuts, Palette);
+        _shortcutHelp = window;
+        window.FormClosed += (_, _) =>
+        {
+            _shortcutHelp = null;
+            window.Dispose();
+        };
+        window.Show(this);
+    }
+
+    private Help.ShortcutHelpForm? _shortcutHelp;
+
+    /// <summary>The „Skróty klawiszowe” window while it is open, otherwise null.</summary>
+    internal Help.ShortcutHelpForm? ShortcutHelpWindow => _shortcutHelp;
 
     private void aboutMenuItem_Click(object? sender, EventArgs e) => MessageBox.Show(this, Ui.AboutLead, Ui.AboutHeading);
 

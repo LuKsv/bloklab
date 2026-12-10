@@ -31,6 +31,7 @@ namespace BlokLab.WinForms
             scriptMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             textMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
+            shortcutsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             toolStrip = new System.Windows.Forms.ToolStrip();
             undoButton = new System.Windows.Forms.ToolStripButton();
@@ -182,9 +183,16 @@ namespace BlokLab.WinForms
             //
             // helpMenu
             //
-            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { aboutMenuItem });
+            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, aboutMenuItem });
             helpMenu.Name = "helpMenu";
             helpMenu.Text = Ui.MenuHelpWindows;
+            //
+            // shortcutsMenuItem
+            //
+            shortcutsMenuItem.Name = "shortcutsMenuItem";
+            shortcutsMenuItem.ShortcutKeyDisplayString = Ui.ShortcutHelpKey;
+            shortcutsMenuItem.Text = Ui.ShortcutHelpTitle;
+            shortcutsMenuItem.Click += shortcutsMenuItem_Click;
             //
             // aboutMenuItem
             //
@@ -383,6 +391,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem scriptMenuItem;
         private System.Windows.Forms.ToolStripMenuItem textMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;
+        private System.Windows.Forms.ToolStripMenuItem shortcutsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
         private System.Windows.Forms.ToolStrip toolStrip;
         private System.Windows.Forms.ToolStripButton undoButton;
