@@ -137,6 +137,20 @@ public sealed class EditorPageTests : BunitContext
     }
 
     [Fact]
+    public void SecondClickOnTheActivePaletteTool_PutsItDown()
+    {
+        IRenderedComponent<EditorPage> page = Render<EditorPage>();
+        EditorState editor = Services.GetRequiredService<EditorState>();
+
+        page.FindAll(".palette-tool")[0].Click();
+        Assert.Equal(EditorTool.AddInput, editor.Tool);
+        page.FindAll(".palette-tool")[0].Click();
+
+        Assert.Equal(EditorTool.Select, editor.Tool);
+        Assert.Equal("false", page.FindAll(".palette-tool")[0].GetAttribute("aria-pressed"));
+    }
+
+    [Fact]
     public void SumProperties_EditSignCountAndSide()
     {
         EditorState editor = Services.GetRequiredService<EditorState>();

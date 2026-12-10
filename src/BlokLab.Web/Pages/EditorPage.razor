@@ -24,23 +24,23 @@
          style="@($"--solution-panel-width: {_solutionWidth.ToString(CultureInfo.InvariantCulture)}px")">
         <aside class="editor-palette" aria-label="@Ui.EditorPaletteLabel">
             <h2>@Ui.EditorPaletteLabel</h2>
-            <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolInputHint" aria-pressed="@(Editor.Tool == EditorTool.AddInput ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddInput)" @ondragstart="() => ChooseTool(EditorTool.AddInput)">
+            <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolInputHint" aria-pressed="@(Editor.Tool == EditorTool.AddInput ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddInput)" @ondragstart="() => Editor.SetTool(EditorTool.AddInput)">
                 <img class="palette-icon" src="icons/input.svg" alt="" aria-hidden="true" />
                 <span class="palette-tool-label">@Ui.EditorToolInput</span><kbd>@Ui.EditorToolInputShortcut</kbd>
             </button>
-            <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolOutputHint" aria-pressed="@(Editor.Tool == EditorTool.AddOutput ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddOutput)" @ondragstart="() => ChooseTool(EditorTool.AddOutput)">
+            <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolOutputHint" aria-pressed="@(Editor.Tool == EditorTool.AddOutput ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddOutput)" @ondragstart="() => Editor.SetTool(EditorTool.AddOutput)">
                 <img class="palette-icon" src="icons/output.svg" alt="" aria-hidden="true" />
                 <span class="palette-tool-label">@Ui.EditorToolOutput</span><kbd>@Ui.EditorToolOutputShortcut</kbd>
             </button>
-            <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolBlockHint" aria-pressed="@(Editor.Tool == EditorTool.AddBlock ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBlock)" @ondragstart="() => ChooseTool(EditorTool.AddBlock)">
+            <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolBlockHint" aria-pressed="@(Editor.Tool == EditorTool.AddBlock ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBlock)" @ondragstart="() => Editor.SetTool(EditorTool.AddBlock)">
                 <img class="palette-icon" src="icons/block.svg" alt="" aria-hidden="true" />
                 <span class="palette-tool-label">@Ui.EditorToolBlock</span><kbd>@Ui.EditorToolBlockShortcut</kbd>
             </button>
-            <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolSumHint" aria-pressed="@(Editor.Tool == EditorTool.AddSum ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddSum)" @ondragstart="() => ChooseTool(EditorTool.AddSum)">
+            <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolSumHint" aria-pressed="@(Editor.Tool == EditorTool.AddSum ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddSum)" @ondragstart="() => Editor.SetTool(EditorTool.AddSum)">
                 <img class="palette-icon" src="icons/sum.svg" alt="" aria-hidden="true" />
                 <span class="palette-tool-label">@Ui.EditorToolSum</span><kbd>@Ui.EditorToolSumShortcut</kbd>
             </button>
-            <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolBranchHint" aria-pressed="@(Editor.Tool == EditorTool.AddBranch ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBranch)" @ondragstart="() => ChooseTool(EditorTool.AddBranch)">
+            <button type="button" class="palette-tool" draggable="true" title="@Ui.EditorToolBranchHint" aria-pressed="@(Editor.Tool == EditorTool.AddBranch ? "true" : "false")" @onclick="() => ChooseTool(EditorTool.AddBranch)" @ondragstart="() => Editor.SetTool(EditorTool.AddBranch)">
                 <img class="palette-icon" src="icons/branch.svg" alt="" aria-hidden="true" />
                 <span class="palette-tool-label">@Ui.EditorToolBranch</span><kbd>@Ui.EditorToolBranchShortcut</kbd>
             </button>
@@ -630,7 +630,8 @@
         }
     }
 
-    private void ChooseTool(EditorTool tool) => Editor.SetTool(tool);
+    // A second click on the active tool of the palette puts it down (back to selecting).
+    private void ChooseTool(EditorTool tool) => Editor.SetTool(tool != EditorTool.Select && Editor.Tool == tool ? EditorTool.Select : tool);
 
     private void HandleEditorKeyDown(KeyboardEventArgs args)
     {
