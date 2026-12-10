@@ -53,7 +53,7 @@ public sealed class NavigationTests : BunitContext
         IRenderedComponent<App> app = Render<App>();
 
         Assert.Equal(
-            ["schematy", "pomoc", "o-projekcie"],
+            ["schematy", "pomoc", "o-projekcie", "ustawienia"],
             app.FindAll("nav.topbar-menu a").Select(link => link.GetAttribute("href")));
     }
 

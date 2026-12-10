@@ -10,6 +10,7 @@ builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddScoped<BrowserApi>();
 builder.Services.AddScoped<Shortcuts>();
+builder.Services.AddScoped<AppSettingsStore>();
 builder.Services.AddSingleton(Ui.EditorTexts);
 builder.Services.AddScoped<EditorState>();
 builder.Services.AddScoped<SolutionState>();

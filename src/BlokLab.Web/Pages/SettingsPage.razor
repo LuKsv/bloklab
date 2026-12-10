@@ -1,0 +1,79 @@
+@page "/ustawienia"
+@using BlokLab.Web.Theming
+@inject IServiceProvider Provider
+@implements IDisposable
+
+<PageTitle>@Ui.SettingsPageTitle</PageTitle>
+
+<article class="intro settings-page">
+    <h1>@Ui.SettingsHeading</h1>
+    <p class="lead">@Ui.SettingsLead</p>
+
+    <fieldset class="settings-group settings-theme">
+        <legend>@Ui.ThemeLabel</legend>
+        @foreach ((ThemeMode mode, string label) in Themes)
+        {
+            <label><input type="radio" name="theme" value="@mode" checked="@(Current.Theme == mode)" @onchange="() => Change(settings => settings with { Theme = mode })" /> @label</label>
+        }
+    </fieldset>
+
+    <fieldset class="settings-group settings-sum-style">
+        <legend>@Ui.SettingsSumStyle</legend>
+        <label><input type="radio" name="sum-style" value="Signs" checked="@(Current.SumStyle == SumStyle.Signs)" @onchange="() => Change(settings => settings with { SumStyle = SumStyle.Signs })" /> @Ui.SettingsSumSigns</label>
+        <label><input type="radio" name="sum-style" value="FilledField" checked="@(Current.SumStyle == SumStyle.FilledField)" @onchange="() => Change(settings => settings with { SumStyle = SumStyle.FilledField })" /> @Ui.SettingsSumFilled</label>
+        <p class="settings-hint">@Ui.SettingsSumFilledHint</p>
+    </fieldset>
+
+    <fieldset class="settings-group settings-separator">
+        <legend>@Ui.SettingsSeparator</legend>
+        <label><input type="radio" name="separator" value="Comma" checked="@(Current.Separator == DecimalSeparator.Comma)" @onchange="() => Change(settings => settings with { Separator = DecimalSeparator.Comma })" /> @Ui.SettingsSeparatorComma</label>
+        <label><input type="radio" name="separator" value="Dot" checked="@(Current.Separator == DecimalSeparator.Dot)" @onchange="() => Change(settings => settings with { Separator = DecimalSeparator.Dot })" /> @Ui.SettingsSeparatorDot</label>
+    </fieldset>
+
+    <fieldset class="settings-group settings-numbers">
+        <legend>@Ui.SettingsNumbers</legend>
+        <label><input type="radio" name="numbers" value="Fractions" checked="@(!Current.Decimals)" @onchange="() => Change(settings => settings with { Decimals = false })" /> @Ui.NumericNumbersFractions</label>
+        <label><input type="radio" name="numbers" value="Decimals" checked="@Current.Decimals" @onchange="() => Change(settings => settings with { Decimals = true })" /> @Ui.NumericNumbersDecimals</label>
+    </fieldset>
+
+    <fieldset class="settings-group settings-grid">
+        <legend>@Ui.SettingsGrid</legend>
+        <label><input type="checkbox" class="settings-grid-toggle" checked="@Current.ShowGrid" @onchange="args => Change(settings => settings with { ShowGrid = args.Value is true })" /> @Ui.SettingsGridShow</label>
+    </fieldset>
+
+    <p><button type="button" class="settings-reset" @onclick="() => Change(_ => new AppSettings())">@Ui.SettingsReset</button></p>
+</article>
+
+@code {
+    private static readonly (ThemeMode Mode, string Label)[] Themes =
+    [
+        (ThemeMode.System, Ui.ThemeSystem),
+        (ThemeMode.Light, Ui.ThemeLight),
+        (ThemeMode.Dark, Ui.ThemeDark),
+    ];
+
+    private AppSettingsStore? Store => Provider.GetService(typeof(AppSettingsStore)) as AppSettingsStore;
+
+    private AppSettings Current => Store?.Current ?? new AppSettings();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Store is { } store)
+        {
+            store.Changed += HandleChanged;
+            await store.LoadAsync();
+        }
+    }
+
+    private Task Change(Func<AppSettings, AppSettings> change) => Store?.UpdateAsync(change) ?? Task.CompletedTask;
+
+    private void HandleChanged(object? sender, EventArgs args) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (Store is { } store)
+        {
+            store.Changed -= HandleChanged;
+        }
+    }
+}

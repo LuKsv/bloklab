@@ -802,3 +802,22 @@ a.section-tile-link:focus-visible {
         min-height: 2.75rem;
     }
 }
+
+/* Ustawienia (WEB-017) */
+.settings-group {
+    margin: 0 0 var(--bl-space-3);
+    padding: var(--bl-space-2) var(--bl-space-3);
+    border: 1px solid var(--bl-border);
+    border-radius: var(--bl-radius);
+}
+
+.settings-group label {
+    display: block;
+    padding: var(--bl-space-1) 0;
+}
+
+.settings-hint {
+    margin: var(--bl-space-1) 0 0;
+    color: var(--bl-text-muted);
+    font-size: 0.875rem;
+}

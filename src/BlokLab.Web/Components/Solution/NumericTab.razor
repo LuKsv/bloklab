@@ -5,6 +5,7 @@
 @using BlokLab.Web.Components.Charts
 @implements IDisposable
 @inject EditorState Editor
+@inject IServiceProvider Provider
 
 <section class="numeric-tab" aria-label="@Ui.SolutionTabNumeric">
     <section class="numeric-values" aria-labelledby="numeric-values-title">
@@ -93,6 +94,7 @@
     private StaticGain? _gain;
     private bool _factored;
     private bool _decimals;
+    private char _separator = ',';
     private readonly Dictionary<string, ParameterRange> _ranges = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _pending = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CancellationTokenSource> _timers = new(StringComparer.Ordinal);
@@ -114,13 +116,23 @@
     public string OutputName { get; set; } = string.Empty;
 
     // Decimal numbers: 3 digits after the comma (ALG-033); the symbolic form is not touched.
-    private NumberFormat Format => _decimals ? NumberFormat.Decimals() : NumberFormat.Fractions;
+    private NumberFormat Format => _decimals ? NumberFormat.Decimals(3, _separator) : NumberFormat.Fractions;
 
     private MathNode Shown(MathNode node) => Format.Apply(node);
 
     private string GainText(BigRational value) => UnicodeFormatter.Format(Shown(MathNode.FromNumber(value)));
 
     private string Pair => $"{OutputName}/{InputName}";
+
+    protected override void OnInitialized()
+    {
+        // The number format starts from the saved settings (WEB-017); the buttons of the tab still change it for this view.
+        if (Provider.GetService(typeof(AppSettingsStore)) is AppSettingsStore store)
+        {
+            _decimals = store.Current.Decimals;
+            _separator = store.Current.SeparatorChar;
+        }
+    }
 
     protected override void OnParametersSet()
     {

@@ -20,7 +20,10 @@
     </defs>
     <rect class="canvas-background" width="100%" height="100%" />
     <g transform="@TransformAttribute">
-        <rect x="@GridLeft" y="@GridTop" width="@GridWidth" height="@GridHeight" fill="url(#diagram-grid)" />
+        @if (ShowGrid)
+        {
+            <rect class="canvas-grid" x="@GridLeft" y="@GridTop" width="@GridWidth" height="@GridHeight" fill="url(#diagram-grid)" />
+        }
         <g class="diagram-wires">
             @foreach (Wire wire in Editor.Diagram.Wires)
             {
@@ -145,6 +148,10 @@
     private bool _isMoving;
     private bool _isSelecting;
     private bool _spacePressed;
+    /// <summary>Whether the dotted grid is drawn (the "siatka" setting).</summary>
+    [Parameter]
+    public bool ShowGrid { get; set; } = true;
+
     private GridPoint? _previewPosition;
     private GridPoint? _selectionStart;
     private GridPoint? _selectionEnd;

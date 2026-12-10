@@ -33,6 +33,14 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Fact]
+    public void Grid_IsDrawnByDefault_AndHiddenWhenTheSettingIsOff()
+    {
+        Assert.Single(Render<DiagramCanvas>().FindAll("rect.canvas-grid"));
+
+        Assert.Empty(Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.ShowGrid, false)).FindAll("rect.canvas-grid"));
+    }
+
+    [Fact]
     public void Render_CreatesSvgCanvasWithViewBoxAndGrid()
     {
         IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));

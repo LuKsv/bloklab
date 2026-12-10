@@ -69,6 +69,6 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: własny ekran ładowania w `index.html` (logo i pasek postępu z `--blazor-load-percentage`), bez migania przy starcie, zgodny z motywem.
   Gotowe, gdy: Sprawdź: przy wolnym łączu (dławienie w narzędziach przeglądarki) widać postęp.
 
-- [ ] **WEB-017** Ustawienia — M7 — po: WEB-009, WEB-003
+- [x] **WEB-017** Ustawienia — M7 — po: WEB-009, WEB-003
   Zrób: panel ustawień: motyw, styl sumatora (znaki ± / zaczernione pole), przecinek lub kropka dziesiętna, ułamki lub liczby dziesiętne, siatka; zapis w `localStorage`.
   Gotowe, gdy: testy zapisu i odczytu ustawień. Sprawdź: ustawienia przetrwają odświeżenie strony.

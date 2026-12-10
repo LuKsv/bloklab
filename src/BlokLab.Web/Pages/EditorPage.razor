@@ -15,6 +15,7 @@
 @inject SolutionState Solutions
 @inject StepPlayback Playback
 @inject NavigationManager Navigation
+@inject IServiceProvider Provider
 
 <PageTitle>@Ui.EditorPageTitle</PageTitle>
 
@@ -114,7 +115,7 @@
             }
             else
             {
-                <DiagramCanvas />
+                <DiagramCanvas ShowGrid="Settings?.Current.ShowGrid ?? true" />
             }
             @if (Editor.Diagram.Elements.IsEmpty && !Playback.Active)
             {
@@ -440,6 +441,10 @@
     </div>
 }
 @code {
+    private AppSettingsStore? Settings => Provider.GetService(typeof(AppSettingsStore)) as AppSettingsStore;
+
+    private void HandleSettingsChanged(object? sender, EventArgs args) => _ = InvokeAsync(StateHasChanged);
+
     private const string WidthStorageKey = "bloklab.solution-panel-width";
     private const string AutoPdfStorageKey = "bloklab.auto-pdf";
     private ElementReference _printRoot;
@@ -500,6 +505,11 @@
 
     protected override void OnInitialized()
     {
+        if (Settings is { } settings)
+        {
+            settings.Changed += HandleSettingsChanged;
+        }
+
         Editor.Changed += HandleEditorChanged;
         Shortcuts.Register(SolveShortcutId, "Enter", Ui.ShortcutSolve, () => _ = InvokeAsync(SolveAndRender), requiresControlOrMeta: true, group: ShortcutGroup.Solving);
         Solutions.Changed += HandleSolutionsChanged;
@@ -692,6 +702,11 @@
     public void Dispose()
     {
         Editor.Changed -= HandleEditorChanged;
+        if (Settings is { } settings)
+        {
+            settings.Changed -= HandleSettingsChanged;
+        }
+
         Shortcuts.Unregister(TextViewShortcutId);
         Shortcuts.Unregister(SolveShortcutId);
         Solutions.Changed -= HandleSolutionsChanged;
