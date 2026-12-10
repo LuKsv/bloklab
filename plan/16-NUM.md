@@ -16,7 +16,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: bieguny i zera z krotnościami, zapis „−1 ± 2j”, ostrzeżenie o skróconych czynnikach (np. skrócony biegun niestabilny).
   Gotowe, gdy: testy na znanych układach.
 
-- [ ] **NUM-004** Ocena stabilności — M6 — po: NUM-003
+- [x] **NUM-004** Ocena stabilności — M6 — po: NUM-003
   Zrób: stabilny / na granicy / niestabilny z uzasadnieniem (który biegun).
   Gotowe, gdy: testy trzech przypadków.
 
