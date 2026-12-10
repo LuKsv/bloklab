@@ -12,7 +12,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: wynik symboliczny → podstawienie → skrócona funkcja wymierna w `s`, wyświetlana obok postaci ogólnej.
   Gotowe, gdy: przykład 12: 4/(s² + 2s + 4); parametr bez wartości zostaje symbolem.
 
-- [ ] **NUM-003** Bieguny i zera — M6 — po: NUM-002, ALG-031
+- [x] **NUM-003** Bieguny i zera — M6 — po: NUM-002, ALG-031
   Zrób: bieguny i zera z krotnościami, zapis „−1 ± 2j”, ostrzeżenie o skróconych czynnikach (np. skrócony biegun niestabilny).
   Gotowe, gdy: testy na znanych układach.
 

@@ -1,5 +1,6 @@
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
+using BlokLab.Algebra.Numeric;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.SignalFlow;
 
@@ -11,11 +12,14 @@ namespace BlokLab.Engine.Numeric;
 /// </summary>
 public sealed record SubstitutedTransfer
 {
-    private SubstitutedTransfer(RationalFunction? general, RationalFunction? substituted, string? message)
+    private readonly UnivariatePolynomial? _cancelled;
+
+    private SubstitutedTransfer(RationalFunction? general, RationalFunction? substituted, string? message, UnivariatePolynomial? cancelled = null)
     {
         General = general;
         Substituted = substituted;
         Message = message;
+        _cancelled = cancelled;
     }
 
     /// <summary>The general result in block atoms, or null for a singular system.</summary>
@@ -59,6 +63,47 @@ public sealed record SubstitutedTransfer
             return new SubstitutedTransfer(mason.Result, null, MasonValueSubstitutor.SingularAfterSubstitutionMessage);
         }
 
-        return new SubstitutedTransfer(mason.Result, mason.ValueSubstitutedResult, null);
+        return new SubstitutedTransfer(mason.Result, mason.ValueSubstitutedResult, null, CancelledFactor(diagram, mason.Result!));
+    }
+
+    /// <summary>
+    /// Poles and zeros with multiplicities and warnings about cancelled factors, or null when there is no result
+    /// or a symbol without a value is left (nothing to compute numerically).
+    /// </summary>
+    public PolesAndZeros? PolesAndZeros =>
+        Substituted is { } substituted && RemainingSymbols.Count == 0 ? Numeric.PolesAndZeros.Of(substituted, _cancelled) : null;
+
+    // The factor that cancels when numerator and denominator of the general result are substituted separately and then divided.
+    private static UnivariatePolynomial? CancelledFactor(Diagram diagram, RationalFunction general)
+    {
+        try
+        {
+            Dictionary<Symbol, UnreducedFraction> values = [];
+            foreach (BlockElement block in diagram.Elements.OfType<BlockElement>().Where(block => block.Value is not null))
+            {
+                values.Add(new Symbol(block.Name), UnreducedFraction.Of(BlockValues.Resolve(block, diagram)));
+            }
+
+            if (UnreducedFraction.Evaluate(general.Numerator, values) is not { } top
+                || UnreducedFraction.Evaluate(general.Denominator, values) is not { } bottom)
+            {
+                return null;
+            }
+
+            UnivariatePolynomial common = UnreducedFraction.Lcm(top.Denominator, bottom.Denominator);
+            UnivariatePolynomial a = top.Numerator * common.DivideWithRemainder(top.Denominator, out _);
+            UnivariatePolynomial b = bottom.Numerator * common.DivideWithRemainder(bottom.Denominator, out _);
+            if (a.IsZero || b.IsZero)
+            {
+                return null;
+            }
+
+            UnivariatePolynomial gcd = UnivariatePolynomial.Gcd(a, b);
+            return gcd.Degree > 0 ? gcd.Monic() : null;
+        }
+        catch (Exception exception) when (exception is ArgumentException or DivideByZeroException)
+        {
+            return null;
+        }
     }
 }
