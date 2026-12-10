@@ -29,6 +29,8 @@
     <Compile Update="MainForm.cs" SubType="Form" />
     <Compile Update="Accounts\LoginForm.cs" SubType="Form" />
     <Compile Update="Start\StartForm.cs" SubType="Form" />
+    <Compile Update="Pages\ExpressionForm.cs" SubType="Form" />
+    <Compile Update="Formulas\FormulaPreviewForm.cs" SubType="Form" />
   </ItemGroup>
 
   <ItemGroup>
