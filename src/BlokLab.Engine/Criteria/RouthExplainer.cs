@@ -91,9 +91,16 @@ public static class RouthExplainer
         }
 
         MathNode result = Matrix([.. table.Rows]);
+        RouthVerdict? verdict = RouthCriterion.Judge(table);
         steps.Add(new SolutionStep(steps.Count + 1, "Tablica Routha", "routh.table",
             new RichTextBuilder().AddText(table.IsComplete ? "Gotowa tablica; zmiany znaku w pierwszej kolumnie dają liczbę pierwiastków w prawej półpłaszczyźnie." : "Tablica zbudowana do miejsca, w którym trzeba zastosować przypadek szczególny.").Build(),
             [result]));
+        if (verdict is not null)
+        {
+            string counts = $"Pierwiastki: w prawej półpłaszczyźnie {verdict.RightHalfPlaneRoots}, na osi urojonej {verdict.ImaginaryAxisRoots}, w lewej {verdict.LeftHalfPlaneRoots}.";
+            steps.Add(new SolutionStep(steps.Count + 1, "Wniosek", "routh.verdict", new RichTextBuilder().AddText(verdict.Justification + " " + counts).Build()));
+        }
+
         return new Solution($"Tablica Routha dla {UnicodeFormatter.Format(polynomial)}", "Kryterium Routha", steps, result, warnings);
     }
 

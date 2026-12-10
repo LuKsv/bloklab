@@ -99,13 +99,14 @@ public sealed class RouthTable
         }
 
         RouthRow last = rows[^1];
-        if (last.IsZero && resolveSpecialCases && rows.Count >= 2)
+        // A zero last row after an auxiliary polynomial is a multiple root at zero, not a new case.
+        if (last.IsZero && resolveSpecialCases && rows.Count >= 2 && auxiliaries.Count == 0)
         {
             rows[^1] = Derivative(rows[^2], last.Power, rows.Count - 1, auxiliaries);
             last = rows[^1];
         }
 
-        RouthProblem problem = rows.Count == degree + 1 && last.IsZero ? RouthProblem.ZeroRow : RouthProblem.None;
+        RouthProblem problem = rows.Count == degree + 1 && last.IsZero && auxiliaries.Count == 0 ? RouthProblem.ZeroRow : RouthProblem.None;
         return new RouthTable(polynomial, [.. rows], problem, [.. auxiliaries]);
     }
 

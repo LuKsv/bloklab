@@ -77,8 +77,8 @@ public class RouthTableTests
     {
         Solution done = RouthExplainer.Explain(Table("s^3 + 2s^2 + 3s + 4"));
 
-        // polynomial, two first rows, rows s^1 and s^0, the table
-        Assert.Equal(5, done.Steps.Length);
+        // polynomial, two first rows, rows s^1 and s^0, the table, the conclusion
+        Assert.Equal(6, done.Steps.Length);
         Assert.Equal("Kryterium Routha", done.Method);
         Assert.Empty(done.Warnings);
         Assert.All(done.Steps.Where(step => step.RuleId == "routh.row"), step => Assert.True(step.Formulas.Length >= 2));

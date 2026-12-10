@@ -19,7 +19,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M9 agent może je doprecyzowa�
   Zrób: wielomian pomocniczy, jego pochodna jako nowy wiersz, informacja o pierwiastkach symetrycznych.
   Gotowe, gdy: testy.
 
-- [ ] **STB-005** Liczba pierwiastków w prawej półpłaszczyźnie — M9 — po: STB-003, STB-004
+- [x] **STB-005** Liczba pierwiastków w prawej półpłaszczyźnie — M9 — po: STB-003, STB-004
   Zrób: zmiany znaku w pierwszej kolumnie → liczba pierwiastków z Re > 0, werdykt z uzasadnieniem.
   Gotowe, gdy: zgodność z pierwiastkami numerycznymi (ALG-031) dla 50 losowych wielomianów.
 
