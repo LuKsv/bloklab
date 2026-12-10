@@ -17,6 +17,7 @@ namespace BlokLab.WinForms
             fileSeparator = new System.Windows.Forms.ToolStripSeparator();
             printPreviewMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             printMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            settingsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             printSeparator = new System.Windows.Forms.ToolStripSeparator();
             exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             editMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -71,7 +72,7 @@ namespace BlokLab.WinForms
             //
             // fileMenu
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newMenuItem, examplesMenu, fileSeparator, printPreviewMenuItem, printMenuItem, printSeparator, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newMenuItem, examplesMenu, fileSeparator, printPreviewMenuItem, printMenuItem, printSeparator, settingsMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
@@ -107,6 +108,12 @@ namespace BlokLab.WinForms
             // printSeparator
             //
             printSeparator.Name = "printSeparator";
+            //
+            // settingsMenuItem
+            //
+            settingsMenuItem.Name = "settingsMenuItem";
+            settingsMenuItem.Text = Ui.MenuSettings;
+            settingsMenuItem.Click += settingsMenuItem_Click;
             //
             // exitMenuItem
             //
@@ -385,6 +392,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem printPreviewMenuItem;
         private System.Windows.Forms.ToolStripMenuItem printMenuItem;
         private System.Windows.Forms.ToolStripSeparator printSeparator;
+        private System.Windows.Forms.ToolStripMenuItem settingsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem exitMenuItem;
         private System.Windows.Forms.ToolStripMenuItem editMenu;
         private System.Windows.Forms.ToolStripMenuItem undoMenuItem;

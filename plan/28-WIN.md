@@ -154,7 +154,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: odpowiedniki SOL-013 i SOL-014: w panelu rozwiązania znaczek „sprawdzone 3 metodami” (lista metod) i tryb nauki (`LearningMode` z `BlokLab.Editing`: ukrywanie wyniku, podpowiedzi), przełącznik w menu Widok.
   Gotowe, gdy: testy (znaczek dla przykładów, tryb nauki ukrywa i odkrywa wynik, napisy z Ui.cs jak na stronie). Sprawdź: włącz tryb nauki i rozwiąż przykład.
 
-- [ ] **WIN-037** Ustawienia w Forms: siatka, separator dziesiętny, ułamki lub liczby dziesiętne — M7 — po: WIN-030
+- [x] **WIN-037** Ustawienia w Forms: siatka, separator dziesiętny, ułamki lub liczby dziesiętne — M7 — po: WIN-030
   Zrób: okno „Ustawienia” (formularz w projektancie, Plik → Ustawienia) z tymi samymi opcjami co strona (WEB-017): motyw, styl sumatora, separator dziesiętny, ułamki lub dziesiętne, siatka; zapis w `WindowSettings`; płótno i rozwiązanie stosują ustawienia od razu.
   Gotowe, gdy: testy (zapis i odczyt, siatka znika z płótna, separator zmienia liczby w rozwiązaniu, napisy równe napisom strony). Sprawdź: zmień ustawienia i zobacz efekt.
 

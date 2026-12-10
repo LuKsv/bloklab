@@ -70,6 +70,23 @@ public sealed class DiagramCanvas : Control, IThemed
 
     private SumStyle _sumStyle = SumStyle.Signs;
 
+    private bool _showGrid = true;
+
+    /// <summary>Whether the dotted grid is drawn on the canvas (Plik → Ustawienia → Siatka).</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool ShowGrid
+    {
+        get => _showGrid;
+        set
+        {
+            if (_showGrid != value)
+            {
+                _showGrid = value;
+                Invalidate();
+            }
+        }
+    }
+
     /// <summary>How summing junctions are drawn: with signs, or as quarters with a filled field at a negative input.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public SumStyle SumStyle
@@ -1176,7 +1193,7 @@ public sealed class DiagramCanvas : Control, IThemed
     {
         ArgumentNullException.ThrowIfNull(g);
         float scale = (float)View.Transform.Scale;
-        if (!ReadOnly)
+        if (!ReadOnly && _showGrid)
         {
             DrawGrid(g, scale);
         }

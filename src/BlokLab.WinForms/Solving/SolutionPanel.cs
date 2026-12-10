@@ -205,7 +205,8 @@ public sealed class SolutionPanel : Panel, IThemed
                     AddPairButtons(content);
                     if (Solutions.SelectedPair is TransferSolutions numeric)
                     {
-                        Add(content, new NumericSection(_editor, numeric.InputName, numeric.OutputName, _copy));
+                        var section = new NumericSection(_editor, numeric.InputName, numeric.OutputName, _copy) { Decimals = Decimals, Separator = DecimalSeparator };
+                        Add(content, section);
                     }
 
                     break;
@@ -446,6 +447,39 @@ public sealed class SolutionPanel : Panel, IThemed
         };
         LearningToggle = toggle;
         Add(content, toggle);
+    }
+
+    private bool _decimals;
+    private char _decimalSeparator = ',';
+
+    /// <summary>Whether the Liczbowo tab starts with decimals instead of fractions (Ustawienia).</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool Decimals
+    {
+        get => _decimals;
+        set
+        {
+            if (_decimals != value)
+            {
+                _decimals = value;
+                Rebuild();
+            }
+        }
+    }
+
+    /// <summary>The decimal separator of the Liczbowo tab (Ustawienia).</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public char DecimalSeparator
+    {
+        get => _decimalSeparator;
+        set
+        {
+            if (_decimalSeparator != value)
+            {
+                _decimalSeparator = value;
+                Rebuild();
+            }
+        }
     }
 
     /// <summary>The tick box „Tryb nauki” of the Krok po kroku tab, or null.</summary>

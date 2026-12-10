@@ -31,6 +31,9 @@ public partial class UiTwinTests
         nameof(Ui.TextTransferTitle), nameof(Ui.TextStarterScript),
         nameof(Ui.ExpressionHeading), nameof(Ui.ExpressionLead), nameof(Ui.ExpressionInputLabel), nameof(Ui.ExpressionHint),
         nameof(Ui.ExpressionExamplesLabel), nameof(Ui.ExpressionAsTyped), nameof(Ui.ExpressionSimplified),
+        nameof(Ui.MenuSettings), nameof(Ui.SettingsHeading), nameof(Ui.SettingsSumStyle), nameof(Ui.SettingsSumSigns), nameof(Ui.SettingsSumFilled),
+        nameof(Ui.SettingsSeparator), nameof(Ui.SettingsSeparatorComma), nameof(Ui.SettingsSeparatorDot), nameof(Ui.SettingsNumbers),
+        nameof(Ui.SettingsGrid), nameof(Ui.SettingsGridShow), nameof(Ui.SettingsReset),
         nameof(Ui.ExpressionErrorAt), nameof(Ui.ExpressionDivideByZero),
     ];
 

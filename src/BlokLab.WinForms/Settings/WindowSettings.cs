@@ -2,7 +2,7 @@ namespace BlokLab.WinForms.Settings;
 
 /// <summary>
 /// What the main window remembers between runs (docs/UX.md §9.3): position and size (of the normal, not maximised
-/// window), whether it was maximised, the widths of the palette and the solution panel at 96 DPI, the theme and the style of summing junctions.
+/// window), whether it was maximised, the widths of the palette and the solution panel at 96 DPI, the theme, the style of summing junctions, the decimal separator, fractions or decimals and the grid.
 /// </summary>
 public sealed record WindowSettings(
     int Left,
@@ -14,4 +14,7 @@ public sealed record WindowSettings(
     int SolutionWidth,
     bool SolutionCollapsed,
     Theming.ThemeMode Theme,
-    Canvas.SumStyle SumStyle = Canvas.SumStyle.Signs);
+    Canvas.SumStyle SumStyle = Canvas.SumStyle.Signs,
+    char DecimalSeparator = ',',
+    bool Decimals = false,
+    bool ShowGrid = true);

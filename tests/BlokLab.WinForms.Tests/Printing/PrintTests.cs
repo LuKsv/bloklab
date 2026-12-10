@@ -139,6 +139,6 @@ public class PrintTests
 
         string[] texts = [.. form.MainMenuStrip!.Items.Cast<ToolStripItem>().OfType<ToolStripMenuItem>().First().DropDownItems.OfType<ToolStripMenuItem>().Select(item => item.Text ?? "")];
 
-        Assert.Equal([Ui.MenuNew, Ui.MenuExamples, Ui.MenuPrintPreview, Ui.MenuPrint, Ui.MenuExit], texts);
+        Assert.Equal([Ui.MenuNew, Ui.MenuExamples, Ui.MenuPrintPreview, Ui.MenuPrint, Ui.MenuSettings, Ui.MenuExit], texts);
     }
 }

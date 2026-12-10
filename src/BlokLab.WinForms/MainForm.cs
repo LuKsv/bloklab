@@ -298,6 +298,49 @@ public sealed partial class MainForm : Form
         }
     }
 
+    /// <summary>The decimal separator of numbers in the Liczbowo tab: a comma or a dot.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public char DecimalSeparator
+    {
+        get => SolutionPanel.DecimalSeparator;
+        set => SolutionPanel.DecimalSeparator = value == '.' ? '.' : ',';
+    }
+
+    /// <summary>Whether numbers of the Liczbowo tab are decimals (true) or fractions (false).</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool Decimals
+    {
+        get => SolutionPanel.Decimals;
+        set => SolutionPanel.Decimals = value;
+    }
+
+    /// <summary>Whether the canvas shows the grid.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool ShowGrid
+    {
+        get => Canvas.ShowGrid;
+        set => Canvas.ShowGrid = value;
+    }
+
+    /// <summary>Puts every setting of the settings window back to its default.</summary>
+    public void ResetSettings()
+    {
+        ThemeMode = ThemeMode.System;
+        SumStyle = SumStyle.Signs;
+        DecimalSeparator = ',';
+        Decimals = false;
+        ShowGrid = true;
+    }
+
+    private void settingsMenuItem_Click(object? sender, EventArgs e) => ShowSettings();
+
+    /// <summary>Opens the settings window (Plik → Ustawienia); the changes apply at once.</summary>
+    public void ShowSettings()
+    {
+        using var window = new Settings.SettingsForm(this);
+        window.ShowDialog(this);
+    }
+
     /// <summary>The menu items of View → Summing junction style, in the order Signs, FilledField.</summary>
     internal IReadOnlyList<ToolStripMenuItem> SumStyleMenuItems => sumStyleMenu.DropDownItems.OfType<ToolStripMenuItem>().ToList();
 
@@ -453,7 +496,10 @@ public sealed partial class MainForm : Form
             DeviceToLogical(SolutionCollapsed ? _lastSolutionWidth : SolutionWidth),
             SolutionCollapsed,
             _themeMode,
-            SumStyle);
+            SumStyle,
+            DecimalSeparator,
+            Decimals,
+            ShowGrid);
     }
 
     private int _lastSolutionWidth;
@@ -480,6 +526,9 @@ public sealed partial class MainForm : Form
         SolutionCollapsed = saved.SolutionCollapsed;
         _themeMode = Enum.IsDefined(saved.Theme) ? saved.Theme : ThemeMode.System;
         SumStyle = Enum.IsDefined(saved.SumStyle) ? saved.SumStyle : SumStyle.Signs;
+        DecimalSeparator = saved.DecimalSeparator == '.' ? '.' : ',';
+        Decimals = saved.Decimals;
+        ShowGrid = saved.ShowGrid;
     }
 
     /// <summary>Sets the palette width in pixels, kept within the window.</summary>
