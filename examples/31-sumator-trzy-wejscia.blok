@@ -1,0 +1,13 @@
+tytuł: Sumator z trzema wejściami i sprzężeniem
+# źródło: własne (LAY-013); wynik wyprowadzony ręcznie i sprawdzony niezależnie rozwiązaniem układu równań w SymPy
+wejścia: U, Z, V
+wyjścia: Y
+
+U -> S1 -> G1 -> P1 -> Y
+Z -> +S1
+V -> -S1
+P1 -> H1 -> -S1
+
+oczekiwane Y/U = G1/(1 + G1*H1)
+oczekiwane Y/Z = G1/(1 + G1*H1)
+oczekiwane Y/V = -G1/(1 + G1*H1)

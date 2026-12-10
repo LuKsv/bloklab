@@ -222,6 +222,20 @@ public static class WireRouter
             return WirePlan.Manual(ManualPoints(wire.Waypoints, ends), ends);
         }
 
+        if (SharesPortSideWithEarlierWire(diagram, wire, destinationGeometry, destinationSide)
+            && IsVertical(destinationSide) && IsHorizontal(sourceSide) && !sourceIsPoint)
+        {
+            // A sum with more inputs than sides: the later wire reaches the shared port along the edge of the element,
+            // so that it does not lie on the earlier wire.
+            bool fromLeft = start.X <= end.X;
+            int cornerX = fromLeft ? checked(destinationGeometry.Bounds.X - 1) : checked(destinationGeometry.Bounds.Right + 1);
+            bool exitsTowardsCorner = sourceSide == Side.Right ? cornerX >= start.X : cornerX <= start.X;
+            if (exitsTowardsCorner)
+            {
+                return WirePlan.Fixed([start, new GridPoint(cornerX, start.Y), new GridPoint(cornerX, end.Y), end], ends);
+            }
+        }
+
         if (start.Y == end.Y && IsHorizontal(sourceSide) && IsHorizontal(destinationSide))
         {
             return WirePlan.Fixed([start, end], ends);
@@ -269,6 +283,27 @@ public static class WireRouter
 
         int middleY = (int)(((long)start.Y + end.Y) / 2);
         return WirePlan.Fixed([start, new GridPoint(start.X, middleY), new GridPoint(end.X, middleY), end], ends);
+    }
+
+    // True when an earlier wire of the diagram enters the same side of the same element through another input.
+    private static bool SharesPortSideWithEarlierWire(Diagram diagram, Wire wire, ElementGeometry destination, Side side)
+    {
+        foreach (Wire other in diagram.Wires)
+        {
+            if (other.Id == wire.Id)
+            {
+                return false;
+            }
+
+            if (other.To.ElementId == wire.To.ElementId
+                && other.To != wire.To
+                && destination.Ports.Any(port => port.Reference == other.To && port.Side == side))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static WirePlan PlanFeedback(GridPoint start, GridPoint end, Side sourceSide, Side destinationSide, bool sourceIsPoint)

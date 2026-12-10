@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BlokLab.Algebra\BlokLab.Algebra.csproj" />
     <ProjectReference Include="..\BlokLab.Engine\BlokLab.Engine.csproj" />
   </ItemGroup>
 

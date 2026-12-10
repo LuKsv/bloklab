@@ -38,6 +38,8 @@ public static class AutoLayout
         private readonly Dictionary<string, Placement> _placed = new(StringComparer.Ordinal);
         private readonly Dictionary<int, List<(int Left, int Right)>> _rowIntervals = [];
         private readonly HashSet<string> _mainWires = new(StringComparer.Ordinal);
+        // Sides (+1 below, -1 above) of a sum that a placed chain already enters; a second feedback goes to the other side.
+        private readonly Dictionary<string, HashSet<int>> _sumClaims = new(StringComparer.Ordinal);
 
         public void PlaceMainPath()
         {
@@ -285,6 +287,12 @@ public static class AutoLayout
 
             // Feedback goes below the main path, everything else above; a chain leaving a side row stays on that side.
             int side = anchorRow != 0 ? Math.Sign(anchorRow) : backward ? 1 : -1;
+            if (anchorRow == 0 && backward && endId is not null && _elements[endId] is SumElement
+                && _sumClaims.TryGetValue(endId, out HashSet<int>? claimed) && claimed.Contains(1) && !claimed.Contains(-1))
+            {
+                side = -1;
+            }
+
             Orientation orientation = backward ? Orientation.Left : Orientation.Right;
             int[] widths = [.. members.Select(id => SizeOf(_elements[id], orientation).Width)];
             int total = widths.Sum() + (Gap * (members.Count - 1));
@@ -307,7 +315,7 @@ public static class AutoLayout
             int spanLeft = Math.Min(left, Math.Min(startX ?? left, endX ?? left));
             int spanRight = Math.Max(left + total, Math.Max(startX ?? left + total, endX ?? left + total));
             int startLevel = Math.Max(1, Math.Abs(anchorRow));
-            return new Chain(members, widths, left, orientation, side, startLevel, spanLeft, spanRight, order);
+            return new Chain(members, widths, left, orientation, side, startLevel, spanLeft, spanRight, order, endId);
         }
 
         // Moves the chain sideways so that none of its blocks sits right under (or over) a port that one of its members
@@ -373,6 +381,17 @@ public static class AutoLayout
                 {
                     intervals.Add((chain.SpanLeft, chain.SpanRight));
                     _rowIntervals[row] = intervals;
+                    if (chain.EndId is not null && _elements[chain.EndId] is SumElement)
+                    {
+                        if (!_sumClaims.TryGetValue(chain.EndId, out HashSet<int>? claims))
+                        {
+                            claims = [];
+                            _sumClaims[chain.EndId] = claims;
+                        }
+
+                        claims.Add(chain.Side);
+                    }
+
                     PlaceMembers(chain, row);
                     return;
                 }
@@ -418,13 +437,34 @@ public static class AutoLayout
                 .ThenBy(index => index)];
             HashSet<Side> used = [];
             SumInput[] inputs = [.. sum.Inputs];
+            List<int> leftover = [];
             foreach (int index in indices)
             {
                 Side side = wanted[index] ?? sum.Inputs[index].Side;
                 if (used.Contains(side) || side == outputSide)
                 {
-                    Side[] options = [side, Side.Bottom, Side.Top, forwardSide];
-                    side = options.FirstOrDefault(option => option != outputSide && !used.Contains(option), side);
+                    leftover.Add(index);
+                    continue;
+                }
+
+                used.Add(side);
+                inputs[index] = sum.Inputs[index] with { Side = side };
+            }
+
+            // An input whose side is taken moves to a free side; when none is left (a sum with more than three inputs)
+            // it shares the side of its geometry, and the router brings its wire to the shared port along the edge.
+            foreach (int index in leftover)
+            {
+                Side side = wanted[index] ?? sum.Inputs[index].Side;
+                Side[] options = [side, Side.Bottom, Side.Top, forwardSide];
+                Side? free = options.Cast<Side?>().FirstOrDefault(option => option != outputSide && !used.Contains(option!.Value));
+                if (free is { } chosen)
+                {
+                    side = chosen;
+                }
+                else if (side == outputSide)
+                {
+                    side = options.First(option => option != outputSide);
                 }
 
                 used.Add(side);
@@ -472,7 +512,8 @@ public static class AutoLayout
         int StartLevel,
         int SpanLeft,
         int SpanRight,
-        int Order)
+        int Order,
+        string? EndId)
     {
         public int Span => SpanRight - SpanLeft;
     }

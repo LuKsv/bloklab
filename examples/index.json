@@ -294,5 +294,25 @@
       "liczbowy",
       "regulator"
     ]
+  },
+  {
+    "file": "31-sumator-trzy-wejscia.blok",
+    "title": "Sumator z trzema wejściami i sprzężeniem",
+    "description": "Trzy wejścia w jednym sumatorze (U, Z, −V) i ujemne sprzężenie zwrotne.",
+    "level": "średni",
+    "tags": [
+      "sumator",
+      "superpozycja"
+    ]
+  },
+  {
+    "file": "32-dlugie-sprzezenie-przez-dwa-bloki.blok",
+    "title": "Dwa sprzężenia zwrotne o różnym zasięgu",
+    "description": "Krótkie dodatnie i długie ujemne sprzężenie do tego samego sumatora.",
+    "level": "średni",
+    "tags": [
+      "sprzężenie",
+      "pętle"
+    ]
   }
 ]

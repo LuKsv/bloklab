@@ -24,6 +24,13 @@
     <EmbeddedResource Include="..\..\examples\*.blok" LogicalName="examples/%(Filename)%(Extension)" Link="Examples\%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- Okna z plikiem *.Designer.cs: Visual Studio otwiera je w projektancie formularzy. -->
+  <ItemGroup>
+    <Compile Update="MainForm.cs" SubType="Form" />
+    <Compile Update="Accounts\LoginForm.cs" SubType="Form" />
+    <Compile Update="Start\StartForm.cs" SubType="Form" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="BlokLab.WinForms.Tests" />
   </ItemGroup>

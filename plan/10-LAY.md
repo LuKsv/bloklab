@@ -51,6 +51,6 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: WireRouter.Route ma prowadzić przewód wychodzący z bloku odwróconego od właściwego portu, bez trasy przez bryłę źródła.
   Gotowe, gdy: test dla ścieżki P1 → H1 (odwrócony) → S1 potwierdza wyjście od lewej strony bloku i brak przecięcia jego geometrii.
 
-- [ ] **LAY-013** Układ automatyczny: sumator z trzema wejściami i długie sprzężenie — M7 — po: LAY-002
+- [x] **LAY-013** Układ automatyczny: sumator z trzema wejściami i długie sprzężenie — M7 — po: LAY-002
   Zrób: dwa schematy wykryte przy EX-006 dają zły układ automatyczny: (1) `wejścia: U, Z, V` / `U -> S1 -> G1 -> P1 -> Y`, `Z -> +S1`, `V -> -S1`, `P1 -> H1 -> -S1` (przewody V → S1 i H1 → S1 leżą na sobie); (2) `U -> S1 -> G1 -> P1 -> G2 -> P2 -> Y`, `P1 -> H1 -> +S1`, `P2 -> H2 -> -S1` (przewód H2 → S1 przechodzi przez G1). Napraw AutoLayout i dodaj oba schematy jako przykłady (np. 31, 32; wyniki: Y/U = Y/Z = G1/(1 + G1*H1), Y/V = −G1/(1 + G1*H1) oraz Y/U = G1*G2/(1 − G1*H1 + G1*G2*H2)).
   Gotowe, gdy: oba schematy przechodzą test układu (brak nakładania i przecięć); nowe przykłady zielone w testach wzorcowych.
