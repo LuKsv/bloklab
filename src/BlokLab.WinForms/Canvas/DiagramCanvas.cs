@@ -63,6 +63,17 @@ public sealed class DiagramCanvas : Control, IThemed
     private Point? _pointer;
     private string? _branchWireId;
     private GridPoint _branchPoint;
+    private Diagram? _stubDiagram;
+    private ImmutableArray<PortStub> _stubs = [];
+    private PortRef? _hoverPort;
+    private IReadOnlySet<PortRef> _validPorts = new HashSet<PortRef>();
+    private DropTarget _drop = DropTarget.None;
+
+    // Where a wire that is being pulled would end if the mouse was released now: on a port, on a wire (a new node) or nowhere.
+    private readonly record struct DropTarget(PortRef? Port, string? WireId, GridPoint WirePoint)
+    {
+        public static DropTarget None => new(null, null, default);
+    }
 
     private enum Gesture
     {
@@ -78,6 +89,24 @@ public sealed class DiagramCanvas : Control, IThemed
 
     /// <summary>Whether a wire is being dragged out of a port or a wire.</summary>
     internal bool IsConnecting => _gesture is Gesture.Connecting or Gesture.Branching;
+
+    /// <summary>The radius of the tip (the handle) of a loose wire end, in grid units.</summary>
+    internal const float HandleRadius = 0.4F;
+
+    /// <summary>The loose ends of the free ports of the current diagram (computed once per diagram).</summary>
+    internal ImmutableArray<PortStub> Stubs
+    {
+        get
+        {
+            if (!ReferenceEquals(_stubDiagram, Editor.Diagram))
+            {
+                _stubs = PortStub.OfDiagram(Editor.Diagram);
+                _stubDiagram = Editor.Diagram;
+            }
+
+            return _stubs;
+        }
+    }
 
     /// <summary>The radius of the clickable place around a sign of a summing junction, in grid units (as on the website).</summary>
     internal const float SumSignHitRadius = 0.55F;
@@ -175,6 +204,19 @@ public sealed class DiagramCanvas : Control, IThemed
             }
         }
 
+        // A loose end is grabbed anywhere along it, the tip included.
+        float stubReach = Math.Max((HandleRadius + 0.15F) * scale, LogicalToDeviceUnits(8));
+        foreach (PortStub stub in Stubs)
+        {
+            PointF a = GridToScreen(stub.Start.X, stub.Start.Y);
+            PointF b = GridToScreen(stub.End.X, stub.End.Y);
+            (float distance, _) = SegmentDistance(point, a, b);
+            if (distance <= stubReach && distance < best)
+            {
+                (port, best) = (new CanvasHit.Port(stub.Port), distance);
+            }
+        }
+
         // A sign lies next to the port of its input: the nearer of the two wins.
         float signReach = Math.Max(SumSignHitRadius * scale, LogicalToDeviceUnits(6));
         for (int i = diagram.Elements.Length - 1; i >= 0; i--)
@@ -267,6 +309,8 @@ public sealed class DiagramCanvas : Control, IThemed
                 if (Editor.BeginConnection(port.Reference, out _))
                 {
                     _gesture = Gesture.Connecting;
+                    _validPorts = ValidTargets(branch: null);
+                    _drop = DropTarget.None;
                 }
 
                 break;
@@ -292,6 +336,8 @@ public sealed class DiagramCanvas : Control, IThemed
                 _gesture = Gesture.Branching;
                 _branchWireId = wire.WireId;
                 _branchPoint = wire.PointOnWire;
+                _validPorts = ValidTargets(branch: (wire.WireId, wire.PointOnWire));
+                _drop = DropTarget.None;
                 break;
             default:
                 _gesture = Gesture.Frame;
@@ -318,7 +364,14 @@ public sealed class DiagramCanvas : Control, IThemed
                 break;
             case Gesture.Idle:
                 PreviewAt(point);
-                Cursor = CursorFor(HitTest(point));
+                CanvasHit hit = HitTest(point);
+                Cursor = CursorFor(hit);
+                SetHoverPort((hit as CanvasHit.Port)?.Reference);
+                break;
+            case Gesture.Connecting or Gesture.Branching:
+                _drop = DropTargetAt(point);
+                Cursor = _drop.Port is not null || _drop.WireId is not null ? Cursors.Hand : Cursors.Cross;
+                Invalidate();
                 break;
             default:
                 Invalidate();
@@ -335,20 +388,23 @@ public sealed class DiagramCanvas : Control, IThemed
         switch (gesture)
         {
             case Gesture.Connecting:
-                if (HitTest(point) is CanvasHit.Port target && target.Reference != Editor.ConnectionStart)
+                DropTarget target = DropTargetAt(point);
+                if (target.Port is PortRef port)
                 {
-                    Editor.CompleteConnection(target.Reference, out _);
+                    Editor.CompleteConnection(port, out _);
                 }
-                else
+                else if (target.WireId is string wire && Editor.ConnectionStart is PortRef loose)
                 {
-                    Editor.CancelConnection();
+                    // A loose input dropped on a wire: a node appears there and feeds the input.
+                    Editor.ConnectFromWireBranch(wire, target.WirePoint, loose, out _);
                 }
 
+                Editor.CancelConnection();
                 break;
             case Gesture.Branching:
-                if (_branchWireId is string wireId && HitTest(point) is CanvasHit.Port branchTarget)
+                if (_branchWireId is string wireId && DropTargetAt(point).Port is PortRef branchTarget)
                 {
-                    Editor.ConnectFromWireBranch(wireId, _branchPoint, branchTarget.Reference, out _);
+                    Editor.ConnectFromWireBranch(wireId, _branchPoint, branchTarget, out _);
                 }
 
                 _branchWireId = null;
@@ -369,7 +425,74 @@ public sealed class DiagramCanvas : Control, IThemed
                 break;
         }
 
+        _drop = DropTarget.None;
+        _validPorts = new HashSet<PortRef>();
         Invalidate();
+    }
+
+    // The input ports that can take the wire being pulled: from the pulled port (Connecting) or from a point of a wire (Branching).
+    private HashSet<PortRef> ValidTargets((string WireId, GridPoint Point)? branch) => branch is not (string WireId, GridPoint Point) wireBranch
+        ? [.. Editor.Diagram.Elements.SelectMany(element => element.Ports()).Select(port => port.Reference).Where(port => Editor.CanCompleteConnection(port, out _))]
+        : [.. Editor.Diagram.Elements.SelectMany(element => element.Ports()).Select(port => port.Reference)
+            .Where(port => port.Direction == PortDirection.Input && Editor.CanConnectFromWireBranch(wireBranch.WireId, wireBranch.Point, port))];
+
+    private GridPoint PortGrid(PortRef port) => new ElementGeometry(Editor.Diagram.Elements.First(element => element.Id == port.ElementId)).PortPosition(port);
+
+    // Where the wire would end if the mouse was released at point: on the nearest port that accepts it (also when the mouse is on
+    // the element and not exactly on the port), or, for a loose input, on a wire.
+    private DropTarget DropTargetAt(Point point)
+    {
+        float scale = (float)View.Transform.Scale;
+        float reach = Math.Max((HandleRadius + 0.6F) * scale, LogicalToDeviceUnits(10));
+        PortRef? best = null;
+        float bestDistance = float.MaxValue;
+        foreach (PortRef port in _validPorts)
+        {
+            GridPoint at = PortGrid(port);
+            float distance = Distance(point, GridToScreen(at.X, at.Y));
+            PortStub? stub = Stubs.Where(candidate => candidate.Port == port).Select(candidate => (PortStub?)candidate).FirstOrDefault();
+            if (stub is PortStub loose)
+            {
+                distance = Math.Min(distance, SegmentDistance(point, GridToScreen(loose.Start.X, loose.Start.Y), GridToScreen(loose.End.X, loose.End.Y)).Distance);
+            }
+
+            if (distance <= reach && distance < bestDistance)
+            {
+                (best, bestDistance) = (port, distance);
+            }
+        }
+
+        CanvasHit hit = HitTest(point);
+        if (best is null && hit is CanvasHit.Element body)
+        {
+            // Dropped on an element: the nearest of its ports that accepts the wire.
+            best = _validPorts.Where(port => port.ElementId == body.ElementId)
+                .OrderBy(port => { GridPoint at = PortGrid(port); return Distance(point, GridToScreen(at.X, at.Y)); })
+                .Select(port => (PortRef?)port)
+                .FirstOrDefault();
+        }
+
+        if (best is PortRef found)
+        {
+            return new DropTarget(found, null, default);
+        }
+
+        if (Editor.ConnectionStart is { Direction: PortDirection.Input } start
+            && hit is CanvasHit.Wire onWire && Editor.CanConnectFromWireBranch(onWire.WireId, onWire.PointOnWire, start))
+        {
+            return new DropTarget(null, onWire.WireId, onWire.PointOnWire);
+        }
+
+        return DropTarget.None;
+    }
+
+    private void SetHoverPort(PortRef? port)
+    {
+        if (port != _hoverPort)
+        {
+            _hoverPort = port;
+            Invalidate();
+        }
     }
 
     /// <summary>The cursor for what lies under the mouse and the current tool.</summary>
@@ -425,7 +548,7 @@ public sealed class DiagramCanvas : Control, IThemed
     /// <summary>Shows the ghost of the current placement tool at the grid point under <paramref name="point"/>; null hides it.</summary>
     public void PreviewAt(Point? point)
     {
-        GridPoint? position = point is Point p && Editor.CreatePreviewElement(default) is not null ? ScreenToGrid(p) : null;
+        GridPoint? position = point is Point p && Editor.CreatePreviewElement(default) is not null ? Editor.TidyPosition(ScreenToGrid(p)) : null;
         if (position != _previewPosition)
         {
             _previewPosition = position;
@@ -441,8 +564,16 @@ public sealed class DiagramCanvas : Control, IThemed
             return null;
         }
 
-        Element placed = Editor.PlaceElement(ScreenToGrid(point));
+        // The element lands tidy (centred, in line with its neighbours, not on top of another) and is selected; the tool goes back
+        // to selecting, so that the loose ends of the new element can be grabbed at once (Shift keeps the tool for several elements).
+        Element placed = Editor.PlaceElement(Editor.TidyPosition(ScreenToGrid(point)));
         _previewPosition = null;
+        Editor.SelectElement(placed.Id);
+        if ((ModifierKeys & Keys.Shift) == 0)
+        {
+            Editor.SetTool(EditorTool.Select);
+        }
+
         return placed;
     }
 
@@ -840,6 +971,8 @@ public sealed class DiagramCanvas : Control, IThemed
                 return true;
             case Keys.Escape:
                 _gesture = Gesture.Idle;
+                _drop = DropTarget.None;
+                _validPorts = new HashSet<PortRef>();
                 Editor.CancelConnection();
                 Editor.SetTool(EditorTool.Select);
                 return true;
@@ -924,6 +1057,7 @@ public sealed class DiagramCanvas : Control, IThemed
             DrawElement(g, diagram, element, scale, Editor.Selection.Contains(element.Id));
         }
 
+        DrawStubs(g, Stubs, scale);
         DrawGhost(g, diagram, scale);
         DrawGestures(g, diagram);
     }
@@ -939,27 +1073,102 @@ public sealed class DiagramCanvas : Control, IThemed
             g.DrawRectangle(pen, frame);
         }
 
+        DrawConnectionDraft(g, diagram);
+    }
+
+    // The loose ends of the free ports: a short wire with a round handle at its tip, which is grabbed and pulled to a port.
+    // While a wire is pulled, the ends that can take it are marked and the others fade.
+    private void DrawStubs(Graphics g, IEnumerable<PortStub> stubs, float scale, bool ghost = false)
+    {
+        float width = Math.Max(1.5F, WireWidth * scale);
+        float radius = Math.Max(4F, HandleRadius * scale);
+        bool pulling = IsConnecting;
+        Color accent = _palette.Accent;
+        foreach (PortStub stub in stubs)
+        {
+            if (pulling && Editor.ConnectionStart == stub.Port)
+            {
+                continue;
+            }
+
+            bool valid = !pulling || _validPorts.Contains(stub.Port);
+            bool hover = !pulling && stub.Port == _hoverPort;
+            bool target = pulling && _drop.Port == stub.Port;
+            Color line = valid ? _palette.TextMuted : Color.FromArgb(70, _palette.TextMuted);
+            PointF a = GridToScreen(stub.Start.X, stub.Start.Y);
+            PointF b = GridToScreen(stub.End.X, stub.End.Y);
+            using (var pen = new Pen(ghost ? Color.FromArgb(GhostAlpha, line) : line, width) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            {
+                g.DrawLine(pen, a, b);
+            }
+
+            if (stub.Port.Direction == PortDirection.Input)
+            {
+                DrawArrowHead(g, b, a, ghost ? Color.FromArgb(GhostAlpha, line) : line, width);
+            }
+
+            if (!valid)
+            {
+                continue;
+            }
+
+            RectangleF handle = new(b.X - radius, b.Y - radius, 2 * radius, 2 * radius);
+            Color outline = ghost ? Color.FromArgb(GhostAlpha, accent) : accent;
+            using var fill = new SolidBrush(hover || target ? outline : ghost ? Color.FromArgb(GhostAlpha, _palette.Surface) : _palette.Surface);
+            using var ring = new Pen(outline, hover || target || pulling ? 2.5F : 1.75F);
+            g.FillEllipse(fill, handle);
+            g.DrawEllipse(ring, handle);
+        }
+    }
+
+    // The wire being pulled: an orthogonal route (the one the finished wire would get when the mouse is over a port that takes it),
+    // a node where it would join a wire, and a round end under the mouse.
+    private void DrawConnectionDraft(Graphics g, Diagram diagram)
+    {
         if (!IsConnecting || _pointer is not Point pointer)
         {
             return;
         }
 
-        PointF? start = null;
-        if (_gesture == Gesture.Connecting && Editor.ConnectionStart is PortRef port
-            && diagram.Elements.FirstOrDefault(e => e.Id == port.ElementId) is Element owner)
+        float scale = (float)View.Transform.Scale;
+        GridPoint mouse = ScreenToGrid(pointer);
+        ImmutableArray<GridPoint> route;
+        if (_gesture == Gesture.Connecting && Editor.ConnectionStart is PortRef start)
         {
-            GridPoint at = new ElementGeometry(owner).PortPosition(port);
-            start = GridToScreen(at.X, at.Y);
+            route = ConnectionDraft.FromPort(diagram, start, _drop.WireId is not null ? _drop.WirePoint : mouse, _drop.Port);
         }
         else if (_gesture == Gesture.Branching)
         {
-            start = GridToScreen(_branchPoint.X, _branchPoint.Y);
+            route = ConnectionDraft.FromWirePoint(_branchPoint, _drop.Port is PortRef port ? PortGrid(port) : mouse);
+        }
+        else
+        {
+            return;
         }
 
-        if (start is PointF from && Distance(from, pointer) > 3)
+        PointF first = GridToScreen(route[0].X, route[0].Y);
+        if (route.Length < 2 || Distance(first, pointer) <= 3)
         {
-            using var pen = new Pen(_palette.Accent, Math.Max(1.5F, WireWidth * (float)View.Transform.Scale)) { DashStyle = DashStyle.Dash };
-            g.DrawLine(pen, from, pointer);
+            return;
+        }
+
+        using (var pen = new Pen(_palette.Accent, Math.Max(2F, 0.14F * scale)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+        {
+            g.DrawLines(pen, [.. route.Select(point => GridToScreen(point.X, point.Y))]);
+        }
+
+        // A node where the wire would join another wire (or leave one), a plain round end when the mouse is over nothing.
+        float dot = Math.Max(3F, BranchRadius * scale);
+        using var brush = new SolidBrush(_palette.Accent);
+        if (_drop.WireId is not null)
+        {
+            PointF node = GridToScreen(_drop.WirePoint.X, _drop.WirePoint.Y);
+            g.FillEllipse(brush, node.X - dot, node.Y - dot, 2 * dot, 2 * dot);
+        }
+        else if (_drop.Port is null)
+        {
+            PointF tip = GridToScreen(route[^1].X, route[^1].Y);
+            g.FillEllipse(brush, tip.X - (dot * 0.8F), tip.Y - (dot * 0.8F), 1.6F * dot, 1.6F * dot);
         }
     }
 
@@ -981,6 +1190,7 @@ public sealed class DiagramCanvas : Control, IThemed
         try
         {
             DrawElement(g, diagram, ghost, scale, selected: false);
+            DrawStubs(g, PortStub.OfElement(diagram, ghost), scale, ghost: true);
         }
         finally
         {

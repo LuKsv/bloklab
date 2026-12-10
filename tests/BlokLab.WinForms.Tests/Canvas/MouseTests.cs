@@ -190,4 +190,119 @@ public class MouseTests
         editor.SetTool(EditorTool.Pan);
         Assert.Same(Cursors.Hand, canvas.CursorFor(new CanvasHit.None()));
     }
+
+    private static Point TipOf(EditorState editor, DiagramCanvas canvas, PortRef port)
+    {
+        PortStub stub = PortStub.OfDiagram(editor.Diagram).Single(candidate => candidate.Port == port);
+        return Point.Round(canvas.GridToScreen(stub.End.X, stub.End.Y));
+    }
+
+    private static (EditorState Editor, DiagramCanvas Canvas, Element G1, Element Y) ChainWithOpenEnd()
+    {
+        (EditorState editor, DiagramCanvas canvas) = Create(Chain);
+        Element g1 = Named(editor, "G1");
+        Element y = Named(editor, "Y");
+        editor.Apply(d => d.Disconnect(d.Wires.Single(w => w.To.ElementId == y.Id).Id), "usuń");
+        return (editor, canvas, g1, y);
+    }
+
+    [Fact]
+    public void TipOfALooseEnd_IsGrabbedLikeThePort_AndSoIsAnyPointAlongIt()
+    {
+        var editor = new EditorState(Ui.EditorTexts);
+        var canvas = new DiagramCanvas(editor) { Size = new Size(800, 600) };
+        editor.Load(Diagram.Empty
+            .AddElement(new BlockElement(string.Empty, "G1", new GridPoint(0, 0), null, BlokLab.Engine.Diagrams.Orientation.Right))
+            .AddElement(new OutputElement(string.Empty, "Y", new GridPoint(30, 1))), "test");
+        canvas.FitToView();
+        Element g1 = Named(editor, "G1");
+        Element y = Named(editor, "Y");
+
+        Assert.Equal(new CanvasHit.Port(PortRef.Out(g1.Id)), canvas.HitTest(TipOf(editor, canvas, PortRef.Out(g1.Id))));
+        PortStub stub = PortStub.OfDiagram(editor.Diagram).Single(candidate => candidate.Port == PortRef.In(y.Id));
+        Point middle = Point.Round(canvas.GridToScreen((stub.Start.X + stub.End.X) / 2d, stub.Start.Y));
+        Assert.Equal(new CanvasHit.Port(PortRef.In(y.Id)), canvas.HitTest(middle));
+    }
+
+    [Fact]
+    public void PullingOneLooseEndToTheOther_ConnectsThem()
+    {
+        (EditorState editor, DiagramCanvas canvas, Element g1, Element y) = ChainWithOpenEnd();
+
+        canvas.PointerDown(TipOf(editor, canvas, PortRef.Out(g1.Id)), shift: false);
+        Assert.True(canvas.IsConnecting);
+        canvas.PointerMove(new Point(300, 300));
+        canvas.PointerMove(TipOf(editor, canvas, PortRef.In(y.Id)));
+        canvas.PointerUp(TipOf(editor, canvas, PortRef.In(y.Id)));
+
+        Assert.Equal(PortRef.Out(g1.Id), editor.Diagram.IncomingWire(PortRef.In(y.Id))?.From);
+        Assert.False(canvas.IsConnecting);
+    }
+
+    [Fact]
+    public void WireDroppedOnTheBodyOfAnElement_GoesToItsFreePort()
+    {
+        (EditorState editor, DiagramCanvas canvas, Element g1, Element y) = ChainWithOpenEnd();
+
+        canvas.PointerDown(TipOf(editor, canvas, PortRef.Out(g1.Id)), shift: false);
+        canvas.PointerUp(Center(canvas, y));
+
+        Assert.NotNull(editor.Diagram.IncomingWire(PortRef.In(y.Id)));
+    }
+
+    [Fact]
+    public void LooseInput_DroppedOnAWire_CreatesANodeThere()
+    {
+        (EditorState editor, DiagramCanvas canvas) = Create(Chain);
+        editor.SetTool(EditorTool.AddBlock);
+        Element h1 = canvas.PlaceAt(Point.Round(canvas.GridToScreen(0, 12)))!;
+        Wire wire = editor.Diagram.Wires.Single(w => w.From.ElementId == Named(editor, "G1").Id);
+        var route = canvas.Routes[wire.Id];
+        Point onWire = Point.Round(canvas.GridToScreen((route[0].X + route[^1].X) / 2d, route[0].Y));
+
+        canvas.PointerDown(TipOf(editor, canvas, PortRef.In(h1.Id)), shift: false);
+        canvas.PointerMove(onWire);
+        canvas.PointerUp(onWire);
+
+        Assert.Single(editor.Diagram.Elements.OfType<BranchElement>());
+        Assert.NotNull(editor.Diagram.IncomingWire(PortRef.In(h1.Id)));
+        Assert.Null(editor.ConnectionStart);
+    }
+
+    [Fact]
+    public void LooseOutput_DroppedOnAWire_ChangesNothing()
+    {
+        (EditorState editor, DiagramCanvas canvas) = Create(Chain);
+        editor.SetTool(EditorTool.AddBlock);
+        Element h1 = canvas.PlaceAt(Point.Round(canvas.GridToScreen(0, 12)))!;
+        Wire wire = editor.Diagram.Wires.Single(w => w.From.ElementId == Named(editor, "G1").Id);
+        var route = canvas.Routes[wire.Id];
+        Point onWire = Point.Round(canvas.GridToScreen((route[0].X + route[^1].X) / 2d, route[0].Y));
+        int wires = editor.Diagram.Wires.Length;
+
+        canvas.PointerDown(TipOf(editor, canvas, PortRef.Out(h1.Id)), shift: false);
+        canvas.PointerUp(onWire);
+
+        Assert.Equal(wires, editor.Diagram.Wires.Length);
+        Assert.Empty(editor.Diagram.Elements.OfType<BranchElement>());
+    }
+
+    [Fact]
+    public void PullingAWire_DrawsWithoutErrors_AtEveryStep()
+    {
+        (EditorState editor, DiagramCanvas canvas, Element g1, Element y) = ChainWithOpenEnd();
+        using var bitmap = new Bitmap(800, 600);
+        using Graphics g = Graphics.FromImage(bitmap);
+
+        canvas.PointerDown(TipOf(editor, canvas, PortRef.Out(g1.Id)), shift: false);
+        foreach (Point at in new[] { new Point(400, 100), TipOf(editor, canvas, PortRef.In(y.Id)), Center(canvas, y), new Point(1, 1) })
+        {
+            canvas.PointerMove(at);
+            canvas.Render(g);
+        }
+
+        canvas.PointerUp(new Point(1, 1));
+        canvas.Render(g);
+        Assert.Null(editor.ConnectionStart);
+    }
 }

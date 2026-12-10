@@ -1266,6 +1266,15 @@ public sealed class EditorState(EditorTexts texts)
         return Diagram.Elements[^1];
     }
 
+    /// <summary>
+    /// The tidy position for an element of the active placement tool when the mouse is at <paramref name="cursor"/>
+    /// (see <see cref="PlacementTidy"/>); the cursor itself when the tool places nothing.
+    /// </summary>
+    /// <param name="cursor">The grid point under the mouse.</param>
+    public GridPoint TidyPosition(GridPoint cursor) => CreatePreviewElement(default) is Element prototype
+        ? PlacementTidy.Position(Diagram, prototype, cursor)
+        : cursor;
+
     /// <summary>Creates a non-persistent element preview using the next available conventional name.</summary>
     /// <param name="position">Position on the diagram grid.</param>
     /// <returns>The preview element, or null when the current tool does not place elements.</returns>

@@ -36,9 +36,9 @@ Zasada: każda ikona ma podpis, każda czynność ma skrót klawiszowy, każdy k
 
 | Czynność | Jak |
 |---|---|
-| Dodaj element | klik w paletę, potem klik na płótnie (podgląd przyciąga do siatki); albo przeciągnij z palety; albo klawisz przy kursorze |
-| Połącz | przeciągnij od wyjścia (kółko po prawej) do wejścia; poprawne cele świecą, złe są wyszarzone |
-| Rozgałęź sygnał | przeciągnij od dowolnego miejsca istniejącego przewodu: powstaje kropka (węzeł zaczepowy) i nowy przewód |
+| Dodaj element | klik w paletę, potem klik na płótnie; albo przeciągnij z palety; albo klawisz przy kursorze. Windows Forms: element staje od razu schludnie (środek pod kursorem, na kropkach siatki, w jednym rzędzie z sąsiadem, 6 jednostek za luźnym wyjściem, nigdy na innym elemencie), zostaje zaznaczony, a narzędzie wraca do zaznaczania (`Shift` zostawia narzędzie do stawiania kilku) |
+| Połącz | przeciągnij od wyjścia (kółko po prawej) do wejścia; poprawne cele świecą, złe są wyszarzone. Windows Forms: każdy wolny port ma luźną końcówkę (krótki przewód z kółkiem na końcu); łapiesz za nią (za koniec albo za dowolny punkt końcówki) i ciągniesz do innej końcówki albo na element; podgląd to przewód z kątami prostymi (ciągła linia w kolorze akcentu), po najechaniu na port taki, jaki powstanie po puszczeniu |
+| Rozgałęź sygnał | przeciągnij od dowolnego miejsca istniejącego przewodu: powstaje kropka (węzeł zaczepowy) i nowy przewód. Windows Forms: albo odwrotnie, przeciągnij luźne wejście na przewód: w tym miejscu powstaje węzeł i zasila to wejście |
 | Upuść przewód w pustym miejscu | szybkie menu: Blok · Sumator · Wyjście; nowy element od razu podłączony |
 | Szybki łańcuch | zaznacz element, naciśnij `G` / `S` / `Y`: nowy element pojawia się po prawej, połączony |
 | Szybkie sprzężenie | zaznacz sygnał (przewód lub kropkę) i sumator, naciśnij `H`: blok sprzężenia pod spodem, odwrócony, wejście sumatora `−` |
