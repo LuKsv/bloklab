@@ -3,7 +3,7 @@
 Cel: badanie stabilności krok po kroku: tablica Routha z przypadkami szczególnymi, warunki na parametr K, kryterium Hurwitza.
 Kroki rozpisane wstępnie; przed startem kamienia M9 agent może je doprecyzować (AGENTS.md §6).
 
-- [ ] **STB-001** Wejście: wielomian charakterystyczny — M9 — po: ZAD-001, ALG-019
+- [x] **STB-001** Wejście: wielomian charakterystyczny — M9 — po: ZAD-001, ALG-019
   Zrób: pole wielomianu (także z parametrem, np. `s^3 + 2s^2 + Ks + 1`) albo „weź mianownik z wyniku schematu”; walidacja.
   Gotowe, gdy: testy wejścia.
 
