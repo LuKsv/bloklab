@@ -271,6 +271,15 @@
     {
         _contextMenuPosition = null;
         RememberPointerPosition(args.OffsetX, args.OffsetY);
+        if (Editor.ConnectionStart is not null && _pendingWireBranch is null && args.Button == 0)
+        {
+            // A click on empty canvas while a click-click connection waits: cancel it.
+            Editor.CancelConnection();
+            _connectionPointer = null;
+            _quickMenuPosition = null;
+            return;
+        }
+
         if (_pendingMoveElementId is not null && args.Button == 0)
         {
             bool isSelected = Editor.Selection.Contains(_pendingMoveElementId);
@@ -299,6 +308,8 @@
                 if (_previewPosition is GridPoint position)
                 {
                     Editor.PlaceElement(position);
+                    Editor.SetTool(EditorTool.Select);
+                    _previewPosition = null;
                 }
             }
             else if (args.Button == 0 && Editor.Tool == EditorTool.Select)
@@ -420,6 +431,8 @@
         if (_previewPosition is GridPoint position && IsPlacementTool(Editor.Tool))
         {
             Editor.PlaceElement(position);
+            Editor.SetTool(EditorTool.Select);
+            _previewPosition = null;
         }
     }
 
@@ -448,6 +461,27 @@
         RememberPointerPosition(pointerEvent.Pointer.OffsetX, pointerEvent.Pointer.OffsetY);
         if (pointerEvent.Pointer.Button != 0 || Editor.Tool != EditorTool.Select)
         {
+            return;
+        }
+
+        if (Editor.ConnectionStart is PortRef pending)
+        {
+            // Second click of a click-click connection: another dot finishes it, the same dot cancels it.
+            if (pending == pointerEvent.Port)
+            {
+                Editor.CancelConnection();
+                _connectionPointer = null;
+                return;
+            }
+
+            if (!Editor.CompleteConnection(pointerEvent.Port, out string? completeError))
+            {
+                Notifications.ShowInformation(completeError ?? Ui.EditorConnectDropHint);
+                return;
+            }
+
+            _connectionPointer = null;
+            _quickMenuPosition = null;
             return;
         }
 
@@ -503,14 +537,17 @@
         return $"M {point.X} {point.Y} L {SvgNumber(x)} {SvgNumber(y)}";
     }
 
+    // The dot nearest to the pointer within about one grid unit; while a connection is pending, dots it can end at win.
     private PortRef? FindPortAt(double x, double y)
     {
         (double X, double Y) pointer = ToGridCoordinates(x, y);
+        IReadOnlySet<PortRef> valid = ValidConnectionTargets;
         return Editor.Diagram.Elements
             .SelectMany(element => element.Ports().Select(port => (Port: port.Reference, Position: new ElementGeometry(element).PortPosition(port.Reference))))
             .Select(candidate => (candidate.Port, Distance: Math.Sqrt(Math.Pow(candidate.Position.X - pointer.X, 2) + Math.Pow(candidate.Position.Y - pointer.Y, 2))))
-            .Where(candidate => candidate.Distance <= 0.65)
-            .OrderBy(candidate => candidate.Distance)
+            .Where(candidate => candidate.Distance <= 1.0)
+            .OrderBy(candidate => valid.Count == 0 || valid.Contains(candidate.Port) || candidate.Port == Editor.ConnectionStart ? 0 : 1)
+            .ThenBy(candidate => candidate.Distance)
             .Select(candidate => (PortRef?)candidate.Port)
             .FirstOrDefault();
     }
@@ -531,6 +568,8 @@
                 if (_previewPosition is GridPoint position)
                 {
                     Editor.PlaceElement(position);
+                    Editor.SetTool(EditorTool.Select);
+                    _previewPosition = null;
                 }
             }
 
@@ -598,6 +637,14 @@
         if (Editor.ConnectionStart is not null)
         {
             PortRef? target = FindPortAt(args.OffsetX, args.OffsetY);
+            if (target is PortRef released && released == Editor.ConnectionStart && _quickMenuPosition is null)
+            {
+                // A click on the dot, not a drag: the connection waits for a click on another dot.
+                _connectionPointer = ToGridCoordinates(args.OffsetX, args.OffsetY);
+                await ReleaseSelectionPointerAsync(_connectionPointerId);
+                return;
+            }
+
             bool connected = false;
             string? error = null;
             if (target is PortRef port)

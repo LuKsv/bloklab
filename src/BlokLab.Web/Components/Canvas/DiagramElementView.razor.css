@@ -178,3 +178,10 @@
         stroke-width: 0.16;
     }
 }
+
+/* A wide invisible target around every dot: dots are small at the default zoom. */
+.element-port-hit {
+    fill: transparent;
+    stroke: none;
+    cursor: crosshair;
+}

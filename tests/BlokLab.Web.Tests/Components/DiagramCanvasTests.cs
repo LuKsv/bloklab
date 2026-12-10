@@ -94,10 +94,24 @@ public sealed class DiagramCanvasTests : BunitContext
 
         svg.TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, OffsetX = 204, OffsetY = 153 });
         Assert.Equal(new GridPoint(4, 3), Assert.IsType<SumElement>(Assert.Single(editor.Diagram.Elements)).Position);
+        Assert.Equal(EditorTool.Select, editor.Tool);
+        Assert.DoesNotContain("diagram-preview", canvas.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void PlacementTool_EscapeBeforePlacingCancelsIt()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        editor.SetTool(EditorTool.AddSum);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
+        IElement svg = canvas.Find("svg");
+        svg.TriggerEvent("onpointermove", new PointerEventArgs { OffsetX = 204, OffsetY = 153 });
         Assert.Contains("diagram-preview", canvas.Markup, StringComparison.Ordinal);
 
         svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "Escape" });
+
         Assert.Equal(EditorTool.Select, editor.Tool);
+        Assert.Empty(editor.Diagram.Elements);
         Assert.DoesNotContain("diagram-preview", canvas.Markup, StringComparison.Ordinal);
     }
 
@@ -300,6 +314,52 @@ public sealed class DiagramCanvasTests : BunitContext
         _module.VerifyInvoke("releasePointer");
     }
 
+
+    [Fact]
+    public void ClickOnDotThenClickOnAnotherDot_ConnectsThem()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
+            .AddElement(new SumElement("e2", "S1", new GridPoint(6, 0), [new(Sign.Plus, Side.Left)], Orientation.Right));
+        editor.Apply(_ => diagram, "Dodaj schemat");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
+        IElement svg = canvas.Find("svg");
+        ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
+        (double X, double Y) source = transform.Transform(new ElementGeometry(diagram.Elements[0]).PortPosition(PortRef.Out("e1")));
+
+        canvas.Find("circle[data-port-ref='e1.out0']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 31, OffsetX = source.X, OffsetY = source.Y });
+        svg.TriggerEvent("onpointerup", new PointerEventArgs { Button = 0, PointerId = 31, OffsetX = source.X, OffsetY = source.Y });
+
+        Assert.Equal(PortRef.Out("e1"), editor.ConnectionStart);
+        Assert.Empty(editor.Diagram.Wires);
+
+        canvas.Find("circle[data-port-ref='e2.in0']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 32 });
+
+        Wire wire = Assert.Single(editor.Diagram.Wires);
+        Assert.Equal((PortRef.Out("e1"), PortRef.In("e2")), (wire.From, wire.To));
+        Assert.Null(editor.ConnectionStart);
+    }
+
+    [Fact]
+    public void ClickOnDot_ThenClickOnEmptyCanvas_CancelsTheWaitingConnection()
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty.AddElement(new InputElement("e1", "U", default));
+        editor.Apply(_ => diagram, "Dodaj wejście");
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
+        IElement svg = canvas.Find("svg");
+        ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
+        (double X, double Y) source = transform.Transform(new ElementGeometry(diagram.Elements[0]).PortPosition(PortRef.Out("e1")));
+        canvas.Find("circle[data-port-ref='e1.out0']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 33, OffsetX = source.X, OffsetY = source.Y });
+        svg.TriggerEvent("onpointerup", new PointerEventArgs { Button = 0, PointerId = 33, OffsetX = source.X, OffsetY = source.Y });
+        Assert.NotNull(editor.ConnectionStart);
+
+        svg.TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 34, OffsetX = 5, OffsetY = 5 });
+
+        Assert.Null(editor.ConnectionStart);
+        Assert.Empty(editor.Diagram.Wires);
+    }
     [Fact]
     public void DragFromOutputToBlank_ShowsQuickMenuAndInsertsConnectedSum()
     {

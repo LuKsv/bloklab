@@ -52,6 +52,8 @@
     }
     @foreach (ElementPort port in (ReadOnly ? [] : Element.Ports()))
     {
+        <circle class="element-port-hit" cx="@SvgNumber(LocalPortPosition(port.Reference).X)" cy="@SvgNumber(LocalPortPosition(port.Reference).Y)" r="0.75"
+                @onpointerdown="args => BeginPortConnection(port.Reference, args)" @onpointerdown:stopPropagation />
         <circle class="element-port @PortClass(port.Reference)" data-port-ref="@port.Reference.ToString()"
                 cx="@SvgNumber(LocalPortPosition(port.Reference).X)" cy="@SvgNumber(LocalPortPosition(port.Reference).Y)" r="0.28"
                 title="@PortTitle(port.Reference)" @onpointerdown="args => BeginPortConnection(port.Reference, args)"
