@@ -52,7 +52,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: przełącznik „rozwinięta / iloczynowa” dla wyniku liczbowego.
   Gotowe, gdy: test: 10/(s(s+1)) w obu postaciach.
 
-- [ ] **NUM-013** Ułamki albo liczby dziesiętne — M6 — po: NUM-002, ALG-033
+- [x] **NUM-013** Ułamki albo liczby dziesiętne — M6 — po: NUM-002, ALG-033
   Zrób: przełącznik formatu liczb w wynikach liczbowych (później w ustawieniach, WEB-017).
   Gotowe, gdy: test.
 

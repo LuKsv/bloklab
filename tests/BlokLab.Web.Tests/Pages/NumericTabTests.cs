@@ -169,6 +169,26 @@ public sealed class NumericTabTests : BunitContext
         page.Find(".numeric-form-expanded").Click();
         Assert.Equal(expanded, page.Find(".numeric-result").InnerHtml);
     }
+
+    [Fact]
+    public void NumberFormatSwitch_ShowsPolesAndGainAsFractionsOrDecimals()
+    {
+        IRenderedComponent<EditorPage> page = OpenNumericTab("12-regulator-p.blok");
+        page.Find("#numeric-value-G1").Change("3/(2*s+4)");
+        page.Find("#numeric-value-K_p").Change("1");
+        Assert.Equal("true", page.Find(".numeric-numbers-fractions").GetAttribute("aria-pressed"));
+        Assert.Contains("3/7", page.Find(".numeric-gain").TextContent, StringComparison.Ordinal);
+        Assert.Contains("−7/2", page.Find(".numeric-poles").TextContent, StringComparison.Ordinal);
+
+        page.Find(".numeric-numbers-decimals").Click();
+
+        Assert.Equal("true", page.Find(".numeric-numbers-decimals").GetAttribute("aria-pressed"));
+        Assert.Contains("0,429", page.Find(".numeric-gain").TextContent, StringComparison.Ordinal);
+        Assert.Contains("−3,5", page.Find(".numeric-poles").TextContent, StringComparison.Ordinal);
+        page.Find(".numeric-numbers-fractions").Click();
+        Assert.Contains("3/7", page.Find(".numeric-gain").TextContent, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void TabIsListedAfterTheEquations()
     {

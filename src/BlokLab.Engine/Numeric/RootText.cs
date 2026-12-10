@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Numerics;
 using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Numeric;
 
 namespace BlokLab.Engine.Numeric;
@@ -11,8 +12,11 @@ public static class RootText
 {
     private const double Tolerance = 1e-9;
 
-    /// <summary>One text per root (a conjugate pair is written once with ±), in the order of the roots.</summary>
-    public static ImmutableArray<string> Format(IEnumerable<PolynomialRoot> roots)
+    /// <summary>
+    /// One text per root (a conjugate pair is written once with ±), in the order of the roots. Exact fractions follow
+    /// <paramref name="numbers"/> (<c>−1/2</c> or <c>−0,5</c>).
+    /// </summary>
+    public static ImmutableArray<string> Format(IEnumerable<PolynomialRoot> roots, NumberFormat? numbers = null)
     {
         ArgumentNullException.ThrowIfNull(roots);
         List<PolynomialRoot> list = [.. roots];
@@ -29,7 +33,7 @@ public static class RootText
             string text;
             if (root.Exact is { } exact)
             {
-                text = Exact(exact);
+                text = Exact(exact, numbers);
             }
             else if (Math.Abs(root.Value.Imaginary) <= Tolerance)
             {
@@ -69,9 +73,11 @@ public static class RootText
         return -1;
     }
 
-    private static string Exact(BigRational value)
+    private static string Exact(BigRational value, NumberFormat? numbers)
     {
-        string magnitude = value.IsInteger
+        string magnitude = !value.IsInteger && numbers is { Style: NumberStyle.Decimal }
+            ? UnicodeFormatter.Format(numbers.Apply(new MathNode.Number(value.Abs())))
+            : value.IsInteger
             ? value.Abs().Numerator.ToString(CultureInfo.InvariantCulture)
             : $"{value.Abs().Numerator.ToString(CultureInfo.InvariantCulture)}/{value.Denominator.ToString(CultureInfo.InvariantCulture)}";
         return value.Sign < 0 ? "−" + magnitude : magnitude;

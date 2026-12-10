@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Numeric;
 
 namespace BlokLab.Engine.Numeric;
@@ -28,6 +29,12 @@ public sealed record PolesAndZeros
 
     /// <summary>The poles as text, e.g. <c>−1 ± 2j</c>.</summary>
     public ImmutableArray<string> PoleTexts => RootText.Format(Poles);
+
+    /// <summary>The poles as text with exact fractions written as <paramref name="numbers"/> says.</summary>
+    public ImmutableArray<string> PoleTextsIn(NumberFormat numbers) => RootText.Format(Poles, numbers);
+
+    /// <summary>The zeros as text in the given number format.</summary>
+    public ImmutableArray<string> ZeroTextsIn(NumberFormat numbers) => RootText.Format(Zeros, numbers);
 
     /// <summary>The zeros as text.</summary>
     public ImmutableArray<string> ZeroTexts => RootText.Format(Zeros);

@@ -45,7 +45,11 @@
                     <button type="button" class="numeric-form-expanded" aria-pressed="@(!_factored ? "true" : "false")" @onclick="() => _factored = false">@Ui.NumericFormExpanded</button>
                     <button type="button" class="numeric-form-factored" aria-pressed="@(_factored ? "true" : "false")" disabled="@(transfer.FactoredDisplay is null)" @onclick="() => _factored = true">@Ui.NumericFormFactored</button>
                 </div>
-                <MathView Node="@(transfer.EquationFor(_factored) ?? equation)" Block="true" Copyable="true" />
+                <div class="numeric-form numeric-number-format" role="group" aria-label="@Ui.NumericNumbersLabel">
+                    <button type="button" class="numeric-numbers-fractions" aria-pressed="@(!_decimals ? "true" : "false")" @onclick="() => _decimals = false">@Ui.NumericNumbersFractions</button>
+                    <button type="button" class="numeric-numbers-decimals" aria-pressed="@(_decimals ? "true" : "false")" @onclick="() => _decimals = true">@Ui.NumericNumbersDecimals</button>
+                </div>
+                <MathView Node="@Shown(transfer.EquationFor(_factored) ?? equation)" Block="true" Copyable="true" />
             </section>
         }
         else
@@ -61,8 +65,8 @@
         {
             <section class="numeric-roots" aria-labelledby="numeric-roots-title">
                 <h3 id="numeric-roots-title">@Ui.NumericPolesTitle / @Ui.NumericZerosTitle</h3>
-                <p class="numeric-poles"><strong>@Ui.NumericPolesTitle:</strong> @(roots.PoleTexts.IsEmpty ? Ui.NumericNone : string.Join("; ", roots.PoleTexts))</p>
-                <p class="numeric-zeros"><strong>@Ui.NumericZerosTitle:</strong> @(roots.ZeroTexts.IsEmpty ? Ui.NumericNone : string.Join("; ", roots.ZeroTexts))</p>
+                <p class="numeric-poles"><strong>@Ui.NumericPolesTitle:</strong> @(roots.PoleTexts.IsEmpty ? Ui.NumericNone : string.Join("; ", roots.PoleTextsIn(Format)))</p>
+                <p class="numeric-zeros"><strong>@Ui.NumericZerosTitle:</strong> @(roots.ZeroTexts.IsEmpty ? Ui.NumericNone : string.Join("; ", roots.ZeroTextsIn(Format)))</p>
                 @foreach (string warning in roots.Warnings)
                 {
                     <p class="numeric-warning" role="status">@warning</p>
@@ -71,7 +75,7 @@
             <section class="numeric-stability" aria-labelledby="numeric-stability-title">
                 <h3 id="numeric-stability-title">@Ui.NumericStabilityTitle</h3>
                 <p class="numeric-verdict numeric-@stability.Verdict.ToString().ToLowerInvariant()">@stability.Explanation</p>
-                <p class="numeric-gain"><strong>@Ui.NumericGainTitle:</strong> @(gain.Value is { } value ? ChartTicks.Label(Math.Round(value.ToDouble(), 4), 0.0001) : Ui.NumericGainInfinite)</p>
+                <p class="numeric-gain"><strong>@Ui.NumericGainTitle:</strong> @(gain.Value is { } value ? GainText(value) : Ui.NumericGainInfinite)</p>
             </section>
             <section class="numeric-plots" aria-labelledby="numeric-plots-title">
                 <h3 id="numeric-plots-title">@Ui.NumericPlotsTitle</h3>
@@ -88,6 +92,7 @@
     private Stability? _stability;
     private StaticGain? _gain;
     private bool _factored;
+    private bool _decimals;
     private readonly Dictionary<string, ParameterRange> _ranges = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _pending = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CancellationTokenSource> _timers = new(StringComparer.Ordinal);
@@ -107,6 +112,13 @@
     /// <summary>Name of the output of the transfer.</summary>
     [Parameter, EditorRequired]
     public string OutputName { get; set; } = string.Empty;
+
+    // Decimal numbers: 3 digits after the comma (ALG-033); the symbolic form is not touched.
+    private NumberFormat Format => _decimals ? NumberFormat.Decimals() : NumberFormat.Fractions;
+
+    private MathNode Shown(MathNode node) => Format.Apply(node);
+
+    private string GainText(BigRational value) => UnicodeFormatter.Format(Shown(MathNode.FromNumber(value)));
 
     private string Pair => $"{OutputName}/{InputName}";
 

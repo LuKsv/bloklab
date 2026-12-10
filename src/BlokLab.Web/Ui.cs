@@ -246,6 +246,9 @@ public static class Ui
     public const string NumericFormLabel = "Postać wyniku";
     public const string NumericFormExpanded = "rozwinięta";
     public const string NumericFormFactored = "iloczynowa";
+    public const string NumericNumbersLabel = "Format liczb";
+    public const string NumericNumbersFractions = "ułamki";
+    public const string NumericNumbersDecimals = "dziesiętne";
     public const string NumericNeedsValues = "Podaj wartości wszystkich symboli, żeby policzyć bieguny, stabilność i wykresy. Bez wartości: {0}.";
     public const string NumericPolesTitle = "Bieguny";
     public const string NumericZerosTitle = "Zera";
