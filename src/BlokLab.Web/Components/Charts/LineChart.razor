@@ -1,0 +1,167 @@
+@using System.Globalization
+<figure class="line-chart">
+    <svg class="line-chart-svg" role="img" aria-label="@Label" viewBox="0 0 @W @H" preserveAspectRatio="xMidYMid meet">
+        @if (_x is not null && _y is not null)
+        {
+            <g class="chart-grid">
+                @foreach (double tick in _x.Values)
+                {
+                    <line class="chart-grid-line" x1="@Px(tick)" x2="@Px(tick)" y1="@Top" y2="@Bottom" />
+                    @Txt("chart-tick chart-tick-x", Px(tick), Num(Bottom + 16), "middle", ChartTicks.Label(tick, _x.Step))
+                }
+                @foreach (double tick in _y.Values)
+                {
+                    <line class="chart-grid-line" x1="@Left" x2="@Right" y1="@Py(tick)" y2="@Py(tick)" />
+                    @Txt("chart-tick chart-tick-y", Num(Left - 6), Num(PyD(tick) + 4), "end", ChartTicks.Label(tick, _y.Step))
+                }
+            </g>
+            <rect class="chart-frame" x="@Left" y="@Top" width="@(Right - Left)" height="@(Bottom - Top)" />
+            @Txt("chart-axis-label", Num((Left + Right) / 2), Num(H - 4), "middle", XLabel)
+            @Txt("chart-axis-label", "12", Num((Top + Bottom) / 2), "middle", YLabel, $"rotate(-90 12 {Num((Top + Bottom) / 2)})")
+            @for (int s = 0; s < Series.Count; s++)
+            {
+                <polyline class="chart-line chart-series-@(s % 6)" fill="none" points="@PointsOf(Series[s])" />
+            }
+            @if (_cursor is { } cursor)
+            {
+                <line class="chart-cursor" x1="@Px(cursor)" x2="@Px(cursor)" y1="@Top" y2="@Bottom" />
+                @for (int s = 0; s < Series.Count; s++)
+                {
+                    @if (ValueAt(Series[s], cursor) is { } at)
+                    {
+                        <circle class="chart-cursor-dot chart-series-@(s % 6)" cx="@Px(at.X)" cy="@Py(at.Y)" r="3.5" />
+                    }
+                }
+            }
+            @foreach (double x in HoverPositions())
+            {
+                <rect class="chart-hover" x="@Num(PxD(x) - (_hoverWidth / 2))" y="@Top" width="@Num(_hoverWidth)" height="@(Bottom - Top)"
+                      @onpointerenter="() => _cursor = x" @onpointermove="() => _cursor = x" />
+            }
+        }
+    </svg>
+    @if (_cursor is { } shown)
+    {
+        <div class="chart-readout" aria-live="polite">
+            @for (int s = 0; s < Series.Count; s++)
+            {
+                @if (ValueAt(Series[s], shown) is { } at)
+                {
+                    <span class="chart-readout-item chart-series-@(s % 6)">@Series[s].Name: @XLabel = @ChartTicks.Label(at.X, _x!.Step / 10); @YLabel = @ChartTicks.Label(at.Y, _y!.Step / 10)</span>
+                }
+            }
+        </div>
+    }
+    @if (Series.Count > 1 || ShowLegend)
+    {
+        <ul class="chart-legend">
+            @for (int s = 0; s < Series.Count; s++)
+            {
+                <li class="chart-legend-item chart-series-@(s % 6)"><span class="chart-swatch"></span>@Series[s].Name</li>
+            }
+        </ul>
+    }
+</figure>
+
+@code {
+    private const double W = 640, H = 360, Left = 56, Right = 620, Top = 12, Bottom = 316;
+    private const int MaximumHoverStrips = 120;
+
+    private ChartAxis? _x;
+    private ChartAxis? _y;
+    private double? _cursor;
+    private double _hoverWidth;
+
+    /// <summary>The lines to draw (each needs at least two finite points).</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ChartSeries> Series { get; set; } = [];
+
+    /// <summary>Name of the horizontal axis, e.g. "t [s]".</summary>
+    [Parameter]
+    public string XLabel { get; set; } = "t";
+
+    /// <summary>Name of the vertical axis, e.g. "y".</summary>
+    [Parameter]
+    public string YLabel { get; set; } = "y";
+
+    /// <summary>Accessible name of the chart.</summary>
+    [Parameter]
+    public string Label { get; set; } = Ui.ChartLabel;
+
+    /// <summary>Show the legend also for a single series.</summary>
+    [Parameter]
+    public bool ShowLegend { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        (double X, double Y)[] points = [.. Series.SelectMany(series => series.Points)];
+        if (points.Length == 0)
+        {
+            _x = _y = null;
+            _cursor = null;
+            return;
+        }
+
+        _x = ChartTicks.Nice(points.Min(p => p.X), points.Max(p => p.X));
+        double low = points.Min(p => p.Y);
+        double high = points.Max(p => p.Y);
+        double pad = (high - low) * 0.05;
+        _y = ChartTicks.Nice(low - pad, high + pad);
+        int strips = Math.Min(MaximumHoverStrips, HoverSource().Count);
+        _hoverWidth = strips == 0 ? 0 : (Right - Left) / strips;
+        if (_cursor is { } cursor && (cursor < _x.Min || cursor > _x.Max))
+        {
+            _cursor = null;
+        }
+    }
+
+    private static string Num(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private double PxD(double x) => Left + (_x!.Fraction(x) * (Right - Left));
+
+    private double PyD(double y) => Bottom - (_y!.Fraction(y) * (Bottom - Top));
+
+    private string Px(double x) => Num(PxD(x));
+
+    private string Py(double y) => Num(PyD(y));
+
+    // Razor reads <text> inside code blocks as its own directive, so SVG text is built by hand.
+    private static RenderFragment Txt(string cssClass, string x, string y, string anchor, string content, string? transform = null) => builder =>
+    {
+        builder.OpenElement(0, "text");
+        builder.AddAttribute(1, "class", cssClass);
+        builder.AddAttribute(2, "x", x);
+        builder.AddAttribute(3, "y", y);
+        builder.AddAttribute(4, "text-anchor", anchor);
+        if (transform is not null)
+        {
+            builder.AddAttribute(5, "transform", transform);
+        }
+
+        builder.AddContent(6, content);
+        builder.CloseElement();
+    };
+
+    private string PointsOf(ChartSeries series) =>
+        string.Join(' ', series.Points.Select(p => $"{Px(p.X)},{Py(p.Y)}"));
+
+    private List<double> HoverSource() => [.. Series.SelectMany(series => series.Points.Select(p => p.X)).Distinct().Order()];
+
+    private IEnumerable<double> HoverPositions()
+    {
+        List<double> all = HoverSource();
+        if (all.Count <= MaximumHoverStrips)
+        {
+            return all;
+        }
+
+        return Enumerable.Range(0, MaximumHoverStrips).Select(i => all[(int)((long)i * (all.Count - 1) / (MaximumHoverStrips - 1))]);
+    }
+
+    // The point of the series nearest to the cursor along x.
+    private static (double X, double Y)? ValueAt(ChartSeries series, double x)
+    {
+        (double X, double Y)[] points = [.. series.Points];
+        return points.Length == 0 ? null : points.MinBy(p => Math.Abs(p.X - x));
+    }
+}

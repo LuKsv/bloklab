@@ -28,7 +28,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: realizacja w przestrzeni stanów (postać sterowalna), RK4 ze stałym krokiem dobranym z biegunów, horyzont 5–10 razy najwolniejsza stała czasowa (niestabilne: do przekroczenia progu); transmitancja niewłaściwa → komunikat; równe stopnie licznika i mianownika → skok w t = 0.
   Gotowe, gdy: odpowiedź 1/(s+1) zgodna z 1 − e^(−t) (błąd < 1e−6).
 
-- [ ] **NUM-007** Komponent wykresu liniowego — M6 — po: WEB-003
+- [x] **NUM-007** Komponent wykresu liniowego — M6 — po: WEB-003
   Zrób: `LineChart` (SVG): osie, „ładne” podziałki (czyste C#, testy), siatka, wiele serii, kursor z odczytem (t, y), legenda, oba motywy.
   Gotowe, gdy: testy podziałek. Sprawdź: wykres sinusa w testowej stronie (usuń po sprawdzeniu).
 

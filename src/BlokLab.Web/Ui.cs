@@ -184,6 +184,9 @@ public static class Ui
 
     /// <summary>Accessible name of the read-only thumbnail of a diagram.</summary>
     public const string MiniDiagramLabel = "Miniatura schematu";
+
+    /// <summary>Accessible name of a line chart.</summary>
+    public const string ChartLabel = "Wykres";
     public const string EditorCanvasEmpty = "Zacznij od wejścia: naciśnij U albo przeciągnij Wejście z palety. Możesz też otworzyć przykład.";
     public const string EditorCanvasEmptyOpenExample = "Otwórz przykład";
     public const string EditorContextMenuLabel = "Menu elementu";
