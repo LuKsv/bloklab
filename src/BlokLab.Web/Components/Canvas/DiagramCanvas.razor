@@ -130,6 +130,10 @@
 @code {
     private const double DefaultWidth = 800;
     private const double DefaultHeight = 600;
+
+    /// <summary>Pixels per grid unit of a new element: a block is about 6 units wide, a small part of the screen (zoom has walls around it).</summary>
+    [Parameter]
+    public double DefaultScale { get; set; } = 14;
     private readonly CanvasViewState _view = new();
     private ElementReference _canvas;
     private double _width = DefaultWidth;
@@ -233,7 +237,7 @@
 
     private void FitView()
     {
-        _view.Fit(Editor.Diagram, _width, _height, padding: 12);
+        _view.Fit(Editor.Diagram, _width, _height, padding: 12, maximumScale: DefaultScale);
         _initialized = true;
     }
 

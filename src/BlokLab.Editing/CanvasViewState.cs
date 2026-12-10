@@ -11,6 +11,13 @@ public sealed class CanvasViewState
     private const double ZoomStep = 1.1;
 
     private double _fitScale = 1;
+    private (double Min, double Max)? _scaleLimits;
+
+    /// <summary>The smallest zoom, as a fraction of the scale a diagram is given when it is fitted with a maximum scale.</summary>
+    public const double MinimumOfMaximumScale = 0.3;
+
+    /// <summary>The largest zoom, as a multiple of the scale a diagram is given when it is fitted with a maximum scale.</summary>
+    public const double MaximumOfMaximumScale = 2.5;
 
     /// <summary>Current transform from diagram grid coordinates to viewport coordinates.</summary>
     public ViewportTransform Transform { get; private set; } = new(1, 0, 0);
@@ -35,6 +42,12 @@ public sealed class CanvasViewState
 
         Transform = fitted;
         _fitScale = Transform.Scale;
+
+        // With a maximum scale (the size an element has from the start) zooming has fixed walls around it:
+        // never much smaller or much larger than that, whatever the diagram.
+        _scaleLimits = double.IsFinite(maximumScale)
+            ? (maximumScale * MinimumOfMaximumScale, maximumScale * MaximumOfMaximumScale)
+            : null;
     }
 
     /// <summary>Zooms around a viewport point, retaining that point's grid position.</summary>
@@ -50,6 +63,12 @@ public sealed class CanvasViewState
 
         double zoom = Math.Clamp(Zoom * Math.Pow(ZoomStep, -deltaY / 100), MinimumZoom, MaximumZoom);
         double scale = _fitScale * zoom;
+        if (_scaleLimits is (double min, double max))
+        {
+            // A diagram that is fitted smaller (or larger) than the walls keeps its own fit as the wall on that side.
+            scale = Math.Clamp(scale, Math.Min(min, _fitScale), Math.Max(max, _fitScale));
+        }
+
         double gridX = (anchorX - Transform.OffsetX) / Transform.Scale;
         double gridY = (anchorY - Transform.OffsetY) / Transform.Scale;
         Transform = new ViewportTransform(scale, anchorX - (gridX * scale), anchorY - (gridY * scale));

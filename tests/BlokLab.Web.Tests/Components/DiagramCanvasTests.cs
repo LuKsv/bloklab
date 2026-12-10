@@ -35,7 +35,7 @@ public sealed class DiagramCanvasTests : BunitContext
     [Fact]
     public void Render_CreatesSvgCanvasWithViewBoxAndGrid()
     {
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
 
         Assert.Equal("0 0 400 300", svg.GetAttribute("viewBox"));
@@ -46,7 +46,7 @@ public sealed class DiagramCanvasTests : BunitContext
     [Fact]
     public void WheelZoom_AndMiddleButtonDrag_UpdateViewportTransform()
     {
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
         string original = canvas.Find("g").GetAttribute("transform")!;
 
@@ -66,7 +66,7 @@ public sealed class DiagramCanvasTests : BunitContext
     [Fact]
     public void SpaceAndLeftButtonDrag_PansCanvas()
     {
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
         string original = canvas.Find("g").GetAttribute("transform")!;
 
@@ -84,7 +84,7 @@ public sealed class DiagramCanvasTests : BunitContext
     {
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.SetTool(EditorTool.AddSum);
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
 
         svg.TriggerEvent("onpointermove", new PointerEventArgs { OffsetX = 204, OffsetY = 153 });
@@ -106,7 +106,7 @@ public sealed class DiagramCanvasTests : BunitContext
     {
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.SetTool(EditorTool.AddInput);
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
 
         svg.TriggerEvent("ondragover", new DragEventArgs { OffsetX = 201, OffsetY = 152 });
@@ -125,7 +125,7 @@ public sealed class DiagramCanvasTests : BunitContext
         editor.Apply(diagram => diagram
             .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
             .AddElement(new OutputElement("e2", "Y", new GridPoint(10, 10))), "Dodaj elementy");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
 
         canvas.Find("[data-element-id='e1']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0 });
         canvas.Find("svg").TriggerEvent("onpointerup", new PointerEventArgs { Button = 0 });
@@ -146,7 +146,7 @@ public sealed class DiagramCanvasTests : BunitContext
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.Apply(diagram => diagram.AddElement(new InputElement("e1", "U", default)), "Dodaj wejĹ›cie");
         editor.SetTool(EditorTool.AddOutput);
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
 
         canvas.Find("[data-element-id='e1']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, OffsetX = 25, OffsetY = 25 });
 
@@ -162,7 +162,7 @@ public sealed class DiagramCanvasTests : BunitContext
         editor.Apply(diagram => diagram
             .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
             .AddElement(new BlockElement("e2", "G1", new GridPoint(20, 20), null, Orientation.Right)), "Dodaj elementy");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
 
         svg.TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 4, OffsetX = 39, OffsetY = 13 });
@@ -181,7 +181,7 @@ public sealed class DiagramCanvasTests : BunitContext
     {
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.Apply(diagram => diagram.AddElement(new InputElement("e1", "U", default)), "Dodaj element");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
 
         svg.TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 4, OffsetX = 199, OffsetY = 149 });
@@ -203,7 +203,7 @@ public sealed class DiagramCanvasTests : BunitContext
             .Connect(PortRef.Out("e1"), PortRef.In("e2"));
         editor.Apply(_ => diagram, "Dodaj schemat");
         editor.SetSelection(["e1", "e2"]);
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
         ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
         (double X, double Y) start = transform.Transform(new GridPoint(9, 2));
@@ -257,7 +257,7 @@ public sealed class DiagramCanvasTests : BunitContext
             .Connect(PortRef.Out("e1"), PortRef.In("e2"))
             .Connect(PortRef.Out("e2"), PortRef.In("e3")), "Dodaj schemat");
         editor.SelectElement("e2");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
 
         canvas.Find("svg").TriggerEvent("onkeydown", new KeyboardEventArgs { Key = key });
 
@@ -274,7 +274,7 @@ public sealed class DiagramCanvasTests : BunitContext
             .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
             .AddElement(new SumElement("e2", "S1", new GridPoint(6, 0), [new(Sign.Plus, Side.Left)], Orientation.Right));
         editor.Apply(_ => diagram, "Dodaj schemat");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
         GridPoint sourcePosition = new ElementGeometry(diagram.Elements[0]).PortPosition(PortRef.Out("e1"));
         GridPoint targetPosition = new ElementGeometry(diagram.Elements[1]).PortPosition(PortRef.In("e2"));
@@ -306,7 +306,7 @@ public sealed class DiagramCanvasTests : BunitContext
         EditorState editor = Services.GetRequiredService<EditorState>();
         Diagram diagram = Diagram.Empty.AddElement(new InputElement("e1", "U", default));
         editor.Apply(_ => diagram, "Dodaj wejście");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
         ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
         (double X, double Y) drop = transform.Transform(new GridPoint(15, 5));
@@ -335,7 +335,7 @@ public sealed class DiagramCanvasTests : BunitContext
             .AddElement(new OutputElement("e2", "Y", new GridPoint(8, 0)))
             .Connect(PortRef.Out("e1"), PortRef.In("e2"));
         editor.Apply(_ => diagram, "Dodaj tor");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
         ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
         (double X, double Y) wirePoint = transform.Transform(new GridPoint(4, 0));
@@ -374,7 +374,7 @@ public sealed class DiagramCanvasTests : BunitContext
             .Connect(PortRef.Out("g"), PortRef.In("p"))
             .Connect(PortRef.Out("p"), PortRef.In("y"));
         editor.Apply(_ => diagram, "Otwórz przykład 01");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
         ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
         (double X, double Y) wirePoint = transform.Transform(new GridPoint(10, 0));
@@ -394,7 +394,7 @@ public sealed class DiagramCanvasTests : BunitContext
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.Apply(diagram => diagram.AddElement(new BlockElement("g", "G1", new GridPoint(2, 3), "1/(s+1)", Orientation.Right)), "Dodaj blok");
         editor.SetSelection(["g"]);
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
 
         canvas.Find("svg").TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "d", CtrlKey = true });
 
@@ -410,7 +410,7 @@ public sealed class DiagramCanvasTests : BunitContext
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.Apply(diagram => diagram.AddElement(new BlockElement("g", "G1", new GridPoint(2, 3), "1/(s+1)", Orientation.Right)), "Dodaj blok");
         editor.SetSelection(["g"]);
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
 
         canvas.Find("svg").TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "c", CtrlKey = true });
 
@@ -425,7 +425,7 @@ public sealed class DiagramCanvasTests : BunitContext
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.Apply(diagram => diagram.AddElement(new BlockElement("g", "G1", new GridPoint(2, 3), "1/(s+1)", Orientation.Right)), "Dodaj blok");
         editor.SetSelection(["g"]);
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
         svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "c", CtrlKey = true });
         svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "v", CtrlKey = true });
@@ -444,7 +444,7 @@ public sealed class DiagramCanvasTests : BunitContext
             .AddElement(new BlockElement("g", "G1", new GridPoint(4, 0), null, Orientation.Right));
         editor.Apply(_ => diagram, "Otwórz schemat");
         editor.SetSelection(["u", "g"]);
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
 
         svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "ArrowRight" });
@@ -466,7 +466,7 @@ public sealed class DiagramCanvasTests : BunitContext
             .AddElement(new BlockElement("g", "G1", new GridPoint(2, 0), null, Orientation.Right))
             .AddElement(new InputElement("u", "U", new GridPoint(0, 0)));
         editor.Apply(_ => diagram, "Otwórz schemat");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
 
         svg.TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "Tab" });
@@ -488,7 +488,7 @@ public sealed class DiagramCanvasTests : BunitContext
             .AddElement(new BlockElement("g", "G1", new GridPoint(28, 12), null, Orientation.Right))
             .AddElement(new OutputElement("y", "Y", new GridPoint(50, 20)));
         editor.Apply(_ => diagram, "Otwórz duży schemat");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
         string fitted = canvas.Find("g.diagram-wires").ParentElement!.GetAttribute("transform")!;
 
@@ -528,7 +528,7 @@ public sealed class DiagramCanvasTests : BunitContext
             .Connect(PortRef.Out("e1"), PortRef.In("e2"));
         editor.Apply(_ => diagram, "Dodaj tor");
         editor.SetTool(EditorTool.AddBlock);
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
         (double X, double Y) point = transform.Transform(new GridPoint(4, 1));
 
@@ -548,7 +548,7 @@ public sealed class DiagramCanvasTests : BunitContext
     {
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
 
         canvas.Find("[data-element-id='e1']").TriggerEvent("ondblclick", new MouseEventArgs());
         IElement input = canvas.Find("input.block-edit-input");
@@ -570,7 +570,7 @@ public sealed class DiagramCanvasTests : BunitContext
     {
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
 
         canvas.Find("[data-element-id='e1']").TriggerEvent("ondblclick", new MouseEventArgs());
         IElement input = canvas.Find("input.block-edit-input");
@@ -590,7 +590,7 @@ public sealed class DiagramCanvasTests : BunitContext
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.Apply(diagram => diagram.AddElement(new SumElement("e1", "S1", default,
             [new(Sign.Plus, Side.Left), new(Sign.Minus, Side.Bottom)], Orientation.Right)), "Dodaj sumator");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
 
         canvas.FindAll(".sum-sign-hit")[1].Click();
 
@@ -606,7 +606,7 @@ public sealed class DiagramCanvasTests : BunitContext
         EditorState editor = Services.GetRequiredService<EditorState>();
         editor.Apply(diagram => diagram.AddElement(new BlockElement("e1", "G1", default, null, Orientation.Right)), "Dodaj blok");
         editor.SelectElement("e1");
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
 
         canvas.Find("svg").TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "i", CtrlKey = true });
 
@@ -619,7 +619,7 @@ public sealed class DiagramCanvasTests : BunitContext
     public void QuickChainShortcuts_U_S_G_G_Y_CreateConnectedFiveElementDiagram()
     {
         EditorState editor = Services.GetRequiredService<EditorState>();
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
         IElement svg = canvas.Find("svg");
         ViewportTransform transform = ViewportTransform.Fit(Diagram.Empty, 400, 300, 12);
         GridPoint expectedInputPosition = transform.ToGridPoint(100, 120);
@@ -662,7 +662,7 @@ public sealed class DiagramCanvasTests : BunitContext
         diagram = diagram.Connect(PortRef.Out("e7"), PortRef.In("e2", 1));
         Services.GetRequiredService<EditorState>().Apply(_ => diagram, "Przykład 07");
 
-        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>();
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
 
         Assert.Equal(9, canvas.FindAll("g.diagram-element").Count);
         Assert.Equal(3, canvas.FindAll("rect.block-shape").Count);

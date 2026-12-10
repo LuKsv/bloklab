@@ -85,4 +85,34 @@ public sealed class CanvasViewStateTests
 
         Assert.Equal(free.Transform, capped.Transform);
     }
+
+    [Fact]
+    public void ZoomWithMaximumScale_HasWallsAroundTheStartingSize()
+    {
+        CanvasViewState view = new();
+        view.Fit(Diagram.Empty.AddElement(new InputElement("input", "U", new GridPoint(0, 0))), 800, 600, maximumScale: 14);
+        Assert.Equal(14, view.Transform.Scale);
+
+        view.ZoomAt(-100000, 400, 300);
+        Assert.Equal(14 * CanvasViewState.MaximumOfMaximumScale, view.Transform.Scale, 6);
+
+        view.ZoomAt(100000, 400, 300);
+        Assert.Equal(14 * CanvasViewState.MinimumOfMaximumScale, view.Transform.Scale, 6);
+    }
+
+    [Fact]
+    public void ZoomWithMaximumScale_BigDiagramKeepsItsOwnFitAsTheLowerWall()
+    {
+        CanvasViewState view = new();
+        Diagram wide = Diagram.Empty
+            .AddElement(new InputElement("a", "U", new GridPoint(0, 0)))
+            .AddElement(new OutputElement("b", "Y", new GridPoint(2000, 0)));
+        view.Fit(wide, 800, 600, maximumScale: 14);
+        double fitted = view.Transform.Scale;
+        Assert.True(fitted < 14 * CanvasViewState.MinimumOfMaximumScale);
+
+        view.ZoomAt(100000, 400, 300);
+
+        Assert.Equal(fitted, view.Transform.Scale, 6);
+    }
 }

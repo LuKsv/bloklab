@@ -143,3 +143,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
 - [ ] **EDI-035** Ręczne prowadzenie przewodów — M7 — po: LAY-011, EDI-028
   Zrób: przeciąganie odcinka przewodu zmienia jego przebieg (punkty pośrednie), dwuklik przywraca trasę automatyczną.
   Gotowe, gdy: testy logiki.
+
+- [ ] **EDI-036** Rozmiar elementu (prawy przycisk) — M3 — po: EDI-027, MOD-010
+  Zrób: opcja „Rozmiar” w menu kontekstowym bloku (Mały / Normalny / Duży) w stronie i w Windows Forms; rozmiar jest polem modelu (ElementGeometry, trasowanie, JSON, BlokScript, kopiowanie), domyślnie Normalny; wymiary parzyste, żeby porty leżały na kropkach.
+  Gotowe, gdy: rozmiar przeżywa zapis i odczyt oraz kopiuj/wklej; przewody dochodzą do portów po zmianie rozmiaru; testy w Engine, Editing, Web i WinForms. (Dopisane na prośbę użytkownika 2026-12-10.)
