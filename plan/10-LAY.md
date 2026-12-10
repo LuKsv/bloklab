@@ -40,7 +40,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: zasady z docs/ARCHITECTURE.md §6: nowy blok w miejscu pierwszego zastąpionego elementu, blok kompensujący w połowie odgałęzienia, przeniesiony sumator obok bloku; potem `Tidy`.
   Gotowe, gdy: testy dla każdej reguły przekształceń (wywołanie z RED-020).
 
-- [ ] **LAY-010** Etykiety przewodów — M7 — po: LAY-002
+- [x] **LAY-010** Etykiety przewodów — M7 — po: LAY-002
   Zrób: położenie etykiety sygnału (np. `E`, `X1`) na najdłuższym poziomym odcinku, bez kolizji z elementami.
   Gotowe, gdy: testy.
 
