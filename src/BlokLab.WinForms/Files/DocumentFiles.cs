@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Engine.Diagrams.Script;
 
 namespace BlokLab.WinForms.Files;
@@ -31,7 +32,7 @@ public static class DocumentFiles
             {
                 BlokScriptParseResult parsed = BlokScriptParser.ParseWithDiagnostics(text);
                 return parsed.Diagram is { } diagram
-                    ? new DocumentReadResult(Document.Of(diagram), null)
+                    ? new DocumentReadResult(Document.Of(NeedsLayout(diagram) ? AutoLayout.Arrange(diagram) : diagram), null)
                     : new DocumentReadResult(null, string.Format(Ui.FileScriptErrors, parsed.Errors[0].Message));
             }
 
@@ -50,6 +51,10 @@ public static class DocumentFiles
             return new DocumentReadResult(null, Ui.FileCannotRead);
         }
     }
+
+    // A script without positions leaves every element at the same point; then the program places them.
+    private static bool NeedsLayout(Diagram diagram) =>
+        diagram.Elements.Length > 1 && diagram.Elements.Select(element => element.Position).Distinct().Count() == 1;
 
     /// <summary>Writes the document; returns null on success or a message when the file cannot be written.</summary>
     public static string? Write(string path, Document document)

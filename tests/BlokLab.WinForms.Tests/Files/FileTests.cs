@@ -207,4 +207,30 @@ public class FileTests : IDisposable
         Assert.Equal(Ui.MenuRecentEmpty, Assert.Single(form.RecentMenuItems).Text);
         Assert.False(form.RecentMenuItems[0].Enabled);
     }
+
+    [Fact]
+    public void BlokScriptFile_WithoutPositions_IsOpenedWithAnAutomaticLayout_AndSavedBackAsBlok()
+    {
+        File.WriteAllText(P("bez-pozycji.blok"), """
+            tytuł: Pętla
+            wejścia: U
+            wyjścia: Y
+
+            U -> S1 -> G1 -> P1 -> Y
+            P1 -> H1 -> -S1
+            """);
+        using var form = new MainForm(() => false);
+
+        Assert.Null(form.OpenFile(P("bez-pozycji.blok")));
+
+        Diagram diagram = form.Editor.Diagram;
+        Assert.NotEmpty(diagram.Elements);
+        Assert.Equal(diagram.Elements.Length, diagram.Elements.Select(e => e.Position).Distinct().Count());
+        Assert.True(form.Solve());
+
+        Assert.Null(form.SaveFileAs(P("zapis.blok")));
+        Diagram back = DocumentFiles.Read(P("zapis.blok")).Document!.Active.Diagram;
+        Assert.Equal(diagram.Elements.Length, back.Elements.Length);
+        Assert.Equal(diagram.Wires.Length, back.Wires.Length);
+    }
 }
