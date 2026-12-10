@@ -9,12 +9,16 @@ namespace BlokLab.Engine.Criteria;
 /// </summary>
 public sealed class RouthTable
 {
-    private RouthTable(CharacteristicPolynomial polynomial, ImmutableArray<RouthRow> rows, RouthProblem problem)
+    private RouthTable(CharacteristicPolynomial polynomial, ImmutableArray<RouthRow> rows, RouthProblem problem, ImmutableArray<RouthAuxiliary> auxiliaries = default)
     {
         Polynomial = polynomial;
         Rows = rows;
         Problem = problem;
+        Auxiliaries = auxiliaries.IsDefault ? [] : auxiliaries;
     }
+
+    /// <summary>The auxiliary polynomials of the zero rows that were resolved, from the top.</summary>
+    public ImmutableArray<RouthAuxiliary> Auxiliaries { get; }
 
     /// <summary>The polynomial the table belongs to.</summary>
     public CharacteristicPolynomial Polynomial { get; }
@@ -42,13 +46,14 @@ public sealed class RouthTable
     /// </summary>
     public ImmutableArray<int?> FirstColumnSigns => [.. Rows.Select(row => LimitSign(row.First))];
 
-    /// <summary>Builds the table; with <paramref name="resolveSpecialCases"/> a zero first element is replaced by ε (numeric polynomials only), otherwise the building stops there.</summary>
+    /// <summary>Builds the table; with <paramref name="resolveSpecialCases"/> a zero first element is replaced by ε (numeric polynomials only) and a zero row by the derivative of the auxiliary polynomial, otherwise the building stops there.</summary>
     public static RouthTable Build(CharacteristicPolynomial polynomial, bool resolveSpecialCases = false)
     {
         ArgumentNullException.ThrowIfNull(polynomial);
         int degree = polynomial.Degree;
         int width = (degree / 2) + 1;
         RationalFunction[] coefficients = [.. polynomial.Coefficients.Select(RationalFunction.FromPolynomial)];
+        List<RouthAuxiliary> auxiliaries = [];
         List<RouthRow> rows =
         [
             new(degree, [.. Enumerable.Range(0, width).Select(j => Coefficient(coefficients, 2 * j))]),
@@ -60,7 +65,13 @@ public sealed class RouthTable
             RouthRow above = rows[index - 1];
             if (above.IsZero)
             {
-                return new RouthTable(polynomial, [.. rows], RouthProblem.ZeroRow);
+                if (!resolveSpecialCases)
+                {
+                    return new RouthTable(polynomial, [.. rows], RouthProblem.ZeroRow);
+                }
+
+                above = Derivative(rows[index - 2], above.Power, index - 1, auxiliaries);
+                rows[index - 1] = above;
             }
 
             if (above.First.IsZero)
@@ -88,8 +99,21 @@ public sealed class RouthTable
         }
 
         RouthRow last = rows[^1];
+        if (last.IsZero && resolveSpecialCases && rows.Count >= 2)
+        {
+            rows[^1] = Derivative(rows[^2], last.Power, rows.Count - 1, auxiliaries);
+            last = rows[^1];
+        }
+
         RouthProblem problem = rows.Count == degree + 1 && last.IsZero ? RouthProblem.ZeroRow : RouthProblem.None;
-        return new RouthTable(polynomial, [.. rows], problem);
+        return new RouthTable(polynomial, [.. rows], problem, [.. auxiliaries]);
+    }
+
+    // The zero row at <power> is replaced by the derivative of the auxiliary polynomial taken from the row above it.
+    private static RouthRow Derivative(RouthRow auxiliaryRow, int power, int rowIndex, List<RouthAuxiliary> auxiliaries)
+    {
+        auxiliaries.Add(new RouthAuxiliary(auxiliaryRow.Power, auxiliaryRow.Cells, rowIndex));
+        return new RouthRow(power, [.. auxiliaryRow.Cells.Select((cell, j) => cell * (RationalFunction)Math.Max(0, auxiliaryRow.Power - (2 * j)))], RouthRowKind.AuxiliaryDerivative);
     }
 
     // The sign of a function of ε as ε → 0⁺: the sign of the lowest power in the numerator over that in the denominator.

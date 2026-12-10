@@ -30,8 +30,13 @@ public static class RouthExplainer
             MathNode formulaPattern = new MathNode.Fraction(
                 MathNode.SumOf(MathNode.Plus(MathNode.ProductOf(new MathNode.Symbol("a"), new MathNode.Symbol("d"))), MathNode.Minus(MathNode.ProductOf(new MathNode.Symbol("b"), new MathNode.Symbol("c")))),
                 new MathNode.Symbol("a"));
-            formulas.Add(MathNode.EquationOf(new MathNode.Symbol("x"), formulaPattern));
-            for (int j = 0; j + 1 < row.Cells.Length; j++)
+            bool derived = row.Kind == RouthRowKind.AuxiliaryDerivative;
+            if (!derived)
+            {
+                formulas.Add(MathNode.EquationOf(new MathNode.Symbol("x"), formulaPattern));
+            }
+
+            for (int j = 0; !derived && j + 1 < row.Cells.Length; j++)
             {
                 if (row.Cells[j].IsZero && above.Cells[j + 1].IsZero && twoAbove.Cells[j + 1].IsZero)
                 {
@@ -53,10 +58,20 @@ public static class RouthExplainer
             }
 
             formulas.Add(Matrix([.. table.Rows.Take(index + 1)]));
-            RichTextBuilder body = new RichTextBuilder()
-                .AddText($"Wiersz przy s^{row.Power}: każdy element to ")
-                .AddMath(formulaPattern, MathDisplayMode.Inline)
-                .AddText(", gdzie a jest pierwszym elementem wiersza wyżej, b pierwszym elementem dwa wiersze wyżej, a c i d to elementy stojące w następnej kolumnie (c w wierszu wyżej, d w wierszu dwa wyżej).");
+            RichTextBuilder body = new RichTextBuilder().AddText($"Wiersz przy s^{row.Power}:");
+            if (!derived)
+            {
+                body.AddText(" każdy element to ")
+                    .AddMath(formulaPattern, MathDisplayMode.Inline)
+                    .AddText(", gdzie a jest pierwszym elementem wiersza wyżej, b pierwszym elementem dwa wiersze wyżej, a c i d to elementy stojące w następnej kolumnie (c w wierszu wyżej, d w wierszu dwa wyżej).");
+            }
+            if (row.Kind == RouthRowKind.AuxiliaryDerivative && table.Auxiliaries.FirstOrDefault(a => a.RowIndex == index) is { } auxiliary)
+            {
+                formulas.Insert(0, MathNode.EquationOf(new MathNode.Symbol("A"), DisplayBuilder.FromRational(auxiliary.ToFunction())));
+                formulas.Insert(1, MathNode.EquationOf(new MathNode.Fraction(new MathNode.Symbol("d", "A"), new MathNode.Symbol("d", "s")), DisplayBuilder.FromRational(auxiliary.ToDerivative())));
+                body.AddText(" Cały ten wiersz wyszedł zerowy. Bierzemy wielomian pomocniczy z wiersza wyżej, liczymy jego pochodną i jej współczynniki wpisujemy w miejsce zer. Pierwiastki wielomianu pomocniczego leżą symetrycznie względem początku układu współrzędnych (pary ±r albo ±jω) i są pierwiastkami wielomianu charakterystycznego.");
+            }
+
             if (row.Kind == RouthRowKind.EpsilonReplaced)
             {
                 body.AddText(" Pierwszy element wyszedł równy zero, więc zastępujemy go małą liczbą dodatnią ε i liczymy dalej; znaki oceniamy przy ε → 0⁺.");

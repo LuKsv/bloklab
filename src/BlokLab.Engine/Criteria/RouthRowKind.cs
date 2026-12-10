@@ -8,4 +8,7 @@ public enum RouthRowKind
 
     /// <summary>The first element came out zero and was replaced by the small positive ε (the ε method).</summary>
     EpsilonReplaced,
+
+    /// <summary>The row was all zero and was replaced by the coefficients of the derivative of the auxiliary polynomial.</summary>
+    AuxiliaryDerivative,
 }

@@ -15,7 +15,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M9 agent może je doprecyzowa�
   Zrób: metoda ε (zastąpienie zera małą dodatnią liczbą ε, granica ε → 0+), opis w kroku.
   Gotowe, gdy: testy.
 
-- [ ] **STB-004** Wiersz zerowy — M9 — po: STB-002
+- [x] **STB-004** Wiersz zerowy — M9 — po: STB-002
   Zrób: wielomian pomocniczy, jego pochodna jako nowy wiersz, informacja o pierwiastkach symetrycznych.
   Gotowe, gdy: testy.
 
