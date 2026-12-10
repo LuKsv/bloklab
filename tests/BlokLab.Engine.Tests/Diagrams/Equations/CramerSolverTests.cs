@@ -53,7 +53,7 @@ public sealed class CramerSolverTests
     }
 
     [Fact]
-    public void ExampleExpectations_ContainsAll27Cases() => Assert.Equal(27, ExampleExpectations.Count);
+    public void ExampleExpectations_ContainsAll40Cases() => Assert.Equal(40, ExampleExpectations.Count);
 
     [Theory]
     [MemberData(nameof(ExampleExpectations))]

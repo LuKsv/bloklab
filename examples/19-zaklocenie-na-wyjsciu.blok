@@ -1,0 +1,11 @@
+tytuł: Zakłócenie dodane na wyjściu obiektu
+# źródło: własne (EX-006); wynik wyprowadzony ręcznie i sprawdzony niezależnie rozwiązaniem układu równań w SymPy
+wejścia: U, D
+wyjścia: Y
+
+U -> S1 -> G1 -> G2 -> S2 -> P1 -> Y
+D -> +S2
+P1 -> H1 -> -S1
+
+oczekiwane Y/U = G1*G2/(1 + G1*G2*H1)
+oczekiwane Y/D = 1/(1 + G1*G2*H1)

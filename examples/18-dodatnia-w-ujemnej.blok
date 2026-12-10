@@ -1,0 +1,10 @@
+tytuł: Dodatnie sprzężenie wewnątrz ujemnego
+# źródło: własne (EX-006); wynik wyprowadzony ręcznie i sprawdzony niezależnie rozwiązaniem układu równań w SymPy
+wejścia: U
+wyjścia: Y
+
+U -> S1 -> G1 -> S2 -> G2 -> P1 -> G3 -> P2 -> Y
+P1 -> H1 -> +S2
+P2 -> H2 -> -S1
+
+oczekiwane Y/U = G1*G2*G3/(1 - G2*H1 + G1*G2*G3*H2)

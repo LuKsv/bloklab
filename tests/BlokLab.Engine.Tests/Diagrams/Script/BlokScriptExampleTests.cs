@@ -10,7 +10,7 @@ public sealed class BlokScriptExampleTests
         string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
         string[] paths = Directory.EnumerateFiles(examples, "*.blok").Order(StringComparer.Ordinal).ToArray();
 
-        Assert.Equal(20, paths.Length);
+        Assert.Equal(30, paths.Length);
 
         foreach (string path in paths)
         {

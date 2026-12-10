@@ -1,0 +1,9 @@
+tytuł: Regulator PI i obiekt inercyjny
+# źródło: własne (EX-006); wynik wyprowadzony ręcznie i sprawdzony niezależnie rozwiązaniem układu równań w SymPy
+wejścia: U
+wyjścia: Y
+
+U -> S1 -> [(2*s+1)/s] -> [1/(s+3)] -> P1 -> Y
+P1 -> -S1
+
+oczekiwane Y/U = (2*s + 1)/(s^2 + 5*s + 1)

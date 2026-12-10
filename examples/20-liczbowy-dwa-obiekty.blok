@@ -1,0 +1,13 @@
+tytuł: Dwa obiekty inercyjne z liczbowym sprzężeniem
+# źródło: własne (EX-006); wynik wyprowadzony ręcznie i sprawdzony niezależnie rozwiązaniem układu równań w SymPy
+wejścia: U
+wyjścia: Y
+
+U -> S1 -> G1 -> G2 -> P1 -> Y
+P1 -> H1 -> -S1
+
+G1 = 5/(s+1)
+G2 = 1/(2*s+1)
+H1 = 2
+
+oczekiwane Y/U = 5/(2*s^2 + 3*s + 11)
