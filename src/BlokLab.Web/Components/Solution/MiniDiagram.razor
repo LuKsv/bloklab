@@ -2,6 +2,7 @@
 @using BlokLab.Editing
 @using BlokLab.Engine.Diagrams.Layout
 @inject EditorState Editor
+@inject IServiceProvider Provider
 
 <svg class="mini-diagram" role="img" aria-label="@Ui.MiniDiagramLabel" viewBox="@ViewBox" preserveAspectRatio="xMidYMid meet">
     <defs>
@@ -17,11 +18,14 @@
     </g>
     @foreach (Element element in Diagram.Elements)
     {
-        <DiagramElementView @key="element.Id" Element="element" ReadOnly="true" ArrowId="@_arrowId" Highlight="StyleOfElement(element.Id)" />
+        <DiagramElementView @key="element.Id" Element="element" ReadOnly="true" SumStyle="Style" ArrowId="@_arrowId" Highlight="StyleOfElement(element.Id)" />
     }
 </svg>
 
 @code {
+    // The sum style of the settings, so that the solution is drawn like the editor (the store is optional, as on the settings page).
+    private SumStyle Style => (Provider.GetService(typeof(AppSettingsStore)) as AppSettingsStore)?.Current.SumStyle ?? SumStyle.Signs;
+
     private static int _counter;
     private readonly string _arrowId = $"mini-arrow-{Interlocked.Increment(ref _counter)}";
 

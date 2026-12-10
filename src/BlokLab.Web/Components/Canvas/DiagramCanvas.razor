@@ -36,7 +36,7 @@
         }
         @foreach (Element element in Editor.Diagram.Elements)
         {
-            <DiagramElementView @key="element.Id" Element="element" OnPointerDown="args => BeginElementMove(element.Id, args)"
+            <DiagramElementView @key="element.Id" Element="element" SumStyle="SumStyle" OnPointerDown="args => BeginElementMove(element.Id, args)"
                                 OnPortPointerDown="BeginPortConnection" OnDoubleClick="args => BeginBlockEdit(element)"
                                 OnSumSignClick="index => ToggleSumSign(element.Id, index)"
                                 OnContextMenu="() => OpenContextMenu(element.Id, focusFirst: false)"
@@ -51,7 +51,7 @@
         @if (PreviewElement is Element preview)
         {
             <g class="diagram-preview" pointer-events="none">
-                <DiagramElementView Element="preview" />
+                <DiagramElementView Element="preview" SumStyle="SumStyle" />
             </g>
         }
         @if (_editingBlockId is not null && EditingBlock is BlockElement editingBlock && _blockEditDraft is BlockEditDraft draft)
@@ -157,6 +157,10 @@
     /// <summary>Whether the dotted grid is drawn (the "siatka" setting).</summary>
     [Parameter]
     public bool ShowGrid { get; set; } = true;
+
+    /// <summary>How summing junctions are drawn (the "styl sumatora" setting).</summary>
+    [Parameter]
+    public SumStyle SumStyle { get; set; } = SumStyle.Signs;
 
     private GridPoint? _previewPosition;
     private GridPoint? _selectionStart;

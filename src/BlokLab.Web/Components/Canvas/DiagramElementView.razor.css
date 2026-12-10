@@ -191,3 +191,16 @@
     font-weight: 700;
     font-size: 0.95px;
 }
+
+.sum-field-filled {
+    fill: var(--bl-text);
+    stroke: none;
+    pointer-events: none;
+}
+
+.sum-field-lines {
+    fill: none;
+    stroke: var(--bl-text);
+    stroke-width: 0.08;
+    pointer-events: none;
+}

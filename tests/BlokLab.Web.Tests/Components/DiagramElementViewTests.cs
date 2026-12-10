@@ -1,6 +1,7 @@
 using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Web.Components.Canvas;
+using BlokLab.Web.Services;
 using BlokLab.Web.State;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,6 +23,49 @@ public sealed class DiagramElementViewTests : BunitContext
         Assert.Equal("FOREIGNOBJECT", view.Find("foreignObject").TagName);
         Assert.NotNull(view.Find("math mfrac"));
         Assert.Contains("data-element-id=\"e1\"", view.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Sum_DefaultStyle_ShowsSigmaAndSigns_WithoutFilledFields()
+    {
+        SumElement sum = new("e1", "S1", default, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Minus, Side.Bottom)], Orientation.Right);
+
+        IRenderedComponent<DiagramElementView> view = Render<DiagramElementView>(parameters => parameters.Add(item => item.Element, sum));
+
+        Assert.Equal("Σ", view.Find("text.sum-name").TextContent);
+        Assert.Equal(["+", "−"], view.FindAll("text.sum-sign").Select(sign => sign.TextContent));
+        Assert.Empty(view.FindAll("path.sum-field-filled"));
+        Assert.Empty(view.FindAll("path.sum-field-lines"));
+    }
+
+    [Fact]
+    public void Sum_FilledFieldStyle_DrawsQuartersAndFillsOnlyTheNegativeInputs()
+    {
+        SumElement sum = new("e1", "S1", default, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Minus, Side.Bottom), new SumInput(Sign.Minus, Side.Top)], Orientation.Right);
+
+        IRenderedComponent<DiagramElementView> view = Render<DiagramElementView>(parameters => parameters
+            .Add(item => item.Element, sum)
+            .Add(item => item.SumStyle, SumStyle.FilledField));
+
+        Assert.NotNull(view.Find("path.sum-field-lines"));
+        Assert.Equal(2, view.FindAll("path.sum-field-filled").Count);
+        Assert.Empty(view.FindAll("text.sum-sign"));
+        Assert.Empty(view.FindAll("text.sum-name"));
+        // The click targets that toggle a sign stay, with the sign in the accessible name.
+        Assert.Equal(3, view.FindAll("circle.sum-sign-hit").Count);
+        Assert.Contains("−", view.FindAll("circle.sum-sign-hit")[1].GetAttribute("aria-label"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Sum_ChangingTheStyle_RedrawsTheElement()
+    {
+        SumElement sum = new("e1", "S1", default, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Minus, Side.Bottom)], Orientation.Right);
+        IRenderedComponent<DiagramElementView> view = Render<DiagramElementView>(parameters => parameters.Add(item => item.Element, sum));
+        Assert.Empty(view.FindAll("path.sum-field-filled"));
+
+        view.Render(parameters => parameters.Add(item => item.Element, sum).Add(item => item.SumStyle, SumStyle.FilledField));
+
+        Assert.Single(view.FindAll("path.sum-field-filled"));
     }
 
     [Fact]

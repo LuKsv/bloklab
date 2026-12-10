@@ -184,7 +184,7 @@ public static class Ui
     public const string SettingsSumStyle = "Styl sumatora";
     public const string SettingsSumSigns = "znaki ±";
     public const string SettingsSumFilled = "zaczernione pole";
-    public const string SettingsSumFilledHint = "Rysowanie tego stylu pojawi się w jednej z kolejnych wersji; wybór jest już zapamiętywany.";
+    public const string SettingsSumFilledHint = "Koło podzielone na ćwiartki; przy wejściu ujemnym zaczernione pole (bez znaków + i −).";
     public const string SettingsSeparator = "Separator dziesiętny";
     public const string SettingsSeparatorComma = "przecinek (0,5)";
     public const string SettingsSeparatorDot = "kropka (0.5)";

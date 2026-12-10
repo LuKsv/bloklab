@@ -115,7 +115,7 @@
             }
             else
             {
-                <DiagramCanvas ShowGrid="Settings?.Current.ShowGrid ?? true" />
+                <DiagramCanvas ShowGrid="Settings?.Current.ShowGrid ?? true" SumStyle="Settings?.Current.SumStyle ?? SumStyle.Signs" />
             }
             @if (Editor.Diagram.Elements.IsEmpty && !Playback.Active)
             {

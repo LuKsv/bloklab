@@ -129,7 +129,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: wyrównanie środków z sąsiednimi elementami w poziomie i pionie z widoczną linią pomocniczą.
   Gotowe, gdy: testy logiki przyciągania.
 
-- [ ] **EDI-032** Styl sumatora z polskich podręczników — M7 — po: WEB-017, EDI-002
+- [x] **EDI-032** Styl sumatora z polskich podręczników — M7 — po: WEB-017, EDI-002
   Zrób: ustawienie „zaczernione pole” rysuje sumator jako koło podzielone na ćwiartki z zaczernionym polem przy wejściu ujemnym.
   Gotowe, gdy: test bUnit obu stylów.
 
