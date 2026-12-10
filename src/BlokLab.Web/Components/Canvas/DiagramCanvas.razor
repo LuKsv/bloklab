@@ -42,6 +42,12 @@
                                 OnContextMenu="() => OpenContextMenu(element.Id, focusFirst: false)"
                                 ValidTargets="ValidConnectionTargets" />
         }
+        @foreach (AlignmentGuide guide in _alignmentGuides)
+        {
+            <line class="alignment-guide"
+                  x1="@SvgNumber(guide.Vertical ? guide.Position : guide.Start)" y1="@SvgNumber(guide.Vertical ? guide.Start : guide.Position)"
+                  x2="@SvgNumber(guide.Vertical ? guide.Position : guide.End)" y2="@SvgNumber(guide.Vertical ? guide.End : guide.Position)" />
+        }
         @if (PreviewElement is Element preview)
         {
             <g class="diagram-preview" pointer-events="none">
@@ -158,6 +164,13 @@
     private long _selectionPointerId;
     private string? _pendingMoveElementId;
     private GridPoint? _lastMovePosition;
+    // Dragging with guides (EDI-031): the diagram and the selection when the drag began, the pointer's own offset from
+    // there and what has been applied so far, so that the pull towards an alignment never makes the element stick.
+    private Diagram? _moveStartDiagram;
+    private HashSet<string> _moveSelection = [];
+    private GridPoint _moveStartPosition;
+    private GridPoint _moveApplied;
+    private IReadOnlyList<AlignmentGuide> _alignmentGuides = [];
     private GridPoint? _lastPointerGridPosition;
     private string? _moveMergeKey;
     private int _moveSequence;
@@ -299,6 +312,10 @@
             EnsureInitialized();
             _isMoving = true;
             _lastMovePosition = _view.ToGridPoint(args.OffsetX, args.OffsetY);
+            _moveStartPosition = _lastMovePosition.Value;
+            _moveStartDiagram = Editor.Diagram;
+            _moveSelection = [.. Editor.Selection];
+            _moveApplied = default;
             _moveMergeKey = $"move-{++_moveSequence}";
             await CaptureSelectionPointerAsync(args.PointerId);
             return;
@@ -392,10 +409,16 @@
         {
             EnsureInitialized();
             GridPoint position = _view.ToGridPoint(args.OffsetX, args.OffsetY);
-            if (_lastMovePosition is GridPoint previous)
+            if (_moveStartDiagram is Diagram startDiagram)
             {
-                GridPoint delta = new(checked(position.X - previous.X), checked(position.Y - previous.Y));
-                Editor.MoveSelectionBy(delta, _moveMergeKey!);
+                GridPoint raw = new(checked(position.X - _moveStartPosition.X), checked(position.Y - _moveStartPosition.Y));
+                AlignmentResult alignment = args.AltKey
+                    ? AlignmentResult.None
+                    : AlignmentGuides.Find(startDiagram, _moveSelection, raw);
+                GridPoint target = new(checked(raw.X + alignment.Adjustment.X), checked(raw.Y + alignment.Adjustment.Y));
+                Editor.MoveSelectionBy(new GridPoint(checked(target.X - _moveApplied.X), checked(target.Y - _moveApplied.Y)), _moveMergeKey!);
+                _moveApplied = target;
+                _alignmentGuides = alignment.Guides;
             }
 
             _lastMovePosition = position;
@@ -683,6 +706,8 @@
             _isMoving = false;
             _lastMovePosition = null;
             _moveMergeKey = null;
+            _moveStartDiagram = null;
+            _alignmentGuides = [];
             await ReleaseSelectionPointerAsync(args.PointerId);
             return;
         }

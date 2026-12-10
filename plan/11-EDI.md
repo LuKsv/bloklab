@@ -125,7 +125,7 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: przesuwanie i szczypanie, stuknięcie = umieść, przytrzymanie = menu kontekstowe.
   Gotowe, gdy: Sprawdź: na tablecie lub w emulacji dotyku.
 
-- [ ] **EDI-031** Linie pomocnicze przy przeciąganiu — M7 — po: EDI-007
+- [x] **EDI-031** Linie pomocnicze przy przeciąganiu — M7 — po: EDI-007
   Zrób: wyrównanie środków z sąsiednimi elementami w poziomie i pionie z widoczną linią pomocniczą.
   Gotowe, gdy: testy logiki przyciągania.
 

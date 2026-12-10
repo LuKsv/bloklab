@@ -59,6 +59,17 @@ public sealed class DiagramCanvas : Control, IThemed
     private Gesture _gesture = Gesture.Idle;
     private Point _gestureStart;
     private GridPoint _lastMoveGrid;
+
+    // Dragging with guides (EDI-031): the diagram and the selection when the drag began and what has been applied since,
+    // so that the pull towards an alignment never makes the elements stick; Alt switches the pull off.
+    private Diagram? _moveStartDiagram;
+    private HashSet<string> _moveSelection = [];
+    private GridPoint _moveStartGrid;
+    private GridPoint _moveApplied;
+    private ImmutableArray<AlignmentGuide> _alignmentGuides = [];
+
+    /// <summary>The guide lines shown while elements are dragged (empty at other times).</summary>
+    internal ImmutableArray<AlignmentGuide> AlignmentLines => _alignmentGuides;
     private int _moveCount;
     private Point? _pointer;
     private string? _branchWireId;
@@ -330,6 +341,10 @@ public sealed class DiagramCanvas : Control, IThemed
                 _gesture = Gesture.Moving;
                 _lastMoveGrid = ScreenToGrid(point);
                 _moveCount++;
+                _moveStartGrid = _lastMoveGrid;
+                _moveStartDiagram = Editor.Diagram;
+                _moveSelection = [.. Editor.Selection];
+                _moveApplied = default;
                 break;
             case CanvasHit.Wire wire:
                 Editor.SelectWire(wire.WireId, wire.PointOnWire, additive: shift);
@@ -355,10 +370,18 @@ public sealed class DiagramCanvas : Control, IThemed
         {
             case Gesture.Moving:
                 GridPoint grid = ScreenToGrid(point);
-                if (grid != _lastMoveGrid)
+                if (grid != _lastMoveGrid && _moveStartDiagram is Diagram startDiagram)
                 {
-                    Editor.MoveSelectionBy(new GridPoint(grid.X - _lastMoveGrid.X, grid.Y - _lastMoveGrid.Y), mergeKey: $"canvas-move-{_moveCount}");
+                    GridPoint raw = new(grid.X - _moveStartGrid.X, grid.Y - _moveStartGrid.Y);
+                    AlignmentResult alignment = (ModifierKeys & Keys.Alt) != 0
+                        ? AlignmentResult.None
+                        : AlignmentGuides.Find(startDiagram, _moveSelection, raw);
+                    GridPoint target = new(raw.X + alignment.Adjustment.X, raw.Y + alignment.Adjustment.Y);
+                    Editor.MoveSelectionBy(new GridPoint(target.X - _moveApplied.X, target.Y - _moveApplied.Y), mergeKey: $"canvas-move-{_moveCount}");
+                    _moveApplied = target;
+                    _alignmentGuides = alignment.Guides;
                     _lastMoveGrid = grid;
+                    Invalidate();
                 }
 
                 break;
@@ -385,6 +408,13 @@ public sealed class DiagramCanvas : Control, IThemed
         _pointer = point;
         Gesture gesture = _gesture;
         _gesture = Gesture.Idle;
+        if (gesture == Gesture.Moving)
+        {
+            _moveStartDiagram = null;
+            _alignmentGuides = [];
+            Invalidate();
+        }
+
         switch (gesture)
         {
             case Gesture.Connecting:
@@ -1118,7 +1148,25 @@ public sealed class DiagramCanvas : Control, IThemed
             g.DrawRectangle(pen, frame);
         }
 
+        DrawAlignmentGuides(g);
         DrawConnectionDraft(g, diagram);
+    }
+
+    // Dashed lines in the accent colour through the centres that line up with another element.
+    private void DrawAlignmentGuides(Graphics g)
+    {
+        if (_alignmentGuides.IsEmpty)
+        {
+            return;
+        }
+
+        using var pen = new Pen(_palette.Accent, 1F) { DashStyle = DashStyle.Dash };
+        foreach (AlignmentGuide guide in _alignmentGuides)
+        {
+            PointF from = guide.Vertical ? GridToScreen(guide.Position, guide.Start) : GridToScreen(guide.Start, guide.Position);
+            PointF to = guide.Vertical ? GridToScreen(guide.Position, guide.End) : GridToScreen(guide.End, guide.Position);
+            g.DrawLine(pen, from, to);
+        }
     }
 
     // The loose ends of the free ports: a short wire with a round handle at its tip, which is grabbed and pulled to a port.

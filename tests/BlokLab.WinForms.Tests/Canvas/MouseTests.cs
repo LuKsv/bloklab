@@ -329,4 +329,27 @@ public class MouseTests
         Assert.Null(canvas.BuildContextMenu(new Point(2, 2)));
         Assert.Null(canvas.BuildContextMenu(Center(canvas, Named(editor, "Y"))));
     }
+
+    [Fact]
+    public void DraggingNearAnotherElementsRow_PullsIntoLine_ShowsAGuide_AndTheGuideGoesWhenTheButtonIsReleased()
+    {
+        var editor = new EditorState(Ui.EditorTexts);
+        var canvas = new DiagramCanvas(editor) { Size = new Size(800, 600) };
+        Diagram diagram = Diagram.Empty
+            .AddElement(new BlockElement("e1", "G1", new GridPoint(0, 0), null, BlokLab.Engine.Diagrams.Orientation.Right))
+            .AddElement(new BlockElement("e2", "G2", new GridPoint(20, 3), null, BlokLab.Engine.Diagrams.Orientation.Right));
+        editor.Load(diagram, "test");
+        canvas.FitToView();
+        Element g2 = Named(editor, "G2");
+        Point start = Center(canvas, g2);
+        double scale = canvas.View.Transform.Scale;
+
+        canvas.PointerDown(start, shift: false);
+        canvas.PointerMove(new Point(start.X, start.Y - (int)Math.Round(2 * scale)));
+
+        Assert.Equal(new GridPoint(20, 0), Named(editor, "G2").Position);
+        Assert.Contains(canvas.AlignmentLines, line => !line.Vertical && line.Position == 2d);
+        canvas.PointerUp(new Point(start.X, start.Y - (int)Math.Round(2 * scale)));
+        Assert.Empty(canvas.AlignmentLines);
+    }
 }

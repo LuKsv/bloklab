@@ -46,7 +46,7 @@ Zasada: każda ikona ma podpis, każda czynność ma skrót klawiszowy, każdy k
 | Zmień znak w sumatorze | klik w znak przy wejściu |
 | Wejścia sumatora | w panelu właściwości: + / − liczba wejść (2–4), strona wejścia |
 | Odwróć blok | `Ctrl+I` (jak w Simulinku) |
-| Przesuń | przeciągnij; strzałki o 1 kratkę, `Shift`+strzałki o 5 |
+| Przesuń | przeciągnij; strzałki o 1 kratkę, `Shift`+strzałki o 5. Podczas przeciągania środek elementu, który zbliży się na 1 jednostkę do środka innego elementu (w poziomie lub w pionie), zostaje do niego dociągnięty, a przez oba środki biegnie przerywana linia pomocnicza w kolorze akcentu; `Alt` wyłącza przyciąganie |
 | Zaznacz wiele | `Shift`+klik albo prostokąt zaznaczenia na pustym płótnie |
 | Usuń | `Delete` / `Backspace` |
 | Cofnij / ponów | `Ctrl+Z` / `Ctrl+Y` (także `Ctrl+Shift+Z`) |

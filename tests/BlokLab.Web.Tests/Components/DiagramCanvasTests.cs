@@ -267,6 +267,32 @@ public sealed class DiagramCanvasTests : BunitContext
     }
 
     [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public void DraggingNearAnotherElementsRow_PullsIntoLineAndShowsAGuide_UnlessAltIsHeld(bool alt, int expectedY)
+    {
+        EditorState editor = Services.GetRequiredService<EditorState>();
+        Diagram diagram = Diagram.Empty
+            .AddElement(new BlockElement("e1", "G1", new GridPoint(0, 0), null, Orientation.Right))
+            .AddElement(new BlockElement("e2", "G2", new GridPoint(20, 3), null, Orientation.Right));
+        editor.Apply(_ => diagram, "Dodaj schemat");
+        editor.SetSelection(["e2"]);
+        IRenderedComponent<DiagramCanvas> canvas = Render<DiagramCanvas>(parameters => parameters.Add(canvas => canvas.DefaultScale, double.PositiveInfinity));
+        IElement svg = canvas.Find("svg");
+        ViewportTransform transform = ViewportTransform.Fit(diagram, 400, 300, 12);
+        (double X, double Y) start = transform.Transform(new GridPoint(23, 5));
+
+        canvas.Find("[data-element-id='e2']").TriggerEvent("onpointerdown", new PointerEventArgs { Button = 0, PointerId = 14, OffsetX = start.X, OffsetY = start.Y });
+        // Two units up: the centres are one unit apart, so the element is pulled to the row of G1.
+        svg.TriggerEvent("onpointermove", new PointerEventArgs { Button = 0, PointerId = 14, AltKey = alt, OffsetX = start.X, OffsetY = start.Y - (transform.Scale * 2) });
+
+        Assert.Equal(new GridPoint(20, expectedY), editor.Diagram.Elements[1].Position);
+        Assert.Equal(alt ? 0 : 1, canvas.FindAll("line.alignment-guide").Count);
+        svg.TriggerEvent("onpointerup", new PointerEventArgs { Button = 0, PointerId = 14 });
+        Assert.Empty(canvas.FindAll("line.alignment-guide"));
+    }
+
+    [Theory]
     [InlineData("Delete")]
     [InlineData("Backspace")]
     public void DeleteKeys_RemoveSelectedElementAndItsWires(string key)
