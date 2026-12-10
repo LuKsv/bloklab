@@ -24,6 +24,7 @@ Priorytety (gdy coś jest niejasne, wybieraj zgodnie z nimi):
 | `docs/TESTING.md` | rodzaje testów, zasady, przykłady wzorcowe |
 | `docs/GLOSSARY.md` | słownik PL ↔ EN ↔ nazwy w kodzie |
 | `docs/DECISIONS.md` | podjęte decyzje projektowe |
+| `docs/OOP.md` | gdzie w kodzie jest programowanie obiektowe (dziedziczenie, interfejsy, zdarzenia, projektant) |
 | `docs/DEV.md` | środowisko programisty |
 | `plan/README.md` | kamienie milowe, kategorie, format kroku |
 | `plan/NN-KAT.md` | kroki do zrobienia |

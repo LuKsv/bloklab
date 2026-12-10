@@ -99,3 +99,5 @@ Plan jest podzielony na kategorie (edytor, algebra, przekształcenia, wykresy…
 
 ## Licencja
 Do ustalenia przed wersją 1.0 (krok DEP-007). Do tego czasu wszystkie prawa zastrzeżone.
+
+Programowanie obiektowe w tym projekcie: [docs/OOP.md](docs/OOP.md).

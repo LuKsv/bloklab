@@ -184,3 +184,6 @@ src/BlokLab.Web/
 
 ## 9. Rozszerzanie: nowe typy zadań (M9+)
 Każdy typ zadania (`ITaskType`: id, nazwa, ikona, trasa, komponent wejścia, solver) zwraca `Solution` z krokami. Panel rozwiązania, wzory, eksport i udostępnianie są wspólne. Opis w `docs/NEW_TASK_TYPE.md` (powstaje w kroku ZAD-004).
+
+## 10. Programowanie obiektowe
+Gdzie w kodzie są klasy, dziedziczenie, interfejsy, polimorfizm, enkapsulacja i zdarzenia: docs/OOP.md.

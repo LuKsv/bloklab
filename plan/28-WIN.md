@@ -134,6 +134,6 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: `ExpressionForm` i `FormulaPreviewForm` (oraz każde inne okno lub okno dialogowe w `BlokLab.WinForms`) dostają `*.Designer.cs` według AGENTS.md §4; wspólne okna dialogowe (ustawienia, o programie) jako osobne formularze, jeśli ich jeszcze nie ma.
   Gotowe, gdy: każda klasa `Form` w projekcie ma plik `*.Designer.cs` (test przeszukuje projekt), testy zielone.
 
-- [ ] **WIN-032** Dokument OOP: gdzie w kodzie jest programowanie obiektowe — M7 — po: WIN-031
+- [x] **WIN-032** Dokument OOP: gdzie w kodzie jest programowanie obiektowe — M7 — po: WIN-031
   Zrób: `docs/OOP.md` po polsku: dziedziczenie (`Element` → `BlockElement`, `SumElement`, …), interfejsy (`IReductionRule`), polimorfizm, enkapsulacja (okna z polami prywatnymi i metodami publicznymi), zdarzenia i delegaty, klasy częściowe (`*.Designer.cs`), rekordy niezmienne, kolekcje generyczne; dla każdego pojęcia 1–2 krótkie fragmenty z odnośnikiem do pliku i diagram klas (Mermaid) okna głównego i modelu schematu. Dopisz do docs/ARCHITECTURE.md odnośnik do tego dokumentu.
   Gotowe, gdy: każdy wskazany plik i typ istnieje (test sprawdza ścieżki z dokumentu), odnośnik w ARCHITECTURE.md i README.
