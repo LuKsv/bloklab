@@ -120,7 +120,8 @@ Projekt: `src/BlokLab.Web` (`Components/Canvas`, `Components/Editor`). Logika in
   Zrób: przycisk „Uporządkuj” uruchamia auto-układ, jedna operacja cofania.
   Gotowe, gdy: Sprawdź: bałagan z rozrzuconymi elementami zamienia się w czytelny schemat.
 
-- [ ] **EDI-030** Obsługa dotyku — M7 — po: EDI-007
+- [!] **EDI-030** Obsługa dotyku — M7 — po: EDI-007
+  Blokada: krok da się sprawdzić tylko na tablecie lub w emulacji dotyku w przeglądarce (wymaga użytkownika); bez tego zmiany w obsłudze wskaźnika płótna (DiagramCanvas.razor) mogłyby zepsuć mysz. Potrzeba: urządzenia z ekranem dotykowym albo zgody na zrobienie kroku bez sprawdzenia.
   Zrób: przesuwanie i szczypanie, stuknięcie = umieść, przytrzymanie = menu kontekstowe.
   Gotowe, gdy: Sprawdź: na tablecie lub w emulacji dotyku.
 
