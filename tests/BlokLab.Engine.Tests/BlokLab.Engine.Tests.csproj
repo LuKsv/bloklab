@@ -29,6 +29,8 @@
     <None Include="Approved\mason-07.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Approved\mason-15.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Approved\solution-text.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Approved\solution-markdown.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Approved\solution-latex.tex" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Approved\substitution-01.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Approved\substitution-06.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\docs\FORMAT.md" Link="docs\FORMAT.md" CopyToOutputDirectory="PreserveNewest" />

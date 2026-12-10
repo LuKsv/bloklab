@@ -16,6 +16,6 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Solutions`).
   Zrób: `SolutionTextWriter` → czytelny tekst Unicode z numeracją kroków (dla CLI i testów zatwierdzonych tekstów z docs/TESTING.md §4).
   Gotowe, gdy: test zatwierdzonego tekstu dla rozwiązania zbudowanego ręcznie.
 
-- [ ] **STP-004** Eksport Markdown i LaTeX — M7 — po: STP-003, ALG-026
+- [x] **STP-004** Eksport Markdown i LaTeX — M7 — po: STP-003, ALG-026
   Zrób: `SolutionMarkdownWriter` (nagłówki kroków, wzory `$$…$$`) i `SolutionLatexWriter` (fragment dokumentu, `align*`).
   Gotowe, gdy: testy zatwierdzonych tekstów.
