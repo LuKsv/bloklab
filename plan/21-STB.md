@@ -35,7 +35,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M9 agent może je doprecyzowa�
   Zrób: tablica z wyróżnioną pierwszą kolumną i zmianami znaku, kroki w `SolutionView`.
   Gotowe, gdy: test bUnit.
 
-- [ ] **STB-009** Testy wzorcowe stabilności — M9 — po: STB-006
+- [x] **STB-009** Testy wzorcowe stabilności — M9 — po: STB-006
   Zrób: 10 zadań z wynikami policzonymi niezależnie, w tym przypadki szczególne.
   Gotowe, gdy: testy zielone.
 
