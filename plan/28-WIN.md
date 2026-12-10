@@ -137,3 +137,8 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
 - [x] **WIN-032** Dokument OOP: gdzie w kodzie jest programowanie obiektowe — M7 — po: WIN-031
   Zrób: `docs/OOP.md` po polsku: dziedziczenie (`Element` → `BlockElement`, `SumElement`, …), interfejsy (`IReductionRule`), polimorfizm, enkapsulacja (okna z polami prywatnymi i metodami publicznymi), zdarzenia i delegaty, klasy częściowe (`*.Designer.cs`), rekordy niezmienne, kolekcje generyczne; dla każdego pojęcia 1–2 krótkie fragmenty z odnośnikiem do pliku i diagram klas (Mermaid) okna głównego i modelu schematu. Dopisz do docs/ARCHITECTURE.md odnośnik do tego dokumentu.
   Gotowe, gdy: każdy wskazany plik i typ istnieje (test sprawdza ścieżki z dokumentu), odnośnik w ARCHITECTURE.md i README.
+
+- [ ] **WIN-033** Styl sumatora „zaczernione pole” w wersji Forms — M7 — po: EDI-032, WIN-030
+  Zrób: ten sam wybór stylu sumatora co na stronie (Ustawienia → Styl sumatora): w oknie głównym menu Widok → Styl sumatora (znaki ± / zaczernione pole), zapamiętywany w `WindowSettings`; `DiagramCanvas` i miniatury rozwiązania rysują sumator jako koło z przekątnymi (ćwiartki) i zaczernionym polem przy każdym wejściu ujemnym, bez Σ i znaków; napisy z `Ui.cs` (te same nazwy co na stronie).
+  Gotowe, gdy: testy (rysowanie obu stylów w bitmapie: różne piksele, zapis i odczyt ustawienia, napisy równe napisom strony). Sprawdź: Widok → Styl sumatora → zaczernione pole zmienia rysunek sumatorów na płótnie i w rozwiązaniu.
+
