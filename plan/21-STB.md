@@ -23,7 +23,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M9 agent może je doprecyzowa�
   Zrób: zmiany znaku w pierwszej kolumnie → liczba pierwiastków z Re > 0, werdykt z uzasadnieniem.
   Gotowe, gdy: zgodność z pierwiastkami numerycznymi (ALG-031) dla 50 losowych wielomianów.
 
-- [ ] **STB-006** Warunki na parametr K — M9 — po: STB-005
+- [x] **STB-006** Warunki na parametr K — M9 — po: STB-005
   Zrób: nierówności „pierwsza kolumna > 0” jako nierówności wymierne w K, rozwiązanie dokładne dla stopnia ≤ 2, numeryczne w pozostałych; wynik jako przedział lub suma przedziałów K.
   Gotowe, gdy: testy podręcznikowe (np. 0 < K < 6 dla s³ + 3s² + 2s + K).
 
