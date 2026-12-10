@@ -8,7 +8,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: lista symboli wymagających wartości (bloki i parametry), wartości jako tekst z walidacją, informacja, które symbole zostaną w wyniku.
   Gotowe, gdy: testy na przykładach 09 i 12.
 
-- [ ] **NUM-002** Wynik po podstawieniu — M6 — po: NUM-001, MAS-009, ALG-022
+- [x] **NUM-002** Wynik po podstawieniu — M6 — po: NUM-001, MAS-009, ALG-022
   Zrób: wynik symboliczny → podstawienie → skrócona funkcja wymierna w `s`, wyświetlana obok postaci ogólnej.
   Gotowe, gdy: przykład 12: 4/(s² + 2s + 4); parametr bez wartości zostaje symbolem.
 
