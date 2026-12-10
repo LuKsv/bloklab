@@ -132,7 +132,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: rozkład na czynniki nad Q: liniowe z pierwiastków wymiernych (z krotnością), reszta jako wielomian bez pierwiastków wymiernych; `MathNode` iloczynu: s(s + 1)(s + 2), (s + 1)²(s² + 2s + 5).
   Gotowe, gdy: 10 przypadków.
 
-- [ ] **ALG-033** Liczby: ułamki albo dziesiętne — M6 — po: ALG-022
+- [x] **ALG-033** Liczby: ułamki albo dziesiętne — M6 — po: ALG-022
   Zrób: opcja `NumberStyle` (ułamek / dziesiętny z n cyframi, przecinek albo kropka) we wszystkich formaterach.
   Gotowe, gdy: 1/2 → „0,5” w trybie dziesiętnym z przecinkiem; 1/3 → „0,333”; testy.
 

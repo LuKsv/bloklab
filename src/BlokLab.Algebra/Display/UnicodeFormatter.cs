@@ -70,7 +70,7 @@ public static class UnicodeFormatter
         }
 
         return number.Style == NumberStyle.Decimal
-            ? new(NumberText.Decimal(value, ','), Level.Atom)
+            ? new(NumberText.Decimal(value, number.Separator ?? ','), Level.Atom)
             : new($"{NumberText.Integer(value.Numerator)}/{NumberText.Integer(value.Denominator)}", Level.Multiplicative);
     }
 

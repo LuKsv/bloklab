@@ -71,7 +71,7 @@ public static class LatexFormatter
         }
 
         return number.Style == NumberStyle.Decimal
-            ? new(NumberText.Decimal(value, ',').Replace(",", "{,}", StringComparison.Ordinal), Level.Atom)
+            ? new(NumberText.Decimal(value, number.Separator ?? ',').Replace(",", "{,}", StringComparison.Ordinal), Level.Atom)
             : new($@"\frac{{{NumberText.Integer(value.Numerator)}}}{{{NumberText.Integer(value.Denominator)}}}", Level.Atom, Tall: true);
     }
 

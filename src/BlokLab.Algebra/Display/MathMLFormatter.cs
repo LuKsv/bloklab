@@ -73,7 +73,7 @@ public static class MathMLFormatter
         }
 
         return number.Style == NumberStyle.Decimal
-            ? M("mn", NumberText.Decimal(value, ','))
+            ? M("mn", NumberText.Decimal(value, number.Separator ?? ','))
             : M("mfrac", M("mn", NumberText.Integer(value.Numerator)), M("mn", NumberText.Integer(value.Denominator)));
     }
 

@@ -16,7 +16,7 @@ public abstract record MathNode
     }
 
     /// <summary>A non-negative number; <paramref name="Style"/> says whether it is shown as a fraction or a decimal.</summary>
-    public sealed record Number(BigRational Value, NumberStyle Style = NumberStyle.Fraction) : MathNode
+    public sealed record Number(BigRational Value, NumberStyle Style = NumberStyle.Fraction, char? Separator = null) : MathNode
     {
         /// <summary>The value (never negative).</summary>
         public BigRational Value { get; init; } = Value.Sign >= 0
@@ -27,6 +27,9 @@ public abstract record MathNode
         public NumberStyle Style { get; init; } = Style != NumberStyle.Decimal || HasFiniteDecimal(Value)
             ? Style
             : throw new ArgumentException($"{Value} has no finite decimal expansion.", nameof(Style));
+
+        /// <summary>The decimal separator forced for this number, or null for the formatter's own (comma; dot in plain text).</summary>
+        public char? Separator { get; init; } = Separator;
     }
 
     /// <summary>A symbol: a letter with an optional subscript, e.g. G with 1, K with p, ω with n.</summary>

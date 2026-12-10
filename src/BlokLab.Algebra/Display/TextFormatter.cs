@@ -53,7 +53,7 @@ public static class TextFormatter
         }
 
         return number.Style == NumberStyle.Decimal
-            ? (NumberText.Decimal(value, '.'), Level.Atom)
+            ? (NumberText.Decimal(value, number.Separator ?? '.'), Level.Atom)
             : ($"{NumberText.Integer(value.Numerator)}/{NumberText.Integer(value.Denominator)}", Level.Multiplicative);
     }
 
