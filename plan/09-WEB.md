@@ -65,7 +65,7 @@ Kroki z interfejsem mają linię „Sprawdź:”: opisz ją użytkownikowi w odp
   Zrób: układ dla telefonu i tabletu: panel rozwiązania pod płótnem lub jako wysuwana szuflada, większe cele dotyku, paleta jako pasek.
   Gotowe, gdy: Sprawdź: w narzędziach przeglądarki (390 px szerokości) da się otworzyć przykład i przeczytać rozwiązanie.
 
-- [ ] **WEB-016** Ekran ładowania — M7 — po: WEB-003
+- [x] **WEB-016** Ekran ładowania — M7 — po: WEB-003
   Zrób: własny ekran ładowania w `index.html` (logo i pasek postępu z `--blazor-load-percentage`), bez migania przy starcie, zgodny z motywem.
   Gotowe, gdy: Sprawdź: przy wolnym łączu (dławienie w narzędziach przeglądarki) widać postęp.
 

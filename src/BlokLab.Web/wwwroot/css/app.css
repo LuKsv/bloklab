@@ -436,34 +436,47 @@ h1:focus {
 
 /* Ładowanie aplikacji (przed startem Blazora) */
 
-.loading-progress {
-    position: absolute;
-    display: block;
-    width: 8rem;
-    height: 8rem;
-    inset: 20vh 0 auto 0;
-    margin: 0 auto;
+.loading-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 22vh;
 }
 
-.loading-progress circle {
+.loading-logo {
+    width: 4rem;
+    height: 4rem;
     fill: none;
-    stroke: var(--bl-border);
-    stroke-width: 0.6rem;
-    transform-origin: 50% 50%;
-    transform: rotate(-90deg);
+    stroke: var(--bl-accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-.loading-progress circle:last-child {
-    stroke: var(--bl-accent);
-    stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
-    transition: stroke-dasharray 0.05s ease-in-out;
+.loading-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.loading-bar {
+    width: min(16rem, 70vw);
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background: var(--bl-border);
+}
+
+.loading-bar-fill {
+    width: var(--blazor-load-percentage, 0%);
+    height: 100%;
+    background: var(--bl-accent);
+    transition: width 0.1s ease-out;
 }
 
 .loading-progress-text {
-    position: absolute;
-    text-align: center;
-    font-weight: bold;
-    inset: calc(20vh + 3.25rem) 0 auto 0.2rem;
+    color: var(--bl-text-muted);
+    font-size: 0.875rem;
 }
 
 .loading-progress-text::after {
