@@ -175,6 +175,27 @@ public sealed partial record Diagram
         return Copy(wires: Wires.RemoveAt(index));
     }
 
+    /// <summary>
+    /// Sets the points a wire passes through (manual routing, LAY-011); an empty list gives the wire back to automatic routing.
+    /// </summary>
+    /// <exception cref="DiagramException">No wire has the given id.</exception>
+    public Diagram WithWaypoints(string wireId, IEnumerable<GridPoint> waypoints)
+    {
+        ArgumentNullException.ThrowIfNull(waypoints);
+        int index = 0;
+        while (index < Wires.Length && Wires[index].Id != wireId)
+        {
+            index++;
+        }
+
+        if (index == Wires.Length)
+        {
+            throw new DiagramException($"Nie znaleziono przewodu „{wireId}”.");
+        }
+
+        return Copy(wires: Wires.SetItem(index, Wires[index] with { Waypoints = [.. waypoints] }));
+    }
+
     /// <summary>Moves an element to a new grid position.</summary>
     /// <exception cref="DiagramException">No element has the given id.</exception>
     public Diagram MoveElement(string elementId, GridPoint position)

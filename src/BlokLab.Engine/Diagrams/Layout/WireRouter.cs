@@ -109,10 +109,11 @@ public static class WireRouter
     }
 
     // Keeps the simple shape when it is clear; otherwise tries shifted middles, then detours below and above.
+    // A route set by the user is never changed.
     private static ImmutableArray<GridPoint> ChooseFixed(WirePlan plan, ElementGeometry[] obstacles)
     {
         ImmutableArray<GridPoint> preferred = plan.Build(0);
-        if (!CrossesElement(preferred, obstacles))
+        if (plan.IsManual || !CrossesElement(preferred, obstacles))
         {
             return preferred;
         }
@@ -216,6 +217,11 @@ public static class WireRouter
         bool sourceIsPoint = source is BranchElement;
 
         Endpoints ends = new(start, end, sourceSide, destinationSide, sourceIsPoint);
+        if (!wire.Waypoints.IsDefaultOrEmpty)
+        {
+            return WirePlan.Manual(ManualPoints(wire.Waypoints, ends), ends);
+        }
+
         if (start.Y == end.Y && IsHorizontal(sourceSide) && IsHorizontal(destinationSide))
         {
             return WirePlan.Fixed([start, end], ends);
@@ -305,6 +311,30 @@ public static class WireRouter
             new Endpoints(start, end, sourceSide, destinationSide, sourceIsPoint));
     }
 
+    // The route of a wire the user has pulled through points: the ports and the points joined by right angles.
+    // The wire leaves the source and enters the destination in the direction of the port; elsewhere it goes along first.
+    private static ImmutableArray<GridPoint> ManualPoints(ImmutableArray<GridPoint> waypoints, Endpoints ends)
+    {
+        GridPoint[] points = [ends.Start, .. waypoints, ends.End];
+        List<GridPoint> route = [points[0]];
+        for (int index = 0; index + 1 < points.Length; index++)
+        {
+            GridPoint from = points[index];
+            GridPoint to = points[index + 1];
+            if (from.X != to.X && from.Y != to.Y)
+            {
+                bool horizontalFirst = index == 0
+                    ? IsHorizontal(ends.SourceSide)
+                    : index + 2 == points.Length ? IsVertical(ends.DestinationSide) : true;
+                route.Add(horizontalFirst ? new GridPoint(to.X, from.Y) : new GridPoint(from.X, to.Y));
+            }
+
+            route.Add(to);
+        }
+
+        return RouteGeometry.Simplify(route);
+    }
+
     private static bool IsHorizontal(Side side) => side is Side.Left or Side.Right;
 
     private static bool IsVertical(Side side) => side is Side.Top or Side.Bottom;
@@ -333,9 +363,13 @@ public static class WireRouter
         int TrackEdge,
         int TrackLeft,
         int TrackRight,
-        Endpoints Ends)
+        Endpoints Ends,
+        bool IsManual = false)
     {
         public int Span => TrackRight - TrackLeft;
+
+        public static WirePlan Manual(ImmutableArray<GridPoint> points, Endpoints ends) =>
+            new(_ => points, UsesTrack: false, 0, 1, 0, 0, 0, ends, IsManual: true);
 
         public static WirePlan Fixed(ImmutableArray<GridPoint> points, Endpoints ends)
         {

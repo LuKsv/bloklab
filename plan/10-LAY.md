@@ -44,7 +44,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Diagrams.Layout`), czyste C# z te
   Zrób: położenie etykiety sygnału (np. `E`, `X1`) na najdłuższym poziomym odcinku, bez kolizji z elementami.
   Gotowe, gdy: testy.
 
-- [ ] **LAY-011** Ręczne prowadzenie przewodów — M7 — po: LAY-004
+- [x] **LAY-011** Ręczne prowadzenie przewodów — M7 — po: LAY-004
   Zrób: punkty pośrednie ustawione przez użytkownika są zachowywane; po przesunięciu końców trasa przeliczana z ich zachowaniem.
   Gotowe, gdy: testy.
 - [x] **LAY-012** Trasy sprzężeń z odwróconych bloków — M3 — po: LAY-002
