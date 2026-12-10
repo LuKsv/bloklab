@@ -20,7 +20,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: stabilny / na granicy / niestabilny z uzasadnieniem (który biegun).
   Gotowe, gdy: testy trzech przypadków.
 
-- [ ] **NUM-005** Wzmocnienie statyczne i wartość ustalona — M6 — po: NUM-002
+- [x] **NUM-005** Wzmocnienie statyczne i wartość ustalona — M6 — po: NUM-002
   Zrób: G(0) (także gdy nieskończone: układ z całkowaniem), wartość ustalona odpowiedzi skokowej z twierdzenia o wartości końcowej, tylko dla układów stabilnych.
   Gotowe, gdy: testy.
 
