@@ -124,7 +124,7 @@ Projekt: `src/BlokLab.Algebra`, testy: `tests/BlokLab.Algebra.Tests`. Tylko aryt
   Zrób: `UnivariatePolynomial` (współczynniki od najwyższej potęgi), konwersja z `Polynomial` w `s`, schemat Hornera (dla `BigRational` i `Complex`), pochodna, sprowadzenie do całkowitych współczynników.
   Gotowe, gdy: testy wartości i pochodnej.
 
-- [ ] **ALG-031** Pierwiastki wielomianu — M6 — po: ALG-030
+- [x] **ALG-031** Pierwiastki wielomianu — M6 — po: ALG-030
   Zrób: `RootFinder.Roots`: najpierw pierwiastki wymierne dokładnie (twierdzenie o pierwiastkach wymiernych), resztę metodą Abertha–Ehrlicha; krotności; pary sprzężone; sortowanie (część rzeczywista, potem urojona).
   Gotowe, gdy: s² + 2s + 5 → −1 ± 2j; (s+1)³ → −1 (×3); s⁴ − 1; losowe wielomiany stopnia ≤ 8 o znanych pierwiastkach (błąd < 1e−9).
 

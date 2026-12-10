@@ -95,6 +95,74 @@ public sealed class UnivariatePolynomial : IEquatable<UnivariatePolynomial>
         return result;
     }
 
+    /// <summary>Divides with remainder: <c>this = quotient · divisor + remainder</c> with the remainder of a lower degree than the divisor.</summary>
+    /// <param name="divisor">The divisor, not zero.</param>
+    /// <param name="remainder">The remainder.</param>
+    /// <returns>The quotient.</returns>
+    /// <exception cref="DivideByZeroException">The divisor is zero.</exception>
+    public UnivariatePolynomial DivideWithRemainder(UnivariatePolynomial divisor, out UnivariatePolynomial remainder)
+    {
+        ArgumentNullException.ThrowIfNull(divisor);
+        if (divisor.IsZero)
+        {
+            throw new DivideByZeroException("Nie można dzielić przez wielomian zerowy.");
+        }
+
+        BigRational[] rest = [.. _coefficients];
+        int quotientLength = Math.Max(0, Degree - divisor.Degree + 1);
+        BigRational[] quotient = new BigRational[quotientLength];
+        for (int index = 0; index < quotientLength; index++)
+        {
+            BigRational factor = rest[index] / divisor.LeadingCoefficient;
+            quotient[index] = factor;
+            for (int term = 0; term < divisor._coefficients.Length; term++)
+            {
+                rest[index + term] -= factor * divisor._coefficients[term];
+            }
+        }
+
+        remainder = FromCoefficients(rest.Skip(quotientLength));
+        return FromCoefficients(quotient);
+    }
+
+    /// <summary>The difference of two polynomials.</summary>
+    /// <param name="left">The minuend.</param>
+    /// <param name="right">The subtrahend.</param>
+    public static UnivariatePolynomial operator -(UnivariatePolynomial left, UnivariatePolynomial right)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        int length = Math.Max(left._coefficients.Length, right._coefficients.Length);
+        BigRational[] result = new BigRational[length];
+        for (int power = 0; power < length; power++)
+        {
+            BigRational a = power < left._coefficients.Length ? left._coefficients[left._coefficients.Length - 1 - power] : BigRational.Zero;
+            BigRational b = power < right._coefficients.Length ? right._coefficients[right._coefficients.Length - 1 - power] : BigRational.Zero;
+            result[length - 1 - power] = a - b;
+        }
+
+        return FromCoefficients(result);
+    }
+
+    /// <summary>The monic greatest common divisor of two polynomials (zero when both are zero).</summary>
+    /// <param name="a">The first polynomial.</param>
+    /// <param name="b">The second polynomial.</param>
+    public static UnivariatePolynomial Gcd(UnivariatePolynomial a, UnivariatePolynomial b)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        while (!b.IsZero)
+        {
+            a.DivideWithRemainder(b, out UnivariatePolynomial remainder);
+            (a, b) = (b, remainder);
+        }
+
+        return a.IsZero ? a : a.Monic();
+    }
+
+    /// <summary>The polynomial divided by its leading coefficient.</summary>
+    public UnivariatePolynomial Monic() => IsZero ? this : FromCoefficients(_coefficients.Select(c => c / LeadingCoefficient));
+
     /// <summary>The derivative.</summary>
     public UnivariatePolynomial Derivative() =>
         Degree < 1 ? Zero : FromCoefficients(_coefficients.Take(Degree).Select((coefficient, index) => coefficient * (Degree - index)));
