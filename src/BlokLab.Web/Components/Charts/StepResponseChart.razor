@@ -1,6 +1,10 @@
 @using BlokLab.Algebra
 @using BlokLab.Engine.Numeric
-<section class="step-response" aria-label="@Ui.StepResponseTitle">
+<section class="step-response" aria-label="@Title">
+    <div class="step-mode" role="group" aria-label="@Ui.StepModeLabel">
+        <button type="button" class="step-mode-step" aria-pressed="@(!_impulse ? "true" : "false")" @onclick="() => SetMode(false)">@Ui.StepModeStep</button>
+        <button type="button" class="step-mode-impulse" aria-pressed="@(_impulse ? "true" : "false")" @onclick="() => SetMode(true)">@Ui.StepModeImpulse</button>
+    </div>
     @if (_response is null)
     {
     }
@@ -10,7 +14,11 @@
     }
     else
     {
-        <LineChart Series="_series" Annotations="_notes" XLabel="@Ui.StepResponseTimeAxis" YLabel="@Ui.StepResponseOutputAxis" Label="@Ui.StepResponseTitle" />
+        <LineChart Series="_series" Annotations="_notes" XLabel="@Ui.StepResponseTimeAxis" YLabel="@Ui.StepResponseOutputAxis" Label="@Title" />
+        @if (_response.DiracWeight != 0)
+        {
+            <p class="step-response-dirac">@string.Format(CultureInfo.CurrentCulture, Ui.ImpulseDiracNote, Fmt(_response.DiracWeight))</p>
+        }
         @if (_response.Diverged)
         {
             <p class="step-response-message">@Ui.StepResponseDiverged</p>
@@ -34,6 +42,7 @@
 </section>
 
 @code {
+    private bool _impulse;
     private StepResponse? _response;
     private StepMeasures? _measures;
     private IReadOnlyList<ChartSeries> _series = [];
@@ -45,31 +54,39 @@
 
     protected override void OnParametersSet()
     {
-        _response = StepResponse.Of(Transfer);
+        _response = _impulse ? StepResponse.Impulse(Transfer) : StepResponse.Of(Transfer);
         if (_response.Message is not null)
         {
             _measures = null;
             return;
         }
 
-        _series = [new ChartSeries(Ui.StepResponseTitle, _response.Times, _response.Values)];
-        _measures = StepMeasures.Of(Transfer, _response);
+        _series = [new ChartSeries(Title, _response.Times, _response.Values)];
+        _measures = _impulse ? null : StepMeasures.Of(Transfer, _response);
         List<ChartAnnotation> notes = [];
-        if (_measures.IsAvailable)
+        if (_measures is { IsAvailable: true })
         {
-            notes.Add(ChartAnnotation.AtY(_measures.FinalValue, $"{Ui.StepMeasureFinalShort} = {Fmt(_measures.FinalValue)}"));
-            if (_measures.SettlingTime is { } settling && settling > 0)
+            notes.Add(ChartAnnotation.AtY(_measures!.FinalValue, $"{Ui.StepMeasureFinalShort} = {Fmt(_measures!.FinalValue)}"));
+            if (_measures!.SettlingTime is { } settling && settling > 0)
             {
                 notes.Add(ChartAnnotation.AtX(settling, $"{Ui.StepMeasureSettlingShort} = {Fmt(settling)} {Ui.StepUnitSeconds}"));
             }
 
-            if (_measures.OvershootPercent > 0.05)
+            if (_measures!.OvershootPercent > 0.05)
             {
-                notes.Add(ChartAnnotation.AtX(_measures.PeakTime, $"{Fmt(_measures.OvershootPercent)} %"));
+                notes.Add(ChartAnnotation.AtX(_measures!.PeakTime, $"{Fmt(_measures!.OvershootPercent)} %"));
             }
         }
 
         _notes = notes;
+    }
+
+    private string Title => _impulse ? Ui.ImpulseResponseTitle : Ui.StepResponseTitle;
+
+    private void SetMode(bool impulse)
+    {
+        _impulse = impulse;
+        OnParametersSet();
     }
 
     private static string Fmt(double value) => ChartTicks.Label(Math.Round(value, 3), 0.001);

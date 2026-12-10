@@ -36,7 +36,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: wartość ustalona, przeregulowanie %, czas narastania (10–90%), czas ustalania (±2%), adnotacje na wykresie.
   Gotowe, gdy: testy miar dla układu drugiego rzędu.
 
-- [ ] **NUM-009** Odpowiedź impulsowa — M6 — po: NUM-008
+- [x] **NUM-009** Odpowiedź impulsowa — M6 — po: NUM-008
   Zrób: przełącznik skok / impuls.
   Gotowe, gdy: odpowiedź impulsowa 1/(s+1) zgodna z e^(−t).
 

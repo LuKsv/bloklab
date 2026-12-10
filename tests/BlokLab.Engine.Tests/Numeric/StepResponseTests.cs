@@ -112,3 +112,66 @@ public class StepResponseTests
         Assert.Throws<ArgumentException>(() => Of("K/(s+1)"));
     }
 }
+
+public class ImpulseResponseTests
+{
+    private static StepResponse Impulse(string transfer) => StepResponse.Impulse(BlockValues.Parse(transfer));
+
+    private static double MaxError(StepResponse response, Func<double, double> exact) =>
+        response.Times.Zip(response.Values, (t, y) => Math.Abs(y - exact(t))).Max();
+
+    [Fact]
+    public void FirstOrder_IsExpMinusT_Within1e6()
+    {
+        StepResponse response = Impulse("1/(s+1)");
+
+        Assert.True(response.IsImpulse);
+        Assert.Equal(0, response.DiracWeight);
+        Assert.Equal(1, response.Values[0], 12);
+        Assert.True(MaxError(response, t => Math.Exp(-t)) < 1e-6);
+    }
+
+    [Fact]
+    public void SecondOrder_MatchesTheClosedForm()
+    {
+        // 4/(s² + 2s + 4): y = (4/√3) e^(−t) sin(√3 t).
+        StepResponse response = Impulse("4/(s^2 + 2*s + 4)");
+
+        double root = Math.Sqrt(3);
+        Assert.True(MaxError(response, t => 4 / root * Math.Exp(-t) * Math.Sin(root * t)) < 1e-6);
+        Assert.Equal(0, response.Values[0], 12);
+    }
+
+    [Fact]
+    public void Integrator_IsAConstantOne()
+    {
+        Assert.True(MaxError(Impulse("1/s"), _ => 1) < 1e-9);
+    }
+
+    [Fact]
+    public void EqualDegrees_ReportsTheDiracWeight_AndDrawsTheRest()
+    {
+        // (s+2)/(s+1) = 1 + 1/(s+1): δ(t) + e^(−t).
+        StepResponse response = Impulse("(s+2)/(s+1)");
+
+        Assert.Equal(1, response.DiracWeight, 12);
+        Assert.True(MaxError(response, t => Math.Exp(-t)) < 1e-6);
+    }
+
+    [Fact]
+    public void Constant_AndImproper_GiveMessages()
+    {
+        Assert.Contains("Diraca", Impulse("5").Message, StringComparison.Ordinal);
+        Assert.Equal(5, Impulse("5").DiracWeight);
+        Assert.Contains("niewłaściwa", Impulse("s^2/(s+1)").Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Unstable_StopsAtTheThreshold()
+    {
+        StepResponse response = Impulse("1/(s-1)");
+
+        Assert.True(response.Diverged);
+        Assert.True(MaxError(response, t => Math.Exp(t)) < 1e-6 * Math.Exp(response.Times[^1]));
+    }
+}

@@ -192,6 +192,11 @@ public static class Ui
     public const string StepResponseTimeAxis = "t [s]";
     public const string StepResponseOutputAxis = "y";
     public const string StepUnitSeconds = "s";
+    public const string ImpulseResponseTitle = "Odpowiedź impulsowa";
+    public const string StepModeLabel = "Rodzaj odpowiedzi";
+    public const string StepModeStep = "Skok";
+    public const string StepModeImpulse = "Impuls";
+    public const string ImpulseDiracNote = "W t = 0 występuje jeszcze impuls Diraca o wadze {0} (człon bezpośredni).";
     public const string StepResponseDiverged = "Układ jest niestabilny: odpowiedź rośnie bez ograniczeń, więc wykres urywa się po przekroczeniu progu.";
     public const string StepMeasureFinal = "Wartość ustalona";
     public const string StepMeasureFinalShort = "y(∞)";

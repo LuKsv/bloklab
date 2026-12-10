@@ -18,13 +18,15 @@ public sealed record StepResponse
     private const int SampleCount = 500;
     private const int MaximumSteps = 400_000;
 
-    private StepResponse(ImmutableArray<double> times, ImmutableArray<double> values, double step, bool diverged, string? message)
+    private StepResponse(ImmutableArray<double> times, ImmutableArray<double> values, double step, bool diverged, string? message, bool impulse = false, double diracWeight = 0)
     {
         Times = times;
         Values = values;
         Step = step;
         Diverged = diverged;
         Message = message;
+        IsImpulse = impulse;
+        DiracWeight = diracWeight;
     }
 
     /// <summary>Sample times, from 0 (empty when there is a <see cref="Message"/>).</summary>
@@ -42,9 +44,21 @@ public sealed record StepResponse
     /// <summary>Polish explanation when no response was computed (improper transfer), otherwise null.</summary>
     public string? Message { get; }
 
+    /// <summary>True for an impulse response (<see cref="Impulse"/>), false for a step response.</summary>
+    public bool IsImpulse { get; }
+
+    /// <summary>Weight of the Dirac impulse at t = 0 in the impulse response of a transfer with equal degrees (the direct term), otherwise 0.</summary>
+    public double DiracWeight { get; }
+
     /// <summary>Simulates the unit step response of a transfer without parameters.</summary>
     /// <exception cref="ArgumentException">The transfer contains a symbol other than <c>s</c>.</exception>
-    public static StepResponse Of(RationalFunction transfer)
+    public static StepResponse Of(RationalFunction transfer) => Compute(transfer, impulse: false);
+
+    /// <summary>Simulates the unit impulse response (initial state B, no input); the direct term is reported as <see cref="DiracWeight"/>.</summary>
+    /// <exception cref="ArgumentException">The transfer contains a symbol other than <c>s</c>.</exception>
+    public static StepResponse Impulse(RationalFunction transfer) => Compute(transfer, impulse: true);
+
+    private static StepResponse Compute(RationalFunction transfer, bool impulse)
     {
         ArgumentNullException.ThrowIfNull(transfer);
         if (transfer.Variables.Any(symbol => symbol != Symbol.S))
@@ -75,12 +89,17 @@ public sealed record StepResponse
 
         ImmutableArray<Complex> poles = order == 0 ? [] : [.. RootFinder.Roots(denominator).SelectMany(r => Enumerable.Repeat(r.Value, r.Multiplicity))];
         (double horizon, double step, bool unstable) = Scales(poles);
+        if (order == 0 && impulse)
+        {
+            return new StepResponse([], [], 0, false, "Transmitancja stała: odpowiedź impulsowa to tylko impuls Diraca w t = 0.", true, direct);
+        }
+
         if (order == 0)
         {
             return Constant(direct, horizon);
         }
 
-        return Simulate(a, c, direct, horizon, step, unstable);
+        return Simulate(a, c, direct, horizon, step, unstable, impulse);
     }
 
     private static StepResponse Constant(double value, double horizon)
@@ -122,15 +141,22 @@ public sealed record StepResponse
         return (horizon, Math.Max(step, horizon / MaximumSteps), unstable);
     }
 
-    private static StepResponse Simulate(double[] a, double[] c, double direct, double horizon, double step, bool unstable)
+    private static StepResponse Simulate(double[] a, double[] c, double direct, double horizon, double step, bool unstable, bool impulse)
     {
         int n = a.Length - 1;
         int steps = (int)Math.Ceiling(horizon / step);
         step = horizon / steps;
         int every = Math.Max(1, steps / SampleCount);
         double[] x = new double[n];
+        double input = impulse ? 0 : 1;
+        double offset = impulse ? 0 : direct;
+        if (impulse)
+        {
+            x[n - 1] = 1;
+        }
+
         List<double> times = [0];
-        List<double> values = [direct];
+        List<double> values = [Output(x)];
         double[] k1 = new double[n], k2 = new double[n], k3 = new double[n], k4 = new double[n], tmp = new double[n];
         bool diverged = false;
 
@@ -163,7 +189,7 @@ public sealed record StepResponse
             }
         }
 
-        return new StepResponse([.. times], [.. values], step, diverged, null);
+        return new StepResponse([.. times], [.. values], step, diverged, null, impulse, impulse ? direct : 0);
 
         // x' = A x + B u with u = 1 (companion matrix, B = last unit vector).
         void Derivative(double[] state, double[] result)
@@ -173,7 +199,7 @@ public sealed record StepResponse
                 result[j] = state[j + 1];
             }
 
-            double last = 1;
+            double last = input;
             for (int j = 0; j < n; j++)
             {
                 last -= a[j] * state[j];
@@ -184,7 +210,7 @@ public sealed record StepResponse
 
         double Output(double[] state)
         {
-            double y = direct;
+            double y = offset;
             for (int j = 0; j < n; j++)
             {
                 y += c[j] * state[j];
