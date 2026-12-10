@@ -56,7 +56,7 @@ Później: zdjęcie zadania → schemat (AI, do poprawienia ręcznie) i kolejne 
 - **F25** Link do udostępnienia (schemat zakodowany w adresie, bez serwera).
 - **F26** Eksport rysunku (SVG, PNG) i rozwiązania (Markdown + LaTeX, druk do PDF).
 - **F27** Galeria przykładów (klasyczne zadania z podręczników).
-- **F28** Wersja Windows Forms (główny produkt, projekt na zajęcia z programowania obiektowego C#; okna w projektancie Visual Studio) z tym samym silnikiem: rysowanie, rozwiązanie krok po kroku, sprawdzanie kroków, zapis plików; strona Blazor zostaje jako dodatek (D16).
+- **F28** Wersja Windows Forms (główny produkt, projekt na zajęcia z programowania obiektowego C#; okna w projektancie Visual Studio) z tym samym silnikiem: rysowanie, rozwiązanie krok po kroku, sprawdzanie kroków, zapis plików; strona Blazor jest zamrożona (D17).
 
 ## 5. Poza wersją 1.0
 Konta i chmura, praca zespołowa na jednym schemacie, układy wielowymiarowe (MIMO), opóźnienia `e^(−sτ)`, układy nieliniowe i dyskretne, aplikacja mobilna (strona ma jednak działać na telefonie w trybie podglądu).

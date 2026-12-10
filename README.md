@@ -14,7 +14,7 @@
 - **Trzy niezależne metody**: przekształcenia, wzór Masona, równania (podstawianie, Cramer). Sprawdzają się nawzajem.
 - **„Sprawdź mój krok”**: przekształcasz sam, program mówi, czy dobrze, a jeśli nie: który sygnał się zmienił i czego zabrakło.
 - **Liczby**: transmitancja po podstawieniu wartości, bieguny i zera, stabilność, odpowiedź skokowa.
-- **Dwie wersje**: główny program **Windows Forms** (projekt na zajęcia z programowania obiektowego C#, okna w projektancie Visual Studio; kategoria WIN w planie) i strona w przeglądarce jako dodatek do udostępniania. Obie liczą tym samym silnikiem.
+- **Dwie wersje**: program **Windows Forms** (projekt na zajęcia z programowania obiektowego C#, okna w projektancie Visual Studio; kategoria WIN w planie) jest jedyną rozwijaną wersją. Strona w przeglądarce jest zamrożona (D17): działa, ale nie dostaje nowych funkcji. Obie liczą tym samym silnikiem.
 - Strona działa w przeglądarce, także offline, **bez serwera i bez AI**. AI tylko opcjonalnie: zdjęcie zadania → schemat do poprawienia.
 - Potem kolejne typy zadań: stabilność (Routh, Hurwitz), uchyb ustalony, odpowiedzi czasowe, charakterystyki Bodego, równania stanu, obwody RLC.
 

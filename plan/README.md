@@ -81,8 +81,8 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 
 ## Jak wybierany jest następny krok
 1. Bierzemy kroki `[ ]`, których wszystkie zależności „po:” są `[x]`.
-2. Spośród nich: najmniejszy kamień milowy, potem kategoria WIN (wersja Windows Forms jest główna, D16), potem kolejność kategorii (numer pliku), potem kolejność w pliku.
-3. `GO EDI` zawęża wybór do kategorii EDI. `GO EDI-014` wybiera dokładnie ten krok (jeśli zależności są zrobione).
+2. Spośród nich: najmniejszy kamień milowy, potem kategoria WIN (wersja Windows Forms jest jedyną rozwijaną, D16/D17), potem kolejność kategorii (numer pliku), potem kolejność w pliku.
+3. Kategorie WEB, EDI, SOL i DEP (wersja webowa, zamrożona w D17) nie wchodzą do kolejki; zależność od ich kroków uznajemy za spełnioną. `GO EDI` zawęża wybór do kategorii EDI (i ją odmraża). `GO EDI-014` wybiera dokładnie ten krok (jeśli zależności są zrobione).
 
 ## Zmiany planu (skrót, pełne zasady: AGENTS.md §6)
 - ID nigdy nie zmieniamy i nie używamy ponownie. Nowy krok dostaje następny wolny numer w kategorii.

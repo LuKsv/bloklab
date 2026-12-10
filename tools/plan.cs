@@ -526,8 +526,12 @@ sealed class Plan
     }
 
     /// <summary>Zwraca do <paramref name="count"/> kolejnych kroków, symulując wykonywanie ich po kolei.</summary>
+    // D17: wersja webowa jest zamrożona; jej kategorie nie trafiają do kolejki, chyba że poda się je wprost (np. GO EDI).
+    private static readonly HashSet<string> FrozenCategories = new(["WEB", "EDI", "SOL", "DEP"], StringComparer.Ordinal);
+
     public List<Step> Queue(string? categoryFilter, int count)
     {
+        var frozenIds = new HashSet<string>(Steps.Where(s => FrozenCategories.Contains(s.Category.Code)).Select(s => s.Id), StringComparer.Ordinal);
         var simulatedDone = new HashSet<string>(Steps.Where(s => s.Status == 'x').Select(s => s.Id), StringComparer.Ordinal);
         var result = new List<Step>();
         var ordered = Steps
@@ -542,8 +546,8 @@ sealed class Plan
             var next = ordered.FirstOrDefault(s =>
                 s.Status == ' '
                 && !simulatedDone.Contains(s.Id)
-                && (categoryFilter is null || s.Category.Code == categoryFilter)
-                && s.Deps.All(simulatedDone.Contains));
+                && (categoryFilter is null ? !FrozenCategories.Contains(s.Category.Code) : s.Category.Code == categoryFilter)
+                && s.Deps.All(dep => simulatedDone.Contains(dep) || (categoryFilter is null && frozenIds.Contains(dep))));
             if (next is null)
             {
                 break;

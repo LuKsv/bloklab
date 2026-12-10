@@ -79,3 +79,9 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Dlaczego:** decyzja użytkownika; prowadzący nie podał wymagań, ale projekt ma pasować do przedmiotu (klasy, dziedziczenie, interfejsy, zdarzenia, projektant).
 - **Konsekwencje:** płótno ze schematem pozostaje własną kontrolką rysowaną w GDI+ (projektant pokazuje je tylko jako prostokąt). Dokument docs/OOP.md wskazuje miejsca w kodzie dla każdego pojęcia obiektowego. Silnik (`Algebra`, `Engine`, `Editing`) bez zmian.
 - **Odrzucone:** zostawienie weba jako głównej wersji; przepisanie całego programu tylko na kontrolki z projektanta (płótno i wzory wymagają rysowania w kodzie).
+
+## D17 (2026-12-10) Wersja webowa zamrożona, wszystko w aplikacji Windows Forms
+- **Wybór:** od teraz rozwijamy tylko program Windows Forms w Visual Studio (D16 zastąpiona). Strona Blazor zostaje w repozytorium i jej testy mają przechodzić, ale nie dostaje nowych funkcji; kategorie WEB, EDI, SOL i DEP nie wchodzą do kolejki GO (narzędzie `plan.cs` je pomija, a zależności od nich uznaje za spełnione). Kroki z innych kategorii, które opisują stronę (np. IO, QA, RED), robimy dla Forms; gdy brakuje odpowiednika, dopisujemy krok WIN.
+- **Dlaczego:** decyzja użytkownika: projekt na programowanie obiektowe w C# ma być aplikacją okienkową, pokazywaną w projektancie formularzy; strona nie jest już potrzebna.
+- **Konsekwencje:** logika wspólna (`Algebra`, `Engine`, `Editing`) zostaje bez zmian i nadal ma testy. Nowe funkcje edytora i panelu rozwiązania powstają w `BlokLab.WinForms`. Wdrożenie strony (DEP) wstrzymane.
+- **Odrzucone:** usunięcie strony z repozytorium (traci się działający kod i testy, a nic to nie daje).
