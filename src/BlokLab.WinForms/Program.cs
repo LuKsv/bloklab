@@ -46,7 +46,8 @@ internal static class Program
             }
         }
 
-        using MainForm form = new(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser()) { UserName = user };
+        using MainForm form = new(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser(), Files.RecentFilesStore.ForCurrentUser(), Files.AutosaveStore.ForCurrentUser()) { UserName = user };
+        form.ConfirmUnsaved = form.AskAboutUnsavedChanges;
         Application.Run(form);
     }
 }

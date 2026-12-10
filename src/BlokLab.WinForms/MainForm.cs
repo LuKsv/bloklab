@@ -41,7 +41,7 @@ public sealed partial class MainForm : Form
     /// A window with a custom source of the Windows theme setting (for tests); with <paramref name="settings"/> it starts
     /// as it was left and saves its layout when it closes.
     /// </summary>
-    public MainForm(Func<bool> systemPrefersDark, WindowSettingsStore? settings = null)
+    public MainForm(Func<bool> systemPrefersDark, WindowSettingsStore? settings = null, Files.RecentFilesStore? recent = null, Files.AutosaveStore? autosave = null)
     {
         _systemPrefersDark = systemPrefersDark;
         _settings = settings;
@@ -110,6 +110,7 @@ public sealed partial class MainForm : Form
         Shortcuts = CreateShortcuts();
         Canvas.Notice += (_, message) => ShowNotice(message);
         Editor.Changed += OnEditorChanged;
+        InitFiles(recent, autosave);
         UpdateFromEditor();
         if (_settings?.Load() is { } saved)
         {
@@ -690,6 +691,12 @@ public sealed partial class MainForm : Form
 
     private void NewDiagram()
     {
+        if (!ConfirmDiscard())
+        {
+            return;
+        }
+
+        CurrentPath = null;
         if (!Editor.Diagram.Elements.IsEmpty || !string.IsNullOrWhiteSpace(Editor.Diagram.Title))
         {
             Editor.Load(Diagram.Empty, Ui.EditorHistoryNewDescription);
@@ -728,7 +735,8 @@ public sealed partial class MainForm : Form
     {
         Diagram diagram = Editor.Diagram;
         string title = diagram.Title.Trim();
-        Text = title.Length == 0 ? Ui.AppName : string.Format(Ui.WindowTitleWithDiagram, title);
+        string window = title.Length == 0 ? Ui.AppName : string.Format(Ui.WindowTitleWithDiagram, title);
+        Text = CurrentPath is null ? window : string.Format(Ui.WindowTitleWithFile, Path.GetFileName(CurrentPath), window);
 
         foreach (PaletteTool tool in PaletteTools)
         {
@@ -789,9 +797,15 @@ public sealed partial class MainForm : Form
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
+        if (!e.Cancel && !ConfirmDiscard())
+        {
+            e.Cancel = true;
+        }
+
         if (!e.Cancel)
         {
             _settings?.Save(CurrentSettings());
+            _autosave?.Clear();
         }
     }
 
@@ -801,6 +815,7 @@ public sealed partial class MainForm : Form
         {
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             Editor.Changed -= OnEditorChanged;
+            _autosaveTimer?.Dispose();
             Icon?.Dispose();
         }
 

@@ -67,7 +67,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: zakładka Liczbowo: wartości parametrów, bieguny i zera (mapa), odpowiedź skokowa z miarami, wykresy rysowane w `OnPaint`.
   Gotowe, gdy: testy przeliczania współrzędnych wykresu; Sprawdź: wykres odpowiedzi skokowej dla przykładu.
 
-- [ ] **WIN-016** Zapis i odczyt plików — M7 — po: WIN-011, MOD-010, DSL-007
+- [x] **WIN-016** Zapis i odczyt plików — M7 — po: WIN-011, MOD-010, DSL-007
   Zrób: Plik: Nowy, Otwórz, Zapisz, Zapisz jako (`.json` i `.blok`), autozapis, ostatnio otwierane, pytanie o niezapisane zmiany.
   Gotowe, gdy: testy zapisu i odczytu; Sprawdź: zapis, zamknięcie, otwarcie.
 

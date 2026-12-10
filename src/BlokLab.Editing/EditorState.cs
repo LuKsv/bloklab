@@ -63,6 +63,21 @@ public sealed class EditorState(EditorTexts texts)
     /// <summary>Whether the diagram differs from the last opened one (or from the empty start), so opening another would lose work.</summary>
     public bool IsModified => (!ReferenceEquals(Diagram, _cleanDiagram) && !Diagram.Elements.IsEmpty) || _slots.Count != _cleanVersionCount;
 
+    /// <summary>Remembers that the document as it is now is kept in a file, so <see cref="IsModified"/> is false until the next change.</summary>
+    public void MarkSaved()
+    {
+        SaveActiveVersion();
+        _cleanDiagram = Diagram;
+        _cleanVersionCount = _slots.Count;
+    }
+
+    /// <summary>Remembers that the document is not kept anywhere (e.g. restored from the autosave), so <see cref="IsModified"/> is true.</summary>
+    public void MarkModified()
+    {
+        _cleanDiagram = Diagram.Empty;
+        _cleanVersionCount = -1;
+    }
+
     /// <summary>Opens <paramref name="diagram"/> in place of the current one; the change can be undone.</summary>
     /// <param name="diagram">Diagram to open.</param>
     /// <param name="description">Short description for the undo history.</param>

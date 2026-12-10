@@ -527,4 +527,25 @@ public static class Ui
     public const string SettingsReset = "Przywróć domyślne";
     public const string SettingsSumFilledHint = "Koło podzielone na ćwiartki; przy wejściu ujemnym zaczernione pole (bez znaków + i −).";
     public const string SettingsClose = "Zamknij";
+
+    // Files: open, save, recent files and the autosave (WIN-016).
+    public const string MenuOpen = "&Otwórz…";
+    public const string MenuSave = "&Zapisz";
+    public const string MenuSaveAs = "Zapisz &jako…";
+    public const string MenuRecent = "Ostatnio otwierane";
+    public const string MenuRecentEmpty = "(brak)";
+    public const string FileFilter = "Schematy BlokLab (*.json)|*.json|Tekst BlokScript (*.blok)|*.blok|Wszystkie pliki|*.*";
+    public const string FileOpenTitle = "Otwórz schemat";
+    public const string FileSaveTitle = "Zapisz schemat";
+    public const string FileScriptErrors = "Plik BlokScript ma błąd: {0}";
+    public const string FileWrongFormat = "To nie jest plik schematu BlokLab. Wybierz plik .json zapisany w BlokLab albo tekst .blok.";
+    public const string FileCannotRead = "Nie udało się odczytać pliku. Sprawdź, czy istnieje i czy nie jest otwarty w innym programie.";
+    public const string FileCannotWrite = "Nie udało się zapisać pliku. Wybierz inny folder albo sprawdź, czy dysk nie jest pełny.";
+    public const string FileOpened = "Otwarto: {0}";
+    public const string FileSaved = "Zapisano: {0}";
+    public const string FileHistoryOpen = "Otwórz plik: {0}";
+    public const string FileUnsavedQuestion = "Schemat ma niezapisane zmiany. Zapisać je przed dalszą pracą?";
+    public const string FileUnsavedTitle = "Niezapisane zmiany";
+    public const string AutosaveRestored = "Przywrócono ostatni schemat";
+    public const string WindowTitleWithFile = "{0} · {1}";
 }

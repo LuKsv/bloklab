@@ -1,0 +1,76 @@
+using System.Text;
+using System.Text.Json;
+using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.Script;
+
+namespace BlokLab.WinForms.Files;
+
+/// <summary>
+/// Reads and writes documents: <c>.json</c> keeps every version (the diagram format of docs/FORMAT.md), <c>.blok</c> is the
+/// BlokScript text of the version being edited. Problems come back as Polish messages, never as exceptions.
+/// </summary>
+public static class DocumentFiles
+{
+    /// <summary>The extension of the JSON format.</summary>
+    public const string JsonExtension = ".json";
+
+    /// <summary>The extension of BlokScript.</summary>
+    public const string ScriptExtension = ".blok";
+
+    /// <summary>Whether <paramref name="path"/> is a BlokScript file.</summary>
+    public static bool IsScript(string path) => string.Equals(Path.GetExtension(path), ScriptExtension, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Reads the file; a missing, damaged, wrong or newer file gives a message.</summary>
+    public static DocumentReadResult Read(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        try
+        {
+            string text = File.ReadAllText(path, Encoding.UTF8);
+            if (IsScript(path))
+            {
+                BlokScriptParseResult parsed = BlokScriptParser.ParseWithDiagnostics(text);
+                return parsed.Diagram is { } diagram
+                    ? new DocumentReadResult(Document.Of(diagram), null)
+                    : new DocumentReadResult(null, string.Format(Ui.FileScriptErrors, parsed.Errors[0].Message));
+            }
+
+            return new DocumentReadResult(DocumentJson.Deserialize(text), null);
+        }
+        catch (FormatException e)
+        {
+            return new DocumentReadResult(null, e.Message);
+        }
+        catch (Exception e) when (e is JsonException or NotSupportedException or InvalidOperationException)
+        {
+            return new DocumentReadResult(null, Ui.FileWrongFormat);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return new DocumentReadResult(null, Ui.FileCannotRead);
+        }
+    }
+
+    /// <summary>Writes the document; returns null on success or a message when the file cannot be written.</summary>
+    public static string? Write(string path, Document document)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentNullException.ThrowIfNull(document);
+        try
+        {
+            string text = IsScript(path) ? BlokScriptPrinter.Print(document.Active.Diagram) : DocumentJson.Serialize(document);
+            string? directory = Path.GetDirectoryName(Path.GetFullPath(path));
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            File.WriteAllText(path, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            return null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return Ui.FileCannotWrite;
+        }
+    }
+}
