@@ -173,7 +173,20 @@ public static class Ui
     public const string SolutionResultWithValues = "Po podstawieniu wartości";
     public const string SolutionSingular = "Układ osobliwy: Δ = 0 (pętla algebraiczna bez dynamiki), więc transmitancja nie istnieje. Sprawdź znaki w sumatorach i wartości bloków w pętli.";
     public const string SolutionResultVerified = "Wynik sprawdzony dwiema metodami: wzorem Masona i równaniami (Cramer).";
-    public const string SolutionStepsComingSoon = "Rozwiązanie przez przekształcenia schematu (z rysunkiem po każdym kroku) pojawi się w kolejnej wersji. Do tego czasu zobacz zakładki „Mason” i „Równania”.";
+    /// <summary>Heading of one step card.</summary>
+    public const string SolutionStepCardTitle = "Krok {0} · {1}";
+
+    /// <summary>Heading of the steps of one input and output, when there are several.</summary>
+    public const string SolutionStepsPair = "Kroki dla pary {0}";
+
+    /// <summary>Shown instead of the steps for a singular system.</summary>
+    public const string SolutionStepsSingular = "Dla tej pary nie ma kroków: układ jest osobliwy.";
+
+    /// <summary>Name of the list with the formulas of the substitute blocks.</summary>
+    public const string SolutionLegendLabel = "Legenda: wzory bloków zastępczych";
+
+    /// <summary>Name of the picture of the diagram in a step card.</summary>
+    public const string MiniDiagramLabel = "Miniatura schematu";
     public const string SolutionEquationsPair = "Równania dla pary {0}";
     public const string SolutionCramerSummary = "Wzory Cramera (macierz układu równań)";
     public const string EditorSolutionOutdated = "Schemat się zmienił: rozwiąż ponownie.";

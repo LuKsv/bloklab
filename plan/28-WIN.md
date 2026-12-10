@@ -51,7 +51,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: `dotnet publish` jednoplikowy, samodzielny (self-contained, win-x64), zadanie CI wrzuca go jako artefakt, krótka sekcja w docs/DEV.md i README o uruchomieniu (z podaniem, że wymaga Windows).
   Gotowe, gdy: plik .exe uruchamia się na czystym Windows bez instalowania .NET; Sprawdź: uruchom .exe, narysuj i rozwiąż schemat.
 
-- [ ] **WIN-012** Krok po kroku z rysunkiem po każdym kroku — M4 — po: WIN-010, RED-026, RED-020
+- [x] **WIN-012** Krok po kroku z rysunkiem po każdym kroku — M4 — po: WIN-010, RED-026, RED-020
   Zrób: zakładka Krok po kroku: karta kroku (nazwa reguły, wzór ogólny → podstawienie → wynik) i miniatura schematu po zmianie (ten sam `DiagramCanvas` w trybie tylko do odczytu).
   Gotowe, gdy: kroki wszystkich przykładów się wyświetlają; Sprawdź: przykład z przeniesieniem węzła.
 

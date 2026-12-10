@@ -5,7 +5,7 @@ namespace BlokLab.WinForms.Controls;
 /// website), and grows to fit them. A child wider than the column (a long formula) keeps its width, so a scrolling
 /// parent can show it.
 /// </summary>
-public sealed class StackPanel : Panel
+public class StackPanel : Panel
 {
     /// <summary>An empty column.</summary>
     public StackPanel()
@@ -37,6 +37,7 @@ public sealed class StackPanel : Panel
             {
                 ResultCard card => (available, card.Arrange(available)),
                 StackPanel stack => (available, stack.Arrange(available)),
+                Canvas.DiagramCanvas { ReadOnly: true } thumbnail => (available, thumbnail.ThumbnailHeight(available)),
                 Formulas.MathView math => (Math.Max(1, math.GetPreferredSize(Size.Empty).Width), math.GetPreferredSize(Size.Empty).Height),
                 _ => (available, child.GetPreferredSize(new Size(available, 0)).Height),
             };

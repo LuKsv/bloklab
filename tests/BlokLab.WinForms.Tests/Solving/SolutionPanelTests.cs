@@ -3,6 +3,8 @@ using BlokLab.Algebra.Display;
 using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.SignalFlow;
+using BlokLab.Engine.Solutions;
+using BlokLab.WinForms.Canvas;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Examples;
 using BlokLab.WinForms.Formulas;
@@ -113,14 +115,56 @@ public class SolutionPanelTests
         Assert.Contains(form.Solutions.Transfers[0].Equations.Title, texts);
     }
 
-    [Fact]
-    public void StepsTab_SaysItComesLater()
+    [Theory]
+    [MemberData(nameof(Examples))]
+    public void StepsTab_ShowsACardWithAThumbnailForEveryStep(string example)
     {
-        using MainForm form = Solved("01-pojedyncza-petla.blok");
+        using MainForm form = Solved(example);
 
         form.Solutions.Show(SolutionTab.Steps);
 
-        Assert.Contains(Ui.SolutionStepsComingSoon, form.SolutionPanel.Texts);
+        SolutionStep[] steps = [.. form.Solutions.Transfers.SelectMany(t => t.Reduction?.Steps ?? [])];
+        StepCard[] cards = [.. form.SolutionPanel.Content.Controls.OfType<StepCard>()];
+        Assert.Equal(steps.Select(s => s.Number), cards.Select(c => c.Step.Number));
+        Assert.All(cards, card =>
+        {
+            Assert.Contains(string.Format(Ui.SolutionStepCardTitle, card.Step.Number, card.Step.Title), form.SolutionPanel.Texts);
+            DiagramCanvas thumbnail = Assert.IsType<DiagramCanvas>(card.Thumbnail);
+            Assert.True(thumbnail.ReadOnly);
+            Assert.Same(card.Step.Snapshot, thumbnail.Editor.Diagram);
+        });
+    }
+
+    [Fact]
+    public void StepCard_MarksNewAndChangedElements_AndFollowsTheSumStyle()
+    {
+        using MainForm form = Solved("07-ogata-zazebione.blok");
+        form.SumStyle = SumStyle.FilledField;
+
+        form.Solutions.Show(SolutionTab.Steps);
+
+        StepCard card = form.SolutionPanel.Content.Controls.OfType<StepCard>().Skip(1).First();
+        Assert.Equal([HighlightStyle.New, HighlightStyle.Affected], card.Thumbnail!.FixedHighlights.Select(h => h.Style));
+        Assert.Equal(SumStyle.FilledField, card.Thumbnail.SumStyle);
+        form.SumStyle = SumStyle.Signs;
+        Assert.Equal(SumStyle.Signs, card.Thumbnail.SumStyle);
+    }
+
+    [Fact]
+    public void Thumbnail_IgnoresTheMouse()
+    {
+        using MainForm form = Solved("01-pojedyncza-petla.blok");
+        form.Solutions.Show(SolutionTab.Steps);
+        DiagramCanvas thumbnail = form.SolutionPanel.Content.Controls.OfType<StepCard>().First().Thumbnail!;
+        thumbnail.Size = new Size(400, 200);
+        Element block = thumbnail.Editor.Diagram.Elements.First(e => e is BlockElement);
+        PointF at = thumbnail.GridToScreen(block.Position.X + 1, block.Position.Y + 1);
+
+        thumbnail.PointerDown(Point.Round(at), shift: false);
+
+        Assert.Empty(thumbnail.Editor.Selection);
+        Assert.False(thumbnail.DoubleClickAt(Point.Round(at)));
+        Assert.False(thumbnail.TabStop);
     }
 
     [Fact]

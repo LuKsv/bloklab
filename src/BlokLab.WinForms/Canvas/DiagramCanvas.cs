@@ -323,6 +323,11 @@ public sealed class DiagramCanvas : Control, IThemed
     /// <summary>The mouse button went down at <paramref name="point"/> (also used by tests instead of real mouse messages).</summary>
     internal void PointerDown(Point point, bool shift)
     {
+        if (ReadOnly)
+        {
+            return;
+        }
+
         _pointer = point;
         _gestureStart = point;
         if (Editor.Tool != EditorTool.Select)
@@ -589,6 +594,44 @@ public sealed class DiagramCanvas : Control, IThemed
         AllowDrop = true;
     }
 
+    private bool _readOnly;
+
+    /// <summary>
+    /// A picture only, as the thumbnail of a solution step: no grid, ports or loose ends, the mouse and the keyboard
+    /// change nothing and the diagram is fitted again whenever the size changes.
+    /// </summary>
+    [System.ComponentModel.DefaultValue(false)]
+    public bool ReadOnly
+    {
+        get => _readOnly;
+        set
+        {
+            _readOnly = value;
+            TabStop = !value;
+            AllowDrop = !value;
+            FitToView();
+            Invalidate();
+        }
+    }
+
+    /// <summary>Marks that stay on the picture (the new and changed elements of a step), before those of the editor.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public IReadOnlyList<DiagramHighlight> FixedHighlights { get; set; } = [];
+
+    /// <summary>The height a thumbnail needs for <paramref name="width"/> pixels: the shape of the diagram, within limits.</summary>
+    public int ThumbnailHeight(int width)
+    {
+        GridRectangle bounds = DiagramBounds.GetBounds(Editor.Diagram);
+        double shape = (bounds.Height + 2d) / Math.Max(1, bounds.Width + 2);
+        return Math.Clamp((int)Math.Ceiling(width * shape), LogicalToDeviceUnits(90), LogicalToDeviceUnits(260));
+    }
+
+    /// <inheritdoc/>
+    public override Size GetPreferredSize(Size proposedSize) =>
+        ReadOnly && proposedSize.Width > 0
+            ? new Size(proposedSize.Width, ThumbnailHeight(proposedSize.Width))
+            : base.GetPreferredSize(proposedSize);
+
     /// <summary>The element that would be placed where the cursor is (the ghost), or null.</summary>
     public Element? Preview => _previewPosition is GridPoint position ? Editor.CreatePreviewElement(position) : null;
 
@@ -791,7 +834,7 @@ public sealed class DiagramCanvas : Control, IThemed
     protected override void OnSizeChanged(EventArgs e)
     {
         base.OnSizeChanged(e);
-        if (!_fitted)
+        if (!_fitted || ReadOnly)
         {
             FitToView();
         }
@@ -807,12 +850,21 @@ public sealed class DiagramCanvas : Control, IThemed
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         base.OnMouseWheel(e);
-        ZoomAt(e.Delta, e.Location);
+        if (!ReadOnly)
+        {
+            // Over a thumbnail the wheel scrolls the solution instead.
+            ZoomAt(e.Delta, e.Location);
+        }
     }
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        if (ReadOnly)
+        {
+            return;
+        }
+
         CommitOrCloseBlockEdit();
         Focus();
         if (e.Button == MouseButtons.Middle || (e.Button == MouseButtons.Left && (_spaceDown || Editor.Tool == EditorTool.Pan)))
@@ -837,7 +889,7 @@ public sealed class DiagramCanvas : Control, IThemed
 
     /// <summary>A double click at <paramref name="point"/>: opens the edit box of the block there (tests call it directly).</summary>
     internal bool DoubleClickAt(Point point) =>
-        Editor.Tool == EditorTool.Select && HitTest(point) is CanvasHit.Element element && BeginBlockEdit(element.ElementId);
+        !ReadOnly && Editor.Tool == EditorTool.Select && HitTest(point) is CanvasHit.Element element && BeginBlockEdit(element.ElementId);
 
     // A click on the canvas commits the open edit box (as leaving the field on the website); a wrong text is dropped.
     private void CommitOrCloseBlockEdit()
@@ -851,6 +903,11 @@ public sealed class DiagramCanvas : Control, IThemed
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        if (ReadOnly)
+        {
+            return;
+        }
+
         if (_panFrom is { } from)
         {
             PanBy(e.X - from.X, e.Y - from.Y);
@@ -1119,7 +1176,11 @@ public sealed class DiagramCanvas : Control, IThemed
     {
         ArgumentNullException.ThrowIfNull(g);
         float scale = (float)View.Transform.Scale;
-        DrawGrid(g, scale);
+        if (!ReadOnly)
+        {
+            DrawGrid(g, scale);
+        }
+
         Diagram diagram = Editor.Diagram;
         if (diagram.Elements.IsEmpty)
         {
@@ -1147,6 +1208,11 @@ public sealed class DiagramCanvas : Control, IThemed
         foreach (Element element in diagram.Elements)
         {
             DrawElement(g, diagram, element, scale, Editor.Selection.Contains(element.Id));
+        }
+
+        if (ReadOnly)
+        {
+            return;
         }
 
         DrawStubs(g, Stubs, scale);
@@ -1353,7 +1419,7 @@ public sealed class DiagramCanvas : Control, IThemed
     // The first highlight (from the solution panel) that contains the element or wire, or null.
     private HighlightStyle? HighlightOf(string id, bool wires)
     {
-        foreach (DiagramHighlight highlight in Editor.Highlights)
+        foreach (DiagramHighlight highlight in FixedHighlights.Concat(Editor.Highlights))
         {
             if ((wires ? highlight.WireIds : highlight.ElementIds).Contains(id))
             {
@@ -1468,7 +1534,11 @@ public sealed class DiagramCanvas : Control, IThemed
             }
         }
 
-        DrawPorts(g, diagram, element, scale);
+        if (!ReadOnly)
+        {
+            DrawPorts(g, diagram, element, scale);
+        }
+
         if (element is SumElement signs)
         {
             DrawSumSigns(g, signs, scale);

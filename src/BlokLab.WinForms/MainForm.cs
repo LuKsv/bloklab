@@ -227,6 +227,7 @@ public sealed partial class MainForm : Form
         set
         {
             Canvas.SumStyle = value;
+            SolutionPanel.SumStyle = value;
             foreach (ToolStripMenuItem item in SumStyleMenuItems)
             {
                 item.Checked = item.Tag is SumStyle style && style == value;

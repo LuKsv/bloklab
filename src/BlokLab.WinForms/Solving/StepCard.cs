@@ -1,0 +1,106 @@
+using BlokLab.Algebra.Display;
+using BlokLab.Editing;
+using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Solutions;
+using BlokLab.WinForms.Canvas;
+using BlokLab.WinForms.Controls;
+using BlokLab.WinForms.Formulas;
+using BlokLab.WinForms.Theming;
+
+namespace BlokLab.WinForms.Solving;
+
+/// <summary>
+/// One step of the solution (the twin of the website's <c>StepCards.razor</c>): the name of the rule, its description,
+/// the formulas and a picture of the diagram after the step, with new and changed elements marked.
+/// </summary>
+public sealed class StepCard : StackPanel, IThemed
+{
+    private Color _border = Theme.Light.Border;
+
+    /// <summary>A card for <paramref name="step"/>; <paramref name="copy"/> puts formulas on the clipboard.</summary>
+    public StepCard(SolutionStep step, Func<string, bool> copy, SumStyle sumStyle)
+    {
+        Step = step ?? throw new ArgumentNullException(nameof(step));
+        ArgumentNullException.ThrowIfNull(copy);
+        string title = string.Format(Ui.SolutionStepCardTitle, step.Number, step.Title);
+        AccessibleName = title;
+        AccessibleRole = AccessibleRole.ListItem;
+        Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3)));
+        SetStyle(ControlStyles.ResizeRedraw | ControlStyles.OptimizedDoubleBuffer, true);
+
+        Controls.Add(new WrapLabel(title) { Tag = "strong" });
+        var body = new RichTextView { Content = step.Body, AccessibleName = title };
+        body.ReferenceHover += (_, e) => ReferenceHover?.Invoke(this, e);
+        Controls.Add(body);
+        foreach (MathNode formula in step.Formulas)
+        {
+            Controls.Add(Formula(formula, copy, block: true));
+        }
+
+        if (step.Snapshot is Diagram snapshot)
+        {
+            var picture = new EditorState(Ui.EditorTexts);
+            picture.Load(snapshot, title);
+            Thumbnail = new DiagramCanvas(picture)
+            {
+                ReadOnly = true,
+                SumStyle = sumStyle,
+                AccessibleName = Ui.MiniDiagramLabel,
+                // New elements green, changed ones amber; removed ones are not in the diagram after the step.
+                FixedHighlights =
+                [
+                    new DiagramHighlight([.. step.Highlights.Added], [], HighlightStyle.New),
+                    new DiagramHighlight([.. step.Highlights.Changed], [], HighlightStyle.Affected),
+                ],
+            };
+            Controls.Add(Thumbnail);
+            foreach (MathNode definition in step.Legend)
+            {
+                MathView line = Formula(definition, copy, block: false);
+                line.AccessibleDescription = Ui.SolutionLegendLabel;
+                Controls.Add(line);
+            }
+        }
+    }
+
+    /// <summary>The step shown.</summary>
+    public SolutionStep Step { get; }
+
+    /// <summary>The picture of the diagram after the step, or null when the step has none.</summary>
+    public DiagramCanvas? Thumbnail { get; }
+
+    /// <summary>How summing junctions are drawn in the picture.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public SumStyle SumStyle
+    {
+        set
+        {
+            if (Thumbnail is not null)
+            {
+                Thumbnail.SumStyle = value;
+            }
+        }
+    }
+
+    /// <summary>The mouse entered or left a name of an element in the description.</summary>
+    public event EventHandler<ReferenceHoverEventArgs>? ReferenceHover;
+
+    /// <inheritdoc/>
+    public void ApplyTheme(ThemePalette palette)
+    {
+        ArgumentNullException.ThrowIfNull(palette);
+        _border = palette.Border;
+        Invalidate();
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnPaint(e);
+        using var pen = new Pen(_border);
+        e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+    }
+
+    private static MathView Formula(MathNode node, Func<string, bool> copy, bool block) =>
+        new(copy) { Node = node, Block = block, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
+}

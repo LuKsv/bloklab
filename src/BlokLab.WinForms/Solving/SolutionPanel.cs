@@ -5,6 +5,7 @@ using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Engine.Solutions;
+using BlokLab.WinForms.Canvas;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Formulas;
 using BlokLab.WinForms.Theming;
@@ -41,6 +42,7 @@ public sealed class SolutionPanel : Panel, IThemed
     private string? _blockedReason;
     private ImmutableArray<Issue> _errors = [];
     private (bool Outdated, string? Blocked) _shown;
+    private SumStyle _sumStyle = SumStyle.Signs;
 
     /// <summary>A panel showing <paramref name="solutions"/> of <paramref name="editor"/>; <paramref name="copy"/> puts formulas on the clipboard.</summary>
     public SolutionPanel(EditorState editor, SolutionState solutions, Func<string, bool> copy)
@@ -58,6 +60,21 @@ public sealed class SolutionPanel : Panel, IThemed
         Solutions.Changed += (_, _) => Rebuild();
         _editor.Changed += OnEditorChanged;
         Rebuild();
+    }
+
+    /// <summary>How summing junctions are drawn in the thumbnails of the steps (as on the canvas).</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public SumStyle SumStyle
+    {
+        get => _sumStyle;
+        set
+        {
+            _sumStyle = value;
+            foreach (StepCard card in _content.Controls.OfType<StepCard>())
+            {
+                card.SumStyle = value;
+            }
+        }
     }
 
     /// <summary>The results shown.</summary>
@@ -150,7 +167,11 @@ public sealed class SolutionPanel : Panel, IThemed
                     AddResult(content);
                     break;
                 case SolutionTab.Steps:
-                    Add(content, new WrapLabel(Ui.SolutionStepsComingSoon) { Tag = Muted });
+                    foreach (TransferSolutions transfer in Solutions.Transfers)
+                    {
+                        AddSteps(content, transfer);
+                    }
+
                     break;
                 case SolutionTab.Mason:
                     foreach (TransferSolutions transfer in Solutions.Transfers)
@@ -273,6 +294,35 @@ public sealed class SolutionPanel : Panel, IThemed
         }
 
         Add(content, new WrapLabel(Ui.SolutionResultVerified) { Tag = Muted });
+    }
+
+    // StepCards.razor: a card for every step of the transformation of the diagram, then the result and the warnings.
+    private void AddSteps(StackPanel content, TransferSolutions transfer)
+    {
+        if (Solutions.Transfers.Length > 1)
+        {
+            Add(content, new WrapLabel(string.Format(Ui.SolutionStepsPair, Pair(transfer.OutputName, transfer.InputName))) { Tag = Strong, Font = new Font(Theme.UiFontFamily, 10F, FontStyle.Bold) });
+        }
+
+        if (transfer.Reduction is not Solution reduction)
+        {
+            Add(content, new WrapLabel(Ui.SolutionStepsSingular) { Tag = Muted });
+            return;
+        }
+
+        foreach (SolutionStep step in reduction.Steps)
+        {
+            var card = new StepCard(step, _copy, _sumStyle);
+            card.ReferenceHover += (_, e) => _editor.HighlightReference(e.ElementIds);
+            Add(content, card);
+        }
+
+        Add(content, new WrapLabel(Ui.SolutionResultTitle) { Tag = Strong });
+        Add(content, Formula(reduction.Result, block: true));
+        foreach (string warning in reduction.Warnings)
+        {
+            Add(content, new WrapLabel(warning));
+        }
     }
 
     // MasonView.razor: paths, loops, non-touching sets, Δ, Δₖ and the result; paths and loops light up on the canvas.
