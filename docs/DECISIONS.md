@@ -69,7 +69,13 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Odrzucone:** pokazanie znajomym już teraz; odłożenie tagu do czasu zakładki „Krok po kroku”.
 
 ## D15 (2026-12-10) Konta w wersji Windows Forms są tylko lokalne
-- **Wybór:** pierwsze okno wersji Forms to logowanie lub założenie konta (jak na zajęciach), ale konta leżą wyłącznie na tym komputerze (`%AppData%\BlokLabccounts.json`): login, sól i skrót hasła PBKDF2-SHA256; żadnych danych nie wysyłamy przez sieć. Po zalogowaniu wybór działu (schematy blokowe, układy mechaniczne i elektryczne, charakterystyki), potem okno główne. Okna startowe powstają w projektancie formularzy Visual Studio (pliki `*.Designer.cs`).
+- **Wybór:** pierwsze okno wersji Forms to logowanie lub założenie konta (jak na zajęciach), ale konta leżą wyłącznie na tym komputerze (`%AppData%\BlokLab\accounts.json`): login, sól i skrót hasła PBKDF2-SHA256; żadnych danych nie wysyłamy przez sieć. Po zalogowaniu wybór działu (schematy blokowe, układy mechaniczne i elektryczne, charakterystyki), potem okno główne. Okna startowe powstają w projektancie formularzy Visual Studio (pliki `*.Designer.cs`).
 - **Dlaczego:** użytkownik chce zakładać konto na początku programu i mieć formularze edytowalne w projektancie jak na zajęciach. Bez serwera nie ma gdzie trzymać wspólnych kont, a AGENTS.md zabrania wysyłania danych użytkownika bez decyzji.
 - **Konsekwencje:** konto nie chroni przed osobą, która ma dostęp do plików komputera; to identyfikacja, nie zabezpieczenie. Strona (Blazor) zostaje bez kont. Konta „w chmurze” wymagałyby serwera i osobnej decyzji.
 - **Odrzucone:** konta na serwerze (brak serwera, koszty, ochrona danych); hasło zapisane jawnie lub zwykłym skrótem bez soli.
+
+## D16 (2026-12-10) Główny produkt: Windows Forms w Visual Studio, web później
+- **Wybór:** BlokLab to projekt na zajęcia z programowania obiektowego w C#, więc głównym produktem jest program Windows Forms (`BlokLab.WinForms`), pisany i oglądany w Visual Studio 2026 z projektantem formularzy: każde okno ma plik `*.Designer.cs`, całe okno główne poza płótnem też. Wersja webowa (Blazor) zostaje i działa, ale nowe funkcje trafiają najpierw do Forms; web nadrabia później jako dodatek. Narzędzie planu (`plan.cs`) w obrębie kamienia milowego wybiera najpierw kroki WIN.
+- **Dlaczego:** decyzja użytkownika; prowadzący nie podał wymagań, ale projekt ma pasować do przedmiotu (klasy, dziedziczenie, interfejsy, zdarzenia, projektant).
+- **Konsekwencje:** płótno ze schematem pozostaje własną kontrolką rysowaną w GDI+ (projektant pokazuje je tylko jako prostokąt). Dokument docs/OOP.md wskazuje miejsca w kodzie dla każdego pojęcia obiektowego. Silnik (`Algebra`, `Engine`, `Editing`) bez zmian.
+- **Odrzucone:** zostawienie weba jako głównej wersji; przepisanie całego programu tylko na kontrolki z projektanta (płótno i wzory wymagają rysowania w kodzie).

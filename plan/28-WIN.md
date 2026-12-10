@@ -2,7 +2,8 @@
 
 Cel: drugi interfejs do tego samego silnika, zbudowany w Windows Forms (tak jak na zajęciach: formularz, kontrolki, rysowanie w `OnPaint`). Strona Blazor zostaje do udostępniania; obie wersje używają `Algebra`, `Engine` i wspólnego rdzenia edytora `BlokLab.Editing`.
 Decyzja: docs/DECISIONS.md (D10). Projekt `src/BlokLab.WinForms` budujemy na Windows (net10.0-windows); logikę, którą da się sprawdzić bez okna, testujemy jak zwykle.
-Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wyboru: najpierw kroki edytora webowego z tego samego kamienia, potem WIN.
+Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja Forms jest główna i w obrębie kamienia kroki WIN idą przed pozostałymi.
+**Projektant (D16):** każde okno ma plik `*.Designer.cs` (AGENTS.md §4), tak żeby dało się je otworzyć i edytować w Visual Studio.
 **Wygląd (D11):** wersja Forms jest bliźniakiem strony i ma wyglądać nowocześnie. Każdy krok z interfejsem robi się według docs/UX.md §9 (wspólne tokeny, czcionki, ikony, napisy) i przechodzi listę kontrolną z §9.5; w odpowiedzi „Sprawdź:” zawsze zawiera porównanie z tą samą rzeczą na stronie.
 **Demo w M1:** kroki WIN-020 do WIN-023 dają wcześnie działające okno „Wyrażenie” (bliźniak strony `/wyrazenie`), zanim powstanie edytor.
 
@@ -114,7 +115,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
   Gotowe, gdy: lista kontrolna §9.5 odhaczona dla każdego widoku (wpis w commicie), testy zgodności motywu i napisów zielone. Sprawdź: porównaj zrzuty z README ze stroną.
 
 - [x] **WIN-027** Konta lokalne (model i zapis) — M7 — po: WIN-020
-  Zrób: `Accounts/AccountStore` w `BlokLab.WinForms`: konta zapisane lokalnie w `%AppData%\BlokLabccounts.json` (login, sól, skrót hasła PBKDF2-SHA256 z ≥ 100 000 iteracji, data utworzenia), tworzenie konta (login 3–32 znaki: litery, cyfry, `_`, `-`; hasło ≥ 6 znaków), logowanie, błędy po polsku (D15). Hasło nigdy nie jest zapisane jawnie ani wypisywane; porównanie skrótów w stałym czasie; uszkodzony plik daje pustą listę, a nie wyjątek.
+  Zrób: `Accounts/AccountStore` w `BlokLab.WinForms`: konta zapisane lokalnie w `%AppData%\BlokLab\accounts.json` (login, sól, skrót hasła PBKDF2-SHA256 z ≥ 100 000 iteracji, data utworzenia), tworzenie konta (login 3–32 znaki: litery, cyfry, `_`, `-`; hasło ≥ 6 znaków), logowanie, błędy po polsku (D15). Hasło nigdy nie jest zapisane jawnie ani wypisywane; porównanie skrótów w stałym czasie; uszkodzony plik daje pustą listę, a nie wyjątek.
   Gotowe, gdy: testy (utworzenie, duplikat loginu bez względu na wielkość liter, złe hasło, zła długość, zapis i odczyt, uszkodzony plik, brak jawnego hasła w pliku).
 
 - [x] **WIN-028** Ekran startowy: wybór działu (projektant formularzy) — M7 — po: WIN-021
@@ -124,3 +125,15 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; kolejność wy
 - [x] **WIN-029** Okno logowania i zakładania konta (projektant formularzy) — M7 — po: WIN-027, WIN-028
   Zrób: formularz `LoginForm` z plikiem `LoginForm.Designer.cs`: zakładki „Zaloguj” i „Załóż konto”, pola login, hasło, powtórz hasło, komunikaty błędów po polsku obok pól, Enter zatwierdza, ostatni login podpowiadany. `Program.Main`: `LoginForm` → `StartForm` → `MainForm`; zalogowany użytkownik widoczny w pasku stanu okna głównego.
   Gotowe, gdy: testy logiki okna bez wyświetlania (założenie konta, logowanie, błędne hasło, powtórzone hasło inne niż hasło); lista kontrolna docs/UX.md §9.5. Sprawdź: uruchom okno, załóż konto, zaloguj się, wybierz „Schematy blokowe”.
+
+- [ ] **WIN-030** Okno główne w projektancie (MainForm.Designer.cs) — M7 — po: WIN-029
+  Zrób: przepisz budowanie `MainForm` z kodu na `MainForm.Designer.cs` (`InitializeComponent`): menu, paski narzędzi, panele i podział okna, listę elementów, okno właściwości, zakładki rozwiązania, pasek stanu; płótno `DiagramCanvas` i panele rysowane w kodzie zostają kontrolkami umieszczonymi w projektancie. Napisy tylko z `Ui.cs`, motyw (WIN-021) stosowany w kodzie. Zachowanie i skróty bez zmian; właściwości publiczne spoza projektanta z `[DesignerSerializationVisibility(Hidden)]`.
+  Gotowe, gdy: wszystkie testy WinForms zielone bez zmian oczekiwań, `MainForm.cs` nie tworzy kontrolek (tylko zachowanie), brak literałów tekstu w kodzie. Sprawdź: w Visual Studio `MainForm.cs` otwiera się w projektancie, a F5 pokazuje to samo okno co przed zmianą.
+
+- [ ] **WIN-031** Pozostałe okna w projektancie — M7 — po: WIN-030
+  Zrób: `ExpressionForm` i `FormulaPreviewForm` (oraz każde inne okno lub okno dialogowe w `BlokLab.WinForms`) dostają `*.Designer.cs` według AGENTS.md §4; wspólne okna dialogowe (ustawienia, o programie) jako osobne formularze, jeśli ich jeszcze nie ma.
+  Gotowe, gdy: każda klasa `Form` w projekcie ma plik `*.Designer.cs` (test przeszukuje projekt), testy zielone.
+
+- [ ] **WIN-032** Dokument OOP: gdzie w kodzie jest programowanie obiektowe — M7 — po: WIN-031
+  Zrób: `docs/OOP.md` po polsku: dziedziczenie (`Element` → `BlockElement`, `SumElement`, …), interfejsy (`IReductionRule`), polimorfizm, enkapsulacja (okna z polami prywatnymi i metodami publicznymi), zdarzenia i delegaty, klasy częściowe (`*.Designer.cs`), rekordy niezmienne, kolekcje generyczne; dla każdego pojęcia 1–2 krótkie fragmenty z odnośnikiem do pliku i diagram klas (Mermaid) okna głównego i modelu schematu. Dopisz do docs/ARCHITECTURE.md odnośnik do tego dokumentu.
+  Gotowe, gdy: każdy wskazany plik i typ istnieje (test sprawdza ścieżki z dokumentu), odnośnik w ARCHITECTURE.md i README.

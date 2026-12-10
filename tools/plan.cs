@@ -532,6 +532,7 @@ sealed class Plan
         var result = new List<Step>();
         var ordered = Steps
             .OrderBy(s => s.Milestone)
+            .ThenBy(s => s.Category.Code == "WIN" ? 0 : 1) // D16: wersja Windows Forms jest główna
             .ThenBy(s => s.Category.Order)
             .ThenBy(s => s.Index)
             .ToList();

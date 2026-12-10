@@ -7,6 +7,8 @@ Rozmawiaj z użytkownikiem **po polsku**, krótko i konkretnie.
 
 **BlokLab**: aplikacja webowa w C# (.NET 10, Blazor WebAssembly, bez serwera). Student szybko rysuje schemat blokowy (jak w Simulinku), a program rozwiązuje go krok po kroku, dokładnie (symbolicznie): przekształcenia schematu z rysunkami, wzór Masona, równania. Rdzeń działa bez AI. Później: zdjęcie zadania → schemat (AI) i kolejne typy zadań z automatyki.
 
+**Główna wersja (D16):** to projekt na zajęcia z programowania obiektowego w C#, więc **głównym produktem jest program Windows Forms** (`src/BlokLab.WinForms`), otwierany i edytowany w **Visual Studio** z projektantem formularzy. Wersja webowa (Blazor) to dodatek robiony później; kroki WIN mają pierwszeństwo w obrębie kamienia milowego. Okna Forms powstają w projektancie (`*.Designer.cs`), a kod ma pokazywać programowanie obiektowe (klasy, dziedziczenie, interfejsy, polimorfizm, enkapsulacja).
+
 Priorytety (gdy coś jest niejasne, wybieraj zgodnie z nimi):
 1. **Poprawność matematyczna**: każdy wynik sprawdzony drugą metodą, każdy krok przekształceń sprawdzany automatycznie.
 2. **Szybkie i przejrzyste rysowanie**: podpisane ikony, skróty klawiszowe, przewody prowadzone same.
@@ -76,6 +78,7 @@ Szablon odpowiedzi:
 - **Determinizm**: nigdy nie wypisuj wyników w kolejności `Dictionary`/`HashSet`; sortuj po stabilnym kluczu. Losowość tylko z jawnym ziarnem.
 - **Pakiety NuGet**: dozwolone tylko `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `bunit`, `Microsoft.Playwright` (od QA-003) i pakiety Microsoftu dla ASP.NET Core/Blazor. Każdy inny pakiet: zapytaj użytkownika. Zakazane (licencje): AutoMapper, MediatR, FluentAssertions ≥ 8, Moq, MassTransit ≥ 9.
 - **Blazor WebAssembly**: kod zgodny z przycinaniem (trimming); JSON przez generator źródeł `System.Text.Json`; JavaScript tylko w `wwwroot/js/interop.js`, wywoływany wyłącznie przez `BrowserApi`; bez bibliotek JS (wzory to MathML z C#, rysunki i wykresy to SVG).
+- **Windows Forms**: każde okno to klasa częściowa z plikiem `*.Designer.cs` (`InitializeComponent` jak z projektanta Visual Studio, kontrolki jako pola, napisy z `Ui.cs`); logika w osobnym pliku `.cs`. Własne kontrolki (np. płótno) rysowane w `OnPaint`. Właściwości publiczne, których projektant nie ma zapisywać, mają `[DesignerSerializationVisibility(Hidden)]`.
 - **Język**: napisy interfejsu po polsku, tylko w `src/BlokLab.Web/Ui.cs` (Blazor) i `src/BlokLab.WinForms/Ui.cs` (Windows Forms); identyfikatory, komentarze i nazwy testów po angielsku; nazwy zgodne z docs/GLOSSARY.md; dokumenty po polsku.
 - **Komunikaty dla użytkownika**: po polsku, co jest nie tak i jak to poprawić (docs/UX.md §7). Nigdy „null”, „exception”, „parse error”.
 - **Pliki**: jeden publiczny typ na plik, nazwa pliku = nazwa typu, foldery = przestrzenie nazw. Przestrzenie nazw w zakresie pliku.
