@@ -498,38 +498,8 @@ public sealed class SolutionPanel : Panel, IThemed
     }
 
     // SolutionView.razor: title, method, the agreeing methods, numbered steps, the result and warnings.
-    private void AddSolution(StackPanel content, Solution solution)
-    {
-        Add(content, new WrapLabel(solution.Title) { Tag = Strong, Font = new Font(Theme.UiFontFamily, 10F, FontStyle.Bold) });
-        Add(content, new WrapLabel(solution.Method) { Tag = Muted });
-        if (!solution.VerifiedBy.IsEmpty)
-        {
-            Add(content, new WrapLabel(string.Format(Ui.StatusLine, Ui.SolutionVerifiedByTitle, string.Join(", ", solution.VerifiedBy))) { Tag = Muted });
-        }
-
-        foreach (SolutionStep step in solution.Steps)
-        {
-            Add(content, new WrapLabel($"{step.Number}. {step.Title}") { Tag = Strong });
-            var body = new RichTextView { Content = step.Body, AccessibleName = string.Concat(step.Body.Segments.Select(SegmentText)) };
-            body.ReferenceHover += (_, e) => _editor.HighlightReference(e.ElementIds);
-            Add(content, body);
-            foreach (MathNode formula in step.Formulas)
-            {
-                Add(content, Formula(formula, block: true));
-            }
-        }
-
-        Add(content, new WrapLabel(Ui.SolutionResultTitle) { Tag = Strong });
-        Add(content, Formula(solution.Result, block: true));
-        if (!solution.Warnings.IsEmpty)
-        {
-            Add(content, new WrapLabel(Ui.SolutionWarningsTitle) { Tag = Strong });
-            foreach (string warning in solution.Warnings)
-            {
-                Add(content, new WrapLabel(warning));
-            }
-        }
-    }
+    private void AddSolution(StackPanel content, Solution solution) =>
+        SolutionContent.Add(content, solution, _copy, (_, e) => _editor.HighlightReference(e.ElementIds));
 
     private MathView Formula(MathNode node, bool block) =>
         new(_copy) { Node = node, Block = block, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
@@ -554,14 +524,7 @@ public sealed class SolutionPanel : Panel, IThemed
     private static Polynomial Signed(Monomial gain, Sign sign) =>
         Polynomial.FromTerms([(gain, sign == Sign.Plus ? BigRational.One : new BigRational(-1))]);
 
-    private static string SegmentText(RichText.Segment segment) => segment switch
-    {
-        RichText.TextSegment text => text.Text,
-        RichText.StrongSegment strong => strong.Text,
-        RichText.ReferenceSegment reference => reference.Label,
-        RichText.MathSegment math => TextFormatter.Format(math.Node),
-        _ => "",
-    };
+    private static string SegmentText(RichText.Segment segment) => SolutionContent.SegmentText(segment);
 
     private static IEnumerable<Control> Descendants(Control root)
     {

@@ -481,4 +481,17 @@ public static class Ui
     public const string PrintDocumentName = "Rozwiązanie BlokLab";
     public const string PrintPreviewTitle = "Podgląd wydruku rozwiązania";
     public const string PrintPageNumber = "Strona {0} z {1}";
+
+    // The text view and the „Tekst” window.
+    public const string EditorScriptLabel = "Widok tekstowy (BlokScript)";
+    public const string EditorScriptToggle = "Tekst";
+    public const string EditorScriptToggleShortcut = "Ctrl+E";
+    public const string EditorScriptToggleHint = "Pokaż schemat jako tekst BlokScript i edytuj go (Ctrl+E)";
+    public const string EditorScriptClose = "Zamknij widok tekstowy";
+    public const string EditorScriptHelp = "Zmiany w tekście trafiają na rysunek pół sekundy po tym, jak przestaniesz pisać. Składnia: Pomoc → BlokScript.";
+    public const string EditorScriptErrorsTitle = "Tekst ma błędy, rysunek się nie zmienił:";
+    public const string EditorScriptHistoryDescription = "Zmiana w widoku tekstowym";
+    public const string ShortcutTextView = "Widok tekstowy";
+    public const string MenuScriptView = "Widok tekstowy (BlokScript)";
+    public const string EditorScriptCloseText = "×";
 }

@@ -142,7 +142,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: ten sam wybór stylu sumatora co na stronie (Ustawienia → Styl sumatora): w oknie głównym menu Widok → Styl sumatora (znaki ± / zaczernione pole), zapamiętywany w `WindowSettings`; `DiagramCanvas` rysuje sumator jako koło z przekątnymi (ćwiartki) i zaczernionym polem przy każdym wejściu ujemnym, bez Σ i znaków; napisy z `Ui.cs` (te same nazwy co na stronie).
   Gotowe, gdy: testy (rysowanie obu stylów w bitmapie: różne piksele, zapis i odczyt ustawienia, napisy równe napisom strony). Sprawdź: Widok → Styl sumatora → zaczernione pole zmienia rysunek sumatorów na płótnie.
 
-- [ ] **WIN-034** Widok tekstowy BlokScript i strona „Tekst” w Forms — M7 — po: WIN-030
+- [x] **WIN-034** Widok tekstowy BlokScript i strona „Tekst” w Forms — M7 — po: WIN-030
   Zrób: odpowiednik EDI-023 i WEB-007: panel lub okno z tekstem BlokScript zsynchronizowanym ze schematem (edycja tekstu zmienia schemat, błędy po polsku z zaznaczeniem miejsca, `ScriptSync` z `BlokLab.Editing`) oraz wczytanie samego tekstu zadania i rozwiązanie go bez rysowania.
   Gotowe, gdy: testy (zmiana tekstu zmienia schemat i odwrotnie, błąd składni pokazuje miejsce, jedno cofnięcie). Sprawdź: wklej BlokScript przykładu i rozwiąż.
 

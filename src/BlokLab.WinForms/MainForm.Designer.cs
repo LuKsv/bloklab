@@ -28,6 +28,8 @@ namespace BlokLab.WinForms
             solutionPanelMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             viewSeparator = new System.Windows.Forms.ToolStripSeparator();
             expressionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            scriptMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            textMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             toolStrip = new System.Windows.Forms.ToolStrip();
@@ -132,7 +134,7 @@ namespace BlokLab.WinForms
             //
             // viewMenu
             //
-            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, viewSeparator, expressionMenuItem });
+            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, scriptMenuItem, viewSeparator, expressionMenuItem, textMenuItem });
             viewMenu.Name = "viewMenu";
             viewMenu.Text = Ui.MenuView;
             //
@@ -157,6 +159,20 @@ namespace BlokLab.WinForms
             // viewSeparator
             //
             viewSeparator.Name = "viewSeparator";
+            //
+            // scriptMenuItem
+            //
+            scriptMenuItem.CheckOnClick = false;
+            scriptMenuItem.Name = "scriptMenuItem";
+            scriptMenuItem.ShortcutKeyDisplayString = Ui.EditorScriptToggleShortcut;
+            scriptMenuItem.Text = Ui.MenuScriptView;
+            scriptMenuItem.Click += scriptMenuItem_Click;
+            //
+            // textMenuItem
+            //
+            textMenuItem.Name = "textMenuItem";
+            textMenuItem.Text = Ui.MenuText;
+            textMenuItem.Click += textMenuItem_Click;
             //
             // expressionMenuItem
             //
@@ -364,6 +380,8 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem solutionPanelMenuItem;
         private System.Windows.Forms.ToolStripSeparator viewSeparator;
         private System.Windows.Forms.ToolStripMenuItem expressionMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem scriptMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem textMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
         private System.Windows.Forms.ToolStrip toolStrip;

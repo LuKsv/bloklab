@@ -76,6 +76,10 @@ public sealed partial class MainForm : Form
         // The canvas, the properties bar and the solution panel need the editor state, so they are made here.
         Canvas = new DiagramCanvas(Editor) { Dock = DockStyle.Fill };
         canvasArea.Controls.Add(Canvas);
+        ScriptState = new ScriptViewState(Editor, Ui.EditorScriptHistoryDescription);
+        ScriptView = new Scripting.ScriptPanel(ScriptState) { Dock = DockStyle.Bottom, Height = LogicalToDeviceUnits(200) };
+        ScriptView.CloseRequested += (_, _) => ScriptVisible = false;
+        canvasArea.Controls.Add(ScriptView);
         Properties = new PropertiesBar(Editor) { Dock = DockStyle.Bottom };
         canvasArea.Controls.Add(Properties);
         Solutions = new SolutionState(Editor, Ui.EditorTexts);
@@ -133,6 +137,7 @@ public sealed partial class MainForm : Form
         shortcuts.Register("undo", "z", Ui.ShortcutUndo, () => Editor.Undo(), requiresControlOrMeta: true);
         shortcuts.Register("redo", "y", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true);
         shortcuts.Register("redo-shift", "z", Ui.ShortcutRedo, () => Editor.Redo(), requiresControlOrMeta: true, requiresShift: true);
+        shortcuts.Register("editor-script", "e", Ui.ShortcutTextView, () => ScriptVisible = !ScriptVisible, requiresControlOrMeta: true, group: ShortcutGroup.View);
         shortcuts.Register("editor-solve", "Enter", Ui.ShortcutSolve, () =>
         {
             Solve();
@@ -177,6 +182,13 @@ public sealed partial class MainForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        // Ctrl+E also works inside the text view itself, where the other shortcuts are left to the text box.
+        if (keyData == (Keys.Control | Keys.E))
+        {
+            ScriptVisible = !ScriptVisible;
+            return true;
+        }
+
         if (HandlePlaybackKey(keyData, FocusedControl(this) is TextBoxBase or ComboBox))
         {
             return true;
@@ -331,6 +343,31 @@ public sealed partial class MainForm : Form
 
     /// <summary>The strip above the canvas with the version tabs, "Mój krok", "Podpowiedź" and "Sprawdź".</summary>
     public Checking.StepCheckBar CheckBar { get; }
+
+    private bool _scriptVisible;
+
+    /// <summary>The text of the diagram in BlokScript, kept in step with it (the model behind <see cref="ScriptView"/>).</summary>
+    public ScriptViewState ScriptState { get; }
+
+    /// <summary>The text view under the canvas; hidden until „Widok tekstowy” (Ctrl+E) is chosen.</summary>
+    public Scripting.ScriptPanel ScriptView { get; }
+
+    /// <summary>Whether the text view is shown; the menu item is ticked while it is.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool ScriptVisible
+    {
+        get => _scriptVisible;
+        set
+        {
+            _scriptVisible = value;
+            ScriptView.Visible = value;
+            scriptMenuItem.Checked = value;
+            if (value)
+            {
+                ScriptView.TextBox.Focus();
+            }
+        }
+    }
 
     /// <summary>The playback of the steps (the model behind <see cref="StepPlayer"/>).</summary>
     public StepPlayback Playback { get; }
@@ -498,6 +535,17 @@ public sealed partial class MainForm : Form
     private void newMenuItem_Click(object? sender, EventArgs e) => NewDiagram();
 
     private void exitMenuItem_Click(object? sender, EventArgs e) => Close();
+
+    private void scriptMenuItem_Click(object? sender, EventArgs e) => ScriptVisible = !ScriptVisible;
+
+    private void textMenuItem_Click(object? sender, EventArgs e) => ShowTextWindow();
+
+    private void ShowTextWindow()
+    {
+        var window = new Pages.TextForm(Palette);
+        window.FormClosed += (_, _) => window.Dispose();
+        window.Show(this);
+    }
 
     private void printPreviewMenuItem_Click(object? sender, EventArgs e) => ShowPrintPreview();
 

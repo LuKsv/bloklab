@@ -1,0 +1,69 @@
+using BlokLab.Algebra.Display;
+using BlokLab.Engine.Solutions;
+using BlokLab.WinForms.Controls;
+using BlokLab.WinForms.Formulas;
+using BlokLab.WinForms.Theming;
+
+namespace BlokLab.WinForms.Solving;
+
+/// <summary>
+/// Fills a column with a <see cref="Solution"/> the way the website's <c>SolutionView.razor</c> shows it: title, method,
+/// the agreeing methods, the numbered steps with their formulas, the result and the warnings. Used by the solution panel
+/// and by the „Tekst” window.
+/// </summary>
+internal static class SolutionContent
+{
+    /// <summary>Adds the controls of <paramref name="solution"/> to <paramref name="content"/>; <paramref name="hover"/> hears the references of the step texts.</summary>
+    public static void Add(StackPanel content, Solution solution, Func<string, bool> copy, EventHandler<ReferenceHoverEventArgs>? hover)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(solution);
+        ArgumentNullException.ThrowIfNull(copy);
+        content.Controls.Add(new WrapLabel(solution.Title) { Tag = "strong", Font = new Font(Theme.UiFontFamily, 10F, FontStyle.Bold) });
+        content.Controls.Add(new WrapLabel(solution.Method) { Tag = "muted" });
+        if (!solution.VerifiedBy.IsEmpty)
+        {
+            content.Controls.Add(new WrapLabel(string.Format(Ui.StatusLine, Ui.SolutionVerifiedByTitle, string.Join(", ", solution.VerifiedBy))) { Tag = "muted" });
+        }
+
+        foreach (SolutionStep step in solution.Steps)
+        {
+            content.Controls.Add(new WrapLabel($"{step.Number}. {step.Title}") { Tag = "strong" });
+            var body = new RichTextView { Content = step.Body, AccessibleName = string.Concat(step.Body.Segments.Select(SegmentText)) };
+            if (hover is not null)
+            {
+                body.ReferenceHover += hover;
+            }
+
+            content.Controls.Add(body);
+            foreach (MathNode formula in step.Formulas)
+            {
+                content.Controls.Add(Formula(formula, copy));
+            }
+        }
+
+        content.Controls.Add(new WrapLabel(Ui.SolutionResultTitle) { Tag = "strong" });
+        content.Controls.Add(Formula(solution.Result, copy));
+        if (!solution.Warnings.IsEmpty)
+        {
+            content.Controls.Add(new WrapLabel(Ui.SolutionWarningsTitle) { Tag = "strong" });
+            foreach (string warning in solution.Warnings)
+            {
+                content.Controls.Add(new WrapLabel(warning));
+            }
+        }
+    }
+
+    /// <summary>The plain text of a segment of rich text.</summary>
+    public static string SegmentText(RichText.Segment segment) => segment switch
+    {
+        RichText.TextSegment text => text.Text,
+        RichText.StrongSegment strong => strong.Text,
+        RichText.ReferenceSegment reference => reference.Label,
+        RichText.MathSegment math => TextFormatter.Format(math.Node),
+        _ => "",
+    };
+
+    private static MathView Formula(MathNode node, Func<string, bool> copy) =>
+        new(copy) { Node = node, Block = true, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
+}
