@@ -44,7 +44,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: płaszczyzna s (× bieguny, ○ zera), oś urojona wyróżniona, odczyt współrzędnych po najechaniu.
   Gotowe, gdy: test bUnit.
 
-- [ ] **NUM-011** Suwaki parametrów — M6 — po: NUM-008
+- [x] **NUM-011** Suwaki parametrów — M6 — po: NUM-008
   Zrób: suwak dla każdego parametru liczbowego (zakres dobierany z wartości), aktualizacja wyników i wykresów z opóźnieniem 100 ms.
   Gotowe, gdy: Sprawdź: przykład 12, przesuwaj K_p i obserwuj przeregulowanie.
 

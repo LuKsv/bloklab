@@ -3,6 +3,7 @@
 @using BlokLab.Engine.Diagrams
 @using BlokLab.Engine.Numeric
 @using BlokLab.Web.Components.Charts
+@implements IDisposable
 @inject EditorState Editor
 
 <section class="numeric-tab" aria-label="@Ui.SolutionTabNumeric">
@@ -15,6 +16,12 @@
                     <label for="@($"numeric-value-{entry.Name}")">@entry.Name =</label>
                     <input id="@($"numeric-value-{entry.Name}")" class="numeric-value-input" type="text" value="@entry.Text" placeholder="@Ui.NumericValueHint"
                            aria-invalid="@(entry.Error is null ? "false" : "true")" @onchange="args => SetValue(entry.Name, args.Value?.ToString() ?? string.Empty)" />
+                    @if (SliderFor(entry) is { } slider)
+                    {
+                        <input class="numeric-value-slider" type="range" min="@Num(slider.Range.Min)" max="@Num(slider.Range.Max)" step="@Num(slider.Range.Step)"
+                               value="@slider.Text" aria-label="@($"{entry.Name} {Ui.NumericSliderLabel}")"
+                               @oninput="args => SlideAsync(entry.Name, args.Value?.ToString() ?? string.Empty)" />
+                    }
                     @if (entry.Error is not null)
                     {
                         <span class="numeric-value-error" role="alert">@entry.Error</span>
@@ -76,6 +83,13 @@
     private SubstitutedTransfer? _transfer;
     private Stability? _stability;
     private StaticGain? _gain;
+    private readonly Dictionary<string, ParameterRange> _ranges = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _pending = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, CancellationTokenSource> _timers = new(StringComparer.Ordinal);
+
+    /// <summary>Delay between the last slider move and the recalculation (100 ms; 0 for none).</summary>
+    [Parameter]
+    public int DebounceMilliseconds { get; set; } = 100;
 
     /// <summary>The diagram whose values are shown and edited (the one in the editor).</summary>
     [Parameter, EditorRequired]
@@ -110,6 +124,90 @@
             _stability = Stability.Of(roots);
             _gain = StaticGain.Of(substituted);
         }
+    }
+
+    private static string Num(double value) => value.ToString("0.########", System.Globalization.CultureInfo.InvariantCulture);
+
+    // A slider for every value that is a plain number; the range is kept while the value stays inside it.
+    private (ParameterRange Range, string Text)? SliderFor(ValueEntry entry)
+    {
+        if (!entry.HasValue || !TryConstant(entry.Text, out double value))
+        {
+            return null;
+        }
+
+        if (!_ranges.TryGetValue(entry.Name, out ParameterRange? range) || !range.Contains(value))
+        {
+            range = ParameterRange.For(value);
+            _ranges[entry.Name] = range;
+        }
+
+        return (range, _pending.TryGetValue(entry.Name, out string? pending) ? pending : range.Text(value));
+    }
+
+    private static bool TryConstant(string text, out double value)
+    {
+        value = 0;
+        try
+        {
+            RationalFunction function = BlockValues.Parse(text);
+            if (!function.Numerator.IsConstant || !function.Denominator.IsConstant)
+            {
+                return false;
+            }
+
+            BigRational top = function.Numerator.IsZero ? BigRational.Zero : function.Numerator.Terms[0].Coefficient;
+            BigRational bottom = function.Denominator.Terms[0].Coefficient;
+            value = (top / bottom).ToDouble();
+            return double.IsFinite(value);
+        }
+        catch (Exception exception) when (exception is FormatException or DivideByZeroException)
+        {
+            return false;
+        }
+    }
+
+    private async Task SlideAsync(string name, string text)
+    {
+        _pending[name] = text;
+        if (_timers.Remove(name, out CancellationTokenSource? previous))
+        {
+            await previous.CancelAsync();
+            previous.Dispose();
+        }
+
+        if (DebounceMilliseconds > 0)
+        {
+            CancellationTokenSource timer = new();
+            _timers[name] = timer;
+            try
+            {
+                await Task.Delay(DebounceMilliseconds, timer.Token);
+            }
+            catch (TaskCanceledException)
+            {
+                return;
+            }
+
+            _ = _timers.Remove(name);
+            timer.Dispose();
+        }
+
+        _ = _pending.Remove(name);
+        SetValue(name, text);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        foreach (CancellationTokenSource timer in _timers.Values)
+        {
+            timer.Cancel();
+            timer.Dispose();
+        }
+
+        _timers.Clear();
     }
 
     private void SetValue(string name, string text)

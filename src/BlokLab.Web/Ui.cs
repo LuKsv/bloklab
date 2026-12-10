@@ -241,6 +241,7 @@ public static class Ui
     public const string NumericValueStaysSymbol = "zostaje symbolem";
     public const string NumericValueOk = "ustawiona";
     public const string NumericValueHint = "np. 4 albo 1/(s+1)";
+    public const string NumericSliderLabel = "(suwak)";
     public const string NumericResultTitle = "Wynik po podstawieniu";
     public const string NumericNeedsValues = "Podaj wartości wszystkich symboli, żeby policzyć bieguny, stabilność i wykresy. Bez wartości: {0}.";
     public const string NumericPolesTitle = "Bieguny";

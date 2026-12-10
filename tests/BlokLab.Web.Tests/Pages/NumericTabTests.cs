@@ -1,6 +1,7 @@
 using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Numeric;
+using BlokLab.Web.Components.Solution;
 using BlokLab.Web.Pages;
 using BlokLab.Web.Services;
 using BlokLab.Web.State;
@@ -104,6 +105,53 @@ public sealed class NumericTabTests : BunitContext
 
         Assert.Contains("niestabilny", page.Find(".numeric-verdict").TextContent, StringComparison.Ordinal);
         Assert.Contains("numeric-unstable", page.Find(".numeric-verdict").ClassList);
+    }
+
+    [Fact]
+    public void NumericParametersGetASlider_WithARangeAroundTheValue_BlocksWithFormulasDoNot()
+    {
+        IRenderedComponent<EditorPage> page = OpenNumericTab("12-regulator-p.blok");
+
+        AngleSharp.Dom.IElement slider = page.Find(".numeric-value[data-name=\"K_p\"] .numeric-value-slider");
+        Assert.Equal(("0", "10", "0.1", "4"), (slider.GetAttribute("min"), slider.GetAttribute("max"), slider.GetAttribute("step"), slider.GetAttribute("value")));
+        Assert.Empty(page.FindAll(".numeric-value[data-name=\"G1\"] .numeric-value-slider"));
+    }
+
+    [Fact]
+    public void MovingTheSlider_RecalculatesAfterTheDelay()
+    {
+        IRenderedComponent<EditorPage> page = OpenNumericTab("12-regulator-p.blok");
+
+        page.Find(".numeric-value[data-name=\"K_p\"] .numeric-value-slider").Input("6");
+
+        page.WaitForAssertion(() => Assert.Equal("6", ValuePanel.Of(Editor.Diagram).Find("K_p")!.Text), TimeSpan.FromSeconds(5));
+        page.WaitForAssertion(() => Assert.Contains("<mn>6</mn>", page.Find(".numeric-result").InnerHtml, StringComparison.Ordinal), TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public void WhileTheDelayRuns_TheDiagramIsNotTouched_AndTheSliderKeepsTheNewPosition()
+    {
+        Editor.Load(Services.GetRequiredService<ExampleLibrary>().Load("12-regulator-p.blok"), "Otwórz przykład");
+        IRenderedComponent<NumericTab> tab = Render<NumericTab>(p => p
+            .Add(c => c.Diagram, Editor.Diagram).Add(c => c.InputName, "U").Add(c => c.OutputName, "Y").Add(c => c.DebounceMilliseconds, 600_000));
+        AngleSharp.Dom.IElement slider = tab.Find(".numeric-value[data-name=\"K_p\"] .numeric-value-slider");
+
+        slider.Input("5");
+        slider.Input("7");
+
+        Assert.Equal("4", ValuePanel.Of(Editor.Diagram).Find("K_p")!.Text);
+        Assert.Equal("7", tab.Find(".numeric-value[data-name=\"K_p\"] .numeric-value-slider").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void Overshoot_GrowsWhenTheGainIsRaised()
+    {
+        IRenderedComponent<EditorPage> page = OpenNumericTab("12-regulator-p.blok");
+        string before = page.Find(".step-measure-overshoot").TextContent;
+
+        page.Find(".numeric-value[data-name=\"K_p\"] .numeric-value-slider").Input("9");
+
+        page.WaitForAssertion(() => Assert.NotEqual(before, page.Find(".step-measure-overshoot").TextContent), TimeSpan.FromSeconds(3));
     }
 
     [Fact]
