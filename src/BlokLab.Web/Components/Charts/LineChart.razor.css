@@ -84,3 +84,14 @@
     border-top: 3px solid currentColor;
     vertical-align: middle;
 }
+
+.chart-annotation {
+    stroke: var(--bl-text-muted);
+    stroke-width: 1;
+    stroke-dasharray: 6 4;
+}
+
+.chart-annotation-label {
+    fill: var(--bl-text-muted);
+    font-size: 11px;
+}

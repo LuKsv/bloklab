@@ -32,7 +32,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: `LineChart` (SVG): osie, „ładne” podziałki (czyste C#, testy), siatka, wiele serii, kursor z odczytem (t, y), legenda, oba motywy.
   Gotowe, gdy: testy podziałek. Sprawdź: wykres sinusa w testowej stronie (usuń po sprawdzeniu).
 
-- [ ] **NUM-008** Odpowiedź skokowa z miarami — M6 — po: NUM-006, NUM-007
+- [x] **NUM-008** Odpowiedź skokowa z miarami — M6 — po: NUM-006, NUM-007
   Zrób: wartość ustalona, przeregulowanie %, czas narastania (10–90%), czas ustalania (±2%), adnotacje na wykresie.
   Gotowe, gdy: testy miar dla układu drugiego rzędu.
 

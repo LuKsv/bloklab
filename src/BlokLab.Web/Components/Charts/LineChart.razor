@@ -18,6 +18,19 @@
             <rect class="chart-frame" x="@Left" y="@Top" width="@(Right - Left)" height="@(Bottom - Top)" />
             @Txt("chart-axis-label", Num((Left + Right) / 2), Num(H - 4), "middle", XLabel)
             @Txt("chart-axis-label", "12", Num((Top + Bottom) / 2), "middle", YLabel, $"rotate(-90 12 {Num((Top + Bottom) / 2)})")
+            @foreach (ChartAnnotation note in Annotations)
+            {
+                @if (note.Vertical)
+                {
+                    <line class="chart-annotation" x1="@Px(note.Value)" x2="@Px(note.Value)" y1="@Top" y2="@Bottom" />
+                    @Txt("chart-annotation-label", Num(PxD(note.Value) + 4), Num(Top + 12), "start", note.Label)
+                }
+                else
+                {
+                    <line class="chart-annotation" x1="@Left" x2="@Right" y1="@Py(note.Value)" y2="@Py(note.Value)" />
+                    @Txt("chart-annotation-label", Num(Right - 4), Num(PyD(note.Value) - 4), "end", note.Label)
+                }
+            }
             @for (int s = 0; s < Series.Count; s++)
             {
                 <polyline class="chart-line chart-series-@(s % 6)" fill="none" points="@PointsOf(Series[s])" />
@@ -88,6 +101,10 @@
     [Parameter]
     public string Label { get; set; } = Ui.ChartLabel;
 
+    /// <summary>Reference lines with labels (steady value, times); they are inside the axis ranges.</summary>
+    [Parameter]
+    public IReadOnlyList<ChartAnnotation> Annotations { get; set; } = [];
+
     /// <summary>Show the legend also for a single series.</summary>
     [Parameter]
     public bool ShowLegend { get; set; }
@@ -95,6 +112,8 @@
     protected override void OnParametersSet()
     {
         (double X, double Y)[] points = [.. Series.SelectMany(series => series.Points)];
+        double[] xs = [.. points.Select(p => p.X), .. Annotations.Where(note => note.Vertical && double.IsFinite(note.Value)).Select(note => note.Value)];
+        double[] ys = [.. points.Select(p => p.Y), .. Annotations.Where(note => !note.Vertical && double.IsFinite(note.Value)).Select(note => note.Value)];
         if (points.Length == 0)
         {
             _x = _y = null;
@@ -102,9 +121,9 @@
             return;
         }
 
-        _x = ChartTicks.Nice(points.Min(p => p.X), points.Max(p => p.X));
-        double low = points.Min(p => p.Y);
-        double high = points.Max(p => p.Y);
+        _x = ChartTicks.Nice(xs.Min(), xs.Max());
+        double low = ys.Min();
+        double high = ys.Max();
         double pad = (high - low) * 0.05;
         _y = ChartTicks.Nice(low - pad, high + pad);
         int strips = Math.Min(MaximumHoverStrips, HoverSource().Count);

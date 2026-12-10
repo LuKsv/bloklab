@@ -187,6 +187,18 @@ public static class Ui
 
     /// <summary>Accessible name of a line chart.</summary>
     public const string ChartLabel = "Wykres";
+
+    public const string StepResponseTitle = "Odpowiedź skokowa";
+    public const string StepResponseTimeAxis = "t [s]";
+    public const string StepResponseOutputAxis = "y";
+    public const string StepResponseDiverged = "Układ jest niestabilny: odpowiedź rośnie bez ograniczeń, więc wykres urywa się po przekroczeniu progu.";
+    public const string StepMeasureFinal = "Wartość ustalona";
+    public const string StepMeasureFinalShort = "y(∞)";
+    public const string StepMeasureOvershoot = "Przeregulowanie";
+    public const string StepMeasurePeak = "Czas maksimum";
+    public const string StepMeasureRise = "Czas narastania (10–90%)";
+    public const string StepMeasureSettling = "Czas ustalania (±2%)";
+    public const string StepMeasureSettlingShort = "t_ust";
     public const string EditorCanvasEmpty = "Zacznij od wejścia: naciśnij U albo przeciągnij Wejście z palety. Możesz też otworzyć przykład.";
     public const string EditorCanvasEmptyOpenExample = "Otwórz przykład";
     public const string EditorContextMenuLabel = "Menu elementu";
