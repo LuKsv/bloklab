@@ -56,6 +56,6 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: przełącznik formatu liczb w wynikach liczbowych (później w ustawieniach, WEB-017).
   Gotowe, gdy: test.
 
-- [ ] **NUM-014** Testy znanych układów — M6 — po: NUM-008
+- [x] **NUM-014** Testy znanych układów — M6 — po: NUM-008
   Zrób: pierwszy rząd (stała czasowa), drugi rząd dla ζ = 0,2; 0,5; 0,7; 1,0: przeregulowanie i czas ustalania zgodne ze wzorami (tolerancja 1%).
   Gotowe, gdy: testy przechodzą.
