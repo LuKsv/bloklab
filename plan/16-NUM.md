@@ -24,7 +24,7 @@ Projekt: `src/BlokLab.Engine` (`BlokLab.Engine.Numeric`), wykresy w `src/BlokLab
   Zrób: G(0) (także gdy nieskończone: układ z całkowaniem), wartość ustalona odpowiedzi skokowej z twierdzenia o wartości końcowej, tylko dla układów stabilnych.
   Gotowe, gdy: testy.
 
-- [ ] **NUM-006** Symulacja odpowiedzi skokowej — M6 — po: NUM-003, ALG-030
+- [x] **NUM-006** Symulacja odpowiedzi skokowej — M6 — po: NUM-003, ALG-030
   Zrób: realizacja w przestrzeni stanów (postać sterowalna), RK4 ze stałym krokiem dobranym z biegunów, horyzont 5–10 razy najwolniejsza stała czasowa (niestabilne: do przekroczenia progu); transmitancja niewłaściwa → komunikat; równe stopnie licznika i mianownika → skok w t = 0.
   Gotowe, gdy: odpowiedź 1/(s+1) zgodna z 1 − e^(−t) (błąd < 1e−6).
 
