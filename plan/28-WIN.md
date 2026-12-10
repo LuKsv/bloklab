@@ -63,7 +63,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: tryb „Mój krok” i przycisk Sprawdź na płótnie, diagnoza błędu i podpowiedzi z `Checking`.
   Gotowe, gdy: testy po stronie `Editing`; Sprawdź: poprawny i błędny krok.
 
-- [ ] **WIN-015** Liczby i wykresy w GDI+ — M6 — po: WIN-013, NUM-008, NUM-010
+- [x] **WIN-015** Liczby i wykresy w GDI+ — M6 — po: WIN-013, NUM-008, NUM-010
   Zrób: zakładka Liczbowo: wartości parametrów, bieguny i zera (mapa), odpowiedź skokowa z miarami, wykresy rysowane w `OnPaint`.
   Gotowe, gdy: testy przeliczania współrzędnych wykresu; Sprawdź: wykres odpowiedzi skokowej dla przykładu.
 

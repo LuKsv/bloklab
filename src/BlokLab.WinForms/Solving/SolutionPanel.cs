@@ -32,6 +32,7 @@ public sealed class SolutionPanel : Panel, IThemed
         (SolutionTab.Steps, Ui.SolutionTabSteps),
         (SolutionTab.Mason, Ui.SolutionTabMason),
         (SolutionTab.Equations, Ui.SolutionTabEquations),
+        (SolutionTab.Numeric, Ui.SolutionTabNumeric),
     ];
 
     private readonly EditorState _editor;
@@ -114,10 +115,25 @@ public sealed class SolutionPanel : Panel, IThemed
     private void OnEditorChanged(object? sender, EventArgs e)
     {
         // Highlights also change the editor; rebuild only when what the panel says about the diagram changes.
-        if (!ReferenceEquals(_checkedDiagram, _editor.Diagram) && _shown != State())
+        if (ReferenceEquals(_checkedDiagram, _editor.Diagram))
         {
-            Rebuild();
+            return;
         }
+
+        (bool Outdated, string? Blocked) now = State();
+        if (_shown == now)
+        {
+            return;
+        }
+
+        // On the Liczbowo tab the numbers follow the diagram by themselves; rebuilding here would take the slider out of the user's hand.
+        if (Solutions.Tab == SolutionTab.Numeric && _shown.Blocked == now.Blocked)
+        {
+            _shown = now;
+            return;
+        }
+
+        Rebuild();
     }
 
     private (bool Outdated, string? Blocked) State()
@@ -176,6 +192,14 @@ public sealed class SolutionPanel : Panel, IThemed
                     foreach (TransferSolutions transfer in Solutions.Transfers)
                     {
                         AddSteps(content, transfer);
+                    }
+
+                    break;
+                case SolutionTab.Numeric:
+                    AddPairButtons(content);
+                    if (Solutions.SelectedPair is TransferSolutions numeric)
+                    {
+                        Add(content, new NumericSection(_editor, numeric.InputName, numeric.OutputName, _copy));
                     }
 
                     break;
@@ -259,6 +283,13 @@ public sealed class SolutionPanel : Panel, IThemed
 
     private void AddResult(StackPanel content)
     {
+        AddPairButtons(content);
+        AddResultOfPair(content);
+    }
+
+    // The buttons that choose the pair of output and input when there are several.
+    private void AddPairButtons(StackPanel content)
+    {
         if (Solutions.Transfers.Length > 1)
         {
             var pairs = new FlowLayoutPanel { WrapContents = true, AccessibleName = Ui.SolutionPairLabel };
@@ -274,7 +305,10 @@ public sealed class SolutionPanel : Panel, IThemed
 
             Add(content, pairs);
         }
+    }
 
+    private void AddResultOfPair(StackPanel content)
+    {
         if (Solutions.SelectedPair is not TransferSolutions pair)
         {
             return;
@@ -544,37 +578,40 @@ public sealed class SolutionPanel : Panel, IThemed
         }
     }
 
-    private void Style(Control root)
+    private void Style(Control root) => Style(root, _palette);
+
+    /// <summary>Colours the tagged labels and buttons (muted, strong, selected, problem) under <paramref name="root"/>; also used by sections that rebuild themselves.</summary>
+    internal static void Style(Control root, ThemePalette palette)
     {
-        Theme.Apply(root, _palette);
+        Theme.Apply(root, palette);
         foreach (Control control in Descendants(root).Prepend(root))
         {
             switch (control)
             {
                 case StackPanel or FlowLayoutPanel:
-                    control.BackColor = _palette.Surface;
+                    control.BackColor = palette.Surface;
                     break;
                 case Button { Tag: Selected } selected:
-                    selected.BackColor = _palette.Accent;
-                    selected.ForeColor = _palette.AccentText;
-                    selected.FlatAppearance.BorderColor = _palette.Accent;
-                    selected.FlatAppearance.MouseOverBackColor = _palette.Accent;
+                    selected.BackColor = palette.Accent;
+                    selected.ForeColor = palette.AccentText;
+                    selected.FlatAppearance.BorderColor = palette.Accent;
+                    selected.FlatAppearance.MouseOverBackColor = palette.Accent;
                     break;
                 case Label { Tag: Muted } muted:
-                    muted.ForeColor = _palette.TextMuted;
+                    muted.ForeColor = palette.TextMuted;
                     break;
                 case Label { Tag: Selected + "ok" } ok:
-                    ok.ForeColor = _palette.Text;
-                    ok.BackColor = _palette.HlNew;
+                    ok.ForeColor = palette.Text;
+                    ok.BackColor = palette.HlNew;
                     break;
                 case Label { Tag: Problem } problem:
-                    problem.ForeColor = _palette.ErrorText;
-                    problem.BackColor = _palette.ErrorBg;
+                    problem.ForeColor = palette.ErrorText;
+                    problem.BackColor = palette.ErrorBg;
                     break;
                 case LinkLabel:
                     break;
                 case Label { Tag: Strong } strong:
-                    strong.ForeColor = _palette.Text;
+                    strong.ForeColor = palette.Text;
                     if (!strong.Font.Bold)
                     {
                         strong.Font = new Font(strong.Font, FontStyle.Bold);
@@ -582,13 +619,13 @@ public sealed class SolutionPanel : Panel, IThemed
 
                     break;
                 case Label label:
-                    label.ForeColor = _palette.Text;
+                    label.ForeColor = palette.Text;
                     break;
                 case MathView math:
-                    math.ForeColor = _palette.Text;
+                    math.ForeColor = palette.Text;
                     break;
                 case RichTextView rich:
-                    rich.ForeColor = _palette.Text;
+                    rich.ForeColor = palette.Text;
                     break;
             }
         }

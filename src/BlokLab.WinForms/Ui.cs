@@ -416,4 +416,55 @@ public static class Ui
         EditorQuickMenuOutputUnavailable = EditorQuickMenuOutputUnavailable,
         ExpressionDivideByZero = ExpressionDivideByZero,
     };
+
+    // Numbers and plots (the Liczbowo tab); the same texts as on the website.
+    public const string ChartLabel = "Wykres";
+    public const string StepResponseTitle = "Odpowiedź skokowa";
+    public const string StepResponseTimeAxis = "t [s]";
+    public const string StepResponseOutputAxis = "y";
+    public const string StepUnitSeconds = "s";
+    public const string PoleZeroMapLabel = "Mapa biegunów i zer na płaszczyźnie s";
+    public const string PoleZeroRealAxis = "Re";
+    public const string PoleZeroImaginaryAxis = "Im";
+    public const string PoleZeroPoles = "bieguny";
+    public const string PoleZeroZeros = "zera";
+    public const string PoleZeroPole = "biegun";
+    public const string PoleZeroZero = "zero";
+    public const string ImpulseResponseTitle = "Odpowiedź impulsowa";
+    public const string StepModeLabel = "Rodzaj odpowiedzi";
+    public const string StepModeStep = "Skok";
+    public const string StepModeImpulse = "Impuls";
+    public const string ImpulseDiracNote = "W t = 0 występuje jeszcze impuls Diraca o wadze {0} (człon bezpośredni).";
+    public const string StepResponseDiverged = "Układ jest niestabilny: odpowiedź rośnie bez ograniczeń, więc wykres urywa się po przekroczeniu progu.";
+    public const string StepMeasureFinal = "Wartość ustalona";
+    public const string StepMeasureFinalShort = "y(∞)";
+    public const string StepMeasureOvershoot = "Przeregulowanie";
+    public const string StepMeasurePeak = "Czas maksimum";
+    public const string StepMeasureRise = "Czas narastania (10–90%)";
+    public const string StepMeasureSettling = "Czas ustalania (±2%)";
+    public const string StepMeasureSettlingShort = "t_ust";
+    public const string SolutionTabNumeric = "Liczbowo";
+    public const string NumericValuesTitle = "Wartości";
+    public const string NumericValueChange = "Zmień wartość";
+    public const string NumericValueStaysSymbol = "zostaje symbolem";
+    public const string NumericValueOk = "ustawiona";
+    public const string NumericValueHint = "np. 4 albo 1/(s+1)";
+    public const string NumericSliderLabel = "(suwak)";
+    public const string NumericValueName = "{0} =";
+    public const string NumericValueSliderName = "{0} (suwak)";
+    public const string NumericResultTitle = "Wynik po podstawieniu";
+    public const string NumericFormLabel = "Postać wyniku";
+    public const string NumericFormExpanded = "rozwinięta";
+    public const string NumericFormFactored = "iloczynowa";
+    public const string NumericNumbersLabel = "Format liczb";
+    public const string NumericNumbersFractions = "ułamki";
+    public const string NumericNumbersDecimals = "dziesiętne";
+    public const string NumericNeedsValues = "Podaj wartości wszystkich symboli, żeby policzyć bieguny, stabilność i wykresy. Bez wartości: {0}.";
+    public const string NumericPolesTitle = "Bieguny";
+    public const string NumericZerosTitle = "Zera";
+    public const string NumericNone = "brak";
+    public const string NumericStabilityTitle = "Stabilność";
+    public const string NumericGainTitle = "Wzmocnienie statyczne G(0)";
+    public const string NumericGainInfinite = "nieskończone (układ całkuje)";
+    public const string NumericPlotsTitle = "Wykresy";
 }

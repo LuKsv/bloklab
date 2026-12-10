@@ -72,7 +72,7 @@ public class SolutionPanelTests
     {
         using MainForm form = Solved("01-pojedyncza-petla.blok");
 
-        Assert.Equal([Ui.SolutionTabResult, Ui.SolutionTabSteps, Ui.SolutionTabMason, Ui.SolutionTabEquations], form.SolutionPanel.TabButtons.Select(b => b.Text));
+        Assert.Equal([Ui.SolutionTabResult, Ui.SolutionTabSteps, Ui.SolutionTabMason, Ui.SolutionTabEquations, Ui.SolutionTabNumeric], form.SolutionPanel.TabButtons.Select(b => b.Text));
         ResultCard card = Assert.Single(form.SolutionPanel.Content.Controls.OfType<ResultCard>(), c => c.Title == Ui.SolutionResultSymbolic);
         Assert.Equal(TextFormatter.Format(form.Solutions.SelectedPair!.Equation!), TextFormatter.Format(card.Node!));
         Assert.NotNull(card.CopyTextButton);
