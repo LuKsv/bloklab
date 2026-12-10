@@ -548,4 +548,12 @@ public static class Ui
     public const string FileUnsavedTitle = "Niezapisane zmiany";
     public const string AutosaveRestored = "Przywrócono ostatni schemat";
     public const string WindowTitleWithFile = "{0} · {1}";
+
+    // Export of the picture and the solution (WIN-017).
+    public const string MenuExport = "&Eksportuj rysunek…";
+    public const string MenuCopyPicture = "Kopiuj &rysunek";
+    public const string MenuCopySolution = "Kopiuj ro&związanie";
+    public const string ExportTitle = "Eksportuj rysunek";
+    public const string ExportFilter = "Obraz PNG (*.png)|*.png|Rysunek SVG (*.svg)|*.svg";
+    public const string ExportNothing = "Nie ma czego kopiować ani eksportować: narysuj schemat albo go rozwiąż.";
 }

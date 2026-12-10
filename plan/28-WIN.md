@@ -71,7 +71,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: Plik: Nowy, Otwórz, Zapisz, Zapisz jako (`.json` i `.blok`), autozapis, ostatnio otwierane, pytanie o niezapisane zmiany.
   Gotowe, gdy: testy zapisu i odczytu; Sprawdź: zapis, zamknięcie, otwarcie.
 
-- [ ] **WIN-017** Eksport rysunku i schowek — M7 — po: WIN-005, WIN-016
+- [x] **WIN-017** Eksport rysunku i schowek — M7 — po: WIN-005, WIN-016
   Zrób: eksport schematu do PNG i SVG, kopiowanie rysunku i rozwiązania do schowka (do Worda).
   Gotowe, gdy: testy generatora SVG; Sprawdź: wklejenie do Worda.
 

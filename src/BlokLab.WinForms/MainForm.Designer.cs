@@ -18,6 +18,9 @@ namespace BlokLab.WinForms
             recentMenu = new System.Windows.Forms.ToolStripMenuItem();
             saveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             saveAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exportMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            copyPictureMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            copySolutionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             fileSeparator = new System.Windows.Forms.ToolStripSeparator();
             printPreviewMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             printMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -76,7 +79,7 @@ namespace BlokLab.WinForms
             //
             // fileMenu
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newMenuItem, openMenuItem, recentMenu, saveMenuItem, saveAsMenuItem, examplesMenu, fileSeparator, printPreviewMenuItem, printMenuItem, printSeparator, settingsMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newMenuItem, openMenuItem, recentMenu, saveMenuItem, saveAsMenuItem, examplesMenu, fileSeparator, exportMenuItem, copyPictureMenuItem, copySolutionMenuItem, printPreviewMenuItem, printMenuItem, printSeparator, settingsMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
@@ -113,8 +116,26 @@ namespace BlokLab.WinForms
             saveAsMenuItem.Text = Ui.MenuSaveAs;
             saveAsMenuItem.Click += saveAsMenuItem_Click;
             //
+            // exportMenuItem
+            //
+            exportMenuItem.Name = "exportMenuItem";
+            exportMenuItem.Text = Ui.MenuExport;
+            exportMenuItem.Click += exportMenuItem_Click;
+            //
+            // copyPictureMenuItem
+            //
+            copyPictureMenuItem.Name = "copyPictureMenuItem";
+            copyPictureMenuItem.Text = Ui.MenuCopyPicture;
+            copyPictureMenuItem.Click += copyPictureMenuItem_Click;
+            //
+            // copySolutionMenuItem
+            //
+            copySolutionMenuItem.Name = "copySolutionMenuItem";
+            copySolutionMenuItem.Text = Ui.MenuCopySolution;
+            copySolutionMenuItem.Click += copySolutionMenuItem_Click;
+            //
             // examplesMenu
-            //            //
+            //            //            //
             examplesMenu.Name = "examplesMenu";
             examplesMenu.Text = Ui.MenuExamples;
             //
@@ -421,6 +442,9 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem recentMenu;
         private System.Windows.Forms.ToolStripMenuItem saveMenuItem;
         private System.Windows.Forms.ToolStripMenuItem saveAsMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exportMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem copyPictureMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem copySolutionMenuItem;
         private System.Windows.Forms.ToolStripMenuItem examplesMenu;
         private System.Windows.Forms.ToolStripSeparator fileSeparator;
         private System.Windows.Forms.ToolStripMenuItem printPreviewMenuItem;
