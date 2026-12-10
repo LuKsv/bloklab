@@ -19,6 +19,12 @@ public sealed record ReductionOptions
         false;
 #endif
 
+    /// <summary>
+    /// First turn every loop with a block <c>H</c> in the feedback path into a unity-feedback loop (<see cref="UnityFeedbackRule"/>,
+    /// used in error tasks); off by default.
+    /// </summary>
+    public bool UnityFeedback { get; init; }
+
     /// <summary>Rules that move branches and junction inputs, used when the simple rules are stuck; the standard ones when null.</summary>
     public ImmutableArray<IReductionRule>? MoveRules { get; init; }
 

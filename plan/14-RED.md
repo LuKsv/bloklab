@@ -113,6 +113,6 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
   Zrób: gdy wyrażenie bloku zastępczego jest długie, w bloku tylko nazwa (`G_z3`), a wzór w legendzie pod rysunkiem kroku.
   Gotowe, gdy: test progu długości; Sprawdź: przykład 15.
 
-- [ ] **RED-028** Sprzężenie niejednostkowe → jednostkowe — M7 — po: RED-016
+- [x] **RED-028** Sprzężenie niejednostkowe → jednostkowe — M7 — po: RED-016
   Zrób: opcjonalny krok przekształcający pętlę z H na pętlę jednostkową z blokiem 1/H przed nią (używany w zadaniach o uchybie).
   Gotowe, gdy: testy przed/po + transmitancja zachowana.

@@ -50,6 +50,16 @@ public static class ReductionEngine
             state = first.State;
         }
 
+        if (options.UnityFeedback)
+        {
+            (state, ImmutableArray<ReductionStep> unity) = Greedy(state, [new UnityFeedbackRule()], diagram.Elements.Length);
+            foreach (ReductionStep step in unity)
+            {
+                Verify(step, input, output, options);
+                steps.Add(step);
+            }
+        }
+
         (state, ImmutableArray<ReductionStep> greedy) = Greedy(state, rules, diagram.Elements.Length);
         foreach (ReductionStep step in greedy)
         {

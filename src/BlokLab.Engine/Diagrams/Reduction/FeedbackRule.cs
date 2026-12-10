@@ -20,7 +20,7 @@ public sealed class FeedbackRule : IReductionRule
     /// <inheritdoc />
     public string Title => "Sprzężenie zwrotne";
 
-    private sealed record Loop(SumElement Sum, BlockElement? Main, BranchElement Branch, BlockElement? Feedback, Wire IntoSum)
+    internal sealed record Loop(SumElement Sum, BlockElement? Main, BranchElement Branch, BlockElement? Feedback, Wire IntoSum)
     {
         public ImmutableArray<string> Ids =>
         [
@@ -154,7 +154,7 @@ public sealed class FeedbackRule : IReductionRule
         return denominator.IsZero ? null : g / denominator;
     }
 
-    private static IEnumerable<Loop> Loops(ReductionState state)
+    internal static IEnumerable<Loop> Loops(ReductionState state)
     {
         Diagram diagram = state.Diagram;
         foreach (SumElement sum in diagram.Elements.OfType<SumElement>().Where(sum => sum.Inputs.Length >= 2))
