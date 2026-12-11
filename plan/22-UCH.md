@@ -7,7 +7,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M10 agent może je doprecyzowa
   Zrób: liczba całkowań w torze otwartym, stałe Kp, Kv, Ka z wzorami granic.
   Gotowe, gdy: testy dla układów typu 0, 1, 2.
 
-- [ ] **UCH-002** Uchyb ustalony dla skoku, rampy i paraboli — M10 — po: UCH-001, MAS-008
+- [x] **UCH-002** Uchyb ustalony dla skoku, rampy i paraboli — M10 — po: UCH-001, MAS-008
   Zrób: dla sprzężenia jednostkowego ze stałych uchybowych; ogólnie z E/U (wyjście wewnętrzne) i twierdzenia o wartości końcowej (z warunkiem stabilności).
   Gotowe, gdy: testy zgodności obu dróg.
 

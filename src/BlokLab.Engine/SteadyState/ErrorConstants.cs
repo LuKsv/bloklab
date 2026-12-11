@@ -80,7 +80,7 @@ public sealed record ErrorConstants(RationalFunction OpenLoop, int Type, ErrorCo
     private static MathNode Show(ErrorConstant constant) => constant.Value is { } value ? DisplayBuilder.FromRational(value) : new MathNode.Text("∞");
 
     // The order of the lowest power of s with a non-zero coefficient and that coefficient (a polynomial of the parameters).
-    private static (int Order, Polynomial Coefficient) Lowest(Polynomial polynomial)
+    internal static (int Order, Polynomial Coefficient) Lowest(Polynomial polynomial)
     {
         // The coefficients come from the highest power: index i belongs to s^(degree − i).
         IReadOnlyList<Polynomial> coefficients = polynomial.CoefficientsIn(Symbol.S);
