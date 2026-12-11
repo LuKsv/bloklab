@@ -65,17 +65,17 @@ public static class SteadyStateError
     }
 
     // The poles of E/U are the closed-loop poles: all of them must lie in the open left half-plane.
-    private static bool? IsStable(RationalFunction errorTransfer)
+    internal static bool? IsStable(RationalFunction errorTransfer)
     {
-        if (errorTransfer.Denominator.Degree(Symbol.S) < 1)
-        {
-            return true;
-        }
-
         CharacteristicInput input = CharacteristicPolynomial.FromPolynomial(errorTransfer.Denominator);
         if (input.Polynomial is not { IsNumeric: true } polynomial)
         {
             return null;
+        }
+
+        if (errorTransfer.Denominator.Degree(Symbol.S) < 1)
+        {
+            return true;
         }
 
         return RouthCriterion.Judge(polynomial)?.Stability == RouthStability.AsymptoticallyStable;

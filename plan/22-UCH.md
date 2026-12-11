@@ -11,7 +11,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M10 agent może je doprecyzowa
   Zrób: dla sprzężenia jednostkowego ze stałych uchybowych; ogólnie z E/U (wyjście wewnętrzne) i twierdzenia o wartości końcowej (z warunkiem stabilności).
   Gotowe, gdy: testy zgodności obu dróg.
 
-- [ ] **UCH-003** Uchyb od zakłócenia — M10 — po: UCH-002
+- [x] **UCH-003** Uchyb od zakłócenia — M10 — po: UCH-002
   Zrób: E/Z dla zakłóceń skokowych, wpływ miejsca zakłócenia i całkowania w regulatorze.
   Gotowe, gdy: testy na przykładzie 14.
 
