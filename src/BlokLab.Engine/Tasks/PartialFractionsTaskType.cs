@@ -21,8 +21,8 @@ public sealed class PartialFractionsTaskType : ITaskType
     /// <inheritdoc/>
     public string Route => "/ulamki";
 
-    /// <summary>An example input.</summary>
-    public static string Example => "1/(s*(s+1)*(s+2))";
+    /// <inheritdoc/>
+    public string Example => "1/(s*(s+1)*(s+2))";
 
     /// <inheritdoc/>
     public TaskResult Solve(string input)

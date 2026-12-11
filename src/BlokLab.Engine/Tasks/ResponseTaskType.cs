@@ -22,8 +22,8 @@ public sealed class ResponseTaskType : ITaskType
     /// <inheritdoc/>
     public string Route => "/odpowiedz";
 
-    /// <summary>An example input.</summary>
-    public static string Example => "5/(s^2+2*s+5)";
+    /// <inheritdoc/>
+    public string Example => "5/(s^2+2*s+5)";
 
     /// <inheritdoc/>
     public TaskResult Solve(string input)

@@ -25,6 +25,9 @@ public sealed class BlockDiagramTaskType : ITaskType
     public string Route => "/";
 
     /// <inheritdoc/>
+    public string Example => "wejścia: U\nwyjścia: Y\n\nU -> S1 -> G1 -> P1 -> Y\nP1 -> H1 -> -S1\n";
+
+    /// <inheritdoc/>
     public TaskResult Solve(string input)
     {
         ArgumentNullException.ThrowIfNull(input);

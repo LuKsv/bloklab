@@ -15,6 +15,7 @@ public class TaskTypeTests
         public string Description => "x";
 
         public string IconName => "x";
+        public string Example => "";
 
         public string Route => "/x";
 

@@ -87,6 +87,17 @@ public static class Ui
     public const string ThemeLight = "jasny";
     public const string ThemeDark = "ciemny";
 
+    // Task types window (Forms only)
+    public const string MenuTasks = "Zadania…";
+    public const string TasksPageTitle = "Zadania · BlokLab";
+    public const string TasksHeading = "Wybierz typ zadania";
+    public const string TasksLead = "Stabilność, uchyb ustalony, odpowiedź czasowa i ułamki proste: wpisz dane, a program rozwiąże zadanie krok po kroku.";
+    public const string TasksInputLabel = "Dane zadania";
+    public const string TasksSolve = "Rozwiąż";
+    public const string TasksExample = "Wstaw przykład";
+    public const string TasksErrorsTitle = "Nie można rozwiązać zadania";
+    public const string TasksRecent = "(ostatnio użyty)";
+
     // Text diagram page (on the website: /tekst)
     public const string MenuText = "Tekst";
     public const string TextPageTitle = "Tekst · BlokLab";

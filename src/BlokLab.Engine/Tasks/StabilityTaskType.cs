@@ -22,8 +22,8 @@ public sealed class StabilityTaskType : ITaskType
     /// <inheritdoc/>
     public string Route => "/stabilnosc";
 
-    /// <summary>An example input.</summary>
-    public static string Example => "s^3 + 3*s^2 + 2*s + K";
+    /// <inheritdoc/>
+    public string Example => "s^3 + 3*s^2 + 2*s + K";
 
     /// <inheritdoc/>
     public TaskResult Solve(string input)

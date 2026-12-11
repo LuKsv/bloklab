@@ -21,8 +21,8 @@ public sealed class SteadyStateTaskType : ITaskType
     /// <inheritdoc/>
     public string Route => "/uchyb";
 
-    /// <summary>An example input.</summary>
-    public static string Example => "4/(s*(s+2))";
+    /// <inheritdoc/>
+    public string Example => "4/(s*(s+2))";
 
     /// <inheritdoc/>
     public TaskResult Solve(string input)

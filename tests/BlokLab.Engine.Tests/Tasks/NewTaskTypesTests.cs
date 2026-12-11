@@ -15,9 +15,13 @@ public class NewTaskTypesTests
     }
 
     [Fact]
+    public void EveryTypesExample_Solves() =>
+        Assert.All(TaskTypeRegistry.Default.Types, type => Assert.True(type.Solve(type.Example).Succeeded, type.Id));
+
+    [Fact]
     public void Stability_WithAParameter_GivesTheCondition()
     {
-        TaskResult result = new StabilityTaskType().Solve(StabilityTaskType.Example);
+        TaskResult result = new StabilityTaskType().Solve(new StabilityTaskType().Example);
 
         Assert.True(result.Succeeded);
         Assert.Equal(3, result.Solutions.Length);
@@ -44,7 +48,7 @@ public class NewTaskTypesTests
     [Fact]
     public void SteadyState_ExampleHasTypeOneAndRampError()
     {
-        TaskResult result = new SteadyStateTaskType().Solve(SteadyStateTaskType.Example);
+        TaskResult result = new SteadyStateTaskType().Solve(new SteadyStateTaskType().Example);
 
         Assert.True(result.Succeeded);
         Assert.Contains("typ 1", AllText(result));
@@ -69,7 +73,7 @@ public class NewTaskTypesTests
     [Fact]
     public void Response_GivesStepImpulseAndRamp()
     {
-        TaskResult result = new ResponseTaskType().Solve(ResponseTaskType.Example);
+        TaskResult result = new ResponseTaskType().Solve(new ResponseTaskType().Example);
 
         Assert.True(result.Succeeded);
         Assert.Equal(3, result.Solutions.Length);
@@ -88,7 +92,7 @@ public class NewTaskTypesTests
     [Fact]
     public void Fractions_ExampleIsVerified()
     {
-        TaskResult result = new PartialFractionsTaskType().Solve(PartialFractionsTaskType.Example);
+        TaskResult result = new PartialFractionsTaskType().Solve(new PartialFractionsTaskType().Example);
 
         Assert.True(result.Succeeded);
         Assert.Contains("sumowanie ułamków", result.Solutions[0].VerifiedBy);

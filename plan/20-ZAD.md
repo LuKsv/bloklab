@@ -7,7 +7,7 @@ Dokumenty: docs/ARCHITECTURE.md §9.
   Zrób: `ITaskType` (Id, nazwa, ikona, trasa, komponent wejścia, solver zwracający `Solution`) i rejestr typów; schematy blokowe jako pierwszy typ.
   Gotowe, gdy: testy rejestru; edytor schematów działa jak wcześniej.
 
-- [ ] **ZAD-002** Strona główna z typami zadań — M9 — po: ZAD-001
+- [x] **ZAD-002** Strona główna z typami zadań — M9 — po: ZAD-001
   Zrób: kafelki typów zadań (nazwa, opis, przykład), ostatnio używany typ na górze.
   Gotowe, gdy: test bUnit.
 
