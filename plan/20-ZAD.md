@@ -19,6 +19,6 @@ Dokumenty: docs/ARCHITECTURE.md §9.
   Zrób: `docs/NEW_TASK_TYPE.md`: krok po kroku, jak dodać typ (projekt, solver, testy wzorcowe, komponent, kategoria w planie).
   Gotowe, gdy: dokument opisuje prawdziwy kod (przykłady z typu „schemat blokowy”).
 
-- [x] **ZAD-005** Typy zadań: stabilność, uchyb ustalony, odpowiedź czasowa, ułamki proste — M9 — po: ZAD-001, STB-007, UCH-003, LAP-003
+- [x] **ZAD-005** Typy zadań: stabilność, uchyb ustalony, odpowiedź czasowa, ułamki proste — M10 — po: ZAD-001, STB-007, UCH-003, LAP-003
   Zrób: cztery `ITaskType` w `BlokLab.Engine.Tasks` (wejście: wielomian lub funkcja zmiennej s, wynik: rozwiązania krok po kroku z weryfikacją), wpisane do `TaskTypeRegistry.Default`; wspólny kod rozwiązania „Uchyb ustalony” (`SteadyStateExplainer`).
   Gotowe, gdy: testy każdego typu (przykład, błędne wejście po polsku, parametry).
