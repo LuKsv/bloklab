@@ -11,7 +11,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M10 agent może je doprecyzowa
   Zrób: składniki: stała, e^(−at), t^n e^(−at), e^(−at)sin, e^(−at)cos; dopasowanie wyrazów rozkładu do tabeli.
   Gotowe, gdy: testy każdej pozycji tabeli.
 
-- [ ] **LAP-003** Odpowiedź y(t) analitycznie — M10 — po: LAP-002
+- [x] **LAP-003** Odpowiedź y(t) analitycznie — M10 — po: LAP-002
   Zrób: Y(s) = G(s)·U(s) dla skoku, impulsu, rampy; rozkład; y(t) jako `MathNode`.
   Gotowe, gdy: testy dla układów pierwszego i drugiego rzędu.
 
