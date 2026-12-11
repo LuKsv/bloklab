@@ -3,7 +3,7 @@
 Cel: odpowiedź czasowa y(t) liczona analitycznie krok po kroku (ułamki proste, tablica transformat), porównana z symulacją.
 Kroki rozpisane wstępnie; przed startem kamienia M10 agent może je doprecyzować.
 
-- [ ] **LAP-001** Ułamki proste krok po kroku — M10 — po: ALG-034, ZAD-001
+- [x] **LAP-001** Ułamki proste krok po kroku — M10 — po: ALG-034, ZAD-001
   Zrób: rozkład z pokazaniem metody (zasłanianie, porównanie współczynników, bieguny wielokrotne).
   Gotowe, gdy: 10 przypadków z wynikami policzonymi niezależnie.
 
