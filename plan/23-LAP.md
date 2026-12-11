@@ -7,7 +7,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M10 agent może je doprecyzowa
   Zrób: rozkład z pokazaniem metody (zasłanianie, porównanie współczynników, bieguny wielokrotne).
   Gotowe, gdy: 10 przypadków z wynikami policzonymi niezależnie.
 
-- [ ] **LAP-002** Tabela transformat odwrotnych — M10 — po: LAP-001
+- [x] **LAP-002** Tabela transformat odwrotnych — M10 — po: LAP-001
   Zrób: składniki: stała, e^(−at), t^n e^(−at), e^(−at)sin, e^(−at)cos; dopasowanie wyrazów rozkładu do tabeli.
   Gotowe, gdy: testy każdej pozycji tabeli.
 
