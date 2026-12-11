@@ -15,7 +15,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M10 agent może je doprecyzowa
   Zrób: Y(s) = G(s)·U(s) dla skoku, impulsu, rampy; rozkład; y(t) jako `MathNode`.
   Gotowe, gdy: testy dla układów pierwszego i drugiego rzędu.
 
-- [ ] **LAP-004** Twierdzenia o wartości początkowej i końcowej — M10 — po: LAP-003
+- [x] **LAP-004** Twierdzenia o wartości początkowej i końcowej — M10 — po: LAP-003
   Zrób: wartości y(0+) i y(∞) z warunkami stosowalności.
   Gotowe, gdy: testy.
 
