@@ -3,7 +3,7 @@
 Cel: uchyb ustalony dla typowych wymuszeń i zakłóceń, krok po kroku (typ układu, stałe uchybowe, twierdzenie o wartości końcowej).
 Kroki rozpisane wstępnie; przed startem kamienia M10 agent może je doprecyzować.
 
-- [ ] **UCH-001** Typ układu i stałe uchybowe — M10 — po: NUM-002, ZAD-001
+- [x] **UCH-001** Typ układu i stałe uchybowe — M10 — po: NUM-002, ZAD-001
   Zrób: liczba całkowań w torze otwartym, stałe Kp, Kv, Ka z wzorami granic.
   Gotowe, gdy: testy dla układów typu 0, 1, 2.
 
