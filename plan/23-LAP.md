@@ -19,7 +19,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M10 agent może je doprecyzowa
   Zrób: wartości y(0+) i y(∞) z warunkami stosowalności.
   Gotowe, gdy: testy.
 
-- [ ] **LAP-005** Porównanie z symulacją — M10 — po: LAP-003, NUM-006
+- [x] **LAP-005** Porównanie z symulacją — M10 — po: LAP-003, NUM-006
   Zrób: wykres y(t) analitycznego i symulowanego na jednym wykresie, maksymalna różnica.
   Gotowe, gdy: różnica < 1e−6 dla przykładów testowych.
 

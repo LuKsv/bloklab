@@ -158,3 +158,6 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: okno „Ustawienia” (formularz w projektancie, Plik → Ustawienia) z tymi samymi opcjami co strona (WEB-017): motyw, styl sumatora, separator dziesiętny, ułamki lub dziesiętne, siatka; zapis w `WindowSettings`; płótno i rozwiązanie stosują ustawienia od razu.
   Gotowe, gdy: testy (zapis i odczyt, siatka znika z płótna, separator zmienia liczby w rozwiązaniu, napisy równe napisom strony). Sprawdź: zmień ustawienia i zobacz efekt.
 
+- [ ] **WIN-038** Wykres odpowiedzi analitycznej i symulowanej w Forms — M10 — po: LAP-005, WIN-012
+  Zrób: panel w oknie rozwiązania z wykresem y(t) z `ResponseComparison` (analityczna i symulowana na jednym wykresie, dwie linie, podpisane osie, legenda) oraz napisem z maksymalną różnicą; własna kontrolka rysowana w `OnPaint`.
+  Gotowe, gdy: testy (dane wykresu, napis z różnicą, komunikat przy braku odpowiedzi). Sprawdź: rozwiąż układ drugiego rzędu i zobacz dwa wykresy.
