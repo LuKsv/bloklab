@@ -26,8 +26,8 @@ public sealed class TaskTypeRegistry
         }
     }
 
-    /// <summary>The types the program ships with (for now only the block diagram).</summary>
-    public static TaskTypeRegistry Default { get; } = new([new BlockDiagramTaskType()]);
+    /// <summary>The types the program ships with (block diagram, stability, steady-state error, time response, partial fractions).</summary>
+    public static TaskTypeRegistry Default { get; } = new([new BlockDiagramTaskType(), new StabilityTaskType(), new SteadyStateTaskType(), new ResponseTaskType(), new PartialFractionsTaskType()]);
 
     /// <summary>All types in the order of registration.</summary>
     public ImmutableArray<ITaskType> Types { get; }

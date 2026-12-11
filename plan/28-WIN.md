@@ -161,3 +161,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
 - [ ] **WIN-038** Wykres odpowiedzi analitycznej i symulowanej w Forms — M10 — po: LAP-005, WIN-012
   Zrób: panel w oknie rozwiązania z wykresem y(t) z `ResponseComparison` (analityczna i symulowana na jednym wykresie, dwie linie, podpisane osie, legenda) oraz napisem z maksymalną różnicą; własna kontrolka rysowana w `OnPaint`.
   Gotowe, gdy: testy (dane wykresu, napis z różnicą, komunikat przy braku odpowiedzi). Sprawdź: rozwiąż układ drugiego rzędu i zobacz dwa wykresy.
+
+- [ ] **WIN-039** Okno „Zadania” z typami zadań w Forms — M9 — po: ZAD-005, WIN-012
+  Zrób: odpowiednik ZAD-002, STB-008, UCH-004 i LAP w Forms: okno z kafelkami typów z `TaskTypeRegistry` (nazwa, opis, przykład; ostatnio użyty na górze), polem wejścia, przyciskiem „Rozwiąż” i rozwiązaniem w `SolutionContent`; wejście z menu Plik → Zadania.
+  Gotowe, gdy: testy (kafelki równe rejestrowi, przykład każdego typu rozwiązuje się, błąd wejścia po polsku, ostatni typ pamiętany). Sprawdź: wybierz „Stabilność” i rozwiąż przykład.
