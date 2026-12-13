@@ -16,7 +16,7 @@ Zasady: klucze API nigdy w repozytorium; zdjęcia wysyłane tylko po wyraźnej z
   Zrób: zmniejszenie do najwyżej 1600 px i kompresja JPEG w przeglądarce (canvas przez JS), kadrowanie.
   Gotowe, gdy: testy rozmiaru wyniku.
 
-- [ ] **FOT-004** Polecenie dla modelu — M8 — po: DSL-008, FOT-001
+- [x] **FOT-004** Polecenie dla modelu — M8 — po: DSL-008, FOT-001
   Zrób: plik z poleceniem (zasób w Engine): zwróć wyłącznie BlokScript wg docs/DSL.md, zasady nazw i znaków, 3 przykłady opis → BlokScript, niepewne miejsca jako komentarz `# niepewne: …`.
   Gotowe, gdy: polecenie w repozytorium, test, że przykłady z polecenia są poprawnym BlokScriptem.
 

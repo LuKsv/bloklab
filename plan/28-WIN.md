@@ -182,11 +182,11 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: układ PDF jak w przykładowych rozwiązaniach od użytkownika (kolejność, nagłówki, sposób zapisu wzorów i rysunków), wszystkie transmitancje i wszystkie trzy sposoby (przekształcenia, Mason, równania) z rysunkiem po każdym kroku; opcje: tylko wynik, bez rysunków, jedna strona na sposób.
   Gotowe, gdy: wzorcowe PDF-y użytkownika (3 sztuki w docs/wzory/, za zgodą) odtworzone dla tych samych zadań; test zgodności struktury (nagłówki i liczba kroków). Blokada do czasu dostarczenia wzorców.
 
-- [x] **WIN-044** Interfejs kroków albo tylko PDF (decyzja) — M7 — po: WIN-042
+- [x] **WIN-044** Interfejs kroków albo tylko PDF (decyzja) — M7
   Zrób: przedstaw opcje: (A) tylko PDF z pełnym rozwiązaniem, a panel kroków w oknie uproszczony do wyniku; (B) zostaje panel kroków, dopracowany (większe rysunki, nawigacja klawiszami, kolory zmian) i PDF obok; (C) najpierw PDF (WIN-042, WIN-043), po obejrzeniu go decyzja o panelu. Rekomendacja: C. Po wyborze wpis w docs/DECISIONS.md i dopisanie kroków wykonawczych.
   Gotowe, gdy: decyzja zapisana.
 
-- [ ] **WIN-045** Wczytanie zdjęcia zadania w Forms — M8 — po: WIN-019
+- [ ] **WIN-045** Wczytanie zdjęcia zadania w Forms — M8 — po: WIN-016
   Zrób: Plik → „Wczytaj ze zdjęcia…”: wybór pliku (JPG/PNG), podgląd, obrót o 90°, zmniejszenie do 1600 px i zapis JPEG (System.Drawing), zgoda użytkownika przed pierwszym wysłaniem (tekst z FOT-009).
   Gotowe, gdy: testy (rozmiar wyniku, obrót, odmowa zgody nic nie wysyła). Sprawdź: zdjęcie z telefonu trafia do podglądu.
 
