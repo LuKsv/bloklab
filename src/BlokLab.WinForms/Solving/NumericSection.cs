@@ -190,6 +190,7 @@ public sealed class NumericSection : StackPanel, IThemed
 
     private void BuildResults()
     {
+        ComparisonMessage = null;
         foreach (Control old in _results.Controls.Cast<Control>().ToArray())
         {
             _results.Controls.Remove(old);
@@ -260,6 +261,7 @@ public sealed class NumericSection : StackPanel, IThemed
         Add(new WrapLabel($"{Ui.NumericGainTitle}: {(gain.Value is { } value ? UnicodeFormatter.Format(Format.Apply(MathNode.FromNumber(value))) : Ui.NumericGainInfinite)}"));
         Add(new WrapLabel(Ui.NumericPlotsTitle) { Tag = "strong" });
         AddStepResponse(substituted);
+        AddResponseComparison(substituted);
         Add(new PoleZeroMapView { Roots = roots });
     }
 
@@ -321,6 +323,40 @@ public sealed class NumericSection : StackPanel, IThemed
         {
             Add(new WrapLabel(unavailable) { Tag = "muted" });
         }
+    }
+
+    /// <summary>The chart of the exact step response and the simulated one, or null when there is none (see <see cref="ComparisonMessage"/>).</summary>
+    public LineChartView? ComparisonChart => Descendants(_results).OfType<LineChartView>().FirstOrDefault(chart => chart.AccessibleName == Ui.ComparisonTitle);
+
+    /// <summary>The Polish line saying why the two responses are not compared (or the largest difference when they are), or null before the numbers are shown.</summary>
+    public string? ComparisonMessage { get; private set; }
+
+    // The exact y(t) from the inverse Laplace transform and the simulation on one chart, with the largest difference below it.
+    private void AddResponseComparison(RationalFunction transfer)
+    {
+        ResponseComparison comparison = ResponseComparison.Of(transfer);
+        Add(new WrapLabel(Ui.ComparisonTitle) { Tag = "strong" });
+        if (comparison.Message is string message)
+        {
+            ComparisonMessage = message;
+            Add(new WrapLabel(message) { Tag = "muted" });
+            return;
+        }
+
+        ComparisonMessage = string.Format(CultureInfo.CurrentCulture, Ui.ComparisonMaxDifference, comparison.MaxDifference < 0.0005 ? $"< 0{_separator}001" : Fmt(comparison.MaxDifference), Fmt(comparison.MaxDifferenceTime));
+        Add(new LineChartView
+        {
+            XLabel = Ui.StepResponseTimeAxis,
+            YLabel = Ui.StepResponseOutputAxis,
+            AccessibleName = Ui.ComparisonTitle,
+            ShowLegend = true,
+            Series =
+            [
+                new PlotSeries(Ui.ComparisonAnalytic, comparison.Times, comparison.Analytic),
+                new PlotSeries(Ui.ComparisonSimulated, comparison.Times, comparison.Simulated),
+            ],
+        });
+        Add(new WrapLabel(ComparisonMessage));
     }
 
     private static string Fmt(double value) => PlotTicks.Label(Math.Round(value, 3), 0.001);

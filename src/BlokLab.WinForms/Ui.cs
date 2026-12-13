@@ -436,6 +436,10 @@ public static class Ui
     public const string StepResponseTimeAxis = "t [s]";
     public const string StepResponseOutputAxis = "y";
     public const string StepUnitSeconds = "s";
+    public const string ComparisonTitle = "Odpowiedź skokowa: analitycznie i z symulacji";
+    public const string ComparisonAnalytic = "analitycznie y(t)";
+    public const string ComparisonSimulated = "symulacja";
+    public const string ComparisonMaxDifference = "Największa różnica obu odpowiedzi: {0} (dla t = {1} s).";
     public const string PoleZeroMapLabel = "Mapa biegunów i zer na płaszczyźnie s";
     public const string PoleZeroRealAxis = "Re";
     public const string PoleZeroImaginaryAxis = "Im";

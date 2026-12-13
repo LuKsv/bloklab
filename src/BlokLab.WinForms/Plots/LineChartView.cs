@@ -23,6 +23,7 @@ public sealed class LineChartView : Control, IThemed
     private string _yLabel = "y";
     private (PlotAxis X, PlotAxis Y)? _axes;
     private double? _cursor;
+    private bool _showLegend;
 
     /// <summary>An empty plot.</summary>
     public LineChartView()
@@ -57,6 +58,22 @@ public sealed class LineChartView : Control, IThemed
             Recompute();
         }
     }
+
+    /// <summary>Whether a legend (a colour sample and the name of every series) is drawn in the lower right corner of the plot.</summary>
+    [DefaultValue(false)]
+    public bool ShowLegend
+    {
+        get => _showLegend;
+        set
+        {
+            _showLegend = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>The legend entries (name and line colour of every series), also when the legend is not shown.</summary>
+    [Browsable(false)]
+    public IReadOnlyList<(string Name, Color Color)> LegendItems => [.. _series.Select((series, index) => (series.Name, SeriesColors[index % SeriesColors.Length]))];
 
     /// <summary>Name of the horizontal axis, e.g. "t [s]".</summary>
     [DefaultValue("t")]
@@ -241,6 +258,11 @@ public sealed class LineChartView : Control, IThemed
         }
 
         g.ResetClip();
+        if (_showLegend)
+        {
+            DrawLegend(g, font, strong, area);
+        }
+
         if (_cursor is double cursor)
         {
             float x = frame.PixelX(cursor);
@@ -256,6 +278,34 @@ public sealed class LineChartView : Control, IThemed
             }
 
             g.DrawString(Readout, font, strong, area.Left + 4, area.Top + 2, near);
+        }
+    }
+
+    // A box in the lower right corner of the plot: a short line in the colour of the series and its name, one per row.
+    private void DrawLegend(Graphics g, Font font, Brush textBrush, RectangleF area)
+    {
+        IReadOnlyList<(string Name, Color Color)> items = LegendItems;
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        float sample = LogicalToDeviceUnits(22);
+        float pad = LogicalToDeviceUnits(6);
+        float widest = items.Max(item => g.MeasureString(item.Name, font).Width);
+        float width = pad + sample + pad + widest + pad;
+        float height = pad + (items.Count * font.Height) + pad;
+        var box = new RectangleF(area.Right - width - pad, area.Bottom - height - pad, width, height);
+        using var fill = new SolidBrush(Color.FromArgb(220, _palette.Surface));
+        using var edge = new Pen(_palette.Border);
+        g.FillRectangle(fill, box);
+        g.DrawRectangle(edge, box.X, box.Y, box.Width, box.Height);
+        for (int i = 0; i < items.Count; i++)
+        {
+            float y = box.Top + pad + (i * font.Height) + (font.Height / 2F);
+            using var pen = new Pen(items[i].Color, 2F);
+            g.DrawLine(pen, box.Left + pad, y, box.Left + pad + sample, y);
+            g.DrawString(items[i].Name, font, textBrush, box.Left + pad + sample + pad, y - (font.Height / 2F));
         }
     }
 
