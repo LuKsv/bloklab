@@ -90,11 +90,17 @@ public abstract record MathNode
         public MathNode Inner { get; init; } = Inner ?? throw new ArgumentNullException(nameof(Inner));
     }
 
-    /// <summary>A non-empty rectangular matrix of display nodes.</summary>
-    public sealed record Matrix(ValueList<ValueList<MathNode>> Rows) : MathNode
+    /// <summary>A non-empty rectangular matrix of display nodes, optionally with one emphasised column and some emphasised rows (a tint behind them).</summary>
+    public sealed record Matrix(ValueList<ValueList<MathNode>> Rows, int? EmphasisColumn = null, ValueList<int>? EmphasisRows = null) : MathNode
     {
         /// <summary>Rows with equal, non-zero column counts.</summary>
         public ValueList<ValueList<MathNode>> Rows { get; init; } = ValidateRows(Rows);
+
+        /// <summary>The index of the column drawn with a tint behind it, or null.</summary>
+        public int? EmphasisColumn { get; init; } = EmphasisColumn;
+
+        /// <summary>The indexes of the rows drawn with a stronger tint behind them (never null).</summary>
+        public ValueList<int> EmphasisRows { get; init; } = EmphasisRows ?? ValueList<int>.Empty;
 
         /// <summary>Number of columns in each row.</summary>
         public int ColumnCount => Rows[0].Count;

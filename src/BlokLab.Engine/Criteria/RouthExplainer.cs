@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Solutions;
@@ -90,10 +91,10 @@ public static class RouthExplainer
             warnings.Add($"Cały wiersz s^{table.Rows[^1].Power} jest zerowy: potrzebny jest wielomian pomocniczy.");
         }
 
-        MathNode result = Matrix([.. table.Rows]);
+        MathNode result = Matrix([.. table.Rows], table);
         RouthVerdict? verdict = RouthCriterion.Judge(table);
         steps.Add(new SolutionStep(steps.Count + 1, "Tablica Routha", "routh.table",
-            new RichTextBuilder().AddText(table.IsComplete ? "Gotowa tablica; zmiany znaku w pierwszej kolumnie dają liczbę pierwiastków w prawej półpłaszczyźnie." : "Tablica zbudowana do miejsca, w którym trzeba zastosować przypadek szczególny.").Build(),
+            new RichTextBuilder().AddText(table.IsComplete ? "Gotowa tablica; zmiany znaku w pierwszej kolumnie (zaznaczona) dają liczbę pierwiastków w prawej półpłaszczyźnie." + SignsSentence(table) : "Tablica zbudowana do miejsca, w którym trzeba zastosować przypadek szczególny.").Build(),
             [result]));
         if (verdict is not null)
         {
@@ -112,7 +113,25 @@ public static class RouthExplainer
     }
 
     // The table as a matrix: the label of the row (s^k) and the elements.
-    private static MathNode Matrix(RouthRow[] rows) =>
-        new MathNode.Matrix(new ValueList<ValueList<MathNode>>(rows.Select(row => new ValueList<MathNode>(
-            [new MathNode.Power(new MathNode.Symbol("s"), new MathNode.Number(row.Power)), .. row.Cells.Select(DisplayBuilder.FromRational)]))));
+    // The first column (the one after the label) is emphasised, and so are the rows where its sign changes.
+    // Partial tables (the rows built so far) are drawn without emphasis; the finished one passes its table.
+    private static MathNode Matrix(RouthRow[] rows, RouthTable? emphasised = null) =>
+        new MathNode.Matrix(
+            new ValueList<ValueList<MathNode>>(rows.Select(row => new ValueList<MathNode>(
+                [new MathNode.Power(new MathNode.Symbol("s"), new MathNode.Number(row.Power)), .. row.Cells.Select(DisplayBuilder.FromRational)]))),
+            EmphasisColumn: emphasised is null ? null : 1,
+            EmphasisRows: emphasised is null ? null : new ValueList<int>(emphasised.SignChangeRows));
+
+    // "Znaki pierwszej kolumny: + + − +; zmian znaku: 2." when every sign is known.
+    private static string SignsSentence(RouthTable table)
+    {
+        ImmutableArray<int?> signs = table.FirstColumnSigns;
+        if (signs.Any(sign => sign is null))
+        {
+            return string.Empty;
+        }
+
+        string text = string.Join(" ", signs.Select(sign => sign!.Value switch { > 0 => "+", < 0 => "−", _ => "0" }));
+        return $" Znaki pierwszej kolumny: {text}; zmian znaku: {table.SignChangeRows.Length}.";
+    }
 }

@@ -34,7 +34,7 @@ public sealed record NumberFormat(NumberStyle Style = NumberStyle.Fraction, int 
         MathNode.Fraction f => new MathNode.Fraction(Rewrite(f.Numerator), Rewrite(f.Denominator)),
         MathNode.Power p => new MathNode.Power(Rewrite(p.Base), p.Exponent),
         MathNode.Group g => new MathNode.Group(Rewrite(g.Inner)),
-        MathNode.Matrix m => new MathNode.Matrix(new ValueList<ValueList<MathNode>>(m.Rows.Select(Map))),
+        MathNode.Matrix m => m with { Rows = new ValueList<ValueList<MathNode>>(m.Rows.Select(Map)) },
         MathNode.Equation e => new MathNode.Equation(Map(e.Sides)),
         MathNode.Row r => new MathNode.Row(Map(r.Items)),
         _ => node,

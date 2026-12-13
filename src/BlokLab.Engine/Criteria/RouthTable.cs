@@ -46,6 +46,42 @@ public sealed class RouthTable
     /// </summary>
     public ImmutableArray<int?> FirstColumnSigns => [.. Rows.Select(row => LimitSign(row.First))];
 
+    /// <summary>
+    /// The indexes of the rows where the first column changes sign against the last non-zero row above (zeros are skipped);
+    /// empty when a sign depends on a parameter, so that no change can be named.
+    /// </summary>
+    public ImmutableArray<int> SignChangeRows
+    {
+        get
+        {
+            ImmutableArray<int?> signs = FirstColumnSigns;
+            if (signs.Any(sign => sign is null))
+            {
+                return [];
+            }
+
+            List<int> rows = [];
+            int previous = 0;
+            for (int index = 0; index < signs.Length; index++)
+            {
+                int sign = signs[index]!.Value;
+                if (sign == 0)
+                {
+                    continue;
+                }
+
+                if (previous != 0 && sign != previous)
+                {
+                    rows.Add(index);
+                }
+
+                previous = sign;
+            }
+
+            return [.. rows];
+        }
+    }
+
     /// <summary>Builds the table; with <paramref name="resolveSpecialCases"/> a zero first element is replaced by ε (numeric polynomials only) and a zero row by the derivative of the auxiliary polynomial, otherwise the building stops there.</summary>
     public static RouthTable Build(CharacteristicPolynomial polynomial, bool resolveSpecialCases = false)
     {

@@ -54,4 +54,22 @@ public sealed class MatrixDisplayTests
         Assert.Equal(expectedRows, rows.Length);
         Assert.All(rows, row => Assert.Equal(expectedCellsPerRow, row.Elements(ns + "mtd").Count()));
     }
+
+    [Fact]
+    public void Emphasis_IsWrittenAsDataAttributes_AndSurvivesNumberFormatting()
+    {
+        var matrix = new MathNode.Matrix(
+            new ValueList<ValueList<MathNode>>([new ValueList<MathNode>([new MathNode.Number(1), new MathNode.Number(2)])]),
+            EmphasisColumn: 1,
+            EmphasisRows: new ValueList<int>([0, 2]));
+
+        XElement table = Assert.Single(XDocument.Parse(MathMLFormatter.Format(matrix)).Descendants(MathMLFormatter.Namespace + "mtable"));
+
+        Assert.Equal("1", table.Attribute("data-emphasis-column")?.Value);
+        Assert.Equal("0,2", table.Attribute("data-emphasis-rows")?.Value);
+        Assert.Null(XDocument.Parse(MathMLFormatter.Format(Matrix([new MathNode.Number(1)]))).Descendants(MathMLFormatter.Namespace + "mtable").Single().Attribute("data-emphasis-column"));
+        var rewritten = Assert.IsType<MathNode.Matrix>(NumberFormat.Decimals().Apply(matrix));
+        Assert.Equal(1, rewritten.EmphasisColumn);
+        Assert.Equal([0, 2], rewritten.EmphasisRows);
+    }
 }

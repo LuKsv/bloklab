@@ -31,7 +31,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M9 agent może je doprecyzowa�
   Zrób: macierz Hurwitza i minory główne krok po kroku, warunki na K.
   Gotowe, gdy: zgodność z Routhem dla 20 przypadków.
 
-- [ ] **STB-008** Interfejs tablicy i kroków — M9 — po: STB-005, ZAD-002
+- [x] **STB-008** Interfejs tablicy i kroków — M9 — po: STB-005, ZAD-002
   Zrób: tablica z wyróżnioną pierwszą kolumną i zmianami znaku, kroki w `SolutionView`.
   Gotowe, gdy: test bUnit.
 

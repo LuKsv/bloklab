@@ -348,6 +348,8 @@ public sealed class MathLayout(IMathFont font)
         float lineAscent = AscentEm * size;
         float lineDescent = DescentEm * size;
         var baselines = new float[rows.Count];
+        var ascents = new float[rows.Count];
+        var descents = new float[rows.Count];
         float y = 0;
         for (int r = 0; r < rows.Count; r++)
         {
@@ -355,12 +357,15 @@ public sealed class MathLayout(IMathFont font)
             float ascent = Math.Max(lineAscent, rows[r].Max(box => box.Ascent));
             float descent = Math.Max(lineDescent, rows[r].Max(box => box.Descent));
             baselines[r] = y + ascent;
+            ascents[r] = ascent;
+            descents[r] = descent;
             y += ascent + descent + (r < rows.Count - 1 ? rowGap : 0);
         }
 
         // Centre the table on the math axis.
         float shift = -(AxisEm * size) - (y / 2);
         var items = ImmutableArray.CreateBuilder<MathPrimitive>();
+        AddTints(items, table, widths, columnGap, baselines, ascents, descents, shift, width);
         for (int r = 0; r < rows.Count; r++)
         {
             float x = 0;
@@ -377,6 +382,24 @@ public sealed class MathLayout(IMathFont font)
         }
 
         return new MathBox(width, -shift, y + shift, items.ToImmutable());
+    }
+
+    // The tint behind an emphasised column and behind the emphasised rows (the data attributes written by the MathML formatter).
+    private static void AddTints(ImmutableArray<MathPrimitive>.Builder items, XElement table, float[] widths, float columnGap, float[] baselines, float[] ascents, float[] descents, float shift, float width)
+    {
+        if (int.TryParse(table.Attribute("data-emphasis-column")?.Value, out int column) && column >= 0 && column < widths.Length)
+        {
+            float left = widths.Take(column).Sum() + (columnGap * column);
+            items.Add(new MathPrimitive.Tint(left - (columnGap / 2), shift, widths[column] + columnGap, baselines[^1] + descents[^1], Strong: false));
+        }
+
+        foreach (string text in (table.Attribute("data-emphasis-rows")?.Value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (int.TryParse(text, out int row) && row >= 0 && row < baselines.Length)
+            {
+                items.Add(new MathPrimitive.Tint(-(columnGap / 2), shift + baselines[row] - ascents[row], width + columnGap, ascents[row] + descents[row], Strong: true));
+            }
+        }
     }
 
     // Square brackets around content (a matrix): straight strokes with short serifs, stretched like parentheses.

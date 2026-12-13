@@ -33,12 +33,16 @@ public abstract record MathPrimitive
     /// <summary>A square bracket (around a matrix) from <paramref name="Top"/> to <paramref name="Bottom"/>: a vertical stroke with serifs.</summary>
     public sealed record SquareBracket(bool Opening, float X, float Top, float Width, float Bottom, float Stroke) : MathPrimitive;
 
+    /// <summary>A tinted rectangle behind part of a formula (an emphasised column or row of a table); <paramref name="Strong"/> is the darker tint.</summary>
+    public sealed record Tint(float X, float Top, float Width, float Height, bool Strong) : MathPrimitive;
+
     /// <summary>This primitive moved by (<paramref name="dx"/>, <paramref name="dy"/>).</summary>
     public MathPrimitive Offset(float dx, float dy) => this switch
     {
         TextRun t => t with { X = t.X + dx, Baseline = t.Baseline + dy },
         Bar b => b with { X = b.X + dx, Top = b.Top + dy },
         Fence f => f with { X = f.X + dx, Top = f.Top + dy, Bottom = f.Bottom + dy },
+        Tint t => t with { X = t.X + dx, Top = t.Top + dy },
         SquareBracket b => b with { X = b.X + dx, Top = b.Top + dy, Bottom = b.Bottom + dy },
         _ => throw new InvalidOperationException($"Unknown primitive {GetType().Name}."),
     };

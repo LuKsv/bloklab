@@ -146,13 +146,22 @@ public static class MathMLFormatter
         return new(M("mrow", children), Level.Product);
     }
 
-    private static Piece WriteMatrix(MathNode.Matrix matrix) => new(
-        M(
-            "mrow",
-            Mo("["),
-            M("mtable", matrix.Rows.Select(row => M("mtr", row.Select(cell => M("mtd", Write(cell).Element))))),
-            Mo("]")),
-        Level.Atom);
+    private static Piece WriteMatrix(MathNode.Matrix matrix)
+    {
+        // The emphasis travels as data attributes (ignored by MathML renderers, read by the Windows Forms layout).
+        List<object> table = [.. matrix.Rows.Select(row => M("mtr", row.Select(cell => M("mtd", Write(cell).Element))))];
+        if (matrix.EmphasisColumn is { } column)
+        {
+            table.Add(new XAttribute("data-emphasis-column", column));
+        }
+
+        if (matrix.EmphasisRows.Count > 0)
+        {
+            table.Add(new XAttribute("data-emphasis-rows", string.Join(",", matrix.EmphasisRows)));
+        }
+
+        return new(M("mrow", Mo("["), M("mtable", table), Mo("]")), Level.Atom);
+    }
 
     // A symbol with a subscript as the base: msubsup (ωₙ²); a fraction or anything looser as the base: in parentheses.
     private static Piece WritePower(MathNode.Power power)

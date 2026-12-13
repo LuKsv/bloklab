@@ -34,10 +34,15 @@ public sealed class MathNodeRenderer : IDisposable
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         using var brush = new SolidBrush(color);
+        using var lightTint = new SolidBrush(Color.FromArgb(34, color));
+        using var strongTint = new SolidBrush(Color.FromArgb(78, color));
         foreach (MathPrimitive item in box.Items)
         {
             switch (item)
             {
+                case MathPrimitive.Tint tint:
+                    g.FillRectangle(tint.Strong ? strongTint : lightTint, origin.X + tint.X, origin.Y + tint.Top, tint.Width, tint.Height);
+                    break;
                 case MathPrimitive.TextRun t:
                     _font.Draw(g, t.Text, t.Size, origin.X + t.X, origin.Y + t.Baseline, brush);
                     break;
