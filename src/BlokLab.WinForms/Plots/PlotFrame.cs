@@ -13,7 +13,7 @@ public sealed record PlotFrame(RectangleF Area, PlotAxis X, PlotAxis Y)
     public float PixelY(double y) => (float)(Area.Bottom - (Y.Fraction(y) * Area.Height));
 
     /// <summary>The value of x at the horizontal pixel <paramref name="pixel"/>.</summary>
-    public double ValueX(float pixel) => X.Min + (((pixel - Area.Left) / Area.Width) * (X.Max - X.Min));
+    public double ValueX(float pixel) => X.ValueAt((pixel - Area.Left) / Area.Width);
 
     /// <summary>The value of y at the vertical pixel <paramref name="pixel"/>.</summary>
     public double ValueY(float pixel) => Y.Min + (((Area.Bottom - pixel) / Area.Height) * (Y.Max - Y.Min));

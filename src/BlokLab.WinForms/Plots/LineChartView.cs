@@ -24,6 +24,7 @@ public sealed class LineChartView : Control, IThemed
     private (PlotAxis X, PlotAxis Y)? _axes;
     private double? _cursor;
     private bool _showLegend;
+    private bool _logarithmicX;
 
     /// <summary>An empty plot.</summary>
     public LineChartView()
@@ -56,6 +57,32 @@ public sealed class LineChartView : Control, IThemed
         {
             _annotations = value ?? [];
             Recompute();
+        }
+    }
+
+    /// <summary>Whether the horizontal axis is logarithmic (a Bode plot): ticks at the powers of ten, points with x ≤ 0 are not drawn.</summary>
+    [DefaultValue(false)]
+    public bool LogarithmicX
+    {
+        get => _logarithmicX;
+        set
+        {
+            _logarithmicX = value;
+            Recompute();
+        }
+    }
+
+    /// <summary>Raised when the cursor moves to another point (or leaves the plot); not raised by <see cref="SetCursor"/>.</summary>
+    public event EventHandler? CursorMoved;
+
+    /// <summary>Puts the cursor at the point nearest to <paramref name="x"/> (null removes it), e.g. to follow another plot; raises no event.</summary>
+    public void SetCursor(double? x)
+    {
+        double? previous = _cursor;
+        _cursor = x is double value && _axes is not null ? NearestX(value) : null;
+        if (previous != _cursor)
+        {
+            Invalidate();
         }
     }
 
@@ -128,7 +155,7 @@ public sealed class LineChartView : Control, IThemed
             var parts = new List<string>();
             foreach (PlotSeries series in _series)
             {
-                if (PlotAxes.NearestPoint(series, cursor) is { } at)
+                if (Nearest(series, cursor) is { } at)
                 {
                     parts.Add($"{series.Name}: {_xLabel} = {PlotTicks.Label(at.X, axes.X.Step / 10)}; {_yLabel} = {PlotTicks.Label(at.Y, axes.Y.Step / 10)}");
                 }
@@ -144,9 +171,7 @@ public sealed class LineChartView : Control, IThemed
         double? previous = _cursor;
         if (Frame is { } frame && pixelX is float x && frame.Contains(new PointF(x, frame.Area.Top + 1)))
         {
-            double value = frame.ValueX(x);
-            double[] xs = [.. _series.SelectMany(series => series.Points.Select(p => p.X))];
-            _cursor = xs.Length == 0 ? null : xs.MinBy(candidate => Math.Abs(candidate - value));
+            _cursor = NearestX(frame.ValueX(x));
         }
         else
         {
@@ -156,8 +181,23 @@ public sealed class LineChartView : Control, IThemed
         if (previous != _cursor)
         {
             Invalidate();
+            CursorMoved?.Invoke(this, EventArgs.Empty);
         }
     }
+
+    // The x of the data nearest to the value (on a logarithmic axis by the ratio), or null without data.
+    private double? NearestX(double value)
+    {
+        double[] xs = [.. _series.SelectMany(series => series.Points.Select(p => p.X)).Where(x => !_logarithmicX || x > 0)];
+        if (xs.Length == 0 || (_logarithmicX && value <= 0))
+        {
+            return null;
+        }
+
+        return _logarithmicX ? xs.MinBy(candidate => Math.Abs(Math.Log(candidate / value))) : xs.MinBy(candidate => Math.Abs(candidate - value));
+    }
+
+    private (double X, double Y)? Nearest(PlotSeries series, double x) => _logarithmicX ? PlotAxes.NearestPointLog(series, x) : PlotAxes.NearestPoint(series, x);
 
     /// <inheritdoc/>
     public void ApplyTheme(ThemePalette palette)
@@ -207,6 +247,20 @@ public sealed class LineChartView : Control, IThemed
         var centre = new StringFormat { Alignment = StringAlignment.Center };
         var far = new StringFormat { Alignment = StringAlignment.Far };
         RectangleF area = frame.Area;
+        if (frame.X.Logarithmic)
+        {
+            // Between two decades the lines of 2…9 × the lower one, lighter, as on logarithmic paper.
+            using var minor = new Pen(Color.FromArgb(32, _palette.Border));
+            foreach (double decade in frame.X.Values.Take(frame.X.Values.Count - 1))
+            {
+                for (int multiple = 2; multiple <= 9; multiple++)
+                {
+                    float x = frame.PixelX(decade * multiple);
+                    g.DrawLine(minor, x, area.Top, x, area.Bottom);
+                }
+            }
+        }
+
         foreach (double tick in frame.X.Values)
         {
             float x = frame.PixelX(tick);
@@ -234,6 +288,11 @@ public sealed class LineChartView : Control, IThemed
         {
             if (note.Vertical)
             {
+                if (_logarithmicX && note.Value <= 0)
+                {
+                    continue;
+                }
+
                 float x = frame.PixelX(note.Value);
                 g.DrawLine(noteLine, x, area.Top, x, area.Bottom);
                 g.DrawString(note.Label, font, strong, x + 4, area.Top + 2, near);
@@ -249,7 +308,7 @@ public sealed class LineChartView : Control, IThemed
         g.SetClip(area);
         for (int s = 0; s < _series.Count; s++)
         {
-            PointF[] line = [.. _series[s].Points.Select(p => new PointF(frame.PixelX(p.X), frame.PixelY(p.Y)))];
+            PointF[] line = [.. _series[s].Points.Where(p => !_logarithmicX || p.X > 0).Select(p => new PointF(frame.PixelX(p.X), frame.PixelY(p.Y)))];
             using var pen = new Pen(SeriesColors[s % SeriesColors.Length], 2F);
             if (line.Length >= 2)
             {
@@ -270,7 +329,7 @@ public sealed class LineChartView : Control, IThemed
             g.DrawLine(cursorPen, x, area.Top, x, area.Bottom);
             for (int s = 0; s < _series.Count; s++)
             {
-                if (PlotAxes.NearestPoint(_series[s], cursor) is { } at)
+                if (Nearest(_series[s], cursor) is { } at)
                 {
                     using var dot = new SolidBrush(SeriesColors[s % SeriesColors.Length]);
                     g.FillEllipse(dot, frame.PixelX(at.X) - 3.5F, frame.PixelY(at.Y) - 3.5F, 7, 7);
@@ -311,7 +370,7 @@ public sealed class LineChartView : Control, IThemed
 
     private void Recompute()
     {
-        _axes = PlotAxes.For(_series, _annotations);
+        _axes = PlotAxes.For(_series, _annotations, _logarithmicX);
         if (_cursor is double cursor && (_axes is null || cursor < _axes.Value.X.Min || cursor > _axes.Value.X.Max))
         {
             _cursor = null;

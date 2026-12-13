@@ -7,7 +7,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M11 agent może je doprecyzowa
   Zrób: G(jω) dla siatki logarytmicznej ω (zakres z biegunów i zer), moduł w dB i faza w stopniach z rozwijaniem fazy.
   Gotowe, gdy: testy dla członów elementarnych.
 
-- [ ] **BOD-002** Wykres Bodego — M11 — po: BOD-001, NUM-007
+- [x] **BOD-002** Wykres Bodego — M11 — po: BOD-001, NUM-007
   Zrób: dwa wykresy (moduł, faza) z osią logarytmiczną, kursor z odczytem.
   Gotowe, gdy: testy osi logarytmicznej; Sprawdź: 1/(s(s+1)).
 

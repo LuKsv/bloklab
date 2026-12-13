@@ -436,6 +436,12 @@ public static class Ui
     public const string StepResponseTimeAxis = "t [s]";
     public const string StepResponseOutputAxis = "y";
     public const string StepUnitSeconds = "s";
+    public const string BodeTitle = "Charakterystyka częstotliwościowa (wykres Bodego)";
+    public const string BodeFrequencyAxis = "ω [rad/s]";
+    public const string BodeMagnitudeAxis = "|G| [dB]";
+    public const string BodeMagnitudeName = "moduł [dB]";
+    public const string BodePhaseAxis = "faza [°]";
+    public const string BodePhaseName = "faza [°]";
     public const string ComparisonTitle = "Odpowiedź skokowa: analitycznie i z symulacji";
     public const string ComparisonAnalytic = "analitycznie y(t)";
     public const string ComparisonSimulated = "symulacja";

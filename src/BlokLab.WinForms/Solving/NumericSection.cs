@@ -262,6 +262,7 @@ public sealed class NumericSection : StackPanel, IThemed
         Add(new WrapLabel(Ui.NumericPlotsTitle) { Tag = "strong" });
         AddStepResponse(substituted);
         AddResponseComparison(substituted);
+        AddBode(substituted);
         Add(new PoleZeroMapView { Roots = roots });
     }
 
@@ -330,6 +331,23 @@ public sealed class NumericSection : StackPanel, IThemed
 
     /// <summary>The Polish line saying why the two responses are not compared (or the largest difference when they are), or null before the numbers are shown.</summary>
     public string? ComparisonMessage { get; private set; }
+
+    /// <summary>The Bode plot of the result with the values put in, or null when there is none.</summary>
+    public BodeView? Bode => Descendants(_results).OfType<BodeView>().FirstOrDefault();
+
+    // The magnitude and the phase of G(jω) on a logarithmic grid, one under the other, with a common cursor.
+    private void AddBode(RationalFunction transfer)
+    {
+        FrequencyResponse response = FrequencyResponse.Of(transfer);
+        Add(new WrapLabel(Ui.BodeTitle) { Tag = "strong" });
+        if (response.Message is string message)
+        {
+            Add(new WrapLabel(message) { Tag = "muted" });
+            return;
+        }
+
+        Add(new BodeView { Response = response });
+    }
 
     // The exact y(t) from the inverse Laplace transform and the simulation on one chart, with the largest difference below it.
     private void AddResponseComparison(RationalFunction transfer)

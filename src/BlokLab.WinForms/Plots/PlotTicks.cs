@@ -43,6 +43,30 @@ public static class PlotTicks
         return new PlotAxis(values, step);
     }
 
+    /// <summary>The powers of ten covering <paramref name="min"/>..<paramref name="max"/> (both positive), at least one decade wide, for a logarithmic axis.</summary>
+    public static PlotAxis Decades(double min, double max)
+    {
+        if (!double.IsFinite(min) || !double.IsFinite(max) || min <= 0 || max <= 0)
+        {
+            throw new ArgumentException("A logarithmic axis needs positive finite limits.");
+        }
+
+        if (max < min)
+        {
+            (min, max) = (max, min);
+        }
+
+        int low = (int)Math.Floor(Math.Log10(min) + 1e-9);
+        int high = (int)Math.Ceiling(Math.Log10(max) - 1e-9);
+        if (high <= low)
+        {
+            high = low + 1;
+        }
+
+        double[] values = [.. Enumerable.Range(low, high - low + 1).Select(power => double.Parse("1e" + power.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture))];
+        return new PlotAxis(values, values[0], Logarithmic: true);
+    }
+
     /// <summary>The value as an axis label: a comma, no trailing zeros, no "-0" and a real minus sign.</summary>
     public static string Label(double value, double step)
     {
