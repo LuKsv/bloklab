@@ -726,7 +726,7 @@ public sealed partial class MainForm : Form
 
         try
         {
-            File.WriteAllBytes(path, Printing.SolutionPdfExporter.Render(solved, Solutions.Transfers, Editor.Diagram.Title));
+            File.WriteAllBytes(path, Printing.SolutionPdfExporter.Render(solved, Solutions.Transfers, Editor.Diagram.Title, Path.GetFileName(path)));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

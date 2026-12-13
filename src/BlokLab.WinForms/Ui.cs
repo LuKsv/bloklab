@@ -594,6 +594,9 @@ public static class Ui
     public const string MenuPrint = "Drukuj…";
     public const string MenuPrintPreview = "Podgląd wydruku…";
     public const string MenuSavePdf = "Zapisz rozwiązanie jako &PDF…";
+    public const string PdfCoverTitle = "Rozwiązanie zadania";
+    public const string PdfCoverResult = "Wynik";
+    public const string PdfCoverFooter = "Data: {0} · wygenerowano w BlokLab {1}";
     public const string PdfTitle = "Zapis rozwiązania do PDF";
     public const string PdfFilter = "Dokument PDF (*.pdf)|*.pdf";
     public const string PdfSaved = "Zapisano rozwiązanie w pliku PDF.";

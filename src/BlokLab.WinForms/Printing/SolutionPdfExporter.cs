@@ -19,15 +19,15 @@ public static class SolutionPdfExporter
     private const int Scale = 2;          // pixels per layout pixel, for sharp text
 
     /// <summary>The bytes of the PDF with the whole solution.</summary>
-    public static byte[] Render(Diagram diagram, IEnumerable<TransferSolutions> transfers, string title)
+    public static byte[] Render(Diagram diagram, IEnumerable<TransferSolutions> transfers, string title, string? fileName = null)
     {
         ArgumentNullException.ThrowIfNull(diagram);
         ArgumentNullException.ThrowIfNull(transfers);
-        return TryRenderVector(diagram, transfers, title) ?? RenderAsPictures(diagram, transfers, title);
+        return TryRenderVector(diagram, transfers, title, fileName) ?? RenderAsPictures(diagram, transfers, title);
     }
 
     /// <summary>The PDF with real text and vector drawings, or null when the Arial font files are not on this computer.</summary>
-    public static byte[]? TryRenderVector(Diagram diagram, IEnumerable<TransferSolutions> transfers, string title)
+    public static byte[]? TryRenderVector(Diagram diagram, IEnumerable<TransferSolutions> transfers, string title, string? fileName = null)
     {
         ArgumentNullException.ThrowIfNull(diagram);
         ArgumentNullException.ThrowIfNull(transfers);
@@ -42,8 +42,23 @@ public static class SolutionPdfExporter
         var document = new PdfDocument(title);
         PdfFont regular = document.AddFont(new TrueTypeFont(File.ReadAllBytes(regularFile)), "Arial");
         PdfFont bold = document.AddFont(new TrueTypeFont(File.ReadAllBytes(boldFile)), "ArialBold");
-        new PdfFlowComposer(regular, bold, Ui.PrintPageNumber).Compose(document, Blocks(SolutionPrintModel.Build(diagram, transfers)));
+        TransferSolutions[] list = [.. transfers];
+        new PdfFlowComposer(regular, bold, Ui.PrintPageNumber).Compose(document, Blocks(SolutionPrintModel.Build(diagram, list)), CoverOf(diagram, list), fileName);
         return document.ToBytes();
+    }
+
+    // The title page: the task, its diagram, the transfer functions found, the date and the program version.
+    private static PdfCover CoverOf(Diagram diagram, IReadOnlyList<TransferSolutions> transfers)
+    {
+        string date = DateTime.Now.ToString("d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("pl-PL"));
+        string version = typeof(SolutionPdfExporter).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+        return new PdfCover(
+            Ui.PdfCoverTitle,
+            diagram.Title.Trim(),
+            diagram,
+            Ui.PdfCoverResult,
+            [.. transfers.Select(transfer => transfer.Equation).OfType<BlokLab.Algebra.Display.MathNode>()],
+            string.Format(System.Globalization.CultureInfo.InvariantCulture, Ui.PdfCoverFooter, date, version));
     }
 
     // The items of the printout as blocks of the PDF composer.

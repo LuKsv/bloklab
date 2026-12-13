@@ -60,6 +60,47 @@ public class SolutionPdfTests
     }
 
     [Fact]
+    public void TheVectorPdf_HasACoverPage_TheFileNameInTheHeader_AndNumbersThatCountTheCover()
+    {
+        using MainForm form = Solved("05-rownolegle-ze-sprzezeniem.blok");
+
+        byte[] pdf = SolutionPdfExporter.TryRenderVector(form.Solutions.SolvedDiagram!, form.Solutions.Transfers, "T", "moje-zadanie.pdf")!;
+
+        string text = Encoding.Latin1.GetString(pdf);
+        int pages = int.Parse(System.Text.RegularExpressions.Regex.Match(text, @"/Count (\d+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(pages >= 3, $"{pages} pages");
+        Assert.Contains($"{Ui.PdfCoverTitle}", Decoded(pdf), StringComparison.Ordinal);
+        Assert.Contains($"Strona 2 z {pages}", Decoded(pdf), StringComparison.Ordinal);
+        Assert.Contains("moje-zadanie.pdf", Decoded(pdf), StringComparison.Ordinal);
+        Assert.Contains(Ui.PdfCoverResult, Decoded(pdf), StringComparison.Ordinal);
+    }
+
+    // The text of the whole file as a reader would copy it (glyph numbers mapped back through the ToUnicode tables).
+    private static string Decoded(byte[] pdf)
+    {
+        string content = Inflated(pdf);
+        Dictionary<int, string> map = [];
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(content, "<([0-9A-F]{4})> <([0-9A-F]+)>"))
+        {
+            map[Convert.ToInt32(m.Groups[1].Value, 16)] = Encoding.BigEndianUnicode.GetString(Convert.FromHexString(m.Groups[2].Value));
+        }
+
+        var text = new StringBuilder();
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(content, "<([0-9A-F]+)> Tj"))
+        {
+            string hex = m.Groups[1].Value;
+            for (int i = 0; i + 4 <= hex.Length; i += 4)
+            {
+                text.Append(map.GetValueOrDefault(Convert.ToInt32(hex.Substring(i, 4), 16), "?"));
+            }
+
+            text.Append("|");
+        }
+
+        return text.ToString();
+    }
+
+    [Fact]
     public void Render_UsesTheVectorWay_WhenTheFontsAreThere()
     {
         using MainForm form = Solved("01-pojedyncza-petla.blok");

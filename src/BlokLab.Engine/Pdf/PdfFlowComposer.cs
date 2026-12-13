@@ -43,13 +43,24 @@ public sealed class PdfFlowComposer
     /// <summary>The height of the text column on a page in points.</summary>
     public static double ContentHeight => PdfDocument.A4Height - (2 * Margin) - FooterReserve;
 
-    /// <summary>Adds the pages for <paramref name="blocks"/> to <paramref name="document"/>; returns the number of pages added.</summary>
-    public int Compose(PdfDocument document, IEnumerable<PdfBlock> blocks)
+    /// <summary>
+    /// Adds the pages for <paramref name="blocks"/> to <paramref name="document"/>; returns the number of pages added. With a <paramref name="cover"/>
+    /// the first page is the title page (counted in „Strona X z Y” but without a number); with a <paramref name="header"/> (the file name) every other
+    /// page has it at the top.
+    /// </summary>
+    public int Compose(PdfDocument document, IEnumerable<PdfBlock> blocks, PdfCover? cover = null, string? header = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(blocks);
         List<List<(PdfBlock Block, double Y, double Height)>> pages = Paginate(blocks);
+        int offset = cover is null ? 0 : 1;
+        int total = pages.Count + offset;
         int first = document.Pages.Count;
+        if (cover is not null)
+        {
+            DrawCover(document.AddPage(), cover);
+        }
+
         for (int index = 0; index < pages.Count; index++)
         {
             PdfPage page = document.AddPage();
@@ -58,11 +69,70 @@ public sealed class PdfFlowComposer
                 Draw(page, block, Margin + y, height);
             }
 
-            string number = string.Format(System.Globalization.CultureInfo.InvariantCulture, _pageNumberFormat, index + 1, pages.Count);
-            page.Save().FillColor(Muted).Text(_regular, 9, PdfDocument.A4Width - Margin - _regular.Measure(number, 9), PdfDocument.A4Height - Margin + 6, number).Restore();
+            string number = string.Format(System.Globalization.CultureInfo.InvariantCulture, _pageNumberFormat, index + 1 + offset, total);
+            page.Save().FillColor(Muted).Text(_regular, 9, PdfDocument.A4Width - Margin - _regular.Measure(number, 9), PdfDocument.A4Height - Margin + 6, number);
+            if (!string.IsNullOrEmpty(header))
+            {
+                page.Text(_regular, 9, Margin, Margin - 20, header);
+                page.StrokeColor(PdfColor.Grey(200)).LineWidth(0.5).Line(Margin, Margin - 14, Margin + ContentWidth, Margin - 14);
+            }
+
+            page.Restore();
         }
 
         return document.Pages.Count - first;
+    }
+
+    // The title page: title, task, the diagram, the results, and the date and version at the bottom.
+    private void DrawCover(PdfPage page, PdfCover cover)
+    {
+        double y = Margin + 70;
+        page.Save().FillColor(PdfColor.Black);
+        double titleSize = 30;
+        while (_bold.Measure(cover.Title, titleSize) > ContentWidth && titleSize > 14)
+        {
+            titleSize -= 2;
+        }
+
+        page.Text(_bold, titleSize, Margin, y, cover.Title);
+        page.StrokeColor(PdfColor.Grey(160)).LineWidth(1).Line(Margin, y + 14, Margin + ContentWidth, y + 14);
+        y += 14 + 30;
+        if (cover.Task.Length > 0)
+        {
+            double size = 16;
+            foreach (string line in Wrap(cover.Task, _regular, size))
+            {
+                page.FillColor(Muted).Text(_regular, size, Margin, y, line);
+                y += size * 1.4;
+            }
+
+            y += 10;
+        }
+
+        if (cover.Diagram is { Elements.IsEmpty: false } diagram)
+        {
+            double used = _painter.Draw(page, diagram, Margin, y, ContentWidth, 250);
+            y += used + 24;
+        }
+
+        if (cover.Results.Count > 0)
+        {
+            page.FillColor(PdfColor.Black).Text(_bold, 14, Margin, y + 12, cover.ResultHeading);
+            y += 30;
+            foreach (MathBox box in cover.Results.Select(result => FormulaBox(new PdfBlock.Formula(result))))
+            {
+                if (y + box.Height + 16 > PdfDocument.A4Height - Margin - 40)
+                {
+                    break;
+                }
+
+                box.Draw(page, Margin + Math.Max(0, (ContentWidth - box.Width) / 2), y + box.Ascent);
+                y += box.Height + 16;
+            }
+        }
+
+        page.FillColor(Muted).Text(_regular, 10, Margin, PdfDocument.A4Height - Margin, cover.Footer);
+        page.Restore();
     }
 
     private List<List<(PdfBlock, double, double)>> Paginate(IEnumerable<PdfBlock> blocks)
