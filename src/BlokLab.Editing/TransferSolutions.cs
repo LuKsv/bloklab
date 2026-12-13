@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using BlokLab.Algebra.Display;
 using BlokLab.Algebra;
+using BlokLab.Engine.Criteria;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Equations;
 using BlokLab.Engine.Diagrams.Reduction;
@@ -36,6 +37,26 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
 
     /// <summary>The same equation after substituting block and parameter values; null when no value changes it.</summary>
     public MathNode? EquationWithValues { get; init; }
+
+    /// <summary>
+    /// The denominator of the result with the values put in (or of the symbolic result when no value changes it), written so that the stability
+    /// task reads it back; null for a singular system or a result without a denominator in <c>s</c>. A parameter without a value stays a symbol,
+    /// so the stability study gives a condition on it.
+    /// </summary>
+    public string? StabilityInput
+    {
+        get
+        {
+            RationalFunction? function = Analysis?.ValueSubstitutedResult ?? Analysis?.Result;
+            if (function is null || function.IsZero)
+            {
+                return null;
+            }
+
+            CharacteristicInput input = CharacteristicPolynomial.FromTransfer(function);
+            return input.Polynomial is { } characteristic ? TextFormatter.Format(DisplayBuilder.FromPolynomial(characteristic.Polynomial)) : null;
+        }
+    }
 
     /// <summary>Solves every input → output pair with both methods after checking that they agree.</summary>
     public static ImmutableArray<TransferSolutions> SolveAll(Diagram diagram)

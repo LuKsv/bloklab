@@ -340,9 +340,31 @@ public sealed class SolutionPanel : Panel, IThemed
             Add(content, new WrapLabel(warning));
         }
 
+        AddStabilityButton(content, pair);
         AddAnswerCheck(content, pair);
         Add(content, new WrapLabel(pair.VerifiedMethods.Length >= 3 ? Ui.SolutionResultVerifiedThree : Ui.SolutionResultVerified) { Tag = Muted, AccessibleName = Ui.SolutionResultVerified });
     }
+
+    // "Zbadaj stabilność": the denominator of the result goes to the stability task (only when there is one to study).
+    private void AddStabilityButton(StackPanel content, TransferSolutions pair)
+    {
+        StabilityButton = null;
+        if (pair.StabilityInput is not string input)
+        {
+            return;
+        }
+
+        var button = new Button { Text = Ui.StudyStability, AccessibleName = Ui.StudyStability, AccessibleDescription = Ui.StudyStabilityHint, AutoSize = true };
+        button.Click += (_, _) => StabilityRequested?.Invoke(this, new StabilityRequestedEventArgs(input));
+        StabilityButton = button;
+        Add(content, button);
+    }
+
+    /// <summary>The button "Zbadaj stabilność" of the Wynik tab, or null when the result has no denominator in s.</summary>
+    public Button? StabilityButton { get; private set; }
+
+    /// <summary>Raised when the student asks to study the stability of the result; carries the characteristic polynomial as text.</summary>
+    public event EventHandler<StabilityRequestedEventArgs>? StabilityRequested;
 
     // "Moja odpowiedź": the student types the transfer function and the program says whether it is equivalent to the result.
     private void AddAnswerCheck(StackPanel content, TransferSolutions pair)

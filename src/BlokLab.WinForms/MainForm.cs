@@ -95,6 +95,7 @@ public sealed partial class MainForm : Form
         Learning = new LearningMode();
         Learning.Changed += (_, _) => learningMenuItem.Checked = Learning.Enabled;
         SolutionPanel = new Solving.SolutionPanel(Editor, Solutions, WindowsClipboard.SetText, Playback, Learning) { Dock = DockStyle.Fill };
+        SolutionPanel.StabilityRequested += (_, e) => ShowTasksWindow(e.Polynomial);
         workspace.Panel2.Controls.Add(SolutionPanel);
         SumStyle = SumStyle.Signs;
         ResumeLayout(performLayout: false);
@@ -600,9 +601,14 @@ public sealed partial class MainForm : Form
 
     private void tasksMenuItem_Click(object? sender, EventArgs e) => ShowTasksWindow();
 
-    private void ShowTasksWindow()
+    private void ShowTasksWindow(string? stabilityPolynomial = null)
     {
         var window = new Pages.TasksForm(Palette);
+        if (stabilityPolynomial is not null)
+        {
+            window.Study(BlokLab.Engine.Tasks.TaskTypeRegistry.Default.Find("stabilnosc")!, stabilityPolynomial);
+        }
+
         window.FormClosed += (_, _) => window.Dispose();
         window.Show(this);
     }

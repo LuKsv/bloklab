@@ -39,6 +39,6 @@ Kroki rozpisane wstępnie; przed startem kamienia M9 agent może je doprecyzowa�
   Zrób: 10 zadań z wynikami policzonymi niezależnie, w tym przypadki szczególne.
   Gotowe, gdy: testy zielone.
 
-- [ ] **STB-010** „Zbadaj stabilność” ze schematu — M9 — po: STB-008, NUM-002
+- [x] **STB-010** „Zbadaj stabilność” ze schematu — M9 — po: STB-008, NUM-002
   Zrób: przycisk w panelu rozwiązania przenosi mianownik wyniku (po podstawieniu) do badania stabilności.
   Gotowe, gdy: Sprawdź: przykład 12 z parametrem K_p jako symbolem daje warunek na K_p.

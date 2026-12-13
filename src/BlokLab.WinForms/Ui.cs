@@ -240,6 +240,8 @@ public static class Ui
 
     /// <summary>Button that checks the student's final answer.</summary>
     public const string AnswerCheck = "Sprawdź odpowiedź";
+    public const string StudyStability = "Zbadaj stabilność";
+    public const string StudyStabilityHint = "Bierze mianownik wyniku (z wartościami bloków) i otwiera okno Zadania z kryterium Routha i Hurwitza. Parametr bez wartości zostaje literą, więc dostaniesz warunek na niego.";
 
     /// <summary>Name of the playback of the steps on the canvas.</summary>
     public const string StepPlayerLabel = "Odtwarzanie kroków";

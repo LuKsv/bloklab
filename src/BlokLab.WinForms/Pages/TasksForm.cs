@@ -117,6 +117,17 @@ public sealed partial class TasksForm : Form
         }
     }
 
+    /// <summary>Chooses <paramref name="type"/>, puts <paramref name="input"/> into the box and solves it (the „Zbadaj stabilność” button of the solution panel).</summary>
+    /// <returns>True when the task was solved.</returns>
+    public bool Study(ITaskType type, string input)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(input);
+        Select(type);
+        Input = input;
+        return Solve();
+    }
+
     /// <summary>Solves the data of the box with the chosen type and shows the solutions or the errors (what „Rozwiąż” does).</summary>
     /// <returns>True when the task was solved.</returns>
     public bool Solve()
