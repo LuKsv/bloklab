@@ -16,7 +16,7 @@ namespace BlokLab.WinForms.Photo
             rotateLeftButton = new System.Windows.Forms.Button();
             rotateRightButton = new System.Windows.Forms.Button();
             pathLabel = new System.Windows.Forms.Label();
-            pictureBox = new System.Windows.Forms.PictureBox();
+            pictureBox = new BlokLab.WinForms.Photo.CropBox();
             uncertainLabel = new System.Windows.Forms.Label();
             uncertainList = new System.Windows.Forms.ListBox();
             consentCheckBox = new System.Windows.Forms.CheckBox();
@@ -29,7 +29,6 @@ namespace BlokLab.WinForms.Photo
             statusLabel = new System.Windows.Forms.Label();
             fileRow.SuspendLayout();
             buttonsRow.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)pictureBox).BeginInit();
             SuspendLayout();
             //
             // headingLabel
@@ -107,7 +106,6 @@ namespace BlokLab.WinForms.Photo
             pictureBox.Location = new System.Drawing.Point(0, 96);
             pictureBox.Name = "pictureBox";
             pictureBox.Size = new System.Drawing.Size(760, 200);
-            pictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             pictureBox.TabIndex = 2;
             pictureBox.TabStop = false;
             //
@@ -247,7 +245,6 @@ namespace BlokLab.WinForms.Photo
             fileRow.ResumeLayout(false);
             fileRow.PerformLayout();
             buttonsRow.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)pictureBox).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -260,7 +257,7 @@ namespace BlokLab.WinForms.Photo
         private System.Windows.Forms.Button rotateLeftButton;
         private System.Windows.Forms.Button rotateRightButton;
         private System.Windows.Forms.Label pathLabel;
-        private System.Windows.Forms.PictureBox pictureBox;
+        private BlokLab.WinForms.Photo.CropBox pictureBox;
         private System.Windows.Forms.Label uncertainLabel;
         private System.Windows.Forms.ListBox uncertainList;
         private System.Windows.Forms.CheckBox consentCheckBox;

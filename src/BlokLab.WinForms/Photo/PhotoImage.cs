@@ -48,6 +48,14 @@ public static class PhotoImage
         }
     }
 
+    /// <summary>A copy of the part of the picture inside <paramref name="area"/> (cut to the picture); the whole picture when the area is null or empty.</summary>
+    public static Bitmap Crop(Bitmap source, Rectangle? area)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        Rectangle part = area is { } rect ? Rectangle.Intersect(rect, new Rectangle(0, 0, source.Width, source.Height)) : Rectangle.Empty;
+        return part.Width < 1 || part.Height < 1 ? new Bitmap(source) : source.Clone(part, source.PixelFormat);
+    }
+
     /// <summary>A copy turned by 90 degrees (clockwise or counter-clockwise).</summary>
     public static Bitmap Rotate(Bitmap source, bool clockwise)
     {

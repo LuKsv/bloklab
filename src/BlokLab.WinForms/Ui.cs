@@ -119,7 +119,7 @@ public static class Ui
     public const string PhotoOpenInEditor = "Otwórz w edytorze";
     public const string PhotoUncertainLabel = "Miejsca, których program nie był pewien (kliknij, żeby zaznaczyć element):";
     public const string PhotoStatusReady = "Wybierz zdjęcie ze schematem.";
-    public const string PhotoStatusLoaded = "Zdjęcie wczytane. Sprawdź, czy schemat jest dobrze widoczny, i kliknij „Rozpoznaj schemat”.";
+    public const string PhotoStatusLoaded = "Zdjęcie wczytane. Sprawdź, czy schemat jest dobrze widoczny, i kliknij „Rozpoznaj schemat”. Jeśli na zdjęciu jest coś poza schematem, zaznacz myszą sam schemat (podwójne kliknięcie usuwa zaznaczenie).";
     public const string PhotoStatusWorking = "Rozpoznaję schemat… (to trwa kilkanaście sekund)";
     public const string PhotoStatusCancelled = "Anulowano rozpoznawanie.";
     public const string PhotoStatusDone = "Schemat rozpoznany i otwarty w edytorze. Sprawdź go i popraw przed rozwiązaniem.";

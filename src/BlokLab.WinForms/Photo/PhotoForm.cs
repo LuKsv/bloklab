@@ -96,6 +96,15 @@ public sealed partial class PhotoForm : Form
     [Browsable(false)]
     public Button OpenButton => openButton;
 
+    /// <summary>The rectangle (in picture pixels) that is sent, or null when the whole photo is.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Rectangle? CropRectangle
+    {
+        get => pictureBox.Selection;
+        set => pictureBox.Selection = value;
+    }
+
     /// <summary>Loads a JPG or PNG file into the preview; a Polish message when it cannot be read, otherwise null.</summary>
     public string? LoadImage(string path)
     {
@@ -157,7 +166,8 @@ public sealed partial class PhotoForm : Form
         }
 
         _store?.Save(new PhotoSettings(true, ApiKey));
-        byte[] jpeg = PhotoImage.ToJpeg(_image);
+        using Bitmap part = PhotoImage.Crop(_image, pictureBox.Selection);
+        byte[] jpeg = PhotoImage.ToJpeg(part);
         using var cancellation = new CancellationTokenSource();
         _cancellation = cancellation;
         SetBusy(true);
