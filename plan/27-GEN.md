@@ -7,7 +7,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M12 agent może je doprecyzowa
   Zrób: poziomy trudności (liczba pętli, konieczność przenoszenia węzłów), schematy czytelne po auto-układzie, wynik i kroki jako klucz.
   Gotowe, gdy: 100 zadań każdego poziomu rozwiązuje się bez ścieżki awaryjnej.
 
-- [ ] **GEN-002** Tryb ćwiczeń — M12 — po: GEN-001, CHK-006
+- [x] **GEN-002** Tryb ćwiczeń — M12 — po: GEN-001, CHK-006
   Zrób: „Nowe zadanie”, użytkownik rozwiązuje (Sprawdź mój krok, odpowiedź końcowa), licznik poprawnych.
   Gotowe, gdy: test bUnit.
 
