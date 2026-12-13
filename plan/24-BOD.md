@@ -23,6 +23,6 @@ Kroki rozpisane wstępnie; przed startem kamienia M11 agent może je doprecyzowa
   Zrób: wykres G(jω) dla ω od −∞ do ∞, punkt (−1, 0), liczba okrążeń.
   Gotowe, gdy: testy liczby okrążeń.
 
-- [ ] **BOD-006** Interfejs i testy wzorcowe — M11 — po: BOD-004, BOD-005, ZAD-002
+- [x] **BOD-006** Interfejs i testy wzorcowe — M11 — po: BOD-004, BOD-005, ZAD-002
   Zrób: typ zadania „Charakterystyki częstotliwościowe”, 8 zadań wzorcowych.
   Gotowe, gdy: testy zielone, test bUnit.
