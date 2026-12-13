@@ -175,7 +175,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: odpowiednik RLC-002 w Forms: okno „Obwody” (Widok → Obwody…) z polami na ramię szeregowe i poprzeczne, przyciskami dodającymi R, L, C szeregowo (+) lub równolegle (||) z automatycznymi nazwami (R1, R2, …) i wartością domyślną w polu wartości, przyciskiem „Rozwiąż” (dzielnik krok po kroku, `CircuitParser`).
   Gotowe, gdy: testy okna (przyciski dopisują kolejne nazwy w obu ramionach, wynik zgadza się z ręcznym, błędny zapis daje polski komunikat). Sprawdź: zbuduj drabinkę RLC i porównaj z wynikiem policzonym na kartce.
 
-- [ ] **WIN-042** Zapis rozwiązania do PDF w Forms — M8 — po: WIN-017
+- [x] **WIN-042** Zapis rozwiązania do PDF w Forms — M8 — po: WIN-017
   Zrób: Plik → „Zapisz rozwiązanie jako PDF…”: strony z `SolutionPrintDocument`/`PrintLayout` (te same co w podglądzie wydruku) zapisane do jednego pliku PDF własnym, małym zapisem PDF (strony jako obrazy JPEG, bez pakietów NuGet i bez drukarki „Microsoft Print to PDF”); nazwa pliku z tytułu schematu; komunikat po polsku, gdy nie ma rozwiązania.
   Gotowe, gdy: testy (plik zaczyna się od %PDF, liczba stron zgodna z podglądem, tabela odsyłaczy poprawna, polskie znaki w tytule). Sprawdź: otwórz PDF w przeglądarce lub czytniku.
 

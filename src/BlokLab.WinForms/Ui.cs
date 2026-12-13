@@ -575,6 +575,11 @@ public static class Ui
     public const string PrintMethodEquations = "Sposób 3: równania sygnałów";
     public const string MenuPrint = "Drukuj…";
     public const string MenuPrintPreview = "Podgląd wydruku…";
+    public const string MenuSavePdf = "Zapisz rozwiązanie jako &PDF…";
+    public const string PdfTitle = "Zapis rozwiązania do PDF";
+    public const string PdfFilter = "Dokument PDF (*.pdf)|*.pdf";
+    public const string PdfSaved = "Zapisano rozwiązanie w pliku PDF.";
+    public const string PdfFailed = "Nie udało się zapisać pliku PDF. Sprawdź, czy plik nie jest otwarty w innym programie i czy masz prawo zapisu w tym miejscu.";
     public const string PrintNothing = "Nie ma czego drukować: najpierw rozwiąż schemat (przycisk Rozwiąż).";
     public const string PrintDocumentName = "Rozwiązanie BlokLab";
     public const string PrintPreviewTitle = "Podgląd wydruku rozwiązania";

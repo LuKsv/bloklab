@@ -680,6 +680,47 @@ public sealed partial class MainForm : Form
         }
     }
 
+    private void savePdfMenuItem_Click(object? sender, EventArgs e) => SaveSolutionPdf();
+
+    /// <summary>Saves the solution (the same pages as the print preview) to a PDF chosen in a dialog; says so when nothing is solved.</summary>
+    public void SaveSolutionPdf()
+    {
+        if (Solutions.SolvedDiagram is null || Solutions.Transfers.IsEmpty)
+        {
+            ShowNotice(Ui.PrintNothing);
+            return;
+        }
+
+        using var dialog = new SaveFileDialog { Title = Ui.PdfTitle, Filter = Ui.PdfFilter, DefaultExt = "pdf", AddExtension = true, FileName = SuggestedFileName(), OverwritePrompt = true };
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            SaveSolutionPdf(dialog.FileName);
+        }
+    }
+
+    /// <summary>Writes the PDF of the solution to <paramref name="path"/>; true when it worked.</summary>
+    public bool SaveSolutionPdf(string path)
+    {
+        if (Solutions.SolvedDiagram is not Diagram solved || Solutions.Transfers.IsEmpty)
+        {
+            ShowNotice(Ui.PrintNothing);
+            return false;
+        }
+
+        try
+        {
+            File.WriteAllBytes(path, Printing.SolutionPdfExporter.Render(solved, Solutions.Transfers, Editor.Diagram.Title));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ShowNotice(Ui.PdfFailed);
+            return false;
+        }
+
+        ShowNotice(Ui.PdfSaved);
+        return true;
+    }
+
     private void undo_Click(object? sender, EventArgs e) => Editor.Undo();
 
     private void redo_Click(object? sender, EventArgs e) => Editor.Redo();
