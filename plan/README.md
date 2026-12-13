@@ -30,6 +30,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | M10 | Uchyb i odpowiedzi czasowe | uchyb ustalony, transformata Laplace’a krok po kroku |
 | M11 | Charakterystyki częstotliwościowe | Bode, zapasy stabilności, Nyquist |
 | M12 | Równania stanu, obwody, generator | równania stanu, RLC, generator zadań |
+| M13 | Wygląd i start programu | ekran powitalny z ładowaniem, ekran wyboru działu, nowy wygląd, PDF z rozwiązaniami, szkielet pod dział elektryczny |
 
 ## Kategorie
 
@@ -64,6 +65,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | 26-RLC.md | RLC | Obwody elektryczne | M12 | @LuKsv |
 | 27-GEN.md | GEN | Generator zadań | M12 | @LuKsv |
 | 28-WIN.md | WIN | Wersja Windows Forms (na zajęcia) | M1, M3–M7 | @LuKsv |
+| 29-UX.md | UX | Wygląd i start programu (Forms) | M8, M13 | @LuKsv |
 
 ## Format kroku
 
