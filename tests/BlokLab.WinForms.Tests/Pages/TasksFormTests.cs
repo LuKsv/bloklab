@@ -56,6 +56,17 @@ public sealed class TasksFormTests
     }
 
     [Fact]
+    public void ResponseExample_GivesStepImpulseAndRamp()
+    {
+        using var window = new TasksForm(Theme.Light);
+        window.Select(TaskTypeRegistry.Default.Find("odpowiedz")!);
+
+        Assert.True(window.Solve());
+
+        Assert.Equal(3, window.LastResult!.Solutions.Length);
+    }
+
+    [Fact]
     public void WrongInput_IsListedInPolish()
     {
         using var window = new TasksForm(Theme.Light);
