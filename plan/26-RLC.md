@@ -3,7 +3,7 @@
 Cel: transmitancja prostych obwodów RLC (dzielnik impedancji, potencjały węzłowe) krok po kroku.
 Kroki rozpisane wstępnie; przed startem kamienia M12 agent może je doprecyzować.
 
-- [ ] **RLC-001** Impedancje operatorowe — M12 — po: ALG-015, ZAD-001
+- [x] **RLC-001** Impedancje operatorowe — M12 — po: ALG-015, ZAD-001
   Zrób: R, sL, 1/(sC), połączenia szeregowe i równoległe, dzielnik napięcia krok po kroku.
   Gotowe, gdy: testy dla obwodów RC, RL, RLC.
 
