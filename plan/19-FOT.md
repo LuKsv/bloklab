@@ -4,7 +4,7 @@ Cel: zdjęcie zadania z kartki zamienia się w schemat do poprawienia. AI tylko 
 Dokumenty: docs/DSL.md (format odpowiedzi AI), docs/DECISIONS.md D3.
 Zasady: klucze API nigdy w repozytorium; zdjęcia wysyłane tylko po wyraźnej zgodzie użytkownika.
 
-- [ ] **FOT-001** Dostawca AI i koszty (decyzja) — M8
+- [x] **FOT-001** Dostawca AI i koszty (decyzja) — M8
   Zrób: porównaj opcje (klucz API użytkownika w przeglądarce / własny serwer pośredniczący z limitem / płatny dodatek), prywatność zdjęć, koszt jednego rozpoznania; rekomendacja; po decyzji wpis w docs/DECISIONS.md.
   Gotowe, gdy: decyzja zapisana.
 

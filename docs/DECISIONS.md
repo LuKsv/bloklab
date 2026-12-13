@@ -85,3 +85,15 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Dlaczego:** decyzja użytkownika: projekt na programowanie obiektowe w C# ma być aplikacją okienkową, pokazywaną w projektancie formularzy; strona nie jest już potrzebna.
 - **Konsekwencje:** logika wspólna (`Algebra`, `Engine`, `Editing`) zostaje bez zmian i nadal ma testy. Nowe funkcje edytora i panelu rozwiązania powstają w `BlokLab.WinForms`. Wdrożenie strony (DEP) wstrzymane.
 - **Odrzucone:** usunięcie strony z repozytorium (traci się działający kod i testy, a nic to nie daje).
+
+## D18 (2026-12-13) Rozpoznawanie zdjęć: model z obrazem przez API, klucz użytkownika (FOT-001)
+- **Wybór:** program Forms wysyła zdjęcie do modelu z obsługą obrazu przez API Anthropic (Claude) z **kluczem API samego użytkownika**, zapisanym tylko na jego koncie Windows (chronionym DPAPI), nigdy w repozytorium. Dostawca stoi za interfejsem (`IDiagramRecognizer`), więc zmiana dostawcy to jedna klasa. Model odpowiada wyłącznie BlokScriptem (docs/DSL.md), niepewne miejsca jako komentarz `# niepewne: …`; dalej rozwiązuje deterministyczny silnik (D3).
+- **Dlaczego:** nie ma serwera ani konta płatności projektu (D15), więc klucz użytkownika jest jedyną drogą bez kosztów dla projektu; zdjęcie wychodzi z komputera tylko po zgodzie użytkownika i tylko do dostawcy modelu. Koszt jednego rozpoznania zależy od cennika dostawcy (jedno zdjęcie to jedno wywołanie); tekst zgody i opis w aplikacji mówią, co jest wysyłane.
+- **Konsekwencje:** bez klucza funkcja jest wyłączona, a reszta programu działa bez zmian; rozpoznanie może się mylić, więc po nim zawsze jest ekran sprawdzenia i zwykły edytor (WIN-047). Do testów używamy atrapy HTTP, bez prawdziwych wywołań.
+- **Odrzucone:** własny serwer pośredniczący (koszty, utrzymanie, ochrona danych); lokalny model (rozmiar, jakość); klucz projektu w programie (wyciek).
+
+## D19 (2026-12-13) Panel kroków zostaje, PDF dochodzi obok (WIN-044)
+- **Wybór:** wariant B: zostaje panel kroków w oknie (użytkownikowi się podoba), a obok powstaje zapis pełnego rozwiązania do PDF (WIN-042, WIN-043). Priorytet: najpierw zdjęcie → schemat (WIN-045 do WIN-047), zaraz potem PDF.
+- **Dlaczego:** decyzja użytkownika: kroki działają dobrze, PDF jest dodatkiem, a najważniejsze jest wczytywanie zdjęć.
+- **Odrzucone:** tylko PDF bez panelu; odkładanie decyzji.
+

@@ -174,15 +174,15 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: odpowiednik RLC-002 w Forms: okno „Obwody” (Widok → Obwody…) z polami na ramię szeregowe i poprzeczne, przyciskami dodającymi R, L, C szeregowo (+) lub równolegle (||) z automatycznymi nazwami (R1, R2, …) i wartością domyślną w polu wartości, przyciskiem „Rozwiąż” (dzielnik krok po kroku, `CircuitParser`).
   Gotowe, gdy: testy okna (przyciski dopisują kolejne nazwy w obu ramionach, wynik zgadza się z ręcznym, błędny zapis daje polski komunikat). Sprawdź: zbuduj drabinkę RLC i porównaj z wynikiem policzonym na kartce.
 
-- [ ] **WIN-042** Zapis rozwiązania do PDF w Forms — M7 — po: WIN-017
+- [ ] **WIN-042** Zapis rozwiązania do PDF w Forms — M8 — po: WIN-017
   Zrób: Plik → „Zapisz rozwiązanie jako PDF…”: strony z `SolutionPrintDocument`/`PrintLayout` (te same co w podglądzie wydruku) zapisane do jednego pliku PDF własnym, małym zapisem PDF (strony jako obrazy JPEG, bez pakietów NuGet i bez drukarki „Microsoft Print to PDF”); nazwa pliku z tytułu schematu; komunikat po polsku, gdy nie ma rozwiązania.
   Gotowe, gdy: testy (plik zaczyna się od %PDF, liczba stron zgodna z podglądem, tabela odsyłaczy poprawna, polskie znaki w tytule). Sprawdź: otwórz PDF w przeglądarce lub czytniku.
 
-- [ ] **WIN-043** PDF z pełnym rozwiązaniem w stylu zadań użytkownika (wymaga użytkownika) — M7 — po: WIN-042
+- [ ] **WIN-043** PDF z pełnym rozwiązaniem w stylu zadań użytkownika (wymaga użytkownika) — M8 — po: WIN-042
   Zrób: układ PDF jak w przykładowych rozwiązaniach od użytkownika (kolejność, nagłówki, sposób zapisu wzorów i rysunków), wszystkie transmitancje i wszystkie trzy sposoby (przekształcenia, Mason, równania) z rysunkiem po każdym kroku; opcje: tylko wynik, bez rysunków, jedna strona na sposób.
   Gotowe, gdy: wzorcowe PDF-y użytkownika (3 sztuki w docs/wzory/, za zgodą) odtworzone dla tych samych zadań; test zgodności struktury (nagłówki i liczba kroków). Blokada do czasu dostarczenia wzorców.
 
-- [ ] **WIN-044** Interfejs kroków albo tylko PDF (decyzja) — M7 — po: WIN-042
+- [x] **WIN-044** Interfejs kroków albo tylko PDF (decyzja) — M7 — po: WIN-042
   Zrób: przedstaw opcje: (A) tylko PDF z pełnym rozwiązaniem, a panel kroków w oknie uproszczony do wyniku; (B) zostaje panel kroków, dopracowany (większe rysunki, nawigacja klawiszami, kolory zmian) i PDF obok; (C) najpierw PDF (WIN-042, WIN-043), po obejrzeniu go decyzja o panelu. Rekomendacja: C. Po wyborze wpis w docs/DECISIONS.md i dopisanie kroków wykonawczych.
   Gotowe, gdy: decyzja zapisana.
 
