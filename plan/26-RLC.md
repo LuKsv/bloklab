@@ -19,6 +19,6 @@ Kroki rozpisane wstępnie; przed startem kamienia M12 agent może je doprecyzowa
   Zrób: 8 obwodów z wynikami policzonymi niezależnie.
   Gotowe, gdy: testy zielone.
 
-- [ ] **RLC-005** Zapis tekstowy obwodu i typ zadania „Obwody RLC” — M12 — po: RLC-001, ZAD-002
+- [x] **RLC-005** Zapis tekstowy obwodu i typ zadania „Obwody RLC” — M12 — po: RLC-001, ZAD-002
   Zrób: zapis dzielnika (`szeregowo: R1 + L1`, `poprzecznie: R2 || C1`, wartości `R1 = 2`; `||` wiąże mocniej niż `+`), parser z polskimi komunikatami i typ zadania w rejestrze (okno „Zadania” dostaje go bez kodu okna).
   Gotowe, gdy: testy (przykład się rozwiązuje, 8 obwodów z wynikiem policzonym ręcznie, błędne dane dają polski komunikat).
