@@ -7,7 +7,10 @@ using BlokLab.Engine.Pdf;
 
 namespace BlokLab.WinForms.Printing;
 
-/// <summary>Draws the pages of a solution printout (the same layout as the print preview) and writes them as one PDF.</summary>
+/// <summary>
+/// Writes the solution as a PDF. The normal way is vector: real, selectable text in the Arial of the system, formulas and diagrams drawn as lines.
+/// When the system has no Arial files the pages are drawn as pictures instead (the same layout as the print preview).
+/// </summary>
 public static class SolutionPdfExporter
 {
     private const int PageWidth = 794;   // A4 at 96 dpi
@@ -15,8 +18,48 @@ public static class SolutionPdfExporter
     private const int Margin = 60;
     private const int Scale = 2;          // pixels per layout pixel, for sharp text
 
-    /// <summary>The bytes of the PDF with the whole solution, one picture per page.</summary>
+    /// <summary>The bytes of the PDF with the whole solution.</summary>
     public static byte[] Render(Diagram diagram, IEnumerable<TransferSolutions> transfers, string title)
+    {
+        ArgumentNullException.ThrowIfNull(diagram);
+        ArgumentNullException.ThrowIfNull(transfers);
+        return TryRenderVector(diagram, transfers, title) ?? RenderAsPictures(diagram, transfers, title);
+    }
+
+    /// <summary>The PDF with real text and vector drawings, or null when the Arial font files are not on this computer.</summary>
+    public static byte[]? TryRenderVector(Diagram diagram, IEnumerable<TransferSolutions> transfers, string title)
+    {
+        ArgumentNullException.ThrowIfNull(diagram);
+        ArgumentNullException.ThrowIfNull(transfers);
+        string fonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+        string regularFile = Path.Combine(fonts, "arial.ttf");
+        string boldFile = Path.Combine(fonts, "arialbd.ttf");
+        if (!File.Exists(regularFile) || !File.Exists(boldFile))
+        {
+            return null;
+        }
+
+        var document = new PdfDocument(title);
+        PdfFont regular = document.AddFont(new TrueTypeFont(File.ReadAllBytes(regularFile)), "Arial");
+        PdfFont bold = document.AddFont(new TrueTypeFont(File.ReadAllBytes(boldFile)), "ArialBold");
+        new PdfFlowComposer(regular, bold, Ui.PrintPageNumber).Compose(document, Blocks(SolutionPrintModel.Build(diagram, transfers)));
+        return document.ToBytes();
+    }
+
+    // The items of the printout as blocks of the PDF composer.
+    internal static IEnumerable<PdfBlock> Blocks(ImmutableArray<PrintItem> items) =>
+        items.Select(item => item switch
+        {
+            PrintItem.Heading heading => (PdfBlock)new PdfBlock.Heading(heading.Text, heading.Level),
+            PrintItem.Line line => new PdfBlock.Line(line.Text, line.Muted),
+            PrintItem.Prose prose => new PdfBlock.Prose(prose.Content),
+            PrintItem.Formula formula => new PdfBlock.Formula(formula.Node),
+            PrintItem.Picture picture => new PdfBlock.Picture(picture.Diagram, new HashSet<string>([.. picture.Added, .. picture.Changed])),
+            _ => throw new InvalidOperationException($"Unknown print item {item.GetType().Name}."),
+        });
+
+    /// <summary>The PDF with a picture for every page (the layout of the print preview).</summary>
+    public static byte[] RenderAsPictures(Diagram diagram, IEnumerable<TransferSolutions> transfers, string title)
     {
         ArgumentNullException.ThrowIfNull(diagram);
         ArgumentNullException.ThrowIfNull(transfers);

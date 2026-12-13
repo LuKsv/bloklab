@@ -122,3 +122,22 @@ public class MathPdfLayoutTests
         Assert.True(stacked.Height > line.Height);
     }
 }
+
+public class MathPdfScriptTests
+{
+    [Fact]
+    public void UnicodeSubscripts_AreDrawnAsSmallLoweredLetters_NotAsMissingGlyphs()
+    {
+        var document = new PdfDocument("T");
+        PdfFont font = document.AddFont(PdfTestKit.Arial(), "Arial");
+        MathBox box = new MathPdfLayout(font).Layout(new MathNode.Text("σ₁G₂"), 12);
+        box.Draw(document.AddPage(), 100, 200);
+
+        List<(double X, double Y, string Text)> runs = PdfTestKitRuns.TextRuns(document.ToBytes());
+
+        Assert.Equal(["σ", "1", "G", "2"], runs.Select(run => run.Text));
+        Assert.True(runs[1].Y > runs[0].Y + 1, "The subscript sits lower than the letter.");
+        Assert.True(runs[2].X > runs[1].X);
+        Assert.True(box.Descent > 12 * 0.22);
+    }
+}

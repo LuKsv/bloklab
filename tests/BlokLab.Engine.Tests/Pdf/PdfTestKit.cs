@@ -129,3 +129,29 @@ internal static partial class PdfTestKitRuns
     [System.Text.RegularExpressions.GeneratedRegex(@"1 0 0 -1 (-?[0-9.]+) (-?[0-9.]+) Tm <([0-9A-F]+)> Tj")]
     private static partial System.Text.RegularExpressions.Regex Show();
 }
+
+internal static class PdfTestKitPages
+{
+    // The text of every page, in page order (all pieces of the page joined with "|").
+    public static List<string> PageTexts(byte[] pdf)
+    {
+        List<(double X, double Y, string Text)> all = PdfTestKitRuns.TextRuns(pdf);
+        List<byte[]> streams = PdfTestKit.Streams(pdf);
+        List<string> pages = [];
+        int taken = 0;
+        foreach (byte[] stream in streams)
+        {
+            string s = System.Text.Encoding.ASCII.GetString(stream);
+            if (!s.Contains(" cm\n", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            int count = System.Text.RegularExpressions.Regex.Matches(s, "Tm <[0-9A-F]+> Tj").Count;
+            pages.Add(string.Join("|", all.Skip(taken).Take(count).Select(run => run.Text)));
+            taken += count;
+        }
+
+        return pages;
+    }
+}

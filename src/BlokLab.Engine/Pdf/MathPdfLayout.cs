@@ -35,16 +35,60 @@ public sealed class MathPdfLayout(PdfFont font)
         _ => throw new InvalidOperationException($"Nieznany element wzoru {node.GetType().Name}."),
     };
 
-    private MathBox Text(string text, double size, PdfColor? color = null) =>
-        new(font.Measure(text, size), size * 0.75, size * 0.22, (page, x, y) =>
+    // Unicode subscripts and superscripts that most fonts (Arial too) lack: they are drawn as small ordinary letters, lowered or raised.
+    private const string SubscriptLetters = "₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᵦᵧᵨᵩᵪ";
+    private const string SubscriptBase = "0123456789aehijklmnoprstuvxβγρφχ";
+    private const string SuperscriptLetters = "⁰⁴⁵⁶⁷⁸⁹⁻ⁿⁱ";
+    private const string SuperscriptBase = "0456789−ni";
+
+    private MathBox Text(string text, double size, PdfColor? color = null)
+    {
+        // Pieces of the text: ordinary stretches and single script characters the font cannot show.
+        List<(string Text, double Shift, double Scale)> pieces = [];
+        var plain = new System.Text.StringBuilder();
+        foreach (System.Text.Rune rune in text.EnumerateRunes())
+        {
+            string letter = rune.ToString();
+            int sub = font.Font.GlyphIndex(rune.Value) == 0 && letter.Length == 1 ? SubscriptLetters.IndexOf(letter[0]) : -1;
+            int sup = sub < 0 && font.Font.GlyphIndex(rune.Value) == 0 && letter.Length == 1 ? SuperscriptLetters.IndexOf(letter[0]) : -1;
+            if (sub < 0 && sup < 0)
+            {
+                plain.Append(letter);
+                continue;
+            }
+
+            if (plain.Length > 0)
+            {
+                pieces.Add((plain.ToString(), 0, 1));
+                plain.Clear();
+            }
+
+            pieces.Add(sub >= 0 ? (SubscriptBase[sub].ToString(), size * 0.22, ScriptScale) : (SuperscriptBase[sup].ToString(), -size * 0.38, ScriptScale));
+        }
+
+        if (plain.Length > 0)
+        {
+            pieces.Add((plain.ToString(), 0, 1));
+        }
+
+        double width = pieces.Sum(piece => font.Measure(piece.Text, size * piece.Scale));
+        double descent = Math.Max(size * 0.22, pieces.Max(piece => piece.Shift + (size * piece.Scale * 0.22)));
+        double ascent = Math.Max(size * 0.75, pieces.Max(piece => (size * piece.Scale * 0.75) - piece.Shift));
+        return new(width, ascent, descent, (page, x, y) =>
         {
             if (color is { } own)
             {
                 page.FillColor(own);
             }
 
-            page.Text(font, size, x, y, text);
+            double at = x;
+            foreach ((string piece, double shift, double scale) in pieces)
+            {
+                page.Text(font, size * scale, at, y + shift, piece);
+                at += font.Measure(piece, size * scale);
+            }
         });
+    }
 
     private static MathBox Space(double width) => new(width, 0, 0, (_, _, _) => { });
 
