@@ -23,6 +23,6 @@ Kroki rozpisane wstępnie; przed startem kamienia M10 agent może je doprecyzowa
   Zrób: wykres y(t) analitycznego i symulowanego na jednym wykresie, maksymalna różnica.
   Gotowe, gdy: różnica < 1e−6 dla przykładów testowych.
 
-- [ ] **LAP-006** Interfejs i testy wzorcowe — M10 — po: LAP-004, ZAD-002
+- [x] **LAP-006** Interfejs i testy wzorcowe — M10 — po: LAP-004, ZAD-002
   Zrób: typ zadania „Odpowiedź czasowa”, 8 zadań wzorcowych.
   Gotowe, gdy: testy zielone, test bUnit.
