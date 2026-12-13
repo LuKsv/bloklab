@@ -15,7 +15,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M12 agent może je doprecyzowa
   Zrób: równania węzłowe, Cramer, transmitancja U_wy/U_we.
   Gotowe, gdy: zgodność z metodą impedancji dla obwodów drabinkowych.
 
-- [ ] **RLC-004** Testy wzorcowe — M12 — po: RLC-003
+- [x] **RLC-004** Testy wzorcowe — M12 — po: RLC-003
   Zrób: 8 obwodów z wynikami policzonymi niezależnie.
   Gotowe, gdy: testy zielone.
 
