@@ -149,6 +149,9 @@ W CSS każdy kolor ma postać `--bl-nazwa: light-dark(jasny, ciemny);`, a motyw 
 Odstępy (`--bl-space-1` … `--bl-space-5`): 4, 8, 12, 16, 24 px. Promień zaokrąglenia (`--bl-radius`): 6 px. Grubość przewodu (`--bl-wire`): 1,5 px, wyróżnienia (`--bl-wire-highlight`) 3 px.
 Czcionki: interfejs `Segoe UI` (strona: `system-ui`, na Windows to ta sama czcionka), wzory `Cambria Math` (strona: `math`, na Windows też Cambria Math). Dzięki temu wzory wyglądają tak samo jak w Wordzie.
 
+### Zasada nadrzędna: czytelne przewody (D20)
+Na żadnym rysunku, a zwłaszcza w krokach przekształceń, przewód nie leży na innym przewodzie (o innym sygnale) i nie biegnie przez element. Dozwolone jest tylko przecięcie pod kątem prostym. Gdy prosta trasa łamie zasadę, router (`WireRouter`, poprawka `WireSearch`) szuka trasy po siatce: mniej zakrętów, bez przecinania elementów, z najmniejszą liczbą przecięć. Nowy element po kroku nie leży na węźle zaczepowym. Sprawdza to `StepWireOverlapTests` na wszystkich przykładach.
+
 ### 9.2 Co ma być identyczne
 - Układ z §1: paleta po lewej, płótno pośrodku, rozwiązanie po prawej, pasek dolny. Te same proporcje i kolejność zakładek.
 - Napisy: te same słowa (stałe w `src/BlokLab.WinForms/Ui.cs` mają te same nazwy co w `src/BlokLab.Web/Ui.cs`; test porównuje wspólne stałe).

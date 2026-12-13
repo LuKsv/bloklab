@@ -12,6 +12,7 @@ Rozmawiaj z użytkownikiem **po polsku**, krótko i konkretnie.
 Priorytety (gdy coś jest niejasne, wybieraj zgodnie z nimi):
 1. **Poprawność matematyczna**: każdy wynik sprawdzony drugą metodą, każdy krok przekształceń sprawdzany automatycznie.
 2. **Szybkie i przejrzyste rysowanie**: podpisane ikony, skróty klawiszowe, przewody prowadzone same.
+   **Zasada nadrzędna rysunku (D20): żaden przewód nie leży na innym przewodzie i nie biegnie przez element, na każdym rysunku, a zwłaszcza w krokach przekształceń.** Najwyżej przecinają się pod kątem prostym. Wskazuje to test `StepWireOverlapTests`; nowa reguła albo układ, który łamie zasadę, jest błędem programu.
 3. **Kroki jak na zajęciach**: nazwa reguły, wzór ogólny → podstawienie → wynik, rysunek po każdym kroku.
 
 | Dokument | Co zawiera |

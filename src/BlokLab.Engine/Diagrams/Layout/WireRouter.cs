@@ -77,8 +77,61 @@ public static class WireRouter
             routes.Add(wire.Id, ChooseTrack(diagram, wire, plan, track, obstacles, routes));
         }
 
+        RepairConflicts(diagram, plans, routes, obstacles);
         return routes.ToImmutableDictionary(StringComparer.Ordinal);
     }
+
+    // The main drawing rule: no wire lies on another wire or runs through an element. A wire that still does is searched anew on the grid.
+    private static void RepairConflicts(
+        Diagram diagram,
+        Dictionary<string, WirePlan> plans,
+        Dictionary<string, ImmutableArray<GridPoint>> routes,
+        ElementGeometry[] obstacles)
+    {
+        GridRectangle[] boxes = [.. obstacles.Select(obstacle => obstacle.Bounds)];
+        for (int pass = 0; pass < 3; pass++)
+        {
+            bool changed = false;
+            foreach (Wire wire in diagram.Wires)
+            {
+                WirePlan plan = plans[wire.Id];
+                if (plan.IsManual || !HasConflict(diagram, wire, routes[wire.Id], routes, obstacles))
+                {
+                    continue;
+                }
+
+                ImmutableArray<GridPoint>[] others = [.. diagram.Wires
+                    .Where(other => other.Id != wire.Id && other.From != wire.From)
+                    .Select(other => routes[other.Id])];
+                Endpoints ends = plan.Ends;
+                ImmutableArray<GridPoint>? found = WireSearch.Find(
+                    ends.Start,
+                    ends.SourceIsPoint ? null : ends.SourceSide,
+                    ends.End,
+                    ends.DestinationSide,
+                    boxes,
+                    others);
+                if (found is { } route && !route.SequenceEqual(routes[wire.Id]))
+                {
+                    routes[wire.Id] = route;
+                    changed = true;
+                }
+            }
+
+            if (!changed)
+            {
+                break;
+            }
+        }
+    }
+
+    private static bool HasConflict(
+        Diagram diagram,
+        Wire wire,
+        ImmutableArray<GridPoint> route,
+        Dictionary<string, ImmutableArray<GridPoint>> routes,
+        ElementGeometry[] obstacles) =>
+        CrossesElement(route, obstacles) || OverlapsOtherWire(diagram, wire, route, routes);
 
     // Moves the track away from the main path until it neither lies on another wire nor crosses an element.
     private static ImmutableArray<GridPoint> ChooseTrack(

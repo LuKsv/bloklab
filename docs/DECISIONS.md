@@ -97,3 +97,8 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Dlaczego:** decyzja użytkownika: kroki działają dobrze, PDF jest dodatkiem, a najważniejsze jest wczytywanie zdjęć.
 - **Odrzucone:** tylko PDF bez panelu; odkładanie decyzji.
 
+
+## D20 (2026-12-13) Zasada nadrzędna: żaden przewód nie leży na innym przewodzie
+- **Wybór:** na każdym rysunku schematu, szczególnie w krokach przekształceń, przewody o różnych sygnałach nie leżą jeden na drugim i nie biegną przez elementy; wolno tylko przecięcie pod kątem prostym. Gdy trasa z wzorców łamie zasadę, `WireRouter` szuka nowej trasy po siatce (`WireSearch`); nowy element po kroku nie ląduje na węźle zaczepowym.
+- **Dlaczego:** decyzja użytkownika: przy nałożonych liniach schemat w kroku jest nieczytelny.
+- **Konsekwencje:** test `StepWireOverlapTests` sprawdza przed i po każdym kroku wszystkich przykładów; każda nowa reguła i każdy nowy układ musi go przechodzić. Przewody ustawione ręcznie przez użytkownika nie są zmieniane, ale inne omijają je.

@@ -54,7 +54,32 @@ public static class ResultPlacement
         Diagram placed = diagram.Elements.Any(e => e.Id == element.Id)
             ? diagram.MoveElement(element.Id, position)
             : diagram.AddElement(element with { Position = position });
-        return Tidy.Resolve(placed);
+        return Tidy.Resolve(OffBranchPoints(placed, element.Id));
+    }
+
+    // A pickoff node is a point on a wire: a new element must not lie over one, so it is moved aside by the smaller push.
+    private static Diagram OffBranchPoints(Diagram diagram, string id)
+    {
+        Diagram result = diagram;
+        for (int round = 0; round < 8; round++)
+        {
+            Element? placed = result.Elements.FirstOrDefault(e => e.Id == id) ?? result.Elements[^1];
+            GridRectangle box = new ElementGeometry(placed).Bounds;
+            Element? branch = result.Elements.FirstOrDefault(e => e is BranchElement
+                && e.Position.X >= box.X - Tidy.Gap + 1 && e.Position.X <= box.Right + Tidy.Gap - 1
+                && e.Position.Y >= box.Y - Tidy.Gap + 1 && e.Position.Y <= box.Bottom + Tidy.Gap - 1);
+            if (branch is null || placed is BranchElement)
+            {
+                break;
+            }
+
+            int left = box.Right + Tidy.Gap - branch.Position.X;
+            int right = branch.Position.X + Tidy.Gap - box.X;
+            int dx = left <= right ? -left : right;
+            result = result.MoveElement(placed.Id, new GridPoint(checked(placed.Position.X + dx), placed.Position.Y));
+        }
+
+        return result;
     }
 
     private static Element Find(Diagram diagram, string id) =>

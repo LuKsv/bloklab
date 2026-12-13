@@ -116,3 +116,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
 - [x] **RED-028** Sprzężenie niejednostkowe → jednostkowe — M7 — po: RED-016
   Zrób: opcjonalny krok przekształcający pętlę z H na pętlę jednostkową z blokiem 1/H przed nią (używany w zadaniach o uchybie).
   Gotowe, gdy: testy przed/po + transmitancja zachowana.
+
+- [x] **RED-029** Zasada: żaden przewód nie leży na innym przewodzie — M7 — po: RED-028
+  Zrób: router poprawia trasy, które leżą na innych przewodach albo przechodzą przez elementy (szukanie po siatce); nowy element nie ląduje na węźle zaczepowym; zasada w AGENTS.md, docs/UX.md i D20.
+  Gotowe, gdy: test `StepWireOverlapTests` przechodzi dla przykładów 01–32 przed i po każdym kroku.
