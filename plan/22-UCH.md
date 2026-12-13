@@ -15,6 +15,6 @@ Kroki rozpisane wstępnie; przed startem kamienia M10 agent może je doprecyzowa
   Zrób: E/Z dla zakłóceń skokowych, wpływ miejsca zakłócenia i całkowania w regulatorze.
   Gotowe, gdy: testy na przykładzie 14.
 
-- [ ] **UCH-004** Interfejs i testy wzorcowe — M10 — po: UCH-003, ZAD-002
+- [x] **UCH-004** Interfejs i testy wzorcowe — M10 — po: UCH-003, ZAD-002
   Zrób: typ zadania „Uchyb ustalony” (ze schematu albo z transmitancji), 8 zadań wzorcowych.
   Gotowe, gdy: testy zielone, test bUnit.

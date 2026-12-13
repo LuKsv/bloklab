@@ -45,6 +45,17 @@ public sealed class TasksFormTests
     }
 
     [Fact]
+    public void SteadyStateExample_ShowsTheTypeAndTheRampError()
+    {
+        using var window = new TasksForm(Theme.Light);
+        window.Select(TaskTypeRegistry.Default.Find("uchyb")!);
+
+        Assert.True(window.Solve());
+
+        Assert.Equal(2, window.LastResult!.Solutions.Length);
+    }
+
+    [Fact]
     public void WrongInput_IsListedInPolish()
     {
         using var window = new TasksForm(Theme.Light);
