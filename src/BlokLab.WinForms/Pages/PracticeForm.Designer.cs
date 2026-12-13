@@ -1,0 +1,233 @@
+namespace BlokLab.WinForms.Pages
+{
+    partial class PracticeForm
+    {
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            headingLabel = new System.Windows.Forms.Label();
+            leadLabel = new System.Windows.Forms.Label();
+            topPanel = new System.Windows.Forms.FlowLayoutPanel();
+            levelLabel = new System.Windows.Forms.Label();
+            levelComboBox = new System.Windows.Forms.ComboBox();
+            newButton = new System.Windows.Forms.Button();
+            scoreLabel = new System.Windows.Forms.Label();
+            picturePanel = new System.Windows.Forms.Panel();
+            answerLabel = new System.Windows.Forms.Label();
+            answerTextBox = new System.Windows.Forms.TextBox();
+            buttonsPanel = new System.Windows.Forms.FlowLayoutPanel();
+            checkButton = new System.Windows.Forms.Button();
+            keyButton = new System.Windows.Forms.Button();
+            verdictLabel = new System.Windows.Forms.Label();
+            resultsPanel = new System.Windows.Forms.Panel();
+            topPanel.SuspendLayout();
+            buttonsPanel.SuspendLayout();
+            SuspendLayout();
+            //
+            // headingLabel
+            //
+            headingLabel.AccessibleName = Ui.PracticeHeading;
+            headingLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            headingLabel.Location = new System.Drawing.Point(0, 0);
+            headingLabel.Name = "headingLabel";
+            headingLabel.Padding = new System.Windows.Forms.Padding(12, 12, 12, 0);
+            headingLabel.Size = new System.Drawing.Size(800, 48);
+            headingLabel.TabIndex = 0;
+            headingLabel.Text = Ui.PracticeHeading;
+            //
+            // leadLabel
+            //
+            leadLabel.AccessibleName = Ui.PracticeLead;
+            leadLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            leadLabel.Location = new System.Drawing.Point(0, 48);
+            leadLabel.Name = "leadLabel";
+            leadLabel.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            leadLabel.Size = new System.Drawing.Size(800, 40);
+            leadLabel.TabIndex = 1;
+            leadLabel.Text = Ui.PracticeLead;
+            //
+            // topPanel
+            //
+            topPanel.Controls.Add(levelLabel);
+            topPanel.Controls.Add(levelComboBox);
+            topPanel.Controls.Add(newButton);
+            topPanel.Controls.Add(scoreLabel);
+            topPanel.Dock = System.Windows.Forms.DockStyle.Top;
+            topPanel.Location = new System.Drawing.Point(0, 88);
+            topPanel.Name = "topPanel";
+            topPanel.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
+            topPanel.Size = new System.Drawing.Size(800, 48);
+            topPanel.TabIndex = 2;
+            //
+            // levelLabel
+            //
+            levelLabel.AutoSize = true;
+            levelLabel.Location = new System.Drawing.Point(15, 14);
+            levelLabel.Margin = new System.Windows.Forms.Padding(3, 10, 3, 0);
+            levelLabel.Name = "levelLabel";
+            levelLabel.Size = new System.Drawing.Size(50, 20);
+            levelLabel.TabIndex = 0;
+            levelLabel.Text = Ui.PracticeLevelLabel;
+            //
+            // levelComboBox
+            //
+            levelComboBox.AccessibleName = Ui.PracticeLevelLabel;
+            levelComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            levelComboBox.Items.AddRange(new object[] { Ui.PracticeLevelEasy, Ui.PracticeLevelMedium, Ui.PracticeLevelHard });
+            levelComboBox.Location = new System.Drawing.Point(71, 7);
+            levelComboBox.Name = "levelComboBox";
+            levelComboBox.Size = new System.Drawing.Size(200, 28);
+            levelComboBox.TabIndex = 1;
+            //
+            // newButton
+            //
+            newButton.AccessibleName = Ui.PracticeNew;
+            newButton.Location = new System.Drawing.Point(277, 7);
+            newButton.Name = "newButton";
+            newButton.Size = new System.Drawing.Size(150, 34);
+            newButton.TabIndex = 2;
+            newButton.Text = Ui.PracticeNew;
+            newButton.UseVisualStyleBackColor = true;
+            newButton.Click += newButton_Click;
+            //
+            // scoreLabel
+            //
+            scoreLabel.AccessibleName = Ui.PracticeScore;
+            scoreLabel.AutoSize = true;
+            scoreLabel.Location = new System.Drawing.Point(433, 14);
+            scoreLabel.Margin = new System.Windows.Forms.Padding(12, 10, 3, 0);
+            scoreLabel.Name = "scoreLabel";
+            scoreLabel.Size = new System.Drawing.Size(120, 20);
+            scoreLabel.TabIndex = 3;
+            //
+            // picturePanel
+            //
+            picturePanel.AccessibleName = Ui.PracticePictureLabel;
+            picturePanel.Dock = System.Windows.Forms.DockStyle.Top;
+            picturePanel.Location = new System.Drawing.Point(0, 136);
+            picturePanel.Name = "picturePanel";
+            picturePanel.Size = new System.Drawing.Size(800, 230);
+            picturePanel.TabIndex = 3;
+            //
+            // answerLabel
+            //
+            answerLabel.AccessibleName = Ui.PracticeAnswerLabel;
+            answerLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            answerLabel.Location = new System.Drawing.Point(0, 366);
+            answerLabel.Name = "answerLabel";
+            answerLabel.Padding = new System.Windows.Forms.Padding(12, 8, 12, 0);
+            answerLabel.Size = new System.Drawing.Size(800, 28);
+            answerLabel.TabIndex = 4;
+            answerLabel.Text = Ui.PracticeAnswerLabel;
+            //
+            // answerTextBox
+            //
+            answerTextBox.AccessibleName = Ui.PracticeAnswerLabel;
+            answerTextBox.Dock = System.Windows.Forms.DockStyle.Top;
+            answerTextBox.Location = new System.Drawing.Point(0, 394);
+            answerTextBox.Name = "answerTextBox";
+            answerTextBox.Size = new System.Drawing.Size(800, 27);
+            answerTextBox.TabIndex = 5;
+            //
+            // buttonsPanel
+            //
+            buttonsPanel.Controls.Add(checkButton);
+            buttonsPanel.Controls.Add(keyButton);
+            buttonsPanel.Dock = System.Windows.Forms.DockStyle.Top;
+            buttonsPanel.Location = new System.Drawing.Point(0, 421);
+            buttonsPanel.Name = "buttonsPanel";
+            buttonsPanel.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
+            buttonsPanel.Size = new System.Drawing.Size(800, 48);
+            buttonsPanel.TabIndex = 6;
+            //
+            // checkButton
+            //
+            checkButton.AccessibleName = Ui.PracticeCheck;
+            checkButton.Location = new System.Drawing.Point(15, 7);
+            checkButton.Name = "checkButton";
+            checkButton.Size = new System.Drawing.Size(140, 34);
+            checkButton.TabIndex = 0;
+            checkButton.Text = Ui.PracticeCheck;
+            checkButton.UseVisualStyleBackColor = true;
+            checkButton.Click += checkButton_Click;
+            //
+            // keyButton
+            //
+            keyButton.AccessibleName = Ui.PracticeShowKey;
+            keyButton.Location = new System.Drawing.Point(161, 7);
+            keyButton.Name = "keyButton";
+            keyButton.Size = new System.Drawing.Size(160, 34);
+            keyButton.TabIndex = 1;
+            keyButton.Text = Ui.PracticeShowKey;
+            keyButton.UseVisualStyleBackColor = true;
+            keyButton.Click += keyButton_Click;
+            //
+            // verdictLabel
+            //
+            verdictLabel.AccessibleRole = System.Windows.Forms.AccessibleRole.Alert;
+            verdictLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            verdictLabel.Location = new System.Drawing.Point(0, 469);
+            verdictLabel.Name = "verdictLabel";
+            verdictLabel.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            verdictLabel.Size = new System.Drawing.Size(800, 44);
+            verdictLabel.TabIndex = 7;
+            //
+            // resultsPanel
+            //
+            resultsPanel.AccessibleName = Ui.PracticeKeyTitle;
+            resultsPanel.AutoScroll = true;
+            resultsPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            resultsPanel.Location = new System.Drawing.Point(0, 513);
+            resultsPanel.Name = "resultsPanel";
+            resultsPanel.Size = new System.Drawing.Size(800, 187);
+            resultsPanel.TabIndex = 8;
+            //
+            // PracticeForm
+            //
+            AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            ClientSize = new System.Drawing.Size(800, 700);
+            Controls.Add(resultsPanel);
+            Controls.Add(verdictLabel);
+            Controls.Add(buttonsPanel);
+            Controls.Add(answerTextBox);
+            Controls.Add(answerLabel);
+            Controls.Add(picturePanel);
+            Controls.Add(topPanel);
+            Controls.Add(leadLabel);
+            Controls.Add(headingLabel);
+            MinimumSize = new System.Drawing.Size(560, 560);
+            Name = "PracticeForm";
+            StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            Text = Ui.PracticePageTitle;
+            topPanel.ResumeLayout(false);
+            topPanel.PerformLayout();
+            buttonsPanel.ResumeLayout(false);
+            ResumeLayout(false);
+            PerformLayout();
+        }
+
+        #endregion
+
+        private System.Windows.Forms.Label headingLabel;
+        private System.Windows.Forms.Label leadLabel;
+        private System.Windows.Forms.FlowLayoutPanel topPanel;
+        private System.Windows.Forms.Label levelLabel;
+        private System.Windows.Forms.ComboBox levelComboBox;
+        private System.Windows.Forms.Button newButton;
+        private System.Windows.Forms.Label scoreLabel;
+        private System.Windows.Forms.Panel picturePanel;
+        private System.Windows.Forms.Label answerLabel;
+        private System.Windows.Forms.TextBox answerTextBox;
+        private System.Windows.Forms.FlowLayoutPanel buttonsPanel;
+        private System.Windows.Forms.Button checkButton;
+        private System.Windows.Forms.Button keyButton;
+        private System.Windows.Forms.Label verdictLabel;
+        private System.Windows.Forms.Panel resultsPanel;
+    }
+}

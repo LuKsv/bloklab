@@ -166,6 +166,6 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: odpowiednik ZAD-002, STB-008, UCH-004 i LAP w Forms: okno z kafelkami typów z `TaskTypeRegistry` (nazwa, opis, przykład; ostatnio użyty na górze), polem wejścia, przyciskiem „Rozwiąż” i rozwiązaniem w `SolutionContent`; wejście z menu Plik → Zadania.
   Gotowe, gdy: testy (kafelki równe rejestrowi, przykład każdego typu rozwiązuje się, błąd wejścia po polsku, ostatni typ pamiętany). Sprawdź: wybierz „Stabilność” i rozwiąż przykład.
 
-- [ ] **WIN-040** Tryb ćwiczeń w Forms — M12 — po: GEN-002, WIN-039
+- [x] **WIN-040** Tryb ćwiczeń w Forms — M12 — po: GEN-002, WIN-039
   Zrób: odpowiednik strony z GEN-002: okno „Ćwiczenia” (Widok → Ćwiczenia…) z listą poziomów, „Nowe zadanie” (schemat w płótnie tylko do odczytu), polem na odpowiedź, „Sprawdź” (werdykt i podpowiedź z `PracticeSession`), „Pokaż klucz” (kroki z `Key`) i licznikiem poprawnych.
   Gotowe, gdy: testy okna (nowe zadanie pokazuje schemat, poprawna odpowiedź zwiększa licznik, zły wpis daje polski komunikat, klucz wyłącza punkt). Sprawdź: rozwiąż po jednym zadaniu z każdego poziomu.

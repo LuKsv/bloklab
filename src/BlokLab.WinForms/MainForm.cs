@@ -601,6 +601,13 @@ public sealed partial class MainForm : Form
 
     private void tasksMenuItem_Click(object? sender, EventArgs e) => ShowTasksWindow();
 
+    private void practiceMenuItem_Click(object? sender, EventArgs e)
+    {
+        var window = new Pages.PracticeForm(Palette);
+        window.FormClosed += (_, _) => window.Dispose();
+        window.Show(this);
+    }
+
     private void ShowTasksWindow(string? stabilityPolynomial = null)
     {
         var window = new Pages.TasksForm(Palette);

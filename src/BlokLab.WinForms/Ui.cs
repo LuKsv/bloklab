@@ -95,6 +95,25 @@ public static class Ui
     public const string TasksInputLabel = "Dane zadania";
     public const string TasksSolve = "Rozwiąż";
     public const string TasksExample = "Wstaw przykład";
+
+    public const string MenuPractice = "Ćwiczenia…";
+    public const string PracticePageTitle = "Ćwiczenia · BlokLab";
+    public const string PracticeHeading = "Ćwiczenia ze schematów blokowych";
+    public const string PracticeLead = "Wylosuj zadanie, znajdź transmitancję od wejścia U do wyjścia Y i wpisz ją przy użyciu nazw bloków (na przykład G1/(1+G1*H1)).";
+    public const string PracticeLevelLabel = "Poziom:";
+    public const string PracticeLevelEasy = "Łatwy (jedna pętla)";
+    public const string PracticeLevelMedium = "Średni (dwie pętle)";
+    public const string PracticeLevelHard = "Trudny (pętle zazębione)";
+    public const string PracticeNew = "Nowe zadanie";
+    public const string PracticeCheck = "Sprawdź";
+    public const string PracticeShowKey = "Pokaż klucz";
+    public const string PracticeAnswerLabel = "Twoja odpowiedź: Y/U =";
+    public const string PracticePictureLabel = "Schemat zadania";
+    public const string PracticeScore = "Poprawne: {0} z {1}";
+    public const string PracticeNoTask = "Najpierw wylosuj zadanie przyciskiem „Nowe zadanie”.";
+    public const string PracticeCorrect = "Dobrze! Transmitancja się zgadza.";
+    public const string PracticeCorrectKeyShown = "Zgadza się, ale klucz był już pokazany, więc punkt nie liczy się.";
+    public const string PracticeKeyTitle = "Klucz: rozwiązanie krok po kroku";
     public const string TasksErrorsTitle = "Nie można rozwiązać zadania";
     public const string TasksRecent = "(ostatnio użyty)";
 
