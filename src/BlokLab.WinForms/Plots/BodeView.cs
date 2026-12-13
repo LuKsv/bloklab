@@ -1,3 +1,4 @@
+using BlokLab.Engine.Frequency;
 using BlokLab.Engine.Numeric;
 using BlokLab.WinForms.Controls;
 
@@ -10,6 +11,7 @@ namespace BlokLab.WinForms.Plots;
 public sealed class BodeView : StackPanel
 {
     private FrequencyResponse? _response;
+    private StabilityMargins? _margins;
 
     /// <summary>A plot without data.</summary>
     public BodeView()
@@ -44,6 +46,25 @@ public sealed class BodeView : StackPanel
             PhaseChart.Series = value is null ? [] : [new PlotSeries(Ui.BodePhaseName, value.Frequencies, value.PhaseDegrees)];
         }
     }
+
+    /// <summary>
+    /// The margins of the open loop shown on the plots (null shows none): the 0 dB line and the gain crossover ωc on the magnitude plot,
+    /// the −180° line and the phase crossover ωπ on the phase plot.
+    /// </summary>
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public StabilityMargins? Margins
+    {
+        get => _margins;
+        set
+        {
+            _margins = value;
+            MagnitudeChart.Annotations = value is null ? [] : [PlotAnnotation.AtY(0, Ui.BodeZeroDb), .. value.GainCrossovers.Select(c => PlotAnnotation.AtX(c.Frequency, string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.BodeGainCrossover, Fmt(c.Frequency))))];
+            PhaseChart.Annotations = value is null ? [] : [PlotAnnotation.AtY(-180, Ui.BodeMinus180), .. value.PhaseCrossovers.Select(c => PlotAnnotation.AtX(c.Frequency, string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.BodePhaseCrossover, Fmt(c.Frequency))))];
+        }
+    }
+
+    private static string Fmt(double value) => PlotTicks.Label(Math.Round(value, 3), 0.001);
 
     private static LineChartView Create(string yLabel, string name) => new()
     {

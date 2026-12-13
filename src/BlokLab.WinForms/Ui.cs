@@ -437,6 +437,10 @@ public static class Ui
     public const string StepResponseOutputAxis = "y";
     public const string StepUnitSeconds = "s";
     public const string BodeTitle = "Charakterystyka częstotliwościowa (wykres Bodego)";
+    public const string BodeZeroDb = "0 dB";
+    public const string BodeMinus180 = "−180°";
+    public const string BodeGainCrossover = "ωc = {0}";
+    public const string BodePhaseCrossover = "ωπ = {0}";
     public const string BodeFrequencyAxis = "ω [rad/s]";
     public const string BodeMagnitudeAxis = "|G| [dB]";
     public const string BodeMagnitudeName = "moduł [dB]";

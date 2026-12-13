@@ -115,6 +115,26 @@ public sealed record FrequencyResponse
         return double.IsFinite(value.Magnitude) && value.Magnitude > 0 ? 20 * Math.Log10(value.Magnitude) : double.NaN;
     }
 
+    /// <summary>The continuous (unwrapped) phase of <c>G(jω)</c> at one frequency in degrees, as in <see cref="PhaseDegrees"/>; it does not depend on the grid.</summary>
+    /// <param name="transfer">A transfer without parameters, not zero.</param>
+    /// <param name="omega">The frequency in rad/s, positive.</param>
+    public static double PhaseDegreesAt(RationalFunction transfer, double omega)
+    {
+        ArgumentNullException.ThrowIfNull(transfer);
+        RequireNumeric(transfer);
+        if (transfer.IsZero || !(omega > 0))
+        {
+            throw new ArgumentException("Faza istnieje dla transmitancji różnej od zera i dodatniej pulsacji.", nameof(omega));
+        }
+
+        UnivariatePolynomial numerator = UnivariatePolynomial.FromPolynomial(transfer.Numerator, Symbol.S);
+        UnivariatePolynomial denominator = UnivariatePolynomial.FromPolynomial(transfer.Denominator, Symbol.S);
+        double gain = (numerator.LeadingCoefficient / denominator.LeadingCoefficient).ToDouble();
+        double angle = gain < 0 ? Math.PI : 0;
+        angle += Roots(numerator).Sum(zero => Angle(zero, omega)) - Roots(denominator).Sum(pole => Angle(pole, omega));
+        return angle * 180 / Math.PI;
+    }
+
     /// <summary>The value of <c>G(jω)</c> at one frequency (infinite or NaN components when the denominator vanishes).</summary>
     public static Complex At(RationalFunction transfer, double omega)
     {

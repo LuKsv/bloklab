@@ -15,7 +15,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M11 agent może je doprecyzowa
   Zrób: rozkład na człony elementarne, częstotliwości załamania, nachylenia, suma asymptot.
   Gotowe, gdy: 6 zadań wzorcowych.
 
-- [ ] **BOD-004** Zapasy stabilności — M11 — po: BOD-002
+- [x] **BOD-004** Zapasy stabilności — M11 — po: BOD-002
   Zrób: zapas modułu i fazy, pulsacje odcięcia, zaznaczenie na wykresie.
   Gotowe, gdy: testy.
 
