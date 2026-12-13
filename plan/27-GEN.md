@@ -3,7 +3,7 @@
 Cel: nowe zadania do ćwiczeń z kluczem odpowiedzi (dla studentów i prowadzących).
 Kroki rozpisane wstępnie; przed startem kamienia M12 agent może je doprecyzować.
 
-- [ ] **GEN-001** Generator zadań ze schematami — M12 — po: EX-005, RED-016
+- [x] **GEN-001** Generator zadań ze schematami — M12 — po: EX-005, RED-016
   Zrób: poziomy trudności (liczba pętli, konieczność przenoszenia węzłów), schematy czytelne po auto-układzie, wynik i kroki jako klucz.
   Gotowe, gdy: 100 zadań każdego poziomu rozwiązuje się bez ścieżki awaryjnej.
 
