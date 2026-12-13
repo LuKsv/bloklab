@@ -11,7 +11,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M11 agent może je doprecyzowa
   Zrób: dwa wykresy (moduł, faza) z osią logarytmiczną, kursor z odczytem.
   Gotowe, gdy: testy osi logarytmicznej; Sprawdź: 1/(s(s+1)).
 
-- [ ] **BOD-003** Charakterystyki asymptotyczne krok po kroku — M11 — po: BOD-001, ALG-032
+- [x] **BOD-003** Charakterystyki asymptotyczne krok po kroku — M11 — po: BOD-001, ALG-032
   Zrób: rozkład na człony elementarne, częstotliwości załamania, nachylenia, suma asymptot.
   Gotowe, gdy: 6 zadań wzorcowych.
 
