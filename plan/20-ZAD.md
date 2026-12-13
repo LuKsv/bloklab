@@ -15,7 +15,7 @@ Dokumenty: docs/ARCHITECTURE.md §9.
   Zrób: wspólny format dokumentu z polem typu, linki `#d=` dla każdego typu.
   Gotowe, gdy: testy round-trip.
 
-- [ ] **ZAD-004** Instrukcja: nowy typ zadania — M9 — po: ZAD-002
+- [x] **ZAD-004** Instrukcja: nowy typ zadania — M9 — po: ZAD-002
   Zrób: `docs/NEW_TASK_TYPE.md`: krok po kroku, jak dodać typ (projekt, solver, testy wzorcowe, komponent, kategoria w planie).
   Gotowe, gdy: dokument opisuje prawdziwy kod (przykłady z typu „schemat blokowy”).
 
