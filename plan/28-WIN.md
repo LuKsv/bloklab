@@ -173,3 +173,31 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
 - [x] **WIN-041** Edytor obwodów w Forms — M12 — po: RLC-005, WIN-039
   Zrób: odpowiednik RLC-002 w Forms: okno „Obwody” (Widok → Obwody…) z polami na ramię szeregowe i poprzeczne, przyciskami dodającymi R, L, C szeregowo (+) lub równolegle (||) z automatycznymi nazwami (R1, R2, …) i wartością domyślną w polu wartości, przyciskiem „Rozwiąż” (dzielnik krok po kroku, `CircuitParser`).
   Gotowe, gdy: testy okna (przyciski dopisują kolejne nazwy w obu ramionach, wynik zgadza się z ręcznym, błędny zapis daje polski komunikat). Sprawdź: zbuduj drabinkę RLC i porównaj z wynikiem policzonym na kartce.
+
+- [ ] **WIN-042** Zapis rozwiązania do PDF w Forms — M7 — po: WIN-017
+  Zrób: Plik → „Zapisz rozwiązanie jako PDF…”: strony z `SolutionPrintDocument`/`PrintLayout` (te same co w podglądzie wydruku) zapisane do jednego pliku PDF własnym, małym zapisem PDF (strony jako obrazy JPEG, bez pakietów NuGet i bez drukarki „Microsoft Print to PDF”); nazwa pliku z tytułu schematu; komunikat po polsku, gdy nie ma rozwiązania.
+  Gotowe, gdy: testy (plik zaczyna się od %PDF, liczba stron zgodna z podglądem, tabela odsyłaczy poprawna, polskie znaki w tytule). Sprawdź: otwórz PDF w przeglądarce lub czytniku.
+
+- [ ] **WIN-043** PDF z pełnym rozwiązaniem w stylu zadań użytkownika (wymaga użytkownika) — M7 — po: WIN-042
+  Zrób: układ PDF jak w przykładowych rozwiązaniach od użytkownika (kolejność, nagłówki, sposób zapisu wzorów i rysunków), wszystkie transmitancje i wszystkie trzy sposoby (przekształcenia, Mason, równania) z rysunkiem po każdym kroku; opcje: tylko wynik, bez rysunków, jedna strona na sposób.
+  Gotowe, gdy: wzorcowe PDF-y użytkownika (3 sztuki w docs/wzory/, za zgodą) odtworzone dla tych samych zadań; test zgodności struktury (nagłówki i liczba kroków). Blokada do czasu dostarczenia wzorców.
+
+- [ ] **WIN-044** Interfejs kroków albo tylko PDF (decyzja) — M7 — po: WIN-042
+  Zrób: przedstaw opcje: (A) tylko PDF z pełnym rozwiązaniem, a panel kroków w oknie uproszczony do wyniku; (B) zostaje panel kroków, dopracowany (większe rysunki, nawigacja klawiszami, kolory zmian) i PDF obok; (C) najpierw PDF (WIN-042, WIN-043), po obejrzeniu go decyzja o panelu. Rekomendacja: C. Po wyborze wpis w docs/DECISIONS.md i dopisanie kroków wykonawczych.
+  Gotowe, gdy: decyzja zapisana.
+
+- [ ] **WIN-045** Wczytanie zdjęcia zadania w Forms — M8 — po: WIN-019
+  Zrób: Plik → „Wczytaj ze zdjęcia…”: wybór pliku (JPG/PNG), podgląd, obrót o 90°, zmniejszenie do 1600 px i zapis JPEG (System.Drawing), zgoda użytkownika przed pierwszym wysłaniem (tekst z FOT-009).
+  Gotowe, gdy: testy (rozmiar wyniku, obrót, odmowa zgody nic nie wysyła). Sprawdź: zdjęcie z telefonu trafia do podglądu.
+
+- [ ] **WIN-046** Rozpoznanie schematu przez AI w Forms — M8 — po: WIN-045, FOT-001, FOT-004
+  Zrób: klient API wybranego dostawcy (`HttpClient`, klucz zapisany tylko na koncie Windows użytkownika, chroniony DPAPI, nigdy w repozytorium), polecenie z FOT-004, obsługa błędów, limitów i anulowania; odpowiedź to BlokScript.
+  Gotowe, gdy: testy z atrapą HTTP (poprawna odpowiedź, błędna, limit, anulowanie, brak klucza).
+
+- [ ] **WIN-047** Ekran sprawdzenia rozpoznanego schematu w Forms — M8 — po: WIN-046, LAY-006
+  Zrób: wynik jako nowy, edytowalny schemat (auto-układ); przy błędach składni jedna automatyczna prośba o poprawkę z komunikatami parsera; zdjęcie obok schematu, lista niepewnych miejsc (`# niepewne: …`) zaznaczonych na płótnie, baner „Sprawdź i popraw przed rozwiązaniem”. Użytkownik poprawia zwykłym edytorem, program nic nie zmienia po cichu.
+  Gotowe, gdy: testy z przygotowanymi odpowiedziami (poprawną i błędną). Sprawdź: na 3 zdjęciach od użytkownika.
+
+- [ ] **WIN-048** Od zdjęcia do PDF jednym przepływem — M8 — po: WIN-047, WIN-043
+  Zrób: kreator „Zdjęcie → schemat → popraw → Rozwiąż → PDF”: po poprawieniu schematu przycisk „Rozwiąż i zapisz PDF”; zapis rozpoznanego schematu jako `.blok` obok PDF.
+  Gotowe, gdy: test przepływu na atrapie AI; Sprawdź: całość na zdjęciu zadania od użytkownika.
