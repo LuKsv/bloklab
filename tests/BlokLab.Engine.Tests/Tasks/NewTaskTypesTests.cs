@@ -10,7 +10,7 @@ public class NewTaskTypesTests
     [Fact]
     public void Registry_ListsAllTypesWithUniqueIds()
     {
-        Assert.Equal(["schemat", "stabilnosc", "uchyb", "odpowiedz", "ulamki", "czestotliwosc"], TaskTypeRegistry.Default.Types.Select(type => type.Id));
+        Assert.Equal(["schemat", "stabilnosc", "uchyb", "odpowiedz", "ulamki", "czestotliwosc", "stan"], TaskTypeRegistry.Default.Types.Select(type => type.Id));
         Assert.All(TaskTypeRegistry.Default.Types, type => Assert.False(string.IsNullOrWhiteSpace(type.Description)));
     }
 
