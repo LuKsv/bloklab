@@ -105,6 +105,9 @@ public static class Ui
     public const string PhotoHeading = "Wczytaj schemat ze zdjęcia";
     public const string PhotoChoose = "Wybierz zdjęcie…";
     public const string PhotoFromClipboard = "Obraz ze schowka";
+    public const string PhotoImprove = "Popraw kontrast i tło";
+    public const string PhotoStraighten = "Wyprostuj zdjęcie";
+    public const string PhotoPreview = "Pokaż, co zostanie wysłane";
     public const string PhotoButton = "Ze zdjęcia";
     public const string PhotoButtonTip = "Wczytaj schemat ze zdjęcia lub zrzutu ekranu (można też przeciągnąć plik na okno albo wkleić obraz Ctrl+V)";
     public const string PhotoDropNothing = "Przeciągnij plik JPG lub PNG ze zdjęciem zadania.";

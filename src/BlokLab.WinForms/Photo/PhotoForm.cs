@@ -13,7 +13,9 @@ public sealed partial class PhotoForm : Form
 {
     private readonly PhotoSettingsStore? _store;
     private readonly Func<string, IDiagramRecognizer> _recognizerFactory;
-    private Bitmap? _image;
+    private Bitmap? _original;   // as loaded (and turned)
+    private Bitmap? _straight;   // _original levelled, when "Wyprostuj" is on
+    private Bitmap? _processed;  // BaseImage with the lighting and contrast improved, when "Popraw" is on
     private CancellationTokenSource? _cancellation;
     private RecognizedDiagram? _result;
 
@@ -56,7 +58,41 @@ public sealed partial class PhotoForm : Form
 
     /// <summary>The photo as shown (after turning), or null before one was loaded.</summary>
     [Browsable(false)]
-    public Bitmap? Image => _image;
+    public Bitmap? Image => _straight ?? _original;
+
+    // The picture the crop refers to.
+    private Bitmap? BaseImage => _straight ?? _original;
+
+    /// <summary>The picture that is sent (before cropping): the photo with the chosen improvements; null before one was loaded.</summary>
+    [Browsable(false)]
+    public Bitmap? Prepared => _processed ?? BaseImage;
+
+    /// <summary>Improve the contrast and even out the lighting before sending.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool ImproveQuality
+    {
+        get => improveCheckBox.Checked;
+        set => improveCheckBox.Checked = value;
+    }
+
+    /// <summary>Level a tilted page before sending.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool StraightenPhoto
+    {
+        get => straightenCheckBox.Checked;
+        set => straightenCheckBox.Checked = value;
+    }
+
+    /// <summary>Show the picture as it will be sent instead of the photo.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool ShowPreview
+    {
+        get => previewCheckBox.Checked;
+        set => previewCheckBox.Checked = value;
+    }
 
     /// <summary>The line with the state or the message.</summary>
     [Browsable(false)]
@@ -133,12 +169,12 @@ public sealed partial class PhotoForm : Form
     /// <summary>Turns the photo by 90 degrees.</summary>
     public void Rotate(bool clockwise)
     {
-        if (_image is null)
+        if (_original is null)
         {
             return;
         }
 
-        SetImage(PhotoImage.Rotate(_image, clockwise));
+        SetImage(PhotoImage.Rotate(_original, clockwise));
     }
 
     /// <summary>
@@ -147,7 +183,7 @@ public sealed partial class PhotoForm : Form
     /// </summary>
     public async Task<RecognizedDiagram?> RecognizeAsync()
     {
-        if (_image is null)
+        if (BaseImage is null)
         {
             statusLabel.Text = Ui.PhotoNeedImage;
             return null;
@@ -166,7 +202,7 @@ public sealed partial class PhotoForm : Form
         }
 
         _store?.Save(new PhotoSettings(true, ApiKey));
-        using Bitmap part = PhotoImage.Crop(_image, pictureBox.Selection);
+        using Bitmap part = PhotoImage.Crop(Prepared!, pictureBox.Selection);
         byte[] jpeg = PhotoImage.ToJpeg(part);
         using var cancellation = new CancellationTokenSource();
         _cancellation = cancellation;
@@ -215,7 +251,9 @@ public sealed partial class PhotoForm : Form
         if (disposing)
         {
             _cancellation?.Cancel();
-            _image?.Dispose();
+            _original?.Dispose();
+            _straight?.Dispose();
+            _processed?.Dispose();
             Icon?.Dispose();
         }
 
@@ -224,18 +262,37 @@ public sealed partial class PhotoForm : Form
 
     private void SetImage(Bitmap bitmap)
     {
-        Bitmap? old = _image;
-        _image = bitmap;
-        pictureBox.Image = bitmap;
+        Bitmap? old = _original;
+        _original = bitmap;
         old?.Dispose();
         rotateLeftButton.Enabled = rotateRightButton.Enabled = true;
+        Rebuild(keepCrop: false);
     }
+
+    // Makes the straightened and improved pictures from the original according to the three boxes and shows the right one.
+    private void Rebuild(bool keepCrop)
+    {
+        if (_original is null)
+        {
+            return;
+        }
+
+        Rectangle? crop = keepCrop ? pictureBox.Selection : null;
+        _straight?.Dispose();
+        _processed?.Dispose();
+        _straight = straightenCheckBox.Checked ? PhotoEnhance.Straighten(_original) : null;
+        _processed = improveCheckBox.Checked ? PhotoEnhance.Improve(BaseImage!) : null;
+        pictureBox.Image = previewCheckBox.Checked ? Prepared : BaseImage;
+        pictureBox.Selection = crop;
+    }
+
+    private void optionChanged(object? sender, EventArgs e) => Rebuild(keepCrop: sender == improveCheckBox || sender == previewCheckBox);
 
     private void SetBusy(bool busy)
     {
         recognizeButton.Enabled = !busy;
         chooseButton.Enabled = !busy;
-        rotateLeftButton.Enabled = rotateRightButton.Enabled = !busy && _image is not null;
+        rotateLeftButton.Enabled = rotateRightButton.Enabled = !busy && _original is not null;
         cancelButton.Enabled = busy;
         if (busy)
         {

@@ -12,6 +12,10 @@ namespace BlokLab.WinForms.Photo
         {
             headingLabel = new System.Windows.Forms.Label();
             fileRow = new System.Windows.Forms.FlowLayoutPanel();
+            optionsRow = new System.Windows.Forms.FlowLayoutPanel();
+            improveCheckBox = new System.Windows.Forms.CheckBox();
+            straightenCheckBox = new System.Windows.Forms.CheckBox();
+            previewCheckBox = new System.Windows.Forms.CheckBox();
             chooseButton = new System.Windows.Forms.Button();
             rotateLeftButton = new System.Windows.Forms.Button();
             rotateRightButton = new System.Windows.Forms.Button();
@@ -54,6 +58,46 @@ namespace BlokLab.WinForms.Photo
             fileRow.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
             fileRow.Size = new System.Drawing.Size(760, 48);
             fileRow.TabIndex = 1;
+            //
+            // optionsRow
+            //
+            optionsRow.AutoSize = true;
+            optionsRow.Controls.Add(improveCheckBox);
+            optionsRow.Controls.Add(straightenCheckBox);
+            optionsRow.Controls.Add(previewCheckBox);
+            optionsRow.Dock = System.Windows.Forms.DockStyle.Top;
+            optionsRow.Location = new System.Drawing.Point(0, 96);
+            optionsRow.Name = "optionsRow";
+            optionsRow.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            optionsRow.Size = new System.Drawing.Size(760, 32);
+            optionsRow.TabIndex = 8;
+            //
+            // improveCheckBox
+            //
+            improveCheckBox.AccessibleName = Ui.PhotoImprove;
+            improveCheckBox.AutoSize = true;
+            improveCheckBox.Name = "improveCheckBox";
+            improveCheckBox.Text = Ui.PhotoImprove;
+            improveCheckBox.UseVisualStyleBackColor = true;
+            improveCheckBox.CheckedChanged += optionChanged;
+            //
+            // straightenCheckBox
+            //
+            straightenCheckBox.AccessibleName = Ui.PhotoStraighten;
+            straightenCheckBox.AutoSize = true;
+            straightenCheckBox.Name = "straightenCheckBox";
+            straightenCheckBox.Text = Ui.PhotoStraighten;
+            straightenCheckBox.UseVisualStyleBackColor = true;
+            straightenCheckBox.CheckedChanged += optionChanged;
+            //
+            // previewCheckBox
+            //
+            previewCheckBox.AccessibleName = Ui.PhotoPreview;
+            previewCheckBox.AutoSize = true;
+            previewCheckBox.Name = "previewCheckBox";
+            previewCheckBox.Text = Ui.PhotoPreview;
+            previewCheckBox.UseVisualStyleBackColor = true;
+            previewCheckBox.CheckedChanged += optionChanged;
             //
             // chooseButton
             //
@@ -236,12 +280,15 @@ namespace BlokLab.WinForms.Photo
             Controls.Add(keyTextBox);
             Controls.Add(buttonsRow);
             Controls.Add(statusLabel);
+            Controls.Add(optionsRow);
             Controls.Add(fileRow);
             Controls.Add(headingLabel);
             MinimumSize = new System.Drawing.Size(600, 620);
             Name = "PhotoForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             Text = Ui.PhotoPageTitle;
+            optionsRow.ResumeLayout(false);
+            optionsRow.PerformLayout();
             fileRow.ResumeLayout(false);
             fileRow.PerformLayout();
             buttonsRow.ResumeLayout(false);
@@ -253,6 +300,10 @@ namespace BlokLab.WinForms.Photo
 
         private System.Windows.Forms.Label headingLabel;
         private System.Windows.Forms.FlowLayoutPanel fileRow;
+        private System.Windows.Forms.FlowLayoutPanel optionsRow;
+        private System.Windows.Forms.CheckBox improveCheckBox;
+        private System.Windows.Forms.CheckBox straightenCheckBox;
+        private System.Windows.Forms.CheckBox previewCheckBox;
         private System.Windows.Forms.Button chooseButton;
         private System.Windows.Forms.Button rotateLeftButton;
         private System.Windows.Forms.Button rotateRightButton;
