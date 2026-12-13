@@ -86,3 +86,46 @@ internal static partial class PdfTestKit
     [GeneratedRegex("<([0-9A-F]+)> Tj")]
     private static partial Regex TextShow();
 }
+
+internal static partial class PdfTestKitRuns
+{
+    // Every piece of text with the place of its left end on the page and the text itself, in drawing order.
+    public static List<(double X, double Y, string Text)> TextRuns(byte[] pdf)
+    {
+        List<byte[]> streams = PdfTestKit.Streams(pdf);
+        Dictionary<int, string> map = [];
+        foreach (byte[] stream in streams)
+        {
+            string s = System.Text.Encoding.ASCII.GetString(stream);
+            foreach (System.Text.RegularExpressions.Match m in BfChar().Matches(s))
+            {
+                map[Convert.ToInt32(m.Groups[1].Value, 16)] = System.Text.Encoding.BigEndianUnicode.GetString(Convert.FromHexString(m.Groups[2].Value));
+            }
+        }
+
+        List<(double, double, string)> runs = [];
+        foreach (byte[] stream in streams)
+        {
+            string s = System.Text.Encoding.ASCII.GetString(stream);
+            foreach (System.Text.RegularExpressions.Match m in Show().Matches(s))
+            {
+                string hex = m.Groups[3].Value;
+                var text = new System.Text.StringBuilder();
+                for (int i = 0; i + 4 <= hex.Length; i += 4)
+                {
+                    text.Append(map.GetValueOrDefault(Convert.ToInt32(hex.Substring(i, 4), 16), "?"));
+                }
+
+                runs.Add((double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), double.Parse(m.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture), text.ToString()));
+            }
+        }
+
+        return runs;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("<([0-9A-F]{4})> <([0-9A-F]+)>")]
+    private static partial System.Text.RegularExpressions.Regex BfChar();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"1 0 0 -1 (-?[0-9.]+) (-?[0-9.]+) Tm <([0-9A-F]+)> Tj")]
+    private static partial System.Text.RegularExpressions.Regex Show();
+}
