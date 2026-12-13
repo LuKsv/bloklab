@@ -38,6 +38,7 @@ namespace BlokLab.WinForms
             viewSeparator = new System.Windows.Forms.ToolStripSeparator();
             expressionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             scriptMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            photoCompareMenu = new System.Windows.Forms.ToolStripMenuItem();
             learningMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             textMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             tasksMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -206,7 +207,7 @@ namespace BlokLab.WinForms
             //
             // viewMenu
             //
-            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, scriptMenuItem, learningMenuItem, viewSeparator, expressionMenuItem, textMenuItem, tasksMenuItem, practiceMenuItem, circuitsMenuItem });
+            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, scriptMenuItem, photoCompareMenu, learningMenuItem, viewSeparator, expressionMenuItem, textMenuItem, tasksMenuItem, practiceMenuItem, circuitsMenuItem });
             viewMenu.Name = "viewMenu";
             viewMenu.Text = Ui.MenuView;
             //
@@ -231,6 +232,11 @@ namespace BlokLab.WinForms
             // viewSeparator
             //
             viewSeparator.Name = "viewSeparator";
+            //
+            // photoCompareMenu
+            //
+            photoCompareMenu.Name = "photoCompareMenu";
+            photoCompareMenu.Text = Ui.MenuPhotoCompare;
             //
             // scriptMenuItem
             //
@@ -502,6 +508,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem undoMenuItem;
         private System.Windows.Forms.ToolStripMenuItem redoMenuItem;
         private System.Windows.Forms.ToolStripMenuItem viewMenu;
+        private System.Windows.Forms.ToolStripMenuItem photoCompareMenu;
         private System.Windows.Forms.ToolStripMenuItem themeMenu;
         private System.Windows.Forms.ToolStripMenuItem sumStyleMenu;
         private System.Windows.Forms.ToolStripMenuItem solutionPanelMenuItem;

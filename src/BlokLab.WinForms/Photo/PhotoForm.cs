@@ -68,6 +68,12 @@ public sealed partial class PhotoForm : Form
     // The picture the crop refers to.
     private Bitmap? BaseImage => _straight ?? _original;
 
+    /// <summary>A copy of the picture the last recognition was made from (cropped as sent), or null.</summary>
+    [Browsable(false)]
+    public Bitmap? SentPicture => _sent is null ? null : new Bitmap(_sent);
+
+    private Bitmap? _sent;
+
     /// <summary>The picture that is sent (before cropping): the photo with the chosen improvements; null before one was loaded.</summary>
     [Browsable(false)]
     public Bitmap? Prepared => _processed ?? BaseImage;
@@ -207,7 +213,9 @@ public sealed partial class PhotoForm : Form
         }
 
         _store?.Save(new PhotoSettings(true, ApiKey));
-        using Bitmap part = PhotoImage.Crop(Prepared!, pictureBox.Selection);
+        Bitmap part = PhotoImage.Crop(Prepared!, pictureBox.Selection);
+        _sent?.Dispose();
+        _sent = part;
         byte[] jpeg = PhotoImage.ToJpeg(part);
         using var cancellation = new CancellationTokenSource();
         _cancellation = cancellation;
@@ -256,6 +264,7 @@ public sealed partial class PhotoForm : Form
         if (disposing)
         {
             _cancellation?.Cancel();
+            _sent?.Dispose();
             _original?.Dispose();
             _straight?.Dispose();
             _processed?.Dispose();

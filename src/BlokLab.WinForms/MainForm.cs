@@ -86,6 +86,19 @@ public sealed partial class MainForm : Form
         StepChecks = new StepCheckState(Editor);
         CheckBar = new Checking.StepCheckBar(Editor, StepChecks) { Dock = DockStyle.Top };
         canvasArea.Controls.Add(CheckBar);
+        _comparePicture = new PictureBox { Dock = DockStyle.Left, Width = LogicalToDeviceUnits(320), SizeMode = PictureBoxSizeMode.Zoom, Visible = false, AccessibleName = Ui.PhotoCompareSide };
+        canvasArea.Controls.Add(_comparePicture);
+        _compareOpacityBar = new TrackBar { Minimum = 0, Maximum = 100, Value = 40, TickFrequency = 10, Dock = DockStyle.Fill, AccessibleName = Ui.PhotoCompareOpacity };
+        _compareOpacityBar.ValueChanged += (_, _) => CompareOpacity = _compareOpacityBar.Value / 100d;
+        _compareBar = new Panel { Dock = DockStyle.Top, Height = LogicalToDeviceUnits(40), Visible = false, Padding = new Padding(Theme.Space(2)), AccessibleName = Ui.PhotoCompareOpacity };
+        _compareBar.Controls.Add(_compareOpacityBar);
+        _compareBar.Controls.Add(new Label { Text = Ui.PhotoCompareOpacity, Dock = DockStyle.Left, AutoSize = true, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = Ui.PhotoCompareOpacity });
+        canvasArea.Controls.Add(_compareBar);
+        foreach ((Photo.PhotoCompareMode mode, string name) in new[] { (Photo.PhotoCompareMode.Off, Ui.PhotoCompareOff), (Photo.PhotoCompareMode.Overlay, Ui.PhotoCompareOverlay), (Photo.PhotoCompareMode.SideBySide, Ui.PhotoCompareSide) })
+        {
+            photoCompareMenu.DropDownItems.Add(new ToolStripMenuItem(name, image: null, (_, _) => CompareMode = mode) { Tag = mode, Checked = mode == Photo.PhotoCompareMode.Off });
+        }
+
         Playback = new StepPlayback();
         Playback.Changed += (_, _) => CheckBar.Visible = !Playback.Active;
         StepPlayer = new Solving.StepPlayerPanel(Playback, WindowsClipboard.SetText) { Dock = DockStyle.Fill };
@@ -809,7 +822,13 @@ public sealed partial class MainForm : Form
         }
 
         var window = new Photo.PhotoForm(Palette, store ?? Photo.PhotoSettingsStore.ForCurrentUser(), recognizerFactory);
-        window.DiagramRecognized += (_, recognized) => OpenRecognized(recognized);
+        window.DiagramRecognized += (_, recognized) =>
+        {
+            if (OpenRecognized(recognized))
+            {
+                SetReference(window.SentPicture);
+            }
+        };
         window.UncertainSelected += (_, name) => SelectElementNamed(name);
         window.UncertainConfirmed += (_, name) => ConfirmUncertain(name ?? string.Empty);
         window.FormClosed += (_, _) =>
@@ -851,6 +870,66 @@ public sealed partial class MainForm : Form
         }
 
         ShowPhotoWindow().LoadImage(path);
+    }
+
+    private PictureBox _comparePicture = null!;
+    private Panel _compareBar = null!;
+    private TrackBar _compareOpacityBar = null!;
+    private Bitmap? _reference;
+    private Photo.PhotoCompareMode _compareMode;
+
+    /// <summary>The photo the diagram was recognised from (what was sent), or null.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Bitmap? Reference => _reference;
+
+    /// <summary>Keeps the photo of a recognition for comparison (the window owns the copy); the comparison starts beside the diagram.</summary>
+    public void SetReference(Bitmap? photo)
+    {
+        Bitmap? old = _reference;
+        _reference = photo;
+        Canvas.Backdrop = photo;
+        _comparePicture.Image = photo;
+        old?.Dispose();
+        CompareMode = photo is null ? Photo.PhotoCompareMode.Off : Photo.PhotoCompareMode.SideBySide;
+    }
+
+    /// <summary>How the photo is shown: not at all, under the diagram or beside it; without a photo it stays off (and says why).</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Photo.PhotoCompareMode CompareMode
+    {
+        get => _compareMode;
+        set
+        {
+            if (value != Photo.PhotoCompareMode.Off && _reference is null)
+            {
+                ShowNotice(Ui.PhotoCompareNone);
+                value = Photo.PhotoCompareMode.Off;
+            }
+
+            _compareMode = value;
+            _comparePicture.Visible = value == Photo.PhotoCompareMode.SideBySide;
+            _compareBar.Visible = value == Photo.PhotoCompareMode.Overlay;
+            Canvas.BackdropOpacity = value == Photo.PhotoCompareMode.Overlay ? (float)CompareOpacity : 0F;
+            foreach (ToolStripMenuItem item in photoCompareMenu.DropDownItems.OfType<ToolStripMenuItem>())
+            {
+                item.Checked = (Photo.PhotoCompareMode)item.Tag! == value;
+            }
+        }
+    }
+
+    /// <summary>How opaque the photo under the diagram is, 0 to 1.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public double CompareOpacity
+    {
+        get => _compareOpacityBar.Value / 100d;
+        set
+        {
+            _compareOpacityBar.Value = (int)Math.Round(Math.Clamp(value, 0, 1) * 100);
+            if (_compareMode == Photo.PhotoCompareMode.Overlay)
+            {
+                Canvas.BackdropOpacity = (float)CompareOpacity;
+            }
+        }
     }
 
     private readonly Dictionary<string, string> _uncertain = [];   // element id -> its name when it was marked
@@ -1020,6 +1099,7 @@ public sealed partial class MainForm : Form
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             Editor.Changed -= OnEditorChanged;
             _autosaveTimer?.Dispose();
+            _reference?.Dispose();
             Icon?.Dispose();
         }
 

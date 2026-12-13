@@ -112,6 +112,12 @@ public static class Ui
     public const string PhotoConfirm = "Zatwierdź zaznaczone";
     public const string PhotoAllConfirmed = "Wszystkie niepewne miejsca zatwierdzone. Możesz rozwiązać schemat.";
     public const string PhotoUncertainBanner = "Pomarańczowe ramki z „?” to miejsca, których model nie był pewien. Sprawdź je i zatwierdź w oknie zdjęcia.";
+    public const string MenuPhotoCompare = "Zdjęcie przy schemacie";
+    public const string PhotoCompareOff = "Ukryj zdjęcie";
+    public const string PhotoCompareOverlay = "Zdjęcie pod schematem (półprzezroczyste)";
+    public const string PhotoCompareSide = "Zdjęcie obok schematu";
+    public const string PhotoCompareOpacity = "Przezroczystość zdjęcia:";
+    public const string PhotoCompareNone = "Nie ma zdjęcia do porównania: najpierw wczytaj schemat ze zdjęcia.";
     public const string PhotoButton = "Ze zdjęcia";
     public const string PhotoButtonTip = "Wczytaj schemat ze zdjęcia lub zrzutu ekranu (można też przeciągnąć plik na okno albo wkleić obraz Ctrl+V)";
     public const string PhotoDropNothing = "Przeciągnij plik JPG lub PNG ze zdjęciem zadania.";

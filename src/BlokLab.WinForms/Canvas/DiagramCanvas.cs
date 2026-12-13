@@ -1201,6 +1201,56 @@ public sealed class DiagramCanvas : Control, IThemed
         Render(g);
     }
 
+    private float _backdropOpacity = 0.4F;
+
+    /// <summary>A picture drawn under the diagram, fitted to its extent (the photo it was recognised from); the owner disposes it.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public Bitmap? Backdrop
+    {
+        get => _backdrop;
+        set
+        {
+            _backdrop = value;
+            Invalidate();
+        }
+    }
+
+    private Bitmap? _backdrop;
+
+    /// <summary>How opaque the backdrop is, 0 (invisible) to 1.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public float BackdropOpacity
+    {
+        get => _backdropOpacity;
+        set
+        {
+            _backdropOpacity = Math.Clamp(value, 0F, 1F);
+            Invalidate();
+        }
+    }
+
+    // The backdrop picture, half transparent, inside the extent of the diagram plus one grid unit.
+    private void DrawBackdrop(Graphics g)
+    {
+        if (_backdrop is not { } image || _backdropOpacity <= 0F || Editor.Diagram.Elements.IsEmpty)
+        {
+            return;
+        }
+
+        GridRectangle bounds = DiagramBounds.GetBounds(Editor.Diagram);
+        PointF a = GridToScreen(bounds.X - 1, bounds.Y - 1);
+        PointF b = GridToScreen(bounds.X + bounds.Width + 1, bounds.Y + bounds.Height + 1);
+        var area = RectangleF.FromLTRB(a.X, a.Y, b.X, b.Y);
+        float fit = Math.Min(area.Width / image.Width, area.Height / image.Height);
+        float width = image.Width * fit;
+        float height = image.Height * fit;
+        var target = new Rectangle((int)(area.X + ((area.Width - width) / 2)), (int)(area.Y + ((area.Height - height) / 2)), (int)width, (int)height);
+        using var attributes = new System.Drawing.Imaging.ImageAttributes();
+        attributes.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix { Matrix33 = _backdropOpacity });
+        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        g.DrawImage(image, target, 0, 0, image.Width, image.Height, GraphicsUnit.Pixel, attributes);
+    }
+
     private IReadOnlySet<string> _uncertain = new HashSet<string>();
 
     /// <summary>Ids of the elements a photo recognition was unsure about: they get an orange dashed frame and a „?” until they are confirmed.</summary>
@@ -1252,6 +1302,7 @@ public sealed class DiagramCanvas : Control, IThemed
     {
         ArgumentNullException.ThrowIfNull(g);
         float scale = (float)View.Transform.Scale;
+        DrawBackdrop(g);
         if (!ReadOnly && _showGrid)
         {
             DrawGrid(g, scale);
