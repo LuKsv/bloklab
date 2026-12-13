@@ -104,6 +104,11 @@ public static class Ui
     public const string PhotoPageTitle = "Schemat ze zdjęcia · BlokLab";
     public const string PhotoHeading = "Wczytaj schemat ze zdjęcia";
     public const string PhotoChoose = "Wybierz zdjęcie…";
+    public const string PhotoFromClipboard = "Obraz ze schowka";
+    public const string PhotoButton = "Ze zdjęcia";
+    public const string PhotoButtonTip = "Wczytaj schemat ze zdjęcia lub zrzutu ekranu (można też przeciągnąć plik na okno albo wkleić obraz Ctrl+V)";
+    public const string PhotoDropNothing = "Przeciągnij plik JPG lub PNG ze zdjęciem zadania.";
+    public const string PhotoPasteEmpty = "W schowku nie ma obrazu.";
     public const string PhotoFileFilter = "Zdjęcia (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png";
     public const string PhotoRotateLeft = "↶ Obróć w lewo";
     public const string PhotoRotateRight = "↷ Obróć w prawo";

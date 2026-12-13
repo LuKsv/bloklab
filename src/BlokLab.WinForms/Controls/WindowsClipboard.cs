@@ -31,4 +31,17 @@ internal static class WindowsClipboard
             return null;
         }
     }
+
+    /// <summary>A copy of the picture on the clipboard, or null when there is none or another program holds the clipboard.</summary>
+    public static Bitmap? GetImage()
+    {
+        try
+        {
+            return Clipboard.ContainsImage() && Clipboard.GetImage() is { } image ? new Bitmap(image) : null;
+        }
+        catch (ExternalException)
+        {
+            return null;
+        }
+    }
 }

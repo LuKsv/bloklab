@@ -1001,6 +1001,13 @@ public sealed class DiagramCanvas : Control, IThemed
     /// <summary>Raised with a Polish message when a key could not do its job (e.g. an empty clipboard).</summary>
     public event EventHandler<string>? Notice;
 
+    /// <summary>Raised with a picture when Ctrl+V finds a picture on the clipboard instead of text (a screenshot of a task); the receiver owns it.</summary>
+    public event EventHandler<Bitmap>? ImagePasted;
+
+    /// <summary>Reads a picture from the clipboard (null when there is none); tests replace the Windows clipboard.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    internal Func<Bitmap?> ReadImage { get; set; } = BlokLab.WinForms.Controls.WindowsClipboard.GetImage;
+
     /// <summary>Copies text to the clipboard (true when copied); tests replace the Windows clipboard.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal Func<string, bool> CopyText { get; set; } = BlokLab.WinForms.Controls.WindowsClipboard.SetText;
@@ -1046,6 +1053,12 @@ public sealed class DiagramCanvas : Control, IThemed
 
                     return true;
                 case Keys.V:
+                    if (ReadText() is null && ImagePasted is not null && ReadImage() is { } pasted)
+                    {
+                        ImagePasted(this, pasted);
+                        return true;
+                    }
+
                     string? text = ReadText();
                     if (string.IsNullOrWhiteSpace(text))
                     {

@@ -110,6 +110,10 @@ public sealed partial class MainForm : Form
 
         Shortcuts = CreateShortcuts();
         Canvas.Notice += (_, message) => ShowNotice(message);
+        Canvas.ImagePasted += (_, image) => ShowPhotoWindow().LoadBitmap(image);
+        AllowDrop = true;
+        DragEnter += (_, e) => e.Effect = Photo.PhotoDrop.FirstFile(e.Data) is null ? DragDropEffects.None : DragDropEffects.Copy;
+        DragDrop += (_, e) => DropPhoto(Photo.PhotoDrop.FirstFile(e.Data));
         Editor.Changed += OnEditorChanged;
         InitFiles(recent, autosave);
         UpdateFromEditor();
@@ -833,6 +837,18 @@ public sealed partial class MainForm : Form
         UpdateFromEditor();
         ShowNotice(Ui.PhotoBanner);
         return true;
+    }
+
+    /// <summary>Opens the photo window with the dropped file loaded; a notice when there is no file.</summary>
+    public void DropPhoto(string? path)
+    {
+        if (path is null)
+        {
+            ShowNotice(Ui.PhotoDropNothing);
+            return;
+        }
+
+        ShowPhotoWindow().LoadImage(path);
     }
 
     // Selects the element with this name (the uncertain list of the photo window); nothing when the name is not an element.

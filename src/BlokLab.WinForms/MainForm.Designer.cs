@@ -51,6 +51,7 @@ namespace BlokLab.WinForms
             undoButton = new System.Windows.Forms.ToolStripButton();
             redoButton = new System.Windows.Forms.ToolStripButton();
             toolSeparator = new System.Windows.Forms.ToolStripSeparator();
+            photoButton = new System.Windows.Forms.ToolStripButton();
             solveButton = new System.Windows.Forms.ToolStripButton();
             statusStrip = new System.Windows.Forms.StatusStrip();
             propertiesStatus = new System.Windows.Forms.ToolStripStatusLabel();
@@ -304,7 +305,7 @@ namespace BlokLab.WinForms
             //
             toolStrip.AccessibleName = Ui.ToolbarLabel;
             toolStrip.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
-            toolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { undoButton, redoButton, toolSeparator, solveButton });
+            toolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { undoButton, redoButton, toolSeparator, photoButton, solveButton });
             toolStrip.Location = new System.Drawing.Point(0, 24);
             toolStrip.Name = "toolStrip";
             toolStrip.Size = new System.Drawing.Size(1024, 25);
@@ -329,6 +330,15 @@ namespace BlokLab.WinForms
             // toolSeparator
             //
             toolSeparator.Name = "toolSeparator";
+            //
+            // photoButton
+            //
+            photoButton.AccessibleName = Ui.PhotoButton;
+            photoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            photoButton.Name = "photoButton";
+            photoButton.Text = Ui.PhotoButton;
+            photoButton.ToolTipText = Ui.PhotoButtonTip;
+            photoButton.Click += photoMenuItem_Click;
             //
             // solveButton
             //
@@ -511,6 +521,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripButton undoButton;
         private System.Windows.Forms.ToolStripButton redoButton;
         private System.Windows.Forms.ToolStripSeparator toolSeparator;
+        private System.Windows.Forms.ToolStripButton photoButton;
         private System.Windows.Forms.ToolStripButton solveButton;
         private System.Windows.Forms.StatusStrip statusStrip;
         private System.Windows.Forms.ToolStripStatusLabel propertiesStatus;

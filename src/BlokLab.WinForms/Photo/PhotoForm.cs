@@ -34,6 +34,9 @@ public sealed partial class PhotoForm : Form
             keyTextBox.Text = saved.ApiKey ?? string.Empty;
         }
 
+        AllowDrop = true;
+        DragEnter += (_, e) => e.Effect = PhotoDrop.FirstFile(e.Data) is null ? DragDropEffects.None : DragDropEffects.Copy;
+        DragDrop += (_, e) => { if (PhotoDrop.FirstFile(e.Data) is string dropped) { LoadImage(dropped); } };
         Palette = palette;
         Theme.Apply(this, palette);
     }
@@ -107,6 +110,15 @@ public sealed partial class PhotoForm : Form
         pathLabel.Text = Path.GetFileName(path);
         statusLabel.Text = Ui.PhotoStatusLoaded;
         return null;
+    }
+
+    /// <summary>Takes a picture that is already in memory (a screenshot from the clipboard); the window owns it afterwards.</summary>
+    public void LoadBitmap(Bitmap bitmap)
+    {
+        ArgumentNullException.ThrowIfNull(bitmap);
+        SetImage(bitmap);
+        pathLabel.Text = Ui.PhotoFromClipboard;
+        statusLabel.Text = Ui.PhotoStatusLoaded;
     }
 
     /// <summary>Turns the photo by 90 degrees.</summary>
