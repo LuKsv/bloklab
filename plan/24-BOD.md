@@ -19,7 +19,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M11 agent może je doprecyzowa
   Zrób: zapas modułu i fazy, pulsacje odcięcia, zaznaczenie na wykresie.
   Gotowe, gdy: testy.
 
-- [ ] **BOD-005** Wykres Nyquista — M11 — po: BOD-001, NUM-007
+- [x] **BOD-005** Wykres Nyquista — M11 — po: BOD-001, NUM-007
   Zrób: wykres G(jω) dla ω od −∞ do ∞, punkt (−1, 0), liczba okrążeń.
   Gotowe, gdy: testy liczby okrążeń.
 

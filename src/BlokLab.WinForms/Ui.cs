@@ -437,6 +437,16 @@ public static class Ui
     public const string StepResponseOutputAxis = "y";
     public const string StepUnitSeconds = "s";
     public const string BodeTitle = "Charakterystyka częstotliwościowa (wykres Bodego)";
+    public const string NyquistTitle = "Wykres Nyquista";
+    public const string NyquistRealAxis = "Re G(jω)";
+    public const string NyquistImaginaryAxis = "Im G(jω)";
+    public const string NyquistPositive = "ω > 0";
+    public const string NyquistNegative = "ω < 0";
+    public const string NyquistMinusOne = "−1";
+    public const string NyquistCount = "Okrążeń punktu −1 zgodnie z ruchem wskazówek: N = {0}; bieguny toru otwartego w prawej półpłaszczyźnie: P = {1}; bieguny układu zamkniętego tam: Z = N + P = {2}. {3}";
+    public const string NyquistStable = "Układ zamknięty jest stabilny.";
+    public const string NyquistUnstable = "Układ zamknięty jest niestabilny.";
+    public const string NyquistOnPoint = "Krzywa przechodzi przez punkt −1: układ jest na granicy stabilności, kryterium nie podaje liczby okrążeń.";
     public const string BodeZeroDb = "0 dB";
     public const string BodeMinus180 = "−180°";
     public const string BodeGainCrossover = "ωc = {0}";
