@@ -3,7 +3,7 @@
 Cel: wykresy Bodego (dokładne i asymptotyczne krok po kroku), zapasy stabilności, wykres Nyquista.
 Kroki rozpisane wstępnie; przed startem kamienia M11 agent może je doprecyzować.
 
-- [ ] **BOD-001** Odpowiedź częstotliwościowa — M11 — po: NUM-003
+- [x] **BOD-001** Odpowiedź częstotliwościowa — M11 — po: NUM-003
   Zrób: G(jω) dla siatki logarytmicznej ω (zakres z biegunów i zer), moduł w dB i faza w stopniach z rozwijaniem fazy.
   Gotowe, gdy: testy dla członów elementarnych.
 
