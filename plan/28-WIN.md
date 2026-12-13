@@ -79,9 +79,10 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: podgląd wydruku i druk rozwiązania ze schematami (`PrintDocument`).
   Gotowe, gdy: Sprawdź: podgląd wydruku rozwiązania przykładu.
 
-- [ ] **WIN-019** Wydanie wersji Forms — M7 — po: WIN-016, WIN-017
+- [!] **WIN-019** Wydanie wersji Forms — M7 — po: WIN-016, WIN-017
   Zrób: wydanie na GitHub Releases (archiwum z .exe i przykładami), numer wersji w oknie „O programie”, wpis w CHANGELOG.md.
   Gotowe, gdy: Sprawdź: pobranie wydania i uruchomienie na czystym Windows.
+  Blokada: wydanie na GitHub Releases i sprawdzenie na czystym Windows robi użytkownik; krok wróci do kolejki po jego decyzji.
 
 - [x] **WIN-020** Szkielet projektu WinForms i CI na Windows — M1 — po: SET-004
   Zrób: `src/BlokLab.WinForms` (WinExe, net10.0-windows, `UseWindowsForms`, `PerMonitorV2`, referencje do Engine i Algebra), `tests/BlokLab.WinForms.Tests` (xUnit v3, net10.0-windows), napisy tylko w `src/BlokLab.WinForms/Ui.cs`, dopisz do `BlokLab.slnx`. W `.github/workflows/ci.yml` dodaj zadanie na `windows-latest` (build i testy tych dwóch projektów); zadanie na Linuksie ma nadal działać (`EnableWindowsTargeting` albo wyłączenie projektów Windows z tamtego builda). Ikona aplikacji z logo strony.
