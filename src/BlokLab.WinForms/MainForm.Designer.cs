@@ -41,6 +41,7 @@ namespace BlokLab.WinForms
             textMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             tasksMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             practiceMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            circuitsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
             shortcutsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -196,7 +197,7 @@ namespace BlokLab.WinForms
             //
             // viewMenu
             //
-            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, scriptMenuItem, learningMenuItem, viewSeparator, expressionMenuItem, textMenuItem, tasksMenuItem, practiceMenuItem });
+            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, scriptMenuItem, learningMenuItem, viewSeparator, expressionMenuItem, textMenuItem, tasksMenuItem, practiceMenuItem, circuitsMenuItem });
             viewMenu.Name = "viewMenu";
             viewMenu.Text = Ui.MenuView;
             //
@@ -253,6 +254,12 @@ namespace BlokLab.WinForms
             practiceMenuItem.Name = "practiceMenuItem";
             practiceMenuItem.Text = Ui.MenuPractice;
             practiceMenuItem.Click += practiceMenuItem_Click;
+            //
+            // circuitsMenuItem
+            //
+            circuitsMenuItem.Name = "circuitsMenuItem";
+            circuitsMenuItem.Text = Ui.MenuCircuits;
+            circuitsMenuItem.Click += circuitsMenuItem_Click;
             //
             // expressionMenuItem
             //
@@ -480,6 +487,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem textMenuItem;
         private System.Windows.Forms.ToolStripMenuItem tasksMenuItem;
         private System.Windows.Forms.ToolStripMenuItem practiceMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem circuitsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;
         private System.Windows.Forms.ToolStripMenuItem shortcutsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;

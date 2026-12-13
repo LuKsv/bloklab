@@ -97,6 +97,16 @@ public static class Ui
     public const string TasksExample = "Wstaw przykład";
 
     public const string MenuPractice = "Ćwiczenia…";
+    public const string MenuCircuits = "Obwody…";
+    public const string CircuitsPageTitle = "Obwody · BlokLab";
+    public const string CircuitsHeading = "Dzielnik napięcia z elementów R, L, C";
+    public const string CircuitsLead = "Zbuduj ramię szeregowe (Z₁) i poprzeczne (Z₂, na nim mierzysz napięcie wyjściowe). Przyciski dopisują element szeregowo (+) albo równolegle (||); wartości wpisz niżej.";
+    public const string CircuitsSeriesLabel = "Ramię szeregowe Z₁:";
+    public const string CircuitsShuntLabel = "Ramię poprzeczne Z₂:";
+    public const string CircuitsValuesLabel = "Wartości elementów (na przykład R1 = 2); bez wartości element zostaje symbolem:";
+    public const string CircuitsSolve = "Rozwiąż";
+    public const string CircuitsAddSeries = "Dodaj szeregowo {0}";
+    public const string CircuitsAddParallel = "Dodaj równolegle {0}";
     public const string PracticePageTitle = "Ćwiczenia · BlokLab";
     public const string PracticeHeading = "Ćwiczenia ze schematów blokowych";
     public const string PracticeLead = "Wylosuj zadanie, znajdź transmitancję od wejścia U do wyjścia Y i wpisz ją przy użyciu nazw bloków (na przykład G1/(1+G1*H1)).";

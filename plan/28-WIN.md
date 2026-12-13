@@ -169,3 +169,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
 - [x] **WIN-040** Tryb ćwiczeń w Forms — M12 — po: GEN-002, WIN-039
   Zrób: odpowiednik strony z GEN-002: okno „Ćwiczenia” (Widok → Ćwiczenia…) z listą poziomów, „Nowe zadanie” (schemat w płótnie tylko do odczytu), polem na odpowiedź, „Sprawdź” (werdykt i podpowiedź z `PracticeSession`), „Pokaż klucz” (kroki z `Key`) i licznikiem poprawnych.
   Gotowe, gdy: testy okna (nowe zadanie pokazuje schemat, poprawna odpowiedź zwiększa licznik, zły wpis daje polski komunikat, klucz wyłącza punkt). Sprawdź: rozwiąż po jednym zadaniu z każdego poziomu.
+
+- [x] **WIN-041** Edytor obwodów w Forms — M12 — po: RLC-005, WIN-039
+  Zrób: odpowiednik RLC-002 w Forms: okno „Obwody” (Widok → Obwody…) z polami na ramię szeregowe i poprzeczne, przyciskami dodającymi R, L, C szeregowo (+) lub równolegle (||) z automatycznymi nazwami (R1, R2, …) i wartością domyślną w polu wartości, przyciskiem „Rozwiąż” (dzielnik krok po kroku, `CircuitParser`).
+  Gotowe, gdy: testy okna (przyciski dopisują kolejne nazwy w obu ramionach, wynik zgadza się z ręcznym, błędny zapis daje polski komunikat). Sprawdź: zbuduj drabinkę RLC i porównaj z wynikiem policzonym na kartce.
