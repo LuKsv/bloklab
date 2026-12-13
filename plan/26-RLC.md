@@ -7,7 +7,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M12 agent może je doprecyzowa
   Zrób: R, sL, 1/(sC), połączenia szeregowe i równoległe, dzielnik napięcia krok po kroku.
   Gotowe, gdy: testy dla obwodów RC, RL, RLC.
 
-- [ ] **RLC-002** Edytor prostych obwodów — M12 — po: RLC-001, EDI-003
+- [ ] **RLC-002** Edytor prostych obwodów — M12 — po: RLC-001, EDI-003, RLC-005
   Zrób: elementy R, L, C, źródło, masa, punkty pomiaru; ponowne użycie płótna.
   Gotowe, gdy: Sprawdź: obwód RLC drabinkowy.
 
@@ -18,3 +18,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M12 agent może je doprecyzowa
 - [ ] **RLC-004** Testy wzorcowe — M12 — po: RLC-003
   Zrób: 8 obwodów z wynikami policzonymi niezależnie.
   Gotowe, gdy: testy zielone.
+
+- [ ] **RLC-005** Zapis tekstowy obwodu i typ zadania „Obwody RLC” — M12 — po: RLC-001, ZAD-002
+  Zrób: zapis dzielnika (`szeregowo: R1 + L1`, `poprzecznie: R2 || C1`, wartości `R1 = 2`; `||` wiąże mocniej niż `+`), parser z polskimi komunikatami i typ zadania w rejestrze (okno „Zadania” dostaje go bez kodu okna).
+  Gotowe, gdy: testy (przykład się rozwiązuje, 8 obwodów z wynikiem policzonym ręcznie, błędne dane dają polski komunikat).
