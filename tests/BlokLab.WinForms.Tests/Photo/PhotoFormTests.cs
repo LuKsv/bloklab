@@ -171,13 +171,13 @@ public sealed class PhotoFormTests : IDisposable
     [Fact]
     public async Task TheMainWindow_OpensARecognisedDiagram_AsAnEditableOne_WithTheBanner()
     {
-        using var form = new MainForm();
+        using var form = new MainForm(() => false);
         RecognizedDiagram recognized = await PhotoRecognition.RecognizeAsync(new Fake(_ => Script), [1], "image/jpeg", TestContext.Current.CancellationToken);
 
         bool opened = form.OpenRecognized(recognized);
 
         Assert.True(opened);
-        Assert.Equal(Ui.PhotoBanner, form.LastNotice);
+        Assert.Equal(Ui.PhotoUncertainBanner, form.LastNotice);
         Assert.Null(form.CurrentPath);
         Assert.NotNull(form.Editor.Diagram.FindByName("G1"));
         Assert.NotNull(form.Editor.Diagram.FindByName("H1"));
@@ -187,7 +187,7 @@ public sealed class PhotoFormTests : IDisposable
     [Fact]
     public void TheFileMenu_HasTheLoadFromPhotoItem()
     {
-        using var form = new MainForm();
+        using var form = new MainForm(() => false);
 
         Assert.Contains(form.MainMenuStrip!.Items.OfType<ToolStripMenuItem>().SelectMany(item => item.DropDownItems.OfType<ToolStripMenuItem>()), item => item.Text == Ui.MenuPhoto);
     }

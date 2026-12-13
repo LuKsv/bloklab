@@ -52,6 +52,11 @@ public sealed partial class PhotoForm : Form
     /// <summary>Raised when the user picks a place from the uncertain list; the argument is the element name or null.</summary>
     public event EventHandler<string?>? UncertainSelected;
 
+    /// <summary>Raised when the user confirms an uncertain place; the argument is the element name (null when the place has none).</summary>
+    public event EventHandler<string?>? UncertainConfirmed;
+
+    private readonly HashSet<int> _confirmed = [];
+
     /// <summary>The recognised diagram of the last run, or null.</summary>
     [Browsable(false)]
     public RecognizedDiagram? Result => _result;
@@ -303,6 +308,8 @@ public sealed partial class PhotoForm : Form
     private void ShowUncertain(RecognizedDiagram diagram)
     {
         uncertainList.Items.Clear();
+        _confirmed.Clear();
+        confirmButton.Enabled = false;
         foreach (UncertainPlace place in diagram.Uncertain)
         {
             uncertainList.Items.Add(place.Text);
@@ -337,8 +344,25 @@ public sealed partial class PhotoForm : Form
         DiagramRecognized?.Invoke(this, _result);
     }
 
+    /// <summary>Confirms the place chosen in the list (what „Zatwierdź zaznaczone” does): it gets a tick and the main window drops its mark.</summary>
+    public bool ConfirmSelected()
+    {
+        if (_result is null || uncertainList.SelectedIndex is not (>= 0 and int index) || index >= _result.Uncertain.Length || !_confirmed.Add(index))
+        {
+            return false;
+        }
+
+        uncertainList.Items[index] = Ui.PhotoConfirmedMark + _result.Uncertain[index].Text;
+        confirmButton.Enabled = false;
+        UncertainConfirmed?.Invoke(this, _result.Uncertain[index].ElementName);
+        return true;
+    }
+
+    private void confirmButton_Click(object? sender, EventArgs e) => ConfirmSelected();
+
     private void uncertainList_SelectedIndexChanged(object? sender, EventArgs e)
     {
+        confirmButton.Enabled = uncertainList.SelectedIndex >= 0 && !_confirmed.Contains(uncertainList.SelectedIndex);
         if (_result is not null && uncertainList.SelectedIndex is >= 0 and int index && index < _result.Uncertain.Length)
         {
             UncertainSelected?.Invoke(this, _result.Uncertain[index].ElementName);

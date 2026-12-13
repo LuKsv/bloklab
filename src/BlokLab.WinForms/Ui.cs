@@ -108,6 +108,10 @@ public static class Ui
     public const string PhotoImprove = "Popraw kontrast i tło";
     public const string PhotoStraighten = "Wyprostuj zdjęcie";
     public const string PhotoPreview = "Pokaż, co zostanie wysłane";
+    public const string PhotoConfirmedMark = "✓ ";
+    public const string PhotoConfirm = "Zatwierdź zaznaczone";
+    public const string PhotoAllConfirmed = "Wszystkie niepewne miejsca zatwierdzone. Możesz rozwiązać schemat.";
+    public const string PhotoUncertainBanner = "Pomarańczowe ramki z „?” to miejsca, których model nie był pewien. Sprawdź je i zatwierdź w oknie zdjęcia.";
     public const string PhotoButton = "Ze zdjęcia";
     public const string PhotoButtonTip = "Wczytaj schemat ze zdjęcia lub zrzutu ekranu (można też przeciągnąć plik na okno albo wkleić obraz Ctrl+V)";
     public const string PhotoDropNothing = "Przeciągnij plik JPG lub PNG ze zdjęciem zadania.";

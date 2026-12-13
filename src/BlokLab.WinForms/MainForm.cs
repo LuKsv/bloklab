@@ -811,6 +811,7 @@ public sealed partial class MainForm : Form
         var window = new Photo.PhotoForm(Palette, store ?? Photo.PhotoSettingsStore.ForCurrentUser(), recognizerFactory);
         window.DiagramRecognized += (_, recognized) => OpenRecognized(recognized);
         window.UncertainSelected += (_, name) => SelectElementNamed(name);
+        window.UncertainConfirmed += (_, name) => ConfirmUncertain(name ?? string.Empty);
         window.FormClosed += (_, _) =>
         {
             _photoWindow = null;
@@ -835,7 +836,8 @@ public sealed partial class MainForm : Form
         CurrentPath = null;
         Canvas.FitToView();
         UpdateFromEditor();
-        ShowNotice(Ui.PhotoBanner);
+        MarkUncertain(recognized);
+        ShowNotice(_uncertain.Count == 0 ? Ui.PhotoBanner : Ui.PhotoUncertainBanner);
         return true;
     }
 
@@ -849,6 +851,65 @@ public sealed partial class MainForm : Form
         }
 
         ShowPhotoWindow().LoadImage(path);
+    }
+
+    private readonly Dictionary<string, string> _uncertain = [];   // element id -> its name when it was marked
+
+    /// <summary>The names of the elements still marked „niepewne”, sorted.</summary>
+    public IReadOnlyList<string> UncertainNames => [.. _uncertain.Values.Order(StringComparer.Ordinal)];
+
+    // Marks the elements the model was unsure about (those whose name is in the diagram).
+    private void MarkUncertain(BlokLab.Engine.Photo.RecognizedDiagram recognized)
+    {
+        _uncertain.Clear();
+        foreach (BlokLab.Engine.Photo.UncertainPlace place in recognized.Uncertain)
+        {
+            if (place.ElementName is { } name && Editor.Diagram.FindByName(name) is { } element)
+            {
+                _uncertain[element.Id] = element.Name;
+            }
+        }
+
+        Canvas.UncertainIds = new HashSet<string>(_uncertain.Keys);
+    }
+
+    /// <summary>Takes the „niepewne” mark off the element with this name; when it was the last one the banner says everything is confirmed.</summary>
+    public bool ConfirmUncertain(string name)
+    {
+        string? id = _uncertain.FirstOrDefault(pair => pair.Value == name).Key;
+        if (id is null)
+        {
+            return false;
+        }
+
+        _uncertain.Remove(id);
+        Canvas.UncertainIds = new HashSet<string>(_uncertain.Keys);
+        if (_uncertain.Count == 0)
+        {
+            ShowNotice(Ui.PhotoAllConfirmed);
+        }
+
+        return true;
+    }
+
+    // Forgets the marks of elements that were deleted or renamed (or of another document).
+    private void PruneUncertain()
+    {
+        if (_uncertain.Count == 0)
+        {
+            return;
+        }
+
+        string[] gone = [.. _uncertain.Where(pair => Editor.Diagram.FindByName(pair.Value)?.Id != pair.Key).Select(pair => pair.Key)];
+        foreach (string id in gone)
+        {
+            _uncertain.Remove(id);
+        }
+
+        if (gone.Length > 0)
+        {
+            Canvas.UncertainIds = new HashSet<string>(_uncertain.Keys);
+        }
     }
 
     // Selects the element with this name (the uncertain list of the photo window); nothing when the name is not an element.
@@ -867,7 +928,11 @@ public sealed partial class MainForm : Form
         window.Show(this);
     }
 
-    private void OnEditorChanged(object? sender, EventArgs e) => UpdateFromEditor();
+    private void OnEditorChanged(object? sender, EventArgs e)
+    {
+        PruneUncertain();
+        UpdateFromEditor();
+    }
 
     // Title, tools, undo/redo, the solve button and the status bar follow the editor.
     private void UpdateFromEditor()

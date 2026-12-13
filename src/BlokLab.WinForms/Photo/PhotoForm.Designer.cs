@@ -30,6 +30,7 @@ namespace BlokLab.WinForms.Photo
             recognizeButton = new System.Windows.Forms.Button();
             cancelButton = new System.Windows.Forms.Button();
             openButton = new System.Windows.Forms.Button();
+            confirmButton = new System.Windows.Forms.Button();
             statusLabel = new System.Windows.Forms.Label();
             fileRow.SuspendLayout();
             buttonsRow.SuspendLayout();
@@ -214,6 +215,7 @@ namespace BlokLab.WinForms.Photo
             buttonsRow.Controls.Add(recognizeButton);
             buttonsRow.Controls.Add(cancelButton);
             buttonsRow.Controls.Add(openButton);
+            buttonsRow.Controls.Add(confirmButton);
             buttonsRow.Dock = System.Windows.Forms.DockStyle.Bottom;
             buttonsRow.Location = new System.Drawing.Point(0, 515);
             buttonsRow.Name = "buttonsRow";
@@ -243,6 +245,16 @@ namespace BlokLab.WinForms.Photo
             cancelButton.Text = Ui.PhotoCancel;
             cancelButton.UseVisualStyleBackColor = true;
             cancelButton.Click += cancelButton_Click;
+            //
+            // confirmButton
+            //
+            confirmButton.AccessibleName = Ui.PhotoConfirm;
+            confirmButton.AutoSize = true;
+            confirmButton.Enabled = false;
+            confirmButton.Name = "confirmButton";
+            confirmButton.Text = Ui.PhotoConfirm;
+            confirmButton.UseVisualStyleBackColor = true;
+            confirmButton.Click += confirmButton_Click;
             //
             // openButton
             //
@@ -318,6 +330,7 @@ namespace BlokLab.WinForms.Photo
         private System.Windows.Forms.Button recognizeButton;
         private System.Windows.Forms.Button cancelButton;
         private System.Windows.Forms.Button openButton;
+        private System.Windows.Forms.Button confirmButton;
         private System.Windows.Forms.Label statusLabel;
     }
 }

@@ -1201,6 +1201,52 @@ public sealed class DiagramCanvas : Control, IThemed
         Render(g);
     }
 
+    private IReadOnlySet<string> _uncertain = new HashSet<string>();
+
+    /// <summary>Ids of the elements a photo recognition was unsure about: they get an orange dashed frame and a „?” until they are confirmed.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public IReadOnlySet<string> UncertainIds
+    {
+        get => _uncertain;
+        set
+        {
+            _uncertain = value ?? new HashSet<string>();
+            Invalidate();
+        }
+    }
+
+    // The orange dashed frame and the „?” badge of an element that is still to be checked.
+    private void DrawUncertain(Graphics g, Element element, float scale)
+    {
+        RectangleF frame;
+        if (element is BranchElement)
+        {
+            PointF center = GridToScreen(element.Position.X, element.Position.Y);
+            float r = Math.Max(BranchRadius * scale * 2, LogicalToDeviceUnits(8));
+            frame = new RectangleF(center.X - r, center.Y - r, 2 * r, 2 * r);
+        }
+        else
+        {
+            GridRectangle bounds = new ElementGeometry(element).Bounds;
+            PointF topLeft = GridToScreen(bounds.X, bounds.Y);
+            float pad = LogicalToDeviceUnits(4);
+            frame = new RectangleF(topLeft.X - pad, topLeft.Y - pad, (bounds.Width * scale) + (2 * pad), (bounds.Height * scale) + (2 * pad));
+        }
+
+        using var pen = new Pen(UncertainColor, Math.Max(2F, LogicalToDeviceUnits(2))) { DashStyle = DashStyle.Dash };
+        g.DrawRectangle(pen, frame.X, frame.Y, frame.Width, frame.Height);
+        float badge = LogicalToDeviceUnits(16);
+        var circle = new RectangleF(frame.Right - (badge / 2), frame.Top - (badge / 2), badge, badge);
+        using var fill = new SolidBrush(UncertainColor);
+        g.FillEllipse(fill, circle);
+        using var font = new Font(Font.FontFamily, badge * 0.55F, FontStyle.Bold, GraphicsUnit.Pixel);
+        using var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+        g.DrawString("?", font, Brushes.White, circle, format);
+    }
+
+    /// <summary>The orange of the uncertain-place frame.</summary>
+    internal static Color UncertainColor { get; } = Color.FromArgb(255, 230, 126, 34);
+
     /// <summary>Draws the canvas (grid, wires, elements or the empty hint) on <paramref name="g"/>; also used to render into a bitmap.</summary>
     public void Render(Graphics g)
     {
@@ -1238,6 +1284,11 @@ public sealed class DiagramCanvas : Control, IThemed
         foreach (Element element in diagram.Elements)
         {
             DrawElement(g, diagram, element, scale, Editor.Selection.Contains(element.Id));
+        }
+
+        foreach (Element element in diagram.Elements.Where(element => _uncertain.Contains(element.Id)))
+        {
+            DrawUncertain(g, element, scale);
         }
 
         if (ReadOnly)
