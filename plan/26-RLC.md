@@ -11,7 +11,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M12 agent może je doprecyzowa
   Zrób: elementy R, L, C, źródło, masa, punkty pomiaru; ponowne użycie płótna.
   Gotowe, gdy: Sprawdź: obwód RLC drabinkowy.
 
-- [ ] **RLC-003** Metoda potencjałów węzłowych — M12 — po: RLC-002, ROW-004
+- [x] **RLC-003** Metoda potencjałów węzłowych — M12 — po: RLC-002, ROW-004
   Zrób: równania węzłowe, Cramer, transmitancja U_wy/U_we.
   Gotowe, gdy: zgodność z metodą impedancji dla obwodów drabinkowych.
 

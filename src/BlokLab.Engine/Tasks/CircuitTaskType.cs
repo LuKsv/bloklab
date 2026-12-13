@@ -40,7 +40,17 @@ public sealed class CircuitTaskType : ITaskType
 
         try
         {
-            return new TaskResult([VoltageDividerExplainer.Explain(circuit.Series, circuit.Shunt)]);
+            List<BlokLab.Engine.Solutions.Solution> solutions = [VoltageDividerExplainer.Explain(circuit.Series, circuit.Shunt)];
+            try
+            {
+                solutions.Add(NodalExplainer.Explain(circuit));
+            }
+            catch (ArgumentException)
+            {
+                // Too many nodes for the second method: the impedance solution is still complete.
+            }
+
+            return new TaskResult(solutions);
         }
         catch (ArgumentException exception)
         {
