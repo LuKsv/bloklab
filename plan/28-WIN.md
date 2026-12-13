@@ -186,15 +186,15 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: przedstaw opcje: (A) tylko PDF z pełnym rozwiązaniem, a panel kroków w oknie uproszczony do wyniku; (B) zostaje panel kroków, dopracowany (większe rysunki, nawigacja klawiszami, kolory zmian) i PDF obok; (C) najpierw PDF (WIN-042, WIN-043), po obejrzeniu go decyzja o panelu. Rekomendacja: C. Po wyborze wpis w docs/DECISIONS.md i dopisanie kroków wykonawczych.
   Gotowe, gdy: decyzja zapisana.
 
-- [ ] **WIN-045** Wczytanie zdjęcia zadania w Forms — M8 — po: WIN-016
+- [x] **WIN-045** Wczytanie zdjęcia zadania w Forms — M8 — po: WIN-016
   Zrób: Plik → „Wczytaj ze zdjęcia…”: wybór pliku (JPG/PNG), podgląd, obrót o 90°, zmniejszenie do 1600 px i zapis JPEG (System.Drawing), zgoda użytkownika przed pierwszym wysłaniem (tekst z FOT-009).
   Gotowe, gdy: testy (rozmiar wyniku, obrót, odmowa zgody nic nie wysyła). Sprawdź: zdjęcie z telefonu trafia do podglądu.
 
-- [ ] **WIN-046** Rozpoznanie schematu przez AI w Forms — M8 — po: WIN-045, FOT-001, FOT-004
+- [x] **WIN-046** Rozpoznanie schematu przez AI w Forms — M8 — po: WIN-045, FOT-001, FOT-004
   Zrób: klient API wybranego dostawcy (`HttpClient`, klucz zapisany tylko na koncie Windows użytkownika, chroniony DPAPI, nigdy w repozytorium), polecenie z FOT-004, obsługa błędów, limitów i anulowania; odpowiedź to BlokScript.
   Gotowe, gdy: testy z atrapą HTTP (poprawna odpowiedź, błędna, limit, anulowanie, brak klucza).
 
-- [ ] **WIN-047** Ekran sprawdzenia rozpoznanego schematu w Forms — M8 — po: WIN-046, LAY-006
+- [x] **WIN-047** Ekran sprawdzenia rozpoznanego schematu w Forms — M8 — po: WIN-046, LAY-006
   Zrób: wynik jako nowy, edytowalny schemat (auto-układ); przy błędach składni jedna automatyczna prośba o poprawkę z komunikatami parsera; zdjęcie obok schematu, lista niepewnych miejsc (`# niepewne: …`) zaznaczonych na płótnie, baner „Sprawdź i popraw przed rozwiązaniem”. Użytkownik poprawia zwykłym edytorem, program nic nie zmienia po cichu.
   Gotowe, gdy: testy z przygotowanymi odpowiedziami (poprawną i błędną). Sprawdź: na 3 zdjęciach od użytkownika.
 

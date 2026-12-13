@@ -98,6 +98,38 @@ public static class Ui
 
     public const string MenuPractice = "Ćwiczenia…";
     public const string MenuCircuits = "Obwody…";
+
+    // Reading a diagram from a photo (WIN-045 .. WIN-047).
+    public const string MenuPhoto = "Wczytaj ze &zdjęcia…";
+    public const string PhotoPageTitle = "Schemat ze zdjęcia · BlokLab";
+    public const string PhotoHeading = "Wczytaj schemat ze zdjęcia";
+    public const string PhotoChoose = "Wybierz zdjęcie…";
+    public const string PhotoFileFilter = "Zdjęcia (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png";
+    public const string PhotoRotateLeft = "↶ Obróć w lewo";
+    public const string PhotoRotateRight = "↷ Obróć w prawo";
+    public const string PhotoConsent = "Zgadzam się wysłać to zdjęcie do usługi rozpoznawania (API dostawcy modelu AI) z moim kluczem. Zdjęcie wychodzi z komputera dopiero po kliknięciu „Rozpoznaj”; program nie zapisuje go poza moim komputerem.";
+    public const string PhotoKeyLabel = "Klucz API (zapisany tylko na tym koncie Windows, zaszyfrowany):";
+    public const string PhotoRecognize = "Rozpoznaj schemat";
+    public const string PhotoCancel = "Anuluj";
+    public const string PhotoOpenInEditor = "Otwórz w edytorze";
+    public const string PhotoUncertainLabel = "Miejsca, których program nie był pewien (kliknij, żeby zaznaczyć element):";
+    public const string PhotoStatusReady = "Wybierz zdjęcie ze schematem.";
+    public const string PhotoStatusLoaded = "Zdjęcie wczytane. Sprawdź, czy schemat jest dobrze widoczny, i kliknij „Rozpoznaj schemat”.";
+    public const string PhotoStatusWorking = "Rozpoznaję schemat… (to trwa kilkanaście sekund)";
+    public const string PhotoStatusCancelled = "Anulowano rozpoznawanie.";
+    public const string PhotoStatusDone = "Schemat rozpoznany i otwarty w edytorze. Sprawdź go i popraw przed rozwiązaniem.";
+    public const string PhotoStatusDoneCorrected = "Schemat rozpoznany (po jednej automatycznej poprawce) i otwarty w edytorze. Sprawdź go i popraw przed rozwiązaniem.";
+    public const string PhotoNeedImage = "Najpierw wybierz zdjęcie.";
+    public const string PhotoNeedConsent = "Zaznacz zgodę na wysłanie zdjęcia, żeby go rozpoznać.";
+    public const string PhotoNeedKey = "Wpisz klucz API, żeby rozpoznać zdjęcie. Bez niego reszta programu działa normalnie.";
+    public const string PhotoBanner = "Schemat rozpoznany ze zdjęcia: sprawdź go i popraw przed rozwiązaniem. Rozpoznanie może się mylić.";
+    public const string PhotoHistory = "Schemat rozpoznany ze zdjęcia";
+    public const string PhotoTitle = "Schemat ze zdjęcia";
+    public const string PhotoErrorMissing = "Nie ma takiego pliku. Wybierz zdjęcie JPG lub PNG.";
+    public const string PhotoErrorTooBig = "Plik jest za duży (ponad 30 MB). Wybierz mniejsze zdjęcie albo przytnij je do schematu.";
+    public const string PhotoErrorFormat = "Obsługiwane są tylko zdjęcia JPG i PNG. Zapisz zdjęcie w jednym z tych formatów.";
+    public const string PhotoErrorUnreadable = "Nie mogę wczytać tego pliku jako zdjęcia. Wybierz plik JPG lub PNG.";
+    public const string PhotoNothingToOpen = "Nie ma jeszcze rozpoznanego schematu.";
     public const string CircuitsPageTitle = "Obwody · BlokLab";
     public const string CircuitsHeading = "Dzielnik napięcia z elementów R, L, C";
     public const string CircuitsLead = "Zbuduj ramię szeregowe (Z₁) i poprzeczne (Z₂, na nim mierzysz napięcie wyjściowe). Przyciski dopisują element szeregowo (+) albo równolegle (||); wartości wpisz niżej.";

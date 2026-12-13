@@ -750,6 +750,59 @@ public sealed partial class MainForm : Form
         Canvas.FitToView();
     }
 
+    private Photo.PhotoForm? _photoWindow;
+
+    private void photoMenuItem_Click(object? sender, EventArgs e) => ShowPhotoWindow();
+
+    /// <summary>Opens the „Wczytaj ze zdjęcia” window (one at a time); a recognised diagram opens in this window as a new, editable diagram.</summary>
+    public Photo.PhotoForm ShowPhotoWindow(Photo.PhotoSettingsStore? store = null, Func<string, BlokLab.Engine.Photo.IDiagramRecognizer>? recognizerFactory = null)
+    {
+        if (_photoWindow is { IsDisposed: false } open)
+        {
+            open.Activate();
+            return open;
+        }
+
+        var window = new Photo.PhotoForm(Palette, store ?? Photo.PhotoSettingsStore.ForCurrentUser(), recognizerFactory);
+        window.DiagramRecognized += (_, recognized) => OpenRecognized(recognized);
+        window.UncertainSelected += (_, name) => SelectElementNamed(name);
+        window.FormClosed += (_, _) =>
+        {
+            _photoWindow = null;
+            window.Dispose();
+        };
+        _photoWindow = window;
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>Opens a diagram read from a photo in place of the document (after the question about unsaved changes); false when the user cancelled.</summary>
+    public bool OpenRecognized(BlokLab.Engine.Photo.RecognizedDiagram recognized)
+    {
+        ArgumentNullException.ThrowIfNull(recognized);
+        if (!ConfirmDiscard())
+        {
+            return false;
+        }
+
+        Diagram diagram = BlokLab.Engine.Diagrams.Layout.AutoLayout.Arrange(recognized.Diagram);
+        Editor.Load(diagram.Title.Length == 0 ? diagram.WithTitle(Ui.PhotoTitle) : diagram, Ui.PhotoHistory);
+        CurrentPath = null;
+        Canvas.FitToView();
+        UpdateFromEditor();
+        ShowNotice(Ui.PhotoBanner);
+        return true;
+    }
+
+    // Selects the element with this name (the uncertain list of the photo window); nothing when the name is not an element.
+    private void SelectElementNamed(string? name)
+    {
+        if (name is not null && Editor.Diagram.FindByName(name) is { } element)
+        {
+            Editor.SelectElement(element.Id);
+        }
+    }
+
     private void ShowExpressionWindow()
     {
         var window = new Pages.ExpressionForm(Palette);
