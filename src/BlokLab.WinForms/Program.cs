@@ -10,6 +10,9 @@ internal static class Program
     // Argument that skips the login and the choice of a section and opens the main window at once.
     internal const string SkipStartArgument = "--bez-logowania";
 
+    // Argument that measures the start, saves the report and shows it instead of opening the main window.
+    internal const string StartupTimeArgument = "--czas-startu";
+
     [STAThread]
     private static void Main(string[] args)
     {
@@ -25,9 +28,10 @@ internal static class Program
         // The splash screen comes first, before anything else is built (UX-006).
         ThemePalette palette = Theme.SystemPrefersDark() ? Theme.Dark : Theme.Light;
         using Start.SplashForm splash = Start.SplashForm.Open(palette);
-        Start.StartupRunner.Run(Start.StartupLoader.Default(), splash);
+        IReadOnlyList<Start.StartupStageResult> stages = Start.StartupRunner.Run(Start.StartupLoader.Default(), splash);
+        bool measureOnly = args.Contains(StartupTimeArgument, StringComparer.OrdinalIgnoreCase);
         string? user = null;
-        if (!args.Contains(SkipStartArgument, StringComparer.OrdinalIgnoreCase))
+        if (!measureOnly && !args.Contains(SkipStartArgument, StringComparer.OrdinalIgnoreCase))
         {
             // Login or a new account, then the choice of a section (D15); closing either window ends the program.
             splash.Finish();
@@ -52,7 +56,19 @@ internal static class Program
             }
         }
 
+        var mainWindowTime = System.Diagnostics.Stopwatch.StartNew();
         using MainForm form = new(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser(), Files.RecentFilesStore.ForCurrentUser(), Files.AutosaveStore.ForCurrentUser()) { UserName = user };
+        mainWindowTime.Stop();
+        Start.StartupTimings timings = Start.StartupTimings.ForCurrentUser();
+        string report = Start.StartupTimings.Format(stages, mainWindowTime.Elapsed, DateTime.Now);
+        _ = timings.Save(report);
+        if (measureOnly)
+        {
+            splash.Finish();
+            MessageBox.Show(report, Ui.StartupReportTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
         form.ConfirmUnsaved = form.AskAboutUnsavedChanges;
         Animation.WindowFade.In(form);
         splash.Finish();

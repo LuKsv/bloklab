@@ -21,6 +21,14 @@ public static class Ui
     public const string StartupFonts = "Wczytuję czcionki…";
     public const string StartupSettings = "Wczytuję ustawienia…";
     public const string StartupFontSample = "Zażółć gęślą jaźń";
+    public const string StartupReportTitle = "BlokLab: czas startu";
+    public const string StartupReportDate = "Data";
+    public const string StartupReportFailed = " (nie udało się)";
+    public const string StartupReportMainWindow = "Okno główne";
+    public const string StartupReportTotal = "Razem";
+    public const string StartupReportGoal = "Cel: mniej niż 2 s";
+    public const string StartupReportMet = "osiągnięty";
+    public const string StartupReportMissed = "nieosiągnięty";
     public const string SplashProgress = "Postęp uruchamiania";
 
     /// <summary>Window title when the diagram has a title (as page titles on the website: „X · BlokLab”).</summary>
