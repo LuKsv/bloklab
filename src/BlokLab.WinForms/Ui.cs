@@ -15,6 +15,12 @@ public static class Ui
     public const string SplashVersion = "wersja {0}";
     public const string SplashStarting = "Uruchamiam program…";
     public const string SplashReady = "Gotowe";
+    public const string StartupAlgebra = "Wczytuję silnik algebry…";
+    public const string StartupExample = "Rozwiązuję przykład…";
+    public const string StartupFormulas = "Przygotowuję wzory…";
+    public const string StartupFonts = "Wczytuję czcionki…";
+    public const string StartupSettings = "Wczytuję ustawienia…";
+    public const string StartupFontSample = "Zażółć gęślą jaźń";
     public const string SplashProgress = "Postęp uruchamiania";
 
     /// <summary>Window title when the diagram has a title (as page titles on the website: „X · BlokLab”).</summary>

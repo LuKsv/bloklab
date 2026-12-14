@@ -25,11 +25,11 @@ internal static class Program
         // The splash screen comes first, before anything else is built (UX-006).
         ThemePalette palette = Theme.SystemPrefersDark() ? Theme.Dark : Theme.Light;
         using Start.SplashForm splash = Start.SplashForm.Open(palette);
+        Start.StartupRunner.Run(Start.StartupLoader.Default(), splash);
         string? user = null;
         if (!args.Contains(SkipStartArgument, StringComparer.OrdinalIgnoreCase))
         {
             // Login or a new account, then the choice of a section (D15); closing either window ends the program.
-            splash.Report(1, Ui.SplashReady);
             splash.Finish();
             using (Accounts.LoginForm login = new(Accounts.AccountStore.ForCurrentUser(), palette))
             {
