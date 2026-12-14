@@ -3,6 +3,7 @@ using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.WinForms.Canvas;
 using BlokLab.WinForms.Examples;
+using BlokLab.WinForms.Icons;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Settings;
 using BlokLab.WinForms.Theming;
@@ -1081,6 +1082,7 @@ public sealed partial class MainForm : SectionShell
         solveButton.ToolTipText = diagram.Elements.IsEmpty
             ? Ui.EditorSolveNeedsDiagram
             : canSolve ? Ui.EditorSolveShortcut : string.Format(Ui.EditorIssuesCount, errors);
+        UpdateToolIcons();
 
         string selected = Editor.Selection.Count == 0
             ? Ui.EditorNothingSelected
@@ -1101,6 +1103,26 @@ public sealed partial class MainForm : SectionShell
         }
 
         Theme.Apply(this, Palette);
+        UpdateToolIcons();
+    }
+
+    // The toolbar pictures follow the colours of the theme and the state of the button (UX-022).
+    private void UpdateToolIcons()
+    {
+        int size = Math.Max(16, (int)Math.Round(18 * DeviceDpi / 96.0));
+        toolStrip.ImageScalingSize = new Size(size, size);
+        (ToolStripButton Button, ToolIcon Icon)[] icons =
+        [
+            (newButton, ToolIcon.New), (openButton, ToolIcon.Open), (saveButton, ToolIcon.Save),
+            (undoButton, ToolIcon.Undo), (redoButton, ToolIcon.Redo), (photoButton, ToolIcon.Photo), (solveButton, ToolIcon.Solve),
+        ];
+        foreach ((ToolStripButton button, ToolIcon icon) in icons)
+        {
+            Color ink = !button.Enabled ? Palette.TextMuted : button.Tag == ThemeRenderer.PrimaryItem ? Palette.AccentText : Palette.Text;
+            Image? old = button.Image;
+            button.Image = ToolIcons.Render(icon, size, ink);
+            old?.Dispose();
+        }
     }
 
     private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)

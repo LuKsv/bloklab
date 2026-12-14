@@ -49,9 +49,14 @@ namespace BlokLab.WinForms
             welcomeMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            newButton = new System.Windows.Forms.ToolStripButton();
+            openButton = new System.Windows.Forms.ToolStripButton();
+            saveButton = new System.Windows.Forms.ToolStripButton();
+            toolFileSeparator = new System.Windows.Forms.ToolStripSeparator();
             undoButton = new System.Windows.Forms.ToolStripButton();
             redoButton = new System.Windows.Forms.ToolStripButton();
             toolSeparator = new System.Windows.Forms.ToolStripSeparator();
+            solveSeparator = new System.Windows.Forms.ToolStripSeparator();
             photoButton = new System.Windows.Forms.ToolStripButton();
             solveButton = new System.Windows.Forms.ToolStripButton();
             propertiesStatus = new System.Windows.Forms.ToolStripStatusLabel();
@@ -318,16 +323,51 @@ namespace BlokLab.WinForms
             //
             toolStrip.AccessibleName = Ui.ToolbarLabel;
             toolStrip.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
-            toolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { undoButton, redoButton, toolSeparator, photoButton, solveButton });
+            toolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { newButton, openButton, saveButton, toolFileSeparator, undoButton, redoButton, toolSeparator, photoButton, solveSeparator, solveButton });
             toolStrip.Location = new System.Drawing.Point(0, 24);
             toolStrip.Name = "toolStrip";
             toolStrip.Size = new System.Drawing.Size(1024, 25);
             toolStrip.TabIndex = 1;
             //
+            // newButton
+            //
+            newButton.AccessibleName = Ui.ToolNew;
+            newButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            newButton.Name = "newButton";
+            newButton.Text = Ui.ToolNew;
+            newButton.ToolTipText = Ui.ToolNewTip;
+            newButton.Click += newMenuItem_Click;
+            //
+            // openButton
+            //
+            openButton.AccessibleName = Ui.ToolOpen;
+            openButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            openButton.Name = "openButton";
+            openButton.Text = Ui.ToolOpen;
+            openButton.ToolTipText = Ui.ToolOpenTip;
+            openButton.Click += openMenuItem_Click;
+            //
+            // saveButton
+            //
+            saveButton.AccessibleName = Ui.ToolSave;
+            saveButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            saveButton.Name = "saveButton";
+            saveButton.Text = Ui.ToolSave;
+            saveButton.ToolTipText = Ui.ToolSaveTip;
+            saveButton.Click += saveMenuItem_Click;
+            //
+            // toolFileSeparator
+            //
+            toolFileSeparator.Name = "toolFileSeparator";
+            //
+            // solveSeparator
+            //
+            solveSeparator.Name = "solveSeparator";
+            //
             // undoButton
             //
             undoButton.AccessibleName = Ui.ShortcutUndo;
-            undoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            undoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
             undoButton.Name = "undoButton";
             undoButton.Text = Ui.ShortcutUndo;
             undoButton.Click += undo_Click;
@@ -335,7 +375,7 @@ namespace BlokLab.WinForms
             // redoButton
             //
             redoButton.AccessibleName = Ui.ShortcutRedo;
-            redoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            redoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
             redoButton.Name = "redoButton";
             redoButton.Text = Ui.ShortcutRedo;
             redoButton.Click += redo_Click;
@@ -347,7 +387,7 @@ namespace BlokLab.WinForms
             // photoButton
             //
             photoButton.AccessibleName = Ui.PhotoButton;
-            photoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            photoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
             photoButton.Name = "photoButton";
             photoButton.Text = Ui.PhotoButton;
             photoButton.ToolTipText = Ui.PhotoButtonTip;
@@ -356,7 +396,7 @@ namespace BlokLab.WinForms
             // solveButton
             //
             solveButton.AccessibleName = Ui.EditorSolve;
-            solveButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            solveButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
             solveButton.Name = "solveButton";
             solveButton.Text = Ui.EditorSolve;
             solveButton.Click += solveButton_Click;
@@ -527,9 +567,14 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem welcomeMenuItem;
         private System.Windows.Forms.ToolStripMenuItem shortcutsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
+        private System.Windows.Forms.ToolStripButton newButton;
+        private System.Windows.Forms.ToolStripButton openButton;
+        private System.Windows.Forms.ToolStripButton saveButton;
+        private System.Windows.Forms.ToolStripSeparator toolFileSeparator;
         private System.Windows.Forms.ToolStripButton undoButton;
         private System.Windows.Forms.ToolStripButton redoButton;
         private System.Windows.Forms.ToolStripSeparator toolSeparator;
+        private System.Windows.Forms.ToolStripSeparator solveSeparator;
         private System.Windows.Forms.ToolStripButton photoButton;
         private System.Windows.Forms.ToolStripButton solveButton;
         private System.Windows.Forms.ToolStripStatusLabel propertiesStatus;

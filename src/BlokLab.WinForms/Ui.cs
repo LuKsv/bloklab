@@ -725,6 +725,12 @@ public static class Ui
     // Files: open, save, recent files and the autosave (WIN-016).
     public const string MenuOpen = "&Otwórz…";
     public const string MenuSave = "&Zapisz";
+    public const string ToolNew = "Nowy";
+    public const string ToolOpen = "Otwórz";
+    public const string ToolSave = "Zapisz";
+    public const string ToolNewTip = "Nowy schemat (Ctrl+N)";
+    public const string ToolOpenTip = "Otwórz schemat z pliku (Ctrl+O)";
+    public const string ToolSaveTip = "Zapisz schemat (Ctrl+S)";
     public const string MenuSaveAs = "Zapisz &jako…";
     public const string MenuRecent = "Ostatnio otwierane";
     public const string MenuRecentEmpty = "(brak)";

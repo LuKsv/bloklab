@@ -277,4 +277,57 @@ public class MainWindowLayoutTests
         Assert.Same(window.Page.Input, window.ActiveControl);
         Assert.Equal(Theme.Dark.Bg, window.BackColor);
     }
+
+    [Fact]
+    public void EveryToolbarButton_HasAPictureAName_AToolTipAndAShortcut()
+    {
+        using var form = new MainForm(() => false);
+        ToolStripButton[] buttons = [.. form.ToolBar.Items.OfType<ToolStripButton>()];
+        Assert.Equal(7, buttons.Length);
+        foreach (ToolStripButton button in buttons)
+        {
+            Assert.NotNull(button.Image);
+            Assert.False(string.IsNullOrWhiteSpace(button.Text));
+            Assert.Equal(button.Text, button.AccessibleName);
+            Assert.Equal(ToolStripItemDisplayStyle.ImageAndText, button.DisplayStyle);
+        }
+
+        // A button that is not usable now explains why instead of showing a shortcut.
+        foreach (ToolStripButton button in buttons.Where(button => button.Enabled))
+        {
+            Assert.Contains("Ctrl", button.ToolTipText, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void TheToolbar_GroupsFileEditPhotoAndSolve_WithSeparators()
+    {
+        using var form = new MainForm(() => false);
+        string[] layout = [.. form.ToolBar.Items.Cast<ToolStripItem>().Select(item => item is ToolStripSeparator ? "|" : item.Name ?? "")];
+        Assert.Equal(
+            ["newButton", "openButton", "saveButton", "|", "undoButton", "redoButton", "|", "photoButton", "|", "solveButton"],
+            layout);
+    }
+
+    [Fact]
+    public void TheToolbarPictures_FollowTheTheme()
+    {
+        using var form = new MainForm(() => false);
+        form.ThemeMode = ThemeMode.Dark;
+        using var picture = new Bitmap(form.ToolBar.Items.OfType<ToolStripButton>().First().Image!);
+        Color ink = Color.Empty;
+        for (int y = 0; y < picture.Height && ink == Color.Empty; y++)
+        {
+            for (int x = 0; x < picture.Width; x++)
+            {
+                if (picture.GetPixel(x, y).A == 255)
+                {
+                    ink = picture.GetPixel(x, y);
+                    break;
+                }
+            }
+        }
+
+        Assert.Equal(Theme.Dark.Text.ToArgb(), ink.ToArgb());
+    }
 }
