@@ -135,4 +135,56 @@ public class SettingsWindowTests : IDisposable
         section = form.SolutionPanel.Content.Controls.OfType<NumericSection>().Single();
         Assert.Equal(',', section.Separator);
     }
+
+    [Fact]
+    public void AlwaysSection_IsSavedWithTheSettings_AndOldFilesMeanNone()
+    {
+        var store = new WindowSettingsStore(Path.Combine(_directory, "okno.json"));
+        using (MainForm first = new(() => false))
+        {
+            Assert.Null(first.AlwaysSection);
+            first.AlwaysSection = "blocks";
+            Assert.True(store.Save(first.CurrentSettings()));
+        }
+
+        Assert.Equal("blocks", store.Load()!.AlwaysSection);
+        File.WriteAllText(store.Path, """{"Left":0,"Top":0,"Width":900,"Height":700,"Maximized":false,"PaletteWidth":160,"SolutionWidth":360,"SolutionCollapsed":false,"Theme":0}""");
+        Assert.Null(store.Load()!.AlwaysSection);
+    }
+
+    [Fact]
+    public void TheSettingsBox_TurnsTheStartScreenOffAndOn()
+    {
+        using MainForm form = new(() => false);
+        using SettingsForm window = new(form);
+        Assert.False(window.AlwaysSectionBox.Checked);
+
+        window.AlwaysSectionBox.Checked = true;
+        Assert.Equal("blocks", form.AlwaysSection);
+
+        window.AlwaysSectionBox.Checked = false;
+        Assert.Null(form.AlwaysSection);
+    }
+
+    [Fact]
+    public void ChangeSection_ClosesTheWindow_AndAsksForTheChoiceAgain()
+    {
+        using MainForm form = new(() => false);
+        form.Show();
+
+        form.ChangeSection();
+
+        Assert.True(form.ChangeSectionRequested);
+        Assert.False(form.Visible);
+    }
+
+    [Fact]
+    public void TheFileMenu_HasChangeSection()
+    {
+        using MainForm form = new(() => false);
+
+        ToolStripMenuItem file = form.MainMenuStrip!.Items.OfType<ToolStripMenuItem>().Single(item => item.Text == Ui.MenuFile);
+
+        Assert.Contains(file.DropDownItems.OfType<ToolStripMenuItem>(), item => item.Text == Ui.MenuChangeSection);
+    }
 }

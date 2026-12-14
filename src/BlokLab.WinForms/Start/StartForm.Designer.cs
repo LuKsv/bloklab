@@ -42,6 +42,7 @@ namespace BlokLab.WinForms.Start
             recentLabel = new System.Windows.Forms.Label();
             recentPanel = new System.Windows.Forms.FlowLayoutPanel();
             continueButton = new BlokLab.WinForms.Controls.AccentButton();
+            rememberCheckBox = new System.Windows.Forms.CheckBox();
             toolTip = new System.Windows.Forms.ToolTip(components);
             headerPanel.SuspendLayout();
             tilesPanel.SuspendLayout();
@@ -144,12 +145,13 @@ namespace BlokLab.WinForms.Start
             //
             bottomPanel.BackColor = System.Drawing.Color.Transparent;
             bottomPanel.Controls.Add(continueButton);
+            bottomPanel.Controls.Add(rememberCheckBox);
             bottomPanel.Controls.Add(recentPanel);
             bottomPanel.Controls.Add(recentLabel);
             bottomPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
             bottomPanel.Location = new System.Drawing.Point(0, 600);
             bottomPanel.Name = "bottomPanel";
-            bottomPanel.Size = new System.Drawing.Size(900, 100);
+            bottomPanel.Size = new System.Drawing.Size(900, 104);
             bottomPanel.TabIndex = 1;
             //
             // recentLabel
@@ -170,6 +172,17 @@ namespace BlokLab.WinForms.Start
             recentPanel.Name = "recentPanel";
             recentPanel.Size = new System.Drawing.Size(560, 48);
             recentPanel.TabIndex = 1;
+            //
+            // rememberCheckBox
+            //
+            rememberCheckBox.AutoSize = true;
+            rememberCheckBox.BackColor = System.Drawing.Color.Transparent;
+            rememberCheckBox.Location = new System.Drawing.Point(30, 72);
+            rememberCheckBox.Name = "rememberCheckBox";
+            rememberCheckBox.Size = new System.Drawing.Size(200, 19);
+            rememberCheckBox.TabIndex = 3;
+            rememberCheckBox.Text = Ui.StartRemember;
+            rememberCheckBox.UseVisualStyleBackColor = false;
             //
             // continueButton
             //
@@ -217,6 +230,7 @@ namespace BlokLab.WinForms.Start
         private System.Windows.Forms.Label recentLabel;
         private System.Windows.Forms.FlowLayoutPanel recentPanel;
         private BlokLab.WinForms.Controls.AccentButton continueButton;
+        private System.Windows.Forms.CheckBox rememberCheckBox;
         private System.Windows.Forms.ToolTip toolTip;
     }
 }

@@ -27,6 +27,7 @@ namespace BlokLab.WinForms
             savePdfMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             settingsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             printSeparator = new System.Windows.Forms.ToolStripSeparator();
+            changeSectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             editMenu = new System.Windows.Forms.ToolStripMenuItem();
             undoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -87,7 +88,7 @@ namespace BlokLab.WinForms
             //
             // fileMenu
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newMenuItem, openMenuItem, recentMenu, saveMenuItem, saveAsMenuItem, examplesMenu, photoMenuItem, fileSeparator, exportMenuItem, copyPictureMenuItem, copySolutionMenuItem, printPreviewMenuItem, printMenuItem, savePdfMenuItem, printSeparator, settingsMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newMenuItem, openMenuItem, recentMenu, saveMenuItem, saveAsMenuItem, examplesMenu, photoMenuItem, fileSeparator, exportMenuItem, copyPictureMenuItem, copySolutionMenuItem, printPreviewMenuItem, printMenuItem, savePdfMenuItem, printSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
@@ -179,6 +180,12 @@ namespace BlokLab.WinForms
             settingsMenuItem.Name = "settingsMenuItem";
             settingsMenuItem.Text = Ui.MenuSettings;
             settingsMenuItem.Click += settingsMenuItem_Click;
+            //
+            // changeSectionMenuItem
+            //
+            changeSectionMenuItem.Name = "changeSectionMenuItem";
+            changeSectionMenuItem.Text = Ui.MenuChangeSection;
+            changeSectionMenuItem.Click += changeSectionMenuItem_Click;
             //
             // exitMenuItem
             //
@@ -510,6 +517,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
         private System.Windows.Forms.ToolStripSeparator printSeparator;
         private System.Windows.Forms.ToolStripMenuItem settingsMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem changeSectionMenuItem;
         private System.Windows.Forms.ToolStripMenuItem exitMenuItem;
         private System.Windows.Forms.ToolStripMenuItem editMenu;
         private System.Windows.Forms.ToolStripMenuItem undoMenuItem;

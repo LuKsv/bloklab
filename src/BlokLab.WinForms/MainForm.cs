@@ -510,6 +510,27 @@ public sealed partial class MainForm : Form
         _ => Ui.ThemeSystem,
     };
 
+    /// <summary>The id of the section opened at the start without the choice screen (Ustawienia, the start screen's box), or null.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string? AlwaysSection { get; set; }
+
+    /// <summary>True after Plik → „Zmień dział…”: the window closed so that the program shows the choice of a section again.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool ChangeSectionRequested { get; private set; }
+
+    /// <summary>Closes the window (asking about unsaved changes) and asks the program for the choice of a section (Plik → „Zmień dział…”).</summary>
+    public void ChangeSection()
+    {
+        ChangeSectionRequested = true;
+        Close();
+        if (!IsDisposed && Visible)
+        {
+            ChangeSectionRequested = false;
+        }
+    }
+
+    private void changeSectionMenuItem_Click(object? sender, EventArgs e) => ChangeSection();
+
     /// <summary>What the window would remember now.</summary>
     public WindowSettings CurrentSettings()
     {
@@ -528,7 +549,8 @@ public sealed partial class MainForm : Form
             DecimalSeparator,
             Decimals,
             ShowGrid,
-            Animations);
+            Animations,
+            AlwaysSection);
     }
 
     private int _lastSolutionWidth;
@@ -559,6 +581,7 @@ public sealed partial class MainForm : Form
         Decimals = saved.Decimals;
         ShowGrid = saved.ShowGrid;
         Animations = saved.Animations;
+        AlwaysSection = saved.AlwaysSection;
     }
 
     /// <summary>Sets the palette width in pixels, kept within the window.</summary>

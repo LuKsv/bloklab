@@ -14,6 +14,8 @@ namespace BlokLab.WinForms.Settings
             closeButton = new System.Windows.Forms.Button();
             gridCheckBox = new System.Windows.Forms.CheckBox();
             animationsGroup = new System.Windows.Forms.GroupBox();
+            startGroup = new System.Windows.Forms.GroupBox();
+            alwaysSectionCheckBox = new System.Windows.Forms.CheckBox();
             animationsCheckBox = new System.Windows.Forms.CheckBox();
             gridGroup = new System.Windows.Forms.GroupBox();
             themeGroup = new System.Windows.Forms.GroupBox();
@@ -234,10 +236,33 @@ namespace BlokLab.WinForms.Settings
             animationsCheckBox.UseVisualStyleBackColor = true;
             animationsCheckBox.CheckedChanged += animationsCheckBox_CheckedChanged;
             //
+            // startGroup
+            //
+            startGroup.AccessibleName = Ui.SettingsStart;
+            startGroup.Controls.Add(alwaysSectionCheckBox);
+            startGroup.Location = new System.Drawing.Point(12, 522);
+            startGroup.Name = "startGroup";
+            startGroup.Size = new System.Drawing.Size(336, 54);
+            startGroup.TabIndex = 8;
+            startGroup.TabStop = false;
+            startGroup.Text = Ui.SettingsStart;
+            //
+            // alwaysSectionCheckBox
+            //
+            alwaysSectionCheckBox.AccessibleName = Ui.SettingsAlwaysSection;
+            alwaysSectionCheckBox.AutoSize = true;
+            alwaysSectionCheckBox.Location = new System.Drawing.Point(12, 22);
+            alwaysSectionCheckBox.Name = "alwaysSectionCheckBox";
+            alwaysSectionCheckBox.Size = new System.Drawing.Size(300, 22);
+            alwaysSectionCheckBox.TabIndex = 0;
+            alwaysSectionCheckBox.Text = Ui.SettingsAlwaysSection;
+            alwaysSectionCheckBox.UseVisualStyleBackColor = true;
+            alwaysSectionCheckBox.CheckedChanged += alwaysSectionCheckBox_CheckedChanged;
+            //
             // resetButton
             //
             resetButton.AccessibleName = Ui.SettingsReset;
-            resetButton.Location = new System.Drawing.Point(12, 522);
+            resetButton.Location = new System.Drawing.Point(12, 590);
             resetButton.Name = "resetButton";
             resetButton.Size = new System.Drawing.Size(160, 32);
             resetButton.TabIndex = 6;
@@ -249,7 +274,7 @@ namespace BlokLab.WinForms.Settings
             //
             closeButton.AccessibleName = Ui.SettingsClose;
             closeButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            closeButton.Location = new System.Drawing.Point(248, 522);
+            closeButton.Location = new System.Drawing.Point(248, 590);
             closeButton.Name = "closeButton";
             closeButton.Size = new System.Drawing.Size(100, 32);
             closeButton.TabIndex = 7;
@@ -261,9 +286,10 @@ namespace BlokLab.WinForms.Settings
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             CancelButton = closeButton;
-            ClientSize = new System.Drawing.Size(360, 570);
+            ClientSize = new System.Drawing.Size(360, 638);
             Controls.Add(closeButton);
             Controls.Add(animationsGroup);
+            Controls.Add(startGroup);
             Controls.Add(resetButton);
             Controls.Add(gridGroup);
             Controls.Add(numbersGroup);
@@ -301,5 +327,7 @@ namespace BlokLab.WinForms.Settings
         private System.Windows.Forms.GroupBox gridGroup;
         private System.Windows.Forms.GroupBox animationsGroup;
         private System.Windows.Forms.CheckBox animationsCheckBox;
+        private System.Windows.Forms.GroupBox startGroup;
+        private System.Windows.Forms.CheckBox alwaysSectionCheckBox;
     }
 }

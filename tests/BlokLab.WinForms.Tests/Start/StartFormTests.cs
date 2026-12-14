@@ -264,4 +264,14 @@ public sealed class StartFormTests : IDisposable
         Assert.True(differs);
         Assert.Contains(SystemColors.WindowText.ToArgb(), Enumerable.Range(0, 260).Select(x => contrast.GetPixel(x, 115).ToArgb()));
     }
+
+    [Fact]
+    public void TheRememberBox_IsOffByDefault_AndCanBePreset()
+    {
+        using StartForm plain = new(Theme.Light);
+        using StartForm preset = new(Theme.Light) { RememberChoice = true };
+
+        Assert.False(plain.RememberChoice);
+        Assert.True(preset.RememberChoice);
+    }
 }

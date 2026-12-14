@@ -50,6 +50,10 @@ public sealed partial class SettingsForm : Form
     [Browsable(false)]
     internal CheckBox AnimationsBox => animationsCheckBox;
 
+    /// <summary>The „Zawsze otwieraj dział” tick box.</summary>
+    [Browsable(false)]
+    internal CheckBox AlwaysSectionBox => alwaysSectionCheckBox;
+
     /// <summary>The „Przywróć domyślne” button.</summary>
     [Browsable(false)]
     internal Button ResetButton => resetButton;
@@ -72,6 +76,7 @@ public sealed partial class SettingsForm : Form
 
         gridCheckBox.Checked = _main.ShowGrid;
         animationsCheckBox.Checked = _main.Animations;
+        alwaysSectionCheckBox.Checked = _main.AlwaysSection is not null;
         _syncing = false;
     }
 
@@ -121,6 +126,14 @@ public sealed partial class SettingsForm : Form
         if (!_syncing)
         {
             _main.Animations = animationsCheckBox.Checked;
+        }
+    }
+
+    private void alwaysSectionCheckBox_CheckedChanged(object? sender, EventArgs e)
+    {
+        if (!_syncing)
+        {
+            _main.AlwaysSection = alwaysSectionCheckBox.Checked ? Start.SectionRegistry.Default().All[0].Id : null;
         }
     }
 

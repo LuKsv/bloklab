@@ -45,67 +45,101 @@ internal static class Program
         using Start.SplashForm splash = Start.SplashForm.Open(palette);
         IReadOnlyList<Start.StartupStageResult> stages = Start.StartupRunner.Run(Start.StartupLoader.Default(), splash);
         bool measureOnly = args.Contains(StartupTimeArgument, StringComparer.OrdinalIgnoreCase);
+        bool skipStart = measureOnly || args.Contains(SkipStartArgument, StringComparer.OrdinalIgnoreCase);
         string? user = null;
-        string? openPath = null;
-        if (!measureOnly && !args.Contains(SkipStartArgument, StringComparer.OrdinalIgnoreCase))
+        bool welcomeChecked = false;
+        bool forceStart = false;
+        while (true)
         {
-            // Login or a new account, then the choice of a section (D15); closing either window ends the program.
-            splash.Finish();
-            using (Accounts.LoginForm login = new(Accounts.AccountStore.ForCurrentUser(), palette))
+            string? openPath = null;
+            string? alwaysSection = null;
+            bool sectionChosen = false;
+            if (!skipStart)
             {
-                Animation.WindowFade.In(login);
-                if (login.ShowDialog() != DialogResult.OK)
+                // Login or a new account (once), then the choice of a section (D15); closing either window ends the program.
+                if (user is null)
                 {
-                    return;
+                    splash.Finish();
+                    using Accounts.LoginForm login = new(Accounts.AccountStore.ForCurrentUser(), palette);
+                    Animation.WindowFade.In(login);
+                    if (login.ShowDialog() != DialogResult.OK)
+                    {
+                        return;
+                    }
+
+                    user = login.LoggedInLogin;
                 }
 
-                user = login.LoggedInLogin;
-            }
-
-            using (Start.StartForm start = new(palette, Start.SectionRegistry.Default(static () => new MainForm()), user, Files.RecentFilesStore.ForCurrentUser().Items))
-            {
-                Animation.WindowFade.In(start);
-                if (start.ShowDialog() != DialogResult.OK || start.Chosen != Start.StartSection.Blocks)
+                // A remembered section skips the choice (UX-019); Plik → „Zmień dział…” brings the choice back.
+                string? remembered = Settings.WindowSettingsStore.ForCurrentUser().Load()?.AlwaysSection;
+                Start.SectionRegistry sections = Start.SectionRegistry.Default(static () => new MainForm());
+                if (!forceStart && remembered is not null && sections.Find(remembered) is { IsAvailable: true })
                 {
-                    return;
+                    alwaysSection = remembered;
                 }
+                else
+                {
+                    using Start.StartForm start = new(palette, sections, user, Files.RecentFilesStore.ForCurrentUser().Items) { RememberChoice = remembered is not null };
+                    Animation.WindowFade.In(start);
+                    if (start.ShowDialog() != DialogResult.OK || start.Chosen != Start.StartSection.Blocks)
+                    {
+                        return;
+                    }
 
-                openPath = start.OpenPath;
+                    openPath = start.OpenPath;
+                    alwaysSection = start.RememberChoice ? sections.Find(start.Chosen.Value)?.Id : null;
+                    sectionChosen = true;
+                }
             }
-        }
 
-        Help.WelcomeStore welcome = Help.WelcomeStore.ForCurrentUser();
-        if (!measureOnly && welcome.ShouldShow)
-        {
-            // The first start: three short slides, shown once.
+            if (!welcomeChecked && !measureOnly)
+            {
+                welcomeChecked = true;
+                Help.WelcomeStore welcome = Help.WelcomeStore.ForCurrentUser();
+                if (welcome.ShouldShow)
+                {
+                    // The first start: three short slides, shown once.
+                    splash.Finish();
+                    using Help.WelcomeForm slides = new(palette);
+                    Animation.WindowFade.In(slides);
+                    _ = slides.ShowDialog();
+                    _ = welcome.MarkShown();
+                }
+            }
+
+            var mainWindowTime = System.Diagnostics.Stopwatch.StartNew();
+            using MainForm form = new(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser(), Files.RecentFilesStore.ForCurrentUser(), Files.AutosaveStore.ForCurrentUser()) { UserName = user };
+            if (sectionChosen || alwaysSection is not null)
+            {
+                form.AlwaysSection = alwaysSection;
+            }
+
+            if (openPath is not null)
+            {
+                _ = form.OpenFile(openPath);
+            }
+
+            mainWindowTime.Stop();
+            Start.StartupTimings timings = Start.StartupTimings.ForCurrentUser();
+            string report = Start.StartupTimings.Format(stages, mainWindowTime.Elapsed, DateTime.Now);
+            _ = timings.Save(report);
+            if (measureOnly)
+            {
+                splash.Finish();
+                MessageBox.Show(report, Ui.StartupReportTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            form.ConfirmUnsaved = form.AskAboutUnsavedChanges;
+            Animation.WindowFade.In(form);
             splash.Finish();
-            using Help.WelcomeForm slides = new(palette);
-            Animation.WindowFade.In(slides);
-            _ = slides.ShowDialog();
-            _ = welcome.MarkShown();
-        }
+            Application.Run(form);
+            if (!form.ChangeSectionRequested)
+            {
+                return;
+            }
 
-        var mainWindowTime = System.Diagnostics.Stopwatch.StartNew();
-        using MainForm form = new(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser(), Files.RecentFilesStore.ForCurrentUser(), Files.AutosaveStore.ForCurrentUser()) { UserName = user };
-        if (openPath is not null)
-        {
-            _ = form.OpenFile(openPath);
+            forceStart = true;
         }
-
-        mainWindowTime.Stop();
-        Start.StartupTimings timings = Start.StartupTimings.ForCurrentUser();
-        string report = Start.StartupTimings.Format(stages, mainWindowTime.Elapsed, DateTime.Now);
-        _ = timings.Save(report);
-        if (measureOnly)
-        {
-            splash.Finish();
-            MessageBox.Show(report, Ui.StartupReportTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-
-        form.ConfirmUnsaved = form.AskAboutUnsavedChanges;
-        Animation.WindowFade.In(form);
-        splash.Finish();
-        Application.Run(form);
     }
 }

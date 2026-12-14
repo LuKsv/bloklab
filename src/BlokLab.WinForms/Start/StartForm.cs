@@ -104,6 +104,11 @@ public partial class StartForm : Form
     [Browsable(false)]
     public Button ContinueButton => continueButton;
 
+    /// <summary>The „Zawsze otwieraj ten dział” box: whether the program should skip this screen next time.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool RememberChoice { get => rememberCheckBox.Checked; set => rememberCheckBox.Checked = value; }
+
     /// <summary>The greeting above the cards.</summary>
     [Browsable(false)]
     public string Greeting => headingLabel.Text;
@@ -242,7 +247,7 @@ public partial class StartForm : Form
     private void ApplyColors()
     {
         Color onGradient = _palette.IsDark ? _palette.Text : _palette.AccentText;
-        headingLabel.ForeColor = leadLabel.ForeColor = recentLabel.ForeColor = onGradient;
+        headingLabel.ForeColor = leadLabel.ForeColor = recentLabel.ForeColor = rememberCheckBox.ForeColor = onGradient;
         foreach (LinkLabel link in RecentLinks)
         {
             link.LinkColor = link.ActiveLinkColor = link.VisitedLinkColor = link.ForeColor = onGradient;
