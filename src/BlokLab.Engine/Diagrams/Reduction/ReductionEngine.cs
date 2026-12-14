@@ -96,7 +96,7 @@ public static class ReductionEngine
         {
             RationalFunction? mason = MasonSolver.Solve(diagram, input, output).Result;
             steps.Add(FallbackStep(state, input, output, mason));
-            return new ReductionResult([.. steps], state, false, mason) { LimitExceeded = limitExceeded, UsedMasonFallback = true };
+            return new ReductionResult(ClearerLayouts(steps, options.ClearerLayout), state, false, mason) { LimitExceeded = limitExceeded, UsedMasonFallback = true };
         }
 
         if (complete && ResultFormStep(state, input, output) is ReductionStep form)
@@ -104,7 +104,30 @@ public static class ReductionEngine
             steps.Add(form);
         }
 
-        return new ReductionResult([.. steps], state, complete, complete ? state.TransferFunction(input, output) : null) { LimitExceeded = limitExceeded };
+        return new ReductionResult(ClearerLayouts(steps, options.ClearerLayout), state, complete, complete ? state.TransferFunction(input, output) : null) { LimitExceeded = limitExceeded };
+    }
+
+    // Display only: each distinct diagram of the steps is drawn in the layout with fewer wire crossings; the reduction itself is untouched.
+    private static ImmutableArray<ReductionStep> ClearerLayouts(List<ReductionStep> steps, bool enabled)
+    {
+        if (!enabled)
+        {
+            return [.. steps];
+        }
+
+        Dictionary<Diagram, Diagram> chosen = [];
+        ReductionState Pick(ReductionState state)
+        {
+            if (!chosen.TryGetValue(state.Diagram, out Diagram? better))
+            {
+                better = Layout.CrossingFreeLayout.Choose(state.Diagram);
+                chosen[state.Diagram] = better;
+            }
+
+            return ReferenceEquals(better, state.Diagram) ? state : state.WithDiagram(better);
+        }
+
+        return [.. steps.Select(step => step with { Before = Pick(step.Before), After = Pick(step.After) })];
     }
 
     // All simple reductions, one after another, until nothing fits.

@@ -107,3 +107,6 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Wybór:** wariant A. Akcent niebieski `#1f5fae` (jak w tabeli tokenów docs/UX.md §9.1), czcionka interfejsu Segoe UI, nagłówki Segoe UI Semibold, wzory Cambria Math. Znak programu: dwa bloki połączone strzałką, rysowany w kodzie (GDI+), w wersji jasnej, ciemnej i jednokolorowej.
 - **Dlaczego:** decyzja użytkownika; spokojny, czytelny wygląd pasuje do skryptów i PDF-ów z zajęć, a kolory zgadzają się z tym, co już jest w programie.
 - **Odrzucone:** grafitowy z zielenią (B), ciepły pomarańcz z Bahnschrift (C).
+
+## D22 (2026-12-14) Przewody w krokach się nie krzyżują
+Same przewody nie mogą leżeć na sobie (D20), ale ich krzyżowanie też utrudnia czytanie. Router najpierw szuka trasy bez skrzyżowań, a każdy krok jest rysowany w tym układzie (obecnym albo z `AutoLayout`), który ma mniej skrzyżowań. To zmienia tylko rysunek, nie wybór reguł ani tekst kroków. Nieuniknione skrzyżowania (np. przykład 07, krok 1) zostają pod kątem prostym; test `StepCrossingTests` dopuszcza ich razem najwyżej 3.

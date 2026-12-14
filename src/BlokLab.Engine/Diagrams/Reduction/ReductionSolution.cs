@@ -50,7 +50,7 @@ public static class ReductionSolution
             return new Solution(title, Method, [], zero, mason.Message is null ? [] : [mason.Message], ["Wzór Masona"]);
         }
 
-        ReductionResult reduction = ReductionEngine.Solve(diagram, input, output, options);
+        ReductionResult reduction = ReductionEngine.Solve(diagram, input, output, options ?? new ReductionOptions { ClearerLayout = true });
         List<SolutionStep> steps =
         [
             new SolutionStep(1, "Schemat wyjściowy", StartRuleId, new RichTextBuilder().AddText($"Szukamy transmitancji {output}/{input}.").Build(), snapshot: diagram),

@@ -95,7 +95,14 @@ public static class WireRouter
             foreach (Wire wire in diagram.Wires)
             {
                 WirePlan plan = plans[wire.Id];
-                if (plan.IsManual || !HasConflict(diagram, wire, routes[wire.Id], routes, obstacles))
+                if (plan.IsManual)
+                {
+                    continue;
+                }
+
+                bool hard = HasConflict(diagram, wire, routes[wire.Id], routes, obstacles);
+                bool crossing = CrossingsOf(diagram, wire, routes[wire.Id], routes) > 0;
+                if (!hard && !crossing)
                 {
                     continue;
                 }
@@ -104,14 +111,14 @@ public static class WireRouter
                     .Where(other => other.Id != wire.Id && other.From != wire.From)
                     .Select(other => routes[other.Id])];
                 Endpoints ends = plan.Ends;
-                ImmutableArray<GridPoint>? found = WireSearch.Find(
-                    ends.Start,
-                    ends.SourceIsPoint ? null : ends.SourceSide,
-                    ends.End,
-                    ends.DestinationSide,
-                    boxes,
-                    others);
-                if (found is { } route && !route.SequenceEqual(routes[wire.Id]))
+                // First a route that crosses nothing; only a wire that overlaps or runs through an element settles for crossings.
+                ImmutableArray<GridPoint>? found = WireSearch.Find(ends.Start, ends.SourceIsPoint ? null : ends.SourceSide, ends.End, ends.DestinationSide, boxes, others, allowCrossings: false);
+                if (found is null && hard)
+                {
+                    found = WireSearch.Find(ends.Start, ends.SourceIsPoint ? null : ends.SourceSide, ends.End, ends.DestinationSide, boxes, others);
+                }
+
+                if (found is { } route && !route.SequenceEqual(routes[wire.Id]) && (hard || CrossingsOf(diagram, wire, route, routes) < CrossingsOf(diagram, wire, routes[wire.Id], routes)))
                 {
                     routes[wire.Id] = route;
                     changed = true;
@@ -124,6 +131,12 @@ public static class WireRouter
             }
         }
     }
+
+    // The crossings of the route with the wires that carry other signals (wires from one port share the way to their branch).
+    private static int CrossingsOf(Diagram diagram, Wire wire, ImmutableArray<GridPoint> route, Dictionary<string, ImmutableArray<GridPoint>> routes) =>
+        diagram.Wires
+            .Where(other => other.Id != wire.Id && other.From != wire.From)
+            .Sum(other => RouteGeometry.CrossingCount(route, routes[other.Id]));
 
     private static bool HasConflict(
         Diagram diagram,

@@ -46,6 +46,9 @@ public sealed record ReductionOptions
     /// <summary>When the reduction does not finish, give the result by Mason's formula with a message (docs/MATH.md §8, point 6).</summary>
     public bool MasonFallback { get; init; } = true;
 
+    /// <summary>Draw every step in the layout with fewer wire crossings (display only, costs time); the application turns it on.</summary>
+    public bool ClearerLayout { get; init; }
+
     /// <summary>Seed of the random points of the quick test.</summary>
     public int Seed { get; init; } = 20260101;
 }

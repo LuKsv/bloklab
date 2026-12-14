@@ -120,3 +120,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
 - [x] **RED-029** Zasada: żaden przewód nie leży na innym przewodzie — M7 — po: RED-028
   Zrób: router poprawia trasy, które leżą na innych przewodach albo przechodzą przez elementy (szukanie po siatce); nowy element nie ląduje na węźle zaczepowym; zasada w AGENTS.md, docs/UX.md i D20.
   Gotowe, gdy: test `StepWireOverlapTests` przechodzi dla przykładów 01–32 przed i po każdym kroku.
+
+- [x] **RED-030** Przewody w krokach się nie krzyżują — M7 — po: RED-029
+  Zrób: router omija cudze przewody (naprawa tras, gdy się krzyżują); każdy krok jest rysowany w tym z dwóch układów (obecny albo `AutoLayout`), który ma mniej skrzyżowań (`CrossingFreeLayout`, opcja `ClearerLayout`, włączona w `ReductionSolution`); zasada w AGENTS.md, docs/UX.md i D22.
+  Gotowe, gdy: test `StepCrossingTests` przechodzi (przykłady 01–32, razem najwyżej 3 nieuniknione skrzyżowania), a zatwierdzone kroki się nie zmieniły.

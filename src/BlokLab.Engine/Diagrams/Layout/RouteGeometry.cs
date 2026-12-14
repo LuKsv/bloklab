@@ -67,6 +67,42 @@ public static class RouteGeometry
         return false;
     }
 
+    /// <summary>The number of places where a segment of one route crosses a segment of the other at a right angle (an end point on the other route is a junction, not a crossing).</summary>
+    public static int CrossingCount(ImmutableArray<GridPoint> first, ImmutableArray<GridPoint> second)
+    {
+        int count = 0;
+        for (int i = 0; i + 1 < first.Length; i++)
+        {
+            for (int j = 0; j + 1 < second.Length; j++)
+            {
+                if (SegmentsCross(first[i], first[i + 1], second[j], second[j + 1]))
+                {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>True when a horizontal and a vertical segment meet at a point inside both (not at an end of either).</summary>
+    public static bool SegmentsCross(GridPoint a1, GridPoint a2, GridPoint b1, GridPoint b2)
+    {
+        if (a1.Y == a2.Y && b1.X == b2.X)
+        {
+            return Inside(b1.X, a1.X, a2.X) && Inside(a1.Y, b1.Y, b2.Y);
+        }
+
+        if (a1.X == a2.X && b1.Y == b2.Y)
+        {
+            return Inside(a1.X, b1.X, b2.X) && Inside(b1.Y, a1.Y, a2.Y);
+        }
+
+        return false;
+    }
+
+    private static bool Inside(int value, int end1, int end2) => value > Math.Min(end1, end2) && value < Math.Max(end1, end2);
+
     /// <summary>True when an orthogonal segment passes through the inside of a rectangle (running along its edge does not count).</summary>
     public static bool SegmentCrossesInterior(GridPoint start, GridPoint end, GridRectangle bounds)
     {

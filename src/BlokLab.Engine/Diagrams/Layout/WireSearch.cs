@@ -22,13 +22,15 @@ internal static class WireSearch
     /// <param name="endSide">Side of the destination port.</param>
     /// <param name="obstacles">Bounds of the elements (their interiors are closed to wires).</param>
     /// <param name="others">Routes of the wires carrying other signals; no segment may lie on them.</param>
+    /// <param name="allowCrossings">False: the route may not cross the other wires at all (it is then null when there is no such route); true: a crossing costs extra.</param>
     public static ImmutableArray<GridPoint>? Find(
         GridPoint start,
         Side? startSide,
         GridPoint end,
         Side endSide,
         IReadOnlyList<GridRectangle> obstacles,
-        IReadOnlyList<ImmutableArray<GridPoint>> others)
+        IReadOnlyList<ImmutableArray<GridPoint>> others,
+        bool allowCrossings = true)
     {
         Area area = Area.Of(start, end, obstacles, others);
         HashSet<long> blocked = [];
@@ -116,7 +118,7 @@ internal static class WireSearch
                     continue;
                 }
 
-                (List<GridPoint>? path, int cost) = Search(from, dir, to, area, blocked, edgeCells, occupied, crossable);
+                (List<GridPoint>? path, int cost) = Search(from, dir, to, area, blocked, edgeCells, occupied, crossable, allowCrossings);
                 if (path is null)
                 {
                     continue;
@@ -143,7 +145,8 @@ internal static class WireSearch
         HashSet<long> blocked,
         HashSet<long> edgeCells,
         HashSet<long> occupied,
-        HashSet<long> crossable)
+        HashSet<long> crossable,
+        bool allowCrossings)
     {
         PriorityQueue<(int X, int Y, int Dir), (int Total, int Order)> open = new();
         Dictionary<(int, int, int), int> best = [];
@@ -189,6 +192,11 @@ internal static class WireSearch
 
                 bool horizontal = dy == 0;
                 long edge = Edge(Math.Min(state.X, nx), Math.Min(state.Y, ny), horizontal);
+                if (!allowCrossings && (nx != to.X || ny != to.Y) && crossable.Contains(Point(nx, ny)))
+                {
+                    continue;
+                }
+
                 if (blocked.Contains(edge) || occupied.Contains(edge))
                 {
                     continue;

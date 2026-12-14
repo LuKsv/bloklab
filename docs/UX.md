@@ -152,6 +152,8 @@ Czcionki: interfejs `Segoe UI` (strona: `system-ui`, na Windows to ta sama czcio
 ### Zasada nadrzędna: czytelne przewody (D20)
 Na żadnym rysunku, a zwłaszcza w krokach przekształceń, przewód nie leży na innym przewodzie (o innym sygnale) i nie biegnie przez element. Dozwolone jest tylko przecięcie pod kątem prostym. Gdy prosta trasa łamie zasadę, router (`WireRouter`, poprawka `WireSearch`) szuka trasy po siatce: mniej zakrętów, bez przecinania elementów, z najmniejszą liczbą przecięć. Nowy element po kroku nie leży na węźle zaczepowym. Sprawdza to `StepWireOverlapTests` na wszystkich przykładach.
 
+**Bez skrzyżowań (D22).** Przewody mają się też nie krzyżować: router najpierw szuka trasy bez przecinania cudzych przewodów, a krok jest rysowany w układzie (obecnym albo automatycznym) z mniejszą liczbą skrzyżowań (`CrossingFreeLayout`). Sprawdza to `StepCrossingTests`.
+
 ### 9.4 Tokeny tylko Forms (D21)
 Nowy wygląd (UX-003) ma kilka tokenów, których nie ma strona; są w `ThemeLook` i nie podlegają testowi zgodności z `app.css`.
 
