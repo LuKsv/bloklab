@@ -123,6 +123,8 @@ public sealed partial class MainForm : SectionShell
         SetSolutionWidth(LogicalToDeviceUnits(DefaultSolutionWidth));
 
         Shortcuts = CreateShortcuts();
+        Toasts = new Toasts.ToastView();
+        Toasts.Attach(this, () => StatusBar.Height);
         Canvas.Notice += (_, message) => ShowNotice(message);
         Canvas.ImagePasted += (_, image) => ShowPhotoWindow().LoadBitmap(image);
         AllowDrop = true;
@@ -276,10 +278,16 @@ public sealed partial class MainForm : SectionShell
         return null;
     }
 
+    /// <summary>The short messages in the corner of the window (UX-023).</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Toasts.ToastView Toasts { get; }
+
     private void ShowNotice(string message)
     {
         LastNotice = message;
         stateStatus.Text = message;
+        Toasts.Show(message);
     }
 
     /// <summary>Raised after „Rozwiąż” (or Ctrl+Enter) has solved the diagram.</summary>
