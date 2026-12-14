@@ -7,13 +7,19 @@ namespace BlokLab.WinForms.Tests.Theming;
 
 public class DarkThemeWindowTests
 {
+    private static TabControl FindTabControl(Control root) =>
+        root.Controls.OfType<TabControl>().FirstOrDefault() ?? root.Controls.Cast<Control>().Select(FindTabControlOrNull).First(found => found is not null)!;
+
+    private static TabControl? FindTabControlOrNull(Control root) =>
+        root.Controls.OfType<TabControl>().FirstOrDefault() ?? root.Controls.Cast<Control>().Select(FindTabControlOrNull).FirstOrDefault(found => found is not null);
+
     [Fact]
     public void LoginWindow_TabPagesTakeTheDarkSurface()
     {
         string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json");
         using LoginForm form = new(new AccountStore(path), Theme.Dark);
 
-        TabPage[] pages = [.. form.Controls.OfType<TabControl>().Single().TabPages.Cast<TabPage>()];
+        TabPage[] pages = [.. FindTabControl(form).TabPages.Cast<TabPage>()];
 
         Assert.Equal(2, pages.Length);
         Assert.All(pages, page => Assert.Equal(Theme.Dark.Surface, page.BackColor));

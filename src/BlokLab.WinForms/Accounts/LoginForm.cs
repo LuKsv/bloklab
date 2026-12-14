@@ -1,3 +1,4 @@
+using System.Drawing.Drawing2D;
 using BlokLab.WinForms.Theming;
 
 namespace BlokLab.WinForms.Accounts;
@@ -22,6 +23,7 @@ public partial class LoginForm : Form
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(palette);
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
         InitializeComponent();
         _store = store;
         _palette = palette;
@@ -36,8 +38,14 @@ public partial class LoginForm : Form
 
         ActiveControl = last is null ? logInLoginTextBox : logInPasswordTextBox;
         AcceptButton = logInButton;
+        rememberCheckBox.Checked = store.RememberLogin;
         Theme.Apply(this, palette);
         logInErrorLabel.ForeColor = createErrorLabel.ForeColor = palette.HlReplaced;
+        Color onGradient = palette.IsDark ? palette.Text : palette.AccentText;
+        titleLabel.ForeColor = noteLabel.ForeColor = onGradient;
+        strengthBar.TrackColor = Color.FromArgb(70, palette.TextMuted);
+        strengthLabel.ForeColor = palette.TextMuted;
+        ShowStrength();
         ShowError(logInErrorLabel, null);
         ShowError(createErrorLabel, null);
     }
@@ -62,6 +70,21 @@ public partial class LoginForm : Form
     /// <summary>The repeated-password field (on the "Załóż konto" tab).</summary>
     public TextBox RepeatBox => createRepeatTextBox;
 
+    /// <summary>The "Zapamiętaj login" box.</summary>
+    public CheckBox RememberBox => rememberCheckBox;
+
+    /// <summary>The "Pokaż hasło" box of the selected tab.</summary>
+    public CheckBox ShowPasswordBox => LogInTabSelected ? logInShowCheckBox : createShowCheckBox;
+
+    /// <summary>How strong the new password looks (the bar of the "Załóż konto" tab).</summary>
+    public PasswordStrengthLevel Strength => PasswordStrength.Evaluate(createPasswordTextBox.Text);
+
+    /// <summary>The fill of the strength bar, 0 to 1.</summary>
+    public double StrengthFraction => strengthBar.Value;
+
+    /// <summary>The text under the strength bar (empty while no password is typed).</summary>
+    public string StrengthText => strengthLabel.Text;
+
     /// <summary>The message under the fields of the selected tab (empty when there is none).</summary>
     public string ErrorText => (LogInTabSelected ? logInErrorLabel : createErrorLabel).Text;
 
@@ -71,7 +94,7 @@ public partial class LoginForm : Form
     /// <summary>Logs in with the fields of the first tab; true and the window closes on success.</summary>
     public bool TryLogIn()
     {
-        AccountResult result = _store.LogIn(logInLoginTextBox.Text, logInPasswordTextBox.Text);
+        AccountResult result = _store.LogIn(logInLoginTextBox.Text, logInPasswordTextBox.Text, rememberCheckBox.Checked);
         return Finish(result, logInErrorLabel, logInPasswordTextBox);
     }
 
@@ -85,7 +108,7 @@ public partial class LoginForm : Form
             return false;
         }
 
-        AccountResult result = _store.Create(createLoginTextBox.Text, createPasswordTextBox.Text);
+        AccountResult result = _store.Create(createLoginTextBox.Text, createPasswordTextBox.Text, rememberCheckBox.Checked);
         return Finish(result, createErrorLabel, createLoginTextBox);
     }
 
@@ -116,11 +139,54 @@ public partial class LoginForm : Form
         label.AccessibleName = message;
     }
 
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        ThemeLook look = ThemeLook.For(_palette);
+        using var brush = new LinearGradientBrush(ClientRectangle, look.GradientFrom, look.GradientTo, LinearGradientMode.Vertical);
+        e.Graphics.FillRectangle(brush, ClientRectangle);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        Color glyph = _palette.IsDark ? _palette.Text : _palette.AccentText;
+        int side = LogicalToDeviceUnits(64);
+        BrandMark.Draw(e.Graphics, new RectangleF((ClientSize.Width - side) / 2F, LogicalToDeviceUnits(22), side, side), BrandStyle.Mono, glyph);
+    }
+
+    // The bar and the word under the new password.
+    private void ShowStrength()
+    {
+        PasswordStrengthLevel level = Strength;
+        strengthBar.Value = PasswordStrength.Fraction(level);
+        strengthBar.FillColor = level switch
+        {
+            PasswordStrengthLevel.Weak => _palette.ErrorText,
+            PasswordStrengthLevel.Fair => _palette.HlAffected,
+            PasswordStrengthLevel.Good => _palette.Accent,
+            _ => _palette.HlNew,
+        };
+        strengthLabel.Text = level == PasswordStrengthLevel.Empty ? string.Empty : string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.AccountStrengthFormat, PasswordStrength.Label(level));
+    }
+
+    private void createPasswordTextBox_TextChanged(object? sender, EventArgs e) => ShowStrength();
+
+    // Both "Pokaż hasło" boxes act together: they show or hide all the password fields.
+    private void showCheckBox_CheckedChanged(object? sender, EventArgs e)
+    {
+        bool show = ((CheckBox)sender!).Checked;
+        logInShowCheckBox.Checked = createShowCheckBox.Checked = show;
+        logInPasswordTextBox.UseSystemPasswordChar = createPasswordTextBox.UseSystemPasswordChar = createRepeatTextBox.UseSystemPasswordChar = !show;
+    }
+
     private void logInButton_Click(object? sender, EventArgs e) => TryLogIn();
 
     private void createButton_Click(object? sender, EventArgs e) => TryCreate();
 
     // Enter submits the tab that is open.
-    private void tabControl_SelectedIndexChanged(object? sender, EventArgs e) =>
+    private void tabControl_SelectedIndexChanged(object? sender, EventArgs e)
+    {
         AcceptButton = LogInTabSelected ? logInButton : createButton;
+        Theme.Apply(this, _palette);
+    }
 }

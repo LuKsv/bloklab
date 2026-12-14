@@ -27,7 +27,10 @@ public sealed class AccountStore(string path)
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BlokLab", "accounts.json"));
 
     /// <summary>The login used last (offered again at the next start), or null.</summary>
-    public string? LastLogin => Load().LastLogin;
+    public string? LastLogin => Load() is { RememberLogin: true } file ? file.LastLogin : null;
+
+    /// <summary>Whether the last login is remembered (the "Zapamiętaj login" box; on by default).</summary>
+    public bool RememberLogin => Load().RememberLogin;
 
     /// <summary>The logins of all accounts, sorted.</summary>
     public IReadOnlyList<string> Logins => [.. Load().Accounts.Select(account => account.Login).Order(StringComparer.OrdinalIgnoreCase)];
@@ -35,7 +38,10 @@ public sealed class AccountStore(string path)
     /// <summary>Creates an account and remembers it as the last login.</summary>
     /// <param name="login">3–32 characters: letters, digits, <c>_</c> and <c>-</c>; unique regardless of letter case.</param>
     /// <param name="password">At least 6 characters.</param>
-    public AccountResult Create(string login, string password)
+    public AccountResult Create(string login, string password) => Create(login, password, RememberLogin);
+
+    /// <summary>Creates an account; <paramref name="remember"/> says whether its login is offered again at the next start.</summary>
+    public AccountResult Create(string login, string password, bool remember)
     {
         ArgumentNullException.ThrowIfNull(login);
         ArgumentNullException.ThrowIfNull(password);
@@ -68,11 +74,14 @@ public sealed class AccountStore(string path)
             Convert.ToBase64String(PasswordHasher.Hash(password, salt, _iterations)),
             _iterations,
             DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture)));
-        return Save(file with { LastLogin = login }) ? AccountResult.Success(login) : AccountResult.Failure(Ui.AccountSaveFailed);
+        return Save(file with { LastLogin = remember ? login : null, RememberLogin = remember }) ? AccountResult.Success(login) : AccountResult.Failure(Ui.AccountSaveFailed);
     }
 
     /// <summary>Checks a login and a password; the message is the same for an unknown login and a wrong password.</summary>
-    public AccountResult LogIn(string login, string password)
+    public AccountResult LogIn(string login, string password) => LogIn(login, password, RememberLogin);
+
+    /// <summary>Checks a login and a password; <paramref name="remember"/> says whether the login is offered again at the next start.</summary>
+    public AccountResult LogIn(string login, string password, bool remember)
     {
         ArgumentNullException.ThrowIfNull(login);
         ArgumentNullException.ThrowIfNull(password);
@@ -88,7 +97,7 @@ public sealed class AccountStore(string path)
             return AccountResult.Failure(Ui.AccountWrongCredentials);
         }
 
-        Save(file with { LastLogin = account.Login });
+        Save(file with { LastLogin = remember ? account.Login : null, RememberLogin = remember });
         return AccountResult.Success(account.Login);
     }
 

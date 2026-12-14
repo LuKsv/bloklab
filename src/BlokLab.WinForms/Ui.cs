@@ -83,6 +83,14 @@ public static class Ui
     public const string AccountLocalNote = "Konta są zapisane tylko na tym komputerze. Nic nie jest wysyłane przez sieć.";
     public const string AccountStatusFormat = "Zalogowano: {0}";
     public const string AccountSaveFailed = "Nie udało się zapisać konta na tym komputerze. Sprawdź, czy folder AppData jest dostępny, i spróbuj jeszcze raz.";
+    public const string AccountShowPassword = "Pokaż hasło";
+    public const string AccountRememberLogin = "Zapamiętaj login";
+    public const string AccountStrengthFormat = "Siła hasła: {0}";
+    public const string AccountLoginHeading = "Witaj w BlokLab";
+    public const string PasswordWeak = "słabe";
+    public const string PasswordFair = "średnie";
+    public const string PasswordGood = "dobre";
+    public const string PasswordStrong = "mocne";
 
     // Menu (Windows: the letter after & is the Alt shortcut)
     public const string MenuView = "&Widok";

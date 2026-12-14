@@ -78,6 +78,59 @@ public sealed class LoginFormTests : IDisposable
     }
 
     [Fact]
+    public void TheLoginIsRemembered_ByDefault_AndForgottenWhenTheBoxIsOff()
+    {
+        Store.Create("Ola_12", "tajne-haslo");
+        using (LoginForm form = new(Store, Theme.Light))
+        {
+            Assert.True(form.RememberBox.Checked);
+            form.RememberBox.Checked = false;
+            form.PasswordBox.Text = "tajne-haslo";
+            Assert.True(form.TryLogIn());
+        }
+
+        Assert.Null(Store.LastLogin);
+        Assert.False(Store.RememberLogin);
+        using LoginForm next = new(Store, Theme.Light);
+        Assert.Equal(string.Empty, next.LoginBox.Text);
+        Assert.False(next.RememberBox.Checked);
+    }
+
+    [Fact]
+    public void ShowPassword_RevealsAllPasswordFields_ForBothTabs()
+    {
+        using LoginForm form = new(Store, Theme.Light);
+        Assert.True(form.PasswordBox.UseSystemPasswordChar);
+
+        form.ShowPasswordBox.Checked = true;
+
+        Assert.False(form.PasswordBox.UseSystemPasswordChar);
+        form.LogInTabSelected = false;
+        Assert.True(form.ShowPasswordBox.Checked);
+        Assert.False(form.PasswordBox.UseSystemPasswordChar);
+        Assert.False(form.RepeatBox.UseSystemPasswordChar);
+        form.ShowPasswordBox.Checked = false;
+        Assert.True(form.RepeatBox.UseSystemPasswordChar);
+    }
+
+    [Fact]
+    public void TheStrengthBar_FollowsTheNewPassword()
+    {
+        using LoginForm form = new(Store, Theme.Light);
+        form.LogInTabSelected = false;
+        Assert.Equal(0, form.StrengthFraction);
+        Assert.Equal(string.Empty, form.StrengthText);
+
+        form.PasswordBox.Text = "abc";
+        double weak = form.StrengthFraction;
+        Assert.Contains(PasswordStrength.Label(PasswordStrengthLevel.Weak), form.StrengthText);
+
+        form.PasswordBox.Text = "Tajne-haslo1";
+        Assert.True(form.StrengthFraction > weak);
+        Assert.Equal(PasswordStrengthLevel.Strong, form.Strength);
+    }
+
+    [Fact]
     public void Tabs_AndButtons_UseTheSharedTexts()
     {
         using LoginForm form = new(Store, Theme.Light);

@@ -28,10 +28,14 @@ namespace BlokLab.WinForms.Accounts
         /// </summary>
         private void InitializeComponent()
         {
+            titleLabel = new System.Windows.Forms.Label();
+            cardPanel = new BlokLab.WinForms.Controls.CardPanel();
             tabControl = new System.Windows.Forms.TabControl();
             logInPage = new System.Windows.Forms.TabPage();
             logInErrorLabel = new System.Windows.Forms.Label();
             logInButton = new System.Windows.Forms.Button();
+            rememberCheckBox = new System.Windows.Forms.CheckBox();
+            logInShowCheckBox = new System.Windows.Forms.CheckBox();
             logInPasswordTextBox = new System.Windows.Forms.TextBox();
             logInPasswordLabel = new System.Windows.Forms.Label();
             logInLoginTextBox = new System.Windows.Forms.TextBox();
@@ -39,26 +43,52 @@ namespace BlokLab.WinForms.Accounts
             createPage = new System.Windows.Forms.TabPage();
             createErrorLabel = new System.Windows.Forms.Label();
             createButton = new System.Windows.Forms.Button();
+            createShowCheckBox = new System.Windows.Forms.CheckBox();
             createRepeatTextBox = new System.Windows.Forms.TextBox();
             createRepeatLabel = new System.Windows.Forms.Label();
+            strengthLabel = new System.Windows.Forms.Label();
+            strengthBar = new BlokLab.WinForms.Controls.ThinProgressBar();
             createPasswordTextBox = new System.Windows.Forms.TextBox();
             createPasswordLabel = new System.Windows.Forms.Label();
             createLoginTextBox = new System.Windows.Forms.TextBox();
             createLoginLabel = new System.Windows.Forms.Label();
             noteLabel = new System.Windows.Forms.Label();
+            cardPanel.SuspendLayout();
             tabControl.SuspendLayout();
             logInPage.SuspendLayout();
             createPage.SuspendLayout();
             SuspendLayout();
             //
+            // titleLabel
+            //
+            titleLabel.BackColor = System.Drawing.Color.Transparent;
+            titleLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 14F, System.Drawing.FontStyle.Bold);
+            titleLabel.Location = new System.Drawing.Point(20, 92);
+            titleLabel.Name = "titleLabel";
+            titleLabel.Size = new System.Drawing.Size(440, 32);
+            titleLabel.TabIndex = 0;
+            titleLabel.Text = Ui.AccountLoginHeading;
+            titleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            //
+            // cardPanel
+            //
+            cardPanel.BackColor = System.Drawing.Color.Transparent;
+            cardPanel.Controls.Add(tabControl);
+            cardPanel.Location = new System.Drawing.Point(20, 132);
+            cardPanel.Name = "cardPanel";
+            cardPanel.Padding = new System.Windows.Forms.Padding(8);
+            cardPanel.Size = new System.Drawing.Size(440, 392);
+            cardPanel.TabIndex = 1;
+            //
             // tabControl
             //
             tabControl.Controls.Add(logInPage);
             tabControl.Controls.Add(createPage);
-            tabControl.Location = new System.Drawing.Point(16, 16);
+            tabControl.Dock = System.Windows.Forms.DockStyle.Fill;
+            tabControl.Location = new System.Drawing.Point(18, 18);
             tabControl.Name = "tabControl";
             tabControl.SelectedIndex = 0;
-            tabControl.Size = new System.Drawing.Size(388, 292);
+            tabControl.Size = new System.Drawing.Size(404, 356);
             tabControl.TabIndex = 0;
             tabControl.SelectedIndexChanged += tabControl_SelectedIndexChanged;
             //
@@ -66,6 +96,8 @@ namespace BlokLab.WinForms.Accounts
             //
             logInPage.Controls.Add(logInErrorLabel);
             logInPage.Controls.Add(logInButton);
+            logInPage.Controls.Add(rememberCheckBox);
+            logInPage.Controls.Add(logInShowCheckBox);
             logInPage.Controls.Add(logInPasswordTextBox);
             logInPage.Controls.Add(logInPasswordLabel);
             logInPage.Controls.Add(logInLoginTextBox);
@@ -73,7 +105,7 @@ namespace BlokLab.WinForms.Accounts
             logInPage.Location = new System.Drawing.Point(4, 24);
             logInPage.Name = "logInPage";
             logInPage.Padding = new System.Windows.Forms.Padding(12);
-            logInPage.Size = new System.Drawing.Size(380, 264);
+            logInPage.Size = new System.Drawing.Size(396, 328);
             logInPage.TabIndex = 0;
             logInPage.Text = Ui.AccountTabLogIn;
             logInPage.UseVisualStyleBackColor = true;
@@ -81,7 +113,7 @@ namespace BlokLab.WinForms.Accounts
             // logInLoginLabel
             //
             logInLoginLabel.AutoSize = true;
-            logInLoginLabel.Location = new System.Drawing.Point(16, 16);
+            logInLoginLabel.Location = new System.Drawing.Point(20, 20);
             logInLoginLabel.Name = "logInLoginLabel";
             logInLoginLabel.Size = new System.Drawing.Size(36, 15);
             logInLoginLabel.TabIndex = 0;
@@ -89,16 +121,16 @@ namespace BlokLab.WinForms.Accounts
             //
             // logInLoginTextBox
             //
-            logInLoginTextBox.Location = new System.Drawing.Point(16, 36);
+            logInLoginTextBox.Location = new System.Drawing.Point(20, 40);
             logInLoginTextBox.MaxLength = 32;
             logInLoginTextBox.Name = "logInLoginTextBox";
-            logInLoginTextBox.Size = new System.Drawing.Size(344, 23);
+            logInLoginTextBox.Size = new System.Drawing.Size(356, 23);
             logInLoginTextBox.TabIndex = 1;
             //
             // logInPasswordLabel
             //
             logInPasswordLabel.AutoSize = true;
-            logInPasswordLabel.Location = new System.Drawing.Point(16, 72);
+            logInPasswordLabel.Location = new System.Drawing.Point(20, 80);
             logInPasswordLabel.Name = "logInPasswordLabel";
             logInPasswordLabel.Size = new System.Drawing.Size(36, 15);
             logInPasswordLabel.TabIndex = 2;
@@ -106,36 +138,60 @@ namespace BlokLab.WinForms.Accounts
             //
             // logInPasswordTextBox
             //
-            logInPasswordTextBox.Location = new System.Drawing.Point(16, 92);
+            logInPasswordTextBox.Location = new System.Drawing.Point(20, 100);
             logInPasswordTextBox.Name = "logInPasswordTextBox";
-            logInPasswordTextBox.Size = new System.Drawing.Size(344, 23);
+            logInPasswordTextBox.Size = new System.Drawing.Size(356, 23);
             logInPasswordTextBox.TabIndex = 3;
             logInPasswordTextBox.UseSystemPasswordChar = true;
             //
-            // logInButton
+            // logInShowCheckBox
             //
-            logInButton.Location = new System.Drawing.Point(16, 176);
-            logInButton.Name = "logInButton";
-            logInButton.Size = new System.Drawing.Size(344, 32);
-            logInButton.TabIndex = 4;
-            logInButton.Text = Ui.AccountLogInButton;
-            logInButton.UseVisualStyleBackColor = true;
-            logInButton.Click += logInButton_Click;
+            logInShowCheckBox.AutoSize = true;
+            logInShowCheckBox.Location = new System.Drawing.Point(20, 134);
+            logInShowCheckBox.Name = "logInShowCheckBox";
+            logInShowCheckBox.Size = new System.Drawing.Size(100, 19);
+            logInShowCheckBox.TabIndex = 4;
+            logInShowCheckBox.Text = Ui.AccountShowPassword;
+            logInShowCheckBox.CheckedChanged += showCheckBox_CheckedChanged;
+            //
+            // rememberCheckBox
+            //
+            rememberCheckBox.AutoSize = true;
+            rememberCheckBox.Checked = true;
+            rememberCheckBox.CheckState = System.Windows.Forms.CheckState.Checked;
+            rememberCheckBox.Location = new System.Drawing.Point(200, 134);
+            rememberCheckBox.Name = "rememberCheckBox";
+            rememberCheckBox.Size = new System.Drawing.Size(120, 19);
+            rememberCheckBox.TabIndex = 5;
+            rememberCheckBox.Text = Ui.AccountRememberLogin;
             //
             // logInErrorLabel
             //
             logInErrorLabel.ForeColor = System.Drawing.Color.Firebrick;
-            logInErrorLabel.Location = new System.Drawing.Point(16, 124);
+            logInErrorLabel.Location = new System.Drawing.Point(20, 168);
             logInErrorLabel.Name = "logInErrorLabel";
-            logInErrorLabel.Size = new System.Drawing.Size(344, 44);
-            logInErrorLabel.TabIndex = 5;
+            logInErrorLabel.Size = new System.Drawing.Size(356, 48);
+            logInErrorLabel.TabIndex = 6;
+            //
+            // logInButton
+            //
+            logInButton.Location = new System.Drawing.Point(20, 228);
+            logInButton.Name = "logInButton";
+            logInButton.Size = new System.Drawing.Size(356, 40);
+            logInButton.TabIndex = 7;
+            logInButton.Text = Ui.AccountLogInButton;
+            logInButton.UseVisualStyleBackColor = true;
+            logInButton.Click += logInButton_Click;
             //
             // createPage
             //
             createPage.Controls.Add(createErrorLabel);
             createPage.Controls.Add(createButton);
+            createPage.Controls.Add(createShowCheckBox);
             createPage.Controls.Add(createRepeatTextBox);
             createPage.Controls.Add(createRepeatLabel);
+            createPage.Controls.Add(strengthLabel);
+            createPage.Controls.Add(strengthBar);
             createPage.Controls.Add(createPasswordTextBox);
             createPage.Controls.Add(createPasswordLabel);
             createPage.Controls.Add(createLoginTextBox);
@@ -143,7 +199,7 @@ namespace BlokLab.WinForms.Accounts
             createPage.Location = new System.Drawing.Point(4, 24);
             createPage.Name = "createPage";
             createPage.Padding = new System.Windows.Forms.Padding(12);
-            createPage.Size = new System.Drawing.Size(380, 264);
+            createPage.Size = new System.Drawing.Size(396, 328);
             createPage.TabIndex = 1;
             createPage.Text = Ui.AccountTabCreate;
             createPage.UseVisualStyleBackColor = true;
@@ -151,7 +207,7 @@ namespace BlokLab.WinForms.Accounts
             // createLoginLabel
             //
             createLoginLabel.AutoSize = true;
-            createLoginLabel.Location = new System.Drawing.Point(16, 12);
+            createLoginLabel.Location = new System.Drawing.Point(20, 16);
             createLoginLabel.Name = "createLoginLabel";
             createLoginLabel.Size = new System.Drawing.Size(36, 15);
             createLoginLabel.TabIndex = 0;
@@ -159,16 +215,16 @@ namespace BlokLab.WinForms.Accounts
             //
             // createLoginTextBox
             //
-            createLoginTextBox.Location = new System.Drawing.Point(16, 32);
+            createLoginTextBox.Location = new System.Drawing.Point(20, 36);
             createLoginTextBox.MaxLength = 32;
             createLoginTextBox.Name = "createLoginTextBox";
-            createLoginTextBox.Size = new System.Drawing.Size(344, 23);
+            createLoginTextBox.Size = new System.Drawing.Size(356, 23);
             createLoginTextBox.TabIndex = 1;
             //
             // createPasswordLabel
             //
             createPasswordLabel.AutoSize = true;
-            createPasswordLabel.Location = new System.Drawing.Point(16, 64);
+            createPasswordLabel.Location = new System.Drawing.Point(20, 68);
             createPasswordLabel.Name = "createPasswordLabel";
             createPasswordLabel.Size = new System.Drawing.Size(36, 15);
             createPasswordLabel.TabIndex = 2;
@@ -176,68 +232,100 @@ namespace BlokLab.WinForms.Accounts
             //
             // createPasswordTextBox
             //
-            createPasswordTextBox.Location = new System.Drawing.Point(16, 84);
+            createPasswordTextBox.Location = new System.Drawing.Point(20, 88);
             createPasswordTextBox.Name = "createPasswordTextBox";
-            createPasswordTextBox.Size = new System.Drawing.Size(344, 23);
+            createPasswordTextBox.Size = new System.Drawing.Size(356, 23);
             createPasswordTextBox.TabIndex = 3;
             createPasswordTextBox.UseSystemPasswordChar = true;
+            createPasswordTextBox.TextChanged += createPasswordTextBox_TextChanged;
+            //
+            // strengthBar
+            //
+            strengthBar.AccessibleName = Ui.AccountPasswordLabel;
+            strengthBar.Location = new System.Drawing.Point(20, 118);
+            strengthBar.Name = "strengthBar";
+            strengthBar.Size = new System.Drawing.Size(356, 6);
+            strengthBar.TabIndex = 4;
+            //
+            // strengthLabel
+            //
+            strengthLabel.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            strengthLabel.Location = new System.Drawing.Point(20, 126);
+            strengthLabel.Name = "strengthLabel";
+            strengthLabel.Size = new System.Drawing.Size(356, 18);
+            strengthLabel.TabIndex = 5;
             //
             // createRepeatLabel
             //
             createRepeatLabel.AutoSize = true;
-            createRepeatLabel.Location = new System.Drawing.Point(16, 116);
+            createRepeatLabel.Location = new System.Drawing.Point(20, 152);
             createRepeatLabel.Name = "createRepeatLabel";
             createRepeatLabel.Size = new System.Drawing.Size(36, 15);
-            createRepeatLabel.TabIndex = 4;
+            createRepeatLabel.TabIndex = 6;
             createRepeatLabel.Text = Ui.AccountRepeatLabel;
             //
             // createRepeatTextBox
             //
-            createRepeatTextBox.Location = new System.Drawing.Point(16, 136);
+            createRepeatTextBox.Location = new System.Drawing.Point(20, 172);
             createRepeatTextBox.Name = "createRepeatTextBox";
-            createRepeatTextBox.Size = new System.Drawing.Size(344, 23);
-            createRepeatTextBox.TabIndex = 5;
+            createRepeatTextBox.Size = new System.Drawing.Size(356, 23);
+            createRepeatTextBox.TabIndex = 7;
             createRepeatTextBox.UseSystemPasswordChar = true;
             //
-            // createButton
+            // createShowCheckBox
             //
-            createButton.Location = new System.Drawing.Point(16, 216);
-            createButton.Name = "createButton";
-            createButton.Size = new System.Drawing.Size(344, 32);
-            createButton.TabIndex = 6;
-            createButton.Text = Ui.AccountCreateButton;
-            createButton.UseVisualStyleBackColor = true;
-            createButton.Click += createButton_Click;
+            createShowCheckBox.AutoSize = true;
+            createShowCheckBox.Location = new System.Drawing.Point(20, 204);
+            createShowCheckBox.Name = "createShowCheckBox";
+            createShowCheckBox.Size = new System.Drawing.Size(100, 19);
+            createShowCheckBox.TabIndex = 8;
+            createShowCheckBox.Text = Ui.AccountShowPassword;
+            createShowCheckBox.CheckedChanged += showCheckBox_CheckedChanged;
             //
             // createErrorLabel
             //
             createErrorLabel.ForeColor = System.Drawing.Color.Firebrick;
-            createErrorLabel.Location = new System.Drawing.Point(16, 166);
+            createErrorLabel.Location = new System.Drawing.Point(20, 232);
             createErrorLabel.Name = "createErrorLabel";
-            createErrorLabel.Size = new System.Drawing.Size(344, 44);
-            createErrorLabel.TabIndex = 7;
+            createErrorLabel.Size = new System.Drawing.Size(356, 40);
+            createErrorLabel.TabIndex = 9;
+            //
+            // createButton
+            //
+            createButton.Location = new System.Drawing.Point(20, 276);
+            createButton.Name = "createButton";
+            createButton.Size = new System.Drawing.Size(356, 40);
+            createButton.TabIndex = 10;
+            createButton.Text = Ui.AccountCreateButton;
+            createButton.UseVisualStyleBackColor = true;
+            createButton.Click += createButton_Click;
             //
             // noteLabel
             //
-            noteLabel.Location = new System.Drawing.Point(20, 316);
+            noteLabel.BackColor = System.Drawing.Color.Transparent;
+            noteLabel.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            noteLabel.Location = new System.Drawing.Point(40, 536);
             noteLabel.Name = "noteLabel";
-            noteLabel.Size = new System.Drawing.Size(380, 36);
-            noteLabel.TabIndex = 1;
+            noteLabel.Size = new System.Drawing.Size(400, 36);
+            noteLabel.TabIndex = 2;
             noteLabel.Text = Ui.AccountLocalNote;
+            noteLabel.TextAlign = System.Drawing.ContentAlignment.TopCenter;
             //
             // LoginForm
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            ClientSize = new System.Drawing.Size(420, 364);
+            ClientSize = new System.Drawing.Size(480, 584);
             Controls.Add(noteLabel);
-            Controls.Add(tabControl);
+            Controls.Add(cardPanel);
+            Controls.Add(titleLabel);
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "LoginForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             Text = Ui.AccountLoginWindowTitle;
+            cardPanel.ResumeLayout(false);
             tabControl.ResumeLayout(false);
             logInPage.ResumeLayout(false);
             logInPage.PerformLayout();
@@ -248,6 +336,8 @@ namespace BlokLab.WinForms.Accounts
 
         #endregion
 
+        private System.Windows.Forms.Label titleLabel;
+        private BlokLab.WinForms.Controls.CardPanel cardPanel;
         private System.Windows.Forms.TabControl tabControl;
         private System.Windows.Forms.TabPage logInPage;
         private System.Windows.Forms.TabPage createPage;
@@ -255,14 +345,19 @@ namespace BlokLab.WinForms.Accounts
         private System.Windows.Forms.TextBox logInLoginTextBox;
         private System.Windows.Forms.Label logInPasswordLabel;
         private System.Windows.Forms.TextBox logInPasswordTextBox;
+        private System.Windows.Forms.CheckBox logInShowCheckBox;
+        private System.Windows.Forms.CheckBox rememberCheckBox;
         private System.Windows.Forms.Button logInButton;
         private System.Windows.Forms.Label logInErrorLabel;
         private System.Windows.Forms.Label createLoginLabel;
         private System.Windows.Forms.TextBox createLoginTextBox;
         private System.Windows.Forms.Label createPasswordLabel;
         private System.Windows.Forms.TextBox createPasswordTextBox;
+        private BlokLab.WinForms.Controls.ThinProgressBar strengthBar;
+        private System.Windows.Forms.Label strengthLabel;
         private System.Windows.Forms.Label createRepeatLabel;
         private System.Windows.Forms.TextBox createRepeatTextBox;
+        private System.Windows.Forms.CheckBox createShowCheckBox;
         private System.Windows.Forms.Button createButton;
         private System.Windows.Forms.Label createErrorLabel;
         private System.Windows.Forms.Label noteLabel;

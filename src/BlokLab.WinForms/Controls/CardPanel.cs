@@ -18,7 +18,7 @@ public class CardPanel : Panel, IThemed
     /// <summary>A card at elevation 1.</summary>
     public CardPanel()
     {
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.ContainerControl, true);
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.ContainerControl | ControlStyles.SupportsTransparentBackColor, true);
         Padding = new Padding(Theme.Space(4));
     }
 
@@ -115,7 +115,11 @@ public class CardPanel : Panel, IThemed
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
-        g.Clear(Parent?.BackColor ?? _palette.Bg);
+        if (BackColor.A == 255)
+        {
+            g.Clear(Parent?.BackColor ?? _palette.Bg);
+        }
+
         ThemeLook look = ThemeLook.For(_palette);
         float radius = AccentButton.Scale(ThemeLook.RadiusLarge, DeviceDpi);
         int room = RoomAt(DeviceDpi, _elevation);
