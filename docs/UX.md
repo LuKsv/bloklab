@@ -191,3 +191,45 @@ Promień zaokrąglenia kart i dużych przycisków: 12 px (`RadiusLarge`; pola i 
 3. Motyw jasny i ciemny: wszystko czytelne (kontrast ≥ 4,5:1), żadnych białych wysp w ciemnym motywie.
 4. Zmiana rozmiaru okna i paneli: bez migotania i bez ucinania treści.
 5. Wszystko da się zrobić z klawiatury, fokus jest zawsze widoczny.
+
+## 10. Ekran wyboru działu (Forms, D21)
+Okno po zalogowaniu (`StartForm`). Tło to gradient jak w logowaniu, na nim karty. Układ przy szerokości 900 px (100% DPI):
+
+```
+┌────────────────────────────────────────────────────────────┐
+│  [znak]  BlokLab                              Jan_K  ▾     │  pasek: login, menu konta
+│                                                            │
+│  Cześć, Jan_K                                              │  powitanie (heading)
+│  Wybierz dział                                             │  lead
+│                                                            │
+│  ┌───────────┐  ┌───────────┐  ┌───────────┐               │
+│  │  [ikona]  │  │  [ikona]  │  │  [ikona]  │               │  siatka kart, 3 w rzędzie
+│  │ Schematy  │  │ Układy    │  │ Układy    │               │
+│  │ blokowe   │  │ elektr.   │  │ mechan.   │               │
+│  │ opis 2 l. │  │ [wkrótce] │  │ [wkrótce] │               │
+│  │   [1]     │  │   [2]     │  │   [3]     │               │  numer = skrót klawiszowy
+│  └───────────┘  └───────────┘  └───────────┘               │
+│  ┌───────────┐  ┌───────────┐                              │
+│  │ Charakt.  │  │ Charakt.  │                              │
+│  │ czasowe   │  │ częstotl. │                              │
+│  │ [wkrótce] │  │ [wkrótce] │                              │
+│  └───────────┘  └───────────┘                              │
+│                                                            │
+│  Ostatnio otwarte                      [Kontynuuj ostatni] │  3 pliki z listy ostatnich
+│  ▸ rejestr-25.blok            ▸ zad-3.blok   ▸ petla.blok  │
+│                                                            │
+│  ☐ Zawsze otwieraj ten dział                               │
+└────────────────────────────────────────────────────────────┘
+```
+
+**Karty (`SectionCard`).** Ikona (UX-015), tytuł, opis do dwóch wierszy, plakietka „wkrótce” dla działu niedostępnego, numer skrótu w rogu. Stany: spoczynek (wysokość cienia 1), najechanie (2, tło `CardHover`), fokus (pierścień `Focus`), niedostępna (przygaszona, ale tekst nadal czytelny: kontrast co najmniej 4,5:1). Kliknięcie albo Enter na dostępnej karcie wybiera dział; niedostępna nic nie otwiera (kliknięcie pokazuje krótką podpowiedź „Ten dział pojawi się później”).
+
+**Lista działów** pochodzi z rejestru działów (UX-014): dodanie działu nie zmienia ekranu, tylko liczbę kart.
+
+**Ostatnio otwarte.** Do trzech ostatnich plików z listy „Ostatnio otwierane”; pusta lista chowa pasek. „Kontynuuj ostatni schemat” wczytuje najświeższy plik (a gdy go nie ma, ostatnią kopię automatyczną); bez żadnego pliku przycisk jest ukryty.
+
+**Klawiatura.** Strzałki przesuwają fokus po siatce, Tab po kolei, Enter wybiera, cyfry 1–5 wybierają kartę o tym numerze, Esc zamyka okno (koniec programu). Czytnik ekranu dostaje nazwę i opis każdej karty oraz stan („wkrótce”).
+
+**Małe okno i DPI.** Minimalna szerokość 640 px: siatka przechodzi na 2 karty w rzędzie, a poniżej 480 px na jedną; okno przewija się w pionie. Skaluje się do 100–200% DPI bez ucinania napisów. Tryb wysokiego kontrastu Windows rysuje karty systemowymi kolorami z wyraźnym obrysem.
+
+**Teksty** są w `Ui.cs` (po polsku); powitanie to „Cześć, {login}”.
