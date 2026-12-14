@@ -16,7 +16,7 @@ namespace BlokLab.WinForms;
 /// between the panels. It holds the one <see cref="EditorState"/> (WIN-002) and remembers its size, position, panel
 /// widths and theme (docs/UX.md §9.3).
 /// </summary>
-public sealed partial class MainForm : Form
+public sealed partial class MainForm : SectionShell
 {
     /// <summary>The palette width at 96 DPI when nothing is remembered.</summary>
     public const int DefaultPaletteWidth = 104;
@@ -374,9 +374,6 @@ public sealed partial class MainForm : Form
 
     /// <summary>The tool bar under the menu.</summary>
     public ToolStrip Toolbar => toolStrip;
-
-    /// <summary>The status bar at the bottom.</summary>
-    public StatusStrip StatusBar => statusStrip;
 
     /// <summary>The logged-in user shown at the right end of the status bar; null hides it.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]

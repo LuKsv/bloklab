@@ -10,7 +10,6 @@ namespace BlokLab.WinForms
         /// </summary>
         private void InitializeComponent()
         {
-            menuStrip = new System.Windows.Forms.MenuStrip();
             fileMenu = new System.Windows.Forms.ToolStripMenuItem();
             newMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             examplesMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -50,21 +49,15 @@ namespace BlokLab.WinForms
             welcomeMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            toolStrip = new System.Windows.Forms.ToolStrip();
             undoButton = new System.Windows.Forms.ToolStripButton();
             redoButton = new System.Windows.Forms.ToolStripButton();
             toolSeparator = new System.Windows.Forms.ToolStripSeparator();
             photoButton = new System.Windows.Forms.ToolStripButton();
             solveButton = new System.Windows.Forms.ToolStripButton();
-            statusStrip = new System.Windows.Forms.StatusStrip();
             propertiesStatus = new System.Windows.Forms.ToolStripStatusLabel();
             statusSeparator = new System.Windows.Forms.ToolStripSeparator();
             stateStatus = new System.Windows.Forms.ToolStripStatusLabel();
             userStatus = new System.Windows.Forms.ToolStripStatusLabel();
-            body = new BlokLab.WinForms.Controls.FlatSplitContainer();
-            palettePanel = new System.Windows.Forms.FlowLayoutPanel();
-            workspace = new BlokLab.WinForms.Controls.FlatSplitContainer();
-            canvasArea = new System.Windows.Forms.Panel();
             menuStrip.SuspendLayout();
             toolStrip.SuspendLayout();
             statusStrip.SuspendLayout();
@@ -472,11 +465,6 @@ namespace BlokLab.WinForms
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             ClientSize = new System.Drawing.Size(1024, 700);
-            Controls.Add(body);
-            Controls.Add(statusStrip);
-            Controls.Add(toolStrip);
-            Controls.Add(menuStrip);
-            MainMenuStrip = menuStrip;
             MinimumSize = new System.Drawing.Size(640, 480);
             Name = "MainForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
@@ -500,7 +488,6 @@ namespace BlokLab.WinForms
 
         #endregion
 
-        private System.Windows.Forms.MenuStrip menuStrip;
         private System.Windows.Forms.ToolStripMenuItem fileMenu;
         private System.Windows.Forms.ToolStripMenuItem newMenuItem;
         private System.Windows.Forms.ToolStripMenuItem openMenuItem;
@@ -540,20 +527,14 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem welcomeMenuItem;
         private System.Windows.Forms.ToolStripMenuItem shortcutsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
-        private System.Windows.Forms.ToolStrip toolStrip;
         private System.Windows.Forms.ToolStripButton undoButton;
         private System.Windows.Forms.ToolStripButton redoButton;
         private System.Windows.Forms.ToolStripSeparator toolSeparator;
         private System.Windows.Forms.ToolStripButton photoButton;
         private System.Windows.Forms.ToolStripButton solveButton;
-        private System.Windows.Forms.StatusStrip statusStrip;
         private System.Windows.Forms.ToolStripStatusLabel propertiesStatus;
         private System.Windows.Forms.ToolStripSeparator statusSeparator;
         private System.Windows.Forms.ToolStripStatusLabel stateStatus;
         private System.Windows.Forms.ToolStripStatusLabel userStatus;
-        private BlokLab.WinForms.Controls.FlatSplitContainer body;
-        private System.Windows.Forms.FlowLayoutPanel palettePanel;
-        private BlokLab.WinForms.Controls.FlatSplitContainer workspace;
-        private System.Windows.Forms.Panel canvasArea;
     }
 }
