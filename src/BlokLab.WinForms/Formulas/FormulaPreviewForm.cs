@@ -32,6 +32,7 @@ public sealed partial class FormulaPreviewForm : Form
         Icon = AppIcon.Load();
         SuspendLayout();
         list.Padding = new Padding(Theme.Space(4));
+        AddControlSamples();
         foreach (string sample in Samples)
         {
             MathNode node = DisplayBuilder.FromExpr(ExprParser.Parse(sample).Value!);
@@ -54,6 +55,20 @@ public sealed partial class FormulaPreviewForm : Form
 
         ResumeLayout(performLayout: true);
         Theme.Apply(this, Theme.Resolve(ThemeMode.System, Theme.SystemPrefersDark()));
+    }
+
+    // Buttons and cards of the new look (D21), to see their states next to the formulas.
+    private void AddControlSamples()
+    {
+        list.Controls.Add(new Label { Text = Ui.PreviewControlsHeading, AutoSize = true, Font = new Font(Theme.UiFontFamily, 9F, FontStyle.Bold) });
+        var row = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = false };
+        row.Controls.Add(new Controls.AccentButton { Text = Ui.PreviewAccentButton, AccessibleName = Ui.PreviewAccentButton });
+        row.Controls.Add(new Controls.AccentButton { Text = Ui.PreviewDisabledButton, AccessibleName = Ui.PreviewDisabledButton, Enabled = false });
+        var card = new Controls.CardPanel { Interactive = true, Size = new Size(320, 110), AccessibleName = Ui.PreviewCardTitle };
+        card.Controls.Add(new Label { Text = Ui.PreviewCardTitle, AutoSize = true, Font = new Font(Theme.UiFontFamily, 11F, FontStyle.Bold), Location = card.DisplayRectangle.Location });
+        card.Controls.Add(new Label { Text = Ui.PreviewCardText, AutoSize = false, Size = new Size(260, 40), Location = new Point(card.DisplayRectangle.X, card.DisplayRectangle.Y + 28) });
+        row.Controls.Add(card);
+        list.Controls.Add(row);
     }
 
     /// <summary>The steps of the Cramer solution of <see cref="Ui.FormulaPreviewScript"/>.</summary>

@@ -191,6 +191,13 @@ public static class Ui
     // Test window with sample formulas (dotnet run -- --wzory)
     public const string FormulaPreviewTitle = "BlokLab: podgląd wzorów";
 
+    // Controls of the new look in the test window
+    public const string PreviewControlsHeading = "Kontrolki nowego wyglądu";
+    public const string PreviewAccentButton = "Rozwiąż";
+    public const string PreviewDisabledButton = "Niedostępne";
+    public const string PreviewCardTitle = "Schematy blokowe";
+    public const string PreviewCardText = "Rysuj schemat i oglądaj rozwiązanie krok po kroku.";
+
     /// <summary>The diagram whose Cramer solution the test window shows (examples/07-ogata-zazebione.blok).</summary>
     public const string FormulaPreviewScript =
         "wejścia: U\nwyjścia: Y\nU -> S1 -> S2 -> G1 -> S3 -> G2 -> P1 -> G3 -> P2 -> Y\nP1 -> H1 -> +S2\nP2 -> H2 -> -S3\nP2 -> -S1";
