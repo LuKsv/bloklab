@@ -72,6 +72,7 @@ public class SettingsWindowTests : IDisposable
         Assert.Equal(9, window.Choices.Count);
         Assert.Equal(4, window.Choices.Count(radio => radio.Checked));
         Assert.True(window.GridBox.Checked);
+        Assert.True(window.AnimationsBox.Checked);
 
         RadioButton Choice(object tag) => window.Choices.First(radio => Equals(radio.Tag, tag));
         Choice('.').Checked = true;
@@ -79,6 +80,7 @@ public class SettingsWindowTests : IDisposable
         Choice(SumStyle.FilledField).Checked = true;
         Choice(ThemeMode.Dark).Checked = true;
         window.GridBox.Checked = false;
+        window.AnimationsBox.Checked = false;
 
         Assert.Equal('.', form.DecimalSeparator);
         Assert.True(form.Decimals);
@@ -86,6 +88,7 @@ public class SettingsWindowTests : IDisposable
         Assert.Equal(ThemeMode.Dark, form.ThemeMode);
         Assert.False(form.ShowGrid);
         Assert.False(form.Canvas.ShowGrid);
+        Assert.False(form.Animations);
 
         Click(window.ResetButton);
 
@@ -94,6 +97,8 @@ public class SettingsWindowTests : IDisposable
         Assert.Equal(SumStyle.Signs, form.SumStyle);
         Assert.Equal(ThemeMode.System, form.ThemeMode);
         Assert.True(form.ShowGrid);
+        Assert.True(form.Animations);
+        Assert.True(window.AnimationsBox.Checked);
         Assert.True(window.GridBox.Checked);
         Assert.True(Choice(',').Checked);
     }

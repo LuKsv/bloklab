@@ -13,6 +13,8 @@ namespace BlokLab.WinForms.Settings
             resetButton = new System.Windows.Forms.Button();
             closeButton = new System.Windows.Forms.Button();
             gridCheckBox = new System.Windows.Forms.CheckBox();
+            animationsGroup = new System.Windows.Forms.GroupBox();
+            animationsCheckBox = new System.Windows.Forms.CheckBox();
             gridGroup = new System.Windows.Forms.GroupBox();
             themeGroup = new System.Windows.Forms.GroupBox();
             sumGroup = new System.Windows.Forms.GroupBox();
@@ -209,13 +211,36 @@ namespace BlokLab.WinForms.Settings
             gridCheckBox.UseVisualStyleBackColor = true;
             gridCheckBox.CheckedChanged += gridCheckBox_CheckedChanged;
             //
+            // animationsGroup
+            //
+            animationsGroup.AccessibleName = Ui.SettingsAnimations;
+            animationsGroup.Controls.Add(animationsCheckBox);
+            animationsGroup.Location = new System.Drawing.Point(12, 456);
+            animationsGroup.Name = "animationsGroup";
+            animationsGroup.Size = new System.Drawing.Size(336, 54);
+            animationsGroup.TabIndex = 5;
+            animationsGroup.TabStop = false;
+            animationsGroup.Text = Ui.SettingsAnimations;
+            //
+            // animationsCheckBox
+            //
+            animationsCheckBox.AccessibleName = Ui.SettingsAnimationsOn;
+            animationsCheckBox.AutoSize = true;
+            animationsCheckBox.Location = new System.Drawing.Point(12, 22);
+            animationsCheckBox.Name = "animationsCheckBox";
+            animationsCheckBox.Size = new System.Drawing.Size(300, 22);
+            animationsCheckBox.TabIndex = 0;
+            animationsCheckBox.Text = Ui.SettingsAnimationsOn;
+            animationsCheckBox.UseVisualStyleBackColor = true;
+            animationsCheckBox.CheckedChanged += animationsCheckBox_CheckedChanged;
+            //
             // resetButton
             //
             resetButton.AccessibleName = Ui.SettingsReset;
-            resetButton.Location = new System.Drawing.Point(12, 462);
+            resetButton.Location = new System.Drawing.Point(12, 522);
             resetButton.Name = "resetButton";
             resetButton.Size = new System.Drawing.Size(160, 32);
-            resetButton.TabIndex = 5;
+            resetButton.TabIndex = 6;
             resetButton.Text = Ui.SettingsReset;
             resetButton.UseVisualStyleBackColor = true;
             resetButton.Click += resetButton_Click;
@@ -224,10 +249,10 @@ namespace BlokLab.WinForms.Settings
             //
             closeButton.AccessibleName = Ui.SettingsClose;
             closeButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            closeButton.Location = new System.Drawing.Point(248, 462);
+            closeButton.Location = new System.Drawing.Point(248, 522);
             closeButton.Name = "closeButton";
             closeButton.Size = new System.Drawing.Size(100, 32);
-            closeButton.TabIndex = 6;
+            closeButton.TabIndex = 7;
             closeButton.Text = Ui.SettingsClose;
             closeButton.UseVisualStyleBackColor = true;
             //
@@ -236,8 +261,9 @@ namespace BlokLab.WinForms.Settings
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             CancelButton = closeButton;
-            ClientSize = new System.Drawing.Size(360, 510);
+            ClientSize = new System.Drawing.Size(360, 570);
             Controls.Add(closeButton);
+            Controls.Add(animationsGroup);
             Controls.Add(resetButton);
             Controls.Add(gridGroup);
             Controls.Add(numbersGroup);
@@ -273,5 +299,7 @@ namespace BlokLab.WinForms.Settings
         private System.Windows.Forms.RadioButton numbersDecimalsRadio;
         private System.Windows.Forms.CheckBox gridCheckBox;
         private System.Windows.Forms.GroupBox gridGroup;
+        private System.Windows.Forms.GroupBox animationsGroup;
+        private System.Windows.Forms.CheckBox animationsCheckBox;
     }
 }

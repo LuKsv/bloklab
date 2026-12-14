@@ -655,6 +655,8 @@ public static class Ui
     public const string SettingsNumbers = "Liczby w rozwiązaniu";
     public const string SettingsGrid = "Siatka na płótnie";
     public const string SettingsGridShow = "pokaż siatkę";
+    public const string SettingsAnimations = "Animacje";
+    public const string SettingsAnimationsOn = "animuj przejścia";
     public const string SettingsReset = "Przywróć domyślne";
     public const string SettingsSumFilledHint = "Koło podzielone na ćwiartki; przy wejściu ujemnym zaczernione pole (bez znaków + i −).";
     public const string SettingsClose = "Zamknij";

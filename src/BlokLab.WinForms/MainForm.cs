@@ -341,6 +341,14 @@ public sealed partial class MainForm : Form
         set => Canvas.ShowGrid = value;
     }
 
+    /// <summary>Whether the program animates (the Windows setting must allow it too).</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool Animations
+    {
+        get => Animation.AnimationPolicy.ProgramEnabled;
+        set => Animation.AnimationPolicy.ProgramEnabled = value;
+    }
+
     /// <summary>Puts every setting of the settings window back to its default.</summary>
     public void ResetSettings()
     {
@@ -349,6 +357,7 @@ public sealed partial class MainForm : Form
         DecimalSeparator = ',';
         Decimals = false;
         ShowGrid = true;
+        Animations = true;
     }
 
     private void settingsMenuItem_Click(object? sender, EventArgs e) => ShowSettings();
@@ -518,7 +527,8 @@ public sealed partial class MainForm : Form
             SumStyle,
             DecimalSeparator,
             Decimals,
-            ShowGrid);
+            ShowGrid,
+            Animations);
     }
 
     private int _lastSolutionWidth;
@@ -548,6 +558,7 @@ public sealed partial class MainForm : Form
         DecimalSeparator = saved.DecimalSeparator == '.' ? '.' : ',';
         Decimals = saved.Decimals;
         ShowGrid = saved.ShowGrid;
+        Animations = saved.Animations;
     }
 
     /// <summary>Sets the palette width in pixels, kept within the window.</summary>
