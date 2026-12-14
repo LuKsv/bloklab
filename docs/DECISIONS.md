@@ -102,3 +102,8 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 - **Wybór:** na każdym rysunku schematu, szczególnie w krokach przekształceń, przewody o różnych sygnałach nie leżą jeden na drugim i nie biegną przez elementy; wolno tylko przecięcie pod kątem prostym. Gdy trasa z wzorców łamie zasadę, `WireRouter` szuka nowej trasy po siatce (`WireSearch`); nowy element po kroku nie ląduje na węźle zaczepowym.
 - **Dlaczego:** decyzja użytkownika: przy nałożonych liniach schemat w kroku jest nieczytelny.
 - **Konsekwencje:** test `StepWireOverlapTests` sprawdza przed i po każdym kroku wszystkich przykładów; każda nowa reguła i każdy nowy układ musi go przechodzić. Przewody ustawione ręcznie przez użytkownika nie są zmieniane, ale inne omijają je.
+
+## D21 (2026-12-14) Tożsamość wizualna: inżynierski błękit (UX-001)
+- **Wybór:** wariant A. Akcent niebieski `#1f5fae` (jak w tabeli tokenów docs/UX.md §9.1), czcionka interfejsu Segoe UI, nagłówki Segoe UI Semibold, wzory Cambria Math. Znak programu: dwa bloki połączone strzałką, rysowany w kodzie (GDI+), w wersji jasnej, ciemnej i jednokolorowej.
+- **Dlaczego:** decyzja użytkownika; spokojny, czytelny wygląd pasuje do skryptów i PDF-ów z zajęć, a kolory zgadzają się z tym, co już jest w programie.
+- **Odrzucone:** grafitowy z zielenią (B), ciepły pomarańcz z Bahnschrift (C).
