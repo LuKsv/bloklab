@@ -274,4 +274,47 @@ public sealed class StartFormTests : IDisposable
         Assert.False(plain.RememberChoice);
         Assert.True(preset.RememberChoice);
     }
+
+    [Fact]
+    public void TheShortcutRow_HasTasksPracticeCircuitsAndPhoto()
+    {
+        using StartForm form = new(Theme.Light);
+
+        Assert.Equal([Ui.StartShortcutTasks, Ui.StartShortcutPractice, Ui.StartShortcutCircuits, Ui.StartShortcutPhoto], form.ShortcutButtons.Select(button => button.Text));
+        Assert.All(form.ShortcutButtons, button => Assert.Equal(button.Text, button.AccessibleName));
+    }
+
+    [Theory]
+    [InlineData("tasks", typeof(BlokLab.WinForms.Pages.TasksForm))]
+    [InlineData("practice", typeof(BlokLab.WinForms.Pages.PracticeForm))]
+    [InlineData("circuits", typeof(BlokLab.WinForms.Pages.CircuitsForm))]
+    [InlineData("photo", typeof(BlokLab.WinForms.Photo.PhotoForm))]
+    public void EveryShortcut_OpensItsOwnWindow_WithoutLeavingTheStartScreen(string id, Type expected)
+    {
+        using StartForm form = new(Theme.Light);
+        form.Show();
+        List<Type> shown = [];
+        form.ShowShortcutWindow = window => shown.Add(window.GetType());
+
+        Assert.True(form.OpenShortcut(id));
+
+        Assert.Equal([expected], shown);
+        Assert.Null(form.Chosen);
+        Assert.True(form.Visible);
+    }
+
+    [Fact]
+    public void ClickingAShortcutButton_OpensTheWindow_AndAnUnknownIdDoesNothing()
+    {
+        using StartForm form = new(Theme.Light);
+        form.Show();
+        int shown = 0;
+        form.ShowShortcutWindow = _ => shown++;
+
+        typeof(Control).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(form.ShortcutButtons.First(), [EventArgs.Empty]);
+
+        Assert.Equal(1, shown);
+        Assert.False(form.OpenShortcut("nothing"));
+        Assert.Equal(1, shown);
+    }
 }
