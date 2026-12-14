@@ -11,6 +11,12 @@ public static class Ui
     // Application
     public const string AppName = "BlokLab";
 
+    // Splash screen
+    public const string SplashVersion = "wersja {0}";
+    public const string SplashStarting = "Uruchamiam program…";
+    public const string SplashReady = "Gotowe";
+    public const string SplashProgress = "Postęp uruchamiania";
+
     /// <summary>Window title when the diagram has a title (as page titles on the website: „X · BlokLab”).</summary>
     public const string WindowTitleWithDiagram = "{0} · BlokLab";
 

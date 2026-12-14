@@ -22,11 +22,15 @@ internal static class Program
             return;
         }
 
+        // The splash screen comes first, before anything else is built (UX-006).
+        ThemePalette palette = Theme.SystemPrefersDark() ? Theme.Dark : Theme.Light;
+        using Start.SplashForm splash = Start.SplashForm.Open(palette);
         string? user = null;
         if (!args.Contains(SkipStartArgument, StringComparer.OrdinalIgnoreCase))
         {
             // Login or a new account, then the choice of a section (D15); closing either window ends the program.
-            ThemePalette palette = Theme.SystemPrefersDark() ? Theme.Dark : Theme.Light;
+            splash.Report(1, Ui.SplashReady);
+            splash.Finish();
             using (Accounts.LoginForm login = new(Accounts.AccountStore.ForCurrentUser(), palette))
             {
                 if (login.ShowDialog() != DialogResult.OK)
@@ -48,6 +52,7 @@ internal static class Program
 
         using MainForm form = new(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser(), Files.RecentFilesStore.ForCurrentUser(), Files.AutosaveStore.ForCurrentUser()) { UserName = user };
         form.ConfirmUnsaved = form.AskAboutUnsavedChanges;
+        splash.Finish();
         Application.Run(form);
     }
 }
