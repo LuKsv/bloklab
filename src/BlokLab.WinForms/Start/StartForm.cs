@@ -72,7 +72,6 @@ public partial class StartForm : Form
         headingLabel.Text = string.IsNullOrWhiteSpace(userName) ? Ui.SectionsHeading : string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.StartGreetingFormat, userName);
         _recent.AddRange(recentFiles.Where(File.Exists).Take(RecentShown));
         FillRecent();
-        FillShortcuts();
         Theme.Apply(this, palette);
         ApplyColors();
         ActiveControl = Cards.FirstOrDefault(card => card.IsAvailable) ?? ActiveControl;
@@ -109,37 +108,6 @@ public partial class StartForm : Form
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool RememberChoice { get => rememberCheckBox.Checked; set => rememberCheckBox.Checked = value; }
-
-    /// <summary>How a shortcut window is shown (modal over the start screen); tests replace it.</summary>
-    [Browsable(false)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public Action<Form>? ShowShortcutWindow { get; set; }
-
-    /// <summary>The buttons of the shortcut row.</summary>
-    [Browsable(false)]
-    public IEnumerable<Button> ShortcutButtons => shortcutsPanel.Controls.OfType<Button>();
-
-    /// <summary>Opens the window of a shortcut without entering the editor; false when there is no such shortcut.</summary>
-    public bool OpenShortcut(string id)
-    {
-        StartShortcut? shortcut = StartShortcut.Default.FirstOrDefault(item => item.Id == id);
-        if (shortcut is null)
-        {
-            return false;
-        }
-
-        using Form window = shortcut.Create(_palette);
-        if (ShowShortcutWindow is { } show)
-        {
-            show(window);
-        }
-        else
-        {
-            _ = window.ShowDialog(this);
-        }
-
-        return true;
-    }
 
     /// <summary>The greeting above the cards.</summary>
     [Browsable(false)]
@@ -283,16 +251,6 @@ public partial class StartForm : Form
         foreach (LinkLabel link in RecentLinks)
         {
             link.LinkColor = link.ActiveLinkColor = link.VisitedLinkColor = link.ForeColor = onGradient;
-        }
-    }
-
-    private void FillShortcuts()
-    {
-        foreach (StartShortcut shortcut in StartShortcut.Default)
-        {
-            var button = new AccentButton { Text = shortcut.Title, AccessibleName = shortcut.Title, Tag = shortcut.Id, BackColor = Color.Transparent, Margin = new Padding(4, 0, 4, 0), Width = 130 };
-            button.Click += (_, _) => OpenShortcut(shortcut.Id);
-            shortcutsPanel.Controls.Add(button);
         }
     }
 

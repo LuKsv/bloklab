@@ -38,7 +38,6 @@ namespace BlokLab.WinForms.Start
             mechanicalCard = new BlokLab.WinForms.Controls.SectionCard();
             timeCard = new BlokLab.WinForms.Controls.SectionCard();
             frequencyCard = new BlokLab.WinForms.Controls.SectionCard();
-            shortcutsPanel = new System.Windows.Forms.FlowLayoutPanel();
             bottomPanel = new System.Windows.Forms.Panel();
             recentLabel = new System.Windows.Forms.Label();
             recentPanel = new System.Windows.Forms.FlowLayoutPanel();
@@ -142,16 +141,6 @@ namespace BlokLab.WinForms.Start
             frequencyCard.TabIndex = 4;
             frequencyCard.SectionChosen += card_SectionChosen;
             //
-            // shortcutsPanel
-            //
-            shortcutsPanel.BackColor = System.Drawing.Color.Transparent;
-            shortcutsPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
-            shortcutsPanel.Location = new System.Drawing.Point(0, 548);
-            shortcutsPanel.Name = "shortcutsPanel";
-            shortcutsPanel.Padding = new System.Windows.Forms.Padding(24, 6, 0, 0);
-            shortcutsPanel.Size = new System.Drawing.Size(900, 48);
-            shortcutsPanel.TabIndex = 3;
-            //
             // bottomPanel
             //
             bottomPanel.BackColor = System.Drawing.Color.Transparent;
@@ -212,7 +201,6 @@ namespace BlokLab.WinForms.Start
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             ClientSize = new System.Drawing.Size(900, 700);
             Controls.Add(tilesPanel);
-            Controls.Add(shortcutsPanel);
             Controls.Add(bottomPanel);
             Controls.Add(headerPanel);
             MinimumSize = new System.Drawing.Size(580, 520);
@@ -238,7 +226,6 @@ namespace BlokLab.WinForms.Start
         private BlokLab.WinForms.Controls.SectionCard mechanicalCard;
         private BlokLab.WinForms.Controls.SectionCard timeCard;
         private BlokLab.WinForms.Controls.SectionCard frequencyCard;
-        private System.Windows.Forms.FlowLayoutPanel shortcutsPanel;
         private System.Windows.Forms.Panel bottomPanel;
         private System.Windows.Forms.Label recentLabel;
         private System.Windows.Forms.FlowLayoutPanel recentPanel;

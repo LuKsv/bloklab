@@ -64,10 +64,6 @@ public static class Ui
     public const string StartGreetingFormat = "Cześć, {0}";
     public const string StartRecentHeading = "Ostatnio otwarte";
     public const string StartContinue = "Kontynuuj ostatni schemat";
-    public const string StartShortcutTasks = "Zadania";
-    public const string StartShortcutPractice = "Ćwiczenia";
-    public const string StartShortcutCircuits = "Obwody";
-    public const string StartShortcutPhoto = "Ze zdjęcia";
     public const string StartRemember = "Zawsze otwieraj ten dział";
     public const string MenuChangeSection = "Zmień dział…";
     public const string SettingsStart = "Start programu";

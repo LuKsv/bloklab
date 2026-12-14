@@ -68,6 +68,21 @@ public class AccentButton : Button, IThemed
         return new Size(text.Width + (2 * Scale(Theme.Space(5), DeviceDpi)), HeightAt(DeviceDpi));
     }
 
+    // A transparent button shows what is behind it (the gradient of the start screen): the parent paints its background under us.
+    private void PaintBehind(Graphics g)
+    {
+        if (Parent is null)
+        {
+            return;
+        }
+
+        System.Drawing.Drawing2D.GraphicsState state = g.Save();
+        g.TranslateTransform(-Left, -Top);
+        using var parentEvent = new PaintEventArgs(g, Parent.ClientRectangle);
+        InvokePaintBackground(Parent, parentEvent);
+        g.Restore(state);
+    }
+
     protected override void OnMouseEnter(EventArgs e)
     {
         base.OnMouseEnter(e);
@@ -124,6 +139,10 @@ public class AccentButton : Button, IThemed
         if (BackColor.A == 255)
         {
             g.Clear(Parent?.BackColor ?? _palette.Bg);
+        }
+        else
+        {
+            PaintBehind(g);
         }
 
         AccentState state = State;
