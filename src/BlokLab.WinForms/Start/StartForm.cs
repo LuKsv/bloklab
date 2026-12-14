@@ -19,20 +19,33 @@ public partial class StartForm : Form
 
     /// <summary>A start screen in <paramref name="palette"/>.</summary>
     public StartForm(ThemePalette palette)
+        : this(palette, SectionRegistry.Default(static () => new MainForm()))
+    {
+    }
+
+    /// <summary>A start screen in <paramref name="palette"/> with the sections of <paramref name="sections"/>.</summary>
+    public StartForm(ThemePalette palette, SectionRegistry sections)
     {
         ArgumentNullException.ThrowIfNull(palette);
+        ArgumentNullException.ThrowIfNull(sections);
+        Sections = sections;
         InitializeComponent();
         _palette = palette;
 
         Icon = AppIcon.Load();
-        MarkAsComingSoon(electricalButton, Ui.SectionElectrical, Ui.SectionElectricalLead);
-        MarkAsComingSoon(mechanicalButton, Ui.SectionMechanical, Ui.SectionMechanicalLead);
-        MarkAsComingSoon(timeButton, Ui.SectionTime, Ui.SectionTimeLead);
-        MarkAsComingSoon(frequencyButton, Ui.SectionFrequency, Ui.SectionFrequencyLead);
-        toolTip.SetToolTip(blocksButton, Ui.SectionBlocksLead);
+        foreach (ISection section in sections.All)
+        {
+            Describe(TileOf(section.Kind), section);
+        }
+
         AcceptButton = blocksButton;
         Theme.Apply(this, palette);
     }
+
+    /// <summary>The sections the tiles come from.</summary>
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public SectionRegistry Sections { get; }
 
     /// <summary>The section the user chose, or null while none was (the window was closed).</summary>
     public StartSection? Chosen { get; private set; }
@@ -66,11 +79,16 @@ public partial class StartForm : Form
         Theme.Apply(this, _palette);
     }
 
-    private void MarkAsComingSoon(Button button, string title, string lead)
+    // A tile shows the section from the registry: an available one by its name, an announced one with „wkrótce” and disabled.
+    private void Describe(Button button, ISection section)
     {
-        button.Text = string.Format(Ui.SectionComingSoonFormat, title, Ui.SectionSoon);
-        button.Enabled = false;
-        toolTip.SetToolTip(button, lead);
+        button.Enabled = section.IsAvailable;
+        if (!section.IsAvailable)
+        {
+            button.Text = string.Format(Ui.SectionComingSoonFormat, section.Title, Ui.SectionSoon);
+        }
+
+        toolTip.SetToolTip(button, section.Description);
     }
 
     private void blocksButton_Click(object? sender, EventArgs e) => Choose(StartSection.Blocks);
