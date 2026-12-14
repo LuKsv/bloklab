@@ -1,0 +1,238 @@
+using System.ComponentModel;
+using BlokLab.WinForms.Animation;
+using BlokLab.WinForms.Icons;
+using BlokLab.WinForms.Start;
+using BlokLab.WinForms.Theming;
+
+namespace BlokLab.WinForms.Controls;
+
+/// <summary>
+/// The card of a section on the start screen (UX-016): the icon, the title, the description, a „wkrótce” badge for a section
+/// that is only announced and the number of its shortcut. The card rises when the mouse is over it, shows a ring when it has the
+/// focus, and is chosen by a click, Enter or Space. A section that is not available is dimmed but stays readable and chooses nothing.
+/// </summary>
+public class SectionCard : Control, IThemed
+{
+    private readonly Animator _animator;
+    private readonly AnimationClock _clock;
+    private AnimationHandle? _move;
+    private ThemePalette _palette = Theme.Light;
+    private ISection? _section;
+    private int _number;
+    private bool _hover;
+    private double _lift;
+
+    /// <summary>A card that animates while the program's animation policy allows it.</summary>
+    public SectionCard()
+        : this(() => AnimationPolicy.Enabled)
+    {
+    }
+
+    /// <summary>A card that animates only while <paramref name="animationsEnabled"/> returns true.</summary>
+    public SectionCard(Func<bool> animationsEnabled)
+    {
+        ArgumentNullException.ThrowIfNull(animationsEnabled);
+        _animator = new Animator(animationsEnabled);
+        _clock = new AnimationClock(_animator);
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable | ControlStyles.StandardClick, true);
+        TabStop = true;
+        Size = new Size(260, 190);
+        AccessibleRole = AccessibleRole.PushButton;
+    }
+
+    /// <summary>Raised when the user chooses an available card.</summary>
+    public event EventHandler? SectionChosen;
+
+    /// <summary>The section the card shows.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ISection? Section
+    {
+        get => _section;
+        set
+        {
+            _section = value;
+            AccessibleName = value?.Title;
+            AccessibleDescription = value is null ? null : value.IsAvailable ? value.Description : $"{value.Description} ({Ui.SectionSoon})";
+            Cursor = value is { IsAvailable: true } ? Cursors.Hand : Cursors.Default;
+            Invalidate();
+        }
+    }
+
+    /// <summary>The number of the keyboard shortcut shown in the corner (0: none).</summary>
+    [DefaultValue(0)]
+    public int Number
+    {
+        get => _number;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            _number = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>Whether the section can be opened.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool IsAvailable => _section is { IsAvailable: true };
+
+    /// <summary>Whether the „wkrótce” badge is shown.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool BadgeVisible => _section is { IsAvailable: false };
+
+    /// <summary>Whether the mouse is over the card now.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool IsHot => _hover;
+
+    /// <summary>How high the card is lifted now, 0 (at rest) to 1 (under the mouse); it moves smoothly.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public double Lift => _lift;
+
+    /// <summary>Chooses the section as a click does; false (and no event) when the card has no available section.</summary>
+    public bool TryChoose()
+    {
+        if (!IsAvailable)
+        {
+            return false;
+        }
+
+        SectionChosen?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <inheritdoc/>
+    public void ApplyTheme(ThemePalette palette)
+    {
+        _palette = palette;
+        Invalidate();
+    }
+
+    protected override bool IsInputKey(Keys keyData) => keyData is Keys.Enter or Keys.Space || base.IsInputKey(keyData);
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.KeyCode is Keys.Enter or Keys.Space)
+        {
+            e.Handled = true;
+            TryChoose();
+        }
+    }
+
+    protected override void OnClick(EventArgs e)
+    {
+        base.OnClick(e);
+        Focus();
+        TryChoose();
+    }
+
+    protected override void OnMouseEnter(EventArgs e)
+    {
+        base.OnMouseEnter(e);
+        _hover = true;
+        MoveTo(IsAvailable ? 1 : 0);
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        _hover = false;
+        MoveTo(0);
+    }
+
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        Invalidate();
+    }
+
+    protected override void OnLostFocus(EventArgs e)
+    {
+        base.OnLostFocus(e);
+        Invalidate();
+    }
+
+    private void MoveTo(double target)
+    {
+        _move?.Cancel();
+        double from = _lift;
+        _move = _animator.Start(140, Easing.EaseOut, t =>
+        {
+            _lift = from + ((target - from) * t);
+            Invalidate();
+        });
+        if (_animator.IsBusy)
+        {
+            _clock.Run();
+        }
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.Clear(Parent?.BackColor ?? _palette.Bg);
+        ThemeLook look = ThemeLook.For(_palette);
+        bool available = IsAvailable;
+        int dpi = DeviceDpi;
+        int room = CardPanel.RoomAt(dpi, 2);
+        int rise = (int)Math.Round(AccentButton.Scale(3, dpi) * _lift);
+        Rectangle shape = Rectangle.Inflate(ClientRectangle, -room, -room);
+        shape.Offset(0, -rise);
+        float radius = AccentButton.Scale(ThemeLook.RadiusLarge, dpi);
+        (int offset, int blur) = ThemeLook.Elevation(_lift > 0.5 ? 2 : 1);
+        ShadowPainter.Paint(g, shape, radius, look.Shadow, AccentButton.Scale(offset, dpi) + rise, Math.Min(room, AccentButton.Scale(blur, dpi)));
+        bool ring = Focused && ShowFocusCues;
+        Color fill = _hover && available ? look.CardHover : _palette.Surface;
+        RoundedRectangle.Paint(g, shape, radius, fill, ring ? _palette.Focus : _palette.Border, AccentButton.Scale(ring ? 2 : 1, dpi));
+
+        int pad = AccentButton.Scale(16, dpi);
+        Color ink = available ? _palette.Accent : _palette.TextMuted;
+        int icon = AccentButton.Scale(40, dpi);
+        if (_section is not null)
+        {
+            SectionIcons.Draw(g, new RectangleF(shape.X + pad, shape.Y + pad, icon, icon), _section.Kind, ink);
+        }
+
+        Rectangle top = new(shape.X + pad + icon + pad, shape.Y + pad, shape.Width - icon - (3 * pad), icon);
+        if (_number > 0)
+        {
+            using var small = new Font(Theme.UiFontFamily, 8.5F, FontStyle.Bold);
+            TextRenderer.DrawText(g, _number.ToString(System.Globalization.CultureInfo.InvariantCulture), small, new Rectangle(shape.Right - pad - icon, shape.Y + pad, icon, icon / 2), _palette.TextMuted, TextFormatFlags.Right | TextFormatFlags.Top);
+        }
+
+        using var titleFont = new Font(Theme.UiFontFamily, 11F, FontStyle.Bold);
+        using var bodyFont = new Font(Theme.UiFontFamily, 9.5F);
+        if (_section is null)
+        {
+            return;
+        }
+
+        TextRenderer.DrawText(g, _section.Title, titleFont, new Rectangle(shape.X + pad, shape.Y + pad + icon + (pad / 2), shape.Width - (2 * pad), AccentButton.Scale(24, dpi)), available ? _palette.Text : _palette.TextMuted, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+        int bodyTop = shape.Y + pad + icon + (pad / 2) + AccentButton.Scale(26, dpi);
+        TextRenderer.DrawText(g, _section.Description, bodyFont, new Rectangle(shape.X + pad, bodyTop, shape.Width - (2 * pad), shape.Bottom - bodyTop - pad - AccentButton.Scale(24, dpi)), _palette.TextMuted, TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+        if (BadgeVisible)
+        {
+            using var badgeFont = new Font(Theme.UiFontFamily, 8.5F, FontStyle.Bold);
+            Size text = TextRenderer.MeasureText(g, Ui.SectionSoon, badgeFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding);
+            int width = text.Width + AccentButton.Scale(16, dpi);
+            int height = text.Height + AccentButton.Scale(6, dpi);
+            Rectangle pill = new(shape.X + pad, shape.Bottom - pad - height, width, height);
+            RoundedRectangle.Paint(g, pill, height / 2F, _palette.Bg, _palette.Border, 1);
+            TextRenderer.DrawText(g, Ui.SectionSoon, badgeFont, pill, _palette.TextMuted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _clock.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+}
