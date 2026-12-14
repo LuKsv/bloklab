@@ -152,6 +152,17 @@ Czcionki: interfejs `Segoe UI` (strona: `system-ui`, na Windows to ta sama czcio
 ### Zasada nadrzędna: czytelne przewody (D20)
 Na żadnym rysunku, a zwłaszcza w krokach przekształceń, przewód nie leży na innym przewodzie (o innym sygnale) i nie biegnie przez element. Dozwolone jest tylko przecięcie pod kątem prostym. Gdy prosta trasa łamie zasadę, router (`WireRouter`, poprawka `WireSearch`) szuka trasy po siatce: mniej zakrętów, bez przecinania elementów, z najmniejszą liczbą przecięć. Nowy element po kroku nie leży na węźle zaczepowym. Sprawdza to `StepWireOverlapTests` na wszystkich przykładach.
 
+### 9.4 Tokeny tylko Forms (D21)
+Nowy wygląd (UX-003) ma kilka tokenów, których nie ma strona; są w `ThemeLook` i nie podlegają testowi zgodności z `app.css`.
+
+| Token | Do czego | Jasny | Ciemny |
+|---|---|---|---|
+| `GradientFrom` → `GradientTo` | tło ekranów startowych (splash, logowanie, działy), z góry w dół | `#174a8b` → `#1f5fae` | `#0f1822` → `#1d3a63` |
+| `CardHover` | tło karty pod myszą | `#eef3fa` | `#242b34` |
+| `Shadow` | kolor cienia (kanał alfa 48 i 140) | `#101828` | `#000000` |
+
+Promień zaokrąglenia kart i dużych przycisków: 12 px (`RadiusLarge`; pola i chipy dalej 6 px). Poziomy cienia (przesunięcie w dół, rozmycie): 1 = 1 i 3 px (karta), 2 = 2 i 8 px (karta pod myszą), 3 = 4 i 16 px (okno nad ekranem). Skala pisma w punktach: 8,5 · 9,5 · 11 · 14 · 20 · 32. Tekst na gradiencie ma kontrast co najmniej 4,5:1.
+
 ### 9.2 Co ma być identyczne
 - Układ z §1: paleta po lewej, płótno pośrodku, rozwiązanie po prawej, pasek dolny. Te same proporcje i kolejność zakładek.
 - Napisy: te same słowa (stałe w `src/BlokLab.WinForms/Ui.cs` mają te same nazwy co w `src/BlokLab.Web/Ui.cs`; test porównuje wspólne stałe).
