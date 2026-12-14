@@ -759,6 +759,15 @@ public sealed partial class MainForm : Form
 
     private void expressionMenuItem_Click(object? sender, EventArgs e) => ShowExpressionWindow();
 
+    private void welcomeMenuItem_Click(object? sender, EventArgs e) => ShowWelcome();
+
+    /// <summary>Shows the welcome slides again (Pomoc → Powitanie).</summary>
+    public void ShowWelcome()
+    {
+        using var slides = new Help.WelcomeForm(Palette);
+        _ = slides.ShowDialog(this);
+    }
+
     private void shortcutsMenuItem_Click(object? sender, EventArgs e) => ShowShortcutHelp();
 
     /// <summary>Opens the „Skróty klawiszowe” window with the list of <see cref="Shortcuts"/> (Pomoc → Skróty klawiszowe, key „?”).</summary>

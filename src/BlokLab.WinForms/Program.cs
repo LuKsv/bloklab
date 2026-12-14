@@ -71,6 +71,17 @@ internal static class Program
             }
         }
 
+        Help.WelcomeStore welcome = Help.WelcomeStore.ForCurrentUser();
+        if (!measureOnly && welcome.ShouldShow)
+        {
+            // The first start: three short slides, shown once.
+            splash.Finish();
+            using Help.WelcomeForm slides = new(palette);
+            Animation.WindowFade.In(slides);
+            _ = slides.ShowDialog();
+            _ = welcome.MarkShown();
+        }
+
         var mainWindowTime = System.Diagnostics.Stopwatch.StartNew();
         using MainForm form = new(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser(), Files.RecentFilesStore.ForCurrentUser(), Files.AutosaveStore.ForCurrentUser()) { UserName = user };
         mainWindowTime.Stop();
