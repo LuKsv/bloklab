@@ -27,17 +27,18 @@ public class AppIconTests
     }
 
     [Fact]
-    public void LargestImage_LooksLikeTheWebsiteLogo()
+    public void LargestImage_IsTheBrandMark()
     {
         IcoEntry largest = ReadEntries().Single(e => e.Size == 256);
         using var stream = new MemoryStream(largest.Data);
         using var image = new Bitmap(stream);
 
-        // favicon.svg (viewBox 32×32, here ×8): blue rounded square, white block outline across the middle, transparent corners.
+        // BrandMark (design space 32×32, here ×8): blue rounded square, two white blocks joined by a white arrow, transparent corners.
         Assert.Equal(new Size(256, 256), image.Size);
         Assert.Equal(MainFormTests.LogoAccent.ToArgb(), image.GetPixel(128, 24).ToArgb());
-        Assert.Equal(Color.White.ToArgb(), image.GetPixel(128, 80).ToArgb());
-        Assert.Equal(MainFormTests.LogoAccent.ToArgb(), image.GetPixel(128, 128).ToArgb());
+        Assert.Equal(Color.White.ToArgb(), image.GetPixel(64, 128).ToArgb());
+        Assert.Equal(Color.White.ToArgb(), image.GetPixel(192, 128).ToArgb());
+        Assert.Equal(MainFormTests.LogoAccent.ToArgb(), image.GetPixel(128, 200).ToArgb());
         Assert.Equal(0, image.GetPixel(0, 0).A);
     }
 
