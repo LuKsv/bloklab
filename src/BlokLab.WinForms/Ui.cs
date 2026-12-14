@@ -29,6 +29,18 @@ public static class Ui
     public const string StartupReportGoal = "Cel: mniej niż 2 s";
     public const string StartupReportMet = "osiągnięty";
     public const string StartupReportMissed = "nieosiągnięty";
+
+    // „Coś poszło nie tak” window
+    public const string ErrorHeading = "Coś poszło nie tak";
+    public const string ErrorGeneral = "Program napotkał nieoczekiwany problem. Spróbuj powtórzyć ostatnią czynność; jeśli problem wraca, zamknij program i uruchom go jeszcze raz.";
+    public const string ErrorMemory = "Programowi zabrakło pamięci. Zamknij inne programy albo uprość schemat i spróbuj jeszcze raz.";
+    public const string ErrorAccess = "Program nie ma dostępu do pliku lub folderu. Wybierz inne miejsce zapisu albo sprawdź uprawnienia do folderu.";
+    public const string ErrorFile = "Nie udało się odczytać lub zapisać pliku. Sprawdź, czy plik istnieje i czy nie jest otwarty w innym programie.";
+    public const string ErrorLogSaved = "Opis problemu zapisałem w pliku: {0}";
+    public const string ErrorLogFailed = "Nie udało się zapisać opisu problemu w dzienniku.";
+    public const string ErrorOpenFolder = "Otwórz folder dziennika";
+    public const string ErrorContinue = "Pracuj dalej";
+    public const string ErrorExit = "Zamknij program";
     public const string SplashProgress = "Postęp uruchamiania";
 
     /// <summary>Window title when the diagram has a title (as page titles on the website: „X · BlokLab”).</summary>

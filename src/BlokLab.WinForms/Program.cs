@@ -18,6 +18,21 @@ internal static class Program
     {
         // DPI (PerMonitorV2), visual styles and the default font come from the project file.
         ApplicationConfiguration.Initialize();
+        // Errors nobody handles go to the log and to the „Coś poszło nie tak” window; the program never vanishes without a word (UX-010).
+        var errors = new Diagnostics.ErrorHandler(Diagnostics.ErrorLog.ForCurrentUser());
+        errors.Install();
+        try
+        {
+            Run(args);
+        }
+        catch (Exception error)
+        {
+            _ = errors.Handle(error);
+        }
+    }
+
+    private static void Run(string[] args)
+    {
         if (args.Contains(FormulaPreviewArgument, StringComparer.OrdinalIgnoreCase))
         {
             using Form preview = new Formulas.FormulaPreviewForm();
