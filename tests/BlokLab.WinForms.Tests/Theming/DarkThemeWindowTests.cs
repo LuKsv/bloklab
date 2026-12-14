@@ -27,14 +27,14 @@ public class DarkThemeWindowTests
     }
 
     [Fact]
-    public void StartWindow_DisabledTilesUseTheMutedTextColour()
+    public void StartWindow_AnnouncedCardsShowTheBadge()
     {
         using StartForm form = new(Theme.Dark);
 
-        TileButton tile = Assert.IsType<TileButton>(form.TileOf(StartSection.Electrical));
+        BlokLab.WinForms.Controls.SectionCard card = form.TileOf(StartSection.Electrical);
 
-        Assert.False(tile.Enabled);
-        Assert.Equal(Theme.Dark.TextMuted, tile.DisabledTextColor);
+        Assert.False(card.IsAvailable);
+        Assert.True(card.BadgeVisible);
     }
 
     [Fact]

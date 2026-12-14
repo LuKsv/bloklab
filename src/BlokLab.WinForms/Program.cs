@@ -46,6 +46,7 @@ internal static class Program
         IReadOnlyList<Start.StartupStageResult> stages = Start.StartupRunner.Run(Start.StartupLoader.Default(), splash);
         bool measureOnly = args.Contains(StartupTimeArgument, StringComparer.OrdinalIgnoreCase);
         string? user = null;
+        string? openPath = null;
         if (!measureOnly && !args.Contains(SkipStartArgument, StringComparer.OrdinalIgnoreCase))
         {
             // Login or a new account, then the choice of a section (D15); closing either window ends the program.
@@ -61,13 +62,15 @@ internal static class Program
                 user = login.LoggedInLogin;
             }
 
-            using (Start.StartForm start = new(palette))
+            using (Start.StartForm start = new(palette, Start.SectionRegistry.Default(static () => new MainForm()), user, Files.RecentFilesStore.ForCurrentUser().Items))
             {
                 Animation.WindowFade.In(start);
                 if (start.ShowDialog() != DialogResult.OK || start.Chosen != Start.StartSection.Blocks)
                 {
                     return;
                 }
+
+                openPath = start.OpenPath;
             }
         }
 
@@ -84,6 +87,11 @@ internal static class Program
 
         var mainWindowTime = System.Diagnostics.Stopwatch.StartNew();
         using MainForm form = new(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser(), Files.RecentFilesStore.ForCurrentUser(), Files.AutosaveStore.ForCurrentUser()) { UserName = user };
+        if (openPath is not null)
+        {
+            _ = form.OpenFile(openPath);
+        }
+
         mainWindowTime.Stop();
         Start.StartupTimings timings = Start.StartupTimings.ForCurrentUser();
         string report = Start.StartupTimings.Format(stages, mainWindowTime.Elapsed, DateTime.Now);

@@ -17,7 +17,7 @@ public class AccentButton : Button, IThemed
     /// <summary>A button in the accent colour.</summary>
     public AccentButton()
     {
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
         Cursor = Cursors.Hand;
         Size = new Size(120, HeightAt96);
         Font = new Font(Theme.UiFontFamily, 9.5F, FontStyle.Bold);
@@ -121,7 +121,11 @@ public class AccentButton : Button, IThemed
     protected override void OnPaint(PaintEventArgs pevent)
     {
         Graphics g = pevent.Graphics;
-        g.Clear(Parent?.BackColor ?? _palette.Bg);
+        if (BackColor.A == 255)
+        {
+            g.Clear(Parent?.BackColor ?? _palette.Bg);
+        }
+
         AccentState state = State;
         ThemeLook look = ThemeLook.For(_palette);
         float radius = Scale(ThemeLook.RadiusLarge, DeviceDpi);

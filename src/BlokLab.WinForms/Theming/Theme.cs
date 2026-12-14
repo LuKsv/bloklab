@@ -124,6 +124,9 @@ public static class Theme
             case ToolStrip strip:
                 StyleStrip(strip, p);
                 break;
+            case Controls.AccentButton:
+                // It paints itself from the palette (IThemed below); a transparent one lets the gradient behind it show.
+                break;
             case Button button:
                 bool primary = button.FindForm()?.AcceptButton == button;
                 button.FlatStyle = FlatStyle.Flat;

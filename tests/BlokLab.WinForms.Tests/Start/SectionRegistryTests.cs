@@ -54,7 +54,7 @@ public class SectionRegistryTests
         ]);
         using StartForm form = new(Theme.Light, registry);
 
-        Assert.True(form.TileOf(StartSection.Electrical).Enabled);
+        Assert.True(form.TileOf(StartSection.Electrical).IsAvailable);
         form.Choose(StartSection.Electrical);
         Assert.Equal(StartSection.Electrical, form.Chosen);
     }
@@ -64,9 +64,9 @@ public class SectionRegistryTests
     {
         using StartForm form = new(Theme.Light);
 
-        Assert.True(form.TileOf(StartSection.Blocks).Enabled);
-        Assert.False(form.TileOf(StartSection.Electrical).Enabled);
-        Assert.Contains(Ui.SectionSoon, form.TileOf(StartSection.Electrical).Text);
+        Assert.True(form.TileOf(StartSection.Blocks).IsAvailable);
+        Assert.False(form.TileOf(StartSection.Electrical).IsAvailable);
+        Assert.True(form.TileOf(StartSection.Electrical).BadgeVisible);
         form.Choose(StartSection.Electrical);
         Assert.Null(form.Chosen);
     }

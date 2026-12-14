@@ -1,15 +1,22 @@
+using System.ComponentModel;
+using System.Drawing.Drawing2D;
+using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Theming;
 
 namespace BlokLab.WinForms.Start;
 
 /// <summary>
-/// The start screen: the choice of a section (D15). Built in the Visual Studio form designer
-/// (<c>StartForm.Designer.cs</c>); this file holds the behaviour. Only the block diagrams exist so far,
-/// the other sections show „wkrótce” and cannot be opened.
+/// The start screen: the choice of a section (D15, docs/UX.md §10). A gradient background, a greeting, a card for every section of the
+/// <see cref="SectionRegistry"/> and a strip with the last opened files. Built in the Visual Studio form designer
+/// (<c>StartForm.Designer.cs</c>); this file holds the behaviour.
 /// </summary>
 public partial class StartForm : Form
 {
+    /// <summary>How many recent files the strip shows.</summary>
+    public const int RecentShown = 3;
+
     private readonly ThemePalette _palette;
+    private readonly List<string> _recent = [];
 
     /// <summary>A start screen in the colours of the system theme (also what the designer creates).</summary>
     public StartForm()
@@ -25,45 +32,92 @@ public partial class StartForm : Form
 
     /// <summary>A start screen in <paramref name="palette"/> with the sections of <paramref name="sections"/>.</summary>
     public StartForm(ThemePalette palette, SectionRegistry sections)
+        : this(palette, sections, null, [])
+    {
+    }
+
+    /// <summary>A start screen that greets <paramref name="userName"/> and offers <paramref name="recentFiles"/> (only the existing ones, three at most).</summary>
+    public StartForm(ThemePalette palette, SectionRegistry sections, string? userName, IEnumerable<string> recentFiles)
     {
         ArgumentNullException.ThrowIfNull(palette);
         ArgumentNullException.ThrowIfNull(sections);
+        ArgumentNullException.ThrowIfNull(recentFiles);
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
         Sections = sections;
         InitializeComponent();
         _palette = palette;
 
         Icon = AppIcon.Load();
+        int number = 0;
         foreach (ISection section in sections.All)
         {
-            Describe(TileOf(section.Kind), section);
+            number++;
+            SectionCard? card = CardOrNull(section.Kind);
+            if (card is not null)
+            {
+                card.Section = section;
+                card.Number = number;
+            }
         }
 
-        AcceptButton = blocksButton;
+        foreach (StartSection kind in Enum.GetValues<StartSection>())
+        {
+            if (sections.Find(kind) is null && CardOrNull(kind) is { } card)
+            {
+                card.Visible = false;
+            }
+        }
+
+        headingLabel.Text = string.IsNullOrWhiteSpace(userName) ? Ui.SectionsHeading : string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.StartGreetingFormat, userName);
+        _recent.AddRange(recentFiles.Where(File.Exists).Take(RecentShown));
+        FillRecent();
         Theme.Apply(this, palette);
+        ApplyColors();
+        ActiveControl = Cards.FirstOrDefault(card => card.IsAvailable) ?? ActiveControl;
     }
 
-    /// <summary>The sections the tiles come from.</summary>
-    [System.ComponentModel.Browsable(false)]
-    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    /// <summary>The sections the cards come from.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public SectionRegistry Sections { get; }
 
     /// <summary>The section the user chose, or null while none was (the window was closed).</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public StartSection? Chosen { get; private set; }
 
-    /// <summary>The tile of a section, for tests and callers.</summary>
-    public Button TileOf(StartSection section) => section switch
-    {
-        StartSection.Blocks => blocksButton,
-        StartSection.Electrical => electricalButton,
-        StartSection.Mechanical => mechanicalButton,
-        StartSection.Time => timeButton,
-        _ => frequencyButton,
-    };
+    /// <summary>A file the user chose to continue with (the recent files strip or „Kontynuuj”); null when a section was chosen with a card.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string? OpenPath { get; private set; }
 
-    /// <summary>Chooses a section as a click on its tile does.</summary>
+    /// <summary>The recent files shown in the strip, newest first.</summary>
+    [Browsable(false)]
+    public IReadOnlyList<string> RecentFiles => _recent;
+
+    /// <summary>The links of the recent files strip.</summary>
+    [Browsable(false)]
+    public IEnumerable<LinkLabel> RecentLinks => recentPanel.Controls.OfType<LinkLabel>();
+
+    /// <summary>The „Kontynuuj ostatni schemat” button (hidden when there is no recent file).</summary>
+    [Browsable(false)]
+    public Button ContinueButton => continueButton;
+
+    /// <summary>The greeting above the cards.</summary>
+    [Browsable(false)]
+    public string Greeting => headingLabel.Text;
+
+    /// <summary>All the cards in the order of the grid.</summary>
+    [Browsable(false)]
+    public IEnumerable<SectionCard> Cards => tilesPanel.Controls.OfType<SectionCard>();
+
+    /// <summary>The card of a section, for tests and callers.</summary>
+    public SectionCard TileOf(StartSection section) => CardOrNull(section)!;
+
+    /// <summary>Chooses a section as a click on its card does; nothing when the section does not exist or is not available.</summary>
     public void Choose(StartSection section)
     {
-        if (!TileOf(section).Enabled)
+        if (Sections.Find(section) is not { IsAvailable: true })
         {
             return;
         }
@@ -73,38 +127,86 @@ public partial class StartForm : Form
         Close();
     }
 
+    /// <summary>Continues with a file in the block diagrams (the recent files strip and „Kontynuuj”).</summary>
+    public void Continue(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (Sections.Find(StartSection.Blocks) is not { IsAvailable: true })
+        {
+            return;
+        }
+
+        OpenPath = path;
+        Choose(StartSection.Blocks);
+    }
+
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        ThemeLook look = ThemeLook.For(_palette);
+        using var brush = new LinearGradientBrush(ClientRectangle, look.GradientFrom, look.GradientTo, LinearGradientMode.Vertical);
+        e.Graphics.FillRectangle(brush, ClientRectangle);
+    }
+
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
         Theme.Apply(this, _palette);
+        ApplyColors();
     }
 
-    // A tile shows the section from the registry: an available one by its name, an announced one with „wkrótce” and disabled.
-    private void Describe(Button button, ISection section)
+    private SectionCard? CardOrNull(StartSection section) => section switch
     {
-        button.Enabled = section.IsAvailable;
-        if (!section.IsAvailable)
+        StartSection.Blocks => blocksCard,
+        StartSection.Electrical => electricalCard,
+        StartSection.Mechanical => mechanicalCard,
+        StartSection.Time => timeCard,
+        _ => frequencyCard,
+    };
+
+    // The texts on the gradient are light (white in the light theme, the normal text colour in the dark one).
+    private void ApplyColors()
+    {
+        Color onGradient = _palette.IsDark ? _palette.Text : _palette.AccentText;
+        headingLabel.ForeColor = leadLabel.ForeColor = recentLabel.ForeColor = onGradient;
+        foreach (LinkLabel link in RecentLinks)
         {
-            button.Text = string.Format(Ui.SectionComingSoonFormat, section.Title, Ui.SectionSoon);
+            link.LinkColor = link.ActiveLinkColor = link.VisitedLinkColor = link.ForeColor = onGradient;
         }
-
-        toolTip.SetToolTip(button, section.Description);
     }
 
-    private void blocksButton_Click(object? sender, EventArgs e) => Choose(StartSection.Blocks);
-
-    // The tiles of sections that do not exist yet are disabled; this handler is where they will open (later steps).
-    private void sectionButton_Click(object? sender, EventArgs e)
+    private void FillRecent()
     {
-        if (sender is Button button)
+        bool any = _recent.Count > 0;
+        recentLabel.Visible = recentPanel.Visible = continueButton.Visible = any;
+        foreach (string path in _recent)
         {
-            foreach (StartSection section in Enum.GetValues<StartSection>())
+            var link = new LinkLabel
             {
-                if (ReferenceEquals(TileOf(section), button))
-                {
-                    Choose(section);
-                }
-            }
+                Text = Path.GetFileName(path),
+                AutoSize = true,
+                Margin = new Padding(4, 4, 16, 4),
+                Tag = path,
+                AccessibleName = Path.GetFileName(path),
+            };
+            link.LinkClicked += (_, _) => Continue(path);
+            toolTip.SetToolTip(link, path);
+            recentPanel.Controls.Add(link);
+        }
+    }
+
+    private void card_SectionChosen(object? sender, EventArgs e)
+    {
+        if (sender is SectionCard { Section: { } section })
+        {
+            Choose(section.Kind);
+        }
+    }
+
+    private void continueButton_Click(object? sender, EventArgs e)
+    {
+        if (_recent.Count > 0)
+        {
+            Continue(_recent[0]);
         }
     }
 }

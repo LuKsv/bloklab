@@ -29,23 +29,42 @@ namespace BlokLab.WinForms.Start
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            headerPanel = new System.Windows.Forms.Panel();
             headingLabel = new System.Windows.Forms.Label();
             leadLabel = new System.Windows.Forms.Label();
-            tilesPanel = new System.Windows.Forms.TableLayoutPanel();
-            blocksButton = new BlokLab.WinForms.Controls.TileButton();
-            electricalButton = new BlokLab.WinForms.Controls.TileButton();
-            mechanicalButton = new BlokLab.WinForms.Controls.TileButton();
-            timeButton = new BlokLab.WinForms.Controls.TileButton();
-            frequencyButton = new BlokLab.WinForms.Controls.TileButton();
+            tilesPanel = new System.Windows.Forms.FlowLayoutPanel();
+            blocksCard = new BlokLab.WinForms.Controls.SectionCard();
+            electricalCard = new BlokLab.WinForms.Controls.SectionCard();
+            mechanicalCard = new BlokLab.WinForms.Controls.SectionCard();
+            timeCard = new BlokLab.WinForms.Controls.SectionCard();
+            frequencyCard = new BlokLab.WinForms.Controls.SectionCard();
+            bottomPanel = new System.Windows.Forms.Panel();
+            recentLabel = new System.Windows.Forms.Label();
+            recentPanel = new System.Windows.Forms.FlowLayoutPanel();
+            continueButton = new BlokLab.WinForms.Controls.AccentButton();
             toolTip = new System.Windows.Forms.ToolTip(components);
+            headerPanel.SuspendLayout();
             tilesPanel.SuspendLayout();
+            bottomPanel.SuspendLayout();
             SuspendLayout();
+            //
+            // headerPanel
+            //
+            headerPanel.BackColor = System.Drawing.Color.Transparent;
+            headerPanel.Controls.Add(leadLabel);
+            headerPanel.Controls.Add(headingLabel);
+            headerPanel.Dock = System.Windows.Forms.DockStyle.Top;
+            headerPanel.Location = new System.Drawing.Point(0, 0);
+            headerPanel.Name = "headerPanel";
+            headerPanel.Size = new System.Drawing.Size(900, 100);
+            headerPanel.TabIndex = 2;
             //
             // headingLabel
             //
             headingLabel.AutoSize = true;
+            headingLabel.BackColor = System.Drawing.Color.Transparent;
             headingLabel.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            headingLabel.Location = new System.Drawing.Point(24, 20);
+            headingLabel.Location = new System.Drawing.Point(28, 20);
             headingLabel.Name = "headingLabel";
             headingLabel.Size = new System.Drawing.Size(150, 30);
             headingLabel.TabIndex = 0;
@@ -53,110 +72,151 @@ namespace BlokLab.WinForms.Start
             //
             // leadLabel
             //
-            leadLabel.Location = new System.Drawing.Point(26, 62);
+            leadLabel.BackColor = System.Drawing.Color.Transparent;
+            leadLabel.Location = new System.Drawing.Point(30, 58);
             leadLabel.Name = "leadLabel";
-            leadLabel.Size = new System.Drawing.Size(508, 40);
+            leadLabel.Size = new System.Drawing.Size(780, 34);
             leadLabel.TabIndex = 1;
             leadLabel.Text = Ui.SectionsLead;
             //
             // tilesPanel
             //
-            tilesPanel.ColumnCount = 2;
-            tilesPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            tilesPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            tilesPanel.Controls.Add(blocksButton, 0, 0);
-            tilesPanel.Controls.Add(electricalButton, 1, 0);
-            tilesPanel.Controls.Add(mechanicalButton, 0, 1);
-            tilesPanel.Controls.Add(timeButton, 1, 1);
-            tilesPanel.Controls.Add(frequencyButton, 0, 2);
-            tilesPanel.Location = new System.Drawing.Point(24, 112);
+            tilesPanel.AutoScroll = true;
+            tilesPanel.BackColor = System.Drawing.Color.Transparent;
+            tilesPanel.Controls.Add(blocksCard);
+            tilesPanel.Controls.Add(electricalCard);
+            tilesPanel.Controls.Add(mechanicalCard);
+            tilesPanel.Controls.Add(timeCard);
+            tilesPanel.Controls.Add(frequencyCard);
+            tilesPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            tilesPanel.Location = new System.Drawing.Point(0, 100);
             tilesPanel.Name = "tilesPanel";
-            tilesPanel.RowCount = 3;
-            tilesPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.33F));
-            tilesPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.33F));
-            tilesPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.34F));
-            tilesPanel.Size = new System.Drawing.Size(512, 270);
-            tilesPanel.TabIndex = 2;
+            tilesPanel.Padding = new System.Windows.Forms.Padding(16, 0, 8, 0);
+            tilesPanel.Size = new System.Drawing.Size(900, 500);
+            tilesPanel.TabIndex = 0;
             //
-            // blocksButton
+            // blocksCard
             //
-            blocksButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            blocksButton.Margin = new System.Windows.Forms.Padding(4);
-            blocksButton.Name = "blocksButton";
-            blocksButton.TabIndex = 0;
-            blocksButton.Text = Ui.SectionBlocks;
-            blocksButton.UseVisualStyleBackColor = true;
-            blocksButton.Click += blocksButton_Click;
+            blocksCard.Margin = new System.Windows.Forms.Padding(4);
+            blocksCard.Name = "blocksCard";
+            blocksCard.Number = 1;
+            blocksCard.Size = new System.Drawing.Size(260, 230);
+            blocksCard.TabIndex = 0;
+            blocksCard.SectionChosen += card_SectionChosen;
             //
-            // electricalButton
+            // electricalCard
             //
-            electricalButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            electricalButton.Margin = new System.Windows.Forms.Padding(4);
-            electricalButton.Name = "electricalButton";
-            electricalButton.TabIndex = 1;
-            electricalButton.Text = Ui.SectionElectrical;
-            electricalButton.UseVisualStyleBackColor = true;
-            electricalButton.Click += sectionButton_Click;
+            electricalCard.Margin = new System.Windows.Forms.Padding(4);
+            electricalCard.Name = "electricalCard";
+            electricalCard.Number = 2;
+            electricalCard.Size = new System.Drawing.Size(260, 230);
+            electricalCard.TabIndex = 1;
+            electricalCard.SectionChosen += card_SectionChosen;
             //
-            // mechanicalButton
+            // mechanicalCard
             //
-            mechanicalButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            mechanicalButton.Margin = new System.Windows.Forms.Padding(4);
-            mechanicalButton.Name = "mechanicalButton";
-            mechanicalButton.TabIndex = 2;
-            mechanicalButton.Text = Ui.SectionMechanical;
-            mechanicalButton.UseVisualStyleBackColor = true;
-            mechanicalButton.Click += sectionButton_Click;
+            mechanicalCard.Margin = new System.Windows.Forms.Padding(4);
+            mechanicalCard.Name = "mechanicalCard";
+            mechanicalCard.Number = 3;
+            mechanicalCard.Size = new System.Drawing.Size(260, 230);
+            mechanicalCard.TabIndex = 2;
+            mechanicalCard.SectionChosen += card_SectionChosen;
             //
-            // timeButton
+            // timeCard
             //
-            timeButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            timeButton.Margin = new System.Windows.Forms.Padding(4);
-            timeButton.Name = "timeButton";
-            timeButton.TabIndex = 3;
-            timeButton.Text = Ui.SectionTime;
-            timeButton.UseVisualStyleBackColor = true;
-            timeButton.Click += sectionButton_Click;
+            timeCard.Margin = new System.Windows.Forms.Padding(4);
+            timeCard.Name = "timeCard";
+            timeCard.Number = 4;
+            timeCard.Size = new System.Drawing.Size(260, 230);
+            timeCard.TabIndex = 3;
+            timeCard.SectionChosen += card_SectionChosen;
             //
-            // frequencyButton
+            // frequencyCard
             //
-            frequencyButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            frequencyButton.Margin = new System.Windows.Forms.Padding(4);
-            frequencyButton.Name = "frequencyButton";
-            frequencyButton.TabIndex = 4;
-            frequencyButton.Text = Ui.SectionFrequency;
-            frequencyButton.UseVisualStyleBackColor = true;
-            frequencyButton.Click += sectionButton_Click;
+            frequencyCard.Margin = new System.Windows.Forms.Padding(4);
+            frequencyCard.Name = "frequencyCard";
+            frequencyCard.Number = 5;
+            frequencyCard.Size = new System.Drawing.Size(260, 230);
+            frequencyCard.TabIndex = 4;
+            frequencyCard.SectionChosen += card_SectionChosen;
+            //
+            // bottomPanel
+            //
+            bottomPanel.BackColor = System.Drawing.Color.Transparent;
+            bottomPanel.Controls.Add(continueButton);
+            bottomPanel.Controls.Add(recentPanel);
+            bottomPanel.Controls.Add(recentLabel);
+            bottomPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
+            bottomPanel.Location = new System.Drawing.Point(0, 600);
+            bottomPanel.Name = "bottomPanel";
+            bottomPanel.Size = new System.Drawing.Size(900, 100);
+            bottomPanel.TabIndex = 1;
+            //
+            // recentLabel
+            //
+            recentLabel.AutoSize = true;
+            recentLabel.BackColor = System.Drawing.Color.Transparent;
+            recentLabel.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            recentLabel.Location = new System.Drawing.Point(28, 14);
+            recentLabel.Name = "recentLabel";
+            recentLabel.Size = new System.Drawing.Size(110, 17);
+            recentLabel.TabIndex = 0;
+            recentLabel.Text = Ui.StartRecentHeading;
+            //
+            // recentPanel
+            //
+            recentPanel.BackColor = System.Drawing.Color.Transparent;
+            recentPanel.Location = new System.Drawing.Point(24, 38);
+            recentPanel.Name = "recentPanel";
+            recentPanel.Size = new System.Drawing.Size(560, 48);
+            recentPanel.TabIndex = 1;
+            //
+            // continueButton
+            //
+            continueButton.BackColor = System.Drawing.Color.Transparent;
+            continueButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            continueButton.Location = new System.Drawing.Point(640, 30);
+            continueButton.Name = "continueButton";
+            continueButton.Size = new System.Drawing.Size(232, 40);
+            continueButton.TabIndex = 2;
+            continueButton.Text = Ui.StartContinue;
+            continueButton.Click += continueButton_Click;
             //
             // StartForm
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            ClientSize = new System.Drawing.Size(560, 410);
+            ClientSize = new System.Drawing.Size(900, 700);
             Controls.Add(tilesPanel);
-            Controls.Add(leadLabel);
-            Controls.Add(headingLabel);
-            FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
+            Controls.Add(bottomPanel);
+            Controls.Add(headerPanel);
+            MinimumSize = new System.Drawing.Size(580, 520);
             Name = "StartForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             Text = Ui.AppName;
+            headerPanel.ResumeLayout(false);
+            headerPanel.PerformLayout();
             tilesPanel.ResumeLayout(false);
+            bottomPanel.ResumeLayout(false);
+            bottomPanel.PerformLayout();
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
 
+        private System.Windows.Forms.Panel headerPanel;
         private System.Windows.Forms.Label headingLabel;
         private System.Windows.Forms.Label leadLabel;
-        private System.Windows.Forms.TableLayoutPanel tilesPanel;
-        private BlokLab.WinForms.Controls.TileButton blocksButton;
-        private BlokLab.WinForms.Controls.TileButton electricalButton;
-        private BlokLab.WinForms.Controls.TileButton mechanicalButton;
-        private BlokLab.WinForms.Controls.TileButton timeButton;
-        private BlokLab.WinForms.Controls.TileButton frequencyButton;
+        private System.Windows.Forms.FlowLayoutPanel tilesPanel;
+        private BlokLab.WinForms.Controls.SectionCard blocksCard;
+        private BlokLab.WinForms.Controls.SectionCard electricalCard;
+        private BlokLab.WinForms.Controls.SectionCard mechanicalCard;
+        private BlokLab.WinForms.Controls.SectionCard timeCard;
+        private BlokLab.WinForms.Controls.SectionCard frequencyCard;
+        private System.Windows.Forms.Panel bottomPanel;
+        private System.Windows.Forms.Label recentLabel;
+        private System.Windows.Forms.FlowLayoutPanel recentPanel;
+        private BlokLab.WinForms.Controls.AccentButton continueButton;
         private System.Windows.Forms.ToolTip toolTip;
     }
 }

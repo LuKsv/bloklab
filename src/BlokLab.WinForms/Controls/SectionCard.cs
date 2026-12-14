@@ -34,9 +34,10 @@ public class SectionCard : Control, IThemed
         ArgumentNullException.ThrowIfNull(animationsEnabled);
         _animator = new Animator(animationsEnabled);
         _clock = new AnimationClock(_animator);
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable | ControlStyles.StandardClick, true);
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable | ControlStyles.StandardClick | ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
         TabStop = true;
-        Size = new Size(260, 190);
+        Size = new Size(260, 230);
         AccessibleRole = AccessibleRole.PushButton;
     }
 
@@ -174,7 +175,11 @@ public class SectionCard : Control, IThemed
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
-        g.Clear(Parent?.BackColor ?? _palette.Bg);
+        if (BackColor.A == 255)
+        {
+            g.Clear(Parent?.BackColor ?? _palette.Bg);
+        }
+
         ThemeLook look = ThemeLook.For(_palette);
         bool available = IsAvailable;
         int dpi = DeviceDpi;

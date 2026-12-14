@@ -61,6 +61,9 @@ public static class Ui
     public const string SectionsHeading = "Wybierz dział";
     public const string SectionsLead = "BlokLab zbiera narzędzia do automatyki w działach. Zacznij od schematów blokowych.";
     public const string SectionComingSoonFormat = "{0} ({1})";
+    public const string StartGreetingFormat = "Cześć, {0}";
+    public const string StartRecentHeading = "Ostatnio otwarte";
+    public const string StartContinue = "Kontynuuj ostatni schemat";
 
     // Local accounts (D15)
     public const string AccountLoginLength = "Login ma mieć od 3 do 32 znaków.";
