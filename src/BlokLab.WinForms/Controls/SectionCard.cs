@@ -21,6 +21,7 @@ public class SectionCard : Control, IThemed
     private int _number;
     private bool _hover;
     private double _lift;
+    private bool? _highContrast;
 
     /// <summary>A card that animates while the program's animation policy allows it.</summary>
     public SectionCard()
@@ -54,7 +55,7 @@ public class SectionCard : Control, IThemed
         {
             _section = value;
             AccessibleName = value?.Title;
-            AccessibleDescription = value is null ? null : value.IsAvailable ? value.Description : $"{value.Description} ({Ui.SectionSoon})";
+            UpdateAccessibleDescription();
             Cursor = value is { IsAvailable: true } ? Cursors.Hand : Cursors.Default;
             Invalidate();
         }
@@ -69,9 +70,15 @@ public class SectionCard : Control, IThemed
         {
             ArgumentOutOfRangeException.ThrowIfNegative(value);
             _number = value;
+            UpdateAccessibleDescription();
             Invalidate();
         }
     }
+
+    /// <summary>Draw with the Windows high-contrast colours (a plain frame and system colours); follows the system setting unless set.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool HighContrast { get => _highContrast ?? SystemInformation.HighContrast; set { _highContrast = value; Invalidate(); } }
 
     /// <summary>Whether the section can be opened.</summary>
     [Browsable(false)]
@@ -112,7 +119,7 @@ public class SectionCard : Control, IThemed
         Invalidate();
     }
 
-    protected override bool IsInputKey(Keys keyData) => keyData is Keys.Enter or Keys.Space || base.IsInputKey(keyData);
+    protected override bool IsInputKey(Keys keyData) => keyData is Keys.Enter or Keys.Space or Keys.Left or Keys.Right or Keys.Up or Keys.Down || base.IsInputKey(keyData);
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -157,6 +164,30 @@ public class SectionCard : Control, IThemed
         Invalidate();
     }
 
+    // The colours of Windows high-contrast mode: window colours, a text-coloured frame, grey for what is not available.
+    private static ThemePalette HighContrastPalette() => Theme.Light with
+    {
+        Bg = SystemColors.Window,
+        Surface = SystemColors.Window,
+        Text = SystemColors.WindowText,
+        TextMuted = SystemColors.GrayText,
+        Border = SystemColors.WindowText,
+        Accent = SystemColors.Highlight,
+        Focus = SystemColors.Highlight,
+    };
+
+    private void UpdateAccessibleDescription()
+    {
+        if (_section is null)
+        {
+            AccessibleDescription = null;
+            return;
+        }
+
+        string text = _section.IsAvailable ? _section.Description : $"{_section.Description} ({Ui.SectionSoon})";
+        AccessibleDescription = _number > 0 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.SectionShortcutFormat, text, _number) : text;
+    }
+
     private void MoveTo(double target)
     {
         _move?.Cancel();
@@ -180,7 +211,9 @@ public class SectionCard : Control, IThemed
             g.Clear(Parent?.BackColor ?? _palette.Bg);
         }
 
-        ThemeLook look = ThemeLook.For(_palette);
+        bool contrast = HighContrast;
+        ThemePalette p = contrast ? HighContrastPalette() : _palette;
+        ThemeLook look = ThemeLook.For(p);
         bool available = IsAvailable;
         int dpi = DeviceDpi;
         int room = CardPanel.RoomAt(dpi, 2);
@@ -189,13 +222,17 @@ public class SectionCard : Control, IThemed
         shape.Offset(0, -rise);
         float radius = AccentButton.Scale(ThemeLook.RadiusLarge, dpi);
         (int offset, int blur) = ThemeLook.Elevation(_lift > 0.5 ? 2 : 1);
-        ShadowPainter.Paint(g, shape, radius, look.Shadow, AccentButton.Scale(offset, dpi) + rise, Math.Min(room, AccentButton.Scale(blur, dpi)));
+        if (!contrast)
+        {
+            ShadowPainter.Paint(g, shape, radius, look.Shadow, AccentButton.Scale(offset, dpi) + rise, Math.Min(room, AccentButton.Scale(blur, dpi)));
+        }
+
         bool ring = Focused && ShowFocusCues;
-        Color fill = _hover && available ? look.CardHover : _palette.Surface;
-        RoundedRectangle.Paint(g, shape, radius, fill, ring ? _palette.Focus : _palette.Border, AccentButton.Scale(ring ? 2 : 1, dpi));
+        Color fill = _hover && available ? look.CardHover : p.Surface;
+        RoundedRectangle.Paint(g, shape, radius, fill, ring ? p.Focus : p.Border, AccentButton.Scale(ring || contrast ? 2 : 1, dpi));
 
         int pad = AccentButton.Scale(16, dpi);
-        Color ink = available ? _palette.Accent : _palette.TextMuted;
+        Color ink = available ? p.Accent : p.TextMuted;
         int icon = AccentButton.Scale(40, dpi);
         if (_section is not null)
         {
@@ -206,7 +243,7 @@ public class SectionCard : Control, IThemed
         if (_number > 0)
         {
             using var small = new Font(Theme.UiFontFamily, 8.5F, FontStyle.Bold);
-            TextRenderer.DrawText(g, _number.ToString(System.Globalization.CultureInfo.InvariantCulture), small, new Rectangle(shape.Right - pad - icon, shape.Y + pad, icon, icon / 2), _palette.TextMuted, TextFormatFlags.Right | TextFormatFlags.Top);
+            TextRenderer.DrawText(g, _number.ToString(System.Globalization.CultureInfo.InvariantCulture), small, new Rectangle(shape.Right - pad - icon, shape.Y + pad, icon, icon / 2), p.TextMuted, TextFormatFlags.Right | TextFormatFlags.Top);
         }
 
         using var titleFont = new Font(Theme.UiFontFamily, 11F, FontStyle.Bold);
@@ -216,9 +253,9 @@ public class SectionCard : Control, IThemed
             return;
         }
 
-        TextRenderer.DrawText(g, _section.Title, titleFont, new Rectangle(shape.X + pad, shape.Y + pad + icon + (pad / 2), shape.Width - (2 * pad), AccentButton.Scale(24, dpi)), available ? _palette.Text : _palette.TextMuted, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+        TextRenderer.DrawText(g, _section.Title, titleFont, new Rectangle(shape.X + pad, shape.Y + pad + icon + (pad / 2), shape.Width - (2 * pad), AccentButton.Scale(24, dpi)), available ? p.Text : p.TextMuted, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         int bodyTop = shape.Y + pad + icon + (pad / 2) + AccentButton.Scale(26, dpi);
-        TextRenderer.DrawText(g, _section.Description, bodyFont, new Rectangle(shape.X + pad, bodyTop, shape.Width - (2 * pad), shape.Bottom - bodyTop - pad - AccentButton.Scale(24, dpi)), _palette.TextMuted, TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+        TextRenderer.DrawText(g, _section.Description, bodyFont, new Rectangle(shape.X + pad, bodyTop, shape.Width - (2 * pad), shape.Bottom - bodyTop - pad - AccentButton.Scale(24, dpi)), p.TextMuted, TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         if (BadgeVisible)
         {
             using var badgeFont = new Font(Theme.UiFontFamily, 8.5F, FontStyle.Bold);
@@ -226,8 +263,8 @@ public class SectionCard : Control, IThemed
             int width = text.Width + AccentButton.Scale(16, dpi);
             int height = text.Height + AccentButton.Scale(6, dpi);
             Rectangle pill = new(shape.X + pad, shape.Bottom - pad - height, width, height);
-            RoundedRectangle.Paint(g, pill, height / 2F, _palette.Bg, _palette.Border, 1);
-            TextRenderer.DrawText(g, Ui.SectionSoon, badgeFont, pill, _palette.TextMuted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            RoundedRectangle.Paint(g, pill, height / 2F, p.Bg, p.Border, 1);
+            TextRenderer.DrawText(g, Ui.SectionSoon, badgeFont, pill, p.TextMuted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
     }
 

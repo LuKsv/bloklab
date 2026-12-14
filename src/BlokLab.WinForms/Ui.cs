@@ -64,6 +64,7 @@ public static class Ui
     public const string StartGreetingFormat = "Cześć, {0}";
     public const string StartRecentHeading = "Ostatnio otwarte";
     public const string StartContinue = "Kontynuuj ostatni schemat";
+    public const string SectionShortcutFormat = "{0} Skrót: {1}.";
 
     // Local accounts (D15)
     public const string AccountLoginLength = "Login ma mieć od 3 do 32 znaków.";

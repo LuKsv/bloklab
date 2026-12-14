@@ -159,4 +159,109 @@ public sealed class StartFormTests : IDisposable
         Assert.True(form.Width >= form.MinimumSize.Width);
         Assert.True(form.Cards.All(card => card.Width <= form.ClientSize.Width));
     }
+
+    private static SectionRegistry AllAvailable() => new(
+        Enum.GetValues<StartSection>().Select(kind => (ISection)new Section(kind.ToString().ToLowerInvariant(), kind.ToString(), "opis", kind, () => new Form())));
+
+    [Fact]
+    public void Digits_ChooseTheCardWithThatNumber()
+    {
+        using StartForm form = new(Theme.Light, AllAvailable(), "Ola", []);
+        form.Show();
+
+        Assert.True(form.HandleKey(Keys.D3));
+
+        Assert.Equal(StartSection.Mechanical, form.Chosen);
+        Assert.Equal(DialogResult.OK, form.DialogResult);
+    }
+
+    [Fact]
+    public void ADigitOfAnUnavailableSection_ChoosesNothing_AndOneWithNoCardIsNotUsed()
+    {
+        using StartForm form = new(Theme.Light);
+        form.Show();
+
+        Assert.True(form.HandleKey(Keys.D2));
+        Assert.Null(form.Chosen);
+        Assert.False(form.HandleKey(Keys.D9));
+        Assert.False(form.HandleKey(Keys.A));
+    }
+
+    [Fact]
+    public void Arrows_MoveTheFocusBetweenTheCards()
+    {
+        using StartForm form = new(Theme.Light, AllAvailable(), "Ola", []);
+        form.Show();
+        form.TileOf(StartSection.Blocks).Focus();
+
+        form.HandleKey(Keys.Right);
+        Assert.True(form.TileOf(StartSection.Electrical).Focused);
+        form.HandleKey(Keys.Right);
+        form.HandleKey(Keys.Left);
+        Assert.True(form.TileOf(StartSection.Electrical).Focused);
+        form.HandleKey(Keys.Left);
+        form.HandleKey(Keys.Left);
+        Assert.True(form.TileOf(StartSection.Blocks).Focused);
+    }
+
+    [Fact]
+    public void DownAndUp_GoToTheCardInTheNextRow_WhenTheCardsAreInTwoRows()
+    {
+        using StartForm form = new(Theme.Light, AllAvailable(), "Ola", []);
+        form.Show();
+        form.ClientSize = new Size(900, 700);
+        form.TileOf(StartSection.Blocks).Focus();
+
+        form.HandleKey(Keys.Down);
+
+        Assert.True(form.TileOf(StartSection.Time).Focused || form.TileOf(StartSection.Mechanical).Focused || form.TileOf(StartSection.Electrical).Focused);
+        Assert.False(form.TileOf(StartSection.Blocks).Focused);
+        form.HandleKey(Keys.Up);
+        Assert.True(form.TileOf(StartSection.Blocks).Focused);
+    }
+
+    [Fact]
+    public void Escape_ClosesTheWindow_WithoutAChoice()
+    {
+        using StartForm form = new(Theme.Light);
+        form.Show();
+
+        Assert.True(form.HandleKey(Keys.Escape));
+
+        Assert.Null(form.Chosen);
+        Assert.Equal(DialogResult.Cancel, form.DialogResult);
+    }
+
+    [Fact]
+    public void EveryCard_HasANameAndADescriptionWithItsShortcut_ForScreenReaders()
+    {
+        using StartForm form = new(Theme.Light);
+
+        foreach (BlokLab.WinForms.Controls.SectionCard card in form.Cards)
+        {
+            Assert.Equal(card.Section!.Title, card.AccessibleName);
+            Assert.Contains(card.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), card.AccessibleDescription);
+            Assert.Contains(card.Section.Description, card.AccessibleDescription);
+        }
+
+        Assert.Contains(Ui.SectionSoon, form.TileOf(StartSection.Time).AccessibleDescription);
+    }
+
+    [Fact]
+    public void HighContrast_DrawsWithSystemColours_AndAFrame()
+    {
+        using StartForm form = new(Theme.Light);
+        BlokLab.WinForms.Controls.SectionCard card = form.TileOf(StartSection.Blocks);
+        card.Size = new Size(260, 230);
+        using var normal = new Bitmap(260, 230);
+        card.DrawToBitmap(normal, new Rectangle(0, 0, 260, 230));
+
+        card.HighContrast = true;
+        using var contrast = new Bitmap(260, 230);
+        card.DrawToBitmap(contrast, new Rectangle(0, 0, 260, 230));
+
+        bool differs = Enumerable.Range(0, 230).Any(y => Enumerable.Range(0, 260).Any(x => normal.GetPixel(x, y) != contrast.GetPixel(x, y)));
+        Assert.True(differs);
+        Assert.Contains(SystemColors.WindowText.ToArgb(), Enumerable.Range(0, 260).Select(x => contrast.GetPixel(x, 115).ToArgb()));
+    }
 }

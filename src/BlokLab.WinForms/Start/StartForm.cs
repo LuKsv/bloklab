@@ -43,6 +43,7 @@ public partial class StartForm : Form
         ArgumentNullException.ThrowIfNull(sections);
         ArgumentNullException.ThrowIfNull(recentFiles);
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
+        KeyPreview = true;
         Sections = sections;
         InitializeComponent();
         _palette = palette;
@@ -152,6 +153,80 @@ public partial class StartForm : Form
         base.OnHandleCreated(e);
         Theme.Apply(this, _palette);
         ApplyColors();
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (HandleKey(e.KeyCode))
+        {
+            e.Handled = e.SuppressKeyPress = true;
+        }
+    }
+
+    /// <summary>Reacts to a key of the start screen: arrows move between the cards, 1–5 choose the card with that number, Esc closes; true when the key was used.</summary>
+    public bool HandleKey(Keys key)
+    {
+        switch (key)
+        {
+            case Keys.Escape:
+                DialogResult = DialogResult.Cancel;
+                Close();
+                return true;
+            case Keys.Left or Keys.Right or Keys.Up or Keys.Down:
+                SectionCard? next = Neighbour(key);
+                if (next is not null)
+                {
+                    next.Focus();
+                }
+
+                return true;
+            case >= Keys.D1 and <= Keys.D9:
+                return ChooseNumber(key - Keys.D0);
+            case >= Keys.NumPad1 and <= Keys.NumPad9:
+                return ChooseNumber(key - Keys.NumPad0);
+            default:
+                return false;
+        }
+    }
+
+    private bool ChooseNumber(int number)
+    {
+        SectionCard? card = Cards.FirstOrDefault(item => item.Visible && item.Number == number);
+        if (card is null)
+        {
+            return false;
+        }
+
+        _ = card.TryChoose();
+        return true;
+    }
+
+    // The card to the left or right in the order of the grid; above or below the one nearest in the column.
+    private SectionCard? Neighbour(Keys key)
+    {
+        SectionCard[] cards = [.. Cards.Where(card => card.Visible)];
+        SectionCard? current = cards.FirstOrDefault(card => card.ContainsFocus) ?? cards.FirstOrDefault();
+        if (current is null)
+        {
+            return null;
+        }
+
+        int index = Array.IndexOf(cards, current);
+        switch (key)
+        {
+            case Keys.Left:
+                return index > 0 ? cards[index - 1] : current;
+            case Keys.Right:
+                return index < cards.Length - 1 ? cards[index + 1] : current;
+            default:
+                int direction = key == Keys.Down ? 1 : -1;
+                return cards
+                    .Where(card => Math.Sign(card.Top - current.Top) == direction)
+                    .OrderBy(card => Math.Abs(card.Top - current.Top))
+                    .ThenBy(card => Math.Abs(card.Left - current.Left))
+                    .FirstOrDefault() ?? current;
+        }
     }
 
     private SectionCard? CardOrNull(StartSection section) => section switch

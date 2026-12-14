@@ -55,7 +55,7 @@ public class SectionCardTests
         using SectionCard card = Card(Available);
 
         Assert.Equal("Schematy blokowe", card.AccessibleName);
-        Assert.Equal("Opis", card.AccessibleDescription);
+        Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.SectionShortcutFormat, "Opis", 1), card.AccessibleDescription);
         Assert.True(card.TabStop);
     }
 
