@@ -68,7 +68,15 @@ public sealed partial class FormulaPreviewForm : Form
         card.Controls.Add(new Label { Text = Ui.PreviewCardTitle, AutoSize = true, Font = new Font(Theme.UiFontFamily, 11F, FontStyle.Bold), Location = card.DisplayRectangle.Location });
         card.Controls.Add(new Label { Text = Ui.PreviewCardText, AutoSize = false, Size = new Size(260, 40), Location = new Point(card.DisplayRectangle.X, card.DisplayRectangle.Y + 28) });
         row.Controls.Add(card);
+        FlowLayoutPanel icons = new() { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = false };
+        Color ink = Theme.SystemPrefersDark() ? Theme.Dark.Text : Theme.Light.Text;
+        foreach (Start.StartSection section in Enum.GetValues<Start.StartSection>())
+        {
+            icons.Controls.Add(new PictureBox { Image = Icons.SectionIcons.Render(section, 64, ink), SizeMode = PictureBoxSizeMode.AutoSize, Margin = new Padding(8) });
+        }
+
         list.Controls.Add(row);
+        list.Controls.Add(icons);
     }
 
     /// <summary>The steps of the Cramer solution of <see cref="Ui.FormulaPreviewScript"/>.</summary>
