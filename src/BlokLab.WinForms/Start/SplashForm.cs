@@ -14,8 +14,11 @@ public partial class SplashForm : Form
 {
     private readonly ThemePalette _palette;
     private readonly Animator _animator;
+    private readonly Func<bool> _animationsEnabled;
     private readonly AnimationClock _clock;
     private AnimationHandle? _move;
+    private readonly System.Diagnostics.Stopwatch _visible = new();
+    private bool _skip;
 
     /// <summary>A splash screen in the colours of the system theme (also what the designer creates).</summary>
     public SplashForm()
@@ -23,12 +26,20 @@ public partial class SplashForm : Form
     {
     }
 
-    /// <summary>A splash screen in <paramref name="palette"/>.</summary>
+    /// <summary>A splash screen in <paramref name="palette"/>, animating while the policy of the program allows it.</summary>
     public SplashForm(ThemePalette palette)
+        : this(palette, () => AnimationPolicy.Enabled)
+    {
+    }
+
+    /// <summary>A splash screen in <paramref name="palette"/> that animates only while <paramref name="animationsEnabled"/> returns true.</summary>
+    public SplashForm(ThemePalette palette, Func<bool> animationsEnabled)
     {
         ArgumentNullException.ThrowIfNull(palette);
+        ArgumentNullException.ThrowIfNull(animationsEnabled);
         _palette = palette;
-        _animator = Animator.Shared;
+        _animationsEnabled = animationsEnabled;
+        _animator = new Animator(animationsEnabled);
         _clock = new AnimationClock(_animator);
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
         InitializeComponent();
@@ -44,6 +55,38 @@ public partial class SplashForm : Form
         versionLabel.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.SplashVersion, VersionText());
         statusLabel.Text = Ui.SplashStarting;
         AccessibleName = Ui.AppName;
+        KeyPreview = true;
+    }
+
+    /// <summary>The shortest time the splash stays on the screen, so that it does not just flash (700 ms); a key or a click skips the rest.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public TimeSpan MinimumTime { get; set; } = TimeSpan.FromMilliseconds(700);
+
+    /// <summary>Whether the user skipped the rest of the minimum time.</summary>
+    public bool Skipped => _skip;
+
+    /// <summary>Skips what is left of <see cref="MinimumTime"/> (a key press or a click does this).</summary>
+    public void Skip() => _skip = true;
+
+    protected override void OnVisibleChanged(EventArgs e)
+    {
+        base.OnVisibleChanged(e);
+        if (Visible)
+        {
+            _visible.Restart();
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        Skip();
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        Skip();
     }
 
     /// <summary>What the status line says now.</summary>
@@ -91,7 +134,10 @@ public partial class SplashForm : Form
         Update();
     }
 
-    /// <summary>Closes the splash screen.</summary>
+    /// <summary>
+    /// Closes the splash screen: waits until it has been visible for <see cref="MinimumTime"/> (unless skipped), then fades out.
+    /// Returns when the window is closed.
+    /// </summary>
     public void Finish()
     {
         if (IsDisposed)
@@ -101,7 +147,27 @@ public partial class SplashForm : Form
 
         _move?.Cancel();
         progressBar.Value = Target;
-        Close();
+        while (!_skip && _visible.IsRunning && _visible.Elapsed < MinimumTime && !IsDisposed)
+        {
+            Application.DoEvents();
+            Thread.Sleep(10);
+        }
+
+        bool closed = false;
+        WindowFade.Out(this, _animationsEnabled, () =>
+        {
+            if (!IsDisposed)
+            {
+                Close();
+            }
+
+            closed = true;
+        });
+        while (!closed)
+        {
+            Application.DoEvents();
+            Thread.Sleep(5);
+        }
     }
 
     protected override void OnPaintBackground(PaintEventArgs e)

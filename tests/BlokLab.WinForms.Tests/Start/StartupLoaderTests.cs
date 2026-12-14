@@ -89,13 +89,9 @@ public class StartupLoaderTests
     [Fact]
     public void Runner_RunsTheStagesOffTheUiThread_AndTheSplashEndsFull()
     {
-        bool before = AnimationPolicy.ProgramEnabled;
-        try
-        {
-            AnimationPolicy.ProgramEnabled = false;
             int uiThread = Environment.CurrentManagedThreadId;
             int stageThread = -1;
-            using var splash = new SplashForm(Theme.Light);
+            using var splash = new SplashForm(Theme.Light, () => false);
             StartupLoader loader = Of(
                 new StartupStage("one", () => stageThread = Environment.CurrentManagedThreadId),
                 new StartupStage("two", () => { }));
@@ -107,11 +103,6 @@ public class StartupLoaderTests
             Assert.Equal(1, splash.Target);
             Assert.Equal(1, splash.Progress, 6);
             Assert.Equal(Ui.SplashReady, splash.Status);
-        }
-        finally
-        {
-            AnimationPolicy.ProgramEnabled = before;
-        }
     }
 
 }

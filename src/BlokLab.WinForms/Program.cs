@@ -33,6 +33,7 @@ internal static class Program
             splash.Finish();
             using (Accounts.LoginForm login = new(Accounts.AccountStore.ForCurrentUser(), palette))
             {
+                Animation.WindowFade.In(login);
                 if (login.ShowDialog() != DialogResult.OK)
                 {
                     return;
@@ -43,6 +44,7 @@ internal static class Program
 
             using (Start.StartForm start = new(palette))
             {
+                Animation.WindowFade.In(start);
                 if (start.ShowDialog() != DialogResult.OK || start.Chosen != Start.StartSection.Blocks)
                 {
                     return;
@@ -52,6 +54,7 @@ internal static class Program
 
         using MainForm form = new(Theme.SystemPrefersDark, Settings.WindowSettingsStore.ForCurrentUser(), Files.RecentFilesStore.ForCurrentUser(), Files.AutosaveStore.ForCurrentUser()) { UserName = user };
         form.ConfirmUnsaved = form.AskAboutUnsavedChanges;
+        Animation.WindowFade.In(form);
         splash.Finish();
         Application.Run(form);
     }

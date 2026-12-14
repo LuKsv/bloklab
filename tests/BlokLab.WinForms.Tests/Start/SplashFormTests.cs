@@ -31,11 +31,7 @@ public class SplashFormTests
     [Fact]
     public void Report_UpdatesTheStatusLineAndTheTarget_AndTheBarFollowsAtOnceWithoutAnimations()
     {
-        bool before = AnimationPolicy.ProgramEnabled;
-        try
-        {
-            AnimationPolicy.ProgramEnabled = false;
-            using var splash = new SplashForm(Theme.Light);
+            using var splash = new SplashForm(Theme.Light, () => false);
 
             splash.Report(0.4, "Wczytuję silnik algebry…");
 
@@ -47,17 +43,12 @@ public class SplashFormTests
 
             Assert.Equal(1, splash.Target);
             Assert.Equal(1, splash.Progress, 6);
-        }
-        finally
-        {
-            AnimationPolicy.ProgramEnabled = before;
-        }
     }
 
     [Fact]
     public void Finish_ClosesTheWindow_AndCanBeCalledTwice()
     {
-        var splash = new SplashForm(Theme.Light);
+        var splash = new SplashForm(Theme.Light, () => false) { MinimumTime = TimeSpan.Zero };
         splash.Show();
         bool closed = false;
         splash.FormClosed += (_, _) => closed = true;
@@ -144,4 +135,93 @@ public class SplashFormTests
     }
 
     private static double Distance(Color a, Color b) => Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B);
+}
+
+public class SplashTransitionTests
+{
+    private sealed class Probe(ThemePalette palette) : SplashForm(palette, () => false)
+    {
+        public void Press() => OnKeyDown(new KeyEventArgs(Keys.Space));
+    }
+
+    [Fact]
+    public void MinimumTime_IsSevenHundredMilliseconds()
+    {
+        using var splash = new SplashForm(Theme.Light);
+
+        Assert.Equal(TimeSpan.FromMilliseconds(700), splash.MinimumTime);
+    }
+
+    [Fact]
+    public void Finish_WaitsForTheMinimumTime()
+    {
+            var splash = new SplashForm(Theme.Light, () => false) { MinimumTime = TimeSpan.FromMilliseconds(300) };
+            splash.Show();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+
+            splash.Finish();
+
+            Assert.True(watch.ElapsedMilliseconds >= 250, $"{watch.ElapsedMilliseconds} ms");
+            Assert.True(splash.IsDisposed);
+    }
+
+    [Fact]
+    public void AKeyPress_SkipsTheWaiting()
+    {
+            var splash = new Probe(Theme.Light) { MinimumTime = TimeSpan.FromSeconds(30) };
+            splash.Show();
+            splash.Press();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+
+            splash.Finish();
+
+            Assert.True(splash.Skipped);
+            Assert.True(watch.ElapsedMilliseconds < 5000);
+    }
+
+    [Fact]
+    public void Finish_ClosingTheSplash_DoesNotEndTheProgram()
+    {
+            var splash = new SplashForm(Theme.Light, () => false) { MinimumTime = TimeSpan.Zero };
+            splash.Show();
+            using var next = new Form();
+            next.Show();
+
+            splash.Finish();
+
+            Assert.True(next.Visible);
+            Assert.False(next.IsDisposed);
+    }
+
+    [Fact]
+    public void WindowFade_StartsTransparentAndEndsOpaque_WhenAnimating()
+    {
+            using var form = new Form();
+            double atLoad = -1;
+            WindowFade.In(form, () => true);
+            form.Load += (_, _) => atLoad = form.Opacity;
+            form.Show();
+            for (int i = 0; i < 80 && form.Opacity < 1; i++)
+            {
+                Application.DoEvents();
+                Thread.Sleep(10);
+            }
+
+            Assert.Equal(0, atLoad);
+            Assert.Equal(1, form.Opacity, 3);
+    }
+
+    [Fact]
+    public void WindowFade_WithoutAnimations_ChangesNothing()
+    {
+            using var form = new Form();
+            WindowFade.In(form, () => false);
+            bool done = false;
+
+            form.Show();
+            WindowFade.Out(form, () => false, () => done = true);
+
+            Assert.Equal(1, form.Opacity);
+            Assert.True(done);
+    }
 }
