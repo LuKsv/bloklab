@@ -39,6 +39,6 @@ Kod: `BlokLab.Algebra` (bez `double` w części dokładnej). Dokumenty: docs/MAT
   Zrób: wyświetlanie liczb z √ w postaci szkolnej: 1/√2 → √2/2, (1 + √2)/(2 − √2) uproszczone, ułamek z minusem przed kreską, współczynniki 1 i −1 pomijane przy funkcjach (e^(−t), nie 1·e^(−1·t)).
   Gotowe, gdy: testy formatowania 20 przypadków.
 
-- [ ] **LAL-010** Testy własności liczb dokładnych — M14 — po: LAL-005
+- [x] **LAL-010** Testy własności liczb dokładnych — M14 — po: LAL-005
   Zrób: testy losowe (ziarno): pierwiastki trójmianu spełniają równanie dokładnie, rozkład mnoży się z powrotem do wielomianu, wartość funkcji w surdzie zgadza się z przybliżeniem double z dokładnością 1e−12.
   Gotowe, gdy: 2000 przypadków zielonych, przy błędzie wypisane ziarno i najmniejszy przypadek.
