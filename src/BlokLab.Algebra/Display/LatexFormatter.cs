@@ -99,6 +99,17 @@ public static class LatexFormatter
         MathNode.Text t => new($@"\text{{{EscapeText(t.Value)}}}", Level.Loose),
         MathNode.Row r => Joined(r.Items, " "),
         MathNode.Matrix m => WriteMatrix(m),
+        MathNode.Root r => WriteRoot(r),
+        MathNode.Function f => WriteFunction(f),
+        MathNode.Derivative d => WriteDerivative(d),
+        MathNode.Evaluated e => WriteEvaluated(e),
+        MathNode.OneSided o => new($"{Wrapped(o.Value, Level.Atom).Text}^{{{(o.FromRight ? "+" : "-")}}}", Level.Power),
+        MathNode.Step s => new($@"1{Parenthesized(Write(s.Argument)).Text}", Level.Atom),
+        MathNode.Delta d => new($@"\delta{Parenthesized(Write(d.Argument)).Text}", Level.Atom),
+        MathNode.Highlight h => WriteHighlight(h),
+        MathNode.Cancel c => WriteCancel(c),
+        MathNode.Limit l => WriteLimit(l),
+        MathNode.Boxed b => WriteBoxed(b),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
 
@@ -159,6 +170,88 @@ public static class LatexFormatter
         }
 
         return new(text.ToString(), Level.Product, tall);
+    }
+
+    private static Piece WriteRoot(MathNode.Root root)
+    {
+        Piece radicand = Write(root.Radicand);
+        string index = root.Index is null ? "" : $"[{Write(root.Index).Text}]";
+        return new($@"\sqrt{index}{{{radicand.Text}}}", Level.Atom, radicand.Tall);
+    }
+
+    private static string FunctionName(string name) => name switch
+    {
+        FormulaWords.Laplace => @"\mathcal{L}",
+        FormulaWords.InverseLaplace => @"\mathcal{L}^{-1}",
+        "sin" or "cos" or "sinh" or "cosh" or "exp" => @"\" + name,
+        _ => $@"\operatorname{{{EscapeText(name)}}}",
+    };
+
+    private static Piece WriteFunction(MathNode.Function function)
+    {
+        string name = FunctionName(function.Name);
+        Piece argument = Write(function.Argument);
+        return function.Brackets switch
+        {
+            FunctionBrackets.Round => new(name + Parenthesized(argument).Text, Level.Atom, argument.Tall),
+            FunctionBrackets.Curly => new(argument.Tall ? $@"{name}\left\{{{argument.Text}\right\}}" : $@"{name}\{{{argument.Text}\}}", Level.Atom, argument.Tall),
+            _ => new($"{name} {Wrapped(function.Argument, Level.Power).Text}", Level.Product, argument.Tall),
+        };
+    }
+
+    private static Piece WriteDerivative(MathNode.Derivative derivative)
+    {
+        Piece subject = Wrapped(derivative.Subject, Level.Atom);
+        if (derivative.Notation == DerivativeNotation.Prime)
+        {
+            string marks = derivative.Order <= 3 ? new string('\'', derivative.Order) : $"^{{({derivative.Order})}}";
+            return new(subject.Text + marks, Level.Atom, subject.Tall);
+        }
+
+        string order = derivative.Order == 1 ? "" : $"^{{{derivative.Order}}}";
+        return new($@"\frac{{\mathrm{{d}}{order}{subject.Text}}}{{\mathrm{{d}}{derivative.Variable}{order}}}", Level.Atom, Tall: true);
+    }
+
+    private static Piece WriteEvaluated(MathNode.Evaluated evaluated)
+    {
+        Piece expression = evaluated.Expression is MathNode.Row ? Write(evaluated.Expression) : Wrapped(evaluated.Expression, Level.Atom);
+        Piece point = Write(evaluated.Point);
+        if (evaluated.Variable is null)
+        {
+            return new(expression.Text + Parenthesized(point).Text, Level.Atom, expression.Tall || point.Tall);
+        }
+
+        return new($@"\left. {expression.Text} \right|_{{{Write(evaluated.Variable).Text}={point.Text}}}", Level.Atom, expression.Tall);
+    }
+
+    private static Piece WriteHighlight(MathNode.Highlight highlight)
+    {
+        Piece inner = Write(highlight.Inner);
+        string color = highlight.Kind switch
+        {
+            HighlightKind.New => "#2e7d32",
+            HighlightKind.Replaced => "#c62828",
+            _ => "#ef6c00",
+        };
+        return inner with { Text = $@"\textcolor{{{color}}}{{{inner.Text}}}" };
+    }
+
+    private static Piece WriteCancel(MathNode.Cancel cancel)
+    {
+        Piece inner = Write(cancel.Inner);
+        return inner with { Text = $@"\cancel{{{inner.Text}}}" };
+    }
+
+    private static Piece WriteLimit(MathNode.Limit limit)
+    {
+        Piece expression = Wrapped(limit.Expression, Level.Product);
+        return new($@"\lim_{{{Write(limit.Variable).Text} \to {Write(limit.Target).Text}}} {expression.Text}", Level.Product, expression.Tall);
+    }
+
+    private static Piece WriteBoxed(MathNode.Boxed boxed)
+    {
+        Piece inner = Write(boxed.Inner);
+        return new($@"\boxed{{{inner.Text}}}", Level.Atom, inner.Tall);
     }
 
     private static Piece WriteMatrix(MathNode.Matrix matrix)

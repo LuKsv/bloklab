@@ -61,6 +61,17 @@ public static class MathMLFormatter
         MathNode.Text t => new(M("mtext", t.Value), Level.Loose),
         MathNode.Row r => new(M("mrow", r.Items.Select(item => Write(item).Element)), Level.Loose),
         MathNode.Matrix m => WriteMatrix(m),
+        MathNode.Root r => new(r.Index is null ? M("msqrt", Write(r.Radicand).Element) : M("mroot", Write(r.Radicand).Element, Write(r.Index).Element), Level.Atom),
+        MathNode.Function f => WriteFunction(f),
+        MathNode.Derivative d => WriteDerivative(d),
+        MathNode.Evaluated e => WriteEvaluated(e),
+        MathNode.OneSided o => new(M("msup", Wrapped(o.Value, Level.Atom), Mo(o.FromRight ? "+" : MinusSign)), Level.Power),
+        MathNode.Step s => new(M("mrow", M("mn", "1"), Parenthesized(Write(s.Argument).Element)), Level.Atom),
+        MathNode.Delta d => new(M("mrow", M("mi", "δ"), Parenthesized(Write(d.Argument).Element)), Level.Atom),
+        MathNode.Highlight h => WriteClass(h.Inner, h.Kind switch { HighlightKind.New => "bl-new", HighlightKind.Replaced => "bl-replaced", _ => "bl-note" }),
+        MathNode.Cancel c => WriteClass(c.Inner, "bl-cancel"),
+        MathNode.Limit l => WriteLimit(l),
+        MathNode.Boxed b => WriteClass(b.Inner, "bl-boxed", Level.Atom),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
 
@@ -145,6 +156,71 @@ public static class MathMLFormatter
 
         return new(M("mrow", children), Level.Product);
     }
+
+    // The marks without a MathML Core element (highlight, cancel, frame) travel as a class on an mrow; the stylesheet draws them.
+    private static Piece WriteClass(MathNode inner, string cssClass, Level? level = null)
+    {
+        Piece piece = Write(inner);
+        var row = M("mrow", piece.Element);
+        row.SetAttributeValue("class", cssClass);
+        return new(row, level ?? piece.Level);
+    }
+
+    private static Piece WriteFunction(MathNode.Function function)
+    {
+        XElement name = function.Name switch
+        {
+            FormulaWords.InverseLaplace => M("msup", M("mi", FormulaWords.Laplace), M("mrow", Mo(MinusSign), M("mn", "1"))),
+            _ => M("mi", function.Name),
+        };
+        if (FormulaWords.IsKnownFunction(function.Name) && function.Name is not (FormulaWords.Laplace or FormulaWords.InverseLaplace))
+        {
+            name.SetAttributeValue("mathvariant", "normal");
+        }
+
+        Piece argument = Write(function.Argument);
+        return function.Brackets switch
+        {
+            FunctionBrackets.Round => new(M("mrow", name, Mo("\u2061"), Mo("("), argument.Element, Mo(")")), Level.Atom),
+            FunctionBrackets.Curly => new(M("mrow", name, Mo("\u2061"), Mo("{"), argument.Element, Mo("}")), Level.Atom),
+            _ => new(M("mrow", name, Mo("\u2061"), Wrapped(function.Argument, Level.Power)), Level.Product),
+        };
+    }
+
+    private static Piece WriteDerivative(MathNode.Derivative derivative)
+    {
+        XElement subject = Wrapped(derivative.Subject, Level.Atom);
+        if (derivative.Notation == DerivativeNotation.Prime)
+        {
+            string marks = FormulaWords.PrimeMarks(derivative.Order) ?? $"({derivative.Order})";
+            return new(M("msup", subject, Mo(marks)), Level.Atom);
+        }
+
+        XElement Dee(XElement what) => derivative.Order == 1 ? what : M("msup", what, M("mn", derivative.Order.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        return new(
+            M(
+                "mfrac",
+                M("mrow", Dee(M("mi", "d")), subject),
+                M("mrow", M("mi", "d"), Dee(M("mi", derivative.Variable)))),
+            Level.Atom);
+    }
+
+    private static Piece WriteEvaluated(MathNode.Evaluated evaluated)
+    {
+        XElement expression = evaluated.Expression is MathNode.Row ? Write(evaluated.Expression).Element : Wrapped(evaluated.Expression, Level.Atom);
+        XElement point = Write(evaluated.Point).Element;
+        return evaluated.Variable is null
+            ? new(M("mrow", expression, Parenthesized(point)), Level.Atom)
+            : new(M("msub", M("mrow", expression, Mo("|")), M("mrow", Write(evaluated.Variable).Element, Mo("="), point)), Level.Atom);
+    }
+
+    private static Piece WriteLimit(MathNode.Limit limit) =>
+        new(
+            M(
+                "mrow",
+                M("munder", M("mo", "lim"), M("mrow", Write(limit.Variable).Element, Mo("→"), Write(limit.Target).Element)),
+                Wrapped(limit.Expression, Level.Product)),
+            Level.Product);
 
     private static Piece WriteMatrix(MathNode.Matrix matrix)
     {

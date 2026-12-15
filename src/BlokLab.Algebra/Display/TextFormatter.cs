@@ -41,8 +41,57 @@ public static class TextFormatter
         MathNode.Text t => (t.Value, Level.Loose),
         MathNode.Row r => (string.Join(" ", r.Items.Select(item => Write(item).Text)), Level.Loose),
         MathNode.Matrix m => ("[" + string.Join("; ", m.Rows.Select(row => string.Join(", ", row.Select(cell => Write(cell).Text)))) + "]", Level.Atom),
+        MathNode.Root r => WriteRoot(r),
+        MathNode.Function f => WriteFunction(f),
+        MathNode.Derivative d => WriteDerivative(d),
+        MathNode.Evaluated e => WriteEvaluated(e),
+        MathNode.OneSided o => ($"{Wrapped(o.Value, Level.Atom)}{(o.FromRight ? "+" : "-")}", Level.Atom),
+        MathNode.Step s => ($"1({Write(s.Argument).Text})", Level.Atom),
+        MathNode.Delta d => ($"delta({Write(d.Argument).Text})", Level.Atom),
+        MathNode.Highlight h => Write(h.Inner),
+        MathNode.Cancel c => ($"cancel({Write(c.Inner).Text})", Level.Atom),
+        MathNode.Limit l => ($"lim({Write(l.Variable).Text} -> {Write(l.Target).Text}) {Wrapped(l.Expression, Level.Multiplicative)}", Level.Multiplicative),
+        MathNode.Boxed b => ($"box({Write(b.Inner).Text})", Level.Atom),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
+
+    private static (string Text, Level Level) WriteRoot(MathNode.Root root) =>
+        root.Index is null
+            ? ($"sqrt({Write(root.Radicand).Text})", Level.Atom)
+            : ($"root({Write(root.Index).Text}, {Write(root.Radicand).Text})", Level.Atom);
+
+    private static (string Text, Level Level) WriteFunction(MathNode.Function function)
+    {
+        string name = function.Name switch
+        {
+            FormulaWords.Laplace => "L",
+            FormulaWords.InverseLaplace => "L^-1",
+            _ => function.Name,
+        };
+        return function.Brackets switch
+        {
+            FunctionBrackets.Round => ($"{name}({Write(function.Argument).Text})", Level.Atom),
+            FunctionBrackets.Curly => ($"{name}{{{Write(function.Argument).Text}}}", Level.Atom),
+            _ => ($"{name} {Wrapped(function.Argument, Level.Power)}", Level.Multiplicative),
+        };
+    }
+
+    private static (string Text, Level Level) WriteDerivative(MathNode.Derivative derivative)
+    {
+        string subject = Wrapped(derivative.Subject, Level.Atom);
+        if (derivative.Notation == DerivativeNotation.Prime)
+        {
+            return (derivative.Order <= 3 ? subject + new string('\'', derivative.Order) : $"{subject}^({derivative.Order})", Level.Atom);
+        }
+
+        string order = derivative.Order == 1 ? "" : $"^{derivative.Order}";
+        return ($"d{order}{subject}/d{derivative.Variable}{order}", Level.Multiplicative);
+    }
+
+    private static (string Text, Level Level) WriteEvaluated(MathNode.Evaluated evaluated) =>
+        evaluated.Variable is null
+            ? ($"{(evaluated.Expression is MathNode.Row ? Write(evaluated.Expression).Text : Wrapped(evaluated.Expression, Level.Atom))}({Write(evaluated.Point).Text})", Level.Atom)
+            : ($"{(evaluated.Expression is MathNode.Row ? Write(evaluated.Expression).Text : Wrapped(evaluated.Expression, Level.Atom))}|_({Write(evaluated.Variable).Text}={Write(evaluated.Point).Text})", Level.Atom);
 
     private static (string Text, Level Level) WriteNumber(MathNode.Number number)
     {

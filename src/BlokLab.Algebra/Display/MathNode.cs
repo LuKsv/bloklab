@@ -144,6 +144,113 @@ public abstract record MathNode
         public ValueList<MathNode> Items { get; init; } = Items ?? throw new ArgumentNullException(nameof(Items));
     }
 
+    /// <summary>A root √Radicand, or the root of a degree (<c>∛x</c>) when <paramref name="Index"/> is given; the bar covers the whole radicand.</summary>
+    public sealed record Root(MathNode Radicand, MathNode? Index = null) : MathNode
+    {
+        /// <summary>Under the root sign.</summary>
+        public MathNode Radicand { get; init; } = Radicand ?? throw new ArgumentNullException(nameof(Radicand));
+
+        /// <summary>The degree of the root, or null for a square root.</summary>
+        public MathNode? Index { get; init; } = Index;
+    }
+
+    /// <summary>
+    /// A named function applied to an argument: <c>sin(3t)</c>, <c>cosh t</c>, <c>ℒ{f(t)}</c>, <c>ℒ⁻¹{F(s)}</c>.
+    /// <paramref name="Name"/> is <c>sin</c>, <c>cos</c>, <c>sinh</c>, <c>cosh</c>, <c>exp</c>, <c>ℒ</c> or <c>ℒ⁻¹</c> (any other name is written as an operator).
+    /// </summary>
+    public sealed record Function(string Name, MathNode Argument, FunctionBrackets Brackets = FunctionBrackets.Round) : MathNode
+    {
+        /// <summary>The name of the function.</summary>
+        public string Name { get; init; } = !string.IsNullOrEmpty(Name) ? Name : throw new ArgumentException("A function needs a name.", nameof(Name));
+
+        /// <summary>The argument.</summary>
+        public MathNode Argument { get; init; } = Argument ?? throw new ArgumentNullException(nameof(Argument));
+    }
+
+    /// <summary>
+    /// The derivative of <paramref name="Subject"/> with respect to <paramref name="Variable"/> of the given order:
+    /// primes <c>x′</c>, <c>x″</c>, <c>x‴</c> or the Leibniz fraction <c>dx/dt</c>, <c>d²x/dt²</c>.
+    /// </summary>
+    public sealed record Derivative(MathNode Subject, int Order = 1, DerivativeNotation Notation = DerivativeNotation.Prime, string Variable = "t") : MathNode
+    {
+        /// <summary>What is differentiated (usually a symbol).</summary>
+        public MathNode Subject { get; init; } = Subject ?? throw new ArgumentNullException(nameof(Subject));
+
+        /// <summary>The order, at least 1.</summary>
+        public int Order { get; init; } = Order >= 1 ? Order : throw new ArgumentOutOfRangeException(nameof(Order), "The order of a derivative is at least 1.");
+
+        /// <summary>The variable of the differentiation (<c>t</c>).</summary>
+        public string Variable { get; init; } = !string.IsNullOrEmpty(Variable) ? Variable : throw new ArgumentException("A derivative needs a variable.", nameof(Variable));
+    }
+
+    /// <summary>
+    /// An expression taken at a point: <c>x(0⁺)</c>, <c>x′(0⁺)</c> (when <paramref name="Variable"/> is null: the point in parentheses after the expression)
+    /// or <c>F(s)|ₛ₌₋₂</c> (when <paramref name="Variable"/> is given: a bar with <c>variable = point</c> below).
+    /// </summary>
+    public sealed record Evaluated(MathNode Expression, MathNode Point, MathNode? Variable = null) : MathNode
+    {
+        /// <summary>The expression.</summary>
+        public MathNode Expression { get; init; } = Expression ?? throw new ArgumentNullException(nameof(Expression));
+
+        /// <summary>The point.</summary>
+        public MathNode Point { get; init; } = Point ?? throw new ArgumentNullException(nameof(Point));
+    }
+
+    /// <summary>A one-sided value <c>0⁺</c> or <c>0⁻</c>: the limit from the right or from the left.</summary>
+    public sealed record OneSided(MathNode Value, bool FromRight = true) : MathNode
+    {
+        /// <summary>The value.</summary>
+        public MathNode Value { get; init; } = Value ?? throw new ArgumentNullException(nameof(Value));
+    }
+
+    /// <summary>The unit step <c>1(t)</c>, or shifted <c>1(t − τ)</c> (the argument is what stands in the parentheses).</summary>
+    public sealed record Step(MathNode Argument) : MathNode
+    {
+        /// <summary>The argument of the step.</summary>
+        public MathNode Argument { get; init; } = Argument ?? throw new ArgumentNullException(nameof(Argument));
+    }
+
+    /// <summary>The Dirac impulse <c>δ(t)</c> (the argument is what stands in the parentheses).</summary>
+    public sealed record Delta(MathNode Argument) : MathNode
+    {
+        /// <summary>The argument of the impulse.</summary>
+        public MathNode Argument { get; init; } = Argument ?? throw new ArgumentNullException(nameof(Argument));
+    }
+
+    /// <summary>A fragment of a formula with a mark: new, replaced or to be noted. Plain-text formats show it unchanged.</summary>
+    public sealed record Highlight(MathNode Inner, HighlightKind Kind) : MathNode
+    {
+        /// <summary>The marked fragment.</summary>
+        public MathNode Inner { get; init; } = Inner ?? throw new ArgumentNullException(nameof(Inner));
+    }
+
+    /// <summary>A cancelled (crossed-out) factor, as in the solutions on the blackboard.</summary>
+    public sealed record Cancel(MathNode Inner) : MathNode
+    {
+        /// <summary>The crossed-out fragment.</summary>
+        public MathNode Inner { get; init; } = Inner ?? throw new ArgumentNullException(nameof(Inner));
+    }
+
+    /// <summary>A limit <c>lim</c> of <paramref name="Expression"/> as <paramref name="Variable"/> → <paramref name="Target"/>, written below the word lim.</summary>
+    public sealed record Limit(MathNode Expression, MathNode Variable, MathNode Target) : MathNode
+    {
+        /// <summary>The expression under the limit.</summary>
+        public MathNode Expression { get; init; } = Expression ?? throw new ArgumentNullException(nameof(Expression));
+
+        /// <summary>The variable that tends to the target.</summary>
+        public MathNode Variable { get; init; } = Variable ?? throw new ArgumentNullException(nameof(Variable));
+
+        /// <summary>Where the variable tends to.</summary>
+        public MathNode Target { get; init; } = Target ?? throw new ArgumentNullException(nameof(Target));
+    }
+
+    /// <summary>A result in a frame.</summary>
+    public sealed record Boxed(MathNode Inner) : MathNode
+    {
+        /// <summary>The framed formula.</summary>
+        public MathNode Inner { get; init; } = Inner ?? throw new ArgumentNullException(nameof(Inner));
+    }
+
     // Building helpers
 
     /// <summary>The number <paramref name="value"/>; a negative value becomes <c>−|value|</c> (a one-term <see cref="Sum"/>).</summary>

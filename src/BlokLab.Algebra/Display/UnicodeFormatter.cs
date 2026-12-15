@@ -86,6 +86,17 @@ public static class UnicodeFormatter
         MathNode.Text t => new(t.Value, Level.Loose),
         MathNode.Row r => new(string.Join(" ", r.Items.Select(item => Write(item).Text)), Level.Loose),
         MathNode.Matrix m => WriteMatrix(m),
+        MathNode.Root r => WriteRoot(r),
+        MathNode.Function f => WriteFunction(f),
+        MathNode.Derivative d => WriteDerivative(d),
+        MathNode.Evaluated e => WriteEvaluated(e),
+        MathNode.OneSided o => new($"{Wrapped(o.Value, Level.Atom).Text}{(o.FromRight ? "⁺" : "⁻")}", Level.Atom),
+        MathNode.Step s => new($"1({Write(s.Argument).Text})", Level.Atom),
+        MathNode.Delta d => new($"δ({Write(d.Argument).Text})", Level.Atom),
+        MathNode.Highlight h => Write(h.Inner),
+        MathNode.Cancel c => WriteCancel(c),
+        MathNode.Limit l => new($"lim({Write(l.Variable).Text}→{Write(l.Target).Text}) {Wrapped(l.Expression, Level.Multiplicative).Text}", Level.Multiplicative),
+        MathNode.Boxed b => new($"⟦{Write(b.Inner).Text}⟧", Level.Atom),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
 
@@ -165,6 +176,101 @@ public static class UnicodeFormatter
         }
 
         return new(text.ToString(), Level.Multiplicative, previous.Open);
+    }
+
+    // √x, √(x + 1), ³√x; a root is a power-level piece, so it is bracketed as a base: (√2)².
+    private static Piece WriteRoot(MathNode.Root root)
+    {
+        Piece radicand = Wrapped(root.Radicand, Level.Atom);
+        string index = root.Index switch
+        {
+            null => "",
+            MathNode.Number { Value.IsInteger: true } n => Superscript(NumberText.Integer(n.Value.Numerator)),
+            _ => $"({Write(root.Index).Text})",
+        };
+        return new($"{index}√{radicand.Text}", Level.Power);
+    }
+
+    private static Piece WriteFunction(MathNode.Function function)
+    {
+        string name = function.Name;
+        return function.Brackets switch
+        {
+            FunctionBrackets.Round => new($"{name}({Write(function.Argument).Text})", Level.Atom),
+            FunctionBrackets.Curly => new($"{name}{{{Write(function.Argument).Text}}}", Level.Atom),
+            _ => new($"{name} {Wrapped(function.Argument, Level.Power).Text}", Level.Multiplicative),
+        };
+    }
+
+    private static Piece WriteDerivative(MathNode.Derivative derivative)
+    {
+        Piece subject = Wrapped(derivative.Subject, Level.Atom);
+        if (derivative.Notation == DerivativeNotation.Prime)
+        {
+            string marks = FormulaWords.PrimeMarks(derivative.Order) ?? $"⁽{Superscript(derivative.Order.ToString(System.Globalization.CultureInfo.InvariantCulture))}⁾";
+            return new(subject.Text + marks, Level.Atom);
+        }
+
+        string order = derivative.Order == 1 ? "" : Superscript(derivative.Order.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return new($"d{order}{subject.Text}/d{derivative.Variable}{order}", Level.Multiplicative);
+    }
+
+    // x(0⁺); with a variable: F(s)|ₛ₌₋₂ when every character has a subscript form, otherwise F(s)|_(s=−2).
+    private static Piece WriteEvaluated(MathNode.Evaluated evaluated)
+    {
+        string expression = (evaluated.Expression is MathNode.Row ? Write(evaluated.Expression) : Wrapped(evaluated.Expression, Level.Atom)).Text;
+        string point = Write(evaluated.Point).Text;
+        if (evaluated.Variable is null)
+        {
+            return new($"{expression}({point})", Level.Atom);
+        }
+
+        string below = $"{Write(evaluated.Variable).Text}={point}".Replace(MinusSign, '-');
+        string? subscript = TrySubscript(below);
+        return new(subscript is null ? $"{expression}|_({below.Replace('-', MinusSign)})" : $"{expression}|{subscript}", Level.Atom);
+    }
+
+    private static string? TrySubscript(string text)
+    {
+        StringBuilder result = new();
+        foreach (char c in text)
+        {
+            if (c == '=')
+            {
+                result.Append('₌');
+            }
+            else if (c == '-')
+            {
+                result.Append('₋');
+            }
+            else if (Subscripts.TryGetValue(c, out char sub))
+            {
+                result.Append(sub);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        return result.ToString();
+    }
+
+    // Every visible character followed by the combining long solidus: a crossed-out factor.
+    private static Piece WriteCancel(MathNode.Cancel cancel)
+    {
+        Piece inner = Write(cancel.Inner);
+        StringBuilder text = new();
+        foreach (char c in inner.Text)
+        {
+            text.Append(c);
+            if (!char.IsWhiteSpace(c))
+            {
+                text.Append('\u0338');
+            }
+        }
+
+        return inner with { Text = text.ToString() };
     }
 
     private static Piece WriteMatrix(MathNode.Matrix matrix)

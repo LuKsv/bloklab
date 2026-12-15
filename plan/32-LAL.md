@@ -23,7 +23,7 @@ Kod: `BlokLab.Algebra` (bez `double` w części dokładnej). Dokumenty: docs/MAT
   Zrób: wartość wielomianu i funkcji wymiernej w punkcie z `QuadraticSurd`/`ExactComplex` (dla residuów), pochodna wielomianu i funkcji wymiernej (dla biegunów wielokrotnych) z pokazaniem wzoru (f/g)′ = (f′g − fg′)/g².
   Gotowe, gdy: testy wartości i pochodnych na przykładach z zestawu.
 
-- [ ] **LAL-006** Nowe węzły wzoru — M14
+- [x] **LAL-006** Nowe węzły wzoru — M14
   Zrób: w `MathNode`: `Root` (√ z opcjonalnym stopniem), `Function` (sin, cos, sinh, cosh, exp, ℒ, ℒ⁻¹ z argumentem w nawiasie lub bez), `Derivative` (prim: x′, x″, x‴ oraz Leibniz: dx/dt, d²x/dt²), `Evaluated` (x(0⁺), x′(0⁺), F(s)|ₛ₌₋₂), `Step` (1(t), 1(t − τ)), `Delta` (δ(t)), `Highlight` (fragment z rodzajem wyróżnienia: nowy / zastąpiony / uwaga), `Cancel` (przekreślenie skracanego czynnika, jak w rozwiązaniach użytkownika), `Limit` (lim pod spodem s → sₖ), `Boxed` (wynik w ramce); obsługa w `TextFormatter`, `UnicodeFormatter`, `LatexFormatter`, `MathMLFormatter`.
   Gotowe, gdy: testy formatowania każdego węzła we wszystkich formatach.
 
