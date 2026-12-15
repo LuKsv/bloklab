@@ -233,3 +233,23 @@ Okno po zalogowaniu (`StartForm`). Tło to gradient jak w logowaniu, na nim kart
 **Małe okno i DPI.** Minimalna szerokość 640 px: siatka przechodzi na 2 karty w rzędzie, a poniżej 480 px na jedną; okno przewija się w pionie. Skaluje się do 100–200% DPI bez ucinania napisów. Tryb wysokiego kontrastu Windows rysuje karty systemowymi kolorami z wyraźnym obrysem.
 
 **Teksty** są w `Ui.cs` (po polsku); powitanie to „Cześć, {login}”.
+
+## 11. Start, ekran działów, motyw (podsumowanie)
+
+Kolejność przy uruchomieniu: **ekran powitalny** (`SplashForm`: znak `BrandMark`, nazwa, wersja, pasek postępu etapów `StartupRunner`) → **logowanie** (`LoginForm`) → **ekran działów** (`StartForm`, §10) → okno wybranego działu.
+
+```
+┌──────────────────────────┐   ┌──────────────────────────────────┐
+│        [BrandMark]       │   │ Cześć, Jan_K                     │
+│        BlokLab           │ → │ [Schematy] [Elektr.] [Mechan.]   │
+│ ▓▓▓▓▓▓▓░░░░  Wczytuję…   │   │ [Czasowe]  [Częstotl.]           │
+│        wersja 1.0.0      │   │ ☐ Zawsze otwieraj ten dział      │
+└──────────────────────────┘   └──────────────────────────────────┘
+```
+
+Zasady:
+- Ruch (najechanie na kartę, płynne przejścia kroków, odtwarzanie, powiadomienia) idzie przez `Animator`; wyłączają go ustawienie programu i systemowe „efekty animacji”. Nic nie jest tylko animacją: stan końcowy jest zawsze czytelny.
+- Dział to obiekt `ISection` z rejestru `SectionRegistry`; dodanie działu zmienia tylko liczbę kart.
+- Kolory pochodzą wyłącznie z `ThemePalette` (jasny, ciemny, wysoki kontrast); nowe kontrolki z własnym rysowaniem implementują `IThemed`.
+- Każda kontrolka ma nazwę dla czytnika ekranu i działa z klawiatury; napisy tylko w `Ui.cs`.
+- Wygląd chronią migawki okien (`WindowSnapshotTests`, wzorce w `Approved/`) i pomiar czasu rysowania.

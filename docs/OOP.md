@@ -96,3 +96,9 @@ classDiagram
     IReductionRule <|.. ParallelRule
     IReductionRule <|.. FeedbackRule
 ```
+
+## 10. Start i wygląd (UX)
+
+- Ekran powitalny `SplashForm` ([SplashForm.cs](../src/BlokLab.WinForms/Start/SplashForm.cs)) rysuje znak `BrandMark` ([BrandMark.cs](../src/BlokLab.WinForms/Theming/BrandMark.cs)); etapy uruchamiania wykonuje `StartupRunner`.
+- Ekran działów `StartForm` ([StartForm.cs](../src/BlokLab.WinForms/Start/StartForm.cs)) buduje karty `SectionCard` ([SectionCard.cs](../src/BlokLab.WinForms/Controls/SectionCard.cs)) z rejestru `SectionRegistry` ([SectionRegistry.cs](../src/BlokLab.WinForms/Start/SectionRegistry.cs)); dział to interfejs `ISection` (polimorfizm: każdy dział otwiera inne okno).
+- Animacje: klasa `Animator` ([Animator.cs](../src/BlokLab.WinForms/Animation/Animator.cs)) dostaje warunek `Func<bool>` (wstrzyknięta zależność), więc testy sterują nią bez czekania.

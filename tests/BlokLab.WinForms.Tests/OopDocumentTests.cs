@@ -35,7 +35,7 @@ public partial class OopDocumentTests
     {
         string text = File.ReadAllText(RepositoryFiles.PathOf("docs/OOP.md"));
         Type[] known = [.. typeof(MainForm).Assembly.GetTypes(), .. typeof(BlokLab.Editing.EditorState).Assembly.GetTypes()];
-        foreach (string type in new[] { "MainForm", "LoginForm", "EditorState", "AccountStore", "FlatSplitContainer", "IThemed", "DiagramCanvas", "PaletteTool" })
+        foreach (string type in new[] { "MainForm", "LoginForm", "EditorState", "AccountStore", "FlatSplitContainer", "IThemed", "DiagramCanvas", "PaletteTool", "SplashForm", "SectionCard", "Animator", "SectionRegistry", "BrandMark", "StartForm", "ISection" })
         {
             Assert.Contains(type, text);
             Assert.Contains(known, t => t.Name == type);
