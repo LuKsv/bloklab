@@ -1,6 +1,6 @@
-using BlokLab.Engine.Diagrams;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
+using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Laplace;
 using BlokLab.Engine.Solutions;
 

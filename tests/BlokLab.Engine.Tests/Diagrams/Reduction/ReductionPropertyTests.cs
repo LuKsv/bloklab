@@ -1,7 +1,7 @@
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Reduction;
-using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Engine.Diagrams.Script;
+using BlokLab.Engine.Diagrams.SignalFlow;
 
 namespace BlokLab.Engine.Tests.Diagrams.Reduction;
 

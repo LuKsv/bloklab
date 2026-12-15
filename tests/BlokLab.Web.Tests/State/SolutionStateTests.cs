@@ -1,5 +1,5 @@
-using BlokLab.Editing;
 using BlokLab.Algebra.Display;
+using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
 using BlokLab.Engine.Diagrams.Script;

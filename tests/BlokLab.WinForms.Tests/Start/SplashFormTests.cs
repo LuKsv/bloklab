@@ -31,18 +31,18 @@ public class SplashFormTests
     [Fact]
     public void Report_UpdatesTheStatusLineAndTheTarget_AndTheBarFollowsAtOnceWithoutAnimations()
     {
-            using var splash = new SplashForm(Theme.Light, () => false);
+        using var splash = new SplashForm(Theme.Light, () => false);
 
-            splash.Report(0.4, "Wczytuję silnik algebry…");
+        splash.Report(0.4, "Wczytuję silnik algebry…");
 
-            Assert.Equal("Wczytuję silnik algebry…", splash.Status);
-            Assert.Equal(0.4, splash.Target);
-            Assert.Equal(0.4, splash.Progress, 6);
+        Assert.Equal("Wczytuję silnik algebry…", splash.Status);
+        Assert.Equal(0.4, splash.Target);
+        Assert.Equal(0.4, splash.Progress, 6);
 
-            splash.Report(5, "Gotowe");
+        splash.Report(5, "Gotowe");
 
-            Assert.Equal(1, splash.Target);
-            Assert.Equal(1, splash.Progress, 6);
+        Assert.Equal(1, splash.Target);
+        Assert.Equal(1, splash.Progress, 6);
     }
 
     [Fact]
@@ -155,73 +155,73 @@ public class SplashTransitionTests
     [Fact]
     public void Finish_WaitsForTheMinimumTime()
     {
-            var splash = new SplashForm(Theme.Light, () => false) { MinimumTime = TimeSpan.FromMilliseconds(300) };
-            splash.Show();
-            var watch = System.Diagnostics.Stopwatch.StartNew();
+        var splash = new SplashForm(Theme.Light, () => false) { MinimumTime = TimeSpan.FromMilliseconds(300) };
+        splash.Show();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
 
-            splash.Finish();
+        splash.Finish();
 
-            Assert.True(watch.ElapsedMilliseconds >= 250, $"{watch.ElapsedMilliseconds} ms");
-            Assert.True(splash.IsDisposed);
+        Assert.True(watch.ElapsedMilliseconds >= 250, $"{watch.ElapsedMilliseconds} ms");
+        Assert.True(splash.IsDisposed);
     }
 
     [Fact]
     public void AKeyPress_SkipsTheWaiting()
     {
-            var splash = new Probe(Theme.Light) { MinimumTime = TimeSpan.FromSeconds(30) };
-            splash.Show();
-            splash.Press();
-            var watch = System.Diagnostics.Stopwatch.StartNew();
+        var splash = new Probe(Theme.Light) { MinimumTime = TimeSpan.FromSeconds(30) };
+        splash.Show();
+        splash.Press();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
 
-            splash.Finish();
+        splash.Finish();
 
-            Assert.True(splash.Skipped);
-            Assert.True(watch.ElapsedMilliseconds < 5000);
+        Assert.True(splash.Skipped);
+        Assert.True(watch.ElapsedMilliseconds < 5000);
     }
 
     [Fact]
     public void Finish_ClosingTheSplash_DoesNotEndTheProgram()
     {
-            var splash = new SplashForm(Theme.Light, () => false) { MinimumTime = TimeSpan.Zero };
-            splash.Show();
-            using var next = new Form();
-            next.Show();
+        var splash = new SplashForm(Theme.Light, () => false) { MinimumTime = TimeSpan.Zero };
+        splash.Show();
+        using var next = new Form();
+        next.Show();
 
-            splash.Finish();
+        splash.Finish();
 
-            Assert.True(next.Visible);
-            Assert.False(next.IsDisposed);
+        Assert.True(next.Visible);
+        Assert.False(next.IsDisposed);
     }
 
     [Fact]
     public void WindowFade_StartsTransparentAndEndsOpaque_WhenAnimating()
     {
-            using var form = new Form();
-            double atLoad = -1;
-            WindowFade.In(form, () => true);
-            form.Load += (_, _) => atLoad = form.Opacity;
-            form.Show();
-            for (int i = 0; i < 80 && form.Opacity < 1; i++)
-            {
-                Application.DoEvents();
-                Thread.Sleep(10);
-            }
+        using var form = new Form();
+        double atLoad = -1;
+        WindowFade.In(form, () => true);
+        form.Load += (_, _) => atLoad = form.Opacity;
+        form.Show();
+        for (int i = 0; i < 80 && form.Opacity < 1; i++)
+        {
+            Application.DoEvents();
+            Thread.Sleep(10);
+        }
 
-            Assert.Equal(0, atLoad);
-            Assert.Equal(1, form.Opacity, 3);
+        Assert.Equal(0, atLoad);
+        Assert.Equal(1, form.Opacity, 3);
     }
 
     [Fact]
     public void WindowFade_WithoutAnimations_ChangesNothing()
     {
-            using var form = new Form();
-            WindowFade.In(form, () => false);
-            bool done = false;
+        using var form = new Form();
+        WindowFade.In(form, () => false);
+        bool done = false;
 
-            form.Show();
-            WindowFade.Out(form, () => false, () => done = true);
+        form.Show();
+        WindowFade.Out(form, () => false, () => done = true);
 
-            Assert.Equal(1, form.Opacity);
-            Assert.True(done);
+        Assert.Equal(1, form.Opacity);
+        Assert.True(done);
     }
 }

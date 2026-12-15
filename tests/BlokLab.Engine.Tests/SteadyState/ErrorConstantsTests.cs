@@ -1,7 +1,7 @@
 using BlokLab.Algebra;
 using BlokLab.Engine.Diagrams;
-using BlokLab.Engine.SteadyState;
 using BlokLab.Engine.Solutions;
+using BlokLab.Engine.SteadyState;
 
 namespace BlokLab.Engine.Tests.SteadyState;
 

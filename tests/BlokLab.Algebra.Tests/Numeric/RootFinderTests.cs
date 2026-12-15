@@ -174,7 +174,7 @@ public class RootFinderTests
         UnivariatePolynomial quotient = a.DivideWithRemainder(P(1, 1), out UnivariatePolynomial remainder);
         Assert.Equal(P(1, 2), quotient);
         Assert.True(remainder.IsZero);
-        Assert.Equal(P(1, 5), P(1, 2, 7).DivideWithRemainder(P(1, -3), out UnivariatePolynomial r) );
+        Assert.Equal(P(1, 5), P(1, 2, 7).DivideWithRemainder(P(1, -3), out UnivariatePolynomial r));
         Assert.Equal(P(22), r);
         Assert.Equal(P(1, 0, 0), P(1, 3, 3) - P(3, 3));
         Assert.Throws<DivideByZeroException>(() => a.DivideWithRemainder(UnivariatePolynomial.Zero, out _));

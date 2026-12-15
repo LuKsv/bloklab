@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using BlokLab.Algebra;
 
 namespace BlokLab.Engine.Diagrams.Equations;

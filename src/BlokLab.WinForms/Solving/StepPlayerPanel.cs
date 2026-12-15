@@ -1,8 +1,8 @@
 using BlokLab.Algebra.Display;
-using BlokLab.WinForms.Animation;
 using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Solutions;
+using BlokLab.WinForms.Animation;
 using BlokLab.WinForms.Canvas;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Formulas;

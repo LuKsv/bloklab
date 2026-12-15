@@ -1,5 +1,5 @@
-using BlokLab.Engine.Diagrams;
 using BlokLab.Editing;
+using BlokLab.Engine.Diagrams;
 
 namespace BlokLab.Editing.Tests;
 

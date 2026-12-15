@@ -1,4 +1,4 @@
-﻿using BlokLab.Algebra;
+using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Equations;

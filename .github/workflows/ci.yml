@@ -38,6 +38,9 @@ jobs:
         if: hashFiles('BlokLab.slnx') != ''
         run: dotnet build BlokLab.slnx -c Release
 
+      - name: Formatowanie
+        run: dotnet format BlokLab.slnx --verify-no-changes --no-restore
+
       - name: Testy
         if: hashFiles('BlokLab.slnx') != ''
         run: dotnet test BlokLab.slnx -c Release --no-build --filter "Category!=Perf" --logger trx --results-directory TestResults

@@ -1,7 +1,7 @@
 using BlokLab.Algebra.Display;
 using BlokLab.Editing;
-using BlokLab.WinForms.Canvas;
 using BlokLab.Engine.Solutions;
+using BlokLab.WinForms.Canvas;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Solving;
 using BlokLab.WinForms.Theming;

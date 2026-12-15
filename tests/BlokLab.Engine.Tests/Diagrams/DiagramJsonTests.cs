@@ -1,5 +1,5 @@
-using BlokLab.Engine.Diagrams;
 using System.Text.RegularExpressions;
+using BlokLab.Engine.Diagrams;
 
 namespace BlokLab.Engine.Tests.Diagrams;
 

@@ -1,6 +1,6 @@
-using BlokLab.Engine.Diagrams.Layout;
-using BlokLab.Engine.Diagrams;
 using BlokLab.Editing;
+using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.Layout;
 
 namespace BlokLab.Editing.Tests;
 

@@ -1,5 +1,5 @@
-using BlokLab.Editing;
 using BlokLab.Algebra.Display;
+using BlokLab.Editing;
 using BlokLab.Engine.Diagrams.SignalFlow;
 using BlokLab.Web.Pages;
 using BlokLab.Web.Services;

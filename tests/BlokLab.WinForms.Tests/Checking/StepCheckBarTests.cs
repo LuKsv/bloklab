@@ -1,8 +1,8 @@
+using BlokLab.Algebra;
+using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Checking;
 using BlokLab.Engine.Solutions;
-using BlokLab.Algebra;
-using BlokLab.Editing;
 using BlokLab.WinForms.Checking;
 using BlokLab.WinForms.Solving;
 

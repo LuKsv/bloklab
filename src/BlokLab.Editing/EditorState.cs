@@ -1397,7 +1397,7 @@ public sealed class EditorState(EditorTexts texts)
         EditorTool.AddInput => new InputElement(id, Naming.NextInputName(diagram), position),
         EditorTool.AddOutput => new OutputElement(id, Naming.NextOutputName(diagram), position),
         EditorTool.AddBlock => new BlockElement(id, Naming.NextBlockName(diagram), position, null, Orientation.Right),
-            EditorTool.AddSum => new SumElement(id, Naming.NextSumName(diagram), position, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Plus, Side.Bottom)], Orientation.Right),
+        EditorTool.AddSum => new SumElement(id, Naming.NextSumName(diagram), position, [new SumInput(Sign.Plus, Side.Left), new SumInput(Sign.Plus, Side.Bottom)], Orientation.Right),
         EditorTool.AddBranch => new BranchElement(id, Naming.NextBranchName(diagram), position),
         _ => throw new InvalidOperationException("Najpierw wybierz narzędzie wstawiania z palety."),
     };

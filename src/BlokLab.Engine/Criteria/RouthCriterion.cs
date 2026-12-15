@@ -43,7 +43,7 @@ public static class RouthCriterion
         int left = degree - right - axis;
         (RouthStability stability, string why) = (right, axis, multiple) switch
         {
-            (> 0, _, _) => (RouthStability.Unstable, $"W pierwszej kolumnie są {right} zmiany znaku, więc {right} pierwiastków leży w prawej półpłaszczyźnie: układ jest niestabilny."),
+            ( > 0, _, _) => (RouthStability.Unstable, $"W pierwszej kolumnie są {right} zmiany znaku, więc {right} pierwiastków leży w prawej półpłaszczyźnie: układ jest niestabilny."),
             (_, > 0, true) => (RouthStability.Unstable, "Wielomian pomocniczy ma pierwiastki wielokrotne na osi urojonej, więc odpowiedź rośnie: układ jest niestabilny."),
             (_, > 0, false) => (RouthStability.Marginal, $"Pierwsza kolumna nie zmienia znaku, ale {axis} prostych pierwiastków leży na osi urojonej: układ jest na granicy stabilności."),
             _ => (RouthStability.AsymptoticallyStable, "Pierwsza kolumna nie zmienia znaku i nie ma wiersza zerowego, więc wszystkie pierwiastki leżą w lewej półpłaszczyźnie: układ jest asymptotycznie stabilny."),

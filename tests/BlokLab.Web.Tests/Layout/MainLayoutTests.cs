@@ -1,10 +1,10 @@
+using AngleSharp.Dom;
 using BlokLab.Editing;
 using BlokLab.Web.Layout;
 using BlokLab.Web.Services;
 using BlokLab.Web.State;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Components;
-using AngleSharp.Dom;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BlokLab.Web.Tests.Layout;
 

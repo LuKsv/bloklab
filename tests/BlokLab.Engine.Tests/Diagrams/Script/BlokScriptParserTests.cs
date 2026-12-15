@@ -1,5 +1,5 @@
-using BlokLab.Engine.Diagrams.Script;
 using BlokLab.Engine.Diagrams;
+using BlokLab.Engine.Diagrams.Script;
 
 namespace BlokLab.Engine.Tests.Diagrams.Script;
 

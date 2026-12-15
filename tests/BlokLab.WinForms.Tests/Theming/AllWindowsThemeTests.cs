@@ -8,8 +8,8 @@ using BlokLab.WinForms.Photo;
 using BlokLab.WinForms.Settings;
 using BlokLab.WinForms.Solving;
 using BlokLab.WinForms.Start;
-using BlokLab.WinForms.Toasts;
 using BlokLab.WinForms.Theming;
+using BlokLab.WinForms.Toasts;
 
 namespace BlokLab.WinForms.Tests.Theming;
 

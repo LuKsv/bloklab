@@ -1,7 +1,7 @@
+using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Script;
 using BlokLab.Engine.Numeric;
-using BlokLab.Editing;
 using BlokLab.Engine.Solutions;
 using BlokLab.WinForms.Plots;
 using BlokLab.WinForms.Solving;

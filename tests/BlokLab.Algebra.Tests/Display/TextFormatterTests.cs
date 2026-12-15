@@ -96,7 +96,7 @@ public class TextFormatterTests
     [Fact]
     public void Format_FractionCoefficient_BeforeSymbol()
     {
-        Assert.Equal("-3/4 + 1/2*G1",TextFormatter.Format(DisplayBuilder.FromPolynomial((R(1, 2) * PG1) - R(3, 4))));
+        Assert.Equal("-3/4 + 1/2*G1", TextFormatter.Format(DisplayBuilder.FromPolynomial((R(1, 2) * PG1) - R(3, 4))));
     }
 
     [Theory]

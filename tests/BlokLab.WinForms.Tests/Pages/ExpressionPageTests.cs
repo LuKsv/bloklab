@@ -19,7 +19,8 @@ public sealed class ExpressionPageTests : IDisposable
         {
             _clipboard.Add(text);
             return true;
-        }) { Size = new Size(900, 700) };
+        })
+        { Size = new Size(900, 700) };
     }
 
     public void Dispose() => _page.Dispose();

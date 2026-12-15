@@ -1,4 +1,4 @@
-﻿using System.Xml.Linq;
+using System.Xml.Linq;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Equations;

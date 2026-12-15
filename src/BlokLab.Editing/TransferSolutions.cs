@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
-using BlokLab.Algebra.Display;
 using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
 using BlokLab.Engine.Criteria;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Equations;

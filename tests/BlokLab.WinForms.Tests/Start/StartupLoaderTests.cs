@@ -89,20 +89,20 @@ public class StartupLoaderTests
     [Fact]
     public void Runner_RunsTheStagesOffTheUiThread_AndTheSplashEndsFull()
     {
-            int uiThread = Environment.CurrentManagedThreadId;
-            int stageThread = -1;
-            using var splash = new SplashForm(Theme.Light, () => false);
-            StartupLoader loader = Of(
-                new StartupStage("one", () => stageThread = Environment.CurrentManagedThreadId),
-                new StartupStage("two", () => { }));
+        int uiThread = Environment.CurrentManagedThreadId;
+        int stageThread = -1;
+        using var splash = new SplashForm(Theme.Light, () => false);
+        StartupLoader loader = Of(
+            new StartupStage("one", () => stageThread = Environment.CurrentManagedThreadId),
+            new StartupStage("two", () => { }));
 
-            IReadOnlyList<StartupStageResult> results = StartupRunner.Run(loader, splash);
+        IReadOnlyList<StartupStageResult> results = StartupRunner.Run(loader, splash);
 
-            Assert.NotEqual(uiThread, stageThread);
-            Assert.Equal(2, results.Count);
-            Assert.Equal(1, splash.Target);
-            Assert.Equal(1, splash.Progress, 6);
-            Assert.Equal(Ui.SplashReady, splash.Status);
+        Assert.NotEqual(uiThread, stageThread);
+        Assert.Equal(2, results.Count);
+        Assert.Equal(1, splash.Target);
+        Assert.Equal(1, splash.Progress, 6);
+        Assert.Equal(Ui.SplashReady, splash.Status);
     }
 
 }
