@@ -11,7 +11,8 @@ Dokumenty: docs/ARCHITECTURE.md §9.
   Zrób: kafelki typów zadań (nazwa, opis, przykład), ostatnio używany typ na górze.
   Gotowe, gdy: test bUnit.
 
-- [ ] **ZAD-003** Zapis i udostępnianie dla każdego typu — M9 — po: ZAD-001, IO-004
+- [!] **ZAD-003** Zapis i udostępnianie dla każdego typu — M9 — po: ZAD-001, IO-004
+  Blokada: linki #d= są funkcją wersji webowej, zamrożonej (D17, D23); zapis dla każdego typu w Forms robią LDZ-017, ELE-015, MEE-009.
   Zrób: wspólny format dokumentu z polem typu, linki `#d=` dla każdego typu.
   Gotowe, gdy: testy round-trip.
 

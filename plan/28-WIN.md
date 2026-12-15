@@ -179,7 +179,8 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
   Zrób: Plik → „Zapisz rozwiązanie jako PDF…”: strony z `SolutionPrintDocument`/`PrintLayout` (te same co w podglądzie wydruku) zapisane do jednego pliku PDF własnym, małym zapisem PDF (strony jako obrazy JPEG, bez pakietów NuGet i bez drukarki „Microsoft Print to PDF”); nazwa pliku z tytułu schematu; komunikat po polsku, gdy nie ma rozwiązania.
   Gotowe, gdy: testy (plik zaczyna się od %PDF, liczba stron zgodna z podglądem, tabela odsyłaczy poprawna, polskie znaki w tytule). Sprawdź: otwórz PDF w przeglądarce lub czytniku.
 
-- [ ] **WIN-043** PDF z pełnym rozwiązaniem w stylu zadań użytkownika (wymaga użytkownika) — M8 — po: WIN-042
+- [!] **WIN-043** PDF z pełnym rozwiązaniem w stylu zadań użytkownika (wymaga użytkownika) — M8 — po: WIN-042
+  Blokada: potrzebne 3 wzorcowe PDF-y rozwiązań schematów blokowych od użytkownika (styl zadań z Laplace’a jest już w docs/STYL.md).
   Zrób: układ PDF jak w przykładowych rozwiązaniach od użytkownika (kolejność, nagłówki, sposób zapisu wzorów i rysunków), wszystkie transmitancje i wszystkie trzy sposoby (przekształcenia, Mason, równania) z rysunkiem po każdym kroku; opcje: tylko wynik, bez rysunków, jedna strona na sposób.
   Gotowe, gdy: wzorcowe PDF-y użytkownika (3 sztuki w docs/wzory/, za zgodą) odtworzone dla tych samych zadań; test zgodności struktury (nagłówki i liczba kroków). Blokada do czasu dostarczenia wzorców.
 

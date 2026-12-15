@@ -110,3 +110,8 @@ Każda decyzja: data, co wybraliśmy, dlaczego, co odrzuciliśmy. Nowe decyzje d
 
 ## D22 (2026-12-14) Przewody w krokach się nie krzyżują
 Same przewody nie mogą leżeć na sobie (D20), ale ich krzyżowanie też utrudnia czytanie. Router najpierw szuka trasy bez skrzyżowań, a każdy krok jest rysowany w tym układzie (obecnym albo z `AutoLayout`), który ma mniej skrzyżowań. To zmienia tylko rysunek, nie wybór reguł ani tekst kroków. Nieuniknione skrzyżowania (np. przykład 07, krok 1) zostają pod kątem prostym; test `StepCrossingTests` dopuszcza ich razem najwyżej 3.
+
+## D23 (2026-12-15) Kolejność działów: Laplace → elektryczne → mechaniczne → reszta
+- **Wybór:** rozwój i ekran startowy idą w kolejności: dział „Transformata Laplace’a” (M14), „Układy elektryczne” (M15), „Układy mechaniczne” (M16), potem reszta: schematy blokowe (już są), charakterystyki czasowe i częstotliwościowe, połączenie działów (M17). Ekran startowy nie wskazuje żadnego działu jako „pierwszego” (bez „Zacznij od schematów blokowych”). Rozwiązania piszemy w toku z rozwiązań użytkownika (docs/STYL.md): metoda residuów ze wzorem z e^(st), „rozpiszemy każdy element po kolei”, wynik w ramce, uwagi, sprawdzenie.
+- **Dlaczego:** decyzja użytkownika: tak idzie materiał na zajęciach (zestaw zadań z transformaty Laplace’a), a dział Laplace’a jest silnikiem dla obwodów i mechaniki (stany nieustalone, równania ruchu).
+- **Konsekwencje:** kategorie LDZ, LWE, LAL, LTR, LRR, LWZ, ELM, ELE, MEM, MEE, CZA, CZE, INT. Kategoria IO (zapis, linki, galeria w przeglądarce) i kroki webowe QA-003…007, QA-010, FOT-002…007 są zamrożone jak WEB (D17); ich odpowiedniki w Forms już są (WIN, UX).

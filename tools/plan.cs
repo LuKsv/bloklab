@@ -526,8 +526,8 @@ sealed class Plan
     }
 
     /// <summary>Zwraca do <paramref name="count"/> kolejnych kroków, symulując wykonywanie ich po kolei.</summary>
-    // D17: wersja webowa jest zamrożona; jej kategorie nie trafiają do kolejki, chyba że poda się je wprost (np. GO EDI).
-    private static readonly HashSet<string> FrozenCategories = new(["WEB", "EDI", "SOL", "DEP"], StringComparer.Ordinal);
+    // D17, D23: wersja webowa jest zamrożona (także IO, opisane pod przeglądarkę); jej kategorie nie trafiają do kolejki, chyba że poda się je wprost (np. GO EDI).
+    private static readonly HashSet<string> FrozenCategories = new(["WEB", "EDI", "SOL", "DEP", "IO"], StringComparer.Ordinal);
 
     public List<Step> Queue(string? categoryFilter, int count)
     {
