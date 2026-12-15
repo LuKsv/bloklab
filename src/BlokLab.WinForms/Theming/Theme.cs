@@ -154,6 +154,20 @@ public static class Theme
                 text.BackColor = p.Surface;
                 text.ForeColor = p.Text;
                 break;
+            case ComboBox combo:
+                // A list box and a combo box keep the system white unless they are given the surface colours.
+                combo.FlatStyle = FlatStyle.Flat;
+                combo.BackColor = p.Surface;
+                combo.ForeColor = p.Text;
+                break;
+            case ListBox list:
+                list.BackColor = p.Surface;
+                list.ForeColor = p.Text;
+                break;
+            case NumericUpDown numeric:
+                numeric.BackColor = p.Surface;
+                numeric.ForeColor = p.Text;
+                break;
             case LinkLabel link:
                 link.LinkColor = p.Link;
                 link.ActiveLinkColor = p.Link;
