@@ -125,9 +125,13 @@ public class CardPanel : Panel, IThemed
         int room = RoomAt(DeviceDpi, _elevation);
         Rectangle shape = Rectangle.Inflate(ClientRectangle, -room, -room);
         (int offset, int blur) = ThemeLook.Elevation(DrawnElevation);
-        ShadowPainter.Paint(g, shape, radius, look.Shadow, AccentButton.Scale(offset, DeviceDpi), Math.Min(room, AccentButton.Scale(blur, DeviceDpi)));
-        Color fill = IsHot ? look.CardHover : _palette.Surface;
+        if (!_palette.HighContrast)
+        {
+            ShadowPainter.Paint(g, shape, radius, look.Shadow, AccentButton.Scale(offset, DeviceDpi), Math.Min(room, AccentButton.Scale(blur, DeviceDpi)));
+        }
+
+        Color fill = IsHot && !_palette.HighContrast ? look.CardHover : _palette.Surface;
         bool ring = _interactive && Focused && ShowFocusCues;
-        RoundedRectangle.Paint(g, shape, radius, fill, ring ? _palette.Focus : _palette.Border, AccentButton.Scale(ring ? 2 : 1, DeviceDpi));
+        RoundedRectangle.Paint(g, shape, radius, fill, ring ? _palette.Focus : _palette.Border, AccentButton.Scale(ring || _palette.HighContrast ? 2 : 1, DeviceDpi));
     }
 }

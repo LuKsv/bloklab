@@ -1214,7 +1214,7 @@ public sealed partial class MainForm : SectionShell
 
     private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
     {
-        if (_themeMode == ThemeMode.System && e.Category == UserPreferenceCategory.General && !IsDisposed)
+        if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Accessibility or UserPreferenceCategory.Color && !IsDisposed && (_themeMode == ThemeMode.System || SystemInformation.HighContrast || Palette.HighContrast))
         {
             BeginInvoke(ApplyTheme);
         }

@@ -165,16 +165,7 @@ public class SectionCard : Control, IThemed
     }
 
     // The colours of Windows high-contrast mode: window colours, a text-coloured frame, grey for what is not available.
-    private static ThemePalette HighContrastPalette() => Theme.Light with
-    {
-        Bg = SystemColors.Window,
-        Surface = SystemColors.Window,
-        Text = SystemColors.WindowText,
-        TextMuted = SystemColors.GrayText,
-        Border = SystemColors.WindowText,
-        Accent = SystemColors.Highlight,
-        Focus = SystemColors.Highlight,
-    };
+    private static ThemePalette HighContrastPalette() => Theme.HighContrastPalette();
 
     private void UpdateAccessibleDescription()
     {
@@ -211,7 +202,7 @@ public class SectionCard : Control, IThemed
             g.Clear(Parent?.BackColor ?? _palette.Bg);
         }
 
-        bool contrast = HighContrast;
+        bool contrast = HighContrast || _palette.HighContrast;
         ThemePalette p = contrast ? HighContrastPalette() : _palette;
         ThemeLook look = ThemeLook.For(p);
         bool available = IsAvailable;

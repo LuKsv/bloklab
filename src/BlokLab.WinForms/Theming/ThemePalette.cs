@@ -20,4 +20,8 @@ public sealed record ThemePalette(
     Color HlNew,
     Color HlReplaced,
     Color HlAffected,
-    Color HlPath);
+    Color HlPath)
+{
+    /// <summary>True for the palette of Windows high-contrast mode: system colours, frames instead of shadows.</summary>
+    public bool HighContrast { get; init; }
+}
