@@ -18,11 +18,11 @@ public sealed class EmptyStatePanel : CardPanel
         Elevation = 2;
         AccessibleName = Ui.EmptyTitle;
         AccessibleRole = AccessibleRole.Grouping;
-        _title = new Label { Text = Ui.EmptyTitle, AccessibleName = Ui.EmptyTitle, AutoSize = true, Tag = "strong", Font = new Font(Theme.UiFontFamily, 13F, FontStyle.Bold) };
+        _title = new Label { Text = Ui.EmptyTitle, AccessibleName = Ui.EmptyTitle, AutoSize = true, Tag = "strong", BackColor = Color.Transparent, Font = new Font(Theme.UiFontFamily, 13F, FontStyle.Bold) };
         DrawButton = Make(Ui.EmptyDraw, Ui.EmptyDrawTip);
         PhotoButton = Make(Ui.EmptyPhoto, Ui.EmptyPhotoTip);
         ExampleButton = Make(Ui.EmptyExample, Ui.EmptyExampleTip);
-        _hint = new Label { Text = Ui.EmptyHint, AccessibleName = Ui.EmptyHint, AutoSize = false, Tag = "muted" };
+        _hint = new Label { Text = Ui.EmptyHint, AccessibleName = Ui.EmptyHint, AutoSize = false, Tag = "muted", BackColor = Color.Transparent };
         Controls.AddRange([_title, DrawButton, PhotoButton, ExampleButton, _hint]);
         DrawButton.Click += (_, _) => DrawRequested?.Invoke(this, EventArgs.Empty);
         PhotoButton.Click += (_, _) => PhotoRequested?.Invoke(this, EventArgs.Empty);

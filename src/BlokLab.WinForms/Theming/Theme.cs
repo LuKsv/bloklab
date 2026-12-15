@@ -138,6 +138,17 @@ public static class Theme
                 button.FlatAppearance.MouseOverBackColor = primary ? p.Accent : p.Bg;
                 button.FlatAppearance.MouseDownBackColor = primary ? p.Accent : p.Bg;
                 break;
+            case Controls.ThemedTabControl:
+                break;
+            case TabControl tabs:
+                // The system draws the tab headers white; they are painted from the palette instead.
+                TabPalettes.AddOrUpdate(tabs, p);
+                tabs.DrawMode = TabDrawMode.OwnerDrawFixed;
+                tabs.DrawItem -= DrawTabHeader;
+                tabs.DrawItem += DrawTabHeader;
+                tabs.BackColor = p.Bg;
+                tabs.Invalidate();
+                break;
             case TabPage page:
                 // With the visual style a tab page stays white in the dark theme and its labels disappear.
                 page.UseVisualStyleBackColor = false;
@@ -183,6 +194,29 @@ public static class Theme
         if (control is IThemed themed)
         {
             themed.ApplyTheme(p);
+        }
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TabControl, ThemePalette> TabPalettes = [];
+
+    private static void DrawTabHeader(object? sender, DrawItemEventArgs e)
+    {
+        if (sender is not TabControl tabs || !TabPalettes.TryGetValue(tabs, out ThemePalette? p) || e.Index < 0)
+        {
+            return;
+        }
+
+        bool selected = e.Index == tabs.SelectedIndex;
+        using (var brush = new SolidBrush(selected ? p.Surface : p.Bg))
+        {
+            e.Graphics.FillRectangle(brush, e.Bounds);
+        }
+
+        TextRenderer.DrawText(e.Graphics, tabs.TabPages[e.Index].Text, tabs.Font, e.Bounds, selected ? p.Text : p.TextMuted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+        if (selected)
+        {
+            using var pen = new Pen(p.Accent, 2);
+            e.Graphics.DrawLine(pen, e.Bounds.Left, e.Bounds.Top + 1, e.Bounds.Right - 1, e.Bounds.Top + 1);
         }
     }
 

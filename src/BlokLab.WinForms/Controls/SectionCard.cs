@@ -255,7 +255,7 @@ public class SectionCard : Control, IThemed
 
         TextRenderer.DrawText(g, _section.Title, titleFont, new Rectangle(shape.X + pad, shape.Y + pad + icon + (pad / 2), shape.Width - (2 * pad), AccentButton.Scale(24, dpi)), available ? p.Text : p.TextMuted, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         int bodyTop = shape.Y + pad + icon + (pad / 2) + AccentButton.Scale(26, dpi);
-        TextRenderer.DrawText(g, _section.Description, bodyFont, new Rectangle(shape.X + pad, bodyTop, shape.Width - (2 * pad), shape.Bottom - bodyTop - pad - AccentButton.Scale(24, dpi)), p.TextMuted, TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+        TextRenderer.DrawText(g, _section.Description, bodyFont, new Rectangle(shape.X + pad, bodyTop, shape.Width - (2 * pad), shape.Bottom - bodyTop - pad - (BadgeVisible ? AccentButton.Scale(24, dpi) : 0)), p.TextMuted, TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         if (BadgeVisible)
         {
             using var badgeFont = new Font(Theme.UiFontFamily, 8.5F, FontStyle.Bold);

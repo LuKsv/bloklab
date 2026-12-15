@@ -30,7 +30,7 @@ namespace BlokLab.WinForms.Accounts
         {
             titleLabel = new System.Windows.Forms.Label();
             cardPanel = new BlokLab.WinForms.Controls.CardPanel();
-            tabControl = new System.Windows.Forms.TabControl();
+            tabControl = new BlokLab.WinForms.Controls.ThemedTabControl();
             logInPage = new System.Windows.Forms.TabPage();
             logInErrorLabel = new System.Windows.Forms.Label();
             logInButton = new System.Windows.Forms.Button();
@@ -338,7 +338,7 @@ namespace BlokLab.WinForms.Accounts
 
         private System.Windows.Forms.Label titleLabel;
         private BlokLab.WinForms.Controls.CardPanel cardPanel;
-        private System.Windows.Forms.TabControl tabControl;
+        private BlokLab.WinForms.Controls.ThemedTabControl tabControl;
         private System.Windows.Forms.TabPage logInPage;
         private System.Windows.Forms.TabPage createPage;
         private System.Windows.Forms.Label logInLoginLabel;
