@@ -52,8 +52,16 @@ public static class TextFormatter
         MathNode.Cancel c => ($"cancel({Write(c.Inner).Text})", Level.Atom),
         MathNode.Limit l => ($"lim({Write(l.Variable).Text} -> {Write(l.Target).Text}) {Wrapped(l.Expression, Level.Multiplicative)}", Level.Multiplicative),
         MathNode.Boxed b => ($"box({Write(b.Inner).Text})", Level.Atom),
+        MathNode.AlignedChain a => (string.Join("\n", ChainLines(a)), Level.Loose),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
+
+    // Rows under each other with the equals signs in one column: the left sides are padded to the width of the first one.
+    private static IEnumerable<string> ChainLines(MathNode.AlignedChain chain)
+    {
+        int width = chain.Rows[0].Left is null ? 0 : Write(chain.Rows[0].Left!).Text.Length;
+        return chain.Rows.Select(row => $"{(row.Left is null ? "" : Write(row.Left).Text).PadRight(width)} = {Write(row.Right).Text}");
+    }
 
     private static (string Text, Level Level) WriteRoot(MathNode.Root root) =>
         root.Index is null

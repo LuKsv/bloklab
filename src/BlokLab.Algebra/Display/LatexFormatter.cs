@@ -110,6 +110,7 @@ public static class LatexFormatter
         MathNode.Cancel c => WriteCancel(c),
         MathNode.Limit l => WriteLimit(l),
         MathNode.Boxed b => WriteBoxed(b),
+        MathNode.AlignedChain a => WriteChain(a),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
 
@@ -252,6 +253,22 @@ public static class LatexFormatter
     {
         Piece inner = Write(boxed.Inner);
         return new($@"\boxed{{{inner.Text}}}", Level.Atom, inner.Tall);
+    }
+
+    // \begin{aligned} y &= a \\ &= b \end{aligned}
+    private static Piece WriteChain(MathNode.AlignedChain chain)
+    {
+        List<string> rows = [];
+        bool tall = false;
+        foreach (MathNode.AlignedRow row in chain.Rows)
+        {
+            Piece right = Write(row.Right);
+            string left = row.Left is null ? "" : Write(row.Left).Text;
+            rows.Add($"{left} &= {right.Text}");
+            tall |= right.Tall;
+        }
+
+        return new(@"\begin{aligned}" + string.Join(@" \\ ", rows) + @"\end{aligned}", Level.Atom, Tall: true);
     }
 
     private static Piece WriteMatrix(MathNode.Matrix matrix)

@@ -97,6 +97,7 @@ public static class UnicodeFormatter
         MathNode.Cancel c => WriteCancel(c),
         MathNode.Limit l => new($"lim({Write(l.Variable).Text}→{Write(l.Target).Text}) {Wrapped(l.Expression, Level.Multiplicative).Text}", Level.Multiplicative),
         MathNode.Boxed b => new($"⟦{Write(b.Inner).Text}⟧", Level.Atom),
+        MathNode.AlignedChain a => new(string.Join("\n", a.Rows.Select(row => $"{(row.Left is null ? "" : Write(row.Left).Text).PadRight(ChainWidth(a))} = {Write(row.Right).Text}")), Level.Loose),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
 
@@ -272,6 +273,8 @@ public static class UnicodeFormatter
 
         return inner with { Text = text.ToString() };
     }
+
+    private static int ChainWidth(MathNode.AlignedChain chain) => chain.Rows[0].Left is null ? 0 : Write(chain.Rows[0].Left!).Text.Length;
 
     private static Piece WriteMatrix(MathNode.Matrix matrix)
     {

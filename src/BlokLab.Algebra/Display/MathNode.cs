@@ -251,6 +251,39 @@ public abstract record MathNode
         public MathNode Inner { get; init; } = Inner ?? throw new ArgumentNullException(nameof(Inner));
     }
 
+    /// <summary>
+    /// A chain of equalities written one under another with the equals signs in one column:
+    /// <c>y = a</c>, <c>  = b</c>, <c>  = c</c>. Only the first row has a left side.
+    /// </summary>
+    public sealed record AlignedChain(ValueList<AlignedRow> Rows) : MathNode
+    {
+        /// <summary>The rows (at least one); only the first may have a left side.</summary>
+        public ValueList<AlignedRow> Rows { get; init; } = ValidateChain(Rows);
+
+        private static ValueList<AlignedRow> ValidateChain(ValueList<AlignedRow> rows)
+        {
+            ArgumentNullException.ThrowIfNull(rows);
+            if (rows.Count == 0)
+            {
+                throw new ArgumentException("A chain needs at least one row.", nameof(rows));
+            }
+
+            return rows.Skip(1).Any(row => row.Left is not null)
+                ? throw new ArgumentException("Only the first row of a chain has a left side.", nameof(rows))
+                : rows;
+        }
+    }
+
+    /// <summary>One row of an <see cref="AlignedChain"/>: an optional left side, then <c>=</c> and the right side.</summary>
+    public sealed record AlignedRow(MathNode? Left, MathNode Right)
+    {
+        /// <summary>What stands before the equals sign (null for a continuation row).</summary>
+        public MathNode? Left { get; init; } = Left;
+
+        /// <summary>What stands after the equals sign.</summary>
+        public MathNode Right { get; init; } = Right ?? throw new ArgumentNullException(nameof(Right));
+    }
+
     // Building helpers
 
     /// <summary>The number <paramref name="value"/>; a negative value becomes <c>−|value|</c> (a one-term <see cref="Sum"/>).</summary>

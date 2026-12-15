@@ -6,6 +6,25 @@ namespace BlokLab.Algebra.Display;
 public static class DisplayBuilder
 {
     /// <summary>
+    /// A chain written under each other with the equals signs aligned: <c>left = first</c>, then <c>= next</c> for every further step
+    /// (the usual way to show a calculation: the formula, the substitution, the result).
+    /// </summary>
+    /// <param name="left">The left side of the first row.</param>
+    /// <param name="steps">The right sides, in order (at least one).</param>
+    public static MathNode ChainOf(MathNode left, params IEnumerable<MathNode> steps)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(steps);
+        MathNode[] nodes = [.. steps];
+        if (nodes.Length == 0)
+        {
+            throw new ArgumentException("A chain needs at least one step.", nameof(steps));
+        }
+
+        return new MathNode.AlignedChain(new ValueList<MathNode.AlignedRow>(nodes.Select((node, i) => new MathNode.AlignedRow(i == 0 ? left : null, node))));
+    }
+
+    /// <summary>
     /// A polynomial in display form. Without <c>s</c>: the constant first, then increasing degree, within a degree the
     /// order of symbols (<c>1 + G2H2 + G1G2H1</c>). With <c>s</c>: decreasing powers of <c>s</c>, a coefficient with several
     /// terms in parentheses before its power (<c>(T1 + T2)s + 1</c>), the terms free of <c>s</c> last in the symbolic order.

@@ -27,7 +27,7 @@ Kod: `BlokLab.Algebra` (bez `double` w części dokładnej). Dokumenty: docs/MAT
   Zrób: w `MathNode`: `Root` (√ z opcjonalnym stopniem), `Function` (sin, cos, sinh, cosh, exp, ℒ, ℒ⁻¹ z argumentem w nawiasie lub bez), `Derivative` (prim: x′, x″, x‴ oraz Leibniz: dx/dt, d²x/dt²), `Evaluated` (x(0⁺), x′(0⁺), F(s)|ₛ₌₋₂), `Step` (1(t), 1(t − τ)), `Delta` (δ(t)), `Highlight` (fragment z rodzajem wyróżnienia: nowy / zastąpiony / uwaga), `Cancel` (przekreślenie skracanego czynnika, jak w rozwiązaniach użytkownika), `Limit` (lim pod spodem s → sₖ), `Boxed` (wynik w ramce); obsługa w `TextFormatter`, `UnicodeFormatter`, `LatexFormatter`, `MathMLFormatter`.
   Gotowe, gdy: testy formatowania każdego węzła we wszystkich formatach.
 
-- [ ] **LAL-007** Łańcuch równości wyrównany do „=” — M14 — po: LAL-006
+- [x] **LAL-007** Łańcuch równości wyrównany do „=” — M14 — po: LAL-006
   Zrób: `MathNode.AlignedChain` (lista wierszy, każdy: lewa strona opcjonalna, „=” i prawa strona; wiersze wyrównane do znaku „=”), obsługa w formatterach (LaTeX `aligned`, MathML `mtable`); w `DisplayBuilder` pomocnik do budowania łańcucha z kroków.
   Gotowe, gdy: testy formatowania i budowania łańcucha.
 

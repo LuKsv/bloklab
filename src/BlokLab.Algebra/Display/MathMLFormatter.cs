@@ -72,6 +72,7 @@ public static class MathMLFormatter
         MathNode.Cancel c => WriteClass(c.Inner, "bl-cancel"),
         MathNode.Limit l => WriteLimit(l),
         MathNode.Boxed b => WriteClass(b.Inner, "bl-boxed", Level.Atom),
+        MathNode.AlignedChain a => WriteChain(a),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),
     };
 
@@ -221,6 +222,18 @@ public static class MathMLFormatter
                 M("munder", M("mo", "lim"), M("mrow", Write(limit.Variable).Element, Mo("→"), Write(limit.Target).Element)),
                 Wrapped(limit.Expression, Level.Product)),
             Level.Product);
+
+    // A two-column table: the left sides right-aligned, then "= right side" left-aligned, so the equals signs line up.
+    private static Piece WriteChain(MathNode.AlignedChain chain)
+    {
+        List<XElement> rows = [.. chain.Rows.Select(row => M(
+            "mtr",
+            M("mtd", row.Left is null ? new XElement(Namespace + "mrow") : Write(row.Left).Element),
+            M("mtd", M("mrow", Mo("="), Write(row.Right).Element))))];
+        var table = M("mtable", rows);
+        table.SetAttributeValue("columnalign", "right left");
+        return new(table, Level.Atom);
+    }
 
     private static Piece WriteMatrix(MathNode.Matrix matrix)
     {
