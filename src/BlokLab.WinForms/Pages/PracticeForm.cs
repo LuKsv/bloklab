@@ -120,6 +120,20 @@ public sealed partial class PracticeForm : Form
         UpdateScore();
     }
 
+    // Worksheets take seeds far from the ones of the session, so a printed task is not the one on the screen.
+    private const int WorksheetSeeds = 100_000;
+    private int _worksheets;
+
+    /// <summary>The „Arkusz do druku” button.</summary>
+    public Button WorksheetButton => worksheetButton;
+
+    /// <summary>The worksheet of the chosen level (GEN-003): <see cref="Ui.WorksheetTasks"/> new tasks (another set on every call), then the key on a new page.</summary>
+    public Printing.SolutionPrintDocument Worksheet()
+    {
+        var problems = Printing.WorksheetPrintModel.Draw(Level, Ui.WorksheetTasks, WorksheetSeeds + (_worksheets++ * Printing.WorksheetPrintModel.MaximumTasks));
+        return new Printing.SolutionPrintDocument(Printing.WorksheetPrintModel.Build(problems), Ui.WorksheetDocumentName);
+    }
+
     /// <summary>Checks the typed answer (what „Sprawdź” does) and shows the verdict.</summary>
     /// <returns>The verdict, or null when there is no task yet.</returns>
     public AnswerCheck? CheckAnswer()
@@ -178,6 +192,13 @@ public sealed partial class PracticeForm : Form
     }
 
     private void newButton_Click(object? sender, EventArgs e) => NewProblem();
+
+    private void worksheetButton_Click(object? sender, EventArgs e)
+    {
+        using Printing.SolutionPrintDocument document = Worksheet();
+        using var preview = new PrintPreviewDialog { Document = document, UseAntiAlias = true, Width = 900, Height = 1000 };
+        _ = preview.ShowDialog(this);
+    }
 
     private void checkButton_Click(object? sender, EventArgs e) => CheckAnswer();
 

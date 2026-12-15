@@ -63,7 +63,7 @@ public static class SolutionPdfExporter
 
     // The items of the printout as blocks of the PDF composer.
     internal static IEnumerable<PdfBlock> Blocks(ImmutableArray<PrintItem> items) =>
-        items.Select(item => item switch
+        items.Where(item => item is not PrintItem.PageBreak).Select(item => item switch
         {
             PrintItem.Heading heading => (PdfBlock)new PdfBlock.Heading(heading.Text, heading.Level),
             PrintItem.Line line => new PdfBlock.Line(line.Text, line.Muted),

@@ -26,6 +26,13 @@ public sealed class SolutionPrintDocument : PrintDocument
         DocumentName = Ui.PrintDocumentName;
     }
 
+    /// <summary>A document that prints <paramref name="items"/> under the name <paramref name="name"/> (a worksheet, GEN-003).</summary>
+    public SolutionPrintDocument(ImmutableArray<PrintItem> items, string name)
+    {
+        _items = items;
+        DocumentName = name;
+    }
+
     /// <summary>The items of the printout.</summary>
     public ImmutableArray<PrintItem> Items => _items;
 

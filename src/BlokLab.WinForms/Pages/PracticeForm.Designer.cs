@@ -16,6 +16,7 @@ namespace BlokLab.WinForms.Pages
             levelLabel = new System.Windows.Forms.Label();
             levelComboBox = new System.Windows.Forms.ComboBox();
             newButton = new System.Windows.Forms.Button();
+            worksheetButton = new System.Windows.Forms.Button();
             scoreLabel = new System.Windows.Forms.Label();
             picturePanel = new System.Windows.Forms.Panel();
             answerLabel = new System.Windows.Forms.Label();
@@ -56,6 +57,7 @@ namespace BlokLab.WinForms.Pages
             topPanel.Controls.Add(levelLabel);
             topPanel.Controls.Add(levelComboBox);
             topPanel.Controls.Add(newButton);
+            topPanel.Controls.Add(worksheetButton);
             topPanel.Controls.Add(scoreLabel);
             topPanel.Dock = System.Windows.Forms.DockStyle.Top;
             topPanel.Location = new System.Drawing.Point(0, 88);
@@ -95,6 +97,20 @@ namespace BlokLab.WinForms.Pages
             newButton.UseVisualStyleBackColor = true;
             newButton.Click += newButton_Click;
             //
+            // worksheetButton
+            //
+            worksheetButton.AccessibleDescription = Ui.PracticeWorksheetHint;
+            worksheetButton.AccessibleName = Ui.PracticeWorksheet;
+            worksheetButton.AutoSize = true;
+            worksheetButton.Location = new System.Drawing.Point(433, 7);
+            worksheetButton.MinimumSize = new System.Drawing.Size(150, 34);
+            worksheetButton.Name = "worksheetButton";
+            worksheetButton.Size = new System.Drawing.Size(150, 34);
+            worksheetButton.TabIndex = 3;
+            worksheetButton.Text = Ui.PracticeWorksheet;
+            worksheetButton.UseVisualStyleBackColor = true;
+            worksheetButton.Click += worksheetButton_Click;
+            //
             // scoreLabel
             //
             scoreLabel.AccessibleName = Ui.PracticeScore;
@@ -103,7 +119,7 @@ namespace BlokLab.WinForms.Pages
             scoreLabel.Margin = new System.Windows.Forms.Padding(12, 10, 3, 0);
             scoreLabel.Name = "scoreLabel";
             scoreLabel.Size = new System.Drawing.Size(120, 20);
-            scoreLabel.TabIndex = 3;
+            scoreLabel.TabIndex = 4;
             //
             // picturePanel
             //
@@ -220,6 +236,7 @@ namespace BlokLab.WinForms.Pages
         private System.Windows.Forms.Label levelLabel;
         private System.Windows.Forms.ComboBox levelComboBox;
         private System.Windows.Forms.Button newButton;
+        private System.Windows.Forms.Button worksheetButton;
         private System.Windows.Forms.Label scoreLabel;
         private System.Windows.Forms.Panel picturePanel;
         private System.Windows.Forms.Label answerLabel;

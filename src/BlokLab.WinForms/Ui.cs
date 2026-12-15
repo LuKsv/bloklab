@@ -226,6 +226,15 @@ public static class Ui
     public const string PracticeCorrect = "Dobrze! Transmitancja się zgadza.";
     public const string PracticeCorrectKeyShown = "Zgadza się, ale klucz był już pokazany, więc punkt nie liczy się.";
     public const string PracticeKeyTitle = "Klucz: rozwiązanie krok po kroku";
+    public const string PracticeWorksheet = "Arkusz do druku…";
+    public const string PracticeWorksheetHint = "Podgląd wydruku: zadania tego poziomu i osobna strona z kluczem odpowiedzi.";
+    public const string WorksheetTitle = "Zestaw zadań: schematy blokowe";
+    public const string WorksheetLead = "Wyznacz wskazaną transmitancję każdego schematu. Klucz odpowiedzi jest na osobnej stronie.";
+    public const string WorksheetTask = "Zadanie {0}";
+    public const string WorksheetQuestion = "Wyznacz transmitancję {0}/{1}.";
+    public const string WorksheetKeyTitle = "Klucz odpowiedzi";
+    public const string WorksheetDocumentName = "BlokLab – arkusz zadań";
+    public const int WorksheetTasks = 6;
     public const string TasksErrorsTitle = "Nie można rozwiązać zadania";
     public const string TasksRecent = "(ostatnio użyty)";
 

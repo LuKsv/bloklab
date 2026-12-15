@@ -11,6 +11,6 @@ Kroki rozpisane wstępnie; przed startem kamienia M12 agent może je doprecyzowa
   Zrób: „Nowe zadanie”, użytkownik rozwiązuje (Sprawdź mój krok, odpowiedź końcowa), licznik poprawnych.
   Gotowe, gdy: test bUnit.
 
-- [ ] **GEN-003** Arkusz zadań do druku — M12 — po: GEN-001, SOL-018
+- [x] **GEN-003** Arkusz zadań do druku — M12 — po: GEN-001, SOL-018
   Zrób: zestaw N zadań do druku i osobny klucz odpowiedzi.
   Gotowe, gdy: Sprawdź: podgląd wydruku.

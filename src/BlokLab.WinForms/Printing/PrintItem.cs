@@ -27,4 +27,7 @@ public abstract record PrintItem
 
     /// <summary>A picture of a diagram; the new and changed elements of a step are marked.</summary>
     public sealed record Picture(Diagram Diagram, ImmutableArray<string> Added, ImmutableArray<string> Changed) : PrintItem;
+
+    /// <summary>The next item starts on a new page (the answer key after the tasks of a worksheet).</summary>
+    public sealed record PageBreak : PrintItem;
 }

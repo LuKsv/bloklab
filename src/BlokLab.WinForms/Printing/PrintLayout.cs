@@ -66,6 +66,7 @@ public sealed class PrintLayout : IDisposable
             PrintItem.Prose prose => _rich.Layout(prose.Content, PageWidth, ProseSize, InlineSize, BlockSize).Height + Gap,
             PrintItem.Formula formula => _renderer.MeasureToFit(formula.Node, new SizeF(PageWidth, float.MaxValue), BlockSize, MathLayout.MinimumSize).Height + (2 * Gap),
             PrintItem.Picture picture => Math.Min(PageHeight, PictureSize(picture).Height) + Gap,
+            PrintItem.PageBreak => 0F,
             _ => throw new InvalidOperationException($"Unknown print item {item.GetType().Name}."),
         };
     }
@@ -79,6 +80,18 @@ public sealed class PrintLayout : IDisposable
         float y = 0;
         foreach (PrintItem item in items)
         {
+            if (item is PrintItem.PageBreak)
+            {
+                if (page.Count > 0)
+                {
+                    pages.Add(page);
+                    page = [];
+                    y = 0;
+                }
+
+                continue;
+            }
+
             float height = HeightOf(item);
             if (y + height > PageHeight && page.Count > 0)
             {
