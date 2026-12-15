@@ -161,6 +161,9 @@ public static class Theme
                 button.FlatAppearance.BorderColor = primary ? p.Accent : p.Border;
                 button.FlatAppearance.MouseOverBackColor = primary ? p.Accent : p.Bg;
                 button.FlatAppearance.MouseDownBackColor = primary ? p.Accent : p.Bg;
+                ButtonPalettes.AddOrUpdate(button, p);
+                button.Paint -= PaintDisabledButton;
+                button.Paint += PaintDisabledButton;
                 break;
             case Controls.ThemedTabControl:
                 break;
@@ -222,6 +225,33 @@ public static class Theme
     }
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TabControl, ThemePalette> TabPalettes = [];
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Button, ThemePalette> ButtonPalettes = [];
+
+    /// <summary>The colours a disabled flat button is drawn with (UX-054): the system draws its text dark grey, unreadable on the dark theme.</summary>
+    public static (Color Back, Color Border, Color Text) DisabledButtonColors(ThemePalette p) => (p.Surface, p.Border, p.TextMuted);
+
+    // The system paints a disabled flat button with its own greys; paint it again from the palette, the muted text on the surface.
+    private static void PaintDisabledButton(object? sender, PaintEventArgs e)
+    {
+        if (sender is not Button { Enabled: false } button || !ButtonPalettes.TryGetValue(button, out ThemePalette? p))
+        {
+            return;
+        }
+
+        (Color back, Color border, Color text) = DisabledButtonColors(p);
+        using (var brush = new SolidBrush(back))
+        {
+            e.Graphics.FillRectangle(brush, button.ClientRectangle);
+        }
+
+        using (var pen = new Pen(border))
+        {
+            e.Graphics.DrawRectangle(pen, 0, 0, button.Width - 1, button.Height - 1);
+        }
+
+        TextRenderer.DrawText(e.Graphics, button.Text, button.Font, button.ClientRectangle, text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+    }
 
     private static void DrawTabHeader(object? sender, DrawItemEventArgs e)
     {
