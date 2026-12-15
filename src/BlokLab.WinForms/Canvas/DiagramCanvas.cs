@@ -612,6 +612,7 @@ public sealed class DiagramCanvas : Control, IThemed
     }
 
     private bool _readOnly;
+    private float _highlightStrength = 1F;
 
     /// <summary>
     /// A picture only, as the thumbnail of a solution step: no grid, ports or loose ends, the mouse and the keyboard
@@ -634,6 +635,30 @@ public sealed class DiagramCanvas : Control, IThemed
     /// <summary>Marks that stay on the picture (the new and changed elements of a step), before those of the editor.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public IReadOnlyList<DiagramHighlight> FixedHighlights { get; set; } = [];
+
+
+    /// <summary>How strongly the marks of <see cref="FixedHighlights"/> show, 0 (the normal colours) to 1 (the full marks); a step player fades them in.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public float HighlightStrength
+    {
+        get => _highlightStrength;
+        set
+        {
+            _highlightStrength = Math.Clamp(value, 0F, 1F);
+            Invalidate();
+        }
+    }
+
+    // The colour of a mark at the current strength: between the colour the element has without it and the full mark.
+    private Color Faded(Color mark, Color rest)
+    {
+        float t = _highlightStrength;
+        return t >= 1F ? mark : Color.FromArgb(
+            (int)Math.Round(rest.A + ((mark.A - rest.A) * t)),
+            (int)Math.Round(rest.R + ((mark.R - rest.R) * t)),
+            (int)Math.Round(rest.G + ((mark.G - rest.G) * t)),
+            (int)Math.Round(rest.B + ((mark.B - rest.B) * t)));
+    }
 
     /// <summary>The height a thumbnail needs for <paramref name="width"/> pixels: the shape of the diagram, within limits.</summary>
     public int ThumbnailHeight(int width)
@@ -1326,7 +1351,7 @@ public sealed class DiagramCanvas : Control, IThemed
             {
                 bool selected = Editor.SelectedWireId == wire.Id;
                 (Color color, float width) = HighlightOf(wire.Id, wires: true) is HighlightStyle style
-                    ? (HighlightColor(style), HighlightWidth(style, wire: true))
+                    ? (Faded(HighlightColor(style), _palette.TextMuted), HighlightWidth(style, wire: true))
                     : selected ? (_palette.Accent, SelectedWireWidth) : (_palette.TextMuted, WireWidth);
                 DrawWire(g, route, color, width * scale);
             }
@@ -1613,7 +1638,7 @@ public sealed class DiagramCanvas : Control, IThemed
     private void DrawElement(Graphics g, Diagram diagram, Element element, float scale, bool selected)
     {
         HighlightStyle? highlight = HighlightOf(element.Id, wires: false);
-        Color outline = highlight is HighlightStyle style ? HighlightColor(style) : selected ? _palette.Accent : _palette.Text;
+        Color outline = highlight is HighlightStyle style ? Faded(HighlightColor(style), selected ? _palette.Accent : _palette.Text) : selected ? _palette.Accent : _palette.Text;
         float outlineWidth = Math.Max(1F, (highlight is HighlightStyle h ? HighlightWidth(h, wire: false) : selected ? SelectedOutlineWidth : OutlineWidth) * scale);
         float x = element.Position.X;
         float y = element.Position.Y;

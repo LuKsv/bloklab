@@ -416,6 +416,15 @@ public static class Ui
 
     /// <summary>Hint under the picture of the playback.</summary>
     public const string StepPlayerHint = "Strzałki ◀ ▶ zmieniają krok, Esc wraca do edycji.";
+    public const string StepPlayerPlay = "▶ Odtwarzaj";
+    public const string StepPlayerPause = "⏸ Pauza";
+    public const string StepPlayerPlayName = "Odtwarzaj kroki po kolei";
+    public const string StepPlayerPauseName = "Zatrzymaj odtwarzanie";
+    public const string StepPlayerSpeedFormat = "Prędkość: {0}";
+    public const string StepPlayerSpeedName = "Zmień prędkość odtwarzania";
+    public const string StepSpeedSlow = "wolno";
+    public const string StepSpeedNormal = "normalnie";
+    public const string StepSpeedFast = "szybko";
 
     /// <summary>Accessible name of the "Pokaż duży rysunek" button of step {0}.</summary>
     public const string StepShowLargeFor = "Pokaż duży rysunek kroku {0}";
