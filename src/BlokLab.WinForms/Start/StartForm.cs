@@ -169,7 +169,7 @@ public partial class StartForm : Form
         }
     }
 
-    /// <summary>Reacts to a key of the start screen: arrows move between the cards, 1–5 choose the card with that number, Esc closes; true when the key was used.</summary>
+    /// <summary>Reacts to a key of the start screen: arrows move between the cards, 1–6 choose the card with that number, Esc closes; true when the key was used.</summary>
     public bool HandleKey(Keys key)
     {
         switch (key)
@@ -240,7 +240,9 @@ public partial class StartForm : Form
         StartSection.Electrical => electricalCard,
         StartSection.Mechanical => mechanicalCard,
         StartSection.Time => timeCard,
-        _ => frequencyCard,
+        StartSection.Frequency => frequencyCard,
+        StartSection.Laplace => laplaceCard,
+        _ => null,
     };
 
     // The texts on the gradient are light (white in the light theme, the normal text colour in the dark one).

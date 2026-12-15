@@ -6,13 +6,14 @@ namespace BlokLab.WinForms.Tests.Start;
 public class SectionRegistryTests
 {
     [Fact]
-    public void Default_ListsTheSectionsInOrder_BlocksFirst()
+    public void Default_ListsTheSectionsInTheOrderOfD23_LaplaceFirst()
     {
         SectionRegistry registry = SectionRegistry.Default(() => new Form());
 
-        Assert.Equal(["blocks", "electrical", "mechanical", "time", "frequency"], registry.All.Select(section => section.Id));
-        Assert.Equal(Ui.SectionBlocks, registry.All[0].Title);
-        Assert.Equal([StartSection.Blocks, StartSection.Electrical, StartSection.Mechanical, StartSection.Time, StartSection.Frequency], registry.All.Select(section => section.Kind));
+        Assert.Equal(["laplace", "electrical", "mechanical", "blocks", "time", "frequency"], registry.All.Select(section => section.Id));
+        Assert.Equal(Ui.SectionLaplace, registry.All[0].Title);
+        Assert.Equal([StartSection.Laplace, StartSection.Electrical, StartSection.Mechanical, StartSection.Blocks, StartSection.Time, StartSection.Frequency], registry.All.Select(section => section.Kind));
+        Assert.False(registry.Find(StartSection.Laplace)!.IsAvailable);
         Assert.All(registry.All, section => Assert.NotEmpty(section.Description));
     }
 

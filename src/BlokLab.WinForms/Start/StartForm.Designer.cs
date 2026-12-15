@@ -33,6 +33,7 @@ namespace BlokLab.WinForms.Start
             headingLabel = new System.Windows.Forms.Label();
             leadLabel = new System.Windows.Forms.Label();
             tilesPanel = new System.Windows.Forms.FlowLayoutPanel();
+            laplaceCard = new BlokLab.WinForms.Controls.SectionCard();
             blocksCard = new BlokLab.WinForms.Controls.SectionCard();
             electricalCard = new BlokLab.WinForms.Controls.SectionCard();
             mechanicalCard = new BlokLab.WinForms.Controls.SectionCard();
@@ -84,9 +85,10 @@ namespace BlokLab.WinForms.Start
             //
             tilesPanel.AutoScroll = true;
             tilesPanel.BackColor = System.Drawing.Color.Transparent;
-            tilesPanel.Controls.Add(blocksCard);
+            tilesPanel.Controls.Add(laplaceCard);
             tilesPanel.Controls.Add(electricalCard);
             tilesPanel.Controls.Add(mechanicalCard);
+            tilesPanel.Controls.Add(blocksCard);
             tilesPanel.Controls.Add(timeCard);
             tilesPanel.Controls.Add(frequencyCard);
             tilesPanel.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -96,13 +98,22 @@ namespace BlokLab.WinForms.Start
             tilesPanel.Size = new System.Drawing.Size(900, 500);
             tilesPanel.TabIndex = 0;
             //
+            // laplaceCard
+            //
+            laplaceCard.Margin = new System.Windows.Forms.Padding(4);
+            laplaceCard.Name = "laplaceCard";
+            laplaceCard.Number = 1;
+            laplaceCard.Size = new System.Drawing.Size(260, 230);
+            laplaceCard.TabIndex = 0;
+            laplaceCard.SectionChosen += card_SectionChosen;
+            //
             // blocksCard
             //
             blocksCard.Margin = new System.Windows.Forms.Padding(4);
             blocksCard.Name = "blocksCard";
-            blocksCard.Number = 1;
+            blocksCard.Number = 4;
             blocksCard.Size = new System.Drawing.Size(260, 230);
-            blocksCard.TabIndex = 0;
+            blocksCard.TabIndex = 3;
             blocksCard.SectionChosen += card_SectionChosen;
             //
             // electricalCard
@@ -127,18 +138,18 @@ namespace BlokLab.WinForms.Start
             //
             timeCard.Margin = new System.Windows.Forms.Padding(4);
             timeCard.Name = "timeCard";
-            timeCard.Number = 4;
+            timeCard.Number = 5;
             timeCard.Size = new System.Drawing.Size(260, 230);
-            timeCard.TabIndex = 3;
+            timeCard.TabIndex = 4;
             timeCard.SectionChosen += card_SectionChosen;
             //
             // frequencyCard
             //
             frequencyCard.Margin = new System.Windows.Forms.Padding(4);
             frequencyCard.Name = "frequencyCard";
-            frequencyCard.Number = 5;
+            frequencyCard.Number = 6;
             frequencyCard.Size = new System.Drawing.Size(260, 230);
-            frequencyCard.TabIndex = 4;
+            frequencyCard.TabIndex = 5;
             frequencyCard.SectionChosen += card_SectionChosen;
             //
             // bottomPanel
@@ -221,6 +232,7 @@ namespace BlokLab.WinForms.Start
         private System.Windows.Forms.Label headingLabel;
         private System.Windows.Forms.Label leadLabel;
         private System.Windows.Forms.FlowLayoutPanel tilesPanel;
+        private BlokLab.WinForms.Controls.SectionCard laplaceCard;
         private BlokLab.WinForms.Controls.SectionCard blocksCard;
         private BlokLab.WinForms.Controls.SectionCard electricalCard;
         private BlokLab.WinForms.Controls.SectionCard mechanicalCard;

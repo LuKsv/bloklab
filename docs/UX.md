@@ -200,20 +200,20 @@ Okno po zalogowaniu (`StartForm`). Tło to gradient jak w logowaniu, na nim kart
 │  [znak]  BlokLab                              Jan_K  ▾     │  pasek: login, menu konta
 │                                                            │
 │  Cześć, Jan_K                                              │  powitanie (heading)
-│  Wybierz dział                                             │  lead
+│  Wybierz dział, w którym chcesz rozwiązać zadanie          │  lead
 │                                                            │
 │  ┌───────────┐  ┌───────────┐  ┌───────────┐               │
 │  │  [ikona]  │  │  [ikona]  │  │  [ikona]  │               │  siatka kart, 3 w rzędzie
-│  │ Schematy  │  │ Układy    │  │ Układy    │               │
-│  │ blokowe   │  │ elektr.   │  │ mechan.   │               │
+│  │ Transform.│  │ Układy    │  │ Układy    │               │  kolejność z D23
+│  │ Laplace’a │  │ elektr.   │  │ mechan.   │               │
 │  │ opis 2 l. │  │ [wkrótce] │  │ [wkrótce] │               │
 │  │   [1]     │  │   [2]     │  │   [3]     │               │  numer = skrót klawiszowy
 │  └───────────┘  └───────────┘  └───────────┘               │
-│  ┌───────────┐  ┌───────────┐                              │
-│  │ Charakt.  │  │ Charakt.  │                              │
-│  │ czasowe   │  │ częstotl. │                              │
-│  │ [wkrótce] │  │ [wkrótce] │                              │
-│  └───────────┘  └───────────┘                              │
+│  ┌───────────┐  ┌───────────┐  ┌───────────┐               │
+│  │ Schematy  │  │ Charakt.  │  │ Charakt.  │               │
+│  │ blokowe   │  │ czasowe   │  │ częstotl. │               │
+│  │   [4]     │  │ [wkrótce] │  │ [wkrótce] │               │
+│  └───────────┘  └───────────┘  └───────────┘               │
 │                                                            │
 │  Ostatnio otwarte                      [Kontynuuj ostatni] │  3 pliki z listy ostatnich
 │  ▸ rejestr-25.blok            ▸ zad-3.blok   ▸ petla.blok  │
@@ -228,7 +228,7 @@ Okno po zalogowaniu (`StartForm`). Tło to gradient jak w logowaniu, na nim kart
 
 **Ostatnio otwarte.** Do trzech ostatnich plików z listy „Ostatnio otwierane”; pusta lista chowa pasek. „Kontynuuj ostatni schemat” wczytuje najświeższy plik (a gdy go nie ma, ostatnią kopię automatyczną); bez żadnego pliku przycisk jest ukryty.
 
-**Klawiatura.** Strzałki przesuwają fokus po siatce, Tab po kolei, Enter wybiera, cyfry 1–5 wybierają kartę o tym numerze, Esc zamyka okno (koniec programu). Czytnik ekranu dostaje nazwę i opis każdej karty oraz stan („wkrótce”).
+**Klawiatura.** Strzałki przesuwają fokus po siatce, Tab po kolei, Enter wybiera, cyfry 1–6 wybierają kartę o tym numerze, Esc zamyka okno (koniec programu). Czytnik ekranu dostaje nazwę i opis każdej karty oraz stan („wkrótce”).
 
 **Małe okno i DPI.** Minimalna szerokość 640 px: siatka przechodzi na 2 karty w rzędzie, a poniżej 480 px na jedną; okno przewija się w pionie. Skaluje się do 100–200% DPI bez ucinania napisów. Tryb wysokiego kontrastu Windows rysuje karty systemowymi kolorami z wyraźnym obrysem.
 

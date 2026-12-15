@@ -25,14 +25,15 @@ public sealed class SectionRegistry
     public IEnumerable<ISection> Available => All.Where(section => section.IsAvailable);
 
     /// <summary>
-    /// The sections of the program: block diagrams first (with <paramref name="blocksWindow"/> as its window; announced only when null),
-    /// then the announced ones.
+    /// The sections of the program: in the order of D23: the Laplace transform, electrical, mechanical, block diagrams (with <paramref name="blocksWindow"/> as
+    /// its window; announced only when null), time and frequency characteristics. A section without a window is announced („wkrótce”).
     /// </summary>
     public static SectionRegistry Default(Func<Form>? blocksWindow = null) => new(
     [
-        new Section("blocks", Ui.SectionBlocks, Ui.SectionBlocksLead, StartSection.Blocks, blocksWindow),
+        new Section("laplace", Ui.SectionLaplace, Ui.SectionLaplaceLead, StartSection.Laplace),
         new Section("electrical", Ui.SectionElectrical, Ui.SectionElectricalLead, StartSection.Electrical),
         new Section("mechanical", Ui.SectionMechanical, Ui.SectionMechanicalLead, StartSection.Mechanical),
+        new Section("blocks", Ui.SectionBlocks, Ui.SectionBlocksLead, StartSection.Blocks, blocksWindow),
         new Section("time", Ui.SectionTime, Ui.SectionTimeLead, StartSection.Time),
         new Section("frequency", Ui.SectionFrequency, Ui.SectionFrequencyLead, StartSection.Frequency),
     ]);

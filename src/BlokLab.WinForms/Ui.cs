@@ -47,6 +47,8 @@ public static class Ui
     public const string WindowTitleWithDiagram = "{0} · BlokLab";
 
     // Start screen: choice of a section (on the website: the start page "/")
+    public const string SectionLaplace = "Transformata Laplace’a";
+    public const string SectionLaplaceLead = "Oryginały, transformaty i równania różniczkowe krok po kroku.";
     public const string SectionBlocks = "Schematy blokowe";
     public const string SectionBlocksLead = "Rysuj schemat jak w Simulinku i rozwiąż go krok po kroku: przekształcenia, wzór Masona, równania, wyniki liczbowe.";
     public const string SectionElectrical = "Układy elektryczne";
@@ -59,7 +61,7 @@ public static class Ui
     public const string SectionFrequencyLead = "Bode, Nyquist, zapas fazy i wzmocnienia.";
     public const string SectionSoon = "wkrótce";
     public const string SectionsHeading = "Wybierz dział";
-    public const string SectionsLead = "BlokLab zbiera narzędzia do automatyki w działach. Zacznij od schematów blokowych.";
+    public const string SectionsLead = "BlokLab zbiera narzędzia do automatyki w działach. Wybierz dział, w którym chcesz rozwiązać zadanie.";
     public const string SectionComingSoonFormat = "{0} ({1})";
     public const string StartGreetingFormat = "Cześć, {0}";
     public const string StartRecentHeading = "Ostatnio otwarte";

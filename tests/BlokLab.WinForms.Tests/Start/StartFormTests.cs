@@ -30,10 +30,10 @@ public sealed class StartFormTests : IDisposable
     {
         using StartForm form = new(Theme.Light);
 
-        Assert.Equal([1, 2, 3, 4, 5], form.Cards.Select(card => card.Number));
+        Assert.Equal([1, 2, 3, 4, 5, 6], form.Cards.Select(card => card.Number));
         Assert.Equal(Ui.SectionBlocks, form.TileOf(StartSection.Blocks).Section!.Title);
         Assert.True(form.TileOf(StartSection.Blocks).IsAvailable);
-        foreach (StartSection section in new[] { StartSection.Electrical, StartSection.Mechanical, StartSection.Time, StartSection.Frequency })
+        foreach (StartSection section in new[] { StartSection.Laplace, StartSection.Electrical, StartSection.Mechanical, StartSection.Time, StartSection.Frequency })
         {
             Assert.False(form.TileOf(section).IsAvailable);
             Assert.True(form.TileOf(section).BadgeVisible);
@@ -142,7 +142,7 @@ public sealed class StartFormTests : IDisposable
         // The Visual Studio designer needs the parameterless constructor and InitializeComponent in StartForm.Designer.cs.
         using StartForm form = new();
 
-        Assert.Equal(5, form.Cards.Count());
+        Assert.Equal(6, form.Cards.Count());
         string designer = File.ReadAllText(RepositoryFiles.PathOf("src/BlokLab.WinForms/Start/StartForm.Designer.cs"));
         Assert.Contains("private void InitializeComponent()", designer, StringComparison.Ordinal);
         Assert.Contains("#region Windows Form Designer generated code", designer, StringComparison.Ordinal);
@@ -192,7 +192,7 @@ public sealed class StartFormTests : IDisposable
     {
         using StartForm form = new(Theme.Light, AllAvailable(), "Ola", []);
         form.Show();
-        form.TileOf(StartSection.Blocks).Focus();
+        form.TileOf(StartSection.Laplace).Focus();
 
         form.HandleKey(Keys.Right);
         Assert.True(form.TileOf(StartSection.Electrical).Focused);
@@ -201,7 +201,7 @@ public sealed class StartFormTests : IDisposable
         Assert.True(form.TileOf(StartSection.Electrical).Focused);
         form.HandleKey(Keys.Left);
         form.HandleKey(Keys.Left);
-        Assert.True(form.TileOf(StartSection.Blocks).Focused);
+        Assert.True(form.TileOf(StartSection.Laplace).Focused);
     }
 
     [Fact]
@@ -210,14 +210,14 @@ public sealed class StartFormTests : IDisposable
         using StartForm form = new(Theme.Light, AllAvailable(), "Ola", []);
         form.Show();
         form.ClientSize = new Size(900, 700);
-        form.TileOf(StartSection.Blocks).Focus();
+        form.TileOf(StartSection.Laplace).Focus();
 
         form.HandleKey(Keys.Down);
 
-        Assert.True(form.TileOf(StartSection.Time).Focused || form.TileOf(StartSection.Mechanical).Focused || form.TileOf(StartSection.Electrical).Focused);
-        Assert.False(form.TileOf(StartSection.Blocks).Focused);
+        Assert.False(form.TileOf(StartSection.Laplace).Focused);
+        Assert.True(form.Cards.Single(card => card.Focused).Top > form.TileOf(StartSection.Laplace).Top);
         form.HandleKey(Keys.Up);
-        Assert.True(form.TileOf(StartSection.Blocks).Focused);
+        Assert.True(form.TileOf(StartSection.Laplace).Focused);
     }
 
     [Fact]

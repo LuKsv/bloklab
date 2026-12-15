@@ -133,7 +133,7 @@ public sealed partial class SettingsForm : Form
     {
         if (!_syncing)
         {
-            _main.AlwaysSection = alwaysSectionCheckBox.Checked ? Start.SectionRegistry.Default().All[0].Id : null;
+            _main.AlwaysSection = alwaysSectionCheckBox.Checked ? Start.SectionRegistry.Default().Find(Start.StartSection.Blocks)!.Id : null;
         }
     }
 

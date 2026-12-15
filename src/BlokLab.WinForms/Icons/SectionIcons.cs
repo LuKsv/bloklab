@@ -51,6 +51,14 @@ public static class SectionIcons
                 Line((13, 18.5F), (13, 23.5F));
                 Box(20, 7, 9, 18);
                 break;
+            case StartSection.Laplace:
+                // A script L and the two directions of the transform: f(t) → F(s) above, F(s) → f(t) below.
+                Line((5, 5), (5, 23), (13, 23));
+                Line((16, 11), (28, 11));
+                Line((25, 8), (28, 11), (25, 14));
+                Line((28, 19), (16, 19));
+                Line((19, 16), (16, 19), (19, 22));
+                break;
             case StartSection.Time:
                 // Axes and a step response that settles.
                 Line((5, 4), (5, 27), (28, 27));
