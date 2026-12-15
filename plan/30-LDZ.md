@@ -12,7 +12,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: okno dziedziczące po `SectionShell` (projektant, `LaplaceForm.Designer.cs`): menu Plik / Edycja / Zadanie / Widok / Pomoc, pasek narzędzi, po lewej lista rodzajów zadań, w środku pole zadania z podglądem wzoru, po prawej panel rozwiązania; karta Laplace’a na ekranie startowym otwiera to okno; „Zmień dział…” wraca do ekranu działów.
   Gotowe, gdy: testy (karta otwiera okno, każda kontrolka ma nazwę dostępności, motyw stosuje się do całego okna). Sprawdź: pusty dział otwiera się z ekranu startowego.
 
-- [ ] **LDZ-003** Rodzaje zadań w panelu narzędzi — M14 — po: LDZ-002
+- [x] **LDZ-003** Rodzaje zadań w panelu narzędzi — M14 — po: LDZ-002
   Zrób: podpisane przyciski z ikonami: „Oryginał F(s) → f(t)”, „Transformata f(t) → F(s)”, „Równanie różniczkowe”, „Układ równań”, „Splot”, „Wartość początkowa i końcowa”; wybór wstawia do pola szablon zadania z zaznaczonym miejscem do wpisania; rodzaje bez silnika są wyszarzone z podpowiedzią „wkrótce”; skróty Alt+1…6.
   Gotowe, gdy: testy (szablon trafia do pola, kursor w pierwszym miejscu do wpisania, niedostępne nic nie robią).
 

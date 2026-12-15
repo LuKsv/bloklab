@@ -171,7 +171,7 @@ public static class Ui
     public const string SectionsMenuLabel = "Działy";
     public const string SubMenuLabel = "Narzędzia działu";
     public const string SectionsHeading = "Wybierz dział";
-    public const string SectionsLead = "BlokLab zbiera narzędzia do automatyki w działach. Zacznij od schematów blokowych.";
+    public const string SectionsLead = "BlokLab zbiera narzędzia do automatyki w działach. Wybierz dział, w którym chcesz rozwiązać zadanie.";
     public const string SectionsPageTitle = "BlokLab: wybór działu";
     public const string MenuExamples = "Przykłady";
     public const string MenuHelp = "Pomoc";

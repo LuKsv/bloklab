@@ -24,6 +24,13 @@ namespace BlokLab.WinForms.Laplace
             solveButton = new System.Windows.Forms.ToolStripButton();
             statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
             kindsLabel = new System.Windows.Forms.Label();
+            inverseKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
+            forwardKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
+            equationKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
+            systemKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
+            convolutionKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
+            limitsKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
+            kindToolTip = new System.Windows.Forms.ToolTip();
             taskLabel = new System.Windows.Forms.Label();
             taskTextBox = new System.Windows.Forms.TextBox();
             previewLabel = new System.Windows.Forms.Label();
@@ -133,6 +140,12 @@ namespace BlokLab.WinForms.Laplace
             // palettePanel
             //
             palettePanel.Controls.Add(kindsLabel);
+            palettePanel.Controls.Add(inverseKindButton);
+            palettePanel.Controls.Add(forwardKindButton);
+            palettePanel.Controls.Add(equationKindButton);
+            palettePanel.Controls.Add(systemKindButton);
+            palettePanel.Controls.Add(convolutionKindButton);
+            palettePanel.Controls.Add(limitsKindButton);
             //
             // kindsLabel
             //
@@ -143,6 +156,90 @@ namespace BlokLab.WinForms.Laplace
             kindsLabel.Name = "kindsLabel";
             kindsLabel.TabIndex = 0;
             kindsLabel.Text = Ui.LaplaceKindsLabel;
+            //
+            // inverseKindButton
+            //
+            inverseKindButton.AccessibleName = Ui.LaplaceKindInverse;
+            inverseKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
+            inverseKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.Inverse;
+            inverseKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            inverseKindButton.Name = "inverseKindButton";
+            inverseKindButton.Sign = Ui.LaplaceSignInverse;
+            inverseKindButton.Size = new System.Drawing.Size(96, 72);
+            inverseKindButton.TabIndex = 1;
+            inverseKindButton.Text = Ui.LaplaceKindInverse;
+            inverseKindButton.UseVisualStyleBackColor = true;
+            inverseKindButton.Click += kindButton_Click;
+            //
+            // forwardKindButton
+            //
+            forwardKindButton.AccessibleName = Ui.LaplaceKindForward;
+            forwardKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
+            forwardKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.Forward;
+            forwardKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            forwardKindButton.Name = "forwardKindButton";
+            forwardKindButton.Sign = Ui.LaplaceSignForward;
+            forwardKindButton.Size = new System.Drawing.Size(96, 72);
+            forwardKindButton.TabIndex = 2;
+            forwardKindButton.Text = Ui.LaplaceKindForward;
+            forwardKindButton.UseVisualStyleBackColor = true;
+            forwardKindButton.Click += kindButton_Click;
+            //
+            // equationKindButton
+            //
+            equationKindButton.AccessibleName = Ui.LaplaceKindEquation;
+            equationKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
+            equationKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.DifferentialEquation;
+            equationKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            equationKindButton.Name = "equationKindButton";
+            equationKindButton.Sign = Ui.LaplaceSignEquation;
+            equationKindButton.Size = new System.Drawing.Size(96, 72);
+            equationKindButton.TabIndex = 3;
+            equationKindButton.Text = Ui.LaplaceKindEquation;
+            equationKindButton.UseVisualStyleBackColor = true;
+            equationKindButton.Click += kindButton_Click;
+            //
+            // systemKindButton
+            //
+            systemKindButton.AccessibleName = Ui.LaplaceKindSystem;
+            systemKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
+            systemKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.EquationSystem;
+            systemKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            systemKindButton.Name = "systemKindButton";
+            systemKindButton.Sign = Ui.LaplaceSignSystem;
+            systemKindButton.Size = new System.Drawing.Size(96, 72);
+            systemKindButton.TabIndex = 4;
+            systemKindButton.Text = Ui.LaplaceKindSystem;
+            systemKindButton.UseVisualStyleBackColor = true;
+            systemKindButton.Click += kindButton_Click;
+            //
+            // convolutionKindButton
+            //
+            convolutionKindButton.AccessibleName = Ui.LaplaceKindConvolution;
+            convolutionKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
+            convolutionKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.Convolution;
+            convolutionKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            convolutionKindButton.Name = "convolutionKindButton";
+            convolutionKindButton.Sign = Ui.LaplaceSignConvolution;
+            convolutionKindButton.Size = new System.Drawing.Size(96, 72);
+            convolutionKindButton.TabIndex = 5;
+            convolutionKindButton.Text = Ui.LaplaceKindConvolution;
+            convolutionKindButton.UseVisualStyleBackColor = true;
+            convolutionKindButton.Click += kindButton_Click;
+            //
+            // limitsKindButton
+            //
+            limitsKindButton.AccessibleName = Ui.LaplaceKindLimits;
+            limitsKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
+            limitsKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.LimitValues;
+            limitsKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            limitsKindButton.Name = "limitsKindButton";
+            limitsKindButton.Sign = Ui.LaplaceSignLimits;
+            limitsKindButton.Size = new System.Drawing.Size(96, 72);
+            limitsKindButton.TabIndex = 6;
+            limitsKindButton.Text = Ui.LaplaceKindLimits;
+            limitsKindButton.UseVisualStyleBackColor = true;
+            limitsKindButton.Click += kindButton_Click;
             //
             // canvasArea
             //
@@ -255,6 +352,13 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripButton solveButton;
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;
         private System.Windows.Forms.Label kindsLabel;
+        private BlokLab.WinForms.Laplace.LaplaceKindButton inverseKindButton;
+        private BlokLab.WinForms.Laplace.LaplaceKindButton forwardKindButton;
+        private BlokLab.WinForms.Laplace.LaplaceKindButton equationKindButton;
+        private BlokLab.WinForms.Laplace.LaplaceKindButton systemKindButton;
+        private BlokLab.WinForms.Laplace.LaplaceKindButton convolutionKindButton;
+        private BlokLab.WinForms.Laplace.LaplaceKindButton limitsKindButton;
+        private System.Windows.Forms.ToolTip kindToolTip;
         private System.Windows.Forms.Label taskLabel;
         private System.Windows.Forms.TextBox taskTextBox;
         private System.Windows.Forms.Label previewLabel;

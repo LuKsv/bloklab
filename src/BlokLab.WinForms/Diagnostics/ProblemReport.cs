@@ -20,14 +20,14 @@ public static class ProblemReport
     {
         ArgumentNullException.ThrowIfNull(description);
         var text = new StringBuilder();
-        text.AppendLine("BlokLab: zgłoszenie problemu");
+        text.AppendLine(Ui.ReportFileHeader);
         text.AppendLine(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Wersja: {Start.SplashForm.VersionText()}"));
         text.AppendLine(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"System: {Environment.OSVersion.VersionString}"));
         text.AppendLine();
         text.AppendLine("--- Opis ---");
         text.AppendLine(description.Trim());
         text.AppendLine();
-        text.AppendLine("--- Dziennik błędów ---");
+        text.AppendLine(Ui.ReportFileLogHeader);
         string logText = ReadLog(log);
         text.AppendLine(logText.Length == 0 ? "(pusty)" : logText);
         if (diagramScript is not null)
