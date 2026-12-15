@@ -32,9 +32,6 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | M12 | Równania stanu, obwody, generator | równania stanu, RLC, generator zadań |
 | M13 | Wygląd i start programu | ekran powitalny z ładowaniem, ekran wyboru działu, nowy wygląd, PDF z rozwiązaniami, szkielet pod dział elektryczny |
 | M14 | Dział „Transformata Laplace’a” | pierwszy dział na ekranie startowym: oryginał F(s) → f(t), transformata, równania różniczkowe i ich układy, splot; zapis zadań „jak na kartce”, kroki w stylu zajęć (docs/STYL.md), sprawdzenie trzema metodami, wykres, PDF, ćwiczenia, zdjęcie → zadanie |
-| M15 | Dział „Układy elektryczne” | rysowanie obwodów, Kirchhoff, metody oczkowa i węzłowa, Thevenin, stany nieustalone metodą operatorową, transmitancje, rysunek przy każdym kroku |
-| M16 | Dział „Układy mechaniczne” | masy, sprężyny, tłumiki, ruch obrotowy i przekładnie; ciała uwolnione, równania ruchu, transmitancja i odpowiedź, analogia elektryczna |
-| M17 | Reszta i połączenie działów | charakterystyki czasowe i częstotliwościowe jako działy, przekazywanie wyników między działami, wydanie 2.0 |
 
 ## Kategorie
 
@@ -76,13 +73,6 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | 33-LTR.md | LTR | Laplace: transformata prosta i odwrotna | M14 | @LuKsv |
 | 34-LRR.md | LRR | Laplace: równania różniczkowe | M14 | @LuKsv |
 | 35-LWZ.md | LWZ | Laplace: zadania wzorcowe, generator, jakość | M14 | @LuKsv |
-| 36-ELM.md | ELM | Układy elektryczne: model i silnik | M15 | @LuKsv |
-| 37-ELE.md | ELE | Układy elektryczne: edytor i dział w Forms | M15 | @LuKsv |
-| 38-MEM.md | MEM | Układy mechaniczne: model i silnik | M16 | @LuKsv |
-| 39-MEE.md | MEE | Układy mechaniczne: edytor i dział w Forms | M16 | @LuKsv |
-| 40-CZA.md | CZA | Charakterystyki czasowe (dział) | M17 | @LuKsv |
-| 41-CZE.md | CZE | Charakterystyki częstotliwościowe (dział) | M17 | @LuKsv |
-| 42-INT.md | INT | Połączenie działów i wydanie | M17 | @LuKsv |
 
 ## Format kroku
 

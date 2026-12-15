@@ -72,7 +72,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Gotowe, gdy: testy opisu dla zadań 3–6 i 6 innych.
 
 - [ ] **LRR-018** Transmitancja z równania — M14 — po: LRR-004
-  Zrób: przy zerowych warunkach G(s) = X(s)/U(s) z równania z ogólnym wymuszeniem u(t); przycisk „Wyślij do schematów blokowych / charakterystyk” (INT-001) — tu tylko silnik i test.
+  Zrób: przy zerowych warunkach G(s) = X(s)/U(s) z równania z ogólnym wymuszeniem u(t); przekazanie do innych działów zaplanujemy razem z nimi (tu tylko silnik i test).
   Gotowe, gdy: testy 6 równań (G(s) zgodna z ręcznym rachunkiem).
 
 - [ ] **LRR-019** Explainer równania różniczkowego — M14 — po: LRR-007, LRR-008, LRR-009, LRR-010
