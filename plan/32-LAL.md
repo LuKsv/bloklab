@@ -35,7 +35,7 @@ Kod: `BlokLab.Algebra` (bez `double` w części dokładnej). Dokumenty: docs/MAT
   Zrób: `MathNodeRenderer` (GDI, okno) i `MathPdfLayout` (PDF): pierwiastek z kreską nad całym argumentem, pochodne Leibniza jako ułamek, indeks 0⁺, przekreślenie ukośną kreską, lim z indeksem pod spodem, ramka wyniku, wyrównanie łańcucha, wyróżnienia (kolor z palety, w wysokim kontraście podkreślenie); te same odstępy w oknie i PDF.
   Gotowe, gdy: testy układu (wymiary pudełek, wyrównanie „=” w kolumnie, kolor wyróżnienia) i migawka wzoru z każdym węzłem.
 
-- [ ] **LAL-009** Usuwanie niewymierności i ładne ułamki — M14 — po: LAL-001, LAL-006
+- [x] **LAL-009** Usuwanie niewymierności i ładne ułamki — M14 — po: LAL-001, LAL-006
   Zrób: wyświetlanie liczb z √ w postaci szkolnej: 1/√2 → √2/2, (1 + √2)/(2 − √2) uproszczone, ułamek z minusem przed kreską, współczynniki 1 i −1 pomijane przy funkcjach (e^(−t), nie 1·e^(−1·t)).
   Gotowe, gdy: testy formatowania 20 przypadków.
 
