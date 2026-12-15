@@ -275,6 +275,15 @@ public class FunctionNodesTests
     }
 
     [Fact]
+    public void Limit_OfANamedFunction_NeedsNoParentheses()
+    {
+        var node = new MathNode.Limit(Call(Sym("F"), Sym("s")), Sym("s"), N(0));
+
+        Assert.Equal("lim(s -> 0) F (s)", TextFormatter.Format(node));
+        Assert.Equal("lim(s→0) F (s)", UnicodeFormatter.Format(node));
+    }
+
+    [Fact]
     public void Derivative_Validation()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new MathNode.Derivative(Sym("x"), 0));

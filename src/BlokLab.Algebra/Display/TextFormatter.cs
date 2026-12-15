@@ -50,7 +50,7 @@ public static class TextFormatter
         MathNode.Delta d => ($"delta({Write(d.Argument).Text})", Level.Atom),
         MathNode.Highlight h => Write(h.Inner),
         MathNode.Cancel c => ($"cancel({Write(c.Inner).Text})", Level.Atom),
-        MathNode.Limit l => ($"lim({Write(l.Variable).Text} -> {Write(l.Target).Text}) {Wrapped(l.Expression, Level.Multiplicative)}", Level.Multiplicative),
+        MathNode.Limit l => ($"lim({Write(l.Variable).Text} -> {Write(l.Target).Text}) {(l.Expression is MathNode.Row ? Write(l.Expression).Text : Wrapped(l.Expression, Level.Multiplicative))}", Level.Multiplicative),
         MathNode.Boxed b => ($"box({Write(b.Inner).Text})", Level.Atom),
         MathNode.AlignedChain a => (string.Join("\n", ChainLines(a)), Level.Loose),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),

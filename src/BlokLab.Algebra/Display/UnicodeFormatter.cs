@@ -95,7 +95,7 @@ public static class UnicodeFormatter
         MathNode.Delta d => new($"δ({Write(d.Argument).Text})", Level.Atom),
         MathNode.Highlight h => Write(h.Inner),
         MathNode.Cancel c => WriteCancel(c),
-        MathNode.Limit l => new($"lim({Write(l.Variable).Text}→{Write(l.Target).Text}) {Wrapped(l.Expression, Level.Multiplicative).Text}", Level.Multiplicative),
+        MathNode.Limit l => new($"lim({Write(l.Variable).Text}→{Write(l.Target).Text}) {(l.Expression is MathNode.Row ? Write(l.Expression) : Wrapped(l.Expression, Level.Multiplicative)).Text}", Level.Multiplicative),
         MathNode.Boxed b => new($"⟦{Write(b.Inner).Text}⟧", Level.Atom),
         MathNode.AlignedChain a => new(string.Join("\n", a.Rows.Select(row => $"{(row.Left is null ? "" : Write(row.Left).Text).PadRight(ChainWidth(a))} = {Write(row.Right).Text}")), Level.Loose),
         _ => throw new InvalidOperationException($"Unknown display node {node.GetType().Name}."),

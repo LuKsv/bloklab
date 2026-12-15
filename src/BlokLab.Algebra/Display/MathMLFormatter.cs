@@ -220,7 +220,7 @@ public static class MathMLFormatter
             M(
                 "mrow",
                 M("munder", M("mo", "lim"), M("mrow", Write(limit.Variable).Element, Mo("→"), Write(limit.Target).Element)),
-                Wrapped(limit.Expression, Level.Product)),
+                limit.Expression is MathNode.Row ? Write(limit.Expression).Element : Wrapped(limit.Expression, Level.Product)),
             Level.Product);
 
     // A two-column table: the left sides right-aligned, then "= right side" left-aligned, so the equals signs line up.

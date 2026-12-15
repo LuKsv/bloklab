@@ -31,7 +31,7 @@ Kod: `BlokLab.Algebra` (bez `double` w części dokładnej). Dokumenty: docs/MAT
   Zrób: `MathNode.AlignedChain` (lista wierszy, każdy: lewa strona opcjonalna, „=” i prawa strona; wiersze wyrównane do znaku „=”), obsługa w formatterach (LaTeX `aligned`, MathML `mtable`); w `DisplayBuilder` pomocnik do budowania łańcucha z kroków.
   Gotowe, gdy: testy formatowania i budowania łańcucha.
 
-- [ ] **LAL-008** Rysowanie nowych węzłów w Forms i w PDF — M14 — po: LAL-007
+- [x] **LAL-008** Rysowanie nowych węzłów w Forms i w PDF — M14 — po: LAL-007
   Zrób: `MathNodeRenderer` (GDI, okno) i `MathPdfLayout` (PDF): pierwiastek z kreską nad całym argumentem, pochodne Leibniza jako ułamek, indeks 0⁺, przekreślenie ukośną kreską, lim z indeksem pod spodem, ramka wyniku, wyrównanie łańcucha, wyróżnienia (kolor z palety, w wysokim kontraście podkreślenie); te same odstępy w oknie i PDF.
   Gotowe, gdy: testy układu (wymiary pudełek, wyrównanie „=” w kolumnie, kolor wyróżnienia) i migawka wzoru z każdym węzłem.
 

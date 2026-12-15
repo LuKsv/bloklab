@@ -32,6 +32,18 @@ public sealed class MathPdfLayout(PdfFont font)
         MathNode.Text text => Text(text.Value, size),
         MathNode.Row row => Join(row.Items.Select(item => Build(item, size)), () => Space(size * 0.3), size),
         MathNode.Matrix matrix => BuildMatrix(matrix, size),
+        MathNode.Root root => BuildRoot(root, size),
+        MathNode.Function function => BuildFunction(function, size),
+        MathNode.Derivative derivative => BuildDerivative(derivative, size),
+        MathNode.Evaluated evaluated => BuildEvaluated(evaluated, size),
+        MathNode.OneSided oneSided => Build(new MathNode.Power(oneSided.Value, new MathNode.Text(oneSided.FromRight ? "+" : "−")), size),
+        MathNode.Step step => Row([Text("1", size), Parenthesised(Build(step.Argument, size), size)]),
+        MathNode.Delta delta => Row([Text("δ", size), Parenthesised(Build(delta.Argument, size), size)]),
+        MathNode.Highlight highlight => BuildHighlight(highlight, size),
+        MathNode.Cancel cancel => BuildCancel(cancel, size),
+        MathNode.Limit limit => BuildLimit(limit, size),
+        MathNode.Boxed boxed => BuildBoxed(boxed, size),
+        MathNode.AlignedChain chain => BuildChain(chain, size),
         _ => throw new InvalidOperationException($"Nieznany element wzoru {node.GetType().Name}."),
     };
 
@@ -43,6 +55,12 @@ public sealed class MathPdfLayout(PdfFont font)
 
     private MathBox Text(string text, double size, PdfColor? color = null)
     {
+        // The script L of the Laplace transform is missing from many fonts; a plain L stands in for it.
+        if (font.Font.GlyphIndex(0x2112) == 0)
+        {
+            text = text.Replace('ℒ', 'L');
+        }
+
         // Pieces of the text: ordinary stretches and single script characters the font cannot show.
         List<(string Text, double Shift, double Scale)> pieces = [];
         var plain = new System.Text.StringBuilder();
@@ -217,6 +235,203 @@ public sealed class MathPdfLayout(PdfFont font)
             page.MoveTo(right + 1, top).CurveTo(right + width - 1, top + ((middle - top) * 0.5), right + width - 1, bottom - ((bottom - middle) * 0.5), right + 1, bottom).Stroke();
             page.Restore();
             inner.Draw(page, x + width, y, null);
+        });
+    }
+
+    // √ with a bar over the whole radicand; the optional index sits in the crook of the sign.
+    private MathBox BuildRoot(MathNode.Root root, double size)
+    {
+        MathBox inner = Build(root.Radicand, size);
+        MathBox? index = root.Index is null ? null : Build(root.Index, size * ScriptScale);
+        double sign = size * 0.55;
+        double rule = Math.Max(0.5, size * 0.06);
+        double pad = size * 0.1;
+        double lead = index is null ? 0 : Math.Max(0, index.Width - (sign * 0.35));
+        double ascent = inner.Ascent + (size * 0.12) + rule;
+        double descent = inner.Descent;
+        return new(lead + sign + inner.Width + pad, ascent, descent, (page, x, y) =>
+        {
+            double left = x + lead;
+            double top = y - ascent + (rule / 2);
+            double bottom = y + descent;
+            double h = bottom - top;
+            page.Save().LineWidth(rule);
+            page.MoveTo(left, top + (0.58 * h)).LineTo(left + (0.2 * sign), top + (0.52 * h)).LineTo(left + (0.5 * sign), bottom).LineTo(left + sign, top).LineTo(left + sign + inner.Width + pad, top).Stroke();
+            page.Restore();
+            inner.Draw(page, left + sign, y, null);
+            index?.Draw(page, x, top + (0.5 * h), null);
+        });
+    }
+
+    // sin(3t), ℒ{f(t)}, ℒ⁻¹{F(s)}: the name upright, then the argument in round or curly brackets or after a thin space.
+    private MathBox BuildFunction(MathNode.Function function, double size)
+    {
+        MathBox name = function.Name == "ℒ⁻¹"
+            ? Build(new MathNode.Power(new MathNode.Symbol("ℒ"), MathNode.Negate(new MathNode.Number(BigRational.One))), size)
+            : Text(function.Name, size);
+        MathBox argument = Build(function.Argument, size);
+        MathBox bracketed = function.Brackets switch
+        {
+            FunctionBrackets.Round => Parenthesised(argument, size),
+            FunctionBrackets.Curly => Row([Text("{", size), argument, Text("}", size)]),
+            _ => NeedsParentheses(function.Argument, inProduct: true) ? Parenthesised(argument, size) : argument,
+        };
+        return Row([name, Space(size * 0.1), bracketed]);
+    }
+
+    private MathBox BuildDerivative(MathNode.Derivative derivative, double size)
+    {
+        MathBox subject = Build(derivative.Subject, size);
+        if (NeedsParenthesesAsBase(derivative.Subject))
+        {
+            subject = Parenthesised(subject, size);
+        }
+
+        if (derivative.Notation == DerivativeNotation.Prime)
+        {
+            return derivative.Order <= 3
+                ? Row([subject, Primes(derivative.Order, size)])
+                : Build(new MathNode.Power(derivative.Subject, new MathNode.Text($"({derivative.Order})")), size);
+        }
+
+        MathNode order = new MathNode.Number(new BigRational(derivative.Order));
+        MathBox d = derivative.Order == 1 ? Text("d", size) : Build(new MathNode.Power(new MathNode.Symbol("d"), order), size);
+        MathBox variable = derivative.Order == 1 ? Text(derivative.Variable, size) : Build(new MathNode.Power(new MathNode.Symbol(derivative.Variable), order), size);
+        return Stack(Row([d, subject]), Row([Text("d", size), variable]), size);
+    }
+
+    // Short slanted strokes; the fonts often lack the prime characters.
+    private static MathBox Primes(int count, double size)
+    {
+        double step = size * 0.2;
+        double rule = Math.Max(0.5, size * 0.07);
+        return new(step * count, size * 0.75, 0, (page, x, y) =>
+        {
+            page.Save().LineWidth(rule);
+            for (int i = 0; i < count; i++)
+            {
+                double at = x + (step * i) + (size * 0.04);
+                page.Line(at, y - (size * 0.45), at + (size * 0.08), y - (size * 0.72));
+            }
+
+            page.Restore();
+        });
+    }
+
+    // x(0⁺) with the point in parentheses, or F(s)|ₛ₌₋₂ with a bar and the variable and the point lowered.
+    private MathBox BuildEvaluated(MathNode.Evaluated evaluated, double size)
+    {
+        MathBox expression = Build(evaluated.Expression, size);
+        if (NeedsParenthesesAsBase(evaluated.Expression) && evaluated.Expression is not MathNode.Row)
+        {
+            expression = Parenthesised(expression, size);
+        }
+
+        if (evaluated.Variable is null)
+        {
+            return Row([expression, Parenthesised(Build(evaluated.Point, size), size)]);
+        }
+
+        MathBox below = Build(new MathNode.Equation(new ValueList<MathNode>([evaluated.Variable, evaluated.Point])), size * ScriptScale);
+        double barWidth = size * 0.14;
+        double drop = size * 0.4;
+        double descent = Math.Max(expression.Descent, drop + below.Descent);
+        double rule = Math.Max(0.5, size * 0.06);
+        return new(expression.Width + barWidth + below.Width, expression.Ascent, descent, (page, x, y) =>
+        {
+            expression.Draw(page, x, y, null);
+            page.Save().LineWidth(rule).Line(x + expression.Width + (barWidth / 2), y - expression.Ascent, x + expression.Width + (barWidth / 2), y + expression.Descent + (size * 0.1)).Restore();
+            below.Draw(page, x + expression.Width + barWidth, y + drop, null);
+        });
+    }
+
+    private MathBox BuildHighlight(MathNode.Highlight highlight, double size)
+    {
+        MathBox inner = Build(highlight.Inner, size);
+        PdfColor tint = highlight.Kind switch
+        {
+            HighlightKind.New => new PdfColor(200, 230, 201),
+            HighlightKind.Replaced => new PdfColor(255, 205, 210),
+            _ => new PdfColor(255, 224, 178),
+        };
+        double pad = size * 0.06;
+        return new(inner.Width + (2 * pad), inner.Ascent + pad, inner.Descent + pad, (page, x, y) =>
+        {
+            page.Save().FillColor(tint).Rectangle(x, y - inner.Ascent - pad, inner.Width + (2 * pad), inner.Height + (2 * pad)).Fill().Restore();
+            inner.Draw(page, x + pad, y, null);
+        });
+    }
+
+    // A crossed-out factor: a diagonal stroke from the lower left to the upper right corner.
+    private MathBox BuildCancel(MathNode.Cancel cancel, double size)
+    {
+        MathBox inner = Build(cancel.Inner, size);
+        double rule = Math.Max(0.5, size * 0.06);
+        return new(inner.Width, inner.Ascent, inner.Descent, (page, x, y) =>
+        {
+            inner.Draw(page, x, y, null);
+            page.Save().LineWidth(rule).Line(x, y + inner.Descent, x + inner.Width, y - inner.Ascent).Restore();
+        });
+    }
+
+    // lim with the variable and its target below, then the expression.
+    private MathBox BuildLimit(MathNode.Limit limit, double size)
+    {
+        MathBox word = Text("lim", size);
+        MathBox below = Build(MathNode.RowOf(limit.Variable, new MathNode.Text("→"), limit.Target), size * ScriptScale);
+        double width = Math.Max(word.Width, below.Width);
+        double gap = size * 0.05;
+        MathBox stack = new(width, word.Ascent, word.Descent + gap + below.Height, (page, x, y) =>
+        {
+            word.Draw(page, x + ((width - word.Width) / 2), y, null);
+            below.Draw(page, x + ((width - below.Width) / 2), y + word.Descent + gap + below.Ascent, null);
+        });
+        MathBox expression = Build(limit.Expression, size);
+        if (NeedsParentheses(limit.Expression, inProduct: true))
+        {
+            expression = Parenthesised(expression, size);
+        }
+
+        return Row([stack, Space(size * 0.2), expression]);
+    }
+
+    private MathBox BuildBoxed(MathNode.Boxed boxed, double size)
+    {
+        MathBox inner = Build(boxed.Inner, size);
+        double pad = size * 0.25;
+        double rule = Math.Max(0.6, size * 0.07);
+        return new(inner.Width + (2 * pad), inner.Ascent + pad, inner.Descent + pad, (page, x, y) =>
+        {
+            page.Save().LineWidth(rule).Rectangle(x + (rule / 2), y - inner.Ascent - pad + (rule / 2), inner.Width + (2 * pad) - rule, inner.Height + (2 * pad) - rule).Stroke().Restore();
+            inner.Draw(page, x + pad, y, null);
+        });
+    }
+
+    // Rows under each other: the left sides right-aligned in one column, then "= right side", so the equals signs line up.
+    private MathBox BuildChain(MathNode.AlignedChain chain, double size)
+    {
+        MathBox[] lefts = [.. chain.Rows.Select(row => row.Left is null ? Space(0) : Build(row.Left, size))];
+        MathBox[] rights = [.. chain.Rows.Select(row => Row([Text("=", size), Space(size * 0.3), Build(row.Right, size)]))];
+        double leftWidth = lefts.Max(box => box.Width) + (size * 0.3);
+        double[] baselines = new double[lefts.Length];
+        double rowGap = size * 0.35;
+        for (int i = 1; i < baselines.Length; i++)
+        {
+            double above = Math.Max(lefts[i - 1].Descent, rights[i - 1].Descent);
+            double here = Math.Max(lefts[i].Ascent, rights[i].Ascent);
+            baselines[i] = baselines[i - 1] + above + rowGap + here;
+        }
+
+        double width = leftWidth + rights.Max(box => box.Width);
+        double ascent = Math.Max(lefts[0].Ascent, rights[0].Ascent);
+        double descent = baselines[^1] + Math.Max(lefts[^1].Descent, rights[^1].Descent);
+        return new(width, ascent, descent, (page, x, y) =>
+        {
+            for (int i = 0; i < lefts.Length; i++)
+            {
+                lefts[i].Draw(page, x + leftWidth - (size * 0.3) - lefts[i].Width, y + baselines[i], null);
+                rights[i].Draw(page, x + leftWidth, y + baselines[i], null);
+            }
         });
     }
 

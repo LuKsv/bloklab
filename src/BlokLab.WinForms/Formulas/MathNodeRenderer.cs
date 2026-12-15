@@ -62,10 +62,66 @@ public sealed class MathNodeRenderer : IDisposable
                 case MathPrimitive.SquareBracket q:
                     DrawSquareBracket(g, brush, q, origin);
                     break;
+                case MathPrimitive.Radical r:
+                    DrawRadical(g, color, r, origin);
+                    break;
+                case MathPrimitive.Strike k:
+                    using (var pen = new Pen(color, MathF.Max(1F, k.Stroke)))
+                    {
+                        g.DrawLine(pen, origin.X + k.X, origin.Y + k.Y, origin.X + k.X + k.Dx, origin.Y + k.Y + k.Dy);
+                    }
+
+                    break;
+                case MathPrimitive.Frame f:
+                    using (var pen = new Pen(color, MathF.Max(1F, f.Stroke)))
+                    {
+                        g.DrawRectangle(pen, origin.X + f.X, MathF.Round(origin.Y + f.Top), f.Width, f.Height);
+                    }
+
+                    break;
+                case MathPrimitive.Mark m:
+                    DrawMark(g, m, origin);
+                    break;
             }
         }
 
         g.Restore(state);
+    }
+
+    // The root sign: the tick, the stroke down and up, and the bar over the radicand (one connected line).
+    private static void DrawRadical(Graphics g, Color color, MathPrimitive.Radical r, PointF origin)
+    {
+        float left = origin.X + r.X;
+        float top = origin.Y + r.Top;
+        float bottom = origin.Y + r.Bottom;
+        float h = bottom - top;
+        using var pen = new Pen(color, MathF.Max(1F, r.Stroke)) { LineJoin = LineJoin.Miter };
+        g.DrawLines(
+            pen,
+            [
+                new PointF(left, top + (0.58F * h)),
+                new PointF(left + (0.2F * r.Width), top + (0.52F * h)),
+                new PointF(left + (0.5F * r.Width), bottom),
+                new PointF(left + r.Width, top),
+                new PointF(left + r.Width + r.BarWidth, top),
+            ]);
+    }
+
+    // A highlight: a light tint of the colour of the kind and an underline of the same colour, so the colour is not the only sign.
+    private static void DrawMark(Graphics g, MathPrimitive.Mark m, PointF origin)
+    {
+        Color colour = m.Kind switch
+        {
+            HighlightKind.New => Color.FromArgb(46, 125, 50),
+            HighlightKind.Replaced => Color.FromArgb(198, 40, 40),
+            _ => Color.FromArgb(239, 108, 0),
+        };
+        using var tint = new SolidBrush(Color.FromArgb(48, colour));
+        using var line = new SolidBrush(colour);
+        float x = origin.X + m.X;
+        float top = origin.Y + m.Top;
+        g.FillRectangle(tint, x, top, m.Width, m.Height);
+        g.FillRectangle(line, x, top + m.Height - 1.5F, m.Width, 1.5F);
     }
 
     // A square bracket: a vertical stroke on the outer side and two serifs pointing at the content.

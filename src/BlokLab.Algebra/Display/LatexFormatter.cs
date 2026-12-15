@@ -245,7 +245,7 @@ public static class LatexFormatter
 
     private static Piece WriteLimit(MathNode.Limit limit)
     {
-        Piece expression = Wrapped(limit.Expression, Level.Product);
+        Piece expression = limit.Expression is MathNode.Row ? Write(limit.Expression) : Wrapped(limit.Expression, Level.Product);
         return new($@"\lim_{{{Write(limit.Variable).Text} \to {Write(limit.Target).Text}}} {expression.Text}", Level.Product, expression.Tall);
     }
 

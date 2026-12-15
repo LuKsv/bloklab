@@ -1,3 +1,5 @@
+using BlokLab.Algebra.Display;
+
 namespace BlokLab.WinForms.Formulas;
 
 /// <summary>
@@ -36,6 +38,21 @@ public abstract record MathPrimitive
     /// <summary>A tinted rectangle behind part of a formula (an emphasised column or row of a table); <paramref name="Strong"/> is the darker tint.</summary>
     public sealed record Tint(float X, float Top, float Width, float Height, bool Strong) : MathPrimitive;
 
+    /// <summary>
+    /// A square-root sign: the tick and the stroke up from <paramref name="X"/>, <paramref name="Width"/> wide, from <paramref name="Top"/> to
+    /// <paramref name="Bottom"/>, then the bar over the radicand, <paramref name="BarWidth"/> long.
+    /// </summary>
+    public sealed record Radical(float X, float Top, float Width, float Bottom, float BarWidth, float Stroke) : MathPrimitive;
+
+    /// <summary>A crossing-out stroke from the lower left (<paramref name="X"/>, <paramref name="Y"/>) by (<paramref name="Dx"/>, <paramref name="Dy"/>); a negative Dy goes up.</summary>
+    public sealed record Strike(float X, float Y, float Dx, float Dy, float Stroke) : MathPrimitive;
+
+    /// <summary>A frame around a result.</summary>
+    public sealed record Frame(float X, float Top, float Width, float Height, float Stroke) : MathPrimitive;
+
+    /// <summary>A mark behind a fragment: a tint of the colour of the <paramref name="Kind"/> and an underline (so colour is not the only sign).</summary>
+    public sealed record Mark(float X, float Top, float Width, float Height, HighlightKind Kind) : MathPrimitive;
+
     /// <summary>This primitive moved by (<paramref name="dx"/>, <paramref name="dy"/>).</summary>
     public MathPrimitive Offset(float dx, float dy) => this switch
     {
@@ -44,6 +61,10 @@ public abstract record MathPrimitive
         Fence f => f with { X = f.X + dx, Top = f.Top + dy, Bottom = f.Bottom + dy },
         Tint t => t with { X = t.X + dx, Top = t.Top + dy },
         SquareBracket b => b with { X = b.X + dx, Top = b.Top + dy, Bottom = b.Bottom + dy },
+        Radical r => r with { X = r.X + dx, Top = r.Top + dy, Bottom = r.Bottom + dy },
+        Strike k => k with { X = k.X + dx, Y = k.Y + dy },
+        Frame f => f with { X = f.X + dx, Top = f.Top + dy },
+        Mark m => m with { X = m.X + dx, Top = m.Top + dy },
         _ => throw new InvalidOperationException($"Unknown primitive {GetType().Name}."),
     };
 }

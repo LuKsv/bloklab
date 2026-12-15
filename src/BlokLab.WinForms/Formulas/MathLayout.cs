@@ -35,6 +35,9 @@ public sealed class MathLayout(IMathFont font)
     private const float ColumnSpacingEm = 0.8F;
     private const float RowSpacingEm = 0.35F;
 
+    // The invisible "apply function" operator MathML puts between a function name and its argument.
+    private static readonly string ApplyFunction = char.ConvertFromUtf32(0x2061);
+
     private readonly IMathFont _font = font ?? throw new ArgumentNullException(nameof(font));
 
     // Display (block formula, fraction parts at full size) or compact, and the script level (0 normal, 1 script, 2+ script-script).
@@ -87,6 +90,7 @@ public sealed class MathLayout(IMathFont font)
 
     private MathBox Element(XElement e, Style style) => e.Name.LocalName switch
     {
+        "mrow" when e.Attribute("class") is { } mark => Marked(e, mark.Value, style),
         "mrow" => Row(e.Elements(), style),
         "mi" => Text(MathItalic(e.Value), style, shape: e.Value),
         "mn" or "mtext" => Text(e.Value, style),
@@ -95,10 +99,78 @@ public sealed class MathLayout(IMathFont font)
         "msub" => Scripts(Child(e, 0), Child(e, 1), null, style),
         "msup" => Scripts(Child(e, 0), null, Child(e, 1), style),
         "msubsup" => Scripts(Child(e, 0), Child(e, 1), Child(e, 2), style),
+        "msqrt" => Radical(Row(e.Elements(), style), null, style),
+        "mroot" => Radical(Element(Child(e, 0), style), Element(Child(e, 1), style.Script.Script), style),
+        "munder" => Under(Element(Child(e, 0), style), Element(Child(e, 1), style.Script), style),
         "mtable" => Table(e, style),
         "mtd" => Row(e.Elements(), style),
         _ => throw new InvalidOperationException($"Unsupported MathML element <{e.Name.LocalName}>."),
     };
+
+    // A mark drawn by the stylesheet on the website: highlight (tint and underline), crossing out, frame.
+    private MathBox Marked(XElement e, string kind, Style style)
+    {
+        MathBox inner = Row(e.Elements(), style);
+        float size = style.Size;
+        float rule = Math.Max(1F, RuleEm * size);
+        switch (kind)
+        {
+            case "bl-new" or "bl-replaced" or "bl-note":
+                float pad = 0.06F * size;
+                HighlightKind highlight = kind switch { "bl-new" => HighlightKind.New, "bl-replaced" => HighlightKind.Replaced, _ => HighlightKind.Note };
+                var marked = ImmutableArray.CreateBuilder<MathPrimitive>();
+                marked.Add(new MathPrimitive.Mark(0, -inner.Ascent - pad, inner.Width + (2 * pad), inner.Height + (2 * pad), highlight));
+                marked.AddRange(inner.ItemsAt(pad, 0));
+                return new MathBox(inner.Width + (2 * pad), inner.Ascent + pad, inner.Descent + pad, marked.ToImmutable());
+            case "bl-cancel":
+                return new MathBox(inner.Width, inner.Ascent, inner.Descent, inner.Items.Add(new MathPrimitive.Strike(0, inner.Descent, inner.Width, -inner.Height, rule)));
+            case "bl-boxed":
+                float room = 0.25F * size;
+                var boxed = ImmutableArray.CreateBuilder<MathPrimitive>();
+                boxed.Add(new MathPrimitive.Frame(0, -inner.Ascent - room, inner.Width + (2 * room), inner.Height + (2 * room), rule));
+                boxed.AddRange(inner.ItemsAt(room, 0));
+                return new MathBox(inner.Width + (2 * room), inner.Ascent + room, inner.Descent + room, boxed.ToImmutable());
+            default:
+                return inner;
+        }
+    }
+
+    // A root: the sign (tick, stroke up, bar) over the whole radicand; the index tucked into the crook of the sign.
+    private MathBox Radical(MathBox radicand, MathBox? index, Style style)
+    {
+        float size = style.Size;
+        float rule = Math.Max(1F, RuleEm * size);
+        float sign = 0.55F * size;
+        float gap = 0.12F * size;
+        float lead = index is null ? 0 : MathF.Max(0, index.Width - (0.35F * sign));
+        float top = -radicand.Ascent - gap - rule;
+        float bottom = radicand.Descent;
+        float pad = 0.1F * size;
+        var items = ImmutableArray.CreateBuilder<MathPrimitive>();
+        items.Add(new MathPrimitive.Radical(lead, top, sign, bottom, radicand.Width + pad, rule));
+        items.AddRange(radicand.ItemsAt(lead + sign, 0));
+        if (index is not null)
+        {
+            items.AddRange(index.ItemsAt(0, top + (0.5F * (bottom - top))));
+        }
+
+        return new MathBox(lead + sign + radicand.Width + pad, -top, bottom, items.ToImmutable());
+    }
+
+    // A base with a script below it, both centred (lim with the variable under it).
+    private static MathBox Under(MathBox body, MathBox below, Style style)
+    {
+        float gap = 0.05F * style.Size;
+        float width = MathF.Max(body.Width, below.Width);
+        float belowBaseline = body.Descent + gap + below.Ascent;
+        var items = ImmutableArray.CreateBuilder<MathPrimitive>();
+        items.AddRange(body.ItemsAt((width - body.Width) / 2, 0));
+        items.AddRange(below.ItemsAt((width - below.Width) / 2, belowBaseline));
+        return new MathBox(width, body.Ascent, belowBaseline + below.Descent, items.ToImmutable());
+    }
+
+    // A lone operator as a script (the + of 0⁺) has no spaces around it.
+    private MathBox ScriptElement(XElement e, Style style) => e.Name.LocalName == "mo" ? Text(e.Value, style) : Element(e, style);
 
     private static XElement Child(XElement e, int index) => e.Elements().ElementAt(index);
 
@@ -210,7 +282,7 @@ public sealed class MathLayout(IMathFont font)
     // Spacing in eighteenths of an em, from the MathML operator dictionary.
     private MathBox Operator(string text, OperatorForm form, Style style)
     {
-        if (text == "⁢")
+        if (text == "⁢" || text == ApplyFunction)
         {
             return MathBox.Empty; // invisible times
         }
@@ -255,8 +327,8 @@ public sealed class MathLayout(IMathFont font)
     {
         float size = style.Size;
         MathBox body = Element(baseElement, style);
-        MathBox? sub = subElement is null ? null : Element(subElement, style.Script);
-        MathBox? sup = supElement is null ? null : Element(supElement, style.Script);
+        MathBox? sub = subElement is null ? null : ScriptElement(subElement, style.Script);
+        MathBox? sup = supElement is null ? null : ScriptElement(supElement, style.Script);
 
         // A plain letter or number keeps the standard shifts; a taller base (parentheses, fraction) pushes the scripts out.
         bool simple = body.Ascent <= (AscentEm * size) + 0.01F && body.Descent <= (DescentEm * size) + 0.01F;
@@ -342,7 +414,9 @@ public sealed class MathLayout(IMathFont font)
             }
         }
 
-        float columnGap = ColumnSpacingEm * size;
+        // columnalign="right left" (an aligned chain): the columns sit close together and each is aligned as asked.
+        string[] align = (table.Attribute("columnalign")?.Value ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        float columnGap = align.Length > 0 ? 0 : ColumnSpacingEm * size;
         float rowGap = RowSpacingEm * size;
         float width = widths.Sum() + (columnGap * (columns - 1));
         float lineAscent = AscentEm * size;
@@ -374,7 +448,9 @@ public sealed class MathLayout(IMathFont font)
                 if (c < rows[r].Count)
                 {
                     MathBox cell = rows[r][c];
-                    items.AddRange(cell.ItemsAt(x + ((widths[c] - cell.Width) / 2), shift + baselines[r]));
+                    float free = widths[c] - cell.Width;
+                    float inset = c < align.Length ? (align[c] == "right" ? free : align[c] == "left" ? 0 : free / 2) : free / 2;
+                    items.AddRange(cell.ItemsAt(x + inset, shift + baselines[r]));
                 }
 
                 x += widths[c] + columnGap;
