@@ -90,13 +90,13 @@ public class SolutionPanelTests
         string[] texts = [.. form.SolutionPanel.Texts];
         Assert.Contains(Ui.MasonPathsTitle, texts);
         Assert.Contains(Ui.MasonLoopsTitle, texts);
-        StackPanel item = form.SolutionPanel.Content.Controls.OfType<StackPanel>().First();
+        StackPanel item = form.SolutionPanel.Content.Controls.OfType<StackPanel>().First(panel => panel != form.SolutionPanel.ResultBanner);
         item.GetType().GetMethod("OnMouseEnter", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
             .Invoke(item, [EventArgs.Empty]);
         DiagramHighlight highlight = Assert.Single(form.Editor.Highlights);
         Assert.Equal(HighlightStyle.Path, highlight.Style);
         Assert.NotEmpty(highlight.ElementIds);
-        Assert.Same(item, form.SolutionPanel.Content.Controls.OfType<StackPanel>().First()); // hovering does not rebuild the panel
+        Assert.Same(item, form.SolutionPanel.Content.Controls.OfType<StackPanel>().First(panel => panel != form.SolutionPanel.ResultBanner)); // hovering does not rebuild the panel
 
         item.GetType().GetMethod("OnMouseLeave", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
             .Invoke(item, [EventArgs.Empty]);

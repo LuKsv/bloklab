@@ -111,6 +111,9 @@ public static class Ui
 
     // Solution view (on the website: SolutionView)
     public const string SolutionResultTitle = "Wynik";
+    public const string SolutionResultActions = "Działania na wyniku";
+    public const string SolutionResultPdf = "Zapisz PDF…";
+    public const string SolutionResultPrint = "Drukuj…";
     public const string SolutionWarningsTitle = "Ostrzeżenia";
     public const string SolutionVerifiedByTitle = "Zgodne metody";
 

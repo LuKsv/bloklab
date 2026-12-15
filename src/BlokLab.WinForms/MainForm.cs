@@ -110,6 +110,8 @@ public sealed partial class MainForm : SectionShell
         Learning.Changed += (_, _) => learningMenuItem.Checked = Learning.Enabled;
         SolutionPanel = new Solving.SolutionPanel(Editor, Solutions, WindowsClipboard.SetText, Playback, Learning) { Dock = DockStyle.Fill };
         SolutionPanel.StabilityRequested += (_, e) => ShowTasksWindow(e.Polynomial);
+        SolutionPanel.SavePdfRequested += (_, _) => SaveSolutionPdf();
+        SolutionPanel.PrintRequested += (_, _) => PrintSolution();
         workspace.Panel2.Controls.Add(SolutionPanel);
         SumStyle = SumStyle.Signs;
         ResumeLayout(performLayout: false);

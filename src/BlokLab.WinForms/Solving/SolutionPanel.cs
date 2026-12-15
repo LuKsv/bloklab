@@ -188,6 +188,7 @@ public sealed class SolutionPanel : Panel, IThemed
         }
         else
         {
+            AddResultBanner(content);
             AddTabs(content);
             switch (Solutions.Tab)
             {
@@ -287,6 +288,46 @@ public sealed class SolutionPanel : Panel, IThemed
         TabButtons = buttons;
         Add(content, bar);
     }
+
+    // The result on top (UX-026): the transfer function big, copy / PDF / print and the badge of the checks; the Wynik tab shows it itself.
+    private void AddResultBanner(StackPanel content)
+    {
+        ResultBanner = null;
+        PdfButton = PrintButton = null;
+        TransferSolutions? pair = Solutions.SelectedPair ?? (Solutions.Transfers.IsEmpty ? null : Solutions.Transfers[0]);
+        if (Solutions.Tab == SolutionTab.Result || pair?.Equation is not MathNode equation)
+        {
+            return;
+        }
+
+        var banner = new StackPanel { AccessibleName = Ui.SolutionResultTitle, AccessibleRole = AccessibleRole.Grouping };
+        banner.Controls.Add(new ResultCard(Ui.SolutionResultSymbolic, _copy) { Node = equation, AccessibleName = string.Format(Ui.SolutionTransferName, Ui.EditorSolutionTransfer, Pair(pair.OutputName, pair.InputName)) });
+        var actions = new FlowLayoutPanel { WrapContents = true, AccessibleName = Ui.SolutionResultActions };
+        PdfButton = new Button { Text = Ui.SolutionResultPdf, AccessibleName = Ui.SolutionResultPdf, AutoSize = true };
+        PdfButton.Click += (_, _) => SavePdfRequested?.Invoke(this, EventArgs.Empty);
+        PrintButton = new Button { Text = Ui.SolutionResultPrint, AccessibleName = Ui.SolutionResultPrint, AutoSize = true };
+        PrintButton.Click += (_, _) => PrintRequested?.Invoke(this, EventArgs.Empty);
+        actions.Controls.AddRange([PdfButton, PrintButton]);
+        banner.Controls.Add(actions);
+        banner.Controls.Add(new WrapLabel(pair.VerifiedMethods.Length >= 3 ? Ui.SolutionResultVerifiedThree : Ui.SolutionResultVerified) { Tag = Muted, AccessibleName = Ui.SolutionResultVerified });
+        ResultBanner = banner;
+        Add(content, banner);
+    }
+
+    /// <summary>The result shown above the tabs (every tab but Wynik), or null.</summary>
+    public StackPanel? ResultBanner { get; private set; }
+
+    /// <summary>The „Zapisz PDF” button of the result banner, or null.</summary>
+    public Button? PdfButton { get; private set; }
+
+    /// <summary>The „Drukuj” button of the result banner, or null.</summary>
+    public Button? PrintButton { get; private set; }
+
+    /// <summary>The „Zapisz PDF” button of the banner was pressed.</summary>
+    public event EventHandler? SavePdfRequested;
+
+    /// <summary>The „Drukuj” button of the banner was pressed.</summary>
+    public event EventHandler? PrintRequested;
 
     private void AddResult(StackPanel content)
     {
