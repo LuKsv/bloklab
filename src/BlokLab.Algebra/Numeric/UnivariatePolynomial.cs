@@ -82,6 +82,32 @@ public sealed class UnivariatePolynomial : IEquatable<UnivariatePolynomial>
         return result;
     }
 
+    /// <summary>Exact value at <paramref name="x"/> (a number a + b√d) by Horner's scheme.</summary>
+    /// <param name="x">The argument.</param>
+    public QuadraticSurd Evaluate(QuadraticSurd x)
+    {
+        QuadraticSurd result = QuadraticSurd.Zero;
+        foreach (BigRational coefficient in _coefficients)
+        {
+            result = (result * x) + new QuadraticSurd(coefficient);
+        }
+
+        return result;
+    }
+
+    /// <summary>Exact value at the complex number <paramref name="x"/> by Horner's scheme.</summary>
+    /// <param name="x">The argument.</param>
+    public ExactComplex Evaluate(ExactComplex x)
+    {
+        ExactComplex result = ExactComplex.Zero;
+        foreach (BigRational coefficient in _coefficients)
+        {
+            result = (result * x) + coefficient;
+        }
+
+        return result;
+    }
+
     /// <summary>Approximate complex value at <paramref name="x"/> by Horner's scheme (numerical part, uses floating point).</summary>
     /// <param name="x">The argument.</param>
     public Complex Evaluate(Complex x)

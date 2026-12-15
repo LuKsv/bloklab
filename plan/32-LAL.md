@@ -19,7 +19,7 @@ Kod: `BlokLab.Algebra` (bez `double` w części dokładnej). Dokumenty: docs/MAT
   Zrób: rozszerz `FactoredPolynomial` o: wyciągnięcie współczynnika wiodącego i postać „jak w zbiorze” (3s+1 = 3(s + 1/3)), czynniki kwadratowe rozłożone dalej przez LAL-003, gdy mają pierwiastki rzeczywiste niewymierne; czynniki stopnia 4 bez pierwiastków wymiernych sprawdzane na rozkład na dwa trójmiany wymierne (np. s⁴ + 4 = (s² − 2s + 2)(s² + 2s + 2)); gdy rozkładu dokładnego nie ma, wynik „przybliżony” z jawną flagą (LTR-018).
   Gotowe, gdy: testy (wszystkie mianowniki z zestawu, s⁴+4, s³+s+1 → przybliżony z flagą).
 
-- [ ] **LAL-005** Wielomiany i funkcje wymierne nad Q(√d) — M14 — po: LAL-004
+- [x] **LAL-005** Wielomiany i funkcje wymierne nad Q(√d) — M14 — po: LAL-004
   Zrób: wartość wielomianu i funkcji wymiernej w punkcie z `QuadraticSurd`/`ExactComplex` (dla residuów), pochodna wielomianu i funkcji wymiernej (dla biegunów wielokrotnych) z pokazaniem wzoru (f/g)′ = (f′g − fg′)/g².
   Gotowe, gdy: testy wartości i pochodnych na przykładach z zestawu.
 
