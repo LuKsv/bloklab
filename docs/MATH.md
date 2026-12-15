@@ -160,3 +160,138 @@ Każdy krok zawiera: nazwę reguły, elementy, których dotyczy, wzór ogólny r
 - Stabilność: wszystkie bieguny mają `Re < 0`; biegun na osi urojonej oznacza granicę stabilności.
 - Odpowiedź skokowa: symulacja w przestrzeni stanów (postać sterowalna, RK4 lub dyskretyzacja dokładna), tylko dla transmitancji właściwych (stopień licznika ≤ stopień mianownika).
 - Arytmetyka symboliczna jest dokładna (`BigInteger`, ułamki). Liczby zmiennoprzecinkowe (`double`) wolno używać tylko w części liczbowej: pierwiastki, symulacja, wykresy.
+
+## 12. Transformata Laplace’a: oryginały, transformaty, równania różniczkowe
+
+Rozdział dotyczy działu „Transformata Laplace’a” (M14). Układ rozwiązań (kolejność kroków, rysunki, uwagi) jest w docs/STYL.md; tu są reguły matematyczne. W tym dziale warunki początkowe **nie** są zerowe: podaje je zadanie (w odróżnieniu od §1–§11).
+
+### 12.1 Definicja i oznaczenia
+- Transformata funkcji f(t): `F(s) = ℒ[f(t)] = ∫₀⁻^∞ f(t)·e^(−st) dt`; dolna granica 0⁻ obejmuje impuls δ(t) w zerze.
+- Oryginał jest równy 0 dla t < 0: f(t) znaczy f(t)·1(t). Wynik zapisujemy dla t ≥ 0 (czynnik 1(t) pomijamy, gdy nie powoduje wątpliwości).
+- `ℒ⁻¹[F(s)]` oznacza oryginał; ℒ i ℒ⁻¹ są liniowe i jednoznaczne (dwie różne funkcje ciągłe na t ≥ 0 mają różne transformaty).
+- Wielkie litery to transformaty małych: F(s) ↔ f(t), X(s) ↔ x(t), V(s) ↔ v(t).
+- Zmienna s jest zespolona; transformata istnieje dla Re s > a, gdzie a to wykładnik wzrostu oryginału. W zadaniach z automatyki zakładamy, że s leży w tym obszarze i nie sprawdzamy go osobno.
+
+### 12.2 Tablica transformat (T1…T20)
+Numery pozycji są stałe: występują w kodzie (`LaplaceTable`), w rozwiązaniach i w testach. Parametry: a, b, ω, τ ≥ 0 rzeczywiste, n = 0, 1, 2, …
+
+| Nr | Oryginał f(t), t ≥ 0 | Transformata F(s) |
+|---|---|---|
+| T1 | δ(t) | 1 |
+| T2 | 1(t) | 1/s |
+| T3 | t | 1/s² |
+| T4 | tⁿ | n!/sⁿ⁺¹ |
+| T5 | e^(at) | 1/(s − a) |
+| T6 | tⁿ·e^(at) | n!/(s − a)ⁿ⁺¹ |
+| T7 | sin ωt | ω/(s² + ω²) |
+| T8 | cos ωt | s/(s² + ω²) |
+| T9 | e^(at)·sin ωt | ω/((s − a)² + ω²) |
+| T10 | e^(at)·cos ωt | (s − a)/((s − a)² + ω²) |
+| T11 | sinh bt | b/(s² − b²) |
+| T12 | cosh bt | s/(s² − b²) |
+| T13 | t·sin ωt | 2ωs/(s² + ω²)² |
+| T14 | t·cos ωt | (s² − ω²)/(s² + ω²)² |
+| T15 | 1(t − τ) | e^(−τs)/s |
+| T16 | δ(t − τ) | e^(−τs) |
+| T17 | sin ωt − ωt·cos ωt | 2ω³/(s² + ω²)² |
+| T18 | e^(at)·sinh bt | b/((s − a)² − b²) |
+| T19 | e^(at)·cosh bt | (s − a)/((s − a)² − b²) |
+| T20 | (e^(at) − e^(bt))/(a − b), a ≠ b | 1/((s − a)(s − b)) |
+
+T2 to T4 z n = 0, T5 to T6 z n = 0 (z konwencją 0! = 1, t⁰ = 1). T17 wynika z T7 i T14, T20 z T5 i liniowości. Wszystkie pozycje są sprawdzane w testach całką numeryczną i drugą metodą (własności z §12.3).
+
+### 12.3 Własności (W1…W12)
+
+| Nr | Własność | Wzór |
+|---|---|---|
+| W1 | liniowość | ℒ[αf + βg] = αF(s) + βG(s) |
+| W2 | przesunięcie w s (tłumienie) | ℒ[e^(at)·f(t)] = F(s − a) |
+| W3 | przesunięcie w czasie | ℒ[f(t − τ)·1(t − τ)] = e^(−τs)·F(s), τ ≥ 0 |
+| W4 | zmiana skali | ℒ[f(at)] = (1/a)·F(s/a), a > 0 |
+| W5 | pochodna oryginału | ℒ[f′] = sF(s) − f(0⁺); ℒ[f⁽ⁿ⁾] = sⁿF(s) − sⁿ⁻¹f(0⁺) − sⁿ⁻²f′(0⁺) − … − f⁽ⁿ⁻¹⁾(0⁺) |
+| W6 | całka oryginału | ℒ[∫₀ᵗ f(u)du] = F(s)/s |
+| W7 | mnożenie przez t | ℒ[t·f(t)] = −F′(s); ℒ[tⁿ·f(t)] = (−1)ⁿ·F⁽ⁿ⁾(s) |
+| W8 | dzielenie przez t | ℒ[f(t)/t] = ∫ₛ^∞ F(u)du, gdy f(t)/t ma w 0⁺ granicę skończoną |
+| W9 | splot | ℒ[(f∗g)(t)] = F(s)·G(s), (f∗g)(t) = ∫₀ᵗ f(u)g(t − u)du |
+| W10 | wartość początkowa | f(0⁺) = lim_(s→∞) sF(s), gdy granica istnieje |
+| W11 | wartość końcowa | lim_(t→∞) f(t) = lim_(s→0) sF(s), gdy wszystkie bieguny sF(s) mają Re < 0 |
+| W12 | oryginał okresowy | f(t + T) = f(t) ⇒ F(s) = (1/(1 − e^(−sT)))·∫₀ᵀ f(t)e^(−st) dt |
+
+- **Konwencja 0⁺ w W5.** Zadanie podaje warunki w 0⁺ (x(0⁺)), jak w zapisach z zajęć. Wzór W5 z 0⁺ obowiązuje, gdy pochodną rozumiemy jako funkcję na t > 0 (skok w zerze nie daje δ). Pochodna w sensie uogólnionym (z impulsem od skoku w zerze) ma w W5 wartość z 0⁻. Program traktuje warunki z zadania jako 0⁺ i mówi o tym w uwagach; wejście z δ lub skokiem wymusza 0⁻ (LRR-012).
+- **W10 i W11 mają założenia.** W10: f(t) ma granicę w 0⁺; dla F(s) właściwej (stopień licznika < stopień mianownika) granica sF(s) jest skończona. W11: gdy choć jeden biegun sF(s) ma Re ≥ 0, wartość końcowa nie istnieje albo wzór jest błędny (np. sin ωt: sF(s) = ωs/(s² + ω²) → 0, a granica f nie istnieje). Program przed użyciem sprawdza bieguny i pisze, czy twierdzenie można stosować.
+- Z W2 i W3 wynikają pozycje T5, T6, T9, T10, T15, T16, T18, T19 z pozycji bazowych; w rozwiązaniach powołujemy się na obie (T9 przez T7 i W2).
+
+### 12.4 Metoda residuów (oryginał z F(s) wymiernej)
+Dla F(s) = L(s)/M(s) właściwej (stopień L < stopień M) o biegunach sₖ krotności nₖ:
+
+`f(t) = Σₖ Res_(s=sₖ) [F(s)·e^(st)]`
+
+- Biegun pojedynczy (n = 1): `Res = lim_(s→sₖ) (s − sₖ)·F(s)·e^(st)`. Czynnik (s − sₖ) **skracamy** z mianownikiem (w zapisie przekreślamy).
+- Biegun n-krotny: `Res = 1/(n−1)! · lim_(s→sₖ) dⁿ⁻¹/dsⁿ⁻¹ [ (s − sₖ)ⁿ·F(s)·e^(st) ]`. Pochodną liczymy wzorem na pochodną ilorazu i iloczynu; `d/ds e^(st) = t·e^(st)` (zmienną jest s, a t jest parametrem).
+- **Stała przed mianownikiem.** Czynniki liniowe sprowadzamy do postaci (s − sₖ): 3s + 1 = 3(s + 1/3); stałą 1/3 wyciągamy przed ℒ⁻¹ i mnożymy przez nią na końcu.
+- **Bieguny zespolone** występują w parach sprzężonych σ ± jω; składniki pary dają razem `2·Re[ Res_(s=σ+jω) F(s)e^(st) ]`, czyli e^(σt)(A cos ωt + B sin ωt). Gdy pierwiastki są dokładne (LAL-003), A i B są wyrażone dokładnie.
+- F(s) niewłaściwa (stopień L ≥ stopień M): najpierw dzielenie z resztą; część wielomianowa daje δ(t) i jej pochodne (T1, W5), reszta jest właściwa.
+- **Opóźnienie**: czynnik e^(−τs) wyłączamy (W3), resztę odwracamy, wynik mnożymy przez 1(t − τ).
+
+**Przykład (zadanie 1 zestawu):** F(s) = 2/(s²(3s + 1)) = (2/3)·1/(s²(s + 1/3)); bieguny s₁ = 0 (n₁ = 2), s₂ = −1/3 (n₂ = 1).
+- s₁ = 0: `d/ds [ (2/3)·e^(st)/(s + 1/3) ] = (2/3)·[ t·e^(st)/(s + 1/3) − e^(st)/(s + 1/3)² ]`; w s = 0: (2/3)(3t − 9) = 2t − 6.
+- s₂ = −1/3: `(2/3)·e^(−t/3)/(−1/3)² = 6e^(−t/3)`.
+- f(t) = 2t − 6 + 6e^(−t/3) = 6(t/3 − 1 + e^(−t/3)).
+- Sprawdzenie (W10): f(0⁺) = −6 + 6 = 0 i lim sF(s) = lim 2/(s(3s + 1)) = 0 (stopień licznika < stopień mianownika).
+
+### 12.5 Ułamki proste, dopełnienie do kwadratu, tablica
+Druga ścieżka (dla równań różniczkowych i sprawdzenia metodą niezależną od residuów):
+- Rozkład F(s) na ułamki proste (zasłanianie, porównanie współczynników), każdy składnik z tablicy.
+- Trójmian bez pierwiastków rzeczywistych (Δ < 0): dopełnienie do kwadratu s² + ps + q = (s + p/2)² + ω², ω² = q − p²/4. Licznik As + B zapisujemy jako A(s + p/2) + (B − Ap/2), potem T10 i T9 (z W2): `(s + 4)/(s² + 4s + 13) = (s + 2)/((s + 2)² + 3²) + (2/3)·3/((s + 2)² + 3²)`.
+- Licznik przepisany pod mianownik: `(2s + 12)/(s + 2)² = (2(s + 2) + 8)/(s + 2)² = 2/(s + 2) + 8/(s + 2)²` i T5, T6.
+- Wynik z dwóch dróg musi się zgadzać (sprawdzenie, §12.9).
+
+### 12.6 Równanie różniczkowe liniowe o stałych współczynnikach
+1. Zapisujemy równanie i warunki początkowe (w 0⁺).
+2. **Rozpisujemy każdy składnik po kolei** i podajemy jego transformatę: ℒ[x′] = sX(s) − x(0⁺); ℒ[x″] = s²X(s) − s·x(0⁺) − x′(0⁺); ℒ[x] = X(s); ℒ[stała c] = c/s; ℒ[e^(−t)] = 1/(s + 1) itd. (wymuszenie z tablicy i W1…W3).
+3. Podstawiamy, przenosimy wyrazy z warunkami początkowymi na prawą stronę i wyłączamy X(s) przed nawias: X(s)·M(s) = P(s); X(s) = P(s)/M(s). Wymuszenie z mianownikiem (np. 1/s) zostaje w P(s).
+4. X(s) odwracamy metodą z §12.4 albo §12.5.
+5. **Sprawdzenie** (§12.9).
+
+**Wzorcowe wyniki zestawu 1** (sprawdzone dwiema niezależnymi metodami) są w docs/STYL.md §4.
+
+### 12.7 Konwencje zapisu wyniku
+- **Ułamki zwykłe**, nie dziesiętne: 1/3, 7/2; wykładnik jako −t/3, a nie −0,333t. Minus przed kreską ułamka, nie w liczniku (−t/3).
+- Współczynniki 1 i −1 pomijamy: e^(−t), a nie 1·e^(−1·t); sin t, a nie sin 1t.
+- **Kolejność składników** wyniku z residuów: bieguny w kolejności czynników mianownika, tak jak są zapisane w zadaniu (zadanie 1: s², potem 3s + 1; zadanie 2: s + 2, potem (s − 3)²); dla mianownika podanego jako wielomian rozwinięty: bieguny rzeczywiste malejąco, potem zespolone. W obrębie jednego bieguna: potęgi t malejąco (te·e^(3t) przed e^(3t)).
+- **Postać zwinięta** (po rozwiniętej): wspólny czynnik e^(at) wyłączony, stałe wymierne wyciągnięte przed nawias: `2e^(−t)(t + 1)`, `(2/25)[e^(−2t) + e^(3t)(5t − 1)]`.
+- Wynik końcowy w ramce, przy t ≥ 0 (czynnik 1(t) opcjonalny).
+- Bieguny zespolone: `e^(σt)(cos ωt + k·sin ωt)` (wersja do zatwierdzenia w LTR-002); ω i σ dokładne (LAL-003).
+- Liczby niewymierne w postaci szkolnej (√2/2, nie 1/√2; LAL-009).
+
+### 12.8 Strategia wyboru metody (LTR-022)
+Program wybiera metodę tak, jak student, i zawsze pokazuje, dlaczego:
+1. **Tablica wprost** (po wyciągnięciu stałej i ewentualnym W2, W3), gdy F(s) jest pozycją tablicy: np. 1/(s + 3) → T5.
+2. **Dopełnienie do kwadratu**, gdy mianownik to trójmian z Δ < 0 (równania drugiego rzędu), także z licznikiem liniowym.
+3. **Residua z e^(st)**, gdy mianownik jest iloczynem czynników liniowych (pojedynczych i wielokrotnych): metoda z zadań 1–2.
+4. **Rozkład na ułamki proste**, gdy składniki wymagają osobnych odwróceń (zadanie 4) albo gdy wybrano „druga metoda” do sprawdzenia.
+5. Mianownik wyższego stopnia z parami zespolonymi: residua w biegunach zespolonych lub rozkład na trójmiany (LAL-004), zawsze z dokładnymi liczbami.
+6. Gdy dokładny rozkład nie istnieje (np. s³ + s + 1): wynik oznaczony **„przybliżony”**, z pierwiastkami numerycznymi i komunikatem.
+
+### 12.9 Jak program sprawdza wynik Laplace’a
+Każdy wynik f(t) lub x(t) jest sprawdzany trzema metodami; niezgodność to błąd programu:
+1. **Podstawienie**: wynik wstawiony do równania (całego, nie tylko w t = 0); dla oryginału z F(s): ℒ[f(t)] (z tablicy i W1…W3) daje z powrotem F(s), sprawdzone na wielu wartościach s (test na losowych punktach wymiernych).
+2. **Druga metoda rozkładu**: residua i ułamki proste dają ten sam wynik (porównanie dokładne).
+3. **Symulacja numeryczna** (część liczbowa): rozwiązanie równania różniczkowego (RK4) porównane z wynikiem na siatce czasu; różnica < 1e−6.
+Dodatkowo: warunki początkowe (x(0⁺), x′(0⁺), …) i twierdzenie o wartości początkowej (W10) sprawdzają wynik w t = 0⁺; W11 w t → ∞ tam, gdzie wolno je stosować.
+
+### 12.10 Typowe błędy (podpowiedzi i „Sprawdź mój krok”)
+1. Pominięcie albo zły znak warunku początkowego w W5 (sX(s) − x(0), nie sX(s) + x(0)).
+2. Pominięcie wyrazów s·x(0⁺) i x′(0⁺) przy drugiej pochodnej.
+3. Pominięty czynnik 1/(n − 1)! albo brak pochodnej przy biegunie wielokrotnym.
+4. Pochodna e^(st) bez t (d/ds e^(st) = t·e^(st)).
+5. Zły znak bieguna: s − (−1/3) = s + 1/3, a nie s − 1/3.
+6. Czynnik liniowy bez wyciągnięcia stałej: 3s + 1 ≠ s + 1/3 (różnią się o czynnik 3).
+7. Pomylone przesunięcie: F(s − a) ↔ e^(at)f(t), a nie e^(−at).
+8. Dopełnienie do kwadratu ze zgubionym licznikiem: s + 4 = (s + 2) + 2, nie samo s + 2.
+9. Twierdzenie o wartości końcowej przy biegunie z Re ≥ 0.
+10. Zapomniany składnik z wymuszenia (4/s, 1/(s + 1)) po prawej stronie albo zły znak po przeniesieniu.
+11. Pomieszanie 0⁻ i 0⁺ przy wymuszeniu skokowym i impulsowym.
+
+### 12.11 Zgodność dokumentu z kodem
+Numery T1…T20 i W1…W12 z §12.2 i §12.3 są jedynym źródłem numeracji. Test (LTR-006) czyta tabele z tego dokumentu i sprawdza, że `LaplaceTable` ma te same numery, oryginały i transformaty. Zmiana tabeli wymaga zmiany obu naraz.
