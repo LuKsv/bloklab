@@ -304,6 +304,17 @@ public static class Ui
     public const string MenuExpression = "Wyrażenie";
     public const string MenuExamples = "Przykłady";
     public const string MenuAbout = "O projekcie";
+    public const string MenuReportProblem = "Zgłoś problem…";
+    public const string ReportTitle = "Zgłoś problem";
+    public const string ReportLead = "Opisz, co się stało. Plik będzie miał opis, wersję programu i dziennik błędów, bez Twojego loginu i ścieżek. Schemat dołączę tylko, gdy zaznaczysz.";
+    public const string ReportDescription = "Opis problemu";
+    public const string ReportIncludeDiagram = "Dołącz schemat";
+    public const string ReportSave = "Zapisz plik…";
+    public const string ReportCancel = "Anuluj";
+    public const string ReportFileFilter = "Plik tekstowy (*.txt)|*.txt";
+    public const string ReportFileName = "zgloszenie-bloklab.txt";
+    public const string ReportSaved = "Zapisałem zgłoszenie w pliku: {0}\nWyślij go autorowi programu.";
+    public const string ReportFailed = "Nie udało się zapisać pliku. Wybierz inny folder.";
     public const string MenuWelcome = "Powitanie";
     public const string WelcomeWindowTitle = "Witaj w BlokLab";
     public const string WelcomeNext = "Dalej";

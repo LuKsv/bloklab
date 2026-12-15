@@ -48,7 +48,8 @@ public sealed class ErrorLog(string folder)
         return Hide(text.ToString());
     }
 
-    private static string Hide(string text)
+    /// <summary>The text with the profile folder and the user name replaced by placeholders.</summary>
+    public static string Hide(string text)
     {
         string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string result = string.IsNullOrEmpty(profile) ? text : text.Replace(profile, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);

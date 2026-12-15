@@ -879,6 +879,25 @@ public sealed partial class MainForm : SectionShell
 
     private void aboutMenuItem_Click(object? sender, EventArgs e) => MessageBox.Show(this, Ui.AboutLead, Ui.AboutHeading);
 
+    private void reportProblemMenuItem_Click(object? sender, EventArgs e)
+    {
+        using var form = new Diagnostics.ProblemReportForm(Palette);
+        if (form.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        using var dialog = new SaveFileDialog { Filter = Ui.ReportFileFilter, FileName = Ui.ReportFileName };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        string? script = form.IncludeDiagram ? ScriptState.Text : null;
+        bool saved = Diagnostics.ProblemReport.Save(dialog.FileName, form.Description, Diagnostics.ErrorLog.ForCurrentUser(), script);
+        _ = MessageBox.Show(this, saved ? string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.ReportSaved, dialog.FileName) : Ui.ReportFailed, Ui.ReportTitle);
+    }
+
     private void NewDiagram()
     {
         if (!ConfirmDiscard())

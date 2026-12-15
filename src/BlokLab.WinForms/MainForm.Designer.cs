@@ -49,6 +49,7 @@ namespace BlokLab.WinForms
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
             welcomeMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            reportProblemMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             newButton = new System.Windows.Forms.ToolStripButton();
             openButton = new System.Windows.Forms.ToolStripButton();
@@ -304,7 +305,7 @@ namespace BlokLab.WinForms
             //
             // helpMenu
             //
-            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { welcomeMenuItem, shortcutsMenuItem, aboutMenuItem });
+            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { welcomeMenuItem, shortcutsMenuItem, reportProblemMenuItem, aboutMenuItem });
             helpMenu.Name = "helpMenu";
             helpMenu.Text = Ui.MenuHelpWindows;
             //
@@ -320,6 +321,12 @@ namespace BlokLab.WinForms
             shortcutsMenuItem.ShortcutKeyDisplayString = Ui.ShortcutHelpKey;
             shortcutsMenuItem.Text = Ui.ShortcutHelpTitle;
             shortcutsMenuItem.Click += shortcutsMenuItem_Click;
+            //
+            // reportProblemMenuItem
+            //
+            reportProblemMenuItem.Name = "reportProblemMenuItem";
+            reportProblemMenuItem.Text = Ui.MenuReportProblem;
+            reportProblemMenuItem.Click += reportProblemMenuItem_Click;
             //
             // aboutMenuItem
             //
@@ -575,6 +582,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem helpMenu;
         private System.Windows.Forms.ToolStripMenuItem welcomeMenuItem;
         private System.Windows.Forms.ToolStripMenuItem shortcutsMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem reportProblemMenuItem;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
         private System.Windows.Forms.ToolStripButton newButton;
         private System.Windows.Forms.ToolStripButton openButton;
