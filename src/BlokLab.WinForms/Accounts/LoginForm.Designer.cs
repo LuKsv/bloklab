@@ -87,6 +87,7 @@ namespace BlokLab.WinForms.Accounts
             tabControl.Dock = System.Windows.Forms.DockStyle.Fill;
             tabControl.Location = new System.Drawing.Point(18, 18);
             tabControl.Name = "tabControl";
+            tabControl.AccessibleName = Ui.AccountTabsLabel;
             tabControl.SelectedIndex = 0;
             tabControl.Size = new System.Drawing.Size(404, 356);
             tabControl.TabIndex = 0;
@@ -124,6 +125,7 @@ namespace BlokLab.WinForms.Accounts
             logInLoginTextBox.Location = new System.Drawing.Point(20, 40);
             logInLoginTextBox.MaxLength = 32;
             logInLoginTextBox.Name = "logInLoginTextBox";
+            logInLoginTextBox.AccessibleName = Ui.AccountLoginLabel;
             logInLoginTextBox.Size = new System.Drawing.Size(356, 23);
             logInLoginTextBox.TabIndex = 1;
             //
@@ -140,6 +142,7 @@ namespace BlokLab.WinForms.Accounts
             //
             logInPasswordTextBox.Location = new System.Drawing.Point(20, 100);
             logInPasswordTextBox.Name = "logInPasswordTextBox";
+            logInPasswordTextBox.AccessibleName = Ui.AccountPasswordLabel;
             logInPasswordTextBox.Size = new System.Drawing.Size(356, 23);
             logInPasswordTextBox.TabIndex = 3;
             logInPasswordTextBox.UseSystemPasswordChar = true;
@@ -218,6 +221,7 @@ namespace BlokLab.WinForms.Accounts
             createLoginTextBox.Location = new System.Drawing.Point(20, 36);
             createLoginTextBox.MaxLength = 32;
             createLoginTextBox.Name = "createLoginTextBox";
+            createLoginTextBox.AccessibleName = Ui.AccountLoginLabel;
             createLoginTextBox.Size = new System.Drawing.Size(356, 23);
             createLoginTextBox.TabIndex = 1;
             //
@@ -234,6 +238,7 @@ namespace BlokLab.WinForms.Accounts
             //
             createPasswordTextBox.Location = new System.Drawing.Point(20, 88);
             createPasswordTextBox.Name = "createPasswordTextBox";
+            createPasswordTextBox.AccessibleName = Ui.AccountPasswordLabel;
             createPasswordTextBox.Size = new System.Drawing.Size(356, 23);
             createPasswordTextBox.TabIndex = 3;
             createPasswordTextBox.UseSystemPasswordChar = true;
@@ -268,6 +273,7 @@ namespace BlokLab.WinForms.Accounts
             //
             createRepeatTextBox.Location = new System.Drawing.Point(20, 172);
             createRepeatTextBox.Name = "createRepeatTextBox";
+            createRepeatTextBox.AccessibleName = Ui.AccountRepeatLabel;
             createRepeatTextBox.Size = new System.Drawing.Size(356, 23);
             createRepeatTextBox.TabIndex = 7;
             createRepeatTextBox.UseSystemPasswordChar = true;

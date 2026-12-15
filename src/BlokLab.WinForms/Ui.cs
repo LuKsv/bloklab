@@ -81,6 +81,7 @@ public static class Ui
     public const string SettingsSumFilled = "zaczernione pole";
     public const string AccountRepeatDifferent = "Hasła się różnią. Wpisz to samo hasło w obu polach.";
     public const string AccountLoginWindowTitle = "BlokLab: logowanie";
+    public const string AccountTabsLabel = "Logowanie i zakładanie konta";
     public const string AccountTabLogIn = "Zaloguj";
     public const string AccountTabCreate = "Załóż konto";
     public const string AccountLoginLabel = "Login";
