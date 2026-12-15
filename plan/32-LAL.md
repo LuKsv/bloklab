@@ -11,7 +11,7 @@ Kod: `BlokLab.Algebra` (bez `double` w części dokładnej). Dokumenty: docs/MAT
   Zrób: `ExactComplex` (re, im typu `QuadraticSurd`): działania, sprzężenie, moduł² (dokładnie), argument tylko numerycznie (z oznaczeniem przybliżenia); potrzebne do residuów w biegunach zespolonych (LTR-015).
   Gotowe, gdy: testy działań i (−2 + 3j)(−2 − 3j) = 13.
 
-- [ ] **LAL-003** Pierwiastki trójmianu kwadratowego dokładnie — M14 — po: LAL-002
+- [x] **LAL-003** Pierwiastki trójmianu kwadratowego dokładnie — M14 — po: LAL-002
   Zrób: `QuadraticRoots.Of(a, b, c)`: Δ, √Δ uproszczony, dwa pierwiastki rzeczywiste (wymierne lub z √), podwójny, zespolone (σ ± jω, ω może być z √); wraz z krokiem „Δ = b² − 4ac = …” do pokazania.
   Gotowe, gdy: testy (s²+4s+13, s²+4s+4, s²+2s−1, s²+2s+3, 3s²+s, współczynniki ułamkowe).
 
