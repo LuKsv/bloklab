@@ -3,7 +3,7 @@
 Cel: wyniki dokładne także tam, gdzie pierwiastki mianownika nie są wymierne (s² + 2s − 1 → s = −1 ± √2, s² + 2s + 3 → ω = √2), oraz wzory, które wyglądają jak w zeszycie: pierwiastki, funkcje, pochodne, warunki x(0⁺), wyróżnienia.
 Kod: `BlokLab.Algebra` (bez `double` w części dokładnej). Dokumenty: docs/MATH.md §7 i §12.
 
-- [ ] **LAL-001** Liczby a + b√d — M14
+- [x] **LAL-001** Liczby a + b√d — M14
   Zrób: `QuadraticSurd` (a, b wymierne, d bez kwadratów, d ≠ 1): dodawanie, odejmowanie, mnożenie, dzielenie (sprzężenie), potęga całkowita, porównanie z liczbą wymierną i znak (dokładnie), uproszczenie √(k²·m) = k√m, równość strukturalna; działania na różnych d zwracają błąd z opisem.
   Gotowe, gdy: testy działań i praw ciała (łączność, rozdzielność) na losowych danych ze stałym ziarnem.
 
