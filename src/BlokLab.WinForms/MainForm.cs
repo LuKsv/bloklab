@@ -216,6 +216,12 @@ public sealed partial class MainForm : SectionShell
             return true;
         }
 
+        if (keyData == Keys.Escape && SolutionFullScreen && !Playback.Active)
+        {
+            SolutionFullScreen = false;
+            return true;
+        }
+
         if (HandlePlaybackKey(keyData, FocusedControl(this) is TextBoxBase or ComboBox))
         {
             return true;
@@ -510,6 +516,41 @@ public sealed partial class MainForm : SectionShell
         }
     }
 
+    /// <summary>
+    /// Whether the solution fills the whole window (View → „Rozwiązanie na pełnym ekranie”, F11): the palette and the drawing are hidden,
+    /// Esc or F11 brings them back with the sizes they had.
+    /// </summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool SolutionFullScreen
+    {
+        get => Workspace.Panel1Collapsed;
+        set
+        {
+            if (value == SolutionFullScreen)
+            {
+                return;
+            }
+
+            if (value)
+            {
+                SolutionCollapsed = false;
+            }
+
+            if (value)
+            {
+                _lastSolutionWidth = SolutionWidth;
+            }
+
+            // The splitters keep their distances while a panel is collapsed, so leaving the mode restores the layout.
+            Workspace.Panel1Collapsed = value;
+            Body.Panel1Collapsed = value;
+            solutionFullScreenMenuItem.Checked = value;
+            ShowNotice(value ? Ui.SolutionFullScreenOn : Ui.SolutionFullScreenOff);
+        }
+    }
+
+    private void solutionFullScreenMenuItem_Click(object? sender, EventArgs e) => SolutionFullScreen = !SolutionFullScreen;
+
     /// <summary>The name of a theme as shown in the menu and on the website.</summary>
     public static string ThemeName(ThemeMode mode) => mode switch
     {
@@ -550,7 +591,7 @@ public sealed partial class MainForm : SectionShell
             bounds.Height,
             WindowState == FormWindowState.Maximized,
             DeviceToLogical(PaletteWidth),
-            DeviceToLogical(SolutionCollapsed ? _lastSolutionWidth : SolutionWidth),
+            DeviceToLogical(SolutionCollapsed || SolutionFullScreen ? _lastSolutionWidth : SolutionWidth),
             SolutionCollapsed,
             _themeMode,
             SumStyle,

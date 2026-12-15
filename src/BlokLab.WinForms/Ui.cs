@@ -513,6 +513,9 @@ public static class Ui
     public const string MenuNew = "&Nowy schemat";
     public const string MenuExit = "Za&kończ";
     public const string MenuSolutionPanel = "Panel &rozwiązania";
+    public const string MenuSolutionFullScreen = "Rozwiązanie na pełnym &ekranie";
+    public const string SolutionFullScreenOn = "Rozwiązanie na pełnym ekranie. Esc lub F11 wraca do rysunku.";
+    public const string SolutionFullScreenOff = "Wróciłem do rysunku.";
     public const string MenuBarLabel = "Menu";
     public const string ToolbarLabel = "Pasek narzędzi";
     public const string StatusBarLabel = "Pasek stanu";
@@ -739,6 +742,7 @@ public static class Ui
     // Files: open, save, recent files and the autosave (WIN-016).
     public const string MenuOpen = "&Otwórz…";
     public const string MenuSave = "&Zapisz";
+    public const string ToastsLabel = "Komunikaty";
     public const string ToolNew = "Nowy";
     public const string ToolOpen = "Otwórz";
     public const string ToolSave = "Zapisz";

@@ -35,6 +35,7 @@ namespace BlokLab.WinForms
             themeMenu = new System.Windows.Forms.ToolStripMenuItem();
             sumStyleMenu = new System.Windows.Forms.ToolStripMenuItem();
             solutionPanelMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            solutionFullScreenMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             viewSeparator = new System.Windows.Forms.ToolStripSeparator();
             expressionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             scriptMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -213,7 +214,7 @@ namespace BlokLab.WinForms
             //
             // viewMenu
             //
-            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, scriptMenuItem, photoCompareMenu, learningMenuItem, viewSeparator, expressionMenuItem, textMenuItem, tasksMenuItem, practiceMenuItem, circuitsMenuItem });
+            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, solutionFullScreenMenuItem, scriptMenuItem, photoCompareMenu, learningMenuItem, viewSeparator, expressionMenuItem, textMenuItem, tasksMenuItem, practiceMenuItem, circuitsMenuItem });
             viewMenu.Name = "viewMenu";
             viewMenu.Text = Ui.MenuView;
             //
@@ -234,6 +235,13 @@ namespace BlokLab.WinForms
             solutionPanelMenuItem.Name = "solutionPanelMenuItem";
             solutionPanelMenuItem.Text = Ui.MenuSolutionPanel;
             solutionPanelMenuItem.Click += solutionPanelMenuItem_Click;
+            //
+            // solutionFullScreenMenuItem
+            //
+            solutionFullScreenMenuItem.Name = "solutionFullScreenMenuItem";
+            solutionFullScreenMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F11;
+            solutionFullScreenMenuItem.Text = Ui.MenuSolutionFullScreen;
+            solutionFullScreenMenuItem.Click += solutionFullScreenMenuItem_Click;
             //
             // viewSeparator
             //
@@ -554,6 +562,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem themeMenu;
         private System.Windows.Forms.ToolStripMenuItem sumStyleMenu;
         private System.Windows.Forms.ToolStripMenuItem solutionPanelMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem solutionFullScreenMenuItem;
         private System.Windows.Forms.ToolStripSeparator viewSeparator;
         private System.Windows.Forms.ToolStripMenuItem expressionMenuItem;
         private System.Windows.Forms.ToolStripMenuItem scriptMenuItem;

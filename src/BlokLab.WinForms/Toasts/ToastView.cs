@@ -35,6 +35,7 @@ public class ToastView : Control, IThemed
         TabStop = false;
         Visible = false;
         AccessibleRole = AccessibleRole.Alert;
+        AccessibleName = Ui.ToastsLabel;
         queue.Changed += (_, _) => UpdateState();
         _timer.Tick += (_, _) => Queue.Advance(TimeSpan.FromMilliseconds(TickMs));
     }
@@ -97,7 +98,7 @@ public class ToastView : Control, IThemed
     {
         Toast? toast = Queue.Current;
         Visible = toast is not null;
-        AccessibleName = toast?.Text;
+        AccessibleName = toast?.Text ?? Ui.ToastsLabel;
         if (toast is null)
         {
             _timer.Stop();
