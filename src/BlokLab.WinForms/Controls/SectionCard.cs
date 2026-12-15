@@ -22,6 +22,10 @@ public class SectionCard : Control, IThemed
     private bool _hover;
     private double _lift;
     private bool? _highContrast;
+    // Made once: creating three fonts on every repaint was a large part of the time a card took to draw (UX-046).
+    private readonly Font _smallFont = new(Theme.UiFontFamily, 8.5F, FontStyle.Bold);
+    private readonly Font _titleFont = new(Theme.UiFontFamily, 11F, FontStyle.Bold);
+    private readonly Font _bodyFont = new(Theme.UiFontFamily, 9.5F);
 
     /// <summary>A card that animates while the program's animation policy allows it.</summary>
     public SectionCard()
@@ -233,12 +237,12 @@ public class SectionCard : Control, IThemed
         Rectangle top = new(shape.X + pad + icon + pad, shape.Y + pad, shape.Width - icon - (3 * pad), icon);
         if (_number > 0)
         {
-            using var small = new Font(Theme.UiFontFamily, 8.5F, FontStyle.Bold);
+            Font small = _smallFont;
             TextRenderer.DrawText(g, _number.ToString(System.Globalization.CultureInfo.InvariantCulture), small, new Rectangle(shape.Right - pad - icon, shape.Y + pad, icon, icon / 2), p.TextMuted, TextFormatFlags.Right | TextFormatFlags.Top);
         }
 
-        using var titleFont = new Font(Theme.UiFontFamily, 11F, FontStyle.Bold);
-        using var bodyFont = new Font(Theme.UiFontFamily, 9.5F);
+        Font titleFont = _titleFont;
+        Font bodyFont = _bodyFont;
         if (_section is null)
         {
             return;
@@ -249,7 +253,7 @@ public class SectionCard : Control, IThemed
         TextRenderer.DrawText(g, _section.Description, bodyFont, new Rectangle(shape.X + pad, bodyTop, shape.Width - (2 * pad), shape.Bottom - bodyTop - pad - (BadgeVisible ? AccentButton.Scale(24, dpi) : 0)), p.TextMuted, TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         if (BadgeVisible)
         {
-            using var badgeFont = new Font(Theme.UiFontFamily, 8.5F, FontStyle.Bold);
+            Font badgeFont = _smallFont;
             Size text = TextRenderer.MeasureText(g, Ui.SectionSoon, badgeFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding);
             int width = text.Width + AccentButton.Scale(16, dpi);
             int height = text.Height + AccentButton.Scale(6, dpi);
@@ -264,6 +268,9 @@ public class SectionCard : Control, IThemed
         if (disposing)
         {
             _clock.Dispose();
+            _smallFont.Dispose();
+            _titleFont.Dispose();
+            _bodyFont.Dispose();
         }
 
         base.Dispose(disposing);
