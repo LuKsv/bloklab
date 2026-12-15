@@ -7,7 +7,7 @@ Kod: `BlokLab.Algebra` (bez `double` w części dokładnej). Dokumenty: docs/MAT
   Zrób: `QuadraticSurd` (a, b wymierne, d bez kwadratów, d ≠ 1): dodawanie, odejmowanie, mnożenie, dzielenie (sprzężenie), potęga całkowita, porównanie z liczbą wymierną i znak (dokładnie), uproszczenie √(k²·m) = k√m, równość strukturalna; działania na różnych d zwracają błąd z opisem.
   Gotowe, gdy: testy działań i praw ciała (łączność, rozdzielność) na losowych danych ze stałym ziarnem.
 
-- [ ] **LAL-002** Liczby zespolone o częściach a + b√d — M14 — po: LAL-001
+- [x] **LAL-002** Liczby zespolone o częściach a + b√d — M14 — po: LAL-001
   Zrób: `ExactComplex` (re, im typu `QuadraticSurd`): działania, sprzężenie, moduł² (dokładnie), argument tylko numerycznie (z oznaczeniem przybliżenia); potrzebne do residuów w biegunach zespolonych (LTR-015).
   Gotowe, gdy: testy działań i (−2 + 3j)(−2 − 3j) = 13.
 

@@ -118,6 +118,9 @@ public readonly struct QuadraticSurd : IEquatable<QuadraticSurd>, IComparable<Qu
             : new QuadraticSurd(BigRational.Zero, new BigRational(outside, value.Denominator), inside);
     }
 
+    /// <summary>The nearest <see cref="double"/>; for display of plots and checks only, never for decisions.</summary>
+    public double ToDouble() => Rational.ToDouble() + (Irrational.IsZero ? 0 : Irrational.ToDouble() * Math.Sqrt((double)Radicand));
+
     /// <summary>The conjugate a − b√d.</summary>
     public QuadraticSurd Conjugate() => new(Rational, -Irrational, Radicand);
 
