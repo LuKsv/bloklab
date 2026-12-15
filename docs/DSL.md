@@ -120,3 +120,32 @@ Parser zbiera **wszystkie** błędy i zwraca je z numerem linii i kolumny, po po
 ## 9. Drukowanie (schemat → tekst)
 `BlokScriptPrinter` daje tekst kanoniczny: deklaracje, łańcuch toru głównego, potem sprzężenia i pozostałe połączenia, wartości, oczekiwania, na końcu pozycje (`@…`).
 Dla każdego schematu: `Parse(Print(d))` daje schemat równoważny strukturalnie (testy round-trip).
+
+## 10. Zapis zadań z transformaty Laplace’a (D24)
+Zadanie wpisuje się „jak na kartce”. Poniższa tabela jest źródłem prawdy dla tokenizera i parsera zadań (kategoria LWE). Wielkość liter ma znaczenie tylko dla nazw funkcji (X(s) to transformata, x(t) to oryginał).
+
+| Co wpisać | Znaczenie | Jak wygląda |
+|---|---|---|
+| `x'`, `x''`, `x'''` | pochodna 1., 2., 3. rzędu | x′, x″, x‴ |
+| `x^(4)`, `x(4)` jako rząd w nawiasie po ^ | pochodna 4. i wyższego rzędu | x⁽⁴⁾ |
+| `dx/dt`, `d2x/dt2`, `d^2x/dt^2` | pochodna wg zapisu Leibniza | dx/dt, d²x/dt² |
+| `x'(0)`, `x'(0+)`, `x'(0-)` | warunek początkowy w 0 (bez znaku jak 0⁺) | x′(0⁺), x′(0⁻) |
+| `e^(-t)`, `e^-t`, `exp(-t)` | funkcja wykładnicza | e^(−t) |
+| `sin(2t)`, `sin 2t`, `cos(3t)`, `sinh t`, `cosh t` | funkcje z argumentem liniowym | sin 2t, cos 3t |
+| `3x`, `2s(s+1)`, `t e^(-t)`, `(s+1)(s+2)` | mnożenie domyślne (też z `*`) | 3x, 2s(s + 1) |
+| `1/(3s+1)`, `2/(s^2(3s+1))` | ułamek, potęga `^` | ułamek piętrowy |
+| `1(t)`, `u(t)`, `h(t)`, `1(t-2)` | skok jednostkowy (też opóźniony) | 1(t − 2) |
+| `delta(t)`, `d(t)`, `δ(t)`, `delta(t-1)` | impuls Diraca | δ(t − 1) |
+| `pi`, `sqrt(2)`, `1/2`, `0.5` | liczby: ułamek zwykły, dziesiętny z kropką lub przecinkiem (zamieniany na ułamek zwykły) | π, √2, ½ |
+| `x(0)=1, x'(0)=0` albo `x(0)=1; x'(0)=0` | warunki początkowe po przecinku lub średniku | x(0) = 1, x′(0) = 0 |
+| `x'+3x=e^(-t)` | równanie (lewa i prawa strona wokół `=`) | x′ + 3x = e^(−t) |
+| `L{f(t)}`, `L[f(t)]`, `ℒ{f(t)}` | transformata Laplace’a | ℒ[f(t)] |
+| `L^-1{F(s)}`, `L-1{F(s)}` | transformata odwrotna | ℒ⁻¹[F(s)] |
+| `f*g`, `(f*g)(t)` | splot (gdy po obu stronach `*` stoją nazwy funkcji z t) | f ∗ g |
+
+Zasady:
+- Zmienna czasu to `t`, zmienna transformaty to `s` (inna zmienna: komunikat po polsku z poprawką).
+- Spacje są dowolne; `^` i `**` znaczą potęgę; `−` i `-` są tym samym minusem.
+- Pochodna w `'` i w zapisie Leibniza to ta sama pochodna; mieszanie obu w jednym równaniu jest dozwolone.
+- `*` między liczbą lub zmienną a nawiasem to mnożenie; `*` między dwiema nazwami funkcji czasu to splot.
+- Zapis niejednoznaczny (np. `2t^2e^-t` bez nawiasów w wykładniku) program czyta zgodnie z zasadą „najwęższy argument” i pokazuje, jak go zrozumiał (np. „e^(−t)”), zamiast zgadywać.

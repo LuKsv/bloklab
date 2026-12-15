@@ -3,7 +3,7 @@
 Cel: zadanie wpisuje się tak, jak wygląda na kartce, bez nauki składni: `F(s) = 2/(s^2(3s+1))`, `1/2(dz/dt + z) = e^(-t), z(0+) = 2`, `v'' + 4v' + 4v = 0, v(0)=2, v'(0)=4`. Parser rozumie różne zwyczajowe zapisy, sam rozpoznaje rodzaj zadania i niewiadomą, a błąd opisuje po polsku z miejscem i propozycją poprawki.
 Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (nowy rozdział „Zapis zadań z Laplace’a”), docs/MATH.md §12.
 
-- [ ] **LWE-001** Składnia zapisu zadań (decyzja) — M14
+- [x] **LWE-001** Składnia zapisu zadań (decyzja) — M14
   Zrób: przedstaw 3 warianty z przykładami zestawu użytkownika: A) „jak na kartce”: primy i zapis Leibniza (`x'`, `x''`, `dx/dt`, `d2x/dt2`, `d^2x/dt^2`), `e^(-t)` i `exp(-t)`, mnożenie domyślne, warunki po przecinku lub średniku; B) tylko primy i `exp()`, jawne `*`; C) zapis jak w LaTeX. Rekomendacja: A. Zapisz decyzję D24 i tabelę zapisu w docs/DSL.md.
   Gotowe, gdy: decyzja użytkownika zapisana, tabela zapisu (co wpisać → jak to wygląda) w docs/DSL.md.
 
