@@ -422,6 +422,8 @@ public static class Ui
 
     /// <summary>Button of a step card that plays the solution from that step.</summary>
     public const string StepShowLarge = "Pokaż duży rysunek";
+    public const string StepFormulaGeneral = "Wzór ogólny";
+    public const string StepFormulaHere = "Dla tego schematu";
 
     /// <summary>Name of the picture of the diagram in a step card.</summary>
     public const string MiniDiagramLabel = "Miniatura schematu";

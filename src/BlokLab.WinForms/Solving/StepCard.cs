@@ -16,6 +16,7 @@ namespace BlokLab.WinForms.Solving;
 public sealed class StepCard : StackPanel, IThemed
 {
     private Color _border = Theme.Light.Border;
+    private readonly List<WrapLabel> _captions = [];
 
     /// <summary>A card for <paramref name="step"/>; <paramref name="copy"/> puts formulas on the clipboard.</summary>
     public StepCard(SolutionStep step, Func<string, bool> copy, SumStyle sumStyle)
@@ -28,13 +29,20 @@ public sealed class StepCard : StackPanel, IThemed
         Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3)));
         SetStyle(ControlStyles.ResizeRedraw | ControlStyles.OptimizedDoubleBuffer, true);
 
-        Controls.Add(new WrapLabel(title) { Tag = "strong" });
+        Header = new StepHeader(step.Number, step.Title);
+        Controls.Add(Header);
         var body = new RichTextView { Content = step.Body, AccessibleName = title };
         body.ReferenceHover += (_, e) => ReferenceHover?.Invoke(this, e);
         Controls.Add(body);
+        int row = 0;
         foreach (MathNode formula in step.Formulas)
         {
+            // The general formula comes first, the rows after it show the same for this diagram.
+            var caption = new WrapLabel(row == 0 ? Ui.StepFormulaGeneral : Ui.StepFormulaHere) { Tag = "muted", AccessibleRole = AccessibleRole.StaticText };
+            _captions.Add(caption);
+            Controls.Add(caption);
             Controls.Add(Formula(formula, copy, block: true));
+            row++;
         }
 
         if (step.Snapshot is Diagram snapshot)
@@ -66,6 +74,12 @@ public sealed class StepCard : StackPanel, IThemed
             }
         }
     }
+
+    /// <summary>The head: the number in a circle and the rule as a pill.</summary>
+    public StepHeader Header { get; }
+
+    /// <summary>The small captions over the formula rows („Wzór ogólny”, „Dla tego schematu”), in the order of the rows.</summary>
+    public IReadOnlyList<WrapLabel> FormulaCaptions => _captions;
 
     /// <summary>The step shown.</summary>
     public SolutionStep Step { get; }
