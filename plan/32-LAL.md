@@ -15,7 +15,7 @@ Kod: `BlokLab.Algebra` (bez `double` w części dokładnej). Dokumenty: docs/MAT
   Zrób: `QuadraticRoots.Of(a, b, c)`: Δ, √Δ uproszczony, dwa pierwiastki rzeczywiste (wymierne lub z √), podwójny, zespolone (σ ± jω, ω może być z √); wraz z krokiem „Δ = b² − 4ac = …” do pokazania.
   Gotowe, gdy: testy (s²+4s+13, s²+4s+4, s²+2s−1, s²+2s+3, 3s²+s, współczynniki ułamkowe).
 
-- [ ] **LAL-004** Rozkład mianownika na czynniki — M14 — po: LAL-003
+- [x] **LAL-004** Rozkład mianownika na czynniki — M14 — po: LAL-003
   Zrób: rozszerz `FactoredPolynomial` o: wyciągnięcie współczynnika wiodącego i postać „jak w zbiorze” (3s+1 = 3(s + 1/3)), czynniki kwadratowe rozłożone dalej przez LAL-003, gdy mają pierwiastki rzeczywiste niewymierne; czynniki stopnia 4 bez pierwiastków wymiernych sprawdzane na rozkład na dwa trójmiany wymierne (np. s⁴ + 4 = (s² − 2s + 2)(s² + 2s + 2)); gdy rozkładu dokładnego nie ma, wynik „przybliżony” z jawną flagą (LTR-018).
   Gotowe, gdy: testy (wszystkie mianowniki z zestawu, s⁴+4, s³+s+1 → przybliżony z flagą).
 
