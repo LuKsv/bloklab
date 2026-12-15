@@ -8,7 +8,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: `StartSection.Laplace` z ikoną (`SectionIcons`: ℒ ze strzałką f(t) ⇄ F(s)) i opisem w `Ui.cs`; kolejność kart w `SectionRegistry.Default`: Transformata Laplace’a, Układy elektryczne, Układy mechaniczne, Schematy blokowe, Charakterystyki czasowe, Charakterystyki częstotliwościowe (skróty 1–6 według tej kolejności); usuń z `Ui.SectionsLead` zdanie „Zacznij od schematów blokowych.” i nie wskazuj żadnego działu jako „pierwszego” (np. „Wybierz dział, w którym chcesz rozwiązać zadanie.”). Karta Laplace’a na razie „wkrótce”, dopóki nie ma okna (LDZ-002).
   Gotowe, gdy: testy kolejności rejestru, numerów skrótów i braku słów „Zacznij od schematów” w `Ui.cs`; nowe wzorce migawek ekranu działów zatwierdzone przez użytkownika (BLOKLAB_UPDATE_SNAPSHOTS=1). Sprawdź: ekran działów w jasnym i ciemnym motywie.
 
-- [ ] **LDZ-002** Okno działu `LaplaceForm` na ramie `SectionShell` — M14 — po: LDZ-001
+- [x] **LDZ-002** Okno działu `LaplaceForm` na ramie `SectionShell` — M14 — po: LDZ-001
   Zrób: okno dziedziczące po `SectionShell` (projektant, `LaplaceForm.Designer.cs`): menu Plik / Edycja / Zadanie / Widok / Pomoc, pasek narzędzi, po lewej lista rodzajów zadań, w środku pole zadania z podglądem wzoru, po prawej panel rozwiązania; karta Laplace’a na ekranie startowym otwiera to okno; „Zmień dział…” wraca do ekranu działów.
   Gotowe, gdy: testy (karta otwiera okno, każda kontrolka ma nazwę dostępności, motyw stosuje się do całego okna). Sprawdź: pusty dział otwiera się z ekranu startowego.
 

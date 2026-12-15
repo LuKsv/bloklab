@@ -574,21 +574,6 @@ public sealed partial class MainForm : SectionShell
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string? AlwaysSection { get; set; }
 
-    /// <summary>True after Plik → „Zmień dział…”: the window closed so that the program shows the choice of a section again.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public bool ChangeSectionRequested { get; private set; }
-
-    /// <summary>Closes the window (asking about unsaved changes) and asks the program for the choice of a section (Plik → „Zmień dział…”).</summary>
-    public void ChangeSection()
-    {
-        ChangeSectionRequested = true;
-        Close();
-        if (!IsDisposed && Visible)
-        {
-            ChangeSectionRequested = false;
-        }
-    }
-
     private void changeSectionMenuItem_Click(object? sender, EventArgs e) => ChangeSection();
 
     /// <summary>What the window would remember now.</summary>

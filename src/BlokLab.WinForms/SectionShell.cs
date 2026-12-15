@@ -38,4 +38,20 @@ public partial class SectionShell : Form
 
     /// <summary>The side panel on the right (the solution for block diagrams).</summary>
     public Control SidePanelHost => workspace.Panel2;
+
+    /// <summary>True after Plik → „Zmień dział…”: the window closed so that the program shows the choice of a section again.</summary>
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool ChangeSectionRequested { get; private set; }
+
+    /// <summary>Closes the window (a section may still ask about unsaved changes) and asks the program for the choice of a section (Plik → „Zmień dział…”).</summary>
+    public void ChangeSection()
+    {
+        ChangeSectionRequested = true;
+        Close();
+        if (!IsDisposed && Visible)
+        {
+            ChangeSectionRequested = false;
+        }
+    }
 }

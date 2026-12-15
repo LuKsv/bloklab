@@ -54,6 +54,7 @@ internal static class Program
             string? openPath = null;
             string? alwaysSection = null;
             bool sectionChosen = false;
+            Start.StartSection chosen = Start.StartSection.Blocks;
             if (!skipStart)
             {
                 // Login or a new account (once), then the choice of a section (D15); closing either window ends the program.
@@ -72,20 +73,22 @@ internal static class Program
 
                 // A remembered section skips the choice (UX-019); Plik → „Zmień dział…” brings the choice back.
                 string? remembered = Settings.WindowSettingsStore.ForCurrentUser().Load()?.AlwaysSection;
-                Start.SectionRegistry sections = Start.SectionRegistry.Default(static () => new MainForm());
-                if (!forceStart && remembered is not null && sections.Find(remembered) is { IsAvailable: true })
+                Start.SectionRegistry sections = Start.SectionRegistry.Default(static () => new MainForm(), () => new Laplace.LaplaceForm(palette));
+                if (!forceStart && remembered is not null && sections.Find(remembered) is { IsAvailable: true } rememberedSection)
                 {
                     alwaysSection = remembered;
+                    chosen = rememberedSection.Kind;
                 }
                 else
                 {
                     using Start.StartForm start = new(palette, sections, user, Files.RecentFilesStore.ForCurrentUser().Items) { RememberChoice = remembered is not null };
                     Animation.WindowFade.In(start);
-                    if (start.ShowDialog() != DialogResult.OK || start.Chosen != Start.StartSection.Blocks)
+                    if (start.ShowDialog() != DialogResult.OK || start.Chosen is not (Start.StartSection.Blocks or Start.StartSection.Laplace))
                     {
                         return;
                     }
 
+                    chosen = start.Chosen.Value;
                     openPath = start.OpenPath;
                     alwaysSection = start.RememberChoice ? sections.Find(start.Chosen.Value)?.Id : null;
                     sectionChosen = true;
@@ -105,6 +108,27 @@ internal static class Program
                     _ = slides.ShowDialog();
                     _ = welcome.MarkShown();
                 }
+            }
+
+            if (chosen == Start.StartSection.Laplace)
+            {
+                // The section of the Laplace transform has its own window (LDZ-002); the remembered choice is kept in the settings.
+                if (sectionChosen)
+                {
+                    RememberSection(alwaysSection);
+                }
+
+                using Laplace.LaplaceForm laplace = new(palette);
+                Animation.WindowFade.In(laplace);
+                splash.Finish();
+                Application.Run(laplace);
+                if (!laplace.ChangeSectionRequested)
+                {
+                    return;
+                }
+
+                forceStart = true;
+                continue;
             }
 
             var mainWindowTime = System.Diagnostics.Stopwatch.StartNew();
@@ -140,6 +164,16 @@ internal static class Program
             }
 
             forceStart = true;
+        }
+    }
+
+    // The start screen's „Zawsze otwieraj ten dział” for a section other than the block diagrams, whose window saves it itself.
+    private static void RememberSection(string? section)
+    {
+        Settings.WindowSettingsStore store = Settings.WindowSettingsStore.ForCurrentUser();
+        if (store.Load() is { } saved && saved.AlwaysSection != section)
+        {
+            _ = store.Save(saved with { AlwaysSection = section });
         }
     }
 }

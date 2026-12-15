@@ -49,6 +49,20 @@ public static class Ui
     // Start screen: choice of a section (on the website: the start page "/")
     public const string SectionLaplace = "Transformata Laplace’a";
     public const string SectionLaplaceLead = "Oryginały, transformaty i równania różniczkowe krok po kroku.";
+    public const string LaplaceWindowTitle = "Transformata Laplace’a · BlokLab";
+    public const string LaplaceMenuTask = "&Zadanie";
+    public const string LaplaceMenuClear = "Wyczyść zadanie";
+    public const string LaplaceMenuTable = "Tablica transformat";
+    public const string LaplaceMenuAbout = "O dziale";
+    public const string LaplaceAboutText = "Dział „Transformata Laplace’a”: oryginały F(s) → f(t), transformaty i równania różniczkowe rozwiązywane krok po kroku, w toku jak na zajęciach. Kolejne części działu pojawiają się w następnych wersjach.";
+    public const string LaplaceKindsLabel = "Rodzaje zadań";
+    public const string LaplaceTaskLabel = "Zadanie";
+    public const string LaplaceTaskHint = "Wpisz zadanie tak jak w zbiorze, np. F(s) = 2/(s^2(3s+1)) albo y'' + 4y' + 13y = 0, y(0)=1, y'(0)=0.";
+    public const string LaplacePreviewLabel = "Podgląd zadania";
+    public const string LaplaceSolutionLabel = "Rozwiązanie";
+    public const string LaplaceSolutionEmpty = "Tu pojawi się rozwiązanie krok po kroku. Wpisz zadanie i naciśnij Ctrl+Enter.";
+    public const string LaplaceStatusReady = "Wpisz zadanie, a potem Ctrl+Enter.";
+    public const string LaplaceSolve = "Rozwiąż";
     public const string SectionBlocks = "Schematy blokowe";
     public const string SectionBlocksLead = "Rysuj schemat jak w Simulinku i rozwiąż go krok po kroku: przekształcenia, wzór Masona, równania, wyniki liczbowe.";
     public const string SectionElectrical = "Układy elektryczne";
