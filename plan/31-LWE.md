@@ -15,7 +15,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: parser z pierwszeństwem działań i mnożeniem domyślnym (`2t`, `3te^(-2t)`, `t^2 e^(-t)`, `sin(3t)`, `e^(-2t)cos3t` — argument funkcji bez nawiasu do końca członu), `e^-t` jako `e^(-t)`; wynik w modelu `TimeExpr` z LTR-003; funkcje spoza modelu (np. `ln t`, `1/t`) dają komunikat „ta funkcja nie ma transformaty w tablicy”.
   Gotowe, gdy: testy (30 wyrażeń z oczekiwanym modelem, w tym niejednoznaczne: `e^-2t`, `sin 3t`, `2/3t`).
 
-- [ ] **LWE-004** Wyrażenia funkcji s — M14 — po: LWE-002
+- [x] **LWE-004** Wyrażenia funkcji s — M14 — po: LWE-002
   Zrób: `F(s) = …`, `Y(s) = …` albo samo wyrażenie; reużycie `ExprParser` z mnożeniem domyślnym (`s^2(3s+1)`, `(s+2)(s-3)^2`), wynik `RationalFunction` w zmiennej s; czynnik `e^(-2s)` rozpoznany osobno (opóźnienie, LTR-017); nazwa funkcji (F, Y, X…) zachowana do wypisania wyniku (f(t), y(t), x(t)).
   Gotowe, gdy: testy (zadania 1–2 z PDF, ułamki piętrowe, opóźnienie, błąd „s w wykładniku tylko jako e^(−as)”).
 
