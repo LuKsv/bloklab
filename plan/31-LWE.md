@@ -7,7 +7,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: przedstaw 3 warianty z przykładami zestawu użytkownika: A) „jak na kartce”: primy i zapis Leibniza (`x'`, `x''`, `dx/dt`, `d2x/dt2`, `d^2x/dt^2`), `e^(-t)` i `exp(-t)`, mnożenie domyślne, warunki po przecinku lub średniku; B) tylko primy i `exp()`, jawne `*`; C) zapis jak w LaTeX. Rekomendacja: A. Zapisz decyzję D24 i tabelę zapisu w docs/DSL.md.
   Gotowe, gdy: decyzja użytkownika zapisana, tabela zapisu (co wpisać → jak to wygląda) w docs/DSL.md.
 
-- [ ] **LWE-002** Tokenizer zadań — M14 — po: LWE-001
+- [x] **LWE-002** Tokenizer zadań — M14 — po: LWE-001
   Zrób: `TaskTokenizer`: liczby (całkowite, ułamki `1/2` jako dzielenie, dziesiętne z kropką i przecinkiem), zmienne `t`, `s`, nazwy funkcji niewiadomych (jedna litera, opcjonalnie z indeksem `x1`, `i_L`), funkcje (`e`, `exp`, `sin`, `cos`, `sinh`, `cosh`, `sqrt`), `1(t)`, `u(t)`, `δ(t)`/`delta(t)`, primy (`'`, `′`, `″`), `d/dt`, `dx/dt`, `d2x/dt2`, `d^2x/dt^2`, `0+`, `0⁺`, `0-`, potęgi `^`, `²`, `³`, nawiasy, `=`, `,`, `;`, nowa linia; każdy token z pozycją.
   Gotowe, gdy: testy każdego rodzaju tokenu i wszystkich zapisów z PDF użytkownika (pozycje w znakach).
 
