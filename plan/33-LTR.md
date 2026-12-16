@@ -104,7 +104,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: rozszerz `Solution`/`SolutionStep` o rodzaje bloków używane przez użytkownika: „Dane” (zadanie, f(t) = ?), kroki toku, „Wynik” (w ramce, postać rozwinięta i zwinięta), „Uwagi” (komentarze metody), „Sprawdzenie” (każde sprawdzenie z napisem „zgodne z warunkiem początkowym” albo „zgodne z twierdzeniem o wartości początkowej”); zapis w tekście, LaTeX i PDF.
   Gotowe, gdy: testy zapisu każdego rodzaju bloku we wszystkich formatach.
 
-- [ ] **LTR-026** Pochodna wyrażeń z e^(st) po s — M14 — po: LAL-005, LAL-006
+- [x] **LTR-026** Pochodna wyrażeń z e^(st) po s — M14 — po: LAL-005, LAL-006
   Zrób: symboliczne wyrażenie „funkcja wymierna · e^(st)” (`ResidueExpression`) i jego pochodne po s (iloczyn, iloraz, łańcuch: d/ds e^(st) = t·e^(st)) w postaci do pokazania krok po kroku oraz w postaci uproszczonej; granica przy s → sₖ przez podstawienie (dokładnie).
   Gotowe, gdy: testy pochodnych 1. i 2. rzędu (zadania 1, 2, 3) z porównaniem numerycznym.
 
