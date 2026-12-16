@@ -50,6 +50,11 @@ public static class TaskTokenizer
                     return false;
                 }
             }
+            else if (VulgarFraction(c) is { } fraction)
+            {
+                result.Add(new TaskToken(TaskTokenKind.Number, i, c.ToString(), fraction));
+                i++;
+            }
             else if (SuperscriptDigits.Contains(c, StringComparison.Ordinal))
             {
                 ReadSuperscript(text, ref i, result);
@@ -86,6 +91,20 @@ public static class TaskTokenizer
         error = null;
         return true;
     }
+
+    // ½, ⅓, ⅔, ¼, ¾, ⅕, ⅙, ⅛ as numbers.
+    private static BigRational? VulgarFraction(char c) => c switch
+    {
+        '½' => new BigRational(1, 2),
+        '⅓' => new BigRational(1, 3),
+        '⅔' => new BigRational(2, 3),
+        '¼' => new BigRational(1, 4),
+        '¾' => new BigRational(3, 4),
+        '⅕' => new BigRational(1, 5),
+        '⅙' => new BigRational(1, 6),
+        '⅛' => new BigRational(1, 8),
+        _ => null,
+    };
 
     private static TaskTokenKind? SingleCharacterKind(char c) => c switch
     {

@@ -3,7 +3,7 @@ namespace BlokLab.Engine.Laplace.Notation;
 /// <summary>Kind of a <see cref="TaskToken"/> of a Laplace task written "like on paper" (docs/DSL.md §10).</summary>
 public enum TaskTokenKind
 {
-    /// <summary>A non-negative number: integer, or decimal with a point or a comma (<c>0,5</c>, <c>2.75</c>).</summary>
+    /// <summary>A non-negative number: integer, decimal with a point or a comma (<c>0,5</c>, <c>2.75</c>) or a fraction sign (<c>½</c>, <c>⅔</c>).</summary>
     Number,
 
     /// <summary>The time variable <c>t</c> or the transform variable <c>s</c>.</summary>

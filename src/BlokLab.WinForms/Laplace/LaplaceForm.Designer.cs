@@ -17,36 +17,43 @@ namespace BlokLab.WinForms.Laplace
             clearMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             taskMenu = new System.Windows.Forms.ToolStripMenuItem();
             solveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            viewMenu = new System.Windows.Forms.ToolStripMenuItem();
-            tableMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             solveButton = new System.Windows.Forms.ToolStripButton();
             statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
-            kindsLabel = new System.Windows.Forms.Label();
-            inverseKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
-            forwardKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
-            equationKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
-            systemKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
-            convolutionKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
-            limitsKindButton = new BlokLab.WinForms.Laplace.LaplaceKindButton();
-            kindToolTip = new System.Windows.Forms.ToolTip();
-            taskLabel = new System.Windows.Forms.Label();
-            taskTextBox = new System.Windows.Forms.TextBox();
+            examplesLabel = new System.Windows.Forms.Label();
+            examplesHintLabel = new System.Windows.Forms.Label();
+            example3Button = new System.Windows.Forms.Button();
+            example4Button = new System.Windows.Forms.Button();
+            example5Button = new System.Windows.Forms.Button();
+            example6Button = new System.Windows.Forms.Button();
+            exampleForcedButton = new System.Windows.Forms.Button();
+            exampleThirdButton = new System.Windows.Forms.Button();
+            equationLabel = new System.Windows.Forms.Label();
+            equationTextBox = new System.Windows.Forms.TextBox();
+            syntaxLabel = new System.Windows.Forms.Label();
             previewLabel = new System.Windows.Forms.Label();
-            previewPanel = new System.Windows.Forms.Panel();
+            previewView = new BlokLab.WinForms.Formulas.MathView();
+            problemLabel = new System.Windows.Forms.Label();
+            conditionsLabel = new System.Windows.Forms.Label();
+            conditionsPanel = new System.Windows.Forms.FlowLayoutPanel();
+            conditionsEmptyLabel = new System.Windows.Forms.Label();
+            solveActionButton = new System.Windows.Forms.Button();
             solutionLabel = new System.Windows.Forms.Label();
+            resultsPanel = new System.Windows.Forms.Panel();
             solutionEmptyLabel = new System.Windows.Forms.Label();
             menuStrip.SuspendLayout();
             toolStrip.SuspendLayout();
             statusStrip.SuspendLayout();
             palettePanel.SuspendLayout();
             canvasArea.SuspendLayout();
+            conditionsPanel.SuspendLayout();
+            resultsPanel.SuspendLayout();
             SuspendLayout();
             //
             // menuStrip
             //
-            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, taskMenu, viewMenu, helpMenu });
+            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, taskMenu, helpMenu });
             //
             // fileMenu
             //
@@ -86,23 +93,10 @@ namespace BlokLab.WinForms.Laplace
             //
             // solveMenuItem
             //
-            solveMenuItem.Enabled = false;
             solveMenuItem.Name = "solveMenuItem";
-            solveMenuItem.ShortcutKeyDisplayString = Ui.EditorSolveShortcut;
+            solveMenuItem.ShortcutKeyDisplayString = "Enter";
             solveMenuItem.Text = Ui.LaplaceSolve;
-            //
-            // viewMenu
-            //
-            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tableMenuItem });
-            viewMenu.Name = "viewMenu";
-            viewMenu.Text = Ui.MenuView;
-            //
-            // tableMenuItem
-            //
-            tableMenuItem.Enabled = false;
-            tableMenuItem.Name = "tableMenuItem";
-            tableMenuItem.ShortcutKeyDisplayString = "F2";
-            tableMenuItem.Text = Ui.LaplaceMenuTable;
+            solveMenuItem.Click += solve_Click;
             //
             // helpMenu
             //
@@ -123,10 +117,10 @@ namespace BlokLab.WinForms.Laplace
             // solveButton
             //
             solveButton.AccessibleName = Ui.LaplaceSolve;
-            solveButton.Enabled = false;
             solveButton.Name = "solveButton";
             solveButton.Text = Ui.LaplaceSolve;
-            solveButton.ToolTipText = Ui.EditorSolveShortcut;
+            solveButton.ToolTipText = Ui.LaplaceSolveButton;
+            solveButton.Click += solve_Click;
             //
             // statusStrip
             //
@@ -139,160 +133,245 @@ namespace BlokLab.WinForms.Laplace
             //
             // palettePanel
             //
-            palettePanel.Controls.Add(kindsLabel);
-            palettePanel.Controls.Add(inverseKindButton);
-            palettePanel.Controls.Add(forwardKindButton);
-            palettePanel.Controls.Add(equationKindButton);
-            palettePanel.Controls.Add(systemKindButton);
-            palettePanel.Controls.Add(convolutionKindButton);
-            palettePanel.Controls.Add(limitsKindButton);
+            palettePanel.Controls.Add(examplesLabel);
+            palettePanel.Controls.Add(examplesHintLabel);
+            palettePanel.Controls.Add(example3Button);
+            palettePanel.Controls.Add(example4Button);
+            palettePanel.Controls.Add(example5Button);
+            palettePanel.Controls.Add(example6Button);
+            palettePanel.Controls.Add(exampleForcedButton);
+            palettePanel.Controls.Add(exampleThirdButton);
+            palettePanel.Padding = new System.Windows.Forms.Padding(6);
             //
-            // kindsLabel
+            // examplesLabel
             //
-            kindsLabel.AccessibleName = Ui.LaplaceKindsLabel;
-            kindsLabel.AutoSize = true;
-            kindsLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
-            kindsLabel.Margin = new System.Windows.Forms.Padding(4, 8, 4, 8);
-            kindsLabel.Name = "kindsLabel";
-            kindsLabel.TabIndex = 0;
-            kindsLabel.Text = Ui.LaplaceKindsLabel;
+            examplesLabel.AccessibleName = Ui.LaplaceExamplesLabel;
+            examplesLabel.AutoSize = true;
+            examplesLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
+            examplesLabel.Margin = new System.Windows.Forms.Padding(4, 6, 4, 2);
+            examplesLabel.Name = "examplesLabel";
+            examplesLabel.TabIndex = 0;
+            examplesLabel.Text = Ui.LaplaceExamplesLabel;
             //
-            // inverseKindButton
+            // examplesHintLabel
             //
-            inverseKindButton.AccessibleName = Ui.LaplaceKindInverse;
-            inverseKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
-            inverseKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.Inverse;
-            inverseKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            inverseKindButton.Name = "inverseKindButton";
-            inverseKindButton.Sign = Ui.LaplaceSignInverse;
-            inverseKindButton.Size = new System.Drawing.Size(96, 72);
-            inverseKindButton.TabIndex = 1;
-            inverseKindButton.Text = Ui.LaplaceKindInverse;
-            inverseKindButton.UseVisualStyleBackColor = true;
-            inverseKindButton.Click += kindButton_Click;
+            examplesHintLabel.AccessibleName = Ui.LaplaceExamplesHint;
+            examplesHintLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 8);
+            examplesHintLabel.Name = "examplesHintLabel";
+            examplesHintLabel.Size = new System.Drawing.Size(200, 36);
+            examplesHintLabel.TabIndex = 1;
+            examplesHintLabel.Tag = "muted";
+            examplesHintLabel.Text = Ui.LaplaceExamplesHint;
             //
-            // forwardKindButton
+            // example3Button
             //
-            forwardKindButton.AccessibleName = Ui.LaplaceKindForward;
-            forwardKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
-            forwardKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.Forward;
-            forwardKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            forwardKindButton.Name = "forwardKindButton";
-            forwardKindButton.Sign = Ui.LaplaceSignForward;
-            forwardKindButton.Size = new System.Drawing.Size(96, 72);
-            forwardKindButton.TabIndex = 2;
-            forwardKindButton.Text = Ui.LaplaceKindForward;
-            forwardKindButton.UseVisualStyleBackColor = true;
-            forwardKindButton.Click += kindButton_Click;
+            example3Button.AccessibleName = Ui.LaplaceExample3;
+            example3Button.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            example3Button.Name = "example3Button";
+            example3Button.Size = new System.Drawing.Size(200, 34);
+            example3Button.TabIndex = 2;
+            example3Button.Text = Ui.LaplaceExample3;
+            example3Button.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            example3Button.UseVisualStyleBackColor = true;
+            example3Button.Click += exampleButton_Click;
             //
-            // equationKindButton
+            // example4Button
             //
-            equationKindButton.AccessibleName = Ui.LaplaceKindEquation;
-            equationKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
-            equationKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.DifferentialEquation;
-            equationKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            equationKindButton.Name = "equationKindButton";
-            equationKindButton.Sign = Ui.LaplaceSignEquation;
-            equationKindButton.Size = new System.Drawing.Size(96, 72);
-            equationKindButton.TabIndex = 3;
-            equationKindButton.Text = Ui.LaplaceKindEquation;
-            equationKindButton.UseVisualStyleBackColor = true;
-            equationKindButton.Click += kindButton_Click;
+            example4Button.AccessibleName = Ui.LaplaceExample4;
+            example4Button.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            example4Button.Name = "example4Button";
+            example4Button.Size = new System.Drawing.Size(200, 34);
+            example4Button.TabIndex = 3;
+            example4Button.Text = Ui.LaplaceExample4;
+            example4Button.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            example4Button.UseVisualStyleBackColor = true;
+            example4Button.Click += exampleButton_Click;
             //
-            // systemKindButton
+            // example5Button
             //
-            systemKindButton.AccessibleName = Ui.LaplaceKindSystem;
-            systemKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
-            systemKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.EquationSystem;
-            systemKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            systemKindButton.Name = "systemKindButton";
-            systemKindButton.Sign = Ui.LaplaceSignSystem;
-            systemKindButton.Size = new System.Drawing.Size(96, 72);
-            systemKindButton.TabIndex = 4;
-            systemKindButton.Text = Ui.LaplaceKindSystem;
-            systemKindButton.UseVisualStyleBackColor = true;
-            systemKindButton.Click += kindButton_Click;
+            example5Button.AccessibleName = Ui.LaplaceExample5;
+            example5Button.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            example5Button.Name = "example5Button";
+            example5Button.Size = new System.Drawing.Size(200, 34);
+            example5Button.TabIndex = 4;
+            example5Button.Text = Ui.LaplaceExample5;
+            example5Button.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            example5Button.UseVisualStyleBackColor = true;
+            example5Button.Click += exampleButton_Click;
             //
-            // convolutionKindButton
+            // example6Button
             //
-            convolutionKindButton.AccessibleName = Ui.LaplaceKindConvolution;
-            convolutionKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
-            convolutionKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.Convolution;
-            convolutionKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            convolutionKindButton.Name = "convolutionKindButton";
-            convolutionKindButton.Sign = Ui.LaplaceSignConvolution;
-            convolutionKindButton.Size = new System.Drawing.Size(96, 72);
-            convolutionKindButton.TabIndex = 5;
-            convolutionKindButton.Text = Ui.LaplaceKindConvolution;
-            convolutionKindButton.UseVisualStyleBackColor = true;
-            convolutionKindButton.Click += kindButton_Click;
+            example6Button.AccessibleName = Ui.LaplaceExample6;
+            example6Button.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            example6Button.Name = "example6Button";
+            example6Button.Size = new System.Drawing.Size(200, 34);
+            example6Button.TabIndex = 5;
+            example6Button.Text = Ui.LaplaceExample6;
+            example6Button.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            example6Button.UseVisualStyleBackColor = true;
+            example6Button.Click += exampleButton_Click;
             //
-            // limitsKindButton
+            // exampleForcedButton
             //
-            limitsKindButton.AccessibleName = Ui.LaplaceKindLimits;
-            limitsKindButton.Font = new System.Drawing.Font("Segoe UI", 8F);
-            limitsKindButton.Kind = BlokLab.Engine.Laplace.LaplaceTaskKind.LimitValues;
-            limitsKindButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            limitsKindButton.Name = "limitsKindButton";
-            limitsKindButton.Sign = Ui.LaplaceSignLimits;
-            limitsKindButton.Size = new System.Drawing.Size(96, 72);
-            limitsKindButton.TabIndex = 6;
-            limitsKindButton.Text = Ui.LaplaceKindLimits;
-            limitsKindButton.UseVisualStyleBackColor = true;
-            limitsKindButton.Click += kindButton_Click;
+            exampleForcedButton.AccessibleName = Ui.LaplaceExampleForced;
+            exampleForcedButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            exampleForcedButton.Name = "exampleForcedButton";
+            exampleForcedButton.Size = new System.Drawing.Size(200, 34);
+            exampleForcedButton.TabIndex = 6;
+            exampleForcedButton.Text = Ui.LaplaceExampleForced;
+            exampleForcedButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            exampleForcedButton.UseVisualStyleBackColor = true;
+            exampleForcedButton.Click += exampleButton_Click;
+            //
+            // exampleThirdButton
+            //
+            exampleThirdButton.AccessibleName = Ui.LaplaceExampleThird;
+            exampleThirdButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
+            exampleThirdButton.Name = "exampleThirdButton";
+            exampleThirdButton.Size = new System.Drawing.Size(200, 34);
+            exampleThirdButton.TabIndex = 7;
+            exampleThirdButton.Text = Ui.LaplaceExampleThird;
+            exampleThirdButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            exampleThirdButton.UseVisualStyleBackColor = true;
+            exampleThirdButton.Click += exampleButton_Click;
+            //
+            // body
+            //
+            body.SplitterDistance = 210;
+            //
+            // workspace
+            //
+            workspace.FixedPanel = System.Windows.Forms.FixedPanel.Panel1;
+            workspace.SplitterDistance = 420;
             //
             // canvasArea
             //
-            canvasArea.Controls.Add(taskTextBox);
-            canvasArea.Controls.Add(previewPanel);
+            canvasArea.AutoScroll = true;
+            canvasArea.Controls.Add(solveActionButton);
+            canvasArea.Controls.Add(conditionsPanel);
+            canvasArea.Controls.Add(conditionsLabel);
+            canvasArea.Controls.Add(problemLabel);
+            canvasArea.Controls.Add(previewView);
             canvasArea.Controls.Add(previewLabel);
-            canvasArea.Controls.Add(taskLabel);
+            canvasArea.Controls.Add(syntaxLabel);
+            canvasArea.Controls.Add(equationTextBox);
+            canvasArea.Controls.Add(equationLabel);
             canvasArea.Padding = new System.Windows.Forms.Padding(12);
             //
-            // workspace.Panel2
+            // equationLabel
             //
-            workspace.Panel2.Controls.Add(solutionEmptyLabel);
-            workspace.Panel2.Controls.Add(solutionLabel);
+            equationLabel.AccessibleName = Ui.LaplaceEquationLabel;
+            equationLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            equationLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold);
+            equationLabel.Name = "equationLabel";
+            equationLabel.Size = new System.Drawing.Size(400, 28);
+            equationLabel.TabIndex = 0;
+            equationLabel.Text = Ui.LaplaceEquationLabel;
             //
-            // taskLabel
+            // equationTextBox
             //
-            taskLabel.AccessibleName = Ui.LaplaceTaskLabel;
-            taskLabel.Dock = System.Windows.Forms.DockStyle.Top;
-            taskLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
-            taskLabel.Name = "taskLabel";
-            taskLabel.Size = new System.Drawing.Size(500, 26);
-            taskLabel.TabIndex = 0;
-            taskLabel.Text = Ui.LaplaceTaskLabel;
+            equationTextBox.AccessibleDescription = Ui.LaplaceSyntaxHint;
+            equationTextBox.AccessibleName = Ui.LaplaceEquationLabel;
+            equationTextBox.Dock = System.Windows.Forms.DockStyle.Top;
+            equationTextBox.Font = new System.Drawing.Font("Consolas", 14F);
+            equationTextBox.Name = "equationTextBox";
+            equationTextBox.PlaceholderText = Ui.LaplaceEquationPlaceholder;
+            equationTextBox.Size = new System.Drawing.Size(400, 30);
+            equationTextBox.TabIndex = 1;
+            equationTextBox.TextChanged += equationTextBox_TextChanged;
+            equationTextBox.KeyDown += field_KeyDown;
             //
-            // taskTextBox
+            // syntaxLabel
             //
-            taskTextBox.AcceptsReturn = true;
-            taskTextBox.AccessibleDescription = Ui.LaplaceTaskHint;
-            taskTextBox.AccessibleName = Ui.LaplaceTaskLabel;
-            taskTextBox.Dock = System.Windows.Forms.DockStyle.Fill;
-            taskTextBox.Font = new System.Drawing.Font("Consolas", 12F);
-            taskTextBox.Multiline = true;
-            taskTextBox.Name = "taskTextBox";
-            taskTextBox.PlaceholderText = Ui.LaplaceTaskHint;
-            taskTextBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            taskTextBox.TabIndex = 1;
+            syntaxLabel.AccessibleName = Ui.LaplaceSyntaxHint;
+            syntaxLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            syntaxLabel.Name = "syntaxLabel";
+            syntaxLabel.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
+            syntaxLabel.Size = new System.Drawing.Size(400, 64);
+            syntaxLabel.TabIndex = 2;
+            syntaxLabel.Tag = "muted";
+            syntaxLabel.Text = Ui.LaplaceSyntaxHint;
             //
             // previewLabel
             //
             previewLabel.AccessibleName = Ui.LaplacePreviewLabel;
-            previewLabel.Dock = System.Windows.Forms.DockStyle.Bottom;
+            previewLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            previewLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
             previewLabel.Name = "previewLabel";
-            previewLabel.Size = new System.Drawing.Size(500, 26);
-            previewLabel.TabIndex = 2;
+            previewLabel.Size = new System.Drawing.Size(400, 24);
+            previewLabel.TabIndex = 3;
             previewLabel.Text = Ui.LaplacePreviewLabel;
             //
-            // previewPanel
+            // previewView
             //
-            previewPanel.AccessibleName = Ui.LaplacePreviewLabel;
-            previewPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
-            previewPanel.Name = "previewPanel";
-            previewPanel.Size = new System.Drawing.Size(500, 160);
-            previewPanel.TabIndex = 3;
+            previewView.AccessibleName = Ui.LaplacePreviewLabel;
+            previewView.AccessibleRole = System.Windows.Forms.AccessibleRole.Graphic;
+            previewView.Block = true;
+            previewView.Dock = System.Windows.Forms.DockStyle.Top;
+            previewView.Name = "previewView";
+            previewView.Size = new System.Drawing.Size(400, 48);
+            previewView.TabIndex = 4;
+            //
+            // problemLabel
+            //
+            problemLabel.AccessibleName = Ui.LaplaceErrorTitle;
+            problemLabel.AccessibleRole = System.Windows.Forms.AccessibleRole.Alert;
+            problemLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            problemLabel.Name = "problemLabel";
+            problemLabel.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
+            problemLabel.Size = new System.Drawing.Size(400, 48);
+            problemLabel.TabIndex = 5;
+            problemLabel.Tag = "problem";
+            problemLabel.Visible = false;
+            //
+            // conditionsLabel
+            //
+            conditionsLabel.AccessibleName = Ui.LaplaceConditionsLabel;
+            conditionsLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            conditionsLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
+            conditionsLabel.Name = "conditionsLabel";
+            conditionsLabel.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
+            conditionsLabel.Size = new System.Drawing.Size(400, 32);
+            conditionsLabel.TabIndex = 6;
+            conditionsLabel.Text = Ui.LaplaceConditionsLabel;
+            //
+            // conditionsPanel
+            //
+            conditionsPanel.AccessibleName = Ui.LaplaceConditionsLabel;
+            conditionsPanel.AutoSize = true;
+            conditionsPanel.Controls.Add(conditionsEmptyLabel);
+            conditionsPanel.Dock = System.Windows.Forms.DockStyle.Top;
+            conditionsPanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
+            conditionsPanel.Name = "conditionsPanel";
+            conditionsPanel.Size = new System.Drawing.Size(400, 40);
+            conditionsPanel.TabIndex = 7;
+            conditionsPanel.WrapContents = false;
+            //
+            // conditionsEmptyLabel
+            //
+            conditionsEmptyLabel.AccessibleName = Ui.LaplaceConditionsEmpty;
+            conditionsEmptyLabel.Name = "conditionsEmptyLabel";
+            conditionsEmptyLabel.Size = new System.Drawing.Size(380, 40);
+            conditionsEmptyLabel.TabIndex = 0;
+            conditionsEmptyLabel.Tag = "muted";
+            conditionsEmptyLabel.Text = Ui.LaplaceConditionsEmpty;
+            //
+            // solveActionButton
+            //
+            solveActionButton.AccessibleName = Ui.LaplaceSolveButton;
+            solveActionButton.Dock = System.Windows.Forms.DockStyle.Top;
+            solveActionButton.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold);
+            solveActionButton.Name = "solveActionButton";
+            solveActionButton.Size = new System.Drawing.Size(400, 40);
+            solveActionButton.TabIndex = 8;
+            solveActionButton.Text = Ui.LaplaceSolveButton;
+            solveActionButton.UseVisualStyleBackColor = true;
+            solveActionButton.Click += solve_Click;
+            //
+            // workspace.Panel2
+            //
+            workspace.Panel2.Controls.Add(resultsPanel);
+            workspace.Panel2.Controls.Add(solutionLabel);
             //
             // solutionLabel
             //
@@ -305,21 +384,32 @@ namespace BlokLab.WinForms.Laplace
             solutionLabel.TabIndex = 0;
             solutionLabel.Text = Ui.LaplaceSolutionLabel;
             //
+            // resultsPanel
+            //
+            resultsPanel.AccessibleName = Ui.LaplaceSolutionLabel;
+            resultsPanel.AutoScroll = true;
+            resultsPanel.Controls.Add(solutionEmptyLabel);
+            resultsPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            resultsPanel.Name = "resultsPanel";
+            resultsPanel.TabIndex = 1;
+            resultsPanel.Resize += resultsPanel_Resize;
+            //
             // solutionEmptyLabel
             //
             solutionEmptyLabel.AccessibleName = Ui.LaplaceSolutionEmpty;
             solutionEmptyLabel.Dock = System.Windows.Forms.DockStyle.Fill;
             solutionEmptyLabel.Name = "solutionEmptyLabel";
             solutionEmptyLabel.Padding = new System.Windows.Forms.Padding(12);
-            solutionEmptyLabel.TabIndex = 1;
+            solutionEmptyLabel.TabIndex = 0;
+            solutionEmptyLabel.Tag = "muted";
             solutionEmptyLabel.Text = Ui.LaplaceSolutionEmpty;
             //
             // LaplaceForm
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            ClientSize = new System.Drawing.Size(1100, 720);
-            MinimumSize = new System.Drawing.Size(800, 520);
+            ClientSize = new System.Drawing.Size(1280, 800);
+            MinimumSize = new System.Drawing.Size(900, 560);
             Name = "LaplaceForm";
             Text = Ui.LaplaceWindowTitle;
             menuStrip.ResumeLayout(false);
@@ -330,6 +420,8 @@ namespace BlokLab.WinForms.Laplace
             statusStrip.PerformLayout();
             palettePanel.ResumeLayout(false);
             palettePanel.PerformLayout();
+            conditionsPanel.ResumeLayout(false);
+            resultsPanel.ResumeLayout(false);
             canvasArea.ResumeLayout(false);
             canvasArea.PerformLayout();
             ResumeLayout(false);
@@ -345,25 +437,30 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem clearMenuItem;
         private System.Windows.Forms.ToolStripMenuItem taskMenu;
         private System.Windows.Forms.ToolStripMenuItem solveMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem viewMenu;
-        private System.Windows.Forms.ToolStripMenuItem tableMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
         private System.Windows.Forms.ToolStripButton solveButton;
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;
-        private System.Windows.Forms.Label kindsLabel;
-        private BlokLab.WinForms.Laplace.LaplaceKindButton inverseKindButton;
-        private BlokLab.WinForms.Laplace.LaplaceKindButton forwardKindButton;
-        private BlokLab.WinForms.Laplace.LaplaceKindButton equationKindButton;
-        private BlokLab.WinForms.Laplace.LaplaceKindButton systemKindButton;
-        private BlokLab.WinForms.Laplace.LaplaceKindButton convolutionKindButton;
-        private BlokLab.WinForms.Laplace.LaplaceKindButton limitsKindButton;
-        private System.Windows.Forms.ToolTip kindToolTip;
-        private System.Windows.Forms.Label taskLabel;
-        private System.Windows.Forms.TextBox taskTextBox;
+        private System.Windows.Forms.Label examplesLabel;
+        private System.Windows.Forms.Label examplesHintLabel;
+        private System.Windows.Forms.Button example3Button;
+        private System.Windows.Forms.Button example4Button;
+        private System.Windows.Forms.Button example5Button;
+        private System.Windows.Forms.Button example6Button;
+        private System.Windows.Forms.Button exampleForcedButton;
+        private System.Windows.Forms.Button exampleThirdButton;
+        private System.Windows.Forms.Label equationLabel;
+        private System.Windows.Forms.TextBox equationTextBox;
+        private System.Windows.Forms.Label syntaxLabel;
         private System.Windows.Forms.Label previewLabel;
-        private System.Windows.Forms.Panel previewPanel;
+        private BlokLab.WinForms.Formulas.MathView previewView;
+        private System.Windows.Forms.Label problemLabel;
+        private System.Windows.Forms.Label conditionsLabel;
+        private System.Windows.Forms.FlowLayoutPanel conditionsPanel;
+        private System.Windows.Forms.Label conditionsEmptyLabel;
+        private System.Windows.Forms.Button solveActionButton;
         private System.Windows.Forms.Label solutionLabel;
+        private System.Windows.Forms.Panel resultsPanel;
         private System.Windows.Forms.Label solutionEmptyLabel;
     }
 }

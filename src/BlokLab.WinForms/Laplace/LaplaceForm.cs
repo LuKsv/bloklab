@@ -1,16 +1,28 @@
 using System.ComponentModel;
-using BlokLab.Engine.Laplace;
+using System.Globalization;
+using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
+using BlokLab.Algebra.Parsing;
+using BlokLab.Engine.Laplace.Equations;
+using BlokLab.WinForms.Controls;
+using BlokLab.WinForms.Solving;
 using BlokLab.WinForms.Theming;
 
 namespace BlokLab.WinForms.Laplace;
 
 /// <summary>
-/// The window of the section „Transformata Laplace’a” (LDZ-002): the common frame <see cref="SectionShell"/> with the kinds of
-/// tasks on the left, the task and its preview in the middle and the solution on the right. Built in the Visual Studio form
-/// designer (<c>LaplaceForm.Designer.cs</c>); this file holds the behaviour. The solving comes in the next steps of the plan.
+/// The window of the section „Transformata Laplace’a”: the user types a linear differential equation of any order, fills
+/// in the initial conditions (one field per order, made from the equation as it is typed) and presses Enter; the solution
+/// appears on the right step by step as in the classes (<see cref="OdeSolver"/>). The examples on the left are the tasks of
+/// the set. Built in the Visual Studio form designer (<c>LaplaceForm.Designer.cs</c>); this file holds the behaviour.
 /// </summary>
 public partial class LaplaceForm : SectionShell
 {
+    private readonly List<TextBox> _conditionBoxes = [];
+    private StackPanel _results = new();
+    private OdeTask? _task;
+    private string _conditionsUnknown = "";
+
     /// <summary>A window in the colours of the system theme (also what the designer creates).</summary>
     public LaplaceForm()
         : this(Theme.SystemPrefersDark() ? Theme.Dark : Theme.Light)
@@ -24,116 +36,130 @@ public partial class LaplaceForm : SectionShell
         InitializeComponent();
         Palette = palette;
         Icon = AppIcon.Load();
-        Theme.Apply(this, palette);
-        SetUpKinds();
-        ActiveControl = taskTextBox;
+        previewView.Visible = false;
+        ApplyTheme();
+        ActiveControl = equationTextBox;
     }
 
-    /// <summary>The kinds of tasks that already have an engine; the others are greyed out with the hint „wkrótce”.</summary>
-    public static IReadOnlySet<LaplaceTaskKind> AvailableKinds { get; } =
-        new HashSet<LaplaceTaskKind> { LaplaceTaskKind.Inverse, LaplaceTaskKind.LimitValues };
-
-    /// <summary>The buttons of the kinds of tasks in the order of the panel (Alt+1…6).</summary>
+    /// <summary>The examples of the panel on the left: the button and the task it puts into the window.</summary>
     [Browsable(false)]
-    public IReadOnlyList<LaplaceKindButton> KindButtons =>
-        [inverseKindButton, forwardKindButton, equationKindButton, systemKindButton, convolutionKindButton, limitsKindButton];
-
-    /// <summary>The template of a task of <paramref name="kind"/>; „…” marks the places to fill in.</summary>
-    public static string TemplateOf(LaplaceTaskKind kind) => kind switch
-    {
-        LaplaceTaskKind.Inverse => Ui.LaplaceTemplateInverse,
-        LaplaceTaskKind.Forward => Ui.LaplaceTemplateForward,
-        LaplaceTaskKind.DifferentialEquation => Ui.LaplaceTemplateEquation,
-        LaplaceTaskKind.EquationSystem => Ui.LaplaceTemplateSystem,
-        LaplaceTaskKind.Convolution => Ui.LaplaceTemplateConvolution,
-        LaplaceTaskKind.LimitValues => Ui.LaplaceTemplateLimits,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
-    };
-
-    /// <summary>
-    /// Puts the template of <paramref name="kind"/> into the task box and selects its first place to fill in, so typing
-    /// replaces it. A kind without an engine does nothing.
-    /// </summary>
-    /// <returns>True when the template was inserted.</returns>
-    public bool ChooseKind(LaplaceTaskKind kind)
-    {
-        if (!AvailableKinds.Contains(kind))
-        {
-            return false;
-        }
-
-        string template = TemplateOf(kind);
-        taskTextBox.Text = template;
-        int place = template.IndexOf(Ui.LaplaceTemplatePlaceholder, StringComparison.Ordinal);
-        taskTextBox.Focus();
-        taskTextBox.Select(Math.Max(0, place), place < 0 ? 0 : Ui.LaplaceTemplatePlaceholder.Length);
-        return true;
-    }
-
-    /// <summary>Handles the shortcuts Alt+1…6 of the kinds of tasks; true when <paramref name="keyData"/> is one of them.</summary>
-    internal bool PressKey(Keys keyData)
-    {
-        int digit = (int)(keyData & Keys.KeyCode) - (int)Keys.D1;
-        if ((keyData & Keys.Modifiers) != Keys.Alt || digit < 0 || digit >= KindButtons.Count)
-        {
-            return false;
-        }
-
-        ChooseKind(KindButtons[digit].Kind);
-        return true;
-    }
-
-    protected override bool ProcessCmdKey(ref Message msg, Keys keyData) => PressKey(keyData) || base.ProcessCmdKey(ref msg, keyData);
-
-    private void SetUpKinds()
-    {
-        for (int i = 0; i < KindButtons.Count; i++)
-        {
-            LaplaceKindButton button = KindButtons[i];
-            bool available = AvailableKinds.Contains(button.Kind);
-            button.Enabled = available;
-            string name = available ? button.Text : string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.LaplaceKindSoonFormat, button.Text);
-            button.AccessibleDescription = available
-                ? string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.LaplaceKindShortcutFormat, button.Text, i + 1)
-                : Ui.LaplaceKindSoonHint;
-            kindToolTip.SetToolTip(button, available ? button.AccessibleDescription : name);
-        }
-    }
+    public IReadOnlyList<(Button Button, string Task)> Examples =>
+    [
+        (example3Button, Ui.LaplaceExample3Task),
+        (example4Button, Ui.LaplaceExample4Task),
+        (example5Button, Ui.LaplaceExample5Task),
+        (example6Button, Ui.LaplaceExample6Task),
+        (exampleForcedButton, Ui.LaplaceExampleForcedTask),
+        (exampleThirdButton, Ui.LaplaceExampleThirdTask),
+    ];
 
     /// <summary>The colours of the window.</summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ThemePalette Palette { get; private set; }
 
-    /// <summary>The text of the task as the user typed it.</summary>
+    /// <summary>The equation as typed.</summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string TaskText { get => taskTextBox.Text; set => taskTextBox.Text = value; }
+    public string EquationText { get => equationTextBox.Text; set => equationTextBox.Text = value; }
 
-    /// <summary>The box of the task.</summary>
+    /// <summary>The box of the equation.</summary>
     [Browsable(false)]
-    public TextBox TaskBox => taskTextBox;
+    public TextBox EquationBox => equationTextBox;
 
-    /// <summary>The place of the preview of the task (filled in LDZ-004).</summary>
+    /// <summary>The fields of the initial conditions x(0⁺), x′(0⁺), … (as many as the order of the equation).</summary>
     [Browsable(false)]
-    public Panel PreviewArea => previewPanel;
+    public IReadOnlyList<TextBox> ConditionBoxes => _conditionBoxes;
+
+    /// <summary>The message about a mistake in the task (empty when there is none).</summary>
+    [Browsable(false)]
+    public string Problem { get; private set; } = "";
 
     /// <summary>The text shown in the solution panel while there is no solution.</summary>
     [Browsable(false)]
     public string SolutionPlaceholder => solutionEmptyLabel.Text;
+
+    /// <summary>The last solution, or null.</summary>
+    [Browsable(false)]
+    public OdeSolution? LastSolution { get; private set; }
+
+    /// <summary>Every text shown in the solution (formulas as plain text), for tests and screen readers.</summary>
+    [Browsable(false)]
+    public IEnumerable<string> SolutionTexts => Descendants(_results).Select(control => control switch
+    {
+        Formulas.MathView { Node: { } node } => TextFormatter.Format(node),
+        _ => control.Text,
+    }).Where(text => !string.IsNullOrEmpty(text));
+
+    /// <summary>Puts <paramref name="task"/> (equation with conditions after commas) into the window and solves it.</summary>
+    /// <returns>True when it was solved.</returns>
+    public bool ShowExample(string task)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        equationTextBox.Text = task;
+        return Solve();
+    }
+
+    /// <summary>Reads the equation and the conditions, solves and shows the steps or what is wrong (what Enter does).</summary>
+    /// <returns>True when the equation was solved.</returns>
+    public bool Solve()
+    {
+        if (!OdeParser.TryParse(equationTextBox.Text, out OdeTask? task, out ParseError? error))
+        {
+            ShowProblem(error.Message);
+            return false;
+        }
+
+        UpdateConditions(task);
+        var values = new List<BigRational>();
+        for (int k = 0; k < _conditionBoxes.Count; k++)
+        {
+            if (!OdeParser.TryParseValue(_conditionBoxes[k].Text, out BigRational value, out ParseError? valueError))
+            {
+                ShowProblem(string.Format(CultureInfo.CurrentCulture, Ui.LaplaceConditionErrorFormat, ConditionName(task.Equation, k), valueError.Message));
+                _conditionBoxes[k].Focus();
+                return false;
+            }
+
+            values.Add(value);
+        }
+
+        if (!OdeSolver.TrySolve(task.Equation, values, out OdeSolution? solution, out string? solveError))
+        {
+            ShowProblem(solveError);
+            return false;
+        }
+
+        HideProblem();
+        LastSolution = solution;
+        var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
+        SolutionContent.Add(content, solution.Solution, WindowsClipboard.SetText, null);
+        ShowResults(content);
+        statusLabel.Text = Ui.LaplaceStatusSolved;
+        return true;
+    }
 
     /// <summary>Colours the window in <paramref name="palette"/>.</summary>
     public void ApplyPalette(ThemePalette palette)
     {
         ArgumentNullException.ThrowIfNull(palette);
         Palette = palette;
-        Theme.Apply(this, palette);
+        ApplyTheme();
     }
 
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        ApplyTheme();
+    }
+
+    // The common colours, then the tagged labels (muted hints, the problem in red) of the three parts.
+    private void ApplyTheme()
+    {
         Theme.Apply(this, Palette);
+        SolutionPanel.Style(palettePanel, Palette);
+        SolutionPanel.Style(canvasArea, Palette);
+        SolutionPanel.Style(workspace.Panel2, Palette);
     }
 
     protected override void Dispose(bool disposing)
@@ -141,19 +167,67 @@ public partial class LaplaceForm : SectionShell
         if (disposing)
         {
             Icon?.Dispose();
-            kindToolTip.Dispose();
         }
 
         base.Dispose(disposing);
     }
 
-    private void kindButton_Click(object? sender, EventArgs e)
+    // The preview and the fields of the conditions follow the equation as it is typed.
+    private void equationTextBox_TextChanged(object? sender, EventArgs e)
     {
-        if (sender is LaplaceKindButton button)
+        if (string.IsNullOrWhiteSpace(equationTextBox.Text))
         {
-            ChooseKind(button.Kind);
+            _task = null;
+            previewView.Visible = false;
+            HideProblem();
+            UpdateConditions(null);
+            statusLabel.Text = Ui.LaplaceStatusReady;
+            return;
+        }
+
+        if (OdeParser.TryParse(equationTextBox.Text, out OdeTask? task, out ParseError? error))
+        {
+            HideProblem();
+            ShowPreview(task.Equation.ToMathNode());
+            UpdateConditions(task);
+            statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceStatusOrderFormat, task.Equation.Order);
+        }
+        else
+        {
+            ShowProblem(error.Message);
         }
     }
+
+    // Enter in the equation or in a field solves; Escape goes back to the equation.
+    private void field_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Enter)
+        {
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            Solve();
+        }
+        else if (e.KeyCode == Keys.Escape && sender != equationTextBox)
+        {
+            e.Handled = true;
+            equationTextBox.Focus();
+        }
+    }
+
+    private void solve_Click(object? sender, EventArgs e) => Solve();
+
+    private void exampleButton_Click(object? sender, EventArgs e)
+    {
+        foreach ((Button button, string task) in Examples)
+        {
+            if (ReferenceEquals(button, sender))
+            {
+                ShowExample(task);
+            }
+        }
+    }
+
+    private void resultsPanel_Resize(object? sender, EventArgs e) => ArrangeResults();
 
     private void changeSectionMenuItem_Click(object? sender, EventArgs e) => ChangeSection();
 
@@ -161,9 +235,152 @@ public partial class LaplaceForm : SectionShell
 
     private void clearMenuItem_Click(object? sender, EventArgs e)
     {
-        taskTextBox.Clear();
-        taskTextBox.Focus();
+        equationTextBox.Clear();
+        equationTextBox.Focus();
     }
 
     private void aboutMenuItem_Click(object? sender, EventArgs e) => MessageBox.Show(this, Ui.LaplaceAboutText, Ui.SectionLaplace);
+
+    private void ShowPreview(MathNode node)
+    {
+        previewView.Node = node;
+        previewView.AccessibleDescription = TextFormatter.Format(node);
+        previewView.Height = Math.Max(LogicalToDeviceUnits(32), previewView.GetPreferredSize(Size.Empty).Height);
+        previewView.Visible = true;
+    }
+
+    private void ShowProblem(string message)
+    {
+        Problem = message;
+        problemLabel.Text = message;
+        problemLabel.Height = problemLabel.GetPreferredSize(new Size(Math.Max(1, canvasArea.ClientSize.Width - canvasArea.Padding.Horizontal), 0)).Height + problemLabel.Padding.Vertical;
+        problemLabel.Visible = true;
+        statusLabel.Text = Ui.LaplaceStatusProblem;
+    }
+
+    private void HideProblem()
+    {
+        Problem = "";
+        problemLabel.Text = "";
+        problemLabel.Visible = false;
+    }
+
+    // One field per order: x(0⁺), x′(0⁺), …; the values already typed stay, conditions typed after commas fill the fields.
+    private void UpdateConditions(OdeTask? task)
+    {
+        int order = task?.Equation.Order ?? 0;
+        string unknown = task?.Equation.Unknown ?? "";
+        if (order != _conditionBoxes.Count || unknown != _conditionsUnknown)
+        {
+            List<string> kept = [.. _conditionBoxes.Select(box => box.Text)];
+            conditionsPanel.SuspendLayout();
+            foreach (Control row in conditionsPanel.Controls.Cast<Control>().Where(c => c != conditionsEmptyLabel).ToList())
+            {
+                conditionsPanel.Controls.Remove(row);
+                row.Dispose();
+            }
+
+            _conditionBoxes.Clear();
+            for (int k = 0; k < order; k++)
+            {
+                string name = ConditionName(task!.Equation, k);
+                var label = new Label
+                {
+                    Text = name,
+                    AccessibleName = name,
+                    AutoSize = false,
+                    Bounds = new Rectangle(0, 0, LogicalToDeviceUnits(100), LogicalToDeviceUnits(32)),
+                    TextAlign = ContentAlignment.MiddleRight,
+                    Font = new Font(Theme.MathFontFamily, 12F),
+                };
+                var box = new TextBox
+                {
+                    Text = k < kept.Count ? kept[k] : "",
+                    AccessibleName = name,
+                    PlaceholderText = "0",
+                    Location = new Point(LogicalToDeviceUnits(106), LogicalToDeviceUnits(2)),
+                    Width = LogicalToDeviceUnits(120),
+                    Font = equationTextBox.Font,
+                };
+                box.KeyDown += field_KeyDown;
+                var row = new Panel { AccessibleName = name, Size = new Size(LogicalToDeviceUnits(240), LogicalToDeviceUnits(36)), Margin = new Padding(0, 2, 0, 2) };
+                row.Controls.Add(label);
+                row.Controls.Add(box);
+                conditionsPanel.Controls.Add(row);
+                _conditionBoxes.Add(box);
+            }
+
+            conditionsEmptyLabel.Visible = order == 0;
+            _conditionsUnknown = unknown;
+            conditionsPanel.ResumeLayout();
+            ApplyTheme();
+        }
+
+        if (task is not null)
+        {
+            foreach ((int k, BigRational value) in task.Conditions)
+            {
+                _conditionBoxes[k].Text = value.ToString();
+            }
+        }
+
+        _task = task;
+    }
+
+    // x(0⁺) =, x′(0⁺) =, x⁽⁴⁾(0⁺) =.
+    private static string ConditionName(LinearOde equation, int order)
+    {
+        string marks = order switch
+        {
+            0 => "",
+            1 => "′",
+            2 => "″",
+            3 => "‴",
+            _ => "⁽" + string.Concat(order.ToString(CultureInfo.InvariantCulture).Select(d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d - '0'])) + "⁾",
+        };
+        return string.Format(CultureInfo.CurrentCulture, Ui.LaplaceConditionFormat, equation.Unknown + marks);
+    }
+
+    private void ShowResults(StackPanel content)
+    {
+        StackPanel old = _results;
+        _results = content;
+        resultsPanel.SuspendLayout();
+        resultsPanel.Controls.Clear();
+        resultsPanel.Controls.Add(content);
+        old.Dispose();
+        ApplyTheme();
+        ArrangeResults();
+        resultsPanel.ResumeLayout();
+        resultsPanel.AutoScrollPosition = Point.Empty;
+    }
+
+    private void ArrangeResults()
+    {
+        if (!resultsPanel.Controls.Contains(_results))
+        {
+            return;
+        }
+
+        int width = Math.Max(1, resultsPanel.ClientSize.Width);
+        _results.Arrange(width);
+        if (_results.Height > resultsPanel.ClientSize.Height && _results.Width <= width)
+        {
+            _results.Arrange(Math.Max(1, width - SystemInformation.VerticalScrollBarWidth));
+        }
+
+        _results.Location = new Point(resultsPanel.AutoScrollPosition.X, resultsPanel.AutoScrollPosition.Y);
+    }
+
+    private static IEnumerable<Control> Descendants(Control root)
+    {
+        foreach (Control child in root.Controls)
+        {
+            yield return child;
+            foreach (Control nested in Descendants(child))
+            {
+                yield return nested;
+            }
+        }
+    }
 }

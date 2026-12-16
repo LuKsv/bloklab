@@ -4,7 +4,7 @@ using BlokLab.WinForms.Theming;
 
 namespace BlokLab.WinForms.Tests.Laplace;
 
-/// <summary>The window of the section „Transformata Laplace’a” (LDZ-002).</summary>
+/// <summary>The window of the section „Transformata Laplace’a”: an equation in, the solution step by step out.</summary>
 public class LaplaceFormTests
 {
     private static IEnumerable<Control> Descendants(Control root) =>
@@ -40,10 +40,10 @@ public class LaplaceFormTests
 
         Assert.IsAssignableFrom<SectionShell>(form);
         Assert.Equal(
-            [Ui.MenuFile, Ui.MenuEdit, Ui.LaplaceMenuTask, Ui.MenuView, Ui.MenuHelpWindows],
+            [Ui.MenuFile, Ui.MenuEdit, Ui.LaplaceMenuTask, Ui.MenuHelpWindows],
             form.MenuBar.Items.Cast<ToolStripItem>().Select(item => item.Text));
-        Assert.Same(form.TaskBox.Parent, form.ContentArea);
-        Assert.Contains(Descendants(form.ToolPanel), control => control.Text == Ui.LaplaceKindsLabel);
+        Assert.Same(form.EquationBox.Parent, form.ContentArea);
+        Assert.Contains(Descendants(form.ToolPanel), control => control.Text == Ui.LaplaceExamplesLabel);
         Assert.Contains(Descendants(form.SidePanelHost), control => control.Text == Ui.LaplaceSolutionEmpty);
         Assert.Equal(Ui.LaplaceSolutionEmpty, form.SolutionPlaceholder);
     }
@@ -52,6 +52,7 @@ public class LaplaceFormTests
     public void EveryControl_HasAnAccessibleName()
     {
         using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "x'' + x = 1";
 
         Control[] unnamed = [.. Descendants(form).Where(control => string.IsNullOrWhiteSpace(control.AccessibleName))];
 
@@ -66,10 +67,12 @@ public class LaplaceFormTests
     {
         ThemePalette palette = dark ? Theme.Dark : Theme.Light;
         using LaplaceForm form = new(palette);
+        form.EquationText = "x' + x = 1";
 
         Assert.Equal(palette.Bg, form.BackColor);
-        Assert.Equal(palette.Surface, form.TaskBox.BackColor);
-        Assert.Equal(palette.Text, form.TaskBox.ForeColor);
+        Assert.Equal(palette.Surface, form.EquationBox.BackColor);
+        Assert.Equal(palette.Text, form.EquationBox.ForeColor);
+        Assert.Equal(palette.Surface, form.ConditionBoxes[0].BackColor);
     }
 
     [Fact]
@@ -93,5 +96,83 @@ public class LaplaceFormTests
         Assert.Contains("private void InitializeComponent()", designer, StringComparison.Ordinal);
         Assert.Contains("#region Windows Form Designer generated code", designer, StringComparison.Ordinal);
         Assert.Equal(Ui.LaplaceWindowTitle, form.Text);
+    }
+
+    [Fact]
+    public void TypingAnEquation_MakesOneConditionFieldPerOrder()
+    {
+        using LaplaceForm form = new(Theme.Light);
+
+        form.EquationText = "x'' + 4x' + 13x = 0";
+        Assert.Equal(["x(0⁺) =", "x′(0⁺) ="], form.ConditionBoxes.Select(box => box.AccessibleName));
+
+        form.EquationText = "y''' + y = 0";
+        Assert.Equal(["y(0⁺) =", "y′(0⁺) =", "y″(0⁺) ="], form.ConditionBoxes.Select(box => box.AccessibleName));
+
+        form.EquationText = "";
+        Assert.Empty(form.ConditionBoxes);
+    }
+
+    [Fact]
+    public void ConditionsAfterCommas_FillTheFields()
+    {
+        using LaplaceForm form = new(Theme.Light);
+
+        form.EquationText = "v'' + 4v' + 4v = 0, v(0+) = 2, v'(0+) = 4";
+
+        Assert.Equal(["2", "4"], form.ConditionBoxes.Select(box => box.Text));
+    }
+
+    [Fact]
+    public void Solving_ShowsTheStepsAndTheResult()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "y'' + 4y' + 13y = 0";
+        form.ConditionBoxes[0].Text = "1";
+        form.ConditionBoxes[1].Text = "0";
+
+        Assert.True(form.Solve());
+
+        Assert.Equal("", form.Problem);
+        Assert.Contains(form.SolutionTexts, text => text.Contains("Rozpiszemy każdy element po kolei", StringComparison.Ordinal));
+        Assert.Contains(form.SolutionTexts, text => text == "y(t) = e^(-2*t)*(cos(3*t) + 2/3*sin(3*t))");
+    }
+
+    [Fact]
+    public void EveryExample_IsSolved()
+    {
+        using LaplaceForm form = new(Theme.Light);
+
+        foreach ((Button button, string task) in form.Examples)
+        {
+            Assert.True(form.ShowExample(task), $"{button.Text}: {form.Problem}");
+            Assert.Empty(form.LastSolution!.Solution.Warnings);
+        }
+    }
+
+    [Theory]
+    [InlineData("x'' + 4x' = ", "prawej strony")]
+    [InlineData("x' + y = 0", "jedna niewiadoma")]
+    [InlineData("x'' + x' - x = 0, x(0) = 1", "niewymierne")]
+    public void AMistake_IsShownInPolish(string equation, string fragment)
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = equation;
+
+        Assert.False(form.Solve());
+
+        Assert.Contains(fragment, form.Problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AWrongConditionValue_IsShownWithItsName()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "x' + x = 0";
+        form.ConditionBoxes[0].Text = "abc";
+
+        Assert.False(form.Solve());
+
+        Assert.StartsWith("Warunek x(0⁺) =", form.Problem, StringComparison.Ordinal);
     }
 }
