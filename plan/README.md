@@ -73,6 +73,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | 33-LTR.md | LTR | Laplace: transformata prosta i odwrotna | M14 | @LuKsv |
 | 34-LRR.md | LRR | Laplace: równania różniczkowe | M14 | @LuKsv |
 | 35-LWZ.md | LWZ | Laplace: zadania wzorcowe, generator, jakość | M14 | @LuKsv |
+| 36-NAP.md | NAP | Naprawy po audycie (błędy i niedoróbki) | M14 | @LuKsv |
 
 ## Format kroku
 
