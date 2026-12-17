@@ -590,8 +590,20 @@ public static class OdeSolver
                 residual.AddRange(TimeCalculus.Derivative(result, k).Select(t => t.WithCoefficient(t.Coefficient * ode.Coefficients[k])));
             }
 
+            // The substitution as in the classes: the highest derivative, then the left side simplified, equal to the right side.
+            ImmutableArray<ParamTimeTerm> highest = TimeCalculus.Derivative(result, ode.Order);
+            formulas.Add(MathNode.EquationOf(new MathNode.Evaluated(new MathNode.Derivative(ode.UnknownSymbol, ode.Order), Time), TimeDisplay.Sum(highest)));
+            MathNode leftSide = TimeDisplay.Sum(TimeCalculus.Combine(residual));
             residual.AddRange(ode.Forcing.Select(t => t.WithCoefficient(-t.Coefficient)));
             bool equationHolds = TimeCalculus.Combine(residual).IsEmpty;
+            List<MathNode.SumTerm> substituted = [.. Enumerable.Range(0, ode.Order + 1).Reverse()
+                .Where(k => !ode.Coefficients[k].IsZero)
+                .Select(k => ParamValue.Term(ode.Coefficients[k], new MathNode.Evaluated(k == 0 ? ode.UnknownSymbol : new MathNode.Derivative(ode.UnknownSymbol, k), Time)))];
+            MathNode lhs = substituted is [{ Negative: false } one] ? one.Node : MathNode.SumOf(substituted);
+            MathNode rightSide = TimeDisplay.Sum(ode.Forcing);
+            formulas.Add(equationHolds && leftSide == rightSide
+                ? MathNode.EquationOf(lhs, leftSide)
+                : MathNode.EquationOf(lhs, leftSide, rightSide));
             if (equationHolds)
             {
                 verified.Add("podstawienie do równania");
@@ -605,7 +617,7 @@ public static class OdeSolver
             bool transformAgrees = RationalFunction.IsEquivalent(back, transform);
             if (transformAgrees)
             {
-                verified.Add($"ℒ{{{ode.Unknown}(t)}} = {ode.TransformName}(s)");
+                verified.Add("transformata wyniku");
             }
 
             RichText body = new RichTextBuilder()

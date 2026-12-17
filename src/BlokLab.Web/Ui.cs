@@ -141,7 +141,7 @@ public static class Ui
     // Solution view
     public const string SolutionResultTitle = "Wynik";
     public const string SolutionWarningsTitle = "Ostrzeżenia";
-    public const string SolutionVerifiedByTitle = "Zgodne metody";
+    public const string SolutionVerifiedByTitle = "Sprawdzone";
 
     // Top bar menu
     public const string MenuExpression = "Wyrażenie";

@@ -25,7 +25,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przy `x' + a x = e^(-b t)` wynik 1/(a − b)·(…) jest prawdziwy tylko dla a ≠ b, a krok „Dane” mówi ogólnie „zakładamy, że wyrażenia, przez które dzielimy, nie są zerem”. `OdeSolver` zbiera mianowniki zależne od parametrów (z rozkładu i współczynników) i wypisuje je w kroku: „Zakładamy: a ≠ b, R ≠ 0, L ≠ 0.” (czynniki nierozkładalne, posortowane, bez powtórzeń).
   Gotowe, gdy: testy (RL: R ≠ 0, L ≠ 0; e^(−bt): a ≠ b; oscylator: ω ≠ 0); kolejność stała.
 
-- [ ] **NAP-006** Druga metoda sprawdzenia widoczna w krokach — M14
+- [x] **NAP-006** Druga metoda sprawdzenia widoczna w krokach — M14
   Zrób: nagłówek mówi „Zgodne metody: warunki początkowe, podstawienie do równania”, ale krok „Sprawdzenie” pokazuje tylko warunki początkowe. Dopisz w kroku 8 podstawienie wyniku do równania (pochodne, lewa strona po uproszczeniu = prawa strona), jak na zajęciach; nagłówek popraw na „Sprawdzone: warunki początkowe i podstawienie do równania” (bez dziwnego „ℒ{x(t)} = X(s)” na końcu).
   Gotowe, gdy: test (dla 5 przykładów z menu krok sprawdzenia zawiera linię lewej strony równą prawej); wzorce tekstów zatwierdzone przez użytkownika, jeśli się zmieniają.
 

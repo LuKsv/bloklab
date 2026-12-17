@@ -190,7 +190,7 @@ public static class Ui
     public const string SolutionResultPdf = "Zapisz PDF…";
     public const string SolutionResultPrint = "Drukuj…";
     public const string SolutionWarningsTitle = "Ostrzeżenia";
-    public const string SolutionVerifiedByTitle = "Zgodne metody";
+    public const string SolutionVerifiedByTitle = "Sprawdzone";
 
     // „Wyrażenie” view (on the website: the page "/wyrazenie")
     public const string ExpressionHeading = "Wyrażenie";
@@ -618,6 +618,9 @@ public static class Ui
     public const string StatusBarLabel = "Pasek stanu";
     public const string WindowLayoutLabel = "Układ okna";
     public const string StatusLine = "{0}: {1}";
+
+    /// <summary>Joins the last two items of a list: „warunki początkowe i podstawienie do równania”.</summary>
+    public const string ListLastSeparator = " i ";
     public const string EditorHistoryNewDescription = "Nowy schemat";
     public const string EditorHistoryOpenExample = "Otwórz przykład: {0}";
     // Editor (shared core BlokLab.Editing; the same texts as on the website)

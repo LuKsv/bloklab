@@ -117,6 +117,21 @@ public sealed class OdeSolverTests
         Assert.DoesNotContain("nie podano", SolutionTextWriter.Write(solution.Solution), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("½(z' + z) = e^(-t), z(0+) = 2", "1/2*z'(t) + 1/2*z(t) = e^(-t)")]
+    [InlineData("3x' + e^(-t) + x = 4, x(0+) = 1", "3*x'(t) + x(t) = 4 - e^(-t)")]
+    [InlineData("v'' + 4v' + 4v = 0, v(0+) = 2, v'(0+) = 4", "v''(t) + 4*v'(t) + 4*v(t) = 0")]
+    [InlineData("y'' + 4y' + 13y = 0, y(0+) = 1, y'(0+) = 0", "y''(t) + 4*y'(t) + 13*y(t) = 0")]
+    [InlineData("x'' + 3x' + 2x = e^(-3t)cos(2t), x(0) = 0, x'(0) = 1", "x''(t) + 3*x'(t) + 2*x(t) = e^(-3*t)*cos(2*t)")]
+    public void TheCheck_SubstitutesTheResultIntoTheEquation(string text, string line)
+    {
+        SolutionStep check = Solve(text).Solution.Steps[^1];
+
+        Assert.Equal("Sprawdzenie", check.Title);
+        Assert.Contains(line, check.Formulas.Select(TextFormatter.Format));
+        Assert.DoesNotContain(Solve(text).Solution.VerifiedBy, method => method.Contains('ℒ', StringComparison.Ordinal));
+    }
+
     [Fact]
     public void CompletingTheSquare_IsShownForTask6()
     {

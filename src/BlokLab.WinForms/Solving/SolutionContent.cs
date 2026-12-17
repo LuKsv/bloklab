@@ -23,7 +23,7 @@ internal static class SolutionContent
         content.Controls.Add(new WrapLabel(solution.Method) { Tag = "muted" });
         if (!solution.VerifiedBy.IsEmpty)
         {
-            content.Controls.Add(new WrapLabel(string.Format(Ui.StatusLine, Ui.SolutionVerifiedByTitle, string.Join(", ", solution.VerifiedBy))) { Tag = "muted" });
+            content.Controls.Add(new WrapLabel(VerifiedText.Line(solution.VerifiedBy)) { Tag = "muted" });
         }
 
         foreach (SolutionStep step in solution.Steps)

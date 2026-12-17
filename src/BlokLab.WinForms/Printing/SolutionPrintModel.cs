@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using BlokLab.Editing;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Solutions;
+using BlokLab.WinForms.Solving;
 
 namespace BlokLab.WinForms.Printing;
 
@@ -64,7 +65,7 @@ public static class SolutionPrintModel
             AddSolution(items, transfer.Equations);
             if (!transfer.VerifiedMethods.IsEmpty)
             {
-                items.Add(new PrintItem.Line(string.Format(Ui.StatusLine, Ui.SolutionVerifiedByTitle, string.Join(", ", transfer.VerifiedMethods)), Muted: true));
+                items.Add(new PrintItem.Line(VerifiedText.Line(transfer.VerifiedMethods), Muted: true));
             }
         }
 
@@ -78,7 +79,7 @@ public static class SolutionPrintModel
         items.Add(new PrintItem.Line(solution.Method, Muted: true));
         if (!solution.VerifiedBy.IsEmpty)
         {
-            items.Add(new PrintItem.Line(string.Format(Ui.StatusLine, Ui.SolutionVerifiedByTitle, string.Join(", ", solution.VerifiedBy)), Muted: true));
+            items.Add(new PrintItem.Line(VerifiedText.Line(solution.VerifiedBy), Muted: true));
         }
 
         foreach (SolutionStep step in solution.Steps)
