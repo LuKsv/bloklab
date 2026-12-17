@@ -5,7 +5,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 
 ## A. Poprawność matematyczna (Laplace)
 
-- [ ] **NAP-001** Warunek w innym punkcie niż 0 nie może być cicho brany za x(0) — M14
+- [x] **NAP-001** Warunek w innym punkcie niż 0 nie może być cicho brany za x(0) — M14
   Zrób: dziś `x' + x = 0, x(1) = 2` daje wynik 2e^(−t), czyli warunek z t = 1 jest traktowany jak x(0). `OdeParser` ma przyjmować tylko punkt 0, 0+, 0⁺, 0- i 0⁻; inny punkt zgłasza po polsku: „Program rozwiązuje zagadnienie początkowe: warunki podaj w t = 0, np. x(0) = 2.” z pozycją liczby.
   Gotowe, gdy: testy parsera (x(1), x(2), x'(1/2), x(-1) dają komunikat; x(0), x(0+), x(0⁺), x(0-) przechodzą); test okna: komunikat pod podglądem i brak rozwiązania.
 

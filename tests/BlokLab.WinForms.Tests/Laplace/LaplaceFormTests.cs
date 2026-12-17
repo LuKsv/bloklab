@@ -207,6 +207,17 @@ public class LaplaceFormTests
     }
 
     [Fact]
+    public void AConditionAtAnotherPoint_IsShownAsAProblem_AndNothingIsSolved()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "x' + x = 0, x(1) = 2";
+
+        Assert.False(form.Solve());
+        Assert.Contains("t = 0", form.Problem, StringComparison.Ordinal);
+        Assert.Null(form.LastSolution);
+    }
+
+    [Fact]
     public void AnUnfilledFraction_AsksToFillTheDottedPlaces()
     {
         using LaplaceForm form = new(Theme.Light);

@@ -313,7 +313,7 @@ public static class OdeParser
                 throw new SyntaxException(first.Position, $"Warunek dotyczy „{name}”, a niewiadomą w równaniu jest „{state.Unknown}”.");
             }
 
-            _index += 3;
+            ExpectInitialPoint();
             if (Current is not { Kind: TaskTokenKind.Equals })
             {
                 throw new SyntaxException(Position, "Po warunku x(0) wpisz „=” i wartość, np. x(0) = 1.");
@@ -322,6 +322,24 @@ public static class OdeParser
             _index++;
             RationalFunction value = ParseConstantToEnd();
             return (order, value, first.Position);
+        }
+
+        // „(0)”, „(0+)”, „(0⁺)”, „(0-)” after the name of a condition; any other point is an error, never silently t = 0.
+        private void ExpectInitialPoint()
+        {
+            if (Current is not { Kind: TaskTokenKind.LeftParenthesis } open)
+            {
+                throw new SyntaxException(Position, "Warunek początkowy zapisz z punktem w nawiasie, np. x(0) = 1.");
+            }
+
+            TaskToken? point = _index + 1 < tokens.Count ? tokens[_index + 1] : null;
+            bool zero = point is { Kind: TaskTokenKind.ZeroPlus or TaskTokenKind.ZeroMinus } || point is { Kind: TaskTokenKind.Number } n && n.Number.IsZero;
+            if (!zero || _index + 2 >= tokens.Count || tokens[_index + 2].Kind != TaskTokenKind.RightParenthesis)
+            {
+                throw new SyntaxException(point?.Position ?? open.Position, "Program rozwiązuje zagadnienie początkowe: warunki podaj w t = 0, np. x(0) = 2.");
+            }
+
+            _index += 3;
         }
 
         public RationalFunction ParseConstantToEnd()
