@@ -17,7 +17,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: pisząc `sin(t)/2` albo `1(t)/2`, edytor bierze do licznika tylko `(t)`, więc rysuje sin(t/2), a parser liczy ½·sin t. `OperandStart` w `EquationDocument` ma brać razem z nawiasem nazwę funkcji przed nim (sin, cos, sinh, cosh, exp, e^…, 1, δ) i wszystkie czynniki bez operatora (`2sin(t)`). To samo przy wczytywaniu tekstu.
   Gotowe, gdy: testy (`sin(t)/2` → licznik sin(t), `2sin(3t)/5` → licznik 2sin(3t), `1(t)/2` → licznik 1(t), `(t+1)/2` jak dotąd); dla każdego przypadku tekst z `ToText` i rysunek oznaczają to samo (test: parser z `ToText` daje to samo drzewo co tekst wpisany ręcznie).
 
-- [ ] **NAP-004** Domyślne warunki zerowe pokazane jako założenie — M14
+- [x] **NAP-004** Domyślne warunki zerowe pokazane jako założenie — M14
   Zrób: gdy użytkownik nie poda warunku, krok „Dane” pokazuje „x(0⁺) = 0”, jakby był dany. Dopisz w kroku i w polu warunku uwagę „(nie podano, przyjmujemy 0)”; w oknie puste pole ma szary napis „0 (domyślnie)”.
   Gotowe, gdy: test silnika (tekst kroku zawiera uwagę tylko dla warunków niepodanych) i test okna (napis zastępczy pola).
 

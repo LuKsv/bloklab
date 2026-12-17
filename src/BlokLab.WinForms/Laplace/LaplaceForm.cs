@@ -177,8 +177,14 @@ public partial class LaplaceForm : SectionShell
 
         UpdateConditions(task);
         var values = new List<RationalFunction>();
+        var notGiven = new List<int>();
         for (int k = 0; k < _conditionBoxes.Count; k++)
         {
+            if (string.IsNullOrWhiteSpace(_conditionBoxes[k].Text))
+            {
+                notGiven.Add(k);
+            }
+
             if (!OdeParser.TryParseValue(_conditionBoxes[k].Text, out RationalFunction value, out ParseError? valueError))
             {
                 ShowProblem(string.Format(CultureInfo.CurrentCulture, Ui.LaplaceConditionErrorFormat, ConditionName(task.Equation, k), valueError.Message));
@@ -189,7 +195,7 @@ public partial class LaplaceForm : SectionShell
             values.Add(value);
         }
 
-        if (!OdeSolver.TrySolve(task.Equation, values, out OdeSolution? solution, out string? solveError))
+        if (!OdeSolver.TrySolve(task.Equation, values, notGiven, out OdeSolution? solution, out string? solveError))
         {
             ShowProblem(solveError);
             return false;
@@ -390,7 +396,7 @@ public partial class LaplaceForm : SectionShell
                 {
                     Text = k < kept.Count ? kept[k] : "",
                     AccessibleName = name,
-                    PlaceholderText = "0",
+                    PlaceholderText = Ui.LaplaceConditionDefault,
                     Location = new Point(LogicalToDeviceUnits(106), LogicalToDeviceUnits(2)),
                     Width = LogicalToDeviceUnits(120),
                     Font = new Font("Segoe UI", 12F),

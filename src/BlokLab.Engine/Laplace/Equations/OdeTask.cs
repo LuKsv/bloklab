@@ -11,4 +11,7 @@ public sealed record OdeTask(LinearOde Equation, ImmutableSortedDictionary<int, 
     /// <summary>The values <c>x(0⁺), x′(0⁺), …, x⁽ⁿ⁻¹⁾(0⁺)</c>; the ones not given are zero.</summary>
     public ImmutableArray<RationalFunction> ConditionsOrZero() =>
         [.. Enumerable.Range(0, Equation.Order).Select(k => Conditions.TryGetValue(k, out RationalFunction? value) ? value : RationalFunction.Zero)];
+
+    /// <summary>The orders k of the conditions <c>x⁽ᵏ⁾(0⁺)</c> that were not typed (taken as zero), in increasing order.</summary>
+    public ImmutableArray<int> NotGiven() => [.. Enumerable.Range(0, Equation.Order).Where(k => !Conditions.ContainsKey(k))];
 }

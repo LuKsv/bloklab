@@ -94,6 +94,7 @@ public static class Ui
     public const string LaplaceConditionsEmpty = "Pola warunków pojawią się po wpisaniu równania (tyle, ile wynosi jego rząd). Puste pole oznacza 0; wpisać można też parametr, np. A.";
     public const string LaplaceConditionFormat = "{0}(0⁺) =";
     public const string LaplaceEmptyPlace = "Uzupełnij puste miejsca (kwadraty z kropek) w równaniu: kliknij je i wpisz licznik, mianownik albo wykładnik.";
+    public const string LaplaceConditionDefault = "0 (domyślnie)";
     public const string LaplaceConditionErrorFormat = "Warunek {0}: {1}";
     public const string LaplaceSolutionLabel = "Rozwiązanie";
     public const string LaplaceSolutionEmpty = "Tu pojawi się rozwiązanie krok po kroku. Wpisz równanie i naciśnij Enter albo wybierz zadanie z menu Przykłady.";

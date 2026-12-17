@@ -20,19 +20,28 @@ public static class OdeSolver
 
     private static readonly MathNode Time = new MathNode.Symbol("t");
 
-    /// <summary>Solves <paramref name="ode"/> with the values <c>x(0⁺), x′(0⁺), …</c>; on failure a Polish message says why.</summary>
+    /// <summary>Solves <paramref name="ode"/> with the values <c>x(0⁺), x′(0⁺), …</c>, all given; on failure a Polish message says why.</summary>
     /// <exception cref="ArgumentException">The number of values is not the order of the equation.</exception>
-    public static bool TrySolve(LinearOde ode, IReadOnlyList<RationalFunction> conditions, [NotNullWhen(true)] out OdeSolution? solution, [NotNullWhen(false)] out string? error)
+    public static bool TrySolve(LinearOde ode, IReadOnlyList<RationalFunction> conditions, [NotNullWhen(true)] out OdeSolution? solution, [NotNullWhen(false)] out string? error) =>
+        TrySolve(ode, conditions, [], out solution, out error);
+
+    /// <summary>
+    /// Solves <paramref name="ode"/> with the values <c>x(0⁺), x′(0⁺), …</c>; the orders in <paramref name="notGiven"/> were not typed
+    /// (their value is 0) and the step „Dane” says that they are assumed. On failure a Polish message says why.
+    /// </summary>
+    /// <exception cref="ArgumentException">The number of values is not the order of the equation.</exception>
+    public static bool TrySolve(LinearOde ode, IReadOnlyList<RationalFunction> conditions, IReadOnlyCollection<int> notGiven, [NotNullWhen(true)] out OdeSolution? solution, [NotNullWhen(false)] out string? error)
     {
         ArgumentNullException.ThrowIfNull(ode);
         ArgumentNullException.ThrowIfNull(conditions);
+        ArgumentNullException.ThrowIfNull(notGiven);
         if (conditions.Count != ode.Order)
         {
             throw new ArgumentException($"An equation of order {ode.Order} needs {ode.Order} initial values.", nameof(conditions));
         }
 
         solution = null;
-        var context = new Context(ode, conditions);
+        var context = new Context(ode, conditions, [.. notGiven.Where(k => k >= 0 && k < ode.Order).Distinct().Order()]);
         RationalFunction transform = context.Transform();
         ParamPolynomial numerator = ParamPolynomial.FromPolynomial(transform.Numerator);
         ParamPolynomial denominator = ParamPolynomial.FromPolynomial(transform.Denominator);
@@ -120,7 +129,7 @@ public static class OdeSolver
         return (b, (c + (b * fraction.Factor.Pole)) / fraction.Factor.Omega);
     }
 
-    private sealed class Context(LinearOde ode, IReadOnlyList<RationalFunction> conditions)
+    private sealed class Context(LinearOde ode, IReadOnlyList<RationalFunction> conditions, IReadOnlyList<int> notGiven)
     {
         private readonly Dictionary<ParamPolynomial, int> _poleIndexes = [];
 
@@ -170,6 +179,17 @@ public static class OdeSolver
                 .AddText($"Równanie liniowe rzędu {ode.Order} o stałych współczynnikach i warunki początkowe. Szukamy ")
                 .AddMath(UnknownOfTime())
                 .AddText(" dla t ≥ 0.");
+            if (notGiven.Count > 0)
+            {
+                // The values nobody typed are an assumption, not data: say so.
+                body.AddText(notGiven.Count == 1 ? " Warunku " : " Warunków ");
+                for (int i = 0; i < notGiven.Count; i++)
+                {
+                    body.AddText(i == 0 ? "" : i == notGiven.Count - 1 ? " i " : ", ").AddMath(Condition(notGiven[i]));
+                }
+
+                body.AddText(" nie podano, więc przyjmujemy " + (notGiven.Count == 1 ? "go" : "je") + " równe 0.");
+            }
             ImmutableArray<string> parameters = [.. ode.Parameters.Union(conditions.SelectMany(ParamValue.Names)).Distinct().Order(StringComparer.Ordinal)];
             if (!parameters.IsEmpty)
             {

@@ -95,6 +95,28 @@ public sealed class OdeSolverTests
         Assert.Contains("zgodne z warunkami początkowymi", text, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("x'' + 3x' + 2x = 1, x(0) = 1", "Warunku x′(0⁺) nie podano, więc przyjmujemy go równe 0.")]
+    [InlineData("x'' + 3x' + 2x = 1", "Warunków x(0⁺) i x′(0⁺) nie podano, więc przyjmujemy je równe 0.")]
+    [InlineData("x''' + x'' = 1, x'(0) = 2", "Warunków x(0⁺) i x″(0⁺) nie podano, więc przyjmujemy je równe 0.")]
+    public void ConditionsNotGiven_AreShownAsAnAssumption(string text, string sentence)
+    {
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out var parseError), parseError?.Message);
+        Assert.True(OdeSolver.TrySolve(task.Equation, task.ConditionsOrZero(), task.NotGiven(), out OdeSolution? solution, out string? error), error);
+
+        string given = SolutionTextWriter.Write(solution.Solution).Split("2. ")[0];
+        Assert.Contains(sentence, given, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AllConditionsGiven_MakeNoAssumption()
+    {
+        Assert.True(OdeParser.TryParse("x'' + 3x' + 2x = 1, x(0) = 1, x'(0) = 0", out OdeTask? task, out _));
+        Assert.True(OdeSolver.TrySolve(task.Equation, task.ConditionsOrZero(), task.NotGiven(), out OdeSolution? solution, out _));
+
+        Assert.DoesNotContain("nie podano", SolutionTextWriter.Write(solution.Solution), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void CompletingTheSquare_IsShownForTask6()
     {
