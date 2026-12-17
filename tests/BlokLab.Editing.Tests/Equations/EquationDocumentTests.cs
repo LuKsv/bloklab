@@ -141,6 +141,18 @@ public sealed class EquationDocumentTests
         Assert.DoesNotContain(document.Root.Items, node => node is EquationSymbol { Value: '/' });
     }
 
+    [Theory]
+    [InlineData("y = e^t^2", "y = e^(t^(2))")]
+    [InlineData("y = e^(t)^(2)", "y = e^(t^(2))")]
+    [InlineData("y = 2^3^2^1", "y = 2^(3^(2^(1)))")]
+    public void Load_ReadsATowerOfExponentsFromTheRight(string text, string expected)
+    {
+        var document = new EquationDocument();
+        document.Load(text);
+
+        Assert.Equal(expected, document.ToText());
+    }
+
     [Fact]
     public void AnEmptyNumeratorOrDenominator_IsAnEmptyPlace()
     {

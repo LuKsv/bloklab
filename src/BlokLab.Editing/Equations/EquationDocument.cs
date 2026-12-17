@@ -363,8 +363,15 @@ public sealed class EquationDocument
             if (c == '^' || (c == '*' && i + 1 < text.Length && text[i + 1] == '*'))
             {
                 i += c == '^' ? 1 : 2;
-                var power = new EquationPower();
                 string exponent = ReadExponent(text, ref i);
+                if (index > 0 && row.Items[index - 1] is EquationPower lower)
+                {
+                    // e^t^2 = e^(t^2): a tower of exponents is read from the right, as on paper.
+                    Read("^(" + exponent + ")", lower.Exponent, lower.Exponent.Items.Count);
+                    continue;
+                }
+
+                var power = new EquationPower();
                 Read(exponent, power.Exponent, 0);
                 row.Insert(index++, power);
                 continue;

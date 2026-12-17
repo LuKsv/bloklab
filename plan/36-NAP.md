@@ -9,7 +9,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: dziś `x' + x = 0, x(1) = 2` daje wynik 2e^(−t), czyli warunek z t = 1 jest traktowany jak x(0). `OdeParser` ma przyjmować tylko punkt 0, 0+, 0⁺, 0- i 0⁻; inny punkt zgłasza po polsku: „Program rozwiązuje zagadnienie początkowe: warunki podaj w t = 0, np. x(0) = 2.” z pozycją liczby.
   Gotowe, gdy: testy parsera (x(1), x(2), x'(1/2), x(-1) dają komunikat; x(0), x(0+), x(0⁺), x(0-) przechodzą); test okna: komunikat pod podglądem i brak rozwiązania.
 
-- [ ] **NAP-002** Potęga potęgi: `e^t^2` to e^(t²), nie e^(2t) — M14
+- [x] **NAP-002** Potęga potęgi: `e^t^2` to e^(t²), nie e^(2t) — M14
   Zrób: dziś `e^t^2` jest czytane jak (e^t)^2 i rozwiązywane jako e^(2t). Na kartce wykładnik potęgi jest prawostronnie łączny. W tokenizerze/parserze i w `EquationDocument.Load` przyjmij łączność prawostronną (a^b^c = a^(b^c)); dla e^(t²) parser zgłasza istniejący komunikat o wykładniku a·t. Dopisz regułę do docs/DSL.md §10.
   Gotowe, gdy: testy parsera (`e^t^2` → błąd wykładnika, `t^2^1` → t², `2^3^2` = 512) i edytora (Load wstawia wykładnik w wykładniku); żaden istniejący wzorzec się nie zmienia.
 

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
@@ -431,9 +432,11 @@ public static class OdeParser
             return ParsePower();
         }
 
-        private Form ParsePower()
+        private Form ParsePower() => ApplyPower(ParseAtom());
+
+        // value^n (and value^a^b = value^(a^b): a tower of exponents is read from the right, as on paper).
+        private Form ApplyPower(Form value)
         {
-            Form value = ParseAtom();
             if (Current is not { Kind: TaskTokenKind.Caret } caret)
             {
                 return value;
@@ -492,12 +495,33 @@ public static class OdeParser
             }
 
             _index++;
+            int value = RaiseByTower((int)number.Number.Numerator);
             if (parenthesis)
             {
                 ExpectRight();
+                value = RaiseByTower(value);
             }
 
-            return sign * (int)number.Number.Numerator;
+            return sign * value;
+        }
+
+        // 2^3^2 = 2^(3^2): an exponent written over the exponent belongs to it (read from the right).
+        private int RaiseByTower(int value)
+        {
+            if (Current is not { Kind: TaskTokenKind.Caret } tower)
+            {
+                return value;
+            }
+
+            _index++;
+            int upper = ReadInteger(tower.Position);
+            BigInteger raised = upper < 0 ? BigInteger.MinusOne : BigInteger.Pow(value, upper);
+            if (upper < 0 || raised > MaxExponent)
+            {
+                throw new SyntaxException(tower.Position, $"Wykładnik potęgi musi być liczbą całkowitą do {MaxExponent}, np. t^2.");
+            }
+
+            return (int)raised;
         }
 
         private Form ParseAtom()
@@ -620,6 +644,7 @@ public static class OdeParser
                     _index++;
                     exponent = ParseSum();
                     ExpectRight();
+                    exponent = ApplyPower(exponent);
                 }
                 else
                 {
@@ -686,8 +711,10 @@ public static class OdeParser
                 throw new SyntaxException(Position, "Argument funkcji wpisz w nawiasie, np. e^(-2t) albo sin(3t).");
             }
 
+            TaskToken time = Current;
             _index++;
-            return Form.Known(new ParamTimeTerm(factor, 1, RationalFunction.Zero));
+            Form raised = ApplyPower(Form.Known(new ParamTimeTerm(RationalFunction.One, 1, RationalFunction.Zero)));
+            return Multiply(Form.Constant(factor), raised, time.Position);
         }
 
         private static RationalFunction MultipleOfTime(Form form, int position, string message)
