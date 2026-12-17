@@ -59,14 +59,14 @@ public static class Ui
     public const string LaplaceSolveButton = "Rozwiąż (Enter)";
     public const string LaplaceEquationLabel = "Równanie różniczkowe";
     public const string LaplaceEquationPlaceholder = "np. x'' + 4x' + 13x = 0   albo   L i' + R i = E";
-    public const string LaplaceSyntaxHint = "Niewiadoma to funkcja z pochodną (x′) albo z (t): x(t). Każda inna litera (A, R, L, ω) to stały parametr. Pochodne: x', x'' albo dx/dt. Ułamki: 1/2 albo ½. Warunki możesz dopisać po przecinku: x(0) = 1.";
+    public const string LaplaceSyntaxHint = "/ robi ułamek z kreską, ^ wykładnik; strzałki i kliknięcie przenoszą między licznikiem a mianownikiem. Niewiadoma ma pochodną (x′) albo (t); inne litery (A, R, ω) to stałe. Warunki: po przecinku, np. x(0) = 1.";
     public const string LaplaceToolboxLabel = "Przybornik";
     public const string LaplaceToolFraction = "a/b";
-    public const string LaplaceToolFractionHint = "Ułamek: (licznik)/(mianownik); zaznaczony tekst trafia do licznika.";
+    public const string LaplaceToolFractionHint = "Ułamek z kreską: licznik u góry, mianownik na dole (też klawisz /, który bierze to, co stoi przed nim, do licznika).";
     public const string LaplaceToolPower = "xⁿ";
-    public const string LaplaceToolPowerHint = "Potęga: ^(wykładnik), np. t^2 albo ω^2.";
+    public const string LaplaceToolPowerHint = "Wykładnik u góry (też klawisz ^); strzałka w prawo wychodzi z wykładnika.";
     public const string LaplaceToolExp = "eˣ";
-    public const string LaplaceToolExpHint = "Funkcja wykładnicza e^(…), np. e^(-2t) albo e^(-a t).";
+    public const string LaplaceToolExpHint = "Funkcja wykładnicza e z wykładnikiem u góry, np. e^(−2t) albo e^(−at).";
     public const string LaplaceToolSin = "sin";
     public const string LaplaceToolSinHint = "Sinus: sin(ωt).";
     public const string LaplaceToolCos = "cos";
@@ -93,6 +93,7 @@ public static class Ui
     public const string LaplaceConditionsLabel = "Warunki początkowe";
     public const string LaplaceConditionsEmpty = "Pola warunków pojawią się po wpisaniu równania (tyle, ile wynosi jego rząd). Puste pole oznacza 0; wpisać można też parametr, np. A.";
     public const string LaplaceConditionFormat = "{0}(0⁺) =";
+    public const string LaplaceEmptyPlace = "Uzupełnij puste miejsca (kwadraty z kropek) w równaniu: kliknij je i wpisz licznik, mianownik albo wykładnik.";
     public const string LaplaceConditionErrorFormat = "Warunek {0}: {1}";
     public const string LaplaceSolutionLabel = "Rozwiązanie";
     public const string LaplaceSolutionEmpty = "Tu pojawi się rozwiązanie krok po kroku. Wpisz równanie i naciśnij Enter albo wybierz zadanie z menu Przykłady.";

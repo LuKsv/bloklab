@@ -1,0 +1,49 @@
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace BlokLab.Editing.Equations;
+
+/// <summary>A fraction with the bar: the numerator on top, the denominator below.</summary>
+public sealed partial class EquationFraction : EquationNode
+{
+    /// <summary>An empty fraction.</summary>
+    public EquationFraction()
+    {
+        Numerator = new EquationRow(this);
+        Denominator = new EquationRow(this);
+    }
+
+    /// <summary>The row above the bar.</summary>
+    public EquationRow Numerator { get; }
+
+    /// <summary>The row below the bar.</summary>
+    public EquationRow Denominator { get; }
+
+    /// <inheritdoc/>
+    public override IReadOnlyList<EquationRow> Rows => [Numerator, Denominator];
+
+    /// <summary>Writes <c>(a)/(b)</c>; a derivative in the Leibniz notation stays <c>dx/dt</c>, <c>d^(2)x/dt^(2)</c>.</summary>
+    public override void WriteText(StringBuilder text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var top = new StringBuilder();
+        Numerator.WriteText(top);
+        var bottom = new StringBuilder();
+        Denominator.WriteText(bottom);
+        string numerator = top.ToString().Trim();
+        string denominator = bottom.ToString().Trim();
+        if (LeibnizTop().IsMatch(numerator) && LeibnizBottom().IsMatch(denominator))
+        {
+            text.Append(numerator).Append('/').Append(denominator);
+            return;
+        }
+
+        text.Append('(').Append(top).Append(")/(").Append(bottom).Append(')');
+    }
+
+    [GeneratedRegex(@"^d(\^\(\d+\)|\^\d+|\d+)?\p{L}$")]
+    private static partial Regex LeibnizTop();
+
+    [GeneratedRegex(@"^dt(\^\(\d+\)|\^\d+|\d+)?$")]
+    private static partial Regex LeibnizBottom();
+}

@@ -1,0 +1,577 @@
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Drawing.Drawing2D;
+using BlokLab.Editing.Equations;
+using BlokLab.WinForms.Controls;
+using BlokLab.WinForms.Theming;
+
+namespace BlokLab.WinForms.Formulas;
+
+/// <summary>
+/// An equation field like the equation editor of Word: the formula is drawn as it looks on paper while it is typed.
+/// <c>/</c> (or the button „a/b”) makes a fraction with the bar, and the numerator and the denominator can be clicked or
+/// reached with the arrows; <c>^</c> raises the exponent; empty places are dotted squares. The content lives in an
+/// <see cref="EquationDocument"/>; <see cref="Text"/> is its text for the parser (<c>(a)/(b)</c>, <c>^(n)</c>).
+/// </summary>
+public sealed class EquationEditor : Control, IThemed
+{
+    private static readonly HashSet<string> FunctionNames = new(StringComparer.Ordinal) { "sin", "cos", "sinh", "cosh", "exp" };
+
+    private readonly EquationDocument _document = new();
+    private readonly Dictionary<(int Size, bool Italic), Font> _fonts = [];
+    private readonly System.Windows.Forms.Timer _blink = new() { Interval = 530 };
+    private Frame _frame = new();
+    private ThemePalette _palette = Theme.Light;
+    private float _scroll;
+    private bool _caretShown = true;
+
+    /// <summary>An empty field.</summary>
+    public EquationEditor()
+    {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+        TabStop = true;
+        Cursor = Cursors.IBeam;
+        _document.Changed += (_, _) =>
+        {
+            Arrange();
+            OnTextChanged(EventArgs.Empty);
+        };
+        _blink.Tick += (_, _) =>
+        {
+            _caretShown = !_caretShown;
+            Invalidate();
+        };
+    }
+
+    /// <summary>The content being edited.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public EquationDocument Document => _document;
+
+    /// <summary>The equation as text for the parser; setting it loads the text (exponents are raised again).</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [AllowNull]
+    public override string Text
+    {
+        get => _document.ToText();
+        set
+        {
+            _document.Load(value ?? "");
+            ScrollToCaret();
+        }
+    }
+
+    /// <summary>The grey hint shown while the field is empty.</summary>
+    [Category("Appearance")]
+    [DefaultValue("")]
+    public string Placeholder { get; set; } = "";
+
+    /// <summary>Where the caret is drawn (relative to the control), for tests.</summary>
+    [Browsable(false)]
+    public RectangleF CaretBounds => _frame.Slots.FirstOrDefault(slot => slot.Row == _document.Caret.Row && slot.Index == _document.Caret.Index) is { Row: not null } slot
+        ? new RectangleF(slot.X - _scroll, slot.Top, 1, slot.Bottom - slot.Top)
+        : RectangleF.Empty;
+
+    /// <summary>Inserts an empty fraction at the caret and puts the caret into the numerator.</summary>
+    public void InsertFraction() => Edit(_document.InsertFraction);
+
+    /// <summary>Inserts an empty exponent at the caret.</summary>
+    public void InsertPower() => Edit(_document.InsertPower);
+
+    /// <summary>Inserts characters with the caret at <paramref name="slot"/> (e.g. <c>sin(▯)</c>).</summary>
+    public void InsertTemplate(string template, char slot) => Edit(() => _document.InsertTemplate(template, slot));
+
+    /// <summary>Puts the caret at the place nearest to <paramref name="point"/> (what a click does).</summary>
+    public void PlaceCaret(Point point)
+    {
+        Slot? best = null;
+        float bestCost = float.MaxValue;
+        foreach (Slot slot in _frame.Slots)
+        {
+            float x = slot.X - _scroll;
+            float dy = point.Y < slot.Top ? slot.Top - point.Y : point.Y > slot.Bottom ? point.Y - slot.Bottom : 0;
+            float cost = (3 * dy) + Math.Abs(point.X - x) + (dy == 0 ? -slot.Depth * 0.5F : 0);
+            if (cost < bestCost)
+            {
+                bestCost = cost;
+                best = slot;
+            }
+        }
+
+        if (best is { } found)
+        {
+            _document.MoveTo(new EquationCaret(found.Row, found.Index));
+            ShowCaret();
+        }
+    }
+
+    /// <inheritdoc/>
+    public void ApplyTheme(ThemePalette palette)
+    {
+        _palette = palette;
+        BackColor = palette.Surface;
+        ForeColor = palette.Text;
+        Invalidate();
+    }
+
+    protected override bool IsInputKey(Keys keyData) => (keyData & Keys.KeyCode) switch
+    {
+        Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.End or Keys.Back or Keys.Delete or Keys.Enter or Keys.Escape => true,
+        _ => base.IsInputKey(keyData),
+    };
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled)
+        {
+            return;
+        }
+
+        Action? action = (e.KeyCode, e.Control) switch
+        {
+            (Keys.Left, _) => _document.MoveLeft,
+            (Keys.Right, _) => _document.MoveRight,
+            (Keys.Up, _) => _document.MoveUp,
+            (Keys.Down, _) => _document.MoveDown,
+            (Keys.Home, _) => _document.MoveHome,
+            (Keys.End, _) => _document.MoveEnd,
+            (Keys.Back, _) => _document.Backspace,
+            (Keys.Delete, _) => _document.Delete,
+            (Keys.V, true) => () => _document.TypeText(Clipboard.ContainsText() ? Clipboard.GetText() : ""),
+            (Keys.C, true) => () => Clipboard.SetText(Text.Length == 0 ? " " : Text),
+            _ => null,
+        };
+        if (action is not null)
+        {
+            Edit(action);
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+        }
+    }
+
+    protected override void OnKeyPress(KeyPressEventArgs e)
+    {
+        base.OnKeyPress(e);
+        if (!e.Handled && !char.IsControl(e.KeyChar))
+        {
+            Edit(() => _document.Type(e.KeyChar));
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        Focus();
+        PlaceCaret(e.Location);
+    }
+
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        _blink.Start();
+        ShowCaret();
+    }
+
+    protected override void OnLostFocus(EventArgs e)
+    {
+        base.OnLostFocus(e);
+        _blink.Stop();
+        Invalidate();
+    }
+
+    protected override void OnFontChanged(EventArgs e)
+    {
+        base.OnFontChanged(e);
+        ClearFonts();
+        Arrange();
+    }
+
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        ClearFonts();
+        Arrange();
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        Arrange();
+    }
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        ScrollToCaret();
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        Graphics g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        RoundedRectangle.Paint(g, ClientRectangle, LogicalToDeviceUnits(Theme.Radius), _palette.Surface, Focused ? _palette.Focus : _palette.Border, LogicalToDeviceUnits(1) * (Focused ? 2F : 1F));
+        Rectangle inner = Rectangle.Inflate(ClientRectangle, -LogicalToDeviceUnits(2), -LogicalToDeviceUnits(2));
+        g.SetClip(inner);
+        if (_document.IsEmpty && Placeholder.Length > 0 && !Focused)
+        {
+            TextRenderer.DrawText(g, Placeholder, base.Font, new Point(SidePadding, (Height - base.Font.Height) / 2), _palette.TextMuted, TextFormatFlags.NoPadding);
+        }
+
+        g.TranslateTransform(-_scroll, 0);
+        using var dotted = new Pen(_palette.TextMuted, Math.Max(1, LogicalToDeviceUnits(1))) { DashStyle = DashStyle.Dot };
+        foreach (RectangleF box in _frame.Placeholders)
+        {
+            g.DrawRectangle(dotted, box.X, box.Y, box.Width, box.Height);
+        }
+
+        using var bar = new SolidBrush(_palette.Text);
+        foreach (RectangleF line in _frame.Bars)
+        {
+            g.FillRectangle(bar, line);
+        }
+
+        foreach (Glyph glyph in _frame.Glyphs)
+        {
+            TextRenderer.DrawText(g, glyph.Text, glyph.Font, new Point((int)Math.Round(glyph.X), (int)Math.Round(glyph.Top)), _palette.Text, TextFormatFlags.NoPadding | TextFormatFlags.NoClipping | TextFormatFlags.PreserveGraphicsTranslateTransform | TextFormatFlags.PreserveGraphicsClipping);
+        }
+
+        if (Focused && _caretShown && _frame.Slots.FirstOrDefault(slot => slot.Row == _document.Caret.Row && slot.Index == _document.Caret.Index) is { Row: not null } caret)
+        {
+            g.FillRectangle(bar, caret.X, caret.Top, Math.Max(1.5F, LogicalToDeviceUnits(1) * 1.5F), caret.Bottom - caret.Top);
+        }
+    }
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new EditorAccessible(this);
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _blink.Dispose();
+            ClearFonts();
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private int SidePadding => LogicalToDeviceUnits(Theme.Space(3));
+
+    private float BaseSize => base.Font.SizeInPoints * DeviceDpi / 72F;
+
+    private void Edit(Action action)
+    {
+        action();
+        ShowCaret();
+    }
+
+    private void ShowCaret()
+    {
+        _caretShown = true;
+        ScrollToCaret();
+        Invalidate();
+    }
+
+    // Lays the formula out, grows the field to its height and keeps the caret in view.
+    private void Arrange()
+    {
+        float size = BaseSize;
+        RowBox root = Measure(_document.Root, size);
+        int verticalPadding = LogicalToDeviceUnits(Theme.Space(2));
+        int height = (int)Math.Ceiling(root.Ascent + root.Descent) + (2 * verticalPadding) + LogicalToDeviceUnits(4);
+        int wanted = Math.Max(MinimumSize.Height, height);
+        if (wanted != Height && Dock is DockStyle.Top or DockStyle.Bottom or DockStyle.None)
+        {
+            Height = wanted;
+        }
+
+        var frame = new Frame();
+        float baseline = ((Height - (root.Ascent + root.Descent)) / 2F) + root.Ascent;
+        root.Place(SidePadding, baseline, frame);
+        _frame = frame;
+        ScrollToCaret();
+        Invalidate();
+    }
+
+    private void ScrollToCaret()
+    {
+        if (_frame.Slots.FirstOrDefault(slot => slot.Row == _document.Caret.Row && slot.Index == _document.Caret.Index) is not { Row: not null } caret)
+        {
+            return;
+        }
+
+        float right = Width - SidePadding;
+        if (caret.X - _scroll > right)
+        {
+            _scroll = caret.X - right;
+        }
+        else if (caret.X - _scroll < SidePadding)
+        {
+            _scroll = Math.Max(0, caret.X - SidePadding);
+        }
+    }
+
+    private Font FontOf(float size, bool italic)
+    {
+        var key = ((int)Math.Round(size * 10), italic);
+        if (!_fonts.TryGetValue(key, out Font? font))
+        {
+            font = new Font("Cambria", Math.Max(6F, size), italic ? FontStyle.Italic : FontStyle.Regular, GraphicsUnit.Pixel);
+            _fonts[key] = font;
+        }
+
+        return font;
+    }
+
+    private void ClearFonts()
+    {
+        foreach (Font font in _fonts.Values)
+        {
+            font.Dispose();
+        }
+
+        _fonts.Clear();
+    }
+
+    // Measuring: every row and element becomes a box with its width, the height above the baseline and below it.
+    private RowBox Measure(EquationRow row, float size)
+    {
+        var box = new RowBox(row, size);
+        bool[] upright = UprightLetters(row);
+        for (int i = 0; i < row.Items.Count; i++)
+        {
+            box.Items.Add(row.Items[i] switch
+            {
+                EquationFraction fraction => MeasureFraction(fraction, size),
+                EquationPower power => MeasurePower(power, size),
+                EquationSymbol symbol => MeasureSymbol(row, i, symbol, size, upright[i]),
+                _ => throw new InvalidOperationException("Unknown element."),
+            });
+        }
+
+        box.Finish();
+        return box;
+    }
+
+    private Box MeasureFraction(EquationFraction fraction, float size)
+    {
+        float inner = Math.Max(9F, size * 0.9F);
+        return new FractionBox(Measure(fraction.Numerator, inner), Measure(fraction.Denominator, inner), size);
+    }
+
+    private Box MeasurePower(EquationPower power, float size) => new PowerBox(Measure(power.Exponent, Math.Max(8F, size * 0.68F)), size);
+
+    private GlyphBox MeasureSymbol(EquationRow row, int index, EquationSymbol symbol, float size, bool upright)
+    {
+        char c = symbol.Value;
+        bool unary = c is '-' or '+' && (index == 0 || row.Items[index - 1] is EquationSymbol { Value: '(' or '=' or ',' or ';' or '^' });
+        (string text, float before, float after) = c switch
+        {
+            '-' => ("−", unary ? 0 : 0.22F, unary ? 0.05F : 0.22F),
+            '+' => ("+", unary ? 0 : 0.22F, unary ? 0.05F : 0.22F),
+            '=' => ("=", 0.28F, 0.28F),
+            '*' => ("·", 0.1F, 0.1F),
+            '\'' => ("′", 0, 0.02F),
+            ',' or ';' => (c.ToString(), 0, 0.4F),
+            ' ' => ("", 0, 0.18F),
+            _ => (c.ToString(), 0, 0),
+        };
+        bool italic = char.IsLetter(c) && !upright && c is not ('e' or 'π');
+        Font font = FontOf(size, italic);
+        float width = TextRenderer.MeasureText(text, font, Size.Empty, TextFormatFlags.NoPadding).Width;
+        float ascent = font.FontFamily.GetCellAscent(font.Style) * font.Size / font.FontFamily.GetEmHeight(font.Style);
+        return new GlyphBox(text, font, width, size * before, size * after, ascent, size);
+    }
+
+    // Letters of sin, cos, sinh, cosh and exp stand upright, like on paper.
+    private static bool[] UprightLetters(EquationRow row)
+    {
+        var upright = new bool[row.Items.Count];
+        int i = 0;
+        while (i < row.Items.Count)
+        {
+            int start = i;
+            while (i < row.Items.Count && row.Items[i] is EquationSymbol { IsLetter: true })
+            {
+                i++;
+            }
+
+            if (i > start)
+            {
+                string word = string.Concat(row.Items.Skip(start).Take(i - start).Cast<EquationSymbol>().Select(s => s.Value));
+                foreach (string name in FunctionNames)
+                {
+                    for (int at = word.IndexOf(name, StringComparison.Ordinal); at >= 0; at = word.IndexOf(name, at + 1, StringComparison.Ordinal))
+                    {
+                        for (int k = 0; k < name.Length; k++)
+                        {
+                            upright[start + at + k] = true;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                i++;
+            }
+        }
+
+        return upright;
+    }
+
+    private readonly record struct Slot(EquationRow Row, int Index, float X, float Top, float Bottom, int Depth);
+
+    private readonly record struct Glyph(string Text, Font Font, float X, float Top);
+
+    private sealed class Frame
+    {
+        public List<Slot> Slots { get; } = [];
+
+        public List<Glyph> Glyphs { get; } = [];
+
+        public List<RectangleF> Bars { get; } = [];
+
+        public List<RectangleF> Placeholders { get; } = [];
+    }
+
+    private abstract class Box
+    {
+        public float Width { get; protected set; }
+
+        public float Ascent { get; protected set; }
+
+        public float Descent { get; protected set; }
+
+        public abstract void Place(float x, float baseline, Frame frame);
+    }
+
+    private sealed class GlyphBox : Box
+    {
+        private readonly string _text;
+        private readonly Font _font;
+        private readonly float _before;
+        private readonly float _fontAscent;
+
+        public GlyphBox(string text, Font font, float width, float before, float after, float fontAscent, float size)
+        {
+            _text = text;
+            _font = font;
+            _before = before;
+            _fontAscent = fontAscent;
+            Width = before + width + after;
+            Ascent = size * 0.74F;
+            Descent = size * 0.24F;
+        }
+
+        public override void Place(float x, float baseline, Frame frame) =>
+            frame.Glyphs.Add(new Glyph(_text, _font, x + _before, baseline - _fontAscent));
+    }
+
+    private sealed class RowBox(EquationRow row, float size) : Box
+    {
+        private bool _placeholder;
+
+        public List<Box> Items { get; } = [];
+
+        public void Finish()
+        {
+            if (Items.Count == 0)
+            {
+                // An empty place: a dotted square (the whole equation shows the hint instead).
+                _placeholder = row.Owner is not null;
+                Width = _placeholder ? size * 0.62F : size * 0.1F;
+                Ascent = size * 0.74F;
+                Descent = size * 0.16F;
+                return;
+            }
+
+            Width = Items.Sum(item => item.Width);
+            Ascent = Math.Max(size * 0.74F, Items.Max(item => item.Ascent));
+            Descent = Math.Max(size * 0.24F, Items.Max(item => item.Descent));
+        }
+
+        public override void Place(float x, float baseline, Frame frame)
+        {
+            float top = baseline - (size * 0.82F);
+            float bottom = baseline + (size * 0.26F);
+            if (_placeholder)
+            {
+                frame.Placeholders.Add(new RectangleF(x + (size * 0.06F), baseline - (size * 0.7F), size * 0.5F, size * 0.82F));
+                frame.Slots.Add(new Slot(row, 0, x + (size * 0.12F), top, bottom, row.Depth));
+                return;
+            }
+
+            float position = x;
+            for (int i = 0; i < Items.Count; i++)
+            {
+                frame.Slots.Add(new Slot(row, i, position, top, bottom, row.Depth));
+                Items[i].Place(position, baseline, frame);
+                position += Items[i].Width;
+            }
+
+            frame.Slots.Add(new Slot(row, Items.Count, position, top, bottom, row.Depth));
+        }
+    }
+
+    private sealed class FractionBox : Box
+    {
+        private readonly RowBox _numerator;
+        private readonly RowBox _denominator;
+        private readonly float _axis;
+        private readonly float _gap;
+        private readonly float _thickness;
+        private readonly float _pad;
+
+        public FractionBox(RowBox numerator, RowBox denominator, float size)
+        {
+            _numerator = numerator;
+            _denominator = denominator;
+            _axis = size * 0.27F;
+            _gap = size * 0.1F;
+            _thickness = Math.Max(1F, size * 0.055F);
+            _pad = size * 0.12F;
+            Width = Math.Max(numerator.Width, denominator.Width) + (2 * _pad);
+            Ascent = _axis + _gap + numerator.Descent + numerator.Ascent;
+            Descent = -_axis + _gap + denominator.Ascent + denominator.Descent;
+        }
+
+        public override void Place(float x, float baseline, Frame frame)
+        {
+            float bar = baseline - _axis;
+            frame.Bars.Add(new RectangleF(x + (_pad * 0.5F), bar - (_thickness / 2), Width - _pad, _thickness));
+            _numerator.Place(x + ((Width - _numerator.Width) / 2), bar - _gap - _numerator.Descent, frame);
+            _denominator.Place(x + ((Width - _denominator.Width) / 2), bar + _gap + _denominator.Ascent, frame);
+        }
+    }
+
+    private sealed class PowerBox : Box
+    {
+        private readonly RowBox _exponent;
+        private readonly float _shift;
+
+        public PowerBox(RowBox exponent, float size)
+        {
+            _exponent = exponent;
+            _shift = size * 0.42F;
+            Width = exponent.Width + (size * 0.06F);
+            Ascent = _shift + exponent.Ascent;
+            Descent = Math.Max(0, exponent.Descent - _shift);
+        }
+
+        public override void Place(float x, float baseline, Frame frame) => _exponent.Place(x + 1, baseline - _shift, frame);
+    }
+
+    private sealed class EditorAccessible(EquationEditor owner) : ControlAccessibleObject(owner)
+    {
+        public override AccessibleRole Role => AccessibleRole.Text;
+
+        public override string? Value
+        {
+            get => owner.Text;
+            set => owner.Text = value ?? "";
+        }
+    }
+}

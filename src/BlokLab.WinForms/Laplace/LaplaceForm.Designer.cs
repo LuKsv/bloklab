@@ -50,7 +50,7 @@ namespace BlokLab.WinForms.Laplace
             tauButton = new System.Windows.Forms.Button();
             variablesLabel = new System.Windows.Forms.Label();
             equationLabel = new System.Windows.Forms.Label();
-            equationTextBox = new System.Windows.Forms.TextBox();
+            equationEditor = new BlokLab.WinForms.Formulas.EquationEditor();
             syntaxLabel = new System.Windows.Forms.Label();
             previewLabel = new System.Windows.Forms.Label();
             previewView = new BlokLab.WinForms.Formulas.MathView();
@@ -236,7 +236,7 @@ namespace BlokLab.WinForms.Laplace
             canvasArea.Controls.Add(previewView);
             canvasArea.Controls.Add(previewLabel);
             canvasArea.Controls.Add(syntaxLabel);
-            canvasArea.Controls.Add(equationTextBox);
+            canvasArea.Controls.Add(equationEditor);
             canvasArea.Controls.Add(toolboxPanel);
             canvasArea.Controls.Add(equationLabel);
             canvasArea.Padding = new System.Windows.Forms.Padding(12);
@@ -472,18 +472,19 @@ namespace BlokLab.WinForms.Laplace
             tauButton.UseVisualStyleBackColor = true;
             tauButton.Click += toolButton_Click;
             //
-            // equationTextBox
+            // equationEditor
             //
-            equationTextBox.AccessibleDescription = Ui.LaplaceSyntaxHint;
-            equationTextBox.AccessibleName = Ui.LaplaceEquationLabel;
-            equationTextBox.Dock = System.Windows.Forms.DockStyle.Top;
-            equationTextBox.Font = new System.Drawing.Font("Consolas", 14F);
-            equationTextBox.Name = "equationTextBox";
-            equationTextBox.PlaceholderText = Ui.LaplaceEquationPlaceholder;
-            equationTextBox.Size = new System.Drawing.Size(400, 30);
-            equationTextBox.TabIndex = 2;
-            equationTextBox.TextChanged += equationTextBox_TextChanged;
-            equationTextBox.KeyDown += field_KeyDown;
+            equationEditor.AccessibleDescription = Ui.LaplaceSyntaxHint;
+            equationEditor.AccessibleName = Ui.LaplaceEquationLabel;
+            equationEditor.Dock = System.Windows.Forms.DockStyle.Top;
+            equationEditor.Font = new System.Drawing.Font("Segoe UI", 16F);
+            equationEditor.MinimumSize = new System.Drawing.Size(0, 56);
+            equationEditor.Name = "equationEditor";
+            equationEditor.Placeholder = Ui.LaplaceEquationPlaceholder;
+            equationEditor.Size = new System.Drawing.Size(400, 56);
+            equationEditor.TabIndex = 2;
+            equationEditor.TextChanged += equationEditor_TextChanged;
+            equationEditor.KeyDown += field_KeyDown;
             //
             // syntaxLabel
             //
@@ -491,7 +492,7 @@ namespace BlokLab.WinForms.Laplace
             syntaxLabel.Dock = System.Windows.Forms.DockStyle.Top;
             syntaxLabel.Name = "syntaxLabel";
             syntaxLabel.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
-            syntaxLabel.Size = new System.Drawing.Size(400, 64);
+            syntaxLabel.Size = new System.Drawing.Size(400, 72);
             syntaxLabel.TabIndex = 2;
             syntaxLabel.Tag = "muted";
             syntaxLabel.Text = Ui.LaplaceSyntaxHint;
@@ -684,7 +685,7 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.Button tauButton;
         private System.Windows.Forms.Label variablesLabel;
         private System.Windows.Forms.Label equationLabel;
-        private System.Windows.Forms.TextBox equationTextBox;
+        private BlokLab.WinForms.Formulas.EquationEditor equationEditor;
         private System.Windows.Forms.Label syntaxLabel;
         private System.Windows.Forms.Label previewLabel;
         private BlokLab.WinForms.Formulas.MathView previewView;

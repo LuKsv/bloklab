@@ -178,16 +178,56 @@ public class LaplaceFormTests
     }
 
     [Fact]
-    public void TheFraction_TakesTheSelectedTextAsTheNumerator()
+    public void TheFractionButton_MakesABar_WithPlacesAboveAndBelow()
     {
         using LaplaceForm form = new(Theme.Light);
-        form.EquationText = "x' + x = 1";
-        form.EquationBox.Select(9, 1);
+        form.EquationText = "x' + x = ";
+        Button fraction = form.Tools.Single(tool => tool.Button.Text == Ui.LaplaceToolFraction).Button;
 
-        form.InsertTemplate("(▯)/(▯)");
+        form.UseTool(fraction);
+        form.EquationBox.Document.Type('1');
+        form.EquationBox.Document.MoveDown();
+        form.EquationBox.Document.Type('2');
 
-        Assert.Equal("x' + x = (1)/()", form.EquationText);
-        Assert.Equal(14, form.EquationBox.SelectionStart);
+        Assert.Equal("x' + x = (1)/(2)", form.EquationText);
+        Assert.True(form.Solve(), form.Problem);
+    }
+
+    [Fact]
+    public void TheExponentialButton_RaisesTheExponent()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "x' + x = ";
+
+        form.UseTool(form.Tools.Single(tool => tool.Button.Text == Ui.LaplaceToolExp).Button);
+        form.EquationBox.Document.Type('-');
+        form.EquationBox.Document.Type('t');
+
+        Assert.Equal("x' + x = e^(-t)", form.EquationText);
+    }
+
+    [Fact]
+    public void AnUnfilledFraction_AsksToFillTheDottedPlaces()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "x' + x = ";
+        form.UseTool(form.Tools.Single(tool => tool.Button.Text == Ui.LaplaceToolFraction).Button);
+
+        Assert.False(form.Solve());
+        Assert.Equal(Ui.LaplaceEmptyPlace, form.Problem);
+    }
+
+    [Theory]
+    [InlineData("dx/dt + 2x = 0, x(0) = 1")]
+    [InlineData("i' + R/L i = E/L, i(0) = 0")]
+    [InlineData("x' + x = e^(-2t)/2, x(0) = 0")]
+    public void SlashesInAPastedEquation_BecomeFractions_AndItStillSolves(string text)
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = text;
+
+        Assert.Contains(form.EquationBox.Document.Root.Items, node => node is BlokLab.Editing.Equations.EquationFraction);
+        Assert.True(form.Solve(), form.Problem);
     }
 
     [Fact]
@@ -195,7 +235,6 @@ public class LaplaceFormTests
     {
         using LaplaceForm form = new(Theme.Light);
         form.EquationText = "y' + y = 1";
-        form.EquationBox.Select(form.EquationText.Length, 0);
 
         string second = form.Tools.Single(tool => tool.Button.Text == Ui.LaplaceToolSecond).Template;
 

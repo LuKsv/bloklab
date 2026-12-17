@@ -1,0 +1,25 @@
+using System.Text;
+
+namespace BlokLab.Editing.Equations;
+
+/// <summary>An exponent raised after the element before it: <c>t²</c>, <c>e^(−2t)</c>, <c>ω²</c>.</summary>
+public sealed class EquationPower : EquationNode
+{
+    /// <summary>An empty exponent.</summary>
+    public EquationPower() => Exponent = new EquationRow(this);
+
+    /// <summary>The row of the exponent.</summary>
+    public EquationRow Exponent { get; }
+
+    /// <inheritdoc/>
+    public override IReadOnlyList<EquationRow> Rows => [Exponent];
+
+    /// <inheritdoc/>
+    public override void WriteText(StringBuilder text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        text.Append("^(");
+        Exponent.WriteText(text);
+        text.Append(')');
+    }
+}

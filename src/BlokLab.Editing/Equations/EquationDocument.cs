@@ -1,0 +1,467 @@
+using System.Text;
+
+namespace BlokLab.Editing.Equations;
+
+/// <summary>
+/// An equation edited like in the equation editor of Word: typed characters go into rows, <c>/</c> makes a fraction with
+/// a bar (what stands before it becomes the numerator), <c>^</c> makes a raised exponent, the arrows walk into and out of
+/// the numerator, the denominator and the exponent. The text for the parser comes from <see cref="ToText"/>
+/// (<c>(a)/(b)</c>, <c>^(n)</c>); <see cref="Load"/> reads such a text back (exponents are raised again, <c>a/b</c> gets its bar).
+/// </summary>
+public sealed class EquationDocument
+{
+    /// <summary>An empty equation with the caret at its start.</summary>
+    public EquationDocument()
+    {
+        Root = new EquationRow(null);
+        Caret = new EquationCaret(Root, 0);
+    }
+
+    /// <summary>Raised after every change of the content (not after a move of the caret).</summary>
+    public event EventHandler? Changed;
+
+    /// <summary>The whole equation.</summary>
+    public EquationRow Root { get; }
+
+    /// <summary>The cursor.</summary>
+    public EquationCaret Caret { get; private set; }
+
+    /// <summary>True when nothing is typed.</summary>
+    public bool IsEmpty => Root.Items.Count == 0;
+
+    /// <summary>True when a numerator, a denominator or an exponent is still empty (a dotted square on the screen).</summary>
+    public bool HasEmptyPlace => AllRows().Any(row => row.Owner is not null && row.Items.Count == 0);
+
+    /// <summary>The equation in the notation of the parser (docs/DSL.md §10).</summary>
+    public string ToText()
+    {
+        var text = new StringBuilder();
+        Root.WriteText(text);
+        return text.ToString();
+    }
+
+    /// <summary>Replaces the content by <paramref name="text"/>; the caret goes to the end.</summary>
+    public void Load(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        Root.Clear();
+        Caret = new EquationCaret(Root, 0);
+        Read(text, Root, 0);
+        Caret = new EquationCaret(Root, Root.Items.Count);
+        OnChanged();
+    }
+
+    /// <summary>Puts the caret at <paramref name="caret"/> (a place in a row of this equation).</summary>
+    public void MoveTo(EquationCaret caret)
+    {
+        ArgumentNullException.ThrowIfNull(caret.Row);
+        Caret = caret with { Index = Math.Clamp(caret.Index, 0, caret.Row.Items.Count) };
+    }
+
+    /// <summary>Types one character: <c>/</c> makes a fraction, <c>^</c> an exponent, anything else (also a space, which separates names such as <c>K 1(t)</c>) is inserted.</summary>
+    public void Type(char character)
+    {
+        switch (character)
+        {
+            case '/':
+                MakeFraction(takeOperand: true);
+                break;
+            case '^':
+                InsertPower();
+                break;
+            case '\t' or '\r' or '\n':
+                break;
+            default:
+                InsertSymbol(character);
+                OnChanged();
+                break;
+        }
+    }
+
+    /// <summary>Types a text (pasted or from a button): <c>a/b</c> becomes a fraction with a bar, <c>^</c> raises the exponent.</summary>
+    public void TypeText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        Caret = Caret with { Index = Read(text, Caret.Row, Caret.Index) };
+        OnChanged();
+    }
+
+    /// <summary>
+    /// Inserts a template of the toolbox: the characters, with the caret where <paramref name="slot"/> stands
+    /// (e.g. <c>sin(▯)</c> puts the caret between the parentheses).
+    /// </summary>
+    public void InsertTemplate(string template, char slot)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        int place = template.IndexOf(slot, StringComparison.Ordinal);
+        string before = place < 0 ? template : template[..place];
+        string after = place < 0 ? "" : template[(place + 1)..].Replace(slot.ToString(), "", StringComparison.Ordinal);
+        TypeText(before);
+        EquationCaret caret = Caret;
+        TypeText(after);
+        Caret = caret;
+    }
+
+    /// <summary>An empty fraction at the caret; the caret goes into the numerator (the button „a/b”).</summary>
+    public void InsertFraction() => MakeFraction(takeOperand: false);
+
+    /// <summary>An empty exponent at the caret; the caret goes into it.</summary>
+    public void InsertPower()
+    {
+        var power = new EquationPower();
+        Caret.Row.Insert(Caret.Index, power);
+        Caret = new EquationCaret(power.Exponent, 0);
+        OnChanged();
+    }
+
+    /// <summary>The arrow right: over a character, into a fraction or an exponent, out at the end of a place.</summary>
+    public void MoveRight()
+    {
+        (EquationRow row, int index) = Caret;
+        if (index < row.Items.Count)
+        {
+            EquationNode next = row.Items[index];
+            Caret = next.Rows.Count > 0 ? new EquationCaret(next.Rows[0], 0) : Caret with { Index = index + 1 };
+            return;
+        }
+
+        if (row.Owner is not { Parent: { } parent } owner)
+        {
+            return;
+        }
+
+        int place = IndexOfRow(owner, row);
+        Caret = place + 1 < owner.Rows.Count
+            ? new EquationCaret(owner.Rows[place + 1], 0)
+            : new EquationCaret(parent, parent.IndexOf(owner) + 1);
+    }
+
+    /// <summary>The arrow left: the mirror of <see cref="MoveRight"/>.</summary>
+    public void MoveLeft()
+    {
+        (EquationRow row, int index) = Caret;
+        if (index > 0)
+        {
+            EquationNode previous = row.Items[index - 1];
+            Caret = previous.Rows.Count > 0
+                ? new EquationCaret(previous.Rows[^1], previous.Rows[^1].Items.Count)
+                : Caret with { Index = index - 1 };
+            return;
+        }
+
+        if (row.Owner is not { Parent: { } parent } owner)
+        {
+            return;
+        }
+
+        int place = IndexOfRow(owner, row);
+        Caret = place > 0
+            ? new EquationCaret(owner.Rows[place - 1], owner.Rows[place - 1].Items.Count)
+            : new EquationCaret(parent, parent.IndexOf(owner));
+    }
+
+    /// <summary>The arrow up: from a denominator to its numerator.</summary>
+    public void MoveUp() => MoveVertically(fromDenominator: true);
+
+    /// <summary>The arrow down: from a numerator to its denominator.</summary>
+    public void MoveDown() => MoveVertically(fromDenominator: false);
+
+    /// <summary>Home: the start of the current row.</summary>
+    public void MoveHome() => Caret = Caret with { Index = 0 };
+
+    /// <summary>End: the end of the current row.</summary>
+    public void MoveEnd() => Caret = Caret with { Index = Caret.Row.Items.Count };
+
+    /// <summary>
+    /// Backspace: deletes the character before the caret; an empty fraction or exponent before it is deleted, a filled one
+    /// is entered. At the start of a place the caret goes back (an empty fraction or exponent is deleted).
+    /// </summary>
+    public void Backspace()
+    {
+        (EquationRow row, int index) = Caret;
+        if (index > 0)
+        {
+            EquationNode previous = row.Items[index - 1];
+            if (previous.Rows.Count > 0 && !previous.IsEmpty)
+            {
+                MoveLeft();
+                return;
+            }
+
+            row.RemoveAt(index - 1);
+            Caret = Caret with { Index = index - 1 };
+            OnChanged();
+            return;
+        }
+
+        LeaveEmptyOrMove(MoveLeft);
+    }
+
+    /// <summary>Delete: the mirror of <see cref="Backspace"/> for the element after the caret.</summary>
+    public void Delete()
+    {
+        (EquationRow row, int index) = Caret;
+        if (index < row.Items.Count)
+        {
+            EquationNode next = row.Items[index];
+            if (next.Rows.Count > 0 && !next.IsEmpty)
+            {
+                MoveRight();
+                return;
+            }
+
+            row.RemoveAt(index);
+            OnChanged();
+            return;
+        }
+
+        LeaveEmptyOrMove(MoveRight);
+    }
+
+    /// <summary>Every place of the caret in the equation, row by row (for drawing and for clicks).</summary>
+    public IEnumerable<EquationRow> AllRows()
+    {
+        var stack = new Stack<EquationRow>();
+        stack.Push(Root);
+        while (stack.Count > 0)
+        {
+            EquationRow row = stack.Pop();
+            yield return row;
+            foreach (EquationNode node in row.Items.Reverse())
+            {
+                foreach (EquationRow inner in node.Rows.Reverse())
+                {
+                    stack.Push(inner);
+                }
+            }
+        }
+    }
+
+    private void InsertSymbol(char character)
+    {
+        Caret.Row.Insert(Caret.Index, new EquationSymbol(character));
+        Caret = Caret with { Index = Caret.Index + 1 };
+    }
+
+    // „/” after 2x or after (a + b) takes it as the numerator (without the outer parentheses) and puts the caret below.
+    private void MakeFraction(bool takeOperand)
+    {
+        (EquationRow row, int index) = Caret;
+        EquationFraction fraction = Wrap(row, takeOperand ? OperandStart(row, index) : index, index);
+        Caret = new EquationCaret(fraction.Numerator.Items.Count > 0 ? fraction.Denominator : fraction.Numerator, 0);
+        OnChanged();
+    }
+
+    // Moves row[start..end) into the numerator of a new fraction at start (outer parentheses dropped).
+    private static EquationFraction Wrap(EquationRow row, int start, int end)
+    {
+        var fraction = new EquationFraction();
+        var taken = new List<EquationNode>();
+        for (int i = start; i < end; i++)
+        {
+            taken.Add(row.RemoveAt(start));
+        }
+
+        if (taken is [EquationSymbol { Value: '(' }, .., EquationSymbol { Value: ')' }])
+        {
+            taken = taken[1..^1];
+        }
+
+        foreach (EquationNode node in taken)
+        {
+            fraction.Numerator.Insert(fraction.Numerator.Items.Count, node);
+        }
+
+        row.Insert(start, fraction);
+        return fraction;
+    }
+
+    // Where the operand before the caret starts: a group in parentheses, or a run of letters, digits, primes and exponents.
+    private static int OperandStart(EquationRow row, int index)
+    {
+        if (index > 0 && row.Items[index - 1] is EquationSymbol { Value: ')' })
+        {
+            int depth = 0;
+            for (int i = index - 1; i >= 0; i--)
+            {
+                if (row.Items[i] is EquationSymbol { Value: ')' })
+                {
+                    depth++;
+                }
+                else if (row.Items[i] is EquationSymbol { Value: '(' } && --depth == 0)
+                {
+                    return i;
+                }
+            }
+
+            return index;
+        }
+
+        int start = index;
+        while (start > 0 && IsOperandPart(row.Items[start - 1]))
+        {
+            start--;
+        }
+
+        return start;
+    }
+
+    private static bool IsOperandPart(EquationNode node) => node switch
+    {
+        EquationPower or EquationFraction => true,
+        EquationSymbol symbol => char.IsLetterOrDigit(symbol.Value) || symbol.Value is '\'' or '.' or '_' or '½' or '⅓' or '¼',
+        _ => false,
+    };
+
+    private void MoveVertically(bool fromDenominator)
+    {
+        for (EquationRow? row = Caret.Row; row?.Owner is { } owner; row = owner.Parent)
+        {
+            if (owner is EquationFraction fraction && row == (fromDenominator ? fraction.Denominator : fraction.Numerator))
+            {
+                EquationRow target = fromDenominator ? fraction.Numerator : fraction.Denominator;
+                Caret = new EquationCaret(target, Math.Min(Caret.Row == row ? Caret.Index : target.Items.Count, target.Items.Count));
+                return;
+            }
+        }
+    }
+
+    private void LeaveEmptyOrMove(Action move)
+    {
+        if (Caret.Row.Owner is { Parent: { } parent } owner && owner.IsEmpty)
+        {
+            int position = parent.IndexOf(owner);
+            parent.RemoveAt(position);
+            Caret = new EquationCaret(parent, position);
+            OnChanged();
+            return;
+        }
+
+        move();
+    }
+
+    private static int IndexOfRow(EquationNode owner, EquationRow row)
+    {
+        for (int i = 0; i < owner.Rows.Count; i++)
+        {
+            if (owner.Rows[i] == row)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    // Reads text into row from index: „^(…)” and „^2” become raised exponents; returns the index after the insert.
+    private static int Read(string text, EquationRow row, int index)
+    {
+        int i = 0;
+        while (i < text.Length)
+        {
+            char c = text[i];
+            if (c == '^' || (c == '*' && i + 1 < text.Length && text[i + 1] == '*'))
+            {
+                i += c == '^' ? 1 : 2;
+                var power = new EquationPower();
+                string exponent = ReadExponent(text, ref i);
+                Read(exponent, power.Exponent, 0);
+                row.Insert(index++, power);
+                continue;
+            }
+
+            if (c == '/')
+            {
+                // a/b, (a + b)/(c + d), 1/s^2: the operands around the slash become the numerator and the denominator.
+                i++;
+                EquationFraction fraction = Wrap(row, OperandStart(row, index), index);
+                index = row.IndexOf(fraction) + 1;
+                Read(ReadDenominator(text, ref i), fraction.Denominator, 0);
+                continue;
+            }
+
+            if (c is not ('\t' or '\r' or '\n'))
+            {
+                row.Insert(index++, new EquationSymbol(c));
+            }
+
+            i++;
+        }
+
+        return index;
+    }
+
+    // After „/”: a group in parentheses (without them), or a run of letters, digits and primes with its exponent.
+    private static string ReadDenominator(string text, ref int i)
+    {
+        if (i < text.Length && text[i] == '(')
+        {
+            return ReadExponent(text, ref i);
+        }
+
+        int start = i;
+        while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] is '\'' or '.' or '_'))
+        {
+            i++;
+        }
+
+        if (i > start && i < text.Length && text[i] == '^')
+        {
+            i++;
+            ReadExponent(text, ref i);
+        }
+
+        return text[start..i];
+    }
+
+    // After „^”: a group in parentheses (without them), or an optional sign with digits, or one letter.
+    private static string ReadExponent(string text, ref int i)
+    {
+        if (i < text.Length && text[i] == '(')
+        {
+            int depth = 0;
+            for (int j = i; j < text.Length; j++)
+            {
+                depth += text[j] switch { '(' => 1, ')' => -1, _ => 0 };
+                if (depth == 0)
+                {
+                    string inner = text[(i + 1)..j];
+                    i = j + 1;
+                    return inner;
+                }
+            }
+
+            string rest = text[(i + 1)..];
+            i = text.Length;
+            return rest;
+        }
+
+        int start = i;
+        if (i < text.Length && text[i] is '-' or '−' or '+')
+        {
+            i++;
+        }
+
+        if (i < text.Length && char.IsLetter(text[i]))
+        {
+            i++;
+        }
+        else
+        {
+            while (i < text.Length && char.IsAsciiDigit(text[i]))
+            {
+                i++;
+            }
+
+            // e^-2t: the short exponent of e includes the time.
+            if (i > start && i < text.Length && text[i] == 't' && start > 1 && text[start - 2] == 'e')
+            {
+                i++;
+            }
+        }
+
+        return text[start..i];
+    }
+
+    private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
+}

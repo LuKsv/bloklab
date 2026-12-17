@@ -5,6 +5,7 @@ using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
 using BlokLab.Engine.Laplace.Equations;
 using BlokLab.WinForms.Controls;
+using BlokLab.WinForms.Formulas;
 using BlokLab.WinForms.Solving;
 using BlokLab.WinForms.Theming;
 
@@ -44,7 +45,7 @@ public partial class LaplaceForm : SectionShell
         Icon = AppIcon.Load();
         previewView.Visible = false;
         ApplyTheme();
-        ActiveControl = equationTextBox;
+        ActiveControl = equationEditor;
     }
 
     /// <summary>The examples of the menu „Przykłady”: the item and the task it puts into the window.</summary>
@@ -86,25 +87,6 @@ public partial class LaplaceForm : SectionShell
     [Browsable(false)]
     public string Variables { get; private set; } = "";
 
-    /// <summary>
-    /// Puts <paramref name="template"/> in place of the selection: the selected text goes into the first <see cref="Slot"/>,
-    /// the cursor to the next free one (or after the insert), e.g. a fraction around the selected numerator.
-    /// </summary>
-    public void InsertTemplate(string template)
-    {
-        ArgumentNullException.ThrowIfNull(template);
-        string selected = equationTextBox.SelectedText;
-        int start = equationTextBox.SelectionStart;
-        int first = template.IndexOf(Slot, StringComparison.Ordinal);
-        string text = selected.Length > 0 && first >= 0 ? template[..first] + selected + template[(first + 1)..] : template;
-        int caret = text.IndexOf(Slot, StringComparison.Ordinal);
-        text = text.Replace(Slot.ToString(), "", StringComparison.Ordinal);
-        equationTextBox.SelectedText = text;
-        equationTextBox.Focus();
-        equationTextBox.SelectionStart = start + (caret >= 0 ? caret : text.Length);
-        equationTextBox.SelectionLength = 0;
-    }
-
     /// <summary>The colours of the window.</summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -113,11 +95,11 @@ public partial class LaplaceForm : SectionShell
     /// <summary>The equation as typed.</summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string EquationText { get => equationTextBox.Text; set => equationTextBox.Text = value; }
+    public string EquationText { get => equationEditor.Text; set => equationEditor.Text = value; }
 
-    /// <summary>The box of the equation.</summary>
+    /// <summary>The field of the equation (drawn like on paper, with fractions and exponents).</summary>
     [Browsable(false)]
-    public TextBox EquationBox => equationTextBox;
+    public EquationEditor EquationBox => equationEditor;
 
     /// <summary>The fields of the initial conditions x(0⁺), x′(0⁺), … (as many as the order of the equation).</summary>
     [Browsable(false)]
@@ -143,12 +125,37 @@ public partial class LaplaceForm : SectionShell
         _ => control.Text,
     }).Where(text => !string.IsNullOrEmpty(text));
 
+    /// <summary>What a button of the toolbox does: a fraction with the bar, a raised exponent, or characters with the caret at <see cref="Slot"/>.</summary>
+    public void UseTool(Button button)
+    {
+        ArgumentNullException.ThrowIfNull(button);
+        if (button == fractionButton)
+        {
+            equationEditor.InsertFraction();
+        }
+        else if (button == powerButton)
+        {
+            equationEditor.InsertPower();
+        }
+        else if (button == expButton)
+        {
+            equationEditor.InsertTemplate("e", Slot);
+            equationEditor.InsertPower();
+        }
+        else if (Tools.FirstOrDefault(tool => tool.Button == button).Template is { } template)
+        {
+            equationEditor.InsertTemplate(template, Slot);
+        }
+
+        equationEditor.Focus();
+    }
+
     /// <summary>Puts <paramref name="task"/> (equation with conditions after commas) into the window and solves it.</summary>
     /// <returns>True when it was solved.</returns>
     public bool ShowExample(string task)
     {
         ArgumentNullException.ThrowIfNull(task);
-        equationTextBox.Text = task;
+        equationEditor.Text = task;
         return Solve();
     }
 
@@ -156,7 +163,13 @@ public partial class LaplaceForm : SectionShell
     /// <returns>True when the equation was solved.</returns>
     public bool Solve()
     {
-        if (!OdeParser.TryParse(equationTextBox.Text, out OdeTask? task, out ParseError? error))
+        if (equationEditor.Document.HasEmptyPlace)
+        {
+            ShowProblem(Ui.LaplaceEmptyPlace);
+            return false;
+        }
+
+        if (!OdeParser.TryParse(equationEditor.Text, out OdeTask? task, out ParseError? error))
         {
             ShowProblem(error.Message);
             return false;
@@ -225,9 +238,9 @@ public partial class LaplaceForm : SectionShell
     }
 
     // The preview and the fields of the conditions follow the equation as it is typed.
-    private void equationTextBox_TextChanged(object? sender, EventArgs e)
+    private void equationEditor_TextChanged(object? sender, EventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(equationTextBox.Text))
+        if (string.IsNullOrWhiteSpace(equationEditor.Text))
         {
             _task = null;
             previewView.Visible = false;
@@ -239,7 +252,13 @@ public partial class LaplaceForm : SectionShell
             return;
         }
 
-        if (OdeParser.TryParse(equationTextBox.Text, out OdeTask? task, out ParseError? error))
+        if (equationEditor.Document.HasEmptyPlace)
+        {
+            previewView.Visible = false;
+            variablesLabel.Visible = false;
+            ShowProblem(Ui.LaplaceEmptyPlace);
+        }
+        else if (OdeParser.TryParse(equationEditor.Text, out OdeTask? task, out ParseError? error))
         {
             HideProblem();
             ShowPreview(task.Equation.ToMathNode());
@@ -262,10 +281,10 @@ public partial class LaplaceForm : SectionShell
             e.SuppressKeyPress = true;
             Solve();
         }
-        else if (e.KeyCode == Keys.Escape && sender != equationTextBox)
+        else if (e.KeyCode == Keys.Escape && sender != equationEditor)
         {
             e.Handled = true;
-            equationTextBox.Focus();
+            equationEditor.Focus();
         }
     }
 
@@ -284,12 +303,9 @@ public partial class LaplaceForm : SectionShell
 
     private void toolButton_Click(object? sender, EventArgs e)
     {
-        foreach ((Button button, string template) in Tools)
+        if (sender is Button button)
         {
-            if (ReferenceEquals(button, sender))
-            {
-                InsertTemplate(template);
-            }
+            UseTool(button);
         }
     }
 
@@ -312,8 +328,8 @@ public partial class LaplaceForm : SectionShell
 
     private void clearMenuItem_Click(object? sender, EventArgs e)
     {
-        equationTextBox.Clear();
-        equationTextBox.Focus();
+        equationEditor.Text = "";
+        equationEditor.Focus();
     }
 
     private void aboutMenuItem_Click(object? sender, EventArgs e) => MessageBox.Show(this, Ui.LaplaceAboutText, Ui.SectionLaplace);
@@ -368,7 +384,7 @@ public partial class LaplaceForm : SectionShell
                     AutoSize = false,
                     Bounds = new Rectangle(0, 0, LogicalToDeviceUnits(100), LogicalToDeviceUnits(32)),
                     TextAlign = ContentAlignment.MiddleRight,
-                    Font = new Font(Theme.MathFontFamily, 12F),
+                    Font = new Font("Segoe UI", 12F),
                 };
                 var box = new TextBox
                 {
@@ -377,7 +393,7 @@ public partial class LaplaceForm : SectionShell
                     PlaceholderText = "0",
                     Location = new Point(LogicalToDeviceUnits(106), LogicalToDeviceUnits(2)),
                     Width = LogicalToDeviceUnits(120),
-                    Font = equationTextBox.Font,
+                    Font = new Font("Segoe UI", 12F),
                 };
                 box.KeyDown += field_KeyDown;
                 var row = new Panel { AccessibleName = name, Size = new Size(LogicalToDeviceUnits(240), LogicalToDeviceUnits(36)), Margin = new Padding(0, 2, 0, 2) };
