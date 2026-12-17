@@ -74,4 +74,32 @@ public class OdeParserTests
 
         Assert.Contains("do 20", error.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Order8_IsSolved_Quickly()
+    {
+        // (s + 1)⁸ X(s) = 1/s: eight equal poles and one more, the hardest task of the highest allowed order.
+        const string Text = "x'''''''' + 8x''''''' + 28x'''''' + 56x''''' + 70x'''' + 56x''' + 28x'' + 8x' + x = 1";
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+
+        Assert.True(OdeParser.TryParse(Text, out OdeTask? task, out ParseError? error), error?.Message);
+        Assert.Equal(8, task.Equation.Order);
+        Assert.True(OdeSolver.TrySolve(task.Equation, task.ConditionsOrZero(), out OdeSolution? solution, out string? message), message);
+
+        Assert.Empty(solution.Solution.Warnings);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(1), $"Order 8 took {clock.Elapsed}.");
+    }
+
+    [Theory]
+    [InlineData("x''''''''' + x = 0", 0)]
+    [InlineData("x' + x''''''''''''''''''''''' = 0", 5)]
+    [InlineData("d9x/dt9 + x = 0", 0)]
+    public void AnOrderAbove8_IsRefused(string text, int position)
+    {
+        Assert.False(OdeParser.TryParse(text, out _, out ParseError? error));
+
+        Assert.StartsWith("Program rozwiązuje równania do rzędu 8", error.Message, StringComparison.Ordinal);
+        Assert.Contains("primów", error.Message, StringComparison.Ordinal);
+        Assert.Equal(position, error.Position);
+    }
 }

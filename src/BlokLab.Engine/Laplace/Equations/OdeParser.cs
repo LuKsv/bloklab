@@ -11,7 +11,7 @@ namespace BlokLab.Engine.Laplace.Equations;
 /// <summary>
 /// Reads a linear differential equation with constant coefficients typed like on paper (D24, docs/DSL.md §10):
 /// <c>x'' + 4x' + 13x = 0, x(0) = 1, x'(0) = 0</c>, <c>3x' + e^(-t) + x = 4</c>, <c>½(z' + z) = e^(-t)</c>,
-/// <c>d2y/dt2 + 2dy/dt + y = sin 2t</c>. The order is any; the right side may hold constants, tⁿ, e^(at), sin ωt, cos ωt,
+/// <c>d2y/dt2 + 2dy/dt + y = sin 2t</c>. The order is at most <see cref="MaxOrder"/>; the right side may hold constants, tⁿ, e^(at), sin ωt, cos ωt,
 /// sinh, cosh, 1(t) and their products that are in the table. Initial conditions may follow after a comma, a semicolon or a new line.
 /// The unknown function is the letter marked as a function: with primes (<c>x'</c>), with <c>(t)</c> or in <c>dx/dt</c>;
 /// every other letter is a constant parameter (<c>L i' + R i = E</c>, <c>x'' + ω²x = 0, x(0) = A</c>).
@@ -23,6 +23,9 @@ namespace BlokLab.Engine.Laplace.Equations;
 public static class OdeParser
 {
     private const int MaxExponent = 20;
+
+    /// <summary>The highest order of an equation the program solves (docs/DSL.md §10).</summary>
+    public const int MaxOrder = 8;
 
     private static readonly RationalFunction MinusOne = ParamValue.Of(new BigRational(-1));
 
@@ -598,6 +601,11 @@ public static class OdeParser
             {
                 order = prime.Order;
                 _index++;
+            }
+
+            if (order > MaxOrder)
+            {
+                throw new SyntaxException(token.Position, $"Program rozwiązuje równania do rzędu {MaxOrder}, a tu jest pochodna rzędu {order}. Sprawdź liczbę primów.");
             }
 
             if (Current is { Kind: TaskTokenKind.LeftParenthesis })

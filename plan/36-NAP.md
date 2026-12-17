@@ -29,7 +29,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: nagłówek mówi „Zgodne metody: warunki początkowe, podstawienie do równania”, ale krok „Sprawdzenie” pokazuje tylko warunki początkowe. Dopisz w kroku 8 podstawienie wyniku do równania (pochodne, lewa strona po uproszczeniu = prawa strona), jak na zajęciach; nagłówek popraw na „Sprawdzone: warunki początkowe i podstawienie do równania” (bez dziwnego „ℒ{x(t)} = X(s)” na końcu).
   Gotowe, gdy: test (dla 5 przykładów z menu krok sprawdzenia zawiera linię lewej strony równą prawej); wzorce tekstów zatwierdzone przez użytkownika, jeśli się zmieniają.
 
-- [ ] **NAP-007** Limit rzędu równania — M14
+- [x] **NAP-007** Limit rzędu równania — M14
   Zrób: `x'''''''''''''''''''''' + x = 0` (rząd 23) jest przyjmowane, okno robi 23 pola warunków, a silnik może liczyć bardzo długo. Ustal limit (np. rząd 8) w `OdeParser` z komunikatem „Program rozwiązuje równania do rzędu 8. Sprawdź liczbę primów.”; zapisz limit w docs/DSL.md §10.
   Gotowe, gdy: testy (rząd 8 przechodzi, rząd 9 komunikat); test wydajności rzędu 8 < 1 s.
 

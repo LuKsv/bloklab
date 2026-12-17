@@ -145,9 +145,10 @@ Zadanie wpisuje się „jak na kartce”. Poniższa tabela jest źródłem prawd
 
 Zasady:
 - Zmienna czasu to `t`, zmienna transformaty to `s` (inna zmienna: komunikat po polsku z poprawką).
-- Niewiadoma funkcja jest oznaczona: pochodną (`x'`), zapisem `x(t)` albo w `dx/dt`; ta sama litera bez znaków też jest niewiadomą. Każda inna litera (`A`, `R`, `L`, `ω`, `x_0`) to stały parametr: zostaje w wyniku, a program zakłada, że wyrażenia, przez które dzieli, nie są zerem. Dwie różne oznaczone litery to błąd („jedna niewiadoma”).
+- Niewiadoma funkcja jest oznaczona: pochodną (`x'`), zapisem `x(t)` albo w `dx/dt`; ta sama litera bez znaków też jest niewiadomą. Każda inna litera (`A`, `R`, `L`, `ω`, `x_0`) to stały parametr: zostaje w wyniku, a program wypisuje w kroku „Dane”, czego nie może być (np. „Zakładamy: a ≠ b, L ≠ 0”). Dwie różne oznaczone litery to błąd („jedna niewiadoma”).
 - Spacje są dowolne; `^` i `**` znaczą potęgę; `−` i `-` są tym samym minusem.
 - Potęga potęgi łączy się od prawej, jak na kartce: `e^t^2` = e^(t²) (a nie (e^t)² = e^(2t)), `2^3^2` = 2⁹. Warunki początkowe podaje się tylko w t = 0 (`x(0)`, `x(0+)`, `x(0⁺)`, `x(0-)`); inny punkt, np. `x(1) = 2`, daje komunikat zamiast cichego przyjęcia t = 0.
 - Pochodna w `'` i w zapisie Leibniza to ta sama pochodna; mieszanie obu w jednym równaniu jest dozwolone.
+- Równanie różniczkowe ma rząd najwyżej 8 (`OdeParser.MaxOrder`); pochodna wyższego rzędu daje komunikat „Program rozwiązuje równania do rzędu 8 … Sprawdź liczbę primów.”.
 - `*` między liczbą lub zmienną a nawiasem to mnożenie; `*` między dwiema nazwami funkcji czasu to splot.
 - Zapis niejednoznaczny (np. `2t^2e^-t` bez nawiasów w wykładniku) program czyta zgodnie z zasadą „najwęższy argument” i pokazuje, jak go zrozumiał (np. „e^(−t)”), zamiast zgadywać.
