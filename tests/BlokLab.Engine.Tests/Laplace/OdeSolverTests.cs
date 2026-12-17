@@ -181,6 +181,23 @@ public sealed class OdeSolverTests
         Assert.Contains("Parametry E, L, R są stałymi", text, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("L i' + R i = E, i(0) = 0", "Zakładamy: L ≠ 0, R ≠ 0.")]
+    [InlineData("x' + a x = e^(-b t), x(0) = 0", "Zakładamy: a ≠ b.")]
+    [InlineData("x'' + ω^2 x = 0, x(0) = A", "Zakładamy: ω ≠ 0.")]
+    [InlineData("y' + y/τ = K/τ, y(0) = 0", "Zakładamy: τ ≠ 0.")]
+    public void TheAssumptions_AreWrittenOutOneByOne(string text, string sentence)
+    {
+        string given = SolutionTextWriter.Write(Solve(text).Solution).Split("2. ")[0];
+
+        Assert.Contains(sentence, given, StringComparison.Ordinal);
+        Assert.DoesNotContain("przez które dzielimy", given, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ANumericTask_HasNoAssumptions() =>
+        Assert.DoesNotContain("Zakładamy", SolutionTextWriter.Write(Solve("x'' + 3x' + 2x = 1, x(0) = 1, x'(0) = 0").Solution), StringComparison.Ordinal);
+
     [Fact]
     public void TheOscillator_GivesACosine()
     {

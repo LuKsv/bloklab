@@ -71,9 +71,18 @@ public static class OdeSolver
         }
 
         ImmutableArray<ParamTimeTerm> result = TimeCalculus.Combine(parts.SelectMany(p => p.Original));
+        IReadOnlyList<MathNode> assumptions = ParamAssumptions.Of(
+            [ode.Coefficients[^1], constant, .. factors.Where(f => f.Factor.IsQuadratic).Select(f => f.Factor.Omega), .. Separations(factors)],
+            [
+                .. ode.Coefficients, .. conditions,
+                .. factors.SelectMany(f => new[] { f.Factor.Pole, f.Factor.Omega }),
+                .. fractions.SelectMany(f => f.Numerator.Ascending),
+                .. parts.SelectMany(p => p.Original).SelectMany(t => new[] { t.Coefficient, t.Rate, t.Frequency }),
+                .. result.SelectMany(t => new[] { t.Coefficient, t.Rate, t.Frequency }),
+            ]);
         var steps = new List<SolutionStep>
         {
-            context.GivenStep(1),
+            context.GivenStep(1, assumptions),
             context.ElementsStep(2),
             context.EquationInSStep(3),
             context.TransformStep(4, transform, numerator, constant, factors),
@@ -94,6 +103,26 @@ public static class OdeSolver
             result);
         error = null;
         return true;
+    }
+
+    // Different factors must stay different: two real poles must not meet (a ≠ b), two pairs with one σ must not have one ω.
+    private static IEnumerable<RationalFunction> Separations(List<(ParamFactor Factor, int Power)> factors)
+    {
+        for (int i = 0; i < factors.Count; i++)
+        {
+            for (int j = i + 1; j < factors.Count; j++)
+            {
+                (ParamFactor a, ParamFactor b) = (factors[i].Factor, factors[j].Factor);
+                if (!a.IsQuadratic && !b.IsQuadratic)
+                {
+                    yield return a.Pole - b.Pole;
+                }
+                else if (a.IsQuadratic && b.IsQuadratic && a.Pole == b.Pole)
+                {
+                    yield return a.Omega - b.Omega;
+                }
+            }
+        }
     }
 
     // A/(s − p)ᵏ → A/(k − 1)! · tᵏ⁻¹e^(pt); (Bs + C)/((s − σ)² + ω²) → B e^(σt) cos ωt + (C + Bσ)/ω · e^(σt) sin ωt.
@@ -166,7 +195,7 @@ public static class OdeSolver
             return right / Characteristic().ToRational();
         }
 
-        public SolutionStep GivenStep(int number)
+        public SolutionStep GivenStep(int number, IReadOnlyList<MathNode> assumptions)
         {
             var formulas = new List<MathNode> { ode.ToMathNode() };
             for (int k = 0; k < ode.Order; k++)
@@ -194,7 +223,19 @@ public static class OdeSolver
             if (!parameters.IsEmpty)
             {
                 body.AddText((parameters.Length == 1 ? " Parametr " : " Parametry ") + string.Join(", ", parameters)
-                    + (parameters.Length == 1 ? " jest stałą" : " są stałymi") + " (zakładamy, że wyrażenia, przez które dzielimy, nie są zerem).");
+                    + (parameters.Length == 1 ? " jest stałą" : " są stałymi") + ".");
+            }
+
+            if (assumptions.Count > 0)
+            {
+                // Each divisor of the solution, named: the result holds only where none of them is zero.
+                body.AddText(" Zakładamy: ");
+                for (int i = 0; i < assumptions.Count; i++)
+                {
+                    body.AddText(i == 0 ? "" : ", ").AddMath(assumptions[i]);
+                }
+
+                body.AddText(".");
             }
 
             return new SolutionStep(number, "Dane", "dane", body.Build(), formulas);

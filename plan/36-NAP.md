@@ -21,7 +21,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: gdy użytkownik nie poda warunku, krok „Dane” pokazuje „x(0⁺) = 0”, jakby był dany. Dopisz w kroku i w polu warunku uwagę „(nie podano, przyjmujemy 0)”; w oknie puste pole ma szary napis „0 (domyślnie)”.
   Gotowe, gdy: test silnika (tekst kroku zawiera uwagę tylko dla warunków niepodanych) i test okna (napis zastępczy pola).
 
-- [ ] **NAP-005** Założenia o parametrach wypisane konkretnie — M14
+- [x] **NAP-005** Założenia o parametrach wypisane konkretnie — M14
   Zrób: przy `x' + a x = e^(-b t)` wynik 1/(a − b)·(…) jest prawdziwy tylko dla a ≠ b, a krok „Dane” mówi ogólnie „zakładamy, że wyrażenia, przez które dzielimy, nie są zerem”. `OdeSolver` zbiera mianowniki zależne od parametrów (z rozkładu i współczynników) i wypisuje je w kroku: „Zakładamy: a ≠ b, R ≠ 0, L ≠ 0.” (czynniki nierozkładalne, posortowane, bez powtórzeń).
   Gotowe, gdy: testy (RL: R ≠ 0, L ≠ 0; e^(−bt): a ≠ b; oscylator: ω ≠ 0); kolejność stała.
 
