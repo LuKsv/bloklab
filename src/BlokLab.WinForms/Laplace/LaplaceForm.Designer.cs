@@ -280,7 +280,7 @@ namespace BlokLab.WinForms.Laplace
             //
             fractionButton.AccessibleDescription = Ui.LaplaceToolFractionHint;
             fractionButton.AccessibleName = Ui.LaplaceToolFraction;
-            fractionButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            fractionButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             fractionButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             fractionButton.Name = "fractionButton";
             fractionButton.Size = new System.Drawing.Size(50, 34);
@@ -294,7 +294,7 @@ namespace BlokLab.WinForms.Laplace
             //
             powerButton.AccessibleDescription = Ui.LaplaceToolPowerHint;
             powerButton.AccessibleName = Ui.LaplaceToolPower;
-            powerButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            powerButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             powerButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             powerButton.Name = "powerButton";
             powerButton.Size = new System.Drawing.Size(50, 34);
@@ -308,7 +308,7 @@ namespace BlokLab.WinForms.Laplace
             //
             expButton.AccessibleDescription = Ui.LaplaceToolExpHint;
             expButton.AccessibleName = Ui.LaplaceToolExp;
-            expButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            expButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             expButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             expButton.Name = "expButton";
             expButton.Size = new System.Drawing.Size(50, 34);
@@ -322,7 +322,7 @@ namespace BlokLab.WinForms.Laplace
             //
             sinButton.AccessibleDescription = Ui.LaplaceToolSinHint;
             sinButton.AccessibleName = Ui.LaplaceToolSin;
-            sinButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            sinButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             sinButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             sinButton.Name = "sinButton";
             sinButton.Size = new System.Drawing.Size(50, 34);
@@ -336,7 +336,7 @@ namespace BlokLab.WinForms.Laplace
             //
             cosButton.AccessibleDescription = Ui.LaplaceToolCosHint;
             cosButton.AccessibleName = Ui.LaplaceToolCos;
-            cosButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            cosButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             cosButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             cosButton.Name = "cosButton";
             cosButton.Size = new System.Drawing.Size(50, 34);
@@ -350,7 +350,7 @@ namespace BlokLab.WinForms.Laplace
             //
             parenthesesButton.AccessibleDescription = Ui.LaplaceToolParenthesesHint;
             parenthesesButton.AccessibleName = Ui.LaplaceToolParentheses;
-            parenthesesButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            parenthesesButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             parenthesesButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             parenthesesButton.Name = "parenthesesButton";
             parenthesesButton.Size = new System.Drawing.Size(50, 34);
@@ -364,7 +364,7 @@ namespace BlokLab.WinForms.Laplace
             //
             stepButton.AccessibleDescription = Ui.LaplaceToolStepHint;
             stepButton.AccessibleName = Ui.LaplaceToolStep;
-            stepButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            stepButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             stepButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             stepButton.Name = "stepButton";
             stepButton.Size = new System.Drawing.Size(50, 34);
@@ -378,7 +378,7 @@ namespace BlokLab.WinForms.Laplace
             //
             firstButton.AccessibleDescription = Ui.LaplaceToolFirstHint;
             firstButton.AccessibleName = Ui.LaplaceToolFirst;
-            firstButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            firstButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             firstButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             firstButton.Name = "firstButton";
             firstButton.Size = new System.Drawing.Size(50, 34);
@@ -392,7 +392,7 @@ namespace BlokLab.WinForms.Laplace
             //
             secondButton.AccessibleDescription = Ui.LaplaceToolSecondHint;
             secondButton.AccessibleName = Ui.LaplaceToolSecond;
-            secondButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            secondButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             secondButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             secondButton.Name = "secondButton";
             secondButton.Size = new System.Drawing.Size(50, 34);
@@ -406,7 +406,7 @@ namespace BlokLab.WinForms.Laplace
             //
             thirdButton.AccessibleDescription = Ui.LaplaceToolThirdHint;
             thirdButton.AccessibleName = Ui.LaplaceToolThird;
-            thirdButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            thirdButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             thirdButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             thirdButton.Name = "thirdButton";
             thirdButton.Size = new System.Drawing.Size(50, 34);
@@ -420,7 +420,7 @@ namespace BlokLab.WinForms.Laplace
             //
             functionButton.AccessibleDescription = Ui.LaplaceToolFunctionHint;
             functionButton.AccessibleName = Ui.LaplaceToolFunction;
-            functionButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            functionButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             functionButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             functionButton.Name = "functionButton";
             functionButton.Size = new System.Drawing.Size(50, 34);
@@ -434,7 +434,7 @@ namespace BlokLab.WinForms.Laplace
             //
             omegaButton.AccessibleDescription = Ui.LaplaceToolGreekHint;
             omegaButton.AccessibleName = Ui.LaplaceToolOmega;
-            omegaButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            omegaButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             omegaButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             omegaButton.Name = "omegaButton";
             omegaButton.Size = new System.Drawing.Size(50, 34);
@@ -448,7 +448,7 @@ namespace BlokLab.WinForms.Laplace
             //
             alphaButton.AccessibleDescription = Ui.LaplaceToolGreekHint;
             alphaButton.AccessibleName = Ui.LaplaceToolAlpha;
-            alphaButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            alphaButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             alphaButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             alphaButton.Name = "alphaButton";
             alphaButton.Size = new System.Drawing.Size(50, 34);
@@ -462,7 +462,7 @@ namespace BlokLab.WinForms.Laplace
             //
             tauButton.AccessibleDescription = Ui.LaplaceToolGreekHint;
             tauButton.AccessibleName = Ui.LaplaceToolTau;
-            tauButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            tauButton.Font = new System.Drawing.Font("Segoe UI", 11F);
             tauButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             tauButton.Name = "tauButton";
             tauButton.Size = new System.Drawing.Size(50, 34);
