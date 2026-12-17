@@ -40,10 +40,11 @@ public class LaplaceFormTests
 
         Assert.IsAssignableFrom<SectionShell>(form);
         Assert.Equal(
-            [Ui.MenuFile, Ui.MenuEdit, Ui.LaplaceMenuTask, Ui.MenuHelpWindows],
+            [Ui.MenuFile, Ui.MenuEdit, Ui.LaplaceMenuExamples, Ui.LaplaceMenuTask, Ui.MenuHelpWindows],
             form.MenuBar.Items.Cast<ToolStripItem>().Select(item => item.Text));
         Assert.Same(form.EquationBox.Parent, form.ContentArea);
-        Assert.Contains(Descendants(form.ToolPanel), control => control.Text == Ui.LaplaceExamplesLabel);
+        Assert.Contains(Descendants(form.ContentArea), control => control.Text == Ui.LaplaceToolFraction);
+        Assert.True(form.ToolSplit.Panel1Collapsed);
         Assert.Contains(Descendants(form.SidePanelHost), control => control.Text == Ui.LaplaceSolutionEmpty);
         Assert.Equal(Ui.LaplaceSolutionEmpty, form.SolutionPlaceholder);
     }
@@ -143,16 +144,16 @@ public class LaplaceFormTests
     {
         using LaplaceForm form = new(Theme.Light);
 
-        foreach ((Button button, string task) in form.Examples)
+        foreach ((ToolStripMenuItem item, string task) in form.Examples)
         {
-            Assert.True(form.ShowExample(task), $"{button.Text}: {form.Problem}");
+            Assert.True(form.ShowExample(task), $"{item.Text}: {form.Problem}");
             Assert.Empty(form.LastSolution!.Solution.Warnings);
         }
     }
 
     [Theory]
     [InlineData("x'' + 4x' = ", "prawej strony")]
-    [InlineData("x' + y = 0", "jedna niewiadoma")]
+    [InlineData("x' + y' = 0", "jedna niewiadoma")]
     [InlineData("x'' + x' - x = 0, x(0) = 1", "niewymierne")]
     public void AMistake_IsShownInPolish(string equation, string fragment)
     {
@@ -169,10 +170,58 @@ public class LaplaceFormTests
     {
         using LaplaceForm form = new(Theme.Light);
         form.EquationText = "x' + x = 0";
-        form.ConditionBoxes[0].Text = "abc";
+        form.ConditionBoxes[0].Text = "2 +";
 
         Assert.False(form.Solve());
 
         Assert.StartsWith("Warunek x(0⁺) =", form.Problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheFraction_TakesTheSelectedTextAsTheNumerator()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "x' + x = 1";
+        form.EquationBox.Select(9, 1);
+
+        form.InsertTemplate("(▯)/(▯)");
+
+        Assert.Equal("x' + x = (1)/()", form.EquationText);
+        Assert.Equal(14, form.EquationBox.SelectionStart);
+    }
+
+    [Fact]
+    public void TheDerivativeTools_UseTheUnknownOfTheEquation()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "y' + y = 1";
+        form.EquationBox.Select(form.EquationText.Length, 0);
+
+        string second = form.Tools.Single(tool => tool.Button.Text == Ui.LaplaceToolSecond).Template;
+
+        Assert.Equal("y''", second);
+        Assert.All(form.Tools, tool => Assert.False(string.IsNullOrEmpty(tool.Button.AccessibleDescription)));
+    }
+
+    [Fact]
+    public void TheUnknownAndTheParameters_AreShownUnderThePreview()
+    {
+        using LaplaceForm form = new(Theme.Light);
+
+        form.EquationText = "L i' + R i = E";
+
+        Assert.Equal("Niewiadoma: i(t). Parametry (stałe): E, L, R.", form.Variables);
+    }
+
+    [Fact]
+    public void AParameter_CanBeAnInitialValue()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "x' + x = 0";
+        form.ConditionBoxes[0].Text = "A";
+
+        Assert.True(form.Solve(), form.Problem);
+
+        Assert.Contains(form.SolutionTexts, text => text == "x(t) = A*e^(-t)");
     }
 }

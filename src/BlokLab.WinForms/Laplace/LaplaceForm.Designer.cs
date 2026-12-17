@@ -21,14 +21,34 @@ namespace BlokLab.WinForms.Laplace
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             solveButton = new System.Windows.Forms.ToolStripButton();
             statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
-            examplesLabel = new System.Windows.Forms.Label();
-            examplesHintLabel = new System.Windows.Forms.Label();
-            example3Button = new System.Windows.Forms.Button();
-            example4Button = new System.Windows.Forms.Button();
-            example5Button = new System.Windows.Forms.Button();
-            example6Button = new System.Windows.Forms.Button();
-            exampleForcedButton = new System.Windows.Forms.Button();
-            exampleThirdButton = new System.Windows.Forms.Button();
+            example3MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            example4MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            example5MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            example6MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleForcedMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleThirdMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleRlMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleOscillatorMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleInertiaMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            examplesSeparator = new System.Windows.Forms.ToolStripSeparator();
+            examplesMenu = new System.Windows.Forms.ToolStripMenuItem();
+            toolTip = new System.Windows.Forms.ToolTip();
+            toolboxPanel = new System.Windows.Forms.FlowLayoutPanel();
+            fractionButton = new System.Windows.Forms.Button();
+            powerButton = new System.Windows.Forms.Button();
+            expButton = new System.Windows.Forms.Button();
+            sinButton = new System.Windows.Forms.Button();
+            cosButton = new System.Windows.Forms.Button();
+            parenthesesButton = new System.Windows.Forms.Button();
+            stepButton = new System.Windows.Forms.Button();
+            firstButton = new System.Windows.Forms.Button();
+            secondButton = new System.Windows.Forms.Button();
+            thirdButton = new System.Windows.Forms.Button();
+            functionButton = new System.Windows.Forms.Button();
+            omegaButton = new System.Windows.Forms.Button();
+            alphaButton = new System.Windows.Forms.Button();
+            tauButton = new System.Windows.Forms.Button();
+            variablesLabel = new System.Windows.Forms.Label();
             equationLabel = new System.Windows.Forms.Label();
             equationTextBox = new System.Windows.Forms.TextBox();
             syntaxLabel = new System.Windows.Forms.Label();
@@ -45,7 +65,7 @@ namespace BlokLab.WinForms.Laplace
             menuStrip.SuspendLayout();
             toolStrip.SuspendLayout();
             statusStrip.SuspendLayout();
-            palettePanel.SuspendLayout();
+            toolboxPanel.SuspendLayout();
             canvasArea.SuspendLayout();
             conditionsPanel.SuspendLayout();
             resultsPanel.SuspendLayout();
@@ -53,7 +73,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // menuStrip
             //
-            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, taskMenu, helpMenu });
+            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, examplesMenu, taskMenu, helpMenu });
             //
             // fileMenu
             //
@@ -84,6 +104,70 @@ namespace BlokLab.WinForms.Laplace
             clearMenuItem.Name = "clearMenuItem";
             clearMenuItem.Text = Ui.LaplaceMenuClear;
             clearMenuItem.Click += clearMenuItem_Click;
+            //
+            // examplesMenu
+            //
+            examplesMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { example3MenuItem, example4MenuItem, example5MenuItem, example6MenuItem, exampleForcedMenuItem, exampleThirdMenuItem, examplesSeparator, exampleRlMenuItem, exampleOscillatorMenuItem, exampleInertiaMenuItem });
+            examplesMenu.Name = "examplesMenu";
+            examplesMenu.Text = Ui.LaplaceMenuExamples;
+            //
+            // example3MenuItem
+            //
+            example3MenuItem.Name = "example3MenuItem";
+            example3MenuItem.Text = Ui.LaplaceExample3;
+            example3MenuItem.Click += exampleMenuItem_Click;
+            //
+            // example4MenuItem
+            //
+            example4MenuItem.Name = "example4MenuItem";
+            example4MenuItem.Text = Ui.LaplaceExample4;
+            example4MenuItem.Click += exampleMenuItem_Click;
+            //
+            // example5MenuItem
+            //
+            example5MenuItem.Name = "example5MenuItem";
+            example5MenuItem.Text = Ui.LaplaceExample5;
+            example5MenuItem.Click += exampleMenuItem_Click;
+            //
+            // example6MenuItem
+            //
+            example6MenuItem.Name = "example6MenuItem";
+            example6MenuItem.Text = Ui.LaplaceExample6;
+            example6MenuItem.Click += exampleMenuItem_Click;
+            //
+            // exampleForcedMenuItem
+            //
+            exampleForcedMenuItem.Name = "exampleForcedMenuItem";
+            exampleForcedMenuItem.Text = Ui.LaplaceExampleForced;
+            exampleForcedMenuItem.Click += exampleMenuItem_Click;
+            //
+            // exampleThirdMenuItem
+            //
+            exampleThirdMenuItem.Name = "exampleThirdMenuItem";
+            exampleThirdMenuItem.Text = Ui.LaplaceExampleThird;
+            exampleThirdMenuItem.Click += exampleMenuItem_Click;
+            //
+            // exampleRlMenuItem
+            //
+            exampleRlMenuItem.Name = "exampleRlMenuItem";
+            exampleRlMenuItem.Text = Ui.LaplaceExampleRl;
+            exampleRlMenuItem.Click += exampleMenuItem_Click;
+            //
+            // exampleOscillatorMenuItem
+            //
+            exampleOscillatorMenuItem.Name = "exampleOscillatorMenuItem";
+            exampleOscillatorMenuItem.Text = Ui.LaplaceExampleOscillator;
+            exampleOscillatorMenuItem.Click += exampleMenuItem_Click;
+            //
+            // exampleInertiaMenuItem
+            //
+            exampleInertiaMenuItem.Name = "exampleInertiaMenuItem";
+            exampleInertiaMenuItem.Text = Ui.LaplaceExampleInertia;
+            exampleInertiaMenuItem.Click += exampleMenuItem_Click;
+            //
+            // examplesSeparator
+            //
+            examplesSeparator.Name = "examplesSeparator";
             //
             // taskMenu
             //
@@ -131,118 +215,15 @@ namespace BlokLab.WinForms.Laplace
             statusLabel.Name = "statusLabel";
             statusLabel.Text = Ui.LaplaceStatusReady;
             //
-            // palettePanel
-            //
-            palettePanel.Controls.Add(examplesLabel);
-            palettePanel.Controls.Add(examplesHintLabel);
-            palettePanel.Controls.Add(example3Button);
-            palettePanel.Controls.Add(example4Button);
-            palettePanel.Controls.Add(example5Button);
-            palettePanel.Controls.Add(example6Button);
-            palettePanel.Controls.Add(exampleForcedButton);
-            palettePanel.Controls.Add(exampleThirdButton);
-            palettePanel.Padding = new System.Windows.Forms.Padding(6);
-            //
-            // examplesLabel
-            //
-            examplesLabel.AccessibleName = Ui.LaplaceExamplesLabel;
-            examplesLabel.AutoSize = true;
-            examplesLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
-            examplesLabel.Margin = new System.Windows.Forms.Padding(4, 6, 4, 2);
-            examplesLabel.Name = "examplesLabel";
-            examplesLabel.TabIndex = 0;
-            examplesLabel.Text = Ui.LaplaceExamplesLabel;
-            //
-            // examplesHintLabel
-            //
-            examplesHintLabel.AccessibleName = Ui.LaplaceExamplesHint;
-            examplesHintLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 8);
-            examplesHintLabel.Name = "examplesHintLabel";
-            examplesHintLabel.Size = new System.Drawing.Size(200, 36);
-            examplesHintLabel.TabIndex = 1;
-            examplesHintLabel.Tag = "muted";
-            examplesHintLabel.Text = Ui.LaplaceExamplesHint;
-            //
-            // example3Button
-            //
-            example3Button.AccessibleName = Ui.LaplaceExample3;
-            example3Button.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            example3Button.Name = "example3Button";
-            example3Button.Size = new System.Drawing.Size(200, 34);
-            example3Button.TabIndex = 2;
-            example3Button.Text = Ui.LaplaceExample3;
-            example3Button.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            example3Button.UseVisualStyleBackColor = true;
-            example3Button.Click += exampleButton_Click;
-            //
-            // example4Button
-            //
-            example4Button.AccessibleName = Ui.LaplaceExample4;
-            example4Button.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            example4Button.Name = "example4Button";
-            example4Button.Size = new System.Drawing.Size(200, 34);
-            example4Button.TabIndex = 3;
-            example4Button.Text = Ui.LaplaceExample4;
-            example4Button.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            example4Button.UseVisualStyleBackColor = true;
-            example4Button.Click += exampleButton_Click;
-            //
-            // example5Button
-            //
-            example5Button.AccessibleName = Ui.LaplaceExample5;
-            example5Button.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            example5Button.Name = "example5Button";
-            example5Button.Size = new System.Drawing.Size(200, 34);
-            example5Button.TabIndex = 4;
-            example5Button.Text = Ui.LaplaceExample5;
-            example5Button.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            example5Button.UseVisualStyleBackColor = true;
-            example5Button.Click += exampleButton_Click;
-            //
-            // example6Button
-            //
-            example6Button.AccessibleName = Ui.LaplaceExample6;
-            example6Button.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            example6Button.Name = "example6Button";
-            example6Button.Size = new System.Drawing.Size(200, 34);
-            example6Button.TabIndex = 5;
-            example6Button.Text = Ui.LaplaceExample6;
-            example6Button.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            example6Button.UseVisualStyleBackColor = true;
-            example6Button.Click += exampleButton_Click;
-            //
-            // exampleForcedButton
-            //
-            exampleForcedButton.AccessibleName = Ui.LaplaceExampleForced;
-            exampleForcedButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            exampleForcedButton.Name = "exampleForcedButton";
-            exampleForcedButton.Size = new System.Drawing.Size(200, 34);
-            exampleForcedButton.TabIndex = 6;
-            exampleForcedButton.Text = Ui.LaplaceExampleForced;
-            exampleForcedButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            exampleForcedButton.UseVisualStyleBackColor = true;
-            exampleForcedButton.Click += exampleButton_Click;
-            //
-            // exampleThirdButton
-            //
-            exampleThirdButton.AccessibleName = Ui.LaplaceExampleThird;
-            exampleThirdButton.Margin = new System.Windows.Forms.Padding(4, 2, 4, 2);
-            exampleThirdButton.Name = "exampleThirdButton";
-            exampleThirdButton.Size = new System.Drawing.Size(200, 34);
-            exampleThirdButton.TabIndex = 7;
-            exampleThirdButton.Text = Ui.LaplaceExampleThird;
-            exampleThirdButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            exampleThirdButton.UseVisualStyleBackColor = true;
-            exampleThirdButton.Click += exampleButton_Click;
-            //
             // body
             //
+            body.Panel1Collapsed = true;
             body.SplitterDistance = 210;
             //
             // workspace
             //
             workspace.FixedPanel = System.Windows.Forms.FixedPanel.Panel1;
-            workspace.SplitterDistance = 420;
+            workspace.SplitterDistance = 480;
             //
             // canvasArea
             //
@@ -251,10 +232,12 @@ namespace BlokLab.WinForms.Laplace
             canvasArea.Controls.Add(conditionsPanel);
             canvasArea.Controls.Add(conditionsLabel);
             canvasArea.Controls.Add(problemLabel);
+            canvasArea.Controls.Add(variablesLabel);
             canvasArea.Controls.Add(previewView);
             canvasArea.Controls.Add(previewLabel);
             canvasArea.Controls.Add(syntaxLabel);
             canvasArea.Controls.Add(equationTextBox);
+            canvasArea.Controls.Add(toolboxPanel);
             canvasArea.Controls.Add(equationLabel);
             canvasArea.Padding = new System.Windows.Forms.Padding(12);
             //
@@ -268,6 +251,227 @@ namespace BlokLab.WinForms.Laplace
             equationLabel.TabIndex = 0;
             equationLabel.Text = Ui.LaplaceEquationLabel;
             //
+            // toolboxPanel
+            //
+            toolboxPanel.AccessibleName = Ui.LaplaceToolboxLabel;
+            toolboxPanel.AccessibleRole = System.Windows.Forms.AccessibleRole.ToolBar;
+            toolboxPanel.AutoSize = true;
+            toolboxPanel.Controls.Add(fractionButton);
+            toolboxPanel.Controls.Add(powerButton);
+            toolboxPanel.Controls.Add(expButton);
+            toolboxPanel.Controls.Add(sinButton);
+            toolboxPanel.Controls.Add(cosButton);
+            toolboxPanel.Controls.Add(parenthesesButton);
+            toolboxPanel.Controls.Add(stepButton);
+            toolboxPanel.Controls.Add(firstButton);
+            toolboxPanel.Controls.Add(secondButton);
+            toolboxPanel.Controls.Add(thirdButton);
+            toolboxPanel.Controls.Add(functionButton);
+            toolboxPanel.Controls.Add(omegaButton);
+            toolboxPanel.Controls.Add(alphaButton);
+            toolboxPanel.Controls.Add(tauButton);
+            toolboxPanel.Dock = System.Windows.Forms.DockStyle.Top;
+            toolboxPanel.Name = "toolboxPanel";
+            toolboxPanel.Padding = new System.Windows.Forms.Padding(0, 2, 0, 4);
+            toolboxPanel.Size = new System.Drawing.Size(400, 40);
+            toolboxPanel.TabIndex = 1;
+            //
+            // fractionButton
+            //
+            fractionButton.AccessibleDescription = Ui.LaplaceToolFractionHint;
+            fractionButton.AccessibleName = Ui.LaplaceToolFraction;
+            fractionButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            fractionButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            fractionButton.Name = "fractionButton";
+            fractionButton.Size = new System.Drawing.Size(50, 34);
+            fractionButton.TabIndex = 0;
+            fractionButton.Text = Ui.LaplaceToolFraction;
+            toolTip.SetToolTip(fractionButton, Ui.LaplaceToolFractionHint);
+            fractionButton.UseVisualStyleBackColor = true;
+            fractionButton.Click += toolButton_Click;
+            //
+            // powerButton
+            //
+            powerButton.AccessibleDescription = Ui.LaplaceToolPowerHint;
+            powerButton.AccessibleName = Ui.LaplaceToolPower;
+            powerButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            powerButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            powerButton.Name = "powerButton";
+            powerButton.Size = new System.Drawing.Size(50, 34);
+            powerButton.TabIndex = 1;
+            powerButton.Text = Ui.LaplaceToolPower;
+            toolTip.SetToolTip(powerButton, Ui.LaplaceToolPowerHint);
+            powerButton.UseVisualStyleBackColor = true;
+            powerButton.Click += toolButton_Click;
+            //
+            // expButton
+            //
+            expButton.AccessibleDescription = Ui.LaplaceToolExpHint;
+            expButton.AccessibleName = Ui.LaplaceToolExp;
+            expButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            expButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            expButton.Name = "expButton";
+            expButton.Size = new System.Drawing.Size(50, 34);
+            expButton.TabIndex = 2;
+            expButton.Text = Ui.LaplaceToolExp;
+            toolTip.SetToolTip(expButton, Ui.LaplaceToolExpHint);
+            expButton.UseVisualStyleBackColor = true;
+            expButton.Click += toolButton_Click;
+            //
+            // sinButton
+            //
+            sinButton.AccessibleDescription = Ui.LaplaceToolSinHint;
+            sinButton.AccessibleName = Ui.LaplaceToolSin;
+            sinButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            sinButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            sinButton.Name = "sinButton";
+            sinButton.Size = new System.Drawing.Size(50, 34);
+            sinButton.TabIndex = 3;
+            sinButton.Text = Ui.LaplaceToolSin;
+            toolTip.SetToolTip(sinButton, Ui.LaplaceToolSinHint);
+            sinButton.UseVisualStyleBackColor = true;
+            sinButton.Click += toolButton_Click;
+            //
+            // cosButton
+            //
+            cosButton.AccessibleDescription = Ui.LaplaceToolCosHint;
+            cosButton.AccessibleName = Ui.LaplaceToolCos;
+            cosButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            cosButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            cosButton.Name = "cosButton";
+            cosButton.Size = new System.Drawing.Size(50, 34);
+            cosButton.TabIndex = 4;
+            cosButton.Text = Ui.LaplaceToolCos;
+            toolTip.SetToolTip(cosButton, Ui.LaplaceToolCosHint);
+            cosButton.UseVisualStyleBackColor = true;
+            cosButton.Click += toolButton_Click;
+            //
+            // parenthesesButton
+            //
+            parenthesesButton.AccessibleDescription = Ui.LaplaceToolParenthesesHint;
+            parenthesesButton.AccessibleName = Ui.LaplaceToolParentheses;
+            parenthesesButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            parenthesesButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            parenthesesButton.Name = "parenthesesButton";
+            parenthesesButton.Size = new System.Drawing.Size(50, 34);
+            parenthesesButton.TabIndex = 5;
+            parenthesesButton.Text = Ui.LaplaceToolParentheses;
+            toolTip.SetToolTip(parenthesesButton, Ui.LaplaceToolParenthesesHint);
+            parenthesesButton.UseVisualStyleBackColor = true;
+            parenthesesButton.Click += toolButton_Click;
+            //
+            // stepButton
+            //
+            stepButton.AccessibleDescription = Ui.LaplaceToolStepHint;
+            stepButton.AccessibleName = Ui.LaplaceToolStep;
+            stepButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            stepButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            stepButton.Name = "stepButton";
+            stepButton.Size = new System.Drawing.Size(50, 34);
+            stepButton.TabIndex = 6;
+            stepButton.Text = Ui.LaplaceToolStep;
+            toolTip.SetToolTip(stepButton, Ui.LaplaceToolStepHint);
+            stepButton.UseVisualStyleBackColor = true;
+            stepButton.Click += toolButton_Click;
+            //
+            // firstButton
+            //
+            firstButton.AccessibleDescription = Ui.LaplaceToolFirstHint;
+            firstButton.AccessibleName = Ui.LaplaceToolFirst;
+            firstButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            firstButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            firstButton.Name = "firstButton";
+            firstButton.Size = new System.Drawing.Size(50, 34);
+            firstButton.TabIndex = 7;
+            firstButton.Text = Ui.LaplaceToolFirst;
+            toolTip.SetToolTip(firstButton, Ui.LaplaceToolFirstHint);
+            firstButton.UseVisualStyleBackColor = true;
+            firstButton.Click += toolButton_Click;
+            //
+            // secondButton
+            //
+            secondButton.AccessibleDescription = Ui.LaplaceToolSecondHint;
+            secondButton.AccessibleName = Ui.LaplaceToolSecond;
+            secondButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            secondButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            secondButton.Name = "secondButton";
+            secondButton.Size = new System.Drawing.Size(50, 34);
+            secondButton.TabIndex = 8;
+            secondButton.Text = Ui.LaplaceToolSecond;
+            toolTip.SetToolTip(secondButton, Ui.LaplaceToolSecondHint);
+            secondButton.UseVisualStyleBackColor = true;
+            secondButton.Click += toolButton_Click;
+            //
+            // thirdButton
+            //
+            thirdButton.AccessibleDescription = Ui.LaplaceToolThirdHint;
+            thirdButton.AccessibleName = Ui.LaplaceToolThird;
+            thirdButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            thirdButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            thirdButton.Name = "thirdButton";
+            thirdButton.Size = new System.Drawing.Size(50, 34);
+            thirdButton.TabIndex = 9;
+            thirdButton.Text = Ui.LaplaceToolThird;
+            toolTip.SetToolTip(thirdButton, Ui.LaplaceToolThirdHint);
+            thirdButton.UseVisualStyleBackColor = true;
+            thirdButton.Click += toolButton_Click;
+            //
+            // functionButton
+            //
+            functionButton.AccessibleDescription = Ui.LaplaceToolFunctionHint;
+            functionButton.AccessibleName = Ui.LaplaceToolFunction;
+            functionButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            functionButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            functionButton.Name = "functionButton";
+            functionButton.Size = new System.Drawing.Size(50, 34);
+            functionButton.TabIndex = 10;
+            functionButton.Text = Ui.LaplaceToolFunction;
+            toolTip.SetToolTip(functionButton, Ui.LaplaceToolFunctionHint);
+            functionButton.UseVisualStyleBackColor = true;
+            functionButton.Click += toolButton_Click;
+            //
+            // omegaButton
+            //
+            omegaButton.AccessibleDescription = Ui.LaplaceToolGreekHint;
+            omegaButton.AccessibleName = Ui.LaplaceToolOmega;
+            omegaButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            omegaButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            omegaButton.Name = "omegaButton";
+            omegaButton.Size = new System.Drawing.Size(50, 34);
+            omegaButton.TabIndex = 11;
+            omegaButton.Text = Ui.LaplaceToolOmega;
+            toolTip.SetToolTip(omegaButton, Ui.LaplaceToolGreekHint);
+            omegaButton.UseVisualStyleBackColor = true;
+            omegaButton.Click += toolButton_Click;
+            //
+            // alphaButton
+            //
+            alphaButton.AccessibleDescription = Ui.LaplaceToolGreekHint;
+            alphaButton.AccessibleName = Ui.LaplaceToolAlpha;
+            alphaButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            alphaButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            alphaButton.Name = "alphaButton";
+            alphaButton.Size = new System.Drawing.Size(50, 34);
+            alphaButton.TabIndex = 12;
+            alphaButton.Text = Ui.LaplaceToolAlpha;
+            toolTip.SetToolTip(alphaButton, Ui.LaplaceToolGreekHint);
+            alphaButton.UseVisualStyleBackColor = true;
+            alphaButton.Click += toolButton_Click;
+            //
+            // tauButton
+            //
+            tauButton.AccessibleDescription = Ui.LaplaceToolGreekHint;
+            tauButton.AccessibleName = Ui.LaplaceToolTau;
+            tauButton.Font = new System.Drawing.Font("Cambria Math", 11F);
+            tauButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            tauButton.Name = "tauButton";
+            tauButton.Size = new System.Drawing.Size(50, 34);
+            tauButton.TabIndex = 13;
+            tauButton.Text = Ui.LaplaceToolTau;
+            toolTip.SetToolTip(tauButton, Ui.LaplaceToolGreekHint);
+            tauButton.UseVisualStyleBackColor = true;
+            tauButton.Click += toolButton_Click;
+            //
             // equationTextBox
             //
             equationTextBox.AccessibleDescription = Ui.LaplaceSyntaxHint;
@@ -277,7 +481,7 @@ namespace BlokLab.WinForms.Laplace
             equationTextBox.Name = "equationTextBox";
             equationTextBox.PlaceholderText = Ui.LaplaceEquationPlaceholder;
             equationTextBox.Size = new System.Drawing.Size(400, 30);
-            equationTextBox.TabIndex = 1;
+            equationTextBox.TabIndex = 2;
             equationTextBox.TextChanged += equationTextBox_TextChanged;
             equationTextBox.KeyDown += field_KeyDown;
             //
@@ -309,8 +513,19 @@ namespace BlokLab.WinForms.Laplace
             previewView.Block = true;
             previewView.Dock = System.Windows.Forms.DockStyle.Top;
             previewView.Name = "previewView";
-            previewView.Size = new System.Drawing.Size(400, 48);
+            previewView.Size = new System.Drawing.Size(400, 56);
             previewView.TabIndex = 4;
+            //
+            // variablesLabel
+            //
+            variablesLabel.AccessibleName = Ui.LaplacePreviewLabel;
+            variablesLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            variablesLabel.Name = "variablesLabel";
+            variablesLabel.Padding = new System.Windows.Forms.Padding(0, 2, 0, 6);
+            variablesLabel.Size = new System.Drawing.Size(400, 28);
+            variablesLabel.TabIndex = 5;
+            variablesLabel.Tag = "muted";
+            variablesLabel.Visible = false;
             //
             // problemLabel
             //
@@ -418,8 +633,7 @@ namespace BlokLab.WinForms.Laplace
             toolStrip.PerformLayout();
             statusStrip.ResumeLayout(false);
             statusStrip.PerformLayout();
-            palettePanel.ResumeLayout(false);
-            palettePanel.PerformLayout();
+            toolboxPanel.ResumeLayout(false);
             conditionsPanel.ResumeLayout(false);
             resultsPanel.ResumeLayout(false);
             canvasArea.ResumeLayout(false);
@@ -441,14 +655,34 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
         private System.Windows.Forms.ToolStripButton solveButton;
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;
-        private System.Windows.Forms.Label examplesLabel;
-        private System.Windows.Forms.Label examplesHintLabel;
-        private System.Windows.Forms.Button example3Button;
-        private System.Windows.Forms.Button example4Button;
-        private System.Windows.Forms.Button example5Button;
-        private System.Windows.Forms.Button example6Button;
-        private System.Windows.Forms.Button exampleForcedButton;
-        private System.Windows.Forms.Button exampleThirdButton;
+        private System.Windows.Forms.ToolStripMenuItem example3MenuItem;
+        private System.Windows.Forms.ToolStripMenuItem example4MenuItem;
+        private System.Windows.Forms.ToolStripMenuItem example5MenuItem;
+        private System.Windows.Forms.ToolStripMenuItem example6MenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exampleForcedMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exampleThirdMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exampleRlMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exampleOscillatorMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exampleInertiaMenuItem;
+        private System.Windows.Forms.ToolStripSeparator examplesSeparator;
+        private System.Windows.Forms.ToolStripMenuItem examplesMenu;
+        private System.Windows.Forms.ToolTip toolTip;
+        private System.Windows.Forms.FlowLayoutPanel toolboxPanel;
+        private System.Windows.Forms.Button fractionButton;
+        private System.Windows.Forms.Button powerButton;
+        private System.Windows.Forms.Button expButton;
+        private System.Windows.Forms.Button sinButton;
+        private System.Windows.Forms.Button cosButton;
+        private System.Windows.Forms.Button parenthesesButton;
+        private System.Windows.Forms.Button stepButton;
+        private System.Windows.Forms.Button firstButton;
+        private System.Windows.Forms.Button secondButton;
+        private System.Windows.Forms.Button thirdButton;
+        private System.Windows.Forms.Button functionButton;
+        private System.Windows.Forms.Button omegaButton;
+        private System.Windows.Forms.Button alphaButton;
+        private System.Windows.Forms.Button tauButton;
+        private System.Windows.Forms.Label variablesLabel;
         private System.Windows.Forms.Label equationLabel;
         private System.Windows.Forms.TextBox equationTextBox;
         private System.Windows.Forms.Label syntaxLabel;

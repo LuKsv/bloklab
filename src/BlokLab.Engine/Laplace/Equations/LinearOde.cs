@@ -7,6 +7,7 @@ namespace BlokLab.Engine.Laplace.Equations;
 /// <summary>
 /// A linear differential equation with constant coefficients as the user typed it: the terms of both sides kept in their
 /// order (for showing the work) and the equation in the normal form <c>aₙx⁽ⁿ⁾ + … + a₀x = f(t)</c> (for solving).
+/// The coefficients may hold parameters (constants such as R, L, ω).
 /// </summary>
 public sealed class LinearOde
 {
@@ -26,7 +27,8 @@ public sealed class LinearOde
         Right = [.. right];
         Notation = notation;
         int highest = Left.Concat(Right).Where(t => t.IsUnknown).Select(t => t.Order).DefaultIfEmpty(-1).Max();
-        var coefficients = new BigRational[Math.Max(0, highest + 1)];
+        var coefficients = new RationalFunction[Math.Max(0, highest + 1)];
+        Array.Fill(coefficients, RationalFunction.Zero);
         foreach (OdeTerm term in Left.Where(t => t.IsUnknown))
         {
             coefficients[term.Order] += term.Coefficient;
@@ -44,6 +46,12 @@ public sealed class LinearOde
         }
 
         Coefficients = [.. coefficients.Take(order + 1)];
+        Parameters = [.. Left.Concat(Right)
+            .SelectMany(t => t.Known is { } known ? [t.Coefficient, known.Rate, known.Frequency] : new[] { t.Coefficient })
+            .SelectMany(v => v.Variables)
+            .Distinct()
+            .Order(SymbolOrder.Comparer)
+            .Select(v => v.Name)];
         Forcing = TimeCalculus.Combine(
             Right.Where(t => !t.IsUnknown).Select(t => t.KnownWithCoefficient!)
                 .Concat(Left.Where(t => !t.IsUnknown).Select(t => Negate(t.KnownWithCoefficient!))));
@@ -62,10 +70,13 @@ public sealed class LinearOde
     public DerivativeNotation Notation { get; }
 
     /// <summary>The coefficients <c>a₀ … aₙ</c> of the normal form (index = order of the derivative); the last is not zero.</summary>
-    public ImmutableArray<BigRational> Coefficients { get; }
+    public ImmutableArray<RationalFunction> Coefficients { get; }
 
     /// <summary>The right side <c>f(t)</c> of the normal form (known terms moved to the right).</summary>
-    public ImmutableArray<TimeTerm> Forcing { get; }
+    public ImmutableArray<ParamTimeTerm> Forcing { get; }
+
+    /// <summary>The names of the parameters (letters other than the unknown and t), in the symbolic order.</summary>
+    public ImmutableArray<string> Parameters { get; }
 
     /// <summary>The order of the equation (the highest derivative).</summary>
     public int Order => Coefficients.Length - 1;
@@ -90,22 +101,23 @@ public sealed class LinearOde
     public MathNode TermMagnitude(OdeTerm term)
     {
         ArgumentNullException.ThrowIfNull(term);
-        BigRational magnitude = term.Coefficient.Abs();
+        RationalFunction magnitude = ParamValue.Abs(term.Coefficient);
         if (term.Known is { } known)
         {
-            return TimeDisplay.Magnitude(new TimeTerm(magnitude * known.Coefficient, known.Power, known.Rate, known.Shape, known.Frequency));
+            return TimeDisplay.Magnitude(known.WithCoefficient(magnitude * known.Coefficient));
         }
 
-        MathNode node = DerivativeNode(term.Order);
-        return magnitude == BigRational.One ? node : MathNode.ProductOf(new MathNode.Number(magnitude), node);
+        return ParamValue.Times(magnitude, DerivativeNode(term.Order));
     }
 
     private MathNode SideNode(ImmutableArray<OdeTerm> terms) =>
         terms.IsEmpty
             ? new MathNode.Number(BigRational.Zero)
-            : terms is [{ Coefficient.Sign: > 0 } single] ? TermMagnitude(single) : MathNode.SumOf(terms.Select(t => new MathNode.SumTerm(t.Coefficient.Sign < 0, TermMagnitude(t))));
+            : terms is [var single] && !ParamValue.IsNegative(single.Coefficient)
+                ? TermMagnitude(single)
+                : MathNode.SumOf(terms.Select(t => new MathNode.SumTerm(ParamValue.IsNegative(t.Coefficient), TermMagnitude(t))));
 
-    private static TimeTerm Negate(TimeTerm term) => new(-term.Coefficient, term.Power, term.Rate, term.Shape, term.Frequency);
+    private static ParamTimeTerm Negate(ParamTimeTerm term) => term.WithCoefficient(-term.Coefficient);
 
     /// <summary>A name as a symbol: the first letter, the rest (after an optional „_”) as the subscript.</summary>
     public static MathNode SymbolOf(string name)

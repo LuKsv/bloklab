@@ -145,6 +145,7 @@ Zadanie wpisuje się „jak na kartce”. Poniższa tabela jest źródłem prawd
 
 Zasady:
 - Zmienna czasu to `t`, zmienna transformaty to `s` (inna zmienna: komunikat po polsku z poprawką).
+- Niewiadoma funkcja jest oznaczona: pochodną (`x'`), zapisem `x(t)` albo w `dx/dt`; ta sama litera bez znaków też jest niewiadomą. Każda inna litera (`A`, `R`, `L`, `ω`, `x_0`) to stały parametr: zostaje w wyniku, a program zakłada, że wyrażenia, przez które dzieli, nie są zerem. Dwie różne oznaczone litery to błąd („jedna niewiadoma”).
 - Spacje są dowolne; `^` i `**` znaczą potęgę; `−` i `-` są tym samym minusem.
 - Pochodna w `'` i w zapisie Leibniza to ta sama pochodna; mieszanie obu w jednym równaniu jest dozwolone.
 - `*` między liczbą lub zmienną a nawiasem to mnożenie; `*` między dwiema nazwami funkcji czasu to splot.

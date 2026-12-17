@@ -12,6 +12,8 @@ namespace BlokLab.Engine.Laplace.Equations;
 /// <c>x'' + 4x' + 13x = 0, x(0) = 1, x'(0) = 0</c>, <c>3x' + e^(-t) + x = 4</c>, <c>½(z' + z) = e^(-t)</c>,
 /// <c>d2y/dt2 + 2dy/dt + y = sin 2t</c>. The order is any; the right side may hold constants, tⁿ, e^(at), sin ωt, cos ωt,
 /// sinh, cosh, 1(t) and their products that are in the table. Initial conditions may follow after a comma, a semicolon or a new line.
+/// The unknown function is the letter marked as a function: with primes (<c>x'</c>), with <c>(t)</c> or in <c>dx/dt</c>;
+/// every other letter is a constant parameter (<c>L i' + R i = E</c>, <c>x'' + ω²x = 0, x(0) = A</c>).
 /// </summary>
 /// <remarks>
 /// Multiplication without a sign has the same precedence as <c>*</c> and <c>/</c> and goes from the left, so
@@ -21,7 +23,7 @@ public static class OdeParser
 {
     private const int MaxExponent = 20;
 
-    private static readonly BigRational MinusOne = new(-1);
+    private static readonly RationalFunction MinusOne = ParamValue.Of(new BigRational(-1));
 
     /// <summary>Parses an equation with optional conditions; on failure returns the first error (Polish message with a hint).</summary>
     public static bool TryParse(string text, [NotNullWhen(true)] out OdeTask? task, [NotNullWhen(false)] out ParseError? error)
@@ -42,20 +44,20 @@ public static class OdeParser
 
         try
         {
-            var state = new State();
             int equationIndex = segments.FindIndex(s => !LooksLikeCondition(s));
             if (equationIndex < 0)
             {
                 throw new SyntaxException(segments[0][0].Position, "Brakuje równania: wpisane są same warunki początkowe. Wpisz np. x' + 2x = 0.");
             }
 
+            var state = new State { Unknown = FindUnknown(segments[equationIndex]) };
             LinearOde equation = new Parser(segments[equationIndex], state, text.Length).ParseEquation();
-            var conditions = ImmutableSortedDictionary.CreateBuilder<int, BigRational>();
+            var conditions = ImmutableSortedDictionary.CreateBuilder<int, RationalFunction>();
             for (int i = 0; i < segments.Count; i++)
             {
                 if (i != equationIndex)
                 {
-                    (int order, BigRational value, int position) = new Parser(segments[i], state, text.Length).ParseCondition();
+                    (int order, RationalFunction value, int position) = new Parser(segments[i], state, text.Length).ParseCondition();
                     if (order >= equation.Order)
                     {
                         throw new SyntaxException(position, $"Równanie jest rzędu {equation.Order}, więc potrzebne są warunki do pochodnej rzędu {equation.Order - 1}. Usuń ten warunek.");
@@ -79,11 +81,11 @@ public static class OdeParser
         }
     }
 
-    /// <summary>Parses a number typed into a field of an initial condition: <c>2</c>, <c>-1/2</c>, <c>0,5</c>, <c>⅔</c>; empty means 0.</summary>
-    public static bool TryParseValue(string text, out BigRational value, [NotNullWhen(false)] out ParseError? error)
+    /// <summary>Parses a value typed into a field of an initial condition: <c>2</c>, <c>-1/2</c>, <c>0,5</c>, <c>⅔</c>, <c>A</c>, <c>U/R</c>; empty means 0.</summary>
+    public static bool TryParseValue(string text, out RationalFunction value, [NotNullWhen(false)] out ParseError? error)
     {
         ArgumentNullException.ThrowIfNull(text);
-        value = BigRational.Zero;
+        value = RationalFunction.Zero;
         if (!TaskTokenizer.TryTokenize(text, out IReadOnlyList<TaskToken>? tokens, out error))
         {
             return false;
@@ -147,6 +149,38 @@ public static class OdeParser
         return segments;
     }
 
+    // The unknown: the one name written as a function (x', x(t), dx/dt); null when there is none.
+    private static string? FindUnknown(List<TaskToken> tokens)
+    {
+        string? unknown = null;
+        for (int i = 0; i < tokens.Count; i++)
+        {
+            TaskToken token = tokens[i];
+            bool marked = token switch
+            {
+                { Kind: TaskTokenKind.Derivative, Name.Length: > 0 } => true,
+                { Kind: TaskTokenKind.Name } => (i + 1 < tokens.Count && tokens[i + 1].Kind == TaskTokenKind.Prime)
+                    || (i + 3 < tokens.Count && tokens[i + 1].Kind == TaskTokenKind.LeftParenthesis && tokens[i + 2] is { Kind: TaskTokenKind.Variable, Name: "t" } && tokens[i + 3].Kind == TaskTokenKind.RightParenthesis),
+                _ => false,
+            };
+            if (!marked)
+            {
+                continue;
+            }
+
+            if (unknown is null)
+            {
+                unknown = token.Name;
+            }
+            else if (unknown != token.Name)
+            {
+                throw new SyntaxException(token.Position, $"W równaniu może być jedna niewiadoma funkcja: jest „{unknown}”, a tu „{token.Name}”. Litery bez (t) i bez ′ są stałymi parametrami.");
+            }
+        }
+
+        return unknown;
+    }
+
     // x(0) = …, x'(0+) = …, dx/dt(0) = …
     private static bool LooksLikeCondition(List<TaskToken> segment)
     {
@@ -184,19 +218,19 @@ public static class OdeParser
     // A linear combination of the derivatives of the unknown and of known functions of time.
     private readonly record struct Form(ImmutableArray<OdeTerm> Terms)
     {
-        public static Form Constant(BigRational value) =>
-            new(value.IsZero ? [] : [new OdeTerm(value, 0, new TimeTerm(BigRational.One, 0, BigRational.Zero))]);
+        public static Form Constant(RationalFunction value) =>
+            new(value.IsZero ? [] : [new OdeTerm(value, 0, new ParamTimeTerm(RationalFunction.One, 0, RationalFunction.Zero))]);
 
-        public static Form Known(TimeTerm term) =>
-            new(term.Coefficient.IsZero ? [] : [new OdeTerm(term.Coefficient, 0, new TimeTerm(BigRational.One, term.Power, term.Rate, term.Shape, term.Frequency))]);
+        public static Form Known(ParamTimeTerm term) =>
+            new(term.Coefficient.IsZero ? [] : [new OdeTerm(term.Coefficient, 0, term.WithCoefficient(RationalFunction.One))]);
 
         public bool IsConstant => Terms.All(t => t.Known is { Power: 0, Shape: TimeShape.Plain } k && k.Rate.IsZero);
 
         public bool HasUnknown => Terms.Any(t => t.IsUnknown);
 
-        public BigRational ConstantValue => Terms.Aggregate(BigRational.Zero, (sum, t) => sum + t.Coefficient);
+        public RationalFunction ConstantValue => Terms.Aggregate(RationalFunction.Zero, (sum, t) => sum + t.Coefficient);
 
-        public Form Scaled(BigRational factor) =>
+        public Form Scaled(RationalFunction factor) =>
             factor.IsZero ? new Form([]) : new Form([.. Terms.Select(t => t with { Coefficient = t.Coefficient * factor })]);
 
         public Form Plus(Form other) => new(Terms.AddRange(other.Terms));
@@ -239,7 +273,7 @@ public static class OdeParser
 
             if (state.Unknown is null)
             {
-                throw new SyntaxException(0, "W równaniu nie ma niewiadomej funkcji. Wpisz np. x' + 2x = 1 (x to niewiadoma, t to czas).");
+                throw new SyntaxException(0, "W równaniu nie ma niewiadomej funkcji. Oznacz ją pochodną albo (t), np. x' + 2x = 1 albo x'(t) + 2x(t) = 1; same litery (A, R, ω) to stałe parametry.");
             }
 
             try
@@ -252,7 +286,7 @@ public static class OdeParser
             }
         }
 
-        public (int Order, BigRational Value, int Position) ParseCondition()
+        public (int Order, RationalFunction Value, int Position) ParseCondition()
         {
             TaskToken first = Current!;
             int order = 0;
@@ -286,11 +320,11 @@ public static class OdeParser
             }
 
             _index++;
-            BigRational value = ParseConstantToEnd();
+            RationalFunction value = ParseConstantToEnd();
             return (order, value, first.Position);
         }
 
-        public BigRational ParseConstantToEnd()
+        public RationalFunction ParseConstantToEnd()
         {
             int start = Position;
             if (Current is null)
@@ -306,7 +340,7 @@ public static class OdeParser
 
             if (!value.IsConstant)
             {
-                throw new SyntaxException(start, "Wartość warunku początkowego musi być liczbą, np. 2 albo -1/2.");
+                throw new SyntaxException(start, "Wartość warunku początkowego musi być stałą: liczbą albo parametrem, np. 2, -1/2 albo A.");
             }
 
             return value.ConstantValue;
@@ -341,7 +375,7 @@ public static class OdeParser
                     Form divisor = ParseUnary();
                     if (!divisor.IsConstant)
                     {
-                        throw new SyntaxException(next.Position, "Dzielić można tylko przez liczbę. Zapisz np. x/2 albo ½x.");
+                        throw new SyntaxException(next.Position, "Dzielić można tylko przez stałą (liczbę albo parametr). Zapisz np. x/2 albo x/R.");
                     }
 
                     if (divisor.ConstantValue.IsZero)
@@ -396,13 +430,13 @@ public static class OdeParser
 
             if (value.IsConstant)
             {
-                BigRational constant = value.ConstantValue;
+                RationalFunction constant = value.ConstantValue;
                 if (exponent < 0 && constant.IsZero)
                 {
                     throw new SyntaxException(caret.Position, "Dzielenie przez zero: 0 w ujemnej potędze.");
                 }
 
-                return Form.Constant(constant.Pow(exponent));
+                return Form.Constant(exponent < 0 ? constant.Inverse().Pow(-exponent) : constant.Pow(exponent));
             }
 
             if (exponent < 0)
@@ -410,7 +444,7 @@ public static class OdeParser
                 throw new SyntaxException(caret.Position, "Funkcji czasu w ujemnej potędze (np. 1/t) nie ma w tablicy transformat.");
             }
 
-            Form result = Form.Constant(BigRational.One);
+            Form result = Form.Constant(RationalFunction.One);
             for (int i = 0; i < exponent; i++)
             {
                 result = Multiply(result, value, caret.Position);
@@ -459,14 +493,16 @@ public static class OdeParser
             {
                 case TaskTokenKind.Number:
                     _index++;
-                    return Form.Constant(token.Number);
+                    return Form.Constant(ParamValue.Of(token.Number));
                 case TaskTokenKind.Variable when token.Name == "t":
                     _index++;
-                    return Form.Known(new TimeTerm(BigRational.One, 1, BigRational.Zero));
+                    return Form.Known(new ParamTimeTerm(RationalFunction.One, 1, RationalFunction.Zero));
                 case TaskTokenKind.Variable:
                     throw new SyntaxException(token.Position, "W równaniu różniczkowym zmienną jest czas t, a nie s. Transformatę program policzy sam.");
-                case TaskTokenKind.Name:
+                case TaskTokenKind.Name when token.Name == state.Unknown:
                     return Unknown(token, token.Name, 0, primesAllowed: true);
+                case TaskTokenKind.Name:
+                    return Parameter(token);
                 case TaskTokenKind.Derivative when token.Name.Length > 0:
                     state.Leibniz = true;
                     return Unknown(token, token.Name, token.Order, primesAllowed: false);
@@ -496,15 +532,23 @@ public static class OdeParser
             }
         }
 
+        // A constant such as A, R_1, ω.
+        private Form Parameter(TaskToken token)
+        {
+            if (!Symbol.TryCreate(token.Name, out Symbol? symbol, out string? message))
+            {
+                throw new SyntaxException(token.Position, message);
+            }
+
+            _index++;
+            return Form.Constant(RationalFunction.Of(symbol));
+        }
+
         private Form Unknown(TaskToken token, string name, int order, bool primesAllowed)
         {
-            if (state.Unknown is null)
+            if (state.Unknown != name)
             {
-                state.Unknown = name;
-            }
-            else if (state.Unknown != name)
-            {
-                throw new SyntaxException(token.Position, $"W równaniu może być jedna niewiadoma funkcja: jest „{state.Unknown}”, a tu „{name}”. Parametry zamień na liczby.");
+                throw new SyntaxException(token.Position, $"W równaniu może być jedna niewiadoma funkcja: jest „{state.Unknown}”, a tu „{name}”. Litery bez (t) i bez ′ są stałymi parametrami.");
             }
 
             _index++;
@@ -526,7 +570,7 @@ public static class OdeParser
                 }
             }
 
-            return new Form([new OdeTerm(BigRational.One, order, null)]);
+            return new Form([new OdeTerm(RationalFunction.One, order, null)]);
         }
 
         // e^(at), e^-at, exp(at).
@@ -565,8 +609,8 @@ public static class OdeParser
                 }
             }
 
-            BigRational rate = MultipleOfTime(exponent, token.Position, "Wykładnik e musi mieć postać a·t, np. e^(-2t) albo e^(-t/3).");
-            return Form.Known(new TimeTerm(BigRational.One, 0, rate));
+            RationalFunction rate = MultipleOfTime(exponent, token.Position, "Wykładnik e musi mieć postać a·t, np. e^(-2t), e^(-t/3) albo e^(-at).");
+            return Form.Known(new ParamTimeTerm(RationalFunction.One, 0, rate));
         }
 
         // sin 3t, sin(3t), cos t; sinh and cosh as sums of exponentials.
@@ -585,35 +629,37 @@ public static class OdeParser
                 argument = ShortArgument();
             }
 
-            BigRational omega = MultipleOfTime(argument, token.Position, $"Argument {token.Name} musi mieć postać ω·t, np. {token.Name}(3t).");
+            RationalFunction omega = MultipleOfTime(argument, token.Position, $"Argument {token.Name} musi mieć postać ω·t, np. {token.Name}(3t) albo {token.Name}(ωt).");
             if (omega.IsZero)
             {
-                return Form.Constant(token.Name is "cos" or "cosh" ? BigRational.One : BigRational.Zero);
+                return Form.Constant(token.Name is "cos" or "cosh" ? RationalFunction.One : RationalFunction.Zero);
             }
 
-            BigRational half = new(1, 2);
+            RationalFunction half = ParamValue.Of(new BigRational(1, 2));
+            RationalFunction sign = ParamValue.IsNegative(omega) ? MinusOne : RationalFunction.One;
+            RationalFunction zero = RationalFunction.Zero;
             return token.Name switch
             {
-                "sin" => Form.Known(new TimeTerm(omega.Sign, 0, BigRational.Zero, TimeShape.Sine, omega.Abs())),
-                "cos" => Form.Known(new TimeTerm(BigRational.One, 0, BigRational.Zero, TimeShape.Cosine, omega.Abs())),
-                "sinh" => Form.Known(new TimeTerm(half, 0, omega)).Plus(Form.Known(new TimeTerm(-half, 0, -omega))),
-                _ => Form.Known(new TimeTerm(half, 0, omega)).Plus(Form.Known(new TimeTerm(half, 0, -omega))),
+                "sin" => Form.Known(new ParamTimeTerm(sign, 0, zero, TimeShape.Sine, ParamValue.Abs(omega))),
+                "cos" => Form.Known(new ParamTimeTerm(RationalFunction.One, 0, zero, TimeShape.Cosine, ParamValue.Abs(omega))),
+                "sinh" => Form.Known(new ParamTimeTerm(half, 0, omega)).Plus(Form.Known(new ParamTimeTerm(-half, 0, -omega))),
+                _ => Form.Known(new ParamTimeTerm(half, 0, omega)).Plus(Form.Known(new ParamTimeTerm(half, 0, -omega))),
             };
         }
 
         // Without parentheses: [sign] [number] t, e.g. e^-2t, sin 3t.
         private Form ShortArgument()
         {
-            BigRational factor = BigRational.One;
+            RationalFunction factor = RationalFunction.One;
             if (Current is { Kind: TaskTokenKind.Plus or TaskTokenKind.Minus } sign)
             {
-                factor = sign.Kind == TaskTokenKind.Minus ? MinusOne : BigRational.One;
+                factor = sign.Kind == TaskTokenKind.Minus ? MinusOne : RationalFunction.One;
                 _index++;
             }
 
             if (Current is { Kind: TaskTokenKind.Number } number)
             {
-                factor *= number.Number;
+                factor *= ParamValue.Of(number.Number);
                 _index++;
             }
 
@@ -623,14 +669,14 @@ public static class OdeParser
             }
 
             _index++;
-            return Form.Known(new TimeTerm(factor, 1, BigRational.Zero));
+            return Form.Known(new ParamTimeTerm(factor, 1, RationalFunction.Zero));
         }
 
-        private static BigRational MultipleOfTime(Form form, int position, string message)
+        private static RationalFunction MultipleOfTime(Form form, int position, string message)
         {
             if (form.Terms.IsEmpty)
             {
-                return BigRational.Zero;
+                return RationalFunction.Zero;
             }
 
             if (form.HasUnknown || form.Terms.Any(t => t.Known is not { Power: 1, Shape: TimeShape.Plain } k || !k.Rate.IsZero))
@@ -647,7 +693,7 @@ public static class OdeParser
             if (Current is { Kind: TaskTokenKind.LeftParenthesis } && Peek(1) is { Kind: TaskTokenKind.Variable, Name: "t" } && Peek(2) is { Kind: TaskTokenKind.RightParenthesis })
             {
                 _index += 3;
-                return Form.Constant(BigRational.One);
+                return Form.Constant(RationalFunction.One);
             }
 
             throw new SyntaxException(token.Position, "Opóźnionego skoku 1(t − τ) program jeszcze nie rozwiązuje w równaniach. Użyj 1(t) albo stałej.");
@@ -667,15 +713,15 @@ public static class OdeParser
 
             if (left.HasUnknown || right.HasUnknown)
             {
-                throw new SyntaxException(position, "Niewiadomą można mnożyć tylko przez liczbę (równanie liniowe o stałych współczynnikach).");
+                throw new SyntaxException(position, "Niewiadomą można mnożyć tylko przez stałą: liczbę albo parametr (równanie liniowe o stałych współczynnikach).");
             }
 
-            var terms = new List<TimeTerm>();
+            var terms = new List<ParamTimeTerm>();
             foreach (OdeTerm a in left.Terms)
             {
                 foreach (OdeTerm b in right.Terms)
                 {
-                    TimeTerm product = TimeCalculus.Multiply(a.KnownWithCoefficient!, b.KnownWithCoefficient!)
+                    ParamTimeTerm product = TimeCalculus.Multiply(a.KnownWithCoefficient!, b.KnownWithCoefficient!)
                         ?? throw new SyntaxException(position, "Takiego iloczynu (np. t·sin ωt albo sin·cos) nie ma jeszcze w tablicy. Rozpisz go albo użyj prostszej funkcji.");
                     terms.Add(product);
                 }

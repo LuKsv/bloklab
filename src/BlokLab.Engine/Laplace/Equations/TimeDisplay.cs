@@ -3,40 +3,43 @@ using BlokLab.Algebra.Display;
 
 namespace BlokLab.Engine.Laplace.Equations;
 
-/// <summary>Functions of time written as by hand: <c>2te^(−t)</c>, <c>(7/2)e^(−t/3)</c>, <c>e^(−2t)(cos 3t + ⅔ sin 3t)</c>.</summary>
+/// <summary>
+/// Functions of time written as by hand: <c>2te^(−t)</c>, <c>(7/2)e^(−t/3)</c>, <c>e^(−2t)(cos 3t + ⅔ sin 3t)</c>,
+/// with parameters <c>(E/R)e^(−Rt/L)</c>, <c>A cos ωt</c>.
+/// </summary>
 public static class TimeDisplay
 {
     private static readonly MathNode Time = new MathNode.Symbol("t");
 
     /// <summary>The term without its sign (the magnitude of the coefficient is shown when it is not 1).</summary>
-    public static MathNode Magnitude(TimeTerm term)
+    public static MathNode Magnitude(ParamTimeTerm term)
     {
         ArgumentNullException.ThrowIfNull(term);
-        List<MathNode> factors = [];
-        BigRational magnitude = term.Coefficient.Abs();
-        if (magnitude != BigRational.One)
+        List<MathNode> factors = [.. Shape(term)];
+        RationalFunction magnitude = ParamValue.Abs(term.Coefficient);
+        if (factors.Count == 0)
         {
-            factors.Add(new MathNode.Number(magnitude));
+            return ParamValue.Node(magnitude);
         }
 
-        factors.AddRange(Shape(term));
-        return factors.Count switch
+        MathNode shape = factors.Count == 1 ? factors[0] : MathNode.ProductOf(factors);
+        if (ParamValue.IsOne(magnitude))
         {
-            0 => new MathNode.Number(BigRational.One),
-            1 => factors[0],
-            _ => MathNode.ProductOf(factors),
-        };
+            return shape;
+        }
+
+        return MathNode.ProductOf([ParamValue.Factor(magnitude), .. factors]);
     }
 
     /// <summary>The term as a part of a sum.</summary>
-    public static MathNode.SumTerm Term(TimeTerm term)
+    public static MathNode.SumTerm Term(ParamTimeTerm term)
     {
         ArgumentNullException.ThrowIfNull(term);
-        return new MathNode.SumTerm(term.Coefficient.Sign < 0, Magnitude(term));
+        return new MathNode.SumTerm(ParamValue.IsNegative(term.Coefficient), Magnitude(term));
     }
 
     /// <summary>The sum of the terms in their order; 0 for none.</summary>
-    public static MathNode Sum(IEnumerable<TimeTerm> terms)
+    public static MathNode Sum(IEnumerable<ParamTimeTerm> terms)
     {
         ArgumentNullException.ThrowIfNull(terms);
         List<MathNode.SumTerm> parts = [.. terms.Select(Term)];
@@ -52,7 +55,7 @@ public static class TimeDisplay
     /// The folded form when every term has the same nonzero exponential e^(at) and there are at least two terms:
     /// <c>c·e^(at)(1 + 4t)</c> with c the coefficient of the first term; otherwise null.
     /// </summary>
-    public static MathNode? Folded(IReadOnlyList<TimeTerm> terms)
+    public static MathNode? Folded(IReadOnlyList<ParamTimeTerm> terms)
     {
         ArgumentNullException.ThrowIfNull(terms);
         if (terms.Count < 2 || terms[0].Rate.IsZero || terms.Any(t => t.Rate != terms[0].Rate))
@@ -60,22 +63,60 @@ public static class TimeDisplay
             return null;
         }
 
-        BigRational factor = terms[0].Coefficient;
-        MathNode inner = new MathNode.Group(Sum(terms.Select(t => new TimeTerm(t.Coefficient / factor, t.Power, BigRational.Zero, t.Shape, t.Frequency))));
-        MathNode exponential = ExactDisplay.Exponential(terms[0].Rate, Time);
+        RationalFunction factor = terms[0].Coefficient;
+        MathNode inner = new MathNode.Group(Sum(terms.Select(t => new ParamTimeTerm(t.Coefficient / factor, t.Power, RationalFunction.Zero, t.Shape, t.Frequency))));
         List<MathNode> factors = [];
-        if (factor.Abs() != BigRational.One)
+        RationalFunction magnitude = ParamValue.Abs(factor);
+        if (!ParamValue.IsOne(magnitude))
         {
-            factors.Add(new MathNode.Number(factor.Abs()));
+            factors.Add(ParamValue.Factor(magnitude));
         }
 
-        factors.Add(exponential);
+        factors.Add(Exponential(terms[0].Rate));
         factors.Add(inner);
         MathNode product = MathNode.ProductOf(factors);
-        return factor.Sign < 0 ? MathNode.Negate(product) : product;
+        return ParamValue.IsNegative(factor) ? MathNode.Negate(product) : product;
     }
 
-    private static IEnumerable<MathNode> Shape(TimeTerm term)
+    /// <summary><c>e^(pt)</c>: <c>e^(−2t)</c>, <c>e^(−t/3)</c>, <c>e^(−Rt/L)</c>.</summary>
+    public static MathNode Exponential(RationalFunction rate)
+    {
+        ArgumentNullException.ThrowIfNull(rate);
+        if (ParamValue.AsNumber(rate) is { } number)
+        {
+            return ExactDisplay.Exponential(number, Time);
+        }
+
+        MathNode exponent = MultipleOfTime(ParamValue.Abs(rate));
+        return new MathNode.Power(new MathNode.Symbol("e"), ParamValue.IsNegative(rate) ? MathNode.Negate(exponent) : exponent);
+    }
+
+    /// <summary><c>sin ωt</c> or <c>cos ωt</c>.</summary>
+    public static MathNode Trigonometric(TimeShape shape, RationalFunction frequency)
+    {
+        ArgumentNullException.ThrowIfNull(frequency);
+        string name = shape == TimeShape.Sine ? "sin" : "cos";
+        if (ParamValue.AsNumber(frequency) is { } number)
+        {
+            return ExactDisplay.FunctionOf(name, number, Time);
+        }
+
+        return new MathNode.Function(name, MultipleOfTime(frequency));
+    }
+
+    // a·t for a ≥ 0 written as on paper: ωt, Rt/L, (a + b)t.
+    private static MathNode MultipleOfTime(RationalFunction factor)
+    {
+        if (factor.Denominator == Polynomial.One)
+        {
+            return ParamValue.Times(factor, Time);
+        }
+
+        RationalFunction top = RationalFunction.FromPolynomial(factor.Numerator);
+        return new MathNode.Fraction(ParamValue.Times(top, Time), ParamValue.Node(RationalFunction.FromPolynomial(factor.Denominator)));
+    }
+
+    private static IEnumerable<MathNode> Shape(ParamTimeTerm term)
     {
         if (term.Power > 0)
         {
@@ -84,12 +125,12 @@ public static class TimeDisplay
 
         if (!term.Rate.IsZero)
         {
-            yield return ExactDisplay.Exponential(term.Rate, Time);
+            yield return Exponential(term.Rate);
         }
 
         if (term.Shape != TimeShape.Plain)
         {
-            yield return ExactDisplay.FunctionOf(term.Shape == TimeShape.Sine ? "sin" : "cos", term.Frequency, Time);
+            yield return Trigonometric(term.Shape, term.Frequency);
         }
     }
 }

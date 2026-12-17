@@ -18,13 +18,17 @@ public static class SDisplay
         _ => new MathNode.Power(S, new MathNode.Number(k)),
     };
 
-    /// <summary><c>s − p</c> (just <c>s</c> for p = 0).</summary>
-    public static MathNode Linear(BigRational pole) =>
-        pole.IsZero ? S : MathNode.SumOf(MathNode.Plus(S), new MathNode.SumTerm(pole.Sign > 0, new MathNode.Number(pole.Abs())));
+    /// <summary><c>s − p</c> (just <c>s</c> for p = 0): <c>s + 2</c>, <c>s + R/L</c>.</summary>
+    public static MathNode Linear(RationalFunction pole)
+    {
+        ArgumentNullException.ThrowIfNull(pole);
+        return pole.IsZero ? S : MathNode.SumOf(MathNode.Plus(S), new MathNode.SumTerm(!ParamValue.IsNegative(pole), ParamValue.Factor(ParamValue.Abs(pole))));
+    }
 
     /// <summary><c>(s − p)ᵏ</c> with parentheses where needed.</summary>
-    public static MathNode LinearPower(BigRational pole, int power)
+    public static MathNode LinearPower(RationalFunction pole, int power)
     {
+        ArgumentNullException.ThrowIfNull(pole);
         MathNode linear = Linear(pole);
         if (power == 1)
         {
@@ -34,71 +38,98 @@ public static class SDisplay
         return new MathNode.Power(pole.IsZero ? linear : new MathNode.Group(linear), new MathNode.Number(power));
     }
 
-    /// <summary>A polynomial in s, decreasing powers.</summary>
-    public static MathNode Polynomial(UnivariatePolynomial polynomial)
+    /// <summary>A polynomial in s, decreasing powers: <c>s² + 4s + 13</c>, <c>Ls + R</c>.</summary>
+    public static MathNode Polynomial(ParamPolynomial polynomial)
     {
         ArgumentNullException.ThrowIfNull(polynomial);
-        return DisplayBuilder.FromPolynomial(polynomial.ToPolynomial(Symbol.S));
+        if (polynomial.IsNumeric)
+        {
+            return DisplayBuilder.FromPolynomial(polynomial.ToNumeric().ToPolynomial(Symbol.S));
+        }
+
+        List<MathNode.SumTerm> terms = [.. PolynomialTerms(polynomial, negate: false)];
+        return terms switch
+        {
+            [] => new MathNode.Number(BigRational.Zero),
+            [{ Negative: false } single] => single.Node,
+            _ => MathNode.SumOf(terms),
+        };
     }
 
     /// <summary>The terms of a polynomial in s for a longer sum (each with its sign; <paramref name="negate"/> flips them).</summary>
-    public static IEnumerable<MathNode.SumTerm> PolynomialTerms(UnivariatePolynomial polynomial, bool negate)
+    public static IEnumerable<MathNode.SumTerm> PolynomialTerms(ParamPolynomial polynomial, bool negate)
     {
         ArgumentNullException.ThrowIfNull(polynomial);
-        for (int i = 0; i < polynomial.Coefficients.Length; i++)
+        for (int power = polynomial.Degree; power >= 0; power--)
         {
-            BigRational c = polynomial.Coefficients[i];
+            RationalFunction c = polynomial[power];
             if (c.IsZero)
             {
                 continue;
             }
 
-            int power = polynomial.Degree - i;
-            MathNode node = power == 0
-                ? new MathNode.Number(c.Abs())
-                : c.Abs() == BigRational.One ? PowerOfS(power) : MathNode.ProductOf(new MathNode.Number(c.Abs()), PowerOfS(power));
-            yield return new MathNode.SumTerm((c.Sign < 0) != negate, node);
+            RationalFunction magnitude = ParamValue.Abs(c);
+            bool negative = ParamValue.IsNegative(c) != negate;
+            MathNode node = power == 0 ? ParamValue.Node(magnitude) : ParamValue.Times(magnitude, PowerOfS(power));
+            if (node is MathNode.Sum sum)
+            {
+                // A free term with parameters joins the sum: x₀s + A + bx₀.
+                foreach (MathNode.SumTerm part in sum.Terms)
+                {
+                    yield return new MathNode.SumTerm(part.Negative != negative, part.Node);
+                }
+
+                continue;
+            }
+
+            yield return new MathNode.SumTerm(negative, node);
         }
     }
 
     /// <summary>A rational function as one fraction with a factored denominator: <c>2/(s²(3s + 1))</c>, <c>(s + 4)/(s² + 4s + 13)</c>.</summary>
-    public static MathNode Factored(RationalFunction function)
+    public static MathNode Factored(ParamPolynomial numerator, RationalFunction constant, IReadOnlyList<(ParamFactor Factor, int Power)> factors)
     {
-        ArgumentNullException.ThrowIfNull(function);
-        UnivariatePolynomial numerator = UnivariatePolynomial.FromPolynomial(function.Numerator, Symbol.S);
-        UnivariatePolynomial denominator = UnivariatePolynomial.FromPolynomial(function.Denominator, Symbol.S);
-        if (denominator.Degree < 1)
+        ArgumentNullException.ThrowIfNull(numerator);
+        ArgumentNullException.ThrowIfNull(constant);
+        ArgumentNullException.ThrowIfNull(factors);
+        var nodes = new List<MathNode>();
+        RationalFunction scale = constant;
+        if (!ParamValue.IsNumber(constant))
         {
-            return DisplayBuilder.FromRational(function);
+            // A constant with parameters stays in the denominator: E/(Ls(s + R/L)).
+            nodes.Add(ParamValue.Factor(constant));
+            scale = RationalFunction.One;
         }
 
-        ExactFactorization factorization = ExactFactorization.Of(denominator);
-        BigRational constant = factorization.Constant;
-        var factors = new List<MathNode>();
-        foreach (ExactFactor factor in factorization.Factors)
+        foreach ((ParamFactor factor, int power) in factors)
         {
             MathNode node;
-            if (factor.Kind == ExactFactorKind.RationalRoot)
+            if (!factor.IsQuadratic && ParamValue.AsNumber(factor.Pole) is { } root && !root.IsInteger)
             {
-                BigRational root = -factor.Polynomial.Coefficients[1];
+                // s + 1/3 = (3s + 1)/3: whole coefficients as on paper.
                 BigRational q = new(root.Denominator);
-                constant /= q.Pow(factor.Power);
-                node = root.IsZero ? S : IntegerLinear(q, root * q);
+                scale /= ParamValue.Of(q.Pow(power));
+                node = IntegerLinear(q, root * q);
             }
             else
             {
-                node = Polynomial(factor.Polynomial);
+                node = factor.IsQuadratic ? Polynomial(factor.Base) : Linear(factor.Pole);
             }
 
-            bool alone = factorization.Factors.Length == 1;
-            MathNode grouped = node is MathNode.Sum && (!alone || factor.Power > 1) ? new MathNode.Group(node) : node;
-            factors.Add(factor.Power == 1 ? grouped : new MathNode.Power(grouped, new MathNode.Number(factor.Power)));
+            bool alone = factors.Count == 1 && nodes.Count == 0;
+            MathNode grouped = node is MathNode.Sum && (!alone || power > 1) ? new MathNode.Group(node) : node;
+            nodes.Add(power == 1 ? grouped : new MathNode.Power(grouped, new MathNode.Number(power)));
         }
 
-        UnivariatePolynomial top = numerator * constant.Inverse();
-        bool negative = top.Coefficients.All(c => c.Sign <= 0);
-        MathNode bottom = factors.Count == 1 ? factors[0] : MathNode.ProductOf(factors);
-        MathNode fraction = new MathNode.Fraction(Polynomial(negative ? top * new BigRational(-1) : top), bottom);
+        ParamPolynomial top = numerator * scale.Inverse();
+        bool negative = top.Ascending.All(c => c.IsZero || ParamValue.IsNegative(c));
+        MathNode bottom = nodes.Count switch
+        {
+            0 => new MathNode.Number(BigRational.One),
+            1 => nodes[0],
+            _ => MathNode.ProductOf(nodes),
+        };
+        MathNode fraction = new MathNode.Fraction(Polynomial(negative ? -top : top), bottom);
         return negative ? MathNode.Negate(fraction) : fraction;
     }
 
@@ -107,5 +138,12 @@ public static class SDisplay
     {
         MathNode leading = q == BigRational.One ? S : MathNode.ProductOf(new MathNode.Number(q), S);
         return MathNode.SumOf(MathNode.Plus(leading), new MathNode.SumTerm(p.Sign > 0, new MathNode.Number(p.Abs())));
+    }
+
+    /// <summary>A numeric polynomial in s (for the parts that stay numeric).</summary>
+    public static MathNode Polynomial(UnivariatePolynomial polynomial)
+    {
+        ArgumentNullException.ThrowIfNull(polynomial);
+        return DisplayBuilder.FromPolynomial(polynomial.ToPolynomial(Symbol.S));
     }
 }

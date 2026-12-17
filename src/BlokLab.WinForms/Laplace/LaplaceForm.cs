@@ -13,8 +13,10 @@ namespace BlokLab.WinForms.Laplace;
 /// <summary>
 /// The window of the section „Transformata Laplace’a”: the user types a linear differential equation of any order, fills
 /// in the initial conditions (one field per order, made from the equation as it is typed) and presses Enter; the solution
-/// appears on the right step by step as in the classes (<see cref="OdeSolver"/>). The examples on the left are the tasks of
-/// the set. Built in the Visual Studio form designer (<c>LaplaceForm.Designer.cs</c>); this file holds the behaviour.
+/// appears on the right step by step as in the classes (<see cref="OdeSolver"/>). The toolbox above the equation inserts
+/// fractions, powers, functions and derivatives like the equation editor of Word; the preview shows how the program reads
+/// the equation and which letter is the unknown and which are parameters. The menu „Przykłady” holds the tasks of the set.
+/// Built in the Visual Studio form designer (<c>LaplaceForm.Designer.cs</c>); this file holds the behaviour.
 /// </summary>
 public partial class LaplaceForm : SectionShell
 {
@@ -22,6 +24,10 @@ public partial class LaplaceForm : SectionShell
     private StackPanel _results = new();
     private OdeTask? _task;
     private string _conditionsUnknown = "";
+    private string _unknown = "x";
+
+    /// <summary>The place for the cursor (and for the selected text) in a template of the toolbox.</summary>
+    public const char Slot = '▯';
 
     /// <summary>A window in the colours of the system theme (also what the designer creates).</summary>
     public LaplaceForm()
@@ -41,17 +47,63 @@ public partial class LaplaceForm : SectionShell
         ActiveControl = equationTextBox;
     }
 
-    /// <summary>The examples of the panel on the left: the button and the task it puts into the window.</summary>
+    /// <summary>The examples of the menu „Przykłady”: the item and the task it puts into the window.</summary>
     [Browsable(false)]
-    public IReadOnlyList<(Button Button, string Task)> Examples =>
+    public IReadOnlyList<(ToolStripMenuItem Item, string Task)> Examples =>
     [
-        (example3Button, Ui.LaplaceExample3Task),
-        (example4Button, Ui.LaplaceExample4Task),
-        (example5Button, Ui.LaplaceExample5Task),
-        (example6Button, Ui.LaplaceExample6Task),
-        (exampleForcedButton, Ui.LaplaceExampleForcedTask),
-        (exampleThirdButton, Ui.LaplaceExampleThirdTask),
+        (example3MenuItem, Ui.LaplaceExample3Task),
+        (example4MenuItem, Ui.LaplaceExample4Task),
+        (example5MenuItem, Ui.LaplaceExample5Task),
+        (example6MenuItem, Ui.LaplaceExample6Task),
+        (exampleForcedMenuItem, Ui.LaplaceExampleForcedTask),
+        (exampleThirdMenuItem, Ui.LaplaceExampleThirdTask),
+        (exampleRlMenuItem, Ui.LaplaceExampleRlTask),
+        (exampleOscillatorMenuItem, Ui.LaplaceExampleOscillatorTask),
+        (exampleInertiaMenuItem, Ui.LaplaceExampleInertiaTask),
     ];
+
+    /// <summary>The buttons of the toolbox with what they insert (<see cref="Slot"/> marks the cursor; derivatives use the current unknown).</summary>
+    [Browsable(false)]
+    public IReadOnlyList<(Button Button, string Template)> Tools =>
+    [
+        (fractionButton, "(▯)/(▯)"),
+        (powerButton, "^(▯)"),
+        (expButton, "e^(▯)"),
+        (sinButton, "sin(▯)"),
+        (cosButton, "cos(▯)"),
+        (parenthesesButton, "(▯)"),
+        (stepButton, "1(t)"),
+        (firstButton, _unknown + "'"),
+        (secondButton, _unknown + "''"),
+        (thirdButton, _unknown + "'''"),
+        (functionButton, _unknown + "(t)"),
+        (omegaButton, "ω"),
+        (alphaButton, "α"),
+        (tauButton, "τ"),
+    ];
+
+    /// <summary>The line under the preview: the unknown and the parameters (empty while the equation is not read).</summary>
+    [Browsable(false)]
+    public string Variables { get; private set; } = "";
+
+    /// <summary>
+    /// Puts <paramref name="template"/> in place of the selection: the selected text goes into the first <see cref="Slot"/>,
+    /// the cursor to the next free one (or after the insert), e.g. a fraction around the selected numerator.
+    /// </summary>
+    public void InsertTemplate(string template)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        string selected = equationTextBox.SelectedText;
+        int start = equationTextBox.SelectionStart;
+        int first = template.IndexOf(Slot, StringComparison.Ordinal);
+        string text = selected.Length > 0 && first >= 0 ? template[..first] + selected + template[(first + 1)..] : template;
+        int caret = text.IndexOf(Slot, StringComparison.Ordinal);
+        text = text.Replace(Slot.ToString(), "", StringComparison.Ordinal);
+        equationTextBox.SelectedText = text;
+        equationTextBox.Focus();
+        equationTextBox.SelectionStart = start + (caret >= 0 ? caret : text.Length);
+        equationTextBox.SelectionLength = 0;
+    }
 
     /// <summary>The colours of the window.</summary>
     [Browsable(false)]
@@ -111,10 +163,10 @@ public partial class LaplaceForm : SectionShell
         }
 
         UpdateConditions(task);
-        var values = new List<BigRational>();
+        var values = new List<RationalFunction>();
         for (int k = 0; k < _conditionBoxes.Count; k++)
         {
-            if (!OdeParser.TryParseValue(_conditionBoxes[k].Text, out BigRational value, out ParseError? valueError))
+            if (!OdeParser.TryParseValue(_conditionBoxes[k].Text, out RationalFunction value, out ParseError? valueError))
             {
                 ShowProblem(string.Format(CultureInfo.CurrentCulture, Ui.LaplaceConditionErrorFormat, ConditionName(task.Equation, k), valueError.Message));
                 _conditionBoxes[k].Focus();
@@ -157,7 +209,6 @@ public partial class LaplaceForm : SectionShell
     private void ApplyTheme()
     {
         Theme.Apply(this, Palette);
-        SolutionPanel.Style(palettePanel, Palette);
         SolutionPanel.Style(canvasArea, Palette);
         SolutionPanel.Style(workspace.Panel2, Palette);
     }
@@ -167,6 +218,7 @@ public partial class LaplaceForm : SectionShell
         if (disposing)
         {
             Icon?.Dispose();
+            toolTip.Dispose();
         }
 
         base.Dispose(disposing);
@@ -179,6 +231,8 @@ public partial class LaplaceForm : SectionShell
         {
             _task = null;
             previewView.Visible = false;
+            variablesLabel.Visible = false;
+            Variables = "";
             HideProblem();
             UpdateConditions(null);
             statusLabel.Text = Ui.LaplaceStatusReady;
@@ -189,6 +243,7 @@ public partial class LaplaceForm : SectionShell
         {
             HideProblem();
             ShowPreview(task.Equation.ToMathNode());
+            ShowVariables(task.Equation);
             UpdateConditions(task);
             statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceStatusOrderFormat, task.Equation.Order);
         }
@@ -216,15 +271,37 @@ public partial class LaplaceForm : SectionShell
 
     private void solve_Click(object? sender, EventArgs e) => Solve();
 
-    private void exampleButton_Click(object? sender, EventArgs e)
+    private void exampleMenuItem_Click(object? sender, EventArgs e)
     {
-        foreach ((Button button, string task) in Examples)
+        foreach ((ToolStripMenuItem item, string task) in Examples)
         {
-            if (ReferenceEquals(button, sender))
+            if (ReferenceEquals(item, sender))
             {
                 ShowExample(task);
             }
         }
+    }
+
+    private void toolButton_Click(object? sender, EventArgs e)
+    {
+        foreach ((Button button, string template) in Tools)
+        {
+            if (ReferenceEquals(button, sender))
+            {
+                InsertTemplate(template);
+            }
+        }
+    }
+
+    // „Niewiadoma: i(t). Parametry (stałe): E, L, R.”
+    private void ShowVariables(LinearOde equation)
+    {
+        _unknown = equation.Unknown;
+        variablesLabel.Text = equation.Parameters.IsEmpty
+            ? string.Format(CultureInfo.CurrentCulture, Ui.LaplaceVariablesNoParametersFormat, equation.Unknown)
+            : string.Format(CultureInfo.CurrentCulture, Ui.LaplaceVariablesFormat, equation.Unknown, string.Join(", ", equation.Parameters));
+        variablesLabel.Visible = true;
+        Variables = variablesLabel.Text;
     }
 
     private void resultsPanel_Resize(object? sender, EventArgs e) => ArrangeResults();
@@ -318,9 +395,9 @@ public partial class LaplaceForm : SectionShell
 
         if (task is not null)
         {
-            foreach ((int k, BigRational value) in task.Conditions)
+            foreach ((int k, RationalFunction value) in task.Conditions)
             {
-                _conditionBoxes[k].Text = value.ToString();
+                _conditionBoxes[k].Text = TextFormatter.Format(ParamValue.Signed(value));
             }
         }
 

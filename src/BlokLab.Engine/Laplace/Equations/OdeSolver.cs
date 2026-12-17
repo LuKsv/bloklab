@@ -3,7 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
-using BlokLab.Algebra.Numeric;
 using BlokLab.Engine.Solutions;
 
 namespace BlokLab.Engine.Laplace.Equations;
@@ -12,7 +11,7 @@ namespace BlokLab.Engine.Laplace.Equations;
 /// Solves a linear differential equation with constant coefficients by the Laplace transform, step by step as in the
 /// solutions of the classes (docs/STYL.md §2): the transform of every element written out, the equation in s, X(s) taken
 /// out before the bracket, partial fractions, the table, the result in a frame and the check of the initial conditions
-/// and of the equation itself (exact substitution).
+/// and of the equation itself (exact substitution). Coefficients, rates and initial values may hold parameters.
 /// </summary>
 public static class OdeSolver
 {
@@ -23,7 +22,7 @@ public static class OdeSolver
 
     /// <summary>Solves <paramref name="ode"/> with the values <c>x(0⁺), x′(0⁺), …</c>; on failure a Polish message says why.</summary>
     /// <exception cref="ArgumentException">The number of values is not the order of the equation.</exception>
-    public static bool TrySolve(LinearOde ode, IReadOnlyList<BigRational> conditions, [NotNullWhen(true)] out OdeSolution? solution, [NotNullWhen(false)] out string? error)
+    public static bool TrySolve(LinearOde ode, IReadOnlyList<RationalFunction> conditions, [NotNullWhen(true)] out OdeSolution? solution, [NotNullWhen(false)] out string? error)
     {
         ArgumentNullException.ThrowIfNull(ode);
         ArgumentNullException.ThrowIfNull(conditions);
@@ -32,41 +31,47 @@ public static class OdeSolver
             throw new ArgumentException($"An equation of order {ode.Order} needs {ode.Order} initial values.", nameof(conditions));
         }
 
+        solution = null;
         var context = new Context(ode, conditions);
         RationalFunction transform = context.Transform();
-        ImmutableArray<PartialFractionTerm>? exact = ExactPartialFractions.Of(transform);
-        var parts = new List<(PartialFractionTerm Term, IReadOnlyList<TimeTerm> Original)>();
-        foreach (PartialFractionTerm term in exact ?? [])
+        ParamPolynomial numerator = ParamPolynomial.FromPolynomial(transform.Numerator);
+        ParamPolynomial denominator = ParamPolynomial.FromPolynomial(transform.Denominator);
+        RationalFunction constant = denominator.Leading;
+        List<(ParamFactor Factor, int Power)> factors = [];
+        if (!numerator.IsZero)
         {
-            try
+            if (!ParamFactorization.TryFactor(denominator, ode.Forcing.Select(t => t.Factor()), out RationalFunction? found, out List<(ParamFactor Factor, int Power)>? split, out error))
             {
-                parts.Add((term, InverseLaplace.Invert(term)));
+                return false;
             }
-            catch (ArgumentException)
-            {
-                exact = null;
-                break;
-            }
+
+            (constant, factors) = (found, split);
         }
 
-        if (exact is not { } fractions)
+        List<ParamFraction> fractions = ParamPartialFractions.Of(numerator, constant, factors);
+        var parts = new List<(ParamFraction Fraction, IReadOnlyList<ParamTimeTerm> Original)>();
+        foreach (ParamFraction fraction in fractions)
         {
-            solution = null;
-            error = $"Mianownik {ode.TransformName}(s) ma pierwiastki niewymierne albo wielokrotne zespolone (rezonans), a program rozpisuje na razie bieguny wymierne i pojedyncze pary zespolone z wymierną częstością. Spróbuj innych współczynników.";
-            return false;
+            if (fraction.Factor.IsQuadratic && fraction.Power > 1)
+            {
+                error = $"Mianownik {ode.TransformName}(s) ma wielokrotną parę biegunów zespolonych (rezonans), a program odwraca na razie tylko pojedyncze pary. Spróbuj innej częstotliwości wymuszenia.";
+                return false;
+            }
+
+            parts.Add((fraction, Invert(fraction)));
         }
 
-        ImmutableArray<TimeTerm> result = TimeCalculus.Combine(parts.SelectMany(p => p.Original));
+        ImmutableArray<ParamTimeTerm> result = TimeCalculus.Combine(parts.SelectMany(p => p.Original));
         var steps = new List<SolutionStep>
         {
             context.GivenStep(1),
             context.ElementsStep(2),
             context.EquationInSStep(3),
-            context.TransformStep(4, transform),
+            context.TransformStep(4, transform, numerator, constant, factors),
         };
-        if (!fractions.IsEmpty)
+        if (fractions.Count > 0)
         {
-            steps.Add(context.FractionsStep(steps.Count + 1, transform, fractions));
+            steps.Add(context.FractionsStep(steps.Count + 1, numerator, constant, factors, fractions));
             steps.Add(context.InverseStep(steps.Count + 1, parts));
         }
 
@@ -82,9 +87,42 @@ public static class OdeSolver
         return true;
     }
 
-    private sealed class Context(LinearOde ode, IReadOnlyList<BigRational> conditions)
+    // A/(s − p)ᵏ → A/(k − 1)! · tᵏ⁻¹e^(pt); (Bs + C)/((s − σ)² + ω²) → B e^(σt) cos ωt + (C + Bσ)/ω · e^(σt) sin ωt.
+    private static List<ParamTimeTerm> Invert(ParamFraction fraction)
     {
-        private readonly Dictionary<UnivariatePolynomial, int> _poleIndexes = [];
+        ParamFactor factor = fraction.Factor;
+        if (!factor.IsQuadratic)
+        {
+            RationalFunction factorial = Enumerable.Range(2, Math.Max(0, fraction.Power - 2)).Aggregate(RationalFunction.One, (acc, i) => acc * i);
+            return [new ParamTimeTerm(fraction.Numerator[0] / factorial, fraction.Power - 1, factor.Pole)];
+        }
+
+        (RationalFunction cosine, RationalFunction sine) = SquareParts(fraction);
+        var terms = new List<ParamTimeTerm>();
+        if (!cosine.IsZero)
+        {
+            terms.Add(new ParamTimeTerm(cosine, 0, factor.Pole, TimeShape.Cosine, factor.Omega));
+        }
+
+        if (!sine.IsZero)
+        {
+            terms.Add(new ParamTimeTerm(sine, 0, factor.Pole, TimeShape.Sine, factor.Omega));
+        }
+
+        return terms;
+    }
+
+    // The coefficients of the cosine and sine parts of (Bs + C)/((s − σ)² + ω²).
+    private static (RationalFunction Cosine, RationalFunction Sine) SquareParts(ParamFraction fraction)
+    {
+        RationalFunction b = fraction.Numerator[1];
+        RationalFunction c = fraction.Numerator[0];
+        return (b, (c + (b * fraction.Factor.Pole)) / fraction.Factor.Omega);
+    }
+
+    private sealed class Context(LinearOde ode, IReadOnlyList<RationalFunction> conditions)
+    {
+        private readonly Dictionary<ParamPolynomial, int> _poleIndexes = [];
 
         private MathNode X => new MathNode.Evaluated(ode.TransformSymbol, SDisplay.S);
 
@@ -103,20 +141,20 @@ public static class OdeSolver
         private static MathNode LInverse(MathNode argument) => new MathNode.Function(InverseLaplaceSign, argument, FunctionBrackets.Curly);
 
         // P_k(s) = Σ_j x⁽ʲ⁾(0⁺)·s^(k−1−j): what ℒ[x⁽ᵏ⁾] subtracts from sᵏX(s).
-        private UnivariatePolynomial InitialPart(int order) =>
-            UnivariatePolynomial.FromCoefficients(Enumerable.Range(0, order).Select(j => conditions[j]));
+        private ParamPolynomial InitialPart(int order) =>
+            ParamPolynomial.FromAscending(Enumerable.Range(0, order).Select(power => conditions[order - 1 - power]));
 
-        private UnivariatePolynomial Characteristic() => UnivariatePolynomial.FromCoefficients(ode.Coefficients.Reverse());
+        private ParamPolynomial Characteristic() => ParamPolynomial.FromAscending(ode.Coefficients);
 
         public RationalFunction Transform()
         {
             RationalFunction right = ode.Forcing.Aggregate(RationalFunction.Zero, (sum, term) => sum + term.ToLaplace());
             for (int k = 1; k <= ode.Order; k++)
             {
-                right += RationalFunction.FromPolynomial(InitialPart(k).ToPolynomial(Symbol.S)) * ode.Coefficients[k];
+                right += (InitialPart(k) * ode.Coefficients[k]).ToRational();
             }
 
-            return right / RationalFunction.FromPolynomial(Characteristic().ToPolynomial(Symbol.S));
+            return right / Characteristic().ToRational();
         }
 
         public SolutionStep GivenStep(int number)
@@ -124,16 +162,22 @@ public static class OdeSolver
             var formulas = new List<MathNode> { ode.ToMathNode() };
             for (int k = 0; k < ode.Order; k++)
             {
-                formulas.Add(MathNode.EquationOf(Condition(k), MathNode.FromNumber(conditions[k])));
+                formulas.Add(MathNode.EquationOf(Condition(k), ParamValue.Signed(conditions[k])));
             }
 
             formulas.Add(MathNode.EquationOf(UnknownOfTime(), new MathNode.Text("?")));
-            RichText body = new RichTextBuilder()
+            RichTextBuilder body = new RichTextBuilder()
                 .AddText($"Równanie liniowe rzędu {ode.Order} o stałych współczynnikach i warunki początkowe. Szukamy ")
                 .AddMath(UnknownOfTime())
-                .AddText(" dla t ≥ 0.")
-                .Build();
-            return new SolutionStep(number, "Dane", "dane", body, formulas);
+                .AddText(" dla t ≥ 0.");
+            ImmutableArray<string> parameters = [.. ode.Parameters.Union(conditions.SelectMany(ParamValue.Names)).Distinct().Order(StringComparer.Ordinal)];
+            if (!parameters.IsEmpty)
+            {
+                body.AddText((parameters.Length == 1 ? " Parametr " : " Parametry ") + string.Join(", ", parameters)
+                    + (parameters.Length == 1 ? " jest stałą" : " są stałymi") + " (zakładamy, że wyrażenia, przez które dzielimy, nie są zerem).");
+            }
+
+            return new SolutionStep(number, "Dane", "dane", body.Build(), formulas);
         }
 
         public SolutionStep ElementsStep(int number)
@@ -145,14 +189,14 @@ public static class OdeSolver
                 formulas.Add(UnknownElement(order));
             }
 
-            var seen = new HashSet<(BigRational, int, BigRational, TimeShape, BigRational)>();
+            var seen = new HashSet<ParamTimeTerm>();
             foreach (OdeTerm term in ode.Left.Concat(ode.Right).Where(t => !t.IsUnknown))
             {
-                TimeTerm known = Magnitude(term.KnownWithCoefficient!);
-                if (seen.Add((known.Coefficient, known.Power, known.Rate, known.Shape, known.Frequency)))
+                ParamTimeTerm known = Magnitude(term.KnownWithCoefficient!);
+                if (seen.Add(known))
                 {
                     formulas.Add(MathNode.EquationOf(L(TimeDisplay.Magnitude(known)), DisplayBuilder.FromRational(known.ToLaplace())));
-                    tables.Add(TableNumber(known));
+                    tables.Add(TableNumber(known.Shape, known.Power, known.Rate.IsZero));
                 }
             }
 
@@ -212,13 +256,21 @@ public static class OdeSolver
             }
 
             MathNode inner = parts.Count == 1 ? lead : MathNode.SumOf(parts);
-            BigRational magnitude = term.Coefficient.Abs();
-            if (magnitude == BigRational.One)
+            RationalFunction magnitude = ParamValue.Abs(term.Coefficient);
+            if (ParamValue.IsOne(magnitude))
             {
                 return grouped && parts.Count > 1 ? new MathNode.Group(inner) : inner;
             }
 
-            return MathNode.ProductOf(new MathNode.Number(magnitude), parts.Count > 1 ? new MathNode.Group(inner) : inner);
+            if (parts.Count > 1)
+            {
+                return MathNode.ProductOf(ParamValue.Factor(magnitude), new MathNode.Group(inner));
+            }
+
+            // LsI(s), not L(sI(s)).
+            return inner is MathNode.Product product
+                ? MathNode.ProductOf([ParamValue.Factor(magnitude), .. product.Factors])
+                : MathNode.ProductOf(ParamValue.Factor(magnitude), inner);
         }
 
         private MathNode SideInS(ImmutableArray<OdeTerm> terms)
@@ -231,7 +283,7 @@ public static class OdeSolver
             var parts = new List<MathNode.SumTerm>();
             foreach (OdeTerm term in terms)
             {
-                bool negative = term.Coefficient.Sign < 0;
+                bool negative = ParamValue.IsNegative(term.Coefficient);
                 MathNode node = TermInS(term, grouped: negative);
                 if (!negative && node is MathNode.Sum sum)
                 {
@@ -253,82 +305,75 @@ public static class OdeSolver
             return new SolutionStep(number, "Równanie w dziedzinie s", "W1", body, [equation]);
         }
 
-        public SolutionStep TransformStep(int number, RationalFunction transform)
+        public SolutionStep TransformStep(int number, RationalFunction transform, ParamPolynomial numerator, RationalFunction constant, IReadOnlyList<(ParamFactor Factor, int Power)> factors)
         {
-            var right = new List<MathNode.SumTerm>();
-            foreach (TimeTerm term in ode.Forcing)
-            {
-                right.Add(new MathNode.SumTerm(term.Coefficient.Sign < 0, DisplayBuilder.FromRational(Magnitude(term).ToLaplace())));
-            }
-
-            UnivariatePolynomial initial = UnivariatePolynomial.Zero;
+            ParamPolynomial initial = ParamPolynomial.Zero;
             for (int k = 1; k <= ode.Order; k++)
             {
-                initial -= UnivariatePolynomial.Zero - (InitialPart(k) * ode.Coefficients[k]);
+                initial += InitialPart(k) * ode.Coefficients[k];
             }
 
-            right.AddRange(SDisplay.PolynomialTerms(initial, negate: false));
-            MathNode rightNode = right.Count switch
-            {
-                0 => new MathNode.Number(BigRational.Zero),
-                1 when !right[0].Negative => right[0].Node,
-                _ => MathNode.SumOf(right),
-            };
-            var formulas = new List<MathNode> { MathNode.EquationOf(XTimes(Characteristic()), rightNode) };
-            BigRational multiplier = Multiplier(Characteristic());
-            if (multiplier != BigRational.One)
+            ParamPolynomial characteristic = Characteristic();
+            var formulas = new List<MathNode> { MathNode.EquationOf(XTimes(characteristic), RightSide(initial, RationalFunction.One)) };
+            RationalFunction multiplier = Multiplier(characteristic);
+            if (!ParamValue.IsOne(multiplier))
             {
                 // As on paper: „mnożę obie strony przez 2”, so that the bracket has whole coefficients.
-                var scaled = new List<MathNode.SumTerm>();
-                foreach (TimeTerm term in ode.Forcing)
-                {
-                    scaled.Add(new MathNode.SumTerm(term.Coefficient.Sign < 0, DisplayBuilder.FromRational(Magnitude(term).ToLaplace() * multiplier)));
-                }
-
-                scaled.AddRange(SDisplay.PolynomialTerms(initial * multiplier, negate: false));
-                MathNode scaledRight = scaled.Count switch
-                {
-                    0 => new MathNode.Number(BigRational.Zero),
-                    1 when !scaled[0].Negative => scaled[0].Node,
-                    _ => MathNode.SumOf(scaled),
-                };
-                formulas.Add(MathNode.EquationOf(XTimes(Characteristic() * multiplier), scaledRight));
+                formulas.Add(MathNode.EquationOf(XTimes(characteristic * multiplier), RightSide(initial, multiplier)));
             }
 
             MathNode single = DisplayBuilder.FromRational(transform);
-            MathNode factored = SDisplay.Factored(transform);
-            formulas.Add(TextFormatter.Format(single) == TextFormatter.Format(factored)
+            MathNode? factored = factors.Count == 0 ? null : SDisplay.Factored(numerator, constant, factors);
+            formulas.Add(factored is null || TextFormatter.Format(single) == TextFormatter.Format(factored)
                 ? MathNode.EquationOf(X, single)
                 : MathNode.EquationOf(X, single, factored));
             RichText body = new RichTextBuilder()
                 .AddText("Wyrazy z ").AddMath(X).AddText(" zostawiamy po lewej stronie i wyłączamy ").AddMath(X)
                 .AddText(" przed nawias, resztę przenosimy na prawą stronę.")
-                .AddText(multiplier == BigRational.One ? "" : $" Mnożymy obie strony przez {multiplier}, żeby pozbyć się ułamków w nawiasie.")
+                .AddText(ParamValue.IsOne(multiplier) ? "" : $" Mnożymy obie strony przez {ParamValue.AsNumber(multiplier)}, żeby pozbyć się ułamków w nawiasie.")
                 .AddText(" Dzielimy przez nawias i sprowadzamy do jednego ułamka.")
                 .Build();
             return new SolutionStep(number, $"Wyznaczamy {ode.TransformName}(s)", "algebra", body, formulas);
         }
 
-        public SolutionStep FractionsStep(int number, RationalFunction transform, ImmutableArray<PartialFractionTerm> fractions)
+        // The transforms of the right side and the initial values, all multiplied by the factor.
+        private MathNode RightSide(ParamPolynomial initial, RationalFunction factor)
+        {
+            var right = new List<MathNode.SumTerm>();
+            foreach (ParamTimeTerm term in ode.Forcing)
+            {
+                right.Add(new MathNode.SumTerm(ParamValue.IsNegative(term.Coefficient), DisplayBuilder.FromRational(Magnitude(term).ToLaplace() * factor)));
+            }
+
+            right.AddRange(SDisplay.PolynomialTerms(initial * factor, negate: false));
+            return right.Count switch
+            {
+                0 => new MathNode.Number(BigRational.Zero),
+                1 when !right[0].Negative => right[0].Node,
+                _ => MathNode.SumOf(right),
+            };
+        }
+
+        public SolutionStep FractionsStep(int number, ParamPolynomial numerator, RationalFunction constant, IReadOnlyList<(ParamFactor Factor, int Power)> factors, List<ParamFraction> fractions)
         {
             var formulas = new List<MathNode>();
             var body = new RichTextBuilder();
-            bool onePole = fractions.Length > 1 && fractions.All(t => t.Base.Degree == 1 && t.Base == fractions[0].Base);
+            bool onePole = fractions.Count > 1 && factors.Count == 1 && !factors[0].Factor.IsQuadratic;
             if (onePole)
             {
                 // The numerator rewritten in powers of (s − p): (2s + 12)/(s + 2)² = (2(s + 2) + 8)/(s + 2)².
-                BigRational pole = Pole(fractions[0].Base);
-                int highest = fractions.Max(t => t.Power);
-                UnivariatePolynomial denominator = UnivariatePolynomial.FromPolynomial(transform.Denominator, Symbol.S);
-                UnivariatePolynomial numerator = UnivariatePolynomial.FromPolynomial(transform.Numerator, Symbol.S) * denominator.LeadingCoefficient.Inverse();
+                RationalFunction pole = factors[0].Factor.Pole;
+                int highest = factors[0].Power;
+                ParamPolynomial top = numerator * constant.Inverse();
                 var rewritten = new List<MathNode.SumTerm>();
-                for (int k = numerator.Degree; k >= 0; k--)
+                for (int k = top.Degree; k >= 0; k--)
                 {
-                    BigRational coefficient = Taylor(numerator, pole, k);
+                    RationalFunction coefficient = Taylor(top, pole, k);
                     if (!coefficient.IsZero)
                     {
-                        MathNode node = k == 0 ? new MathNode.Number(coefficient.Abs()) : CoefficientTimes(coefficient.Abs(), SDisplay.LinearPower(pole, k));
-                        rewritten.Add(new MathNode.SumTerm(coefficient.Sign < 0, node));
+                        RationalFunction magnitude = ParamValue.Abs(coefficient);
+                        MathNode node = k == 0 ? ParamValue.Node(magnitude) : ParamValue.Times(magnitude, SDisplay.LinearPower(pole, k));
+                        rewritten.Add(new MathNode.SumTerm(ParamValue.IsNegative(coefficient), node));
                     }
                 }
 
@@ -337,9 +382,9 @@ public static class OdeSolver
                     .AddMath(SDisplay.Linear(pole))
                     .AddText(" i dzielimy wyraz po wyrazie.");
             }
-            else if (fractions.Length == 1)
+            else if (fractions.Count == 1)
             {
-                if (fractions[0].Base.Degree == 1)
+                if (!fractions[0].Factor.IsQuadratic)
                 {
                     formulas.Add(MathNode.EquationOf(X, FractionsNode(fractions)));
                     body.AddText("To jest już pozycja tablicy.");
@@ -351,19 +396,17 @@ public static class OdeSolver
                 body.AddText("Rozkładamy na ułamki proste.");
                 bool simple = false;
                 bool multiple = false;
-                foreach (PartialFractionTerm term in fractions.Where(t => t.Base.Degree == 1))
+                foreach ((ParamFactor factor, int power) in factors.Where(f => !f.Factor.IsQuadratic))
                 {
-                    int multiplicity = Multiplicity(fractions, term.Base);
-                    multiple |= multiplicity > 1;
-                    if (multiplicity == 1)
+                    multiple |= power > 1;
+                    if (power == 1 && fractions.FirstOrDefault(f => f.Factor == factor) is { } term)
                     {
                         simple = true;
-                        BigRational pole = Pole(term.Base);
                         MathNode covered = new MathNode.Evaluated(
-                            MathNode.ProductOf(Grouped(SDisplay.Linear(pole)), X),
-                            MathNode.FromNumber(pole),
+                            MathNode.ProductOf(Grouped(SDisplay.Linear(factor.Pole)), X),
+                            ParamValue.Signed(factor.Pole),
                             SDisplay.S);
-                        formulas.Add(MathNode.EquationOf(Coefficient(term), covered, MathNode.FromNumber(LinearCoefficient(term))));
+                        formulas.Add(MathNode.EquationOf(Coefficient(term), covered, ParamValue.Signed(term.Numerator[0])));
                     }
                 }
 
@@ -378,9 +421,9 @@ public static class OdeSolver
                 }
             }
 
-            if (fractions.Any(t => t.Base.Degree == 2))
+            if (fractions.Any(t => t.Factor.IsQuadratic))
             {
-                foreach (PartialFractionTerm term in fractions.Where(t => t.Base.Degree == 2))
+                foreach (ParamFraction term in fractions.Where(t => t.Factor.IsQuadratic))
                 {
                     formulas.Add(CompletedSquare(term));
                 }
@@ -391,33 +434,34 @@ public static class OdeSolver
             return new SolutionStep(number, $"{ode.TransformName}(s) jako suma prostych części", "ulamki", body.Build(), formulas);
         }
 
-        public SolutionStep InverseStep(int number, IReadOnlyList<(PartialFractionTerm Term, IReadOnlyList<TimeTerm> Original)> parts)
+        public SolutionStep InverseStep(int number, IReadOnlyList<(ParamFraction Fraction, IReadOnlyList<ParamTimeTerm> Original)> parts)
         {
             var formulas = new List<MathNode>();
             var tables = new SortedSet<int>();
-            foreach ((PartialFractionTerm term, IReadOnlyList<TimeTerm> original) in parts)
+            foreach ((ParamFraction term, IReadOnlyList<ParamTimeTerm> original) in parts)
             {
-                if (term.Base.Degree == 1)
+                ParamFactor factor = term.Factor;
+                if (!factor.IsQuadratic)
                 {
                     formulas.Add(MathNode.EquationOf(LInverse(SingleFraction(term)), TimeDisplay.Sum(original)));
-                    tables.Add(TableNumber(new TimeTerm(BigRational.One, term.Power - 1, Pole(term.Base))));
+                    tables.Add(TableNumber(TimeShape.Plain, term.Power - 1, factor.Pole.IsZero));
                     continue;
                 }
 
-                (BigRational sigma, BigRational omega, BigRational cosine, BigRational sine) = Square(term);
-                MathNode square = SquareDenominator(sigma, omega);
+                (RationalFunction cosine, RationalFunction sine) = SquareParts(term);
+                MathNode square = SquareDenominator(factor.Pole, factor.Omega);
                 if (!cosine.IsZero)
                 {
-                    MathNode fraction = new MathNode.Fraction(SDisplay.Linear(sigma), square);
-                    formulas.Add(MathNode.EquationOf(LInverse(Scaled(cosine, fraction)), TimeDisplay.Sum([new TimeTerm(cosine, 0, sigma, TimeShape.Cosine, omega)])));
-                    tables.Add(sigma.IsZero ? 8 : 10);
+                    MathNode fraction = new MathNode.Fraction(SDisplay.Linear(factor.Pole), square);
+                    formulas.Add(MathNode.EquationOf(LInverse(Scaled(cosine, fraction)), TimeDisplay.Sum([new ParamTimeTerm(cosine, 0, factor.Pole, TimeShape.Cosine, factor.Omega)])));
+                    tables.Add(factor.Pole.IsZero ? 8 : 10);
                 }
 
                 if (!sine.IsZero)
                 {
-                    MathNode fraction = new MathNode.Fraction(MathNode.FromNumber(omega), square);
-                    formulas.Add(MathNode.EquationOf(LInverse(Scaled(sine, fraction)), TimeDisplay.Sum([new TimeTerm(sine, 0, sigma, TimeShape.Sine, omega)])));
-                    tables.Add(sigma.IsZero ? 7 : 9);
+                    MathNode fraction = new MathNode.Fraction(ParamValue.Node(factor.Omega), square);
+                    formulas.Add(MathNode.EquationOf(LInverse(Scaled(sine, fraction)), TimeDisplay.Sum([new ParamTimeTerm(sine, 0, factor.Pole, TimeShape.Sine, factor.Omega)])));
+                    tables.Add(factor.Pole.IsZero ? 7 : 9);
                 }
             }
 
@@ -429,7 +473,7 @@ public static class OdeSolver
             return new SolutionStep(number, "Transformata odwrotna każdej części", "tablica", body, formulas);
         }
 
-        public SolutionStep ResultStep(int number, ImmutableArray<TimeTerm> result)
+        public SolutionStep ResultStep(int number, ImmutableArray<ParamTimeTerm> result)
         {
             MathNode expanded = TimeDisplay.Sum(result);
             MathNode? folded = TimeDisplay.Folded(result);
@@ -442,7 +486,7 @@ public static class OdeSolver
             return new SolutionStep(number, "Wynik", "wynik", body, [formula]);
         }
 
-        public (SolutionStep Step, List<string> Verified, List<string> Warnings) CheckStep(int number, ImmutableArray<TimeTerm> result, RationalFunction transform)
+        public (SolutionStep Step, List<string> Verified, List<string> Warnings) CheckStep(int number, ImmutableArray<ParamTimeTerm> result, RationalFunction transform)
         {
             var formulas = new List<MathNode>();
             var warnings = new List<string>();
@@ -450,8 +494,8 @@ public static class OdeSolver
             bool conditionsAgree = true;
             for (int k = 0; k < ode.Order; k++)
             {
-                ImmutableArray<TimeTerm> derivative = TimeCalculus.Derivative(result, k);
-                BigRational value = TimeCalculus.ValueAtZero(derivative);
+                ImmutableArray<ParamTimeTerm> derivative = TimeCalculus.Derivative(result, k);
+                RationalFunction value = TimeCalculus.ValueAtZero(derivative);
                 conditionsAgree &= value == conditions[k];
                 if (k > 0)
                 {
@@ -459,14 +503,14 @@ public static class OdeSolver
                 }
 
                 List<MathNode.SumTerm> atZero = [.. derivative.Where(t => t.Power == 0 && t.Shape != TimeShape.Sine)
-                    .Select(t => new MathNode.SumTerm(t.Coefficient.Sign < 0, new MathNode.Number(t.Coefficient.Abs())))];
+                    .Select(t => new MathNode.SumTerm(ParamValue.IsNegative(t.Coefficient), ParamValue.Factor(ParamValue.Abs(t.Coefficient))))];
                 var sides = new List<MathNode> { Condition(k) };
                 if (atZero.Count > 1)
                 {
                     sides.Add(MathNode.SumOf(atZero));
                 }
 
-                sides.Add(MathNode.FromNumber(value));
+                sides.Add(ParamValue.Signed(value));
                 formulas.Add(MathNode.EquationOf(sides));
             }
 
@@ -479,13 +523,13 @@ public static class OdeSolver
                 warnings.Add("Wynik nie spełnia warunków początkowych: to błąd programu, zgłoś go.");
             }
 
-            var residual = new List<TimeTerm>();
+            var residual = new List<ParamTimeTerm>();
             for (int k = 0; k <= ode.Order; k++)
             {
-                residual.AddRange(TimeCalculus.Derivative(result, k).Select(t => new TimeTerm(t.Coefficient * ode.Coefficients[k], t.Power, t.Rate, t.Shape, t.Frequency)));
+                residual.AddRange(TimeCalculus.Derivative(result, k).Select(t => t.WithCoefficient(t.Coefficient * ode.Coefficients[k])));
             }
 
-            residual.AddRange(ode.Forcing.Select(t => new TimeTerm(-t.Coefficient, t.Power, t.Rate, t.Shape, t.Frequency)));
+            residual.AddRange(ode.Forcing.Select(t => t.WithCoefficient(-t.Coefficient)));
             bool equationHolds = TimeCalculus.Combine(residual).IsEmpty;
             if (equationHolds)
             {
@@ -496,7 +540,8 @@ public static class OdeSolver
                 warnings.Add("Wynik po podstawieniu nie spełnia równania: to błąd programu, zgłoś go.");
             }
 
-            bool transformAgrees = RationalFunction.IsEquivalent(new TimeFunction(result).ToLaplace(), transform);
+            RationalFunction back = result.Aggregate(RationalFunction.Zero, (sum, t) => sum + t.ToLaplace());
+            bool transformAgrees = RationalFunction.IsEquivalent(back, transform);
             if (transformAgrees)
             {
                 verified.Add($"ℒ{{{ode.Unknown}(t)}} = {ode.TransformName}(s)");
@@ -514,63 +559,55 @@ public static class OdeSolver
             return (new SolutionStep(number, "Sprawdzenie", "sprawdzenie", body, formulas), verified, warnings);
         }
 
-        private MathNode XTimes(UnivariatePolynomial polynomial)
+        private MathNode XTimes(ParamPolynomial polynomial)
         {
             MathNode node = SDisplay.Polynomial(polynomial);
             return MathNode.ProductOf(X, node is MathNode.Sum ? new MathNode.Group(node) : node);
         }
 
-        // The least common multiple of the denominators of the coefficients (1 when they are whole).
-        private static BigRational Multiplier(UnivariatePolynomial polynomial)
+        // The least common multiple of the denominators of numeric coefficients (1 when they are whole or have parameters).
+        private static RationalFunction Multiplier(ParamPolynomial polynomial)
         {
+            if (!polynomial.IsNumeric)
+            {
+                return RationalFunction.One;
+            }
+
             System.Numerics.BigInteger lcm = System.Numerics.BigInteger.One;
-            foreach (BigRational c in polynomial.Coefficients)
+            foreach (BigRational c in polynomial.ToNumeric().Coefficients)
             {
                 lcm = lcm / System.Numerics.BigInteger.GreatestCommonDivisor(lcm, c.Denominator) * c.Denominator;
             }
 
-            return new BigRational(lcm);
+            return ParamValue.Of(new BigRational(lcm));
         }
 
-        private MathNode Coefficient(PartialFractionTerm term)
+        private MathNode Coefficient(ParamFraction term)
         {
-            if (!_poleIndexes.TryGetValue(term.Base, out int index))
+            if (!_poleIndexes.TryGetValue(term.Factor.Base, out int index))
             {
                 index = _poleIndexes.Count + 1;
-                _poleIndexes[term.Base] = index;
+                _poleIndexes[term.Factor.Base] = index;
             }
 
             return new MathNode.Symbol("A", index.ToString(CultureInfo.InvariantCulture));
         }
 
-        private static MathNode Scaled(BigRational coefficient, MathNode fraction)
+        private static MathNode Scaled(RationalFunction coefficient, MathNode fraction)
         {
-            if (coefficient.Abs() == BigRational.One)
-            {
-                return coefficient.Sign < 0 ? MathNode.Negate(fraction) : fraction;
-            }
-
-            MathNode product = MathNode.ProductOf(new MathNode.Number(coefficient.Abs()), fraction);
-            return coefficient.Sign < 0 ? MathNode.Negate(product) : product;
+            MathNode product = ParamValue.Times(ParamValue.Abs(coefficient), fraction);
+            return ParamValue.IsNegative(coefficient) ? MathNode.Negate(product) : product;
         }
 
         private static MathNode Grouped(MathNode node) => node is MathNode.Sum ? new MathNode.Group(node) : node;
 
-        private static MathNode CoefficientTimes(BigRational magnitude, MathNode node) =>
-            magnitude == BigRational.One ? node : MathNode.ProductOf(new MathNode.Number(magnitude), Grouped(node));
-
-        private static TimeTerm Magnitude(TimeTerm term) => new(term.Coefficient.Abs(), term.Power, term.Rate, term.Shape, term.Frequency);
-
-        private static BigRational Pole(UnivariatePolynomial linear) => -linear.Coefficients[1] / linear.Coefficients[0];
-
-        private static int Multiplicity(ImmutableArray<PartialFractionTerm> fractions, UnivariatePolynomial factor) =>
-            fractions.Where(t => t.Base == factor).Max(t => t.Power);
+        private static ParamTimeTerm Magnitude(ParamTimeTerm term) => term.WithCoefficient(ParamValue.Abs(term.Coefficient));
 
         // The k-th coefficient of the polynomial in powers of (s − p).
-        private static BigRational Taylor(UnivariatePolynomial polynomial, BigRational pole, int k)
+        private static RationalFunction Taylor(ParamPolynomial polynomial, RationalFunction pole, int k)
         {
-            UnivariatePolynomial derivative = polynomial;
-            BigRational factorial = BigRational.One;
+            ParamPolynomial derivative = polynomial;
+            RationalFunction factorial = RationalFunction.One;
             for (int i = 1; i <= k; i++)
             {
                 derivative = derivative.Derivative();
@@ -580,44 +617,38 @@ public static class OdeSolver
             return derivative.Evaluate(pole) / factorial;
         }
 
-        private static BigRational LinearCoefficient(PartialFractionTerm term) =>
-            term.Numerator.LeadingCoefficient / term.Base.Coefficients[0].Pow(term.Power);
-
         // A/(s − p)ᵏ as one fraction with the sign in front.
-        private static MathNode SingleFraction(PartialFractionTerm term)
+        private static MathNode SingleFraction(ParamFraction term)
         {
-            BigRational a = LinearCoefficient(term);
-            MathNode fraction = LinearFraction(a.Abs(), Pole(term.Base), term.Power);
-            return a.Sign < 0 ? MathNode.Negate(fraction) : fraction;
+            RationalFunction a = term.Numerator[0];
+            MathNode fraction = LinearFraction(ParamValue.Abs(a), term.Factor.Pole, term.Power);
+            return ParamValue.IsNegative(a) ? MathNode.Negate(fraction) : fraction;
         }
 
-        // A/(s − p)ᵏ for A > 0; a fractional A stands before the fraction: (7/2)·1/(s + 1/3).
-        private static MathNode LinearFraction(BigRational a, BigRational pole, int power)
+        // A/(s − p)ᵏ for A > 0; a fractional A stands before the fraction: (7/2)·1/(s + 1/3), E/R · 1/s.
+        private static MathNode LinearFraction(RationalFunction a, RationalFunction pole, int power)
         {
             MathNode bottom = SDisplay.LinearPower(pole, power);
-            return a.IsInteger
-                ? new MathNode.Fraction(new MathNode.Number(a), bottom)
-                : MathNode.ProductOf(new MathNode.Number(a), new MathNode.Fraction(new MathNode.Number(BigRational.One), bottom));
+            return a.Denominator == Polynomial.One
+                ? new MathNode.Fraction(ParamValue.Node(a), bottom)
+                : MathNode.ProductOf(ParamValue.Factor(a), new MathNode.Fraction(new MathNode.Number(BigRational.One), bottom));
         }
 
-        private static MathNode FractionsNode(ImmutableArray<PartialFractionTerm> fractions)
+        private static MathNode FractionsNode(List<ParamFraction> fractions)
         {
             var parts = new List<MathNode.SumTerm>();
-            foreach (PartialFractionTerm term in fractions)
+            foreach (ParamFraction term in fractions)
             {
-                if (term.Base.Degree == 1)
+                if (!term.Factor.IsQuadratic)
                 {
-                    BigRational a = LinearCoefficient(term);
-                    parts.Add(new MathNode.SumTerm(a.Sign < 0, LinearFraction(a.Abs(), Pole(term.Base), term.Power)));
+                    RationalFunction a = term.Numerator[0];
+                    parts.Add(new MathNode.SumTerm(ParamValue.IsNegative(a), LinearFraction(ParamValue.Abs(a), term.Factor.Pole, term.Power)));
                 }
                 else
                 {
-                    BigRational lead = term.Base.Coefficients[0];
-                    UnivariatePolynomial numerator = term.Numerator * lead.Inverse();
-                    UnivariatePolynomial denominator = term.Base * lead.Inverse();
-                    bool negative = numerator.Coefficients.All(c => c.Sign <= 0);
-                    MathNode top = SDisplay.Polynomial(negative ? numerator * new BigRational(-1) : numerator);
-                    MathNode bottom = SDisplay.Polynomial(denominator);
+                    bool negative = term.Numerator.Ascending.All(c => c.IsZero || ParamValue.IsNegative(c));
+                    MathNode top = SDisplay.Polynomial(negative ? -term.Numerator : term.Numerator);
+                    MathNode bottom = SDisplay.Polynomial(term.Factor.Base);
                     MathNode power = term.Power == 1 ? bottom : new MathNode.Power(new MathNode.Group(bottom), new MathNode.Number(term.Power));
                     parts.Add(new MathNode.SumTerm(negative, new MathNode.Fraction(top, power)));
                 }
@@ -626,50 +657,40 @@ public static class OdeSolver
             return parts is [{ Negative: false } single] ? single.Node : MathNode.SumOf(parts);
         }
 
-        // (n₁s + n₀)/(s² + bs + c): σ, ω and the coefficients of the cosine and sine parts (from the table inversion).
-        private static (BigRational Sigma, BigRational Omega, BigRational Cosine, BigRational Sine) Square(PartialFractionTerm term)
-        {
-            IReadOnlyList<TimeTerm> original = InverseLaplace.Invert(term);
-            BigRational lead = term.Base.Coefficients[0];
-            BigRational sigma = -(term.Base.Coefficients[1] / lead / 2);
-            BigRational omega = original[0].Frequency;
-            BigRational cosine = original.Where(t => t.Shape == TimeShape.Cosine).Select(t => t.Coefficient).FirstOrDefault();
-            BigRational sine = original.Where(t => t.Shape == TimeShape.Sine).Select(t => t.Coefficient).FirstOrDefault();
-            return (sigma, omega, cosine, sine);
-        }
-
-        private static MathNode SquareDenominator(BigRational sigma, BigRational omega)
+        // (s − σ)² + ω².
+        private static MathNode SquareDenominator(RationalFunction sigma, RationalFunction omega)
         {
             MathNode square = sigma.IsZero ? SDisplay.PowerOfS(2) : new MathNode.Power(new MathNode.Group(SDisplay.Linear(sigma)), new MathNode.Number(2));
-            MathNode omegaSquared = new MathNode.Power(new MathNode.Number(omega), new MathNode.Number(2));
+            MathNode omegaNode = ParamValue.Node(omega);
+            MathNode omegaBase = omegaNode is MathNode.Number or MathNode.Symbol ? omegaNode : new MathNode.Group(omegaNode);
+            MathNode omegaSquared = new MathNode.Power(omegaBase, new MathNode.Number(2));
             return MathNode.SumOf(MathNode.Plus(square), MathNode.Plus(omegaSquared));
         }
 
         // (s + 4)/(s² + 4s + 13) = (s + 2)/((s + 2)² + 3²) + ⅔ · 3/((s + 2)² + 3²).
-        private static MathNode CompletedSquare(PartialFractionTerm term)
+        private static MathNode CompletedSquare(ParamFraction term)
         {
-            BigRational lead = term.Base.Coefficients[0];
-            (BigRational sigma, BigRational omega, BigRational cosine, BigRational sine) = Square(term);
-            MathNode square = SquareDenominator(sigma, omega);
-            UnivariatePolynomial numerator = term.Numerator * lead.Inverse();
-            bool negative = numerator.Coefficients.All(c => c.Sign <= 0);
-            MathNode original = new MathNode.Fraction(SDisplay.Polynomial(negative ? numerator * new BigRational(-1) : numerator), SDisplay.Polynomial(term.Base * lead.Inverse()));
+            ParamFactor factor = term.Factor;
+            (RationalFunction cosine, RationalFunction sine) = SquareParts(term);
+            MathNode square = SquareDenominator(factor.Pole, factor.Omega);
+            bool negative = term.Numerator.Ascending.All(c => c.IsZero || ParamValue.IsNegative(c));
+            MathNode original = new MathNode.Fraction(SDisplay.Polynomial(negative ? -term.Numerator : term.Numerator), SDisplay.Polynomial(factor.Base));
             var parts = new List<MathNode.SumTerm>();
             if (!cosine.IsZero)
             {
-                parts.Add(new MathNode.SumTerm(cosine.Sign < 0, CoefficientTimes(cosine.Abs(), new MathNode.Fraction(SDisplay.Linear(sigma), square))));
+                parts.Add(new MathNode.SumTerm(ParamValue.IsNegative(cosine), ParamValue.Times(ParamValue.Abs(cosine), new MathNode.Fraction(SDisplay.Linear(factor.Pole), square))));
             }
 
             if (!sine.IsZero)
             {
-                parts.Add(new MathNode.SumTerm(sine.Sign < 0, CoefficientTimes(sine.Abs(), new MathNode.Fraction(MathNode.FromNumber(omega), square))));
+                parts.Add(new MathNode.SumTerm(ParamValue.IsNegative(sine), ParamValue.Times(ParamValue.Abs(sine), new MathNode.Fraction(ParamValue.Node(factor.Omega), square))));
             }
 
             MathNode left = negative ? MathNode.Negate(original) : original;
             return MathNode.EquationOf(left, parts is [{ Negative: false } single] ? single.Node : MathNode.SumOf(parts));
         }
 
-        private static int TableNumber(TimeTerm term) => (term.Shape, term.Power, term.Rate.IsZero) switch
+        private static int TableNumber(TimeShape shape, int power, bool rateIsZero) => (shape, power, rateIsZero) switch
         {
             (TimeShape.Plain, 0, true) => 2,
             (TimeShape.Plain, 1, true) => 3,

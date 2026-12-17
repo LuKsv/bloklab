@@ -19,12 +19,15 @@ public sealed class OdeSolverTests
 
     private static BigRational Q(int numerator, int denominator = 1) => new(numerator, denominator);
 
+    private static ParamTimeTerm T(BigRational coefficient, int power, BigRational rate, TimeShape shape = TimeShape.Plain, BigRational frequency = default) =>
+        new(ParamValue.Of(coefficient), power, ParamValue.Of(rate), shape, ParamValue.Of(frequency));
+
     [Fact]
     public void Task3_HalfOfTheSum_GivesTwoEToMinusTTimesTPlusOne()
     {
         OdeSolution solution = Solve("½(z' + z) = e^(-t), z(0+) = 2");
         Assert.Equal(
-            [new TimeTerm(2, 0, -1), new TimeTerm(2, 1, -1)],
+            [T(2, 0, -1), T(2, 1, -1)],
             solution.Result.OrderBy(t => t.Power));
         Assert.Equal("z(t) = 2*e^(-t)*(1 + t)", Result(solution));
     }
@@ -38,7 +41,7 @@ public sealed class OdeSolverTests
     {
         OdeSolution solution = Solve("3x' + e^(-t) + x = 4, x(0+) = 1");
         Assert.Equal(
-            [new TimeTerm(4, 0, 0), new TimeTerm(Q(-7, 2), 0, Q(-1, 3)), new TimeTerm(Q(1, 2), 0, -1)],
+            [T(4, 0, 0), T(Q(-7, 2), 0, Q(-1, 3)), T(Q(1, 2), 0, -1)],
             solution.Result);
     }
 
@@ -54,7 +57,7 @@ public sealed class OdeSolverTests
     {
         OdeSolution solution = Solve("y'' + 4y' + 13y = 0, y(0+) = 1, y'(0+) = 0");
         Assert.Equal(
-            [new TimeTerm(1, 0, -2, TimeShape.Cosine, 3), new TimeTerm(Q(2, 3), 0, -2, TimeShape.Sine, 3)],
+            [T(1, 0, -2, TimeShape.Cosine, 3), T(Q(2, 3), 0, -2, TimeShape.Sine, 3)],
             solution.Result);
     }
 
@@ -114,5 +117,79 @@ public sealed class OdeSolverTests
         Assert.True(OdeParser.TryParse("x'' + x' - x = 0, x(0) = 1", out OdeTask? task, out _));
         Assert.False(OdeSolver.TrySolve(task.Equation, task.ConditionsOrZero(), out _, out string? error));
         Assert.Contains("niewymierne", error, StringComparison.Ordinal);
+    }
+    [Theory]
+    [InlineData("L i' + R i = E, i(0) = 0", "L=2;R=3;E=5")]
+    [InlineData("L di/dt + R i(t) = E, i(0) = I_0", "L=1/2;R=4;E=3;I_0=7")]
+    [InlineData("x'' + ω^2 x = 0, x(0) = A", "ω=3;A=2")]
+    [InlineData("x' + a x = A e^(-b t), x(0) = x_0", "a=1;b=2;A=3;x_0=-1")]
+    [InlineData("m x'' + b x' = F, x(0) = 0, x'(0) = 0", "m=2;b=4;F=8")]
+    [InlineData("x'' + 2a x' + a^2 x = 0, x(0) = 1, x'(0) = 0", "a=3")]
+    [InlineData("x'' - a^2 x = 0, x(0) = 1", "a=2")]
+    [InlineData("x'' + 4x' + 13x = U, x(0) = 0, x'(0) = 0", "U=13")]
+    [InlineData("y' + y/τ = K/τ, y(0) = 0", "τ=5;K=2")]
+    [InlineData("x'' + ω^2 x = A cos(2t)", "ω=3;A=5")]
+    public void WithParameters_TheResultIsCheckedAndAgreesWithNumbers(string text, string values)
+    {
+        OdeSolution symbolic = Solve(text);
+        Assert.Empty(symbolic.Solution.Warnings);
+        Assert.Equal(3, symbolic.Solution.VerifiedBy.Length);
+
+        // The second method: the same task with numbers instead of the parameters, solved without parameters.
+        var substitution = new Dictionary<Symbol, RationalFunction>();
+        string numeric = text;
+        foreach (string pair in values.Split(';'))
+        {
+            string[] parts = pair.Split('=');
+            substitution[new Symbol(parts[0])] = ParamValue.Of(BigRational.Parse(parts[1]));
+            numeric = numeric.Replace(parts[0], "(" + parts[1] + ")", StringComparison.Ordinal);
+        }
+
+        OdeSolution expected = Solve(numeric);
+        RationalFunction back = symbolic.Result.Aggregate(RationalFunction.Zero, (sum, t) => sum + t.ToLaplace());
+        Assert.True(RationalFunction.IsEquivalent(back.SubstituteAll(substitution), expected.Transform), $"{text}: {Result(symbolic)} vs {Result(expected)}");
+    }
+
+    [Fact]
+    public void TheRLCircuit_IsWrittenWithTheTimeConstant()
+    {
+        OdeSolution solution = Solve("L i' + R i = E, i(0) = 0");
+        Assert.Equal("i(t) = E/R - E/R*e^(-R*t/L)", Result(solution));
+        string text = SolutionTextWriter.Write(solution.Solution);
+        Assert.Contains("Parametry E, L, R są stałymi", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheOscillator_GivesACosine()
+    {
+        Assert.Equal("x(t) = A*cos(ω*t)", Result(Solve("x'' + ω^2 x = 0, x(0) = A")));
+    }
+
+    [Theory]
+    [InlineData("L C u'' + u = E", "pierwiastek")]
+    [InlineData("x'' + ω^2 x = sin(ω t)", "rezonans")]
+    public void UnsupportedParameterTasks_GiveAPolishMessage(string text, string fragment)
+    {
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
+        Assert.False(OdeSolver.TrySolve(task.Equation, task.ConditionsOrZero(), out _, out string? error));
+        Assert.Contains(fragment, error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("x + 2 = 0", "nie ma niewiadomej")]
+    [InlineData("x' + y' = 0", "jedna niewiadoma")]
+    [InlineData("x'(t) + y(t) = 1", "jedna niewiadoma")]
+    public void TheUnknown_MustBeMarked(string text, string fragment)
+    {
+        Assert.False(OdeParser.TryParse(text, out _, out var error));
+        Assert.Contains(fragment, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void LettersWithoutMarks_AreParameters()
+    {
+        Assert.True(OdeParser.TryParse("A x'(t) + B x(t) = C", out OdeTask? task, out _));
+        Assert.Equal("x", task.Equation.Unknown);
+        Assert.Equal(["A", "B", "C"], task.Equation.Parameters);
     }
 }
