@@ -112,7 +112,7 @@ public static class ParamFactorization
                 case ExactFactorKind.RationalRoot:
                     Add(factors, ParamFactor.LinearOf(ParamValue.Of(-factor.Polynomial.Coefficients[1])), factor.Power);
                     break;
-                case ExactFactorKind.ComplexPair when factor.Power == 1:
+                case ExactFactorKind.ComplexPair:
                     BigRational sigma = -factor.Polynomial.Coefficients[1] / 2;
                     RationalFunction square = ParamValue.Of(factor.Polynomial.Coefficients[2] - (sigma * sigma));
                     if (ParamValue.SquareRoot(square) is not { } omega)
@@ -121,7 +121,7 @@ public static class ParamFactorization
                         return false;
                     }
 
-                    Add(factors, ParamFactor.QuadraticOf(ParamValue.Of(sigma), omega), 1);
+                    Add(factors, ParamFactor.QuadraticOf(ParamValue.Of(sigma), omega), factor.Power);
                     break;
                 default:
                     error = Irrational;
@@ -133,7 +133,7 @@ public static class ParamFactorization
         return true;
     }
 
-    private const string Irrational = "Mianownik ma pierwiastki niewymierne albo wielokrotne zespolone (rezonans), a program rozpisuje na razie bieguny wymierne i pojedyncze pary zespolone z wymierną częstością. Spróbuj innych współczynników.";
+    private const string Irrational = "Mianownik ma pierwiastki niewymierne, a program rozpisuje na razie bieguny wymierne i pary zespolone z wymierną częstością. Spróbuj innych współczynników.";
 
     private static void Add(List<(ParamFactor Factor, int Power)> factors, ParamFactor factor, int power)
     {

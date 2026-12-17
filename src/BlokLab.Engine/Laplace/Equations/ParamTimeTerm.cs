@@ -5,7 +5,7 @@ namespace BlokLab.Engine.Laplace.Equations;
 
 /// <summary>
 /// One entry of the table with its coefficient, where the coefficient, the rate and the frequency may hold parameters:
-/// <c>c · tⁿ · e^(pt) · (1 | sin ωt | cos ωt)</c>, e.g. <c>(E/R)·e^(−Rt/L)</c>, <c>A cos ωt</c>. A sine or a cosine has no power of t.
+/// <c>c · tⁿ · e^(pt) · (1 | sin ωt | cos ωt)</c>, e.g. <c>(E/R)·e^(−Rt/L)</c>, <c>A cos ωt</c>. A sine or a cosine may have a power of t (t·sin ωt in resonance).
 /// </summary>
 public sealed record ParamTimeTerm
 {
@@ -16,9 +16,9 @@ public sealed record ParamTimeTerm
         ArgumentNullException.ThrowIfNull(rate);
         ArgumentOutOfRangeException.ThrowIfNegative(power);
         frequency ??= RationalFunction.Zero;
-        if (shape == TimeShape.Plain ? !frequency.IsZero : frequency.IsZero || power != 0)
+        if (shape == TimeShape.Plain ? !frequency.IsZero : frequency.IsZero)
         {
-            throw new ArgumentException("A sine or a cosine needs a frequency and no power of t; a plain term has no frequency.");
+            throw new ArgumentException("A sine or a cosine needs a frequency; a plain term has no frequency.");
         }
 
         Coefficient = coefficient;
@@ -47,17 +47,42 @@ public sealed record ParamTimeTerm
     public ParamTimeTerm WithCoefficient(RationalFunction coefficient) => new(coefficient, Power, Rate, Shape, Frequency);
 
     /// <summary>The numerator of the transform (the denominator is <see cref="TransformDenominator"/>).</summary>
-    public ParamPolynomial TransformNumerator() => Shape switch
+    /// <remarks>
+    /// For a sine or a cosine with tⁿ: ℒ{tⁿe^(pt)e^(iωt)} = n!/(u − iω)ⁿ⁺¹ with u = s − p, so the numerator is
+    /// n!·Im or n!·Re of (u + iω)ⁿ⁺¹ over ((s − p)² + ω²)ⁿ⁺¹ (T7–T10, T13, T14).
+    /// </remarks>
+    public ParamPolynomial TransformNumerator()
     {
-        TimeShape.Plain => ParamPolynomial.Constant(Coefficient * Factorial(Power)),
-        TimeShape.Sine => ParamPolynomial.Constant(Coefficient * Frequency),
-        _ => ParamPolynomial.Linear(Rate) * Coefficient,
-    };
+        if (Shape == TimeShape.Plain)
+        {
+            return ParamPolynomial.Constant(Coefficient * Factorial(Power));
+        }
 
-    /// <summary>The denominator of the transform: <c>(s − p)ⁿ⁺¹</c> or <c>(s − p)² + ω²</c>.</summary>
+        ParamPolynomial u = ParamPolynomial.Linear(Rate);
+        int m = Power + 1;
+        ParamPolynomial sum = ParamPolynomial.Zero;
+        BigInteger binomial = BigInteger.One;
+        RationalFunction omegaPower = RationalFunction.One;
+        for (int k = 0; k <= m; k++)
+        {
+            // iᵏ: the real part for even k, the imaginary part for odd k, with the sign (−1)^⌊k/2⌋.
+            if ((k % 2 == 1) == (Shape == TimeShape.Sine))
+            {
+                RationalFunction factor = omegaPower * ParamValue.Of(new BigRational((k / 2) % 2 == 0 ? binomial : -binomial));
+                sum += u.Pow(m - k) * factor;
+            }
+
+            binomial = binomial * (m - k) / (k + 1);
+            omegaPower *= Frequency;
+        }
+
+        return sum * (Coefficient * Factorial(Power));
+    }
+
+    /// <summary>The denominator of the transform: <c>(s − p)ⁿ⁺¹</c> or <c>((s − p)² + ω²)ⁿ⁺¹</c>.</summary>
     public ParamPolynomial TransformDenominator() => Shape == TimeShape.Plain
         ? ParamPolynomial.Linear(Rate).Pow(Power + 1)
-        : ParamPolynomial.Linear(Rate).Pow(2) + ParamPolynomial.Constant(Frequency * Frequency);
+        : (ParamPolynomial.Linear(Rate).Pow(2) + ParamPolynomial.Constant(Frequency * Frequency)).Pow(Power + 1);
 
     /// <summary>The factor of the denominator of the transform (for the factorization of X(s)).</summary>
     public ParamFactor Factor() => Shape == TimeShape.Plain

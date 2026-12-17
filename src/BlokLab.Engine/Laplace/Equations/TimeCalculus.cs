@@ -26,14 +26,24 @@ public static class TimeCalculus
                     result.Add(new ParamTimeTerm(c * term.Rate, term.Power, term.Rate));
                     break;
                 case TimeShape.Sine:
-                    // (c e^(pt) sin ωt)′ = c p e^(pt) sin ωt + c ω e^(pt) cos ωt.
-                    result.Add(new ParamTimeTerm(c * term.Rate, 0, term.Rate, TimeShape.Sine, term.Frequency));
-                    result.Add(new ParamTimeTerm(c * term.Frequency, 0, term.Rate, TimeShape.Cosine, term.Frequency));
+                    // (c tⁿe^(pt) sin ωt)′ = c n tⁿ⁻¹e^(pt) sin ωt + c p tⁿe^(pt) sin ωt + c ω tⁿe^(pt) cos ωt.
+                    if (term.Power > 0)
+                    {
+                        result.Add(new ParamTimeTerm(c * term.Power, term.Power - 1, term.Rate, TimeShape.Sine, term.Frequency));
+                    }
+
+                    result.Add(new ParamTimeTerm(c * term.Rate, term.Power, term.Rate, TimeShape.Sine, term.Frequency));
+                    result.Add(new ParamTimeTerm(c * term.Frequency, term.Power, term.Rate, TimeShape.Cosine, term.Frequency));
                     break;
                 default:
-                    // (c e^(pt) cos ωt)′ = c p e^(pt) cos ωt − c ω e^(pt) sin ωt.
-                    result.Add(new ParamTimeTerm(c * term.Rate, 0, term.Rate, TimeShape.Cosine, term.Frequency));
-                    result.Add(new ParamTimeTerm(-(c * term.Frequency), 0, term.Rate, TimeShape.Sine, term.Frequency));
+                    // (c tⁿe^(pt) cos ωt)′ = c n tⁿ⁻¹e^(pt) cos ωt + c p tⁿe^(pt) cos ωt − c ω tⁿe^(pt) sin ωt.
+                    if (term.Power > 0)
+                    {
+                        result.Add(new ParamTimeTerm(c * term.Power, term.Power - 1, term.Rate, TimeShape.Cosine, term.Frequency));
+                    }
+
+                    result.Add(new ParamTimeTerm(c * term.Rate, term.Power, term.Rate, TimeShape.Cosine, term.Frequency));
+                    result.Add(new ParamTimeTerm(-(c * term.Frequency), term.Power, term.Rate, TimeShape.Sine, term.Frequency));
                     break;
             }
         }

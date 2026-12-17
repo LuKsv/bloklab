@@ -33,7 +33,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: `x'''''''''''''''''''''' + x = 0` (rząd 23) jest przyjmowane, okno robi 23 pola warunków, a silnik może liczyć bardzo długo. Ustal limit (np. rząd 8) w `OdeParser` z komunikatem „Program rozwiązuje równania do rzędu 8. Sprawdź liczbę primów.”; zapisz limit w docs/DSL.md §10.
   Gotowe, gdy: testy (rząd 8 przechodzi, rząd 9 komunikat); test wydajności rzędu 8 < 1 s.
 
-- [ ] **NAP-008** Rezonans: wielokrotne pary zespolone w `OdeSolver` — M14
+- [x] **NAP-008** Rezonans: wielokrotne pary zespolone w `OdeSolver` — M14
   Zrób: `x'' + x = sin(t)`, `x'' + 4x = cos(2t)`, `x'' + 9x = sin(3t)`, `x'''' + 2x'' + x = 0`, `x'' + 2x' + 5x = e^(−t) sin(2t)` kończą się komunikatem „rezonans”. Dodaj odwrotną transformatę (s² + ω²)^−2 i ((s + a)² + ω²)^−2 (wzory z tablicy: t·sin, t·cos, sin − ωt·cos) z krokami w stylu zajęć; wynik z t·sin(ωt). Postać wyniku zgodna z D24 i docs/STYL.md. Ogólny krok w LRR-012.
   Gotowe, gdy: testy dla 5 równań z dowodu: wynik spełnia równanie i warunki (podstawienie dokładne) oraz zgadza się z symulacją numeryczną; komunikatu „rezonans” nie ma dla rzędu ≤ 4.
 

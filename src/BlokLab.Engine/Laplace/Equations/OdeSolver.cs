@@ -61,12 +61,6 @@ public static class OdeSolver
         var parts = new List<(ParamFraction Fraction, IReadOnlyList<ParamTimeTerm> Original)>();
         foreach (ParamFraction fraction in fractions)
         {
-            if (fraction.Factor.IsQuadratic && fraction.Power > 1)
-            {
-                error = $"Mianownik {ode.TransformName}(s) ma wielokrotną parę biegunów zespolonych (rezonans), a program odwraca na razie tylko pojedyncze pary. Spróbuj innej częstotliwości wymuszenia.";
-                return false;
-            }
-
             parts.Add((fraction, Invert(fraction)));
         }
 
@@ -135,6 +129,11 @@ public static class OdeSolver
             return [new ParamTimeTerm(fraction.Numerator[0] / factorial, fraction.Power - 1, factor.Pole)];
         }
 
+        if (fraction.Power > 1)
+        {
+            return InvertRepeatedPair(fraction);
+        }
+
         (RationalFunction cosine, RationalFunction sine) = SquareParts(fraction);
         var terms = new List<ParamTimeTerm>();
         if (!cosine.IsZero)
@@ -148,6 +147,74 @@ public static class OdeSolver
         }
 
         return terms;
+    }
+
+    // (Bs + C)/((s − σ)² + ω²)ᵏ, k ≥ 2 (resonance): the original is a sum of tʲe^(σt) cos ωt and tʲe^(σt) sin ωt, j < k
+    // (T13, T14, T17 shifted by W2). Their transforms over the common denominator must give the numerator: 2k linear
+    // equations for 2k coefficients, solved exactly (the coefficients may hold parameters).
+    private static List<ParamTimeTerm> InvertRepeatedPair(ParamFraction fraction)
+    {
+        ParamFactor factor = fraction.Factor;
+        int size = 2 * fraction.Power;
+        ParamPolynomial whole = factor.Base.Pow(fraction.Power);
+        var basis = new List<ParamTimeTerm>();
+        for (int j = 0; j < fraction.Power; j++)
+        {
+            basis.Add(new ParamTimeTerm(RationalFunction.One, j, factor.Pole, TimeShape.Cosine, factor.Omega));
+            basis.Add(new ParamTimeTerm(RationalFunction.One, j, factor.Pole, TimeShape.Sine, factor.Omega));
+        }
+
+        var matrix = new RationalFunction[size, size + 1];
+        for (int column = 0; column < size; column++)
+        {
+            ParamPolynomial cofactor = whole.DivideWithRemainder(basis[column].TransformDenominator(), out _);
+            ParamPolynomial top = basis[column].TransformNumerator() * cofactor;
+            for (int row = 0; row < size; row++)
+            {
+                matrix[row, column] = top[row];
+            }
+        }
+
+        for (int row = 0; row < size; row++)
+        {
+            matrix[row, size] = fraction.Numerator[row];
+        }
+
+        RationalFunction[] solution = SolveExactly(matrix, size);
+        return [.. basis.Select((term, i) => term.WithCoefficient(solution[i])).Where(term => !term.Coefficient.IsZero)];
+    }
+
+    // Gaussian elimination over rational functions of the parameters; the system has exactly one solution.
+    private static RationalFunction[] SolveExactly(RationalFunction[,] matrix, int size)
+    {
+        for (int column = 0; column < size; column++)
+        {
+            int pivot = Enumerable.Range(column, size - column).First(row => !matrix[row, column].IsZero);
+            for (int k = 0; k <= size; k++)
+            {
+                (matrix[column, k], matrix[pivot, k]) = (matrix[pivot, k], matrix[column, k]);
+            }
+
+            RationalFunction lead = matrix[column, column];
+            for (int k = column; k <= size; k++)
+            {
+                matrix[column, k] /= lead;
+            }
+
+            for (int row = 0; row < size; row++)
+            {
+                if (row != column && !matrix[row, column].IsZero)
+                {
+                    RationalFunction times = matrix[row, column];
+                    for (int k = column; k <= size; k++)
+                    {
+                        matrix[row, k] -= times * matrix[column, k];
+                    }
+                }
+            }
+        }
+
+        return [.. Enumerable.Range(0, size).Select(row => matrix[row, size])];
     }
 
     // The coefficients of the cosine and sine parts of (Bs + C)/((s − σ)² + ω²).
@@ -490,6 +557,10 @@ public static class OdeSolver
                 }
 
                 body.AddText((body.Build().Segments.IsEmpty ? "" : " ") + "Trójmian bez pierwiastków rzeczywistych dopełniamy do kwadratu, a licznik dzielimy na część z (s − σ) i stałą, żeby pasowały pozycje tablicy.");
+                if (fractions.Any(t => t.Factor.IsQuadratic && t.Power > 1))
+                {
+                    body.AddText(" Trójmian w kwadracie to rezonans: pasują pozycje T13 (t·sin ωt) i T17 (sin ωt − ωt·cos ωt).");
+                }
             }
 
             return new SolutionStep(number, $"{ode.TransformName}(s) jako suma prostych części", "ulamki", body.Build(), formulas);
@@ -499,6 +570,7 @@ public static class OdeSolver
         {
             var formulas = new List<MathNode>();
             var tables = new SortedSet<int>();
+            bool shifted = false;
             foreach ((ParamFraction term, IReadOnlyList<ParamTimeTerm> original) in parts)
             {
                 ParamFactor factor = term.Factor;
@@ -506,6 +578,13 @@ public static class OdeSolver
                 {
                     formulas.Add(MathNode.EquationOf(LInverse(SingleFraction(term)), TimeDisplay.Sum(original)));
                     tables.Add(TableNumber(TimeShape.Plain, term.Power - 1, factor.Pole.IsZero));
+                    continue;
+                }
+
+                if (term.Power > 1)
+                {
+                    shifted |= !factor.Pole.IsZero;
+                    formulas.AddRange(RepeatedPairInverse(term, original, tables));
                     continue;
                 }
 
@@ -527,7 +606,7 @@ public static class OdeSolver
             }
 
             string list = string.Join(", ", tables.Select(t => "T" + t.ToString(CultureInfo.InvariantCulture)));
-            bool shifted = tables.Any(t => t is 9 or 10);
+            shifted |= tables.Any(t => t is 9 or 10);
             RichText body = new RichTextBuilder()
                 .AddText("Każdą część odwracamy z tablicy (" + list + ")" + (shifted ? "; przy (s − σ) działa przesunięcie w s, W2: ℒ⁻¹[F(s − σ)] = e^(σt)·f(t)." : "."))
                 .Build();
@@ -740,10 +819,100 @@ public static class OdeSolver
             return MathNode.SumOf(MathNode.Plus(square), MathNode.Plus(omegaSquared));
         }
 
+        // ((s − σ)² + ω²)ᵏ.
+        private static MathNode SquarePower(ParamFactor factor, int power)
+        {
+            MathNode square = SquareDenominator(factor.Pole, factor.Omega);
+            return power == 1 ? square : new MathNode.Power(new MathNode.Group(square), new MathNode.Number(power));
+        }
+
+        // The parts of (B(s − σ) + C′)/((s − σ)² + ω²)² that are in the table: B/(2ω) · 2ω(s − σ)/(…)² (T13) and C′/(2ω³) · 2ω³/(…)² (T17).
+        private static List<(RationalFunction Factor, MathNode Fraction, int Table)> RepeatedPairParts(ParamFraction term)
+        {
+            ParamFactor factor = term.Factor;
+            RationalFunction b = term.Numerator[1];
+            RationalFunction c = term.Numerator[0] + (b * factor.Pole);
+            RationalFunction omega = factor.Omega;
+            MathNode bottom = SquarePower(factor, 2);
+            var parts = new List<(RationalFunction, MathNode, int)>();
+            if (!b.IsZero)
+            {
+                RationalFunction two = ParamValue.Of(new BigRational(2)) * omega;
+                parts.Add((b / two, new MathNode.Fraction(ParamValue.Times(two, Grouped(SDisplay.Linear(factor.Pole))), bottom), 13));
+            }
+
+            if (!c.IsZero)
+            {
+                RationalFunction cube = ParamValue.Of(new BigRational(2)) * omega * omega * omega;
+                parts.Add((c / cube, new MathNode.Fraction(ParamValue.Node(cube), bottom), 17));
+            }
+
+            return parts;
+        }
+
+        // ℒ⁻¹ of a repeated pair: for the square by T13 and T17, for a higher power by comparing the numerators.
+        private static List<MathNode> RepeatedPairInverse(ParamFraction term, IReadOnlyList<ParamTimeTerm> original, SortedSet<int> tables)
+        {
+            ParamFactor factor = term.Factor;
+            if (term.Power > 2)
+            {
+                tables.Add(13);
+                tables.Add(14);
+                MathNode whole = new MathNode.Fraction(SDisplay.Polynomial(term.Numerator), SquarePower(factor, term.Power));
+                return [MathNode.EquationOf(LInverse(whole), TimeDisplay.Sum(original))];
+            }
+
+            var formulas = new List<MathNode>();
+            foreach ((RationalFunction scale, MathNode fraction, int table) in RepeatedPairParts(term))
+            {
+                tables.Add(table);
+                if (table == 13)
+                {
+                    formulas.Add(MathNode.EquationOf(LInverse(Scaled(scale, fraction)), TimeDisplay.Sum([new ParamTimeTerm(scale, 1, factor.Pole, TimeShape.Sine, factor.Omega)])));
+                    continue;
+                }
+
+                ImmutableArray<ParamTimeTerm> shape = [new ParamTimeTerm(RationalFunction.One, 0, RationalFunction.Zero, TimeShape.Sine, factor.Omega), new ParamTimeTerm(-factor.Omega, 1, RationalFunction.Zero, TimeShape.Cosine, factor.Omega)];
+                var factors = new List<MathNode>();
+                RationalFunction magnitude = ParamValue.Abs(scale);
+                if (!ParamValue.IsOne(magnitude))
+                {
+                    factors.Add(ParamValue.Factor(magnitude));
+                }
+
+                if (!factor.Pole.IsZero)
+                {
+                    factors.Add(TimeDisplay.Exponential(factor.Pole));
+                }
+
+                MathNode inner = TimeDisplay.Sum(shape);
+                factors.Add(factors.Count > 0 ? new MathNode.Group(inner) : inner);
+                MathNode product = factors.Count == 1 ? factors[0] : MathNode.ProductOf(factors);
+                formulas.Add(MathNode.EquationOf(LInverse(Scaled(scale, fraction)), ParamValue.IsNegative(scale) ? MathNode.Negate(product) : product));
+            }
+
+            return formulas;
+        }
+
         // (s + 4)/(s² + 4s + 13) = (s + 2)/((s + 2)² + 3²) + ⅔ · 3/((s + 2)² + 3²).
         private static MathNode CompletedSquare(ParamFraction term)
         {
             ParamFactor factor = term.Factor;
+            if (term.Power > 1)
+            {
+                // (Bs + C)/(s² + 2s + 5)² = (B(s + 1) + C′)/((s + 1)² + 2²)², split into the entries T13 and T17.
+                bool minus = term.Numerator.Ascending.All(c => c.IsZero || ParamValue.IsNegative(c));
+                MathNode given = new MathNode.Fraction(SDisplay.Polynomial(minus ? -term.Numerator : term.Numerator), new MathNode.Power(new MathNode.Group(SDisplay.Polynomial(factor.Base)), new MathNode.Number(term.Power)));
+                MathNode start = minus ? MathNode.Negate(given) : given;
+                if (term.Power > 2)
+                {
+                    return MathNode.EquationOf(start, new MathNode.Fraction(SDisplay.Polynomial(term.Numerator), SquarePower(factor, term.Power)));
+                }
+
+                List<MathNode.SumTerm> pieces = [.. RepeatedPairParts(term).Select(p => new MathNode.SumTerm(ParamValue.IsNegative(p.Factor), ParamValue.Times(ParamValue.Abs(p.Factor), p.Fraction)))];
+                return MathNode.EquationOf(start, pieces is [{ Negative: false } one] ? one.Node : MathNode.SumOf(pieces));
+            }
+
             (RationalFunction cosine, RationalFunction sine) = SquareParts(term);
             MathNode square = SquareDenominator(factor.Pole, factor.Omega);
             bool negative = term.Numerator.Ascending.All(c => c.IsZero || ParamValue.IsNegative(c));

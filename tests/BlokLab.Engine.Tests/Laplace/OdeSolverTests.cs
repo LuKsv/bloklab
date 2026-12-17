@@ -220,8 +220,81 @@ public sealed class OdeSolverTests
     }
 
     [Theory]
+    [InlineData("x'' + x = sin(t)", "x(t) = 1/2*sin(t) - 1/2*t*cos(t)")]
+    [InlineData("x'' + 4x = cos(2t)", "x(t) = 1/4*t*sin(2*t)")]
+    [InlineData("x'' + 9x = sin(3t)", "x(t) = 1/18*sin(3*t) - 1/6*t*cos(3*t)")]
+    [InlineData("x'''' + 2x'' + x = 0, x(0) = 1", "x(t) = cos(t) + 1/2*t*sin(t)")]
+    [InlineData("x'' + 2x' + 5x = e^(-t) sin(2t)", "x(t) = 1/8*e^(-t)*(sin(2*t) - 2*t*cos(2*t))")]
+    [InlineData("x'''' + 2x'' + x = sin(t)", "x(t) = 3/8*sin(t) - 3/8*t*cos(t) - 1/8*t^2*sin(t)")]
+    public void Resonance_IsSolved_AndAgreesWithASimulation(string text, string expected)
+    {
+        OdeSolution solution = Solve(text);
+
+        Assert.Equal(expected, Result(solution));
+        Assert.Empty(solution.Solution.Warnings);
+        Assert.Contains("podstawienie do równania", solution.Solution.VerifiedBy);
+        Assert.Contains("T13", SolutionTextWriter.Write(solution.Solution), StringComparison.Ordinal);
+
+        // The second, independent method: the equation integrated numerically (RK4) from the same initial values.
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
+        LinearOde ode = task.Equation;
+        double[] a = [.. ode.Coefficients.Select(c => ParamValue.AsNumber(c)!.Value.ToDouble())];
+        double[] state = [.. task.ConditionsOrZero().Select(c => ParamValue.AsNumber(c)!.Value.ToDouble())];
+        double[] Rates(double t, double[] y)
+        {
+            double highest = (Evaluate(ode.Forcing, t) - y.Select((v, k) => a[k] * v).Sum()) / a[^1];
+            return [.. y.Skip(1), highest];
+        }
+
+        const double H = 1e-3;
+        for (int step = 0; step < 4000; step++)
+        {
+            double t = step * H;
+            double[] k1 = Rates(t, state);
+            double[] k2 = Rates(t + (H / 2), [.. state.Select((v, i) => v + (H / 2 * k1[i]))]);
+            double[] k3 = Rates(t + (H / 2), [.. state.Select((v, i) => v + (H / 2 * k2[i]))]);
+            double[] k4 = Rates(t + H, [.. state.Select((v, i) => v + (H * k3[i]))]);
+            state = [.. state.Select((v, i) => v + (H / 6 * (k1[i] + (2 * k2[i]) + (2 * k3[i]) + k4[i])))];
+        }
+
+        Assert.Equal(Evaluate(solution.Result, 4), state[0], 1e-6);
+    }
+
+    private static double Evaluate(IEnumerable<ParamTimeTerm> terms, double t) =>
+        terms.Sum(term =>
+        {
+            double value = ParamValue.AsNumber(term.Coefficient)!.Value.ToDouble() * Math.Pow(t, term.Power) * Math.Exp(ParamValue.AsNumber(term.Rate)!.Value.ToDouble() * t);
+            double angle = ParamValue.AsNumber(term.Frequency)!.Value.ToDouble() * t;
+            return term.Shape switch
+            {
+                TimeShape.Sine => value * Math.Sin(angle),
+                TimeShape.Cosine => value * Math.Cos(angle),
+                _ => value,
+            };
+        });
+
+    [Fact]
+    public void TheTransformOfTTimesASine_IsTheTableEntry()
+    {
+        // T13: ℒ{t sin 2t} = 4s/(s² + 4)²; T14: ℒ{t cos 2t} = (s² − 4)/(s² + 4)².
+        RationalFunction s = RationalFunction.Of(new Symbol("s"));
+        RationalFunction four = ParamValue.Of(4);
+        Assert.True(RationalFunction.IsEquivalent(new ParamTimeTerm(ParamValue.Of(1), 1, ParamValue.Of(0), TimeShape.Sine, ParamValue.Of(2)).ToLaplace(), four * s / ((s * s) + four).Pow(2)));
+        Assert.True(RationalFunction.IsEquivalent(new ParamTimeTerm(ParamValue.Of(1), 1, ParamValue.Of(0), TimeShape.Cosine, ParamValue.Of(2)).ToLaplace(), ((s * s) - four) / ((s * s) + four).Pow(2)));
+    }
+
+    [Theory]
+    [InlineData("x'' + ω^2 x = sin(ω t)", "x(t) = 1/(2*ω^2)*sin(ω*t) - 1/(2*ω)*t*cos(ω*t)")]
+    public void ResonanceWithAParameter_IsSolved(string text, string expected)
+    {
+        OdeSolution solution = Solve(text);
+
+        Assert.Equal(expected, Result(solution));
+        Assert.Equal(3, solution.Solution.VerifiedBy.Length);
+    }
+
+    [Theory]
     [InlineData("L C u'' + u = E", "pierwiastek")]
-    [InlineData("x'' + ω^2 x = sin(ω t)", "rezonans")]
     public void UnsupportedParameterTasks_GiveAPolishMessage(string text, string fragment)
     {
         Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
