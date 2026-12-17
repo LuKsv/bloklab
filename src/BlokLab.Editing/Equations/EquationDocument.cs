@@ -290,7 +290,14 @@ public sealed class EquationDocument
                 }
                 else if (row.Items[i] is EquationSymbol { Value: '(' } && --depth == 0)
                 {
-                    return i;
+                    // sin(t)/2, 2sin(3t)/5, 1(t)/2: the name of the function and the factors before it go with the parenthesis.
+                    int first = i;
+                    while (first > 0 && IsOperandPart(row.Items[first - 1]))
+                    {
+                        first--;
+                    }
+
+                    return first;
                 }
             }
 

@@ -1,4 +1,5 @@
 using BlokLab.Editing.Equations;
+using BlokLab.Engine.Laplace.Equations;
 
 namespace BlokLab.Editing.Tests.Equations;
 
@@ -151,6 +152,31 @@ public sealed class EquationDocumentTests
         document.Load(text);
 
         Assert.Equal(expected, document.ToText());
+    }
+
+    [Theory]
+    [InlineData("x' + x = sin(t)/2", "sin(t)", "x' + x = 1/2 sin(t)")]
+    [InlineData("x' + x = 2sin(3t)/5", "2sin(3t)", "x' + x = 2/5 sin(3t)")]
+    [InlineData("x' + x = 1(t)/2", "1(t)", "x' + x = 1/2")]
+    [InlineData("x' + x = (t+1)/2", "t+1", "x' + x = 1/2 t + 1/2")]
+    [InlineData("x' + x = e^(-t)/2", "e^(-t)", "x' + x = 1/2 e^(-t)")]
+    public void TheFractionAfterAFunction_TakesTheWholeFunction_AndMeansWhatItShows(string keys, string numerator, string same)
+    {
+        EquationDocument typed = Typed(keys);
+        var loaded = new EquationDocument();
+        loaded.Load(keys);
+
+        // Typing after ^ stays in the exponent until NAP-018, so a typed e^(…)/2 is checked only when loaded.
+        foreach (EquationDocument document in keys.Contains('^', StringComparison.Ordinal) ? new[] { loaded } : new[] { typed, loaded })
+        {
+            EquationFraction fraction = Assert.IsType<EquationFraction>(document.Root.Items.Last(node => node is EquationFraction));
+            var top = new System.Text.StringBuilder();
+            fraction.Numerator.WriteText(top);
+            Assert.Equal(numerator, top.ToString());
+            Assert.True(OdeParser.TryParse(document.ToText(), out OdeTask? a, out var e1), e1?.Message);
+            Assert.True(OdeParser.TryParse(same, out OdeTask? b, out var e2), e2?.Message);
+            Assert.Equal(b.Equation.ToMathNode().ToString(), a.Equation.ToMathNode().ToString());
+        }
     }
 
     [Fact]

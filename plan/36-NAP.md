@@ -13,7 +13,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: dziś `e^t^2` jest czytane jak (e^t)^2 i rozwiązywane jako e^(2t). Na kartce wykładnik potęgi jest prawostronnie łączny. W tokenizerze/parserze i w `EquationDocument.Load` przyjmij łączność prawostronną (a^b^c = a^(b^c)); dla e^(t²) parser zgłasza istniejący komunikat o wykładniku a·t. Dopisz regułę do docs/DSL.md §10.
   Gotowe, gdy: testy parsera (`e^t^2` → błąd wykładnika, `t^2^1` → t², `2^3^2` = 512) i edytora (Load wstawia wykładnik w wykładniku); żaden istniejący wzorzec się nie zmienia.
 
-- [ ] **NAP-003** Ułamek za nawiasem funkcji: rysunek musi zgadzać się z obliczeniem — M14
+- [x] **NAP-003** Ułamek za nawiasem funkcji: rysunek musi zgadzać się z obliczeniem — M14
   Zrób: pisząc `sin(t)/2` albo `1(t)/2`, edytor bierze do licznika tylko `(t)`, więc rysuje sin(t/2), a parser liczy ½·sin t. `OperandStart` w `EquationDocument` ma brać razem z nawiasem nazwę funkcji przed nim (sin, cos, sinh, cosh, exp, e^…, 1, δ) i wszystkie czynniki bez operatora (`2sin(t)`). To samo przy wczytywaniu tekstu.
   Gotowe, gdy: testy (`sin(t)/2` → licznik sin(t), `2sin(3t)/5` → licznik 2sin(3t), `1(t)/2` → licznik 1(t), `(t+1)/2` jak dotąd); dla każdego przypadku tekst z `ToText` i rysunek oznaczają to samo (test: parser z `ToText` daje to samo drzewo co tekst wpisany ręcznie).
 
