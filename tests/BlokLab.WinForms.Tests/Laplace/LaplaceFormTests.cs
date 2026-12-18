@@ -229,6 +229,25 @@ public class LaplaceFormTests
         Assert.Contains(form.SolutionTexts, text => text == "x(t) = e^(-t)");
     }
 
+    [Theory]
+    [InlineData("x'/2+x=1")]
+    [InlineData("x' + x = t/2+1")]
+    [InlineData("x' + x = e^-2t + 1")]
+    [InlineData("x' + x = e^(-2t)+1")]
+    [InlineData("x'' + 4x = sin(2t)/2, x(0) = 1")]
+    [InlineData("x' + x = (t+1)/(2+3)")]
+    public void TypedKeyByKey_TheEquationSolves_AsInWord(string keys)
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "";
+        foreach (char key in keys)
+        {
+            form.EquationBox.Document.Type(key);
+        }
+
+        Assert.True(form.Solve(), $"{form.EquationText}: {form.Problem}");
+    }
+
     [Fact]
     public void TheExponentialButton_RaisesTheExponent()
     {

@@ -59,7 +59,7 @@ public static class Ui
     public const string LaplaceSolveButton = "Rozwiąż (Enter)";
     public const string LaplaceEquationLabel = "Równanie różniczkowe";
     public const string LaplaceEquationPlaceholder = "np. x'' + 4x' + 13x = 0   albo   L i' + R i = E";
-    public const string LaplaceSyntaxHint = "/ robi ułamek z kreską, ^ wykładnik; strzałki i kliknięcie przenoszą między licznikiem a mianownikiem. Niewiadoma ma pochodną (x′) albo (t); inne litery (A, R, ω) to stałe. Warunki: po przecinku, np. x(0) = 1.";
+    public const string LaplaceSyntaxHint = "/ robi ułamek z kreską, ^ wykładnik; +, −, =, przecinek i spacja na końcu mianownika lub wykładnika wychodzą z niego (w nawiasie zostają w środku), strzałki i kliknięcie przenoszą między licznikiem a mianownikiem. Niewiadoma ma pochodną (x′) albo (t); inne litery (A, R, ω) to stałe. Warunki: po przecinku, np. x(0) = 1.";
     public const string LaplaceToolboxLabel = "Przybornik";
     public const string LaplaceToolFraction = "a/b";
     public const string LaplaceToolFractionHint = "Ułamek z kreską: licznik u góry, mianownik na dole (też klawisz /, który bierze to, co stoi przed nim, do licznika).";

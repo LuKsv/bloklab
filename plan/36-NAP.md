@@ -77,7 +77,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 
 ## C. Edytor wzorów (wygoda pisania)
 
-- [ ] **NAP-018** Wyjście z mianownika i wykładnika przy pisaniu jak w Wordzie — M14
+- [x] **NAP-018** Wyjście z mianownika i wykładnika przy pisaniu jak w Wordzie — M14
   Zrób: dziś po `/` albo `^` wszystko, co się dalej pisze, trafia do mianownika lub wykładnika: `x'/2+x=1` daje x′/(2+x=1) i błąd, `t/2+1` daje t/(2+1). Jak w Wordzie: w prostym mianowniku/wykładniku (bez nawiasu otwartego) znak `+`, `−` (nie na początku), `=`, `,`, `;` i spacja kończą ułamek/wykładnik i są wpisywane za nim; w nawiasie zostają w środku. Dokumentuj w podpowiedzi.
   Gotowe, gdy: testy (`x'/2+x=1` → (x′)/(2) + x = 1; `e^-2t + 1` → e^(−2t) + 1; `e^(-2t+1)` zostaje w wykładniku; `(t+1)/(2+s)` bez zmian) i test okna, że każde z równań się rozwiązuje.
 

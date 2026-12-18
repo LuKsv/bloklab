@@ -301,4 +301,54 @@ public sealed class EquationDocumentTests
         Assert.All(Enumerable.Range(0, 5), position => Assert.Same(fraction, document.NodeAt(position)));
         Assert.Equal(new EquationCaret(document.Root, 2), document.CaretAt(6));
     }
+
+    private static EquationDocument TypedOneByOne(string keys)
+    {
+        var document = new EquationDocument();
+        foreach (char key in keys)
+        {
+            document.Type(key);
+        }
+
+        return document;
+    }
+
+    [Theory]
+    [InlineData("x'/2+x=1", "(x')/(2)+x=1")]
+    [InlineData("t/2+1", "(t)/(2)+1")]
+    [InlineData("e^-2t + 1", "e^(-2t) + 1")]
+    [InlineData("x' + x = e^-t, x(0) = 1", "x' + x = e^(-t), x(0) = 1")]
+    [InlineData("e^(-2t+1)", "e^((-2t+1))")]
+    [InlineData("(t+1)/(2+s)", "(t+1)/((2+s))")]
+    [InlineData("1/s^2+1", "(1)/(s^(2))+1")]
+    [InlineData("e^-t^2 + 1", "e^(-t^(2)) + 1")]
+    public void ASign_AtTheEndOfATypedDenominatorOrExponent_LeavesIt_AsInWord(string keys, string expected) =>
+        Assert.Equal(expected, TypedOneByOne(keys).ToText());
+
+    [Fact]
+    public void ThePlaceOfTheButton_KeepsTheSigns()
+    {
+        var document = new EquationDocument();
+        document.InsertFraction();
+        document.Type('1');
+        document.MoveDown();
+        foreach (char key in "s+1")
+        {
+            document.Type(key);
+        }
+
+        Assert.Equal("(1)/(s+1)", document.ToText());
+    }
+
+    [Fact]
+    public void AfterAMoveOfTheCaret_TheSignStaysInThePlace()
+    {
+        EquationDocument document = TypedOneByOne("1/s");
+        document.MoveLeft();
+        document.MoveRight();
+        document.Type('+');
+        document.Type('1');
+
+        Assert.Equal("(1)/(s+1)", document.ToText());
+    }
 }

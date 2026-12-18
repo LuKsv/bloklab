@@ -10,6 +10,13 @@ namespace BlokLab.Editing.Equations;
 /// </summary>
 public sealed class EquationDocument
 {
+    // The denominators and exponents made by typing „/” and „^”: there, a sign at the end leaves the place, as in Word.
+    private readonly HashSet<EquationRow> _typedPlaces = [];
+
+    // True while the caret stays where typing left it; a move by an arrow or a click turns leaving the place off.
+    private bool _typing;
+    private EquationCaret _caret;
+
     /// <summary>An empty equation with the caret at its start.</summary>
     public EquationDocument()
     {
@@ -24,7 +31,15 @@ public sealed class EquationDocument
     public EquationRow Root { get; }
 
     /// <summary>The cursor.</summary>
-    public EquationCaret Caret { get; private set; }
+    public EquationCaret Caret
+    {
+        get => _caret;
+        private set
+        {
+            _caret = value;
+            _typing = false;
+        }
+    }
 
     /// <summary>True when nothing is typed.</summary>
     public bool IsEmpty => Root.Items.Count == 0;
@@ -63,6 +78,7 @@ public sealed class EquationDocument
     {
         ArgumentNullException.ThrowIfNull(text);
         Root.Clear();
+        _typedPlaces.Clear();
         Caret = new EquationCaret(Root, 0);
         Read(text, Root, 0);
         Caret = new EquationCaret(Root, Root.Items.Count);
@@ -76,24 +92,58 @@ public sealed class EquationDocument
         Caret = caret with { Index = Math.Clamp(caret.Index, 0, caret.Row.Items.Count) };
     }
 
-    /// <summary>Types one character: <c>/</c> makes a fraction, <c>^</c> an exponent, anything else (also a space, which separates names such as <c>K 1(t)</c>) is inserted.</summary>
+    /// <summary>
+    /// Types one character: <c>/</c> makes a fraction, <c>^</c> an exponent, anything else (also a space, which separates
+    /// names such as <c>K 1(t)</c>) is inserted. As in Word, at the end of a denominator or an exponent made by typing
+    /// <c>/</c> or <c>^</c> (without an open parenthesis) the signs <c>+ − = , ;</c> and the space leave it and are typed
+    /// after it: <c>x'/2+x</c> is (x′)/(2) + x, <c>e^-2t + 1</c> is e^(−2t) + 1.
+    /// </summary>
     public void Type(char character)
     {
+        bool typing = _typing;
         switch (character)
         {
             case '/':
                 MakeFraction(takeOperand: true);
+                if (Caret.Row.Owner is EquationFraction fraction && Caret.Row == fraction.Denominator)
+                {
+                    _typedPlaces.Add(Caret.Row);
+                }
                 break;
             case '^':
                 InsertPower();
+                _typedPlaces.Add(Caret.Row);
                 break;
             case '\t' or '\r' or '\n':
                 break;
             default:
+                while (typing && LeavesThePlace(character))
+                {
+                    EquationNode owner = Caret.Row.Owner!;
+                    EquationRow parent = owner.Parent!;
+                    Caret = new EquationCaret(parent, parent.IndexOf(owner) + 1);
+                }
+
                 InsertSymbol(character);
                 OnChanged();
                 break;
         }
+
+        _typing = true;
+    }
+
+    // A sign typed at the end of a simple typed place (nothing open in it, not its first character) ends the place.
+    private bool LeavesThePlace(char character)
+    {
+        (EquationRow row, int index) = Caret;
+        if (!_typedPlaces.Contains(row) || index == 0 || index != row.Items.Count
+            || character is not ('+' or '-' or '−' or '=' or ',' or ';' or ' '))
+        {
+            return false;
+        }
+
+        int open = row.Items.OfType<EquationSymbol>().Sum(symbol => symbol.Value switch { '(' => 1, ')' => -1, _ => 0 });
+        return open <= 0 && row.Owner?.Parent is not null;
     }
 
     /// <summary>Types a text (pasted or from a button): <c>a/b</c> becomes a fraction with a bar, <c>^</c> raises the exponent.</summary>
