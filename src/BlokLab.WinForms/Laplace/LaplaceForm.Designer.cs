@@ -247,7 +247,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // workspace
             //
-            workspace.FixedPanel = System.Windows.Forms.FixedPanel.Panel1;
+            workspace.FixedPanel = System.Windows.Forms.FixedPanel.None;
             workspace.SplitterDistance = 480;
             //
             // canvasArea

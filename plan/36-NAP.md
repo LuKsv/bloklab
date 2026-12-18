@@ -147,7 +147,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w oknie 800 × 560 przycisk „Rozwiąż (Enter)” jest ucięty, a przy równaniu rzędu 3 i więcej pola warunków wychodzą poza okno. Lewy panel z `AutoScroll` (przewijanie kółkiem), przycisk „Rozwiąż” przyklejony na dole panelu.
   Gotowe, gdy: test (przy 800 × 560 i rzędzie 4 przycisk jest w całości widoczny, ostatnie pole osiągalne przewinięciem).
 
-- [ ] **NAP-035** Szerokość paneli do zmiany i zapamiętana — M14
+- [x] **NAP-035** Szerokość paneli do zmiany i zapamiętana — M14
   Zrób: lewy panel ma stałą szerokość ~480 px także w oknie 1920 px; rozwiązanie w małym oknie jest ściśnięte. Rozdzielacz do przeciągania (min. 360 px po obu stronach), proporcja, rozmiar i położenie okna Laplace’a zapisane w ustawieniach (jak okno schematów).
   Gotowe, gdy: testy (zapis i odczyt ustawień, minimalne szerokości).
 

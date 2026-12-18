@@ -23,6 +23,10 @@ namespace BlokLab.WinForms.Laplace;
 public partial class LaplaceForm : SectionShell
 {
     private readonly List<EquationEditor> _conditionBoxes = [];
+    private readonly Settings.LaplaceWindowSettingsStore? _settings;
+
+    /// <summary>The narrowest the task part and the solution part may be (at 96 DPI).</summary>
+    public const int MinimumPartWidth = 360;
     private StackPanel _results = new();
     private OdeTask? _task;
     private string _conditionsUnknown = "";
@@ -39,8 +43,15 @@ public partial class LaplaceForm : SectionShell
 
     /// <summary>A window in <paramref name="palette"/>.</summary>
     public LaplaceForm(ThemePalette palette)
+        : this(palette, null)
+    {
+    }
+
+    /// <summary>A window in <paramref name="palette"/> that remembers its place, size and parts in <paramref name="settings"/>.</summary>
+    public LaplaceForm(ThemePalette palette, Settings.LaplaceWindowSettingsStore? settings)
     {
         ArgumentNullException.ThrowIfNull(palette);
+        _settings = settings;
         InitializeComponent();
         Palette = palette;
         Icon = AppIcon.Load();
@@ -113,6 +124,85 @@ public partial class LaplaceForm : SectionShell
         {
             equationEditor.Text = value;
             MoveConditionsToFields();
+        }
+    }
+
+    /// <summary>The share of the task part in thousandths of the width of both parts.</summary>
+    [Browsable(false)]
+    public int LeftShare
+    {
+        get
+        {
+            int both = workspace.Width - workspace.SplitterWidth;
+            return both <= 0 ? 0 : (int)Math.Round(workspace.SplitterDistance * 1000.0 / both);
+        }
+    }
+
+    /// <summary>The width of the task part in pixels.</summary>
+    [Browsable(false)]
+    public int LeftWidth => workspace.SplitterDistance;
+
+    /// <summary>The width of the solution part in pixels.</summary>
+    [Browsable(false)]
+    public int RightWidth => workspace.Width - workspace.SplitterDistance - workspace.SplitterWidth;
+
+    /// <summary>Puts the splitter at <paramref name="share"/> thousandths of the width, keeping both parts at least <see cref="MinimumPartWidth"/> wide.</summary>
+    public void SetLeftShare(int share)
+    {
+        int both = workspace.Width - workspace.SplitterWidth;
+        int minimum = LogicalToDeviceUnits(MinimumPartWidth);
+        int wanted = (int)Math.Round(both * Math.Clamp(share, 0, 1000) / 1000.0);
+        workspace.SplitterDistance = Math.Max(minimum, Math.Min(wanted, both - minimum));
+    }
+
+    /// <summary>What the window would remember now.</summary>
+    public Settings.LaplaceWindowSettings CurrentSettings()
+    {
+        Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+        return new Settings.LaplaceWindowSettings(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized, LeftShare);
+    }
+
+    /// <summary>Puts the window as <paramref name="saved"/> says; a position off every screen is ignored.</summary>
+    public void Restore(Settings.LaplaceWindowSettings saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        var bounds = new Rectangle(saved.Left, saved.Top, saved.Width, saved.Height);
+        if (bounds.Width >= MinimumSize.Width && bounds.Height >= MinimumSize.Height
+            && Screen.AllScreens.Any(screen => screen.WorkingArea.IntersectsWith(bounds)))
+        {
+            StartPosition = FormStartPosition.Manual;
+            Bounds = bounds;
+        }
+
+        if (saved.Maximized)
+        {
+            WindowState = FormWindowState.Maximized;
+        }
+
+        if (saved.LeftShare > 0)
+        {
+            SetLeftShare(saved.LeftShare);
+        }
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        int minimum = LogicalToDeviceUnits(MinimumPartWidth);
+        workspace.Panel1MinSize = minimum;
+        workspace.Panel2MinSize = minimum;
+        if (_settings?.Load() is { } saved)
+        {
+            Restore(saved);
+        }
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (!e.Cancel)
+        {
+            _settings?.Save(CurrentSettings());
         }
     }
 
