@@ -159,4 +159,28 @@ public class OdeParserTests
 
         Assert.Equal("Po d/dt wpisz niewiadomą funkcję, np. d/dt x, albo zapisz pochodną jako dx/dt lub x'.", error.Message);
     }
+
+    [Theory]
+    [InlineData("x' + x = 3e^{-2t}", "x' + x = 3e^(-2t)")]
+    [InlineData("x' + x = t^{2}", "x' + x = t^2")]
+    [InlineData("x' + x = e^{-t}sin(2t)", "x' + x = e^(-t)sin(2t)")]
+    [InlineData("x' + x = 2^{3^{2}}", "x' + x = 512")]
+    public void BracesAfterTheCaret_AreTheParenthesesOfTheExponent(string text, string same)
+    {
+        Assert.True(OdeParser.TryParse(text, out OdeTask? a, out ParseError? e1), e1?.Message);
+        Assert.True(OdeParser.TryParse(same, out OdeTask? b, out ParseError? e2), e2?.Message);
+
+        Assert.Equal(b.Equation.ToMathNode(), a.Equation.ToMathNode());
+    }
+
+    [Theory]
+    [InlineData("x' + {x} = 1", 5)]
+    [InlineData("x' + x = [1 + t]", 9)]
+    public void OtherBraces_AskForParentheses(string text, int position)
+    {
+        Assert.False(OdeParser.TryParse(text, out _, out ParseError? error));
+
+        Assert.Equal("Użyj zwykłych nawiasów ( ).", error.Message);
+        Assert.Equal(position, error.Position);
+    }
 }

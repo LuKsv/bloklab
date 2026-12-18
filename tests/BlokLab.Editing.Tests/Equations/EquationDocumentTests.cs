@@ -171,6 +171,20 @@ public sealed class EquationDocumentTests
     }
 
     [Theory]
+    [InlineData("x' + x = 3e^{-2t}", "x' + x = 3e^(-2t)")]
+    [InlineData("y = t^{2} + 1", "y = t^(2) + 1")]
+    [InlineData("y = e^{-t^{2}}", "y = e^(-t^(2))")]
+    public void Load_ReadsBracesAfterTheCaretAsTheExponent(string text, string expected)
+    {
+        var document = new EquationDocument();
+        document.Load(text);
+
+        Assert.Equal(expected, document.ToText());
+        Assert.Contains(document.Root.Items, node => node is EquationPower);
+        Assert.DoesNotContain(document.Root.Items, node => node is EquationSymbol { Value: '{' or '}' });
+    }
+
+    [Theory]
     [InlineData("x' + x = sin(t)/2", "sin(t)", "x' + x = 1/2 sin(t)")]
     [InlineData("x' + x = 2sin(3t)/5", "2sin(3t)", "x' + x = 2/5 sin(3t)")]
     [InlineData("x' + x = 1(t)/2", "1(t)", "x' + x = 1/2")]

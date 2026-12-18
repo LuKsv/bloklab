@@ -428,15 +428,16 @@ public sealed class EquationDocument
         return text[start..i];
     }
 
-    // After „^”: a group in parentheses (without them), or an optional sign with digits, or one letter.
+    // After „^”: a group in parentheses or in braces as in LaTeX (without them), or an optional sign with digits, or one letter.
     private static string ReadExponent(string text, ref int i)
     {
-        if (i < text.Length && text[i] == '(')
+        if (i < text.Length && text[i] is '(' or '{')
         {
+            (char open, char close) = text[i] == '(' ? ('(', ')') : ('{', '}');
             int depth = 0;
             for (int j = i; j < text.Length; j++)
             {
-                depth += text[j] switch { '(' => 1, ')' => -1, _ => 0 };
+                depth += text[j] == open ? 1 : text[j] == close ? -1 : 0;
                 if (depth == 0)
                 {
                     string inner = text[(i + 1)..j];

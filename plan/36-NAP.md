@@ -63,7 +63,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: `d/dt x + x = 0` (w edytorze ułamek d nad dt) daje komunikat o dzieleniu. Rozpoznaj `d/dt x`, `d/dt(x)` i `d²/dt² x` jako pochodną (także z drzewa ułamka edytora) albo daj komunikat z podpowiedzią „Zapisz dx/dt albo x'”.
   Gotowe, gdy: testy parsera i edytora (wpisanie d/dt x rozwiązuje się jak x').
 
-- [ ] **NAP-015** Klamry {} jako nawiasy w wykładniku — M14
+- [x] **NAP-015** Klamry {} jako nawiasy w wykładniku — M14
   Zrób: wklejenie `3e^{-2t}` (zapis jak w LaTeX) daje w edytorze `3e^(){-2t}` i błąd nawiasu. `EquationDocument.Load` (i tokenizer) traktują `^{…}` jak `^(…)`; inne klamry dają komunikat „Użyj zwykłych nawiasów ( ).”
   Gotowe, gdy: testy (`e^{-2t}`, `t^{2}` wczytują się jako wykładniki; `{x}` daje komunikat).
 

@@ -593,6 +593,8 @@ public static class OdeParser
                     return Form.Shifted(ShiftArgument(token, "δ"), impulse: true);
                 case TaskTokenKind.Pi:
                     throw new SyntaxException(token.Position, "Liczba π nie jest wymierna, a program liczy dokładnie na ułamkach. Wpisz liczbę wymierną.");
+                case TaskTokenKind.LeftBracket or TaskTokenKind.RightBracket:
+                    throw new SyntaxException(token.Position, "Użyj zwykłych nawiasów ( ).");
                 case TaskTokenKind.ZeroPlus or TaskTokenKind.ZeroMinus:
                     throw new SyntaxException(token.Position, "Zapis 0⁺ pasuje tylko do warunku początkowego, np. x(0+) = 1, oddzielonego przecinkiem.");
                 default:

@@ -27,6 +27,7 @@ public static class TaskTokenizer
         [NotNullWhen(false)] out ParseError? error)
     {
         ArgumentNullException.ThrowIfNull(text);
+        text = ExponentBraces(text);
         var result = new List<TaskToken>();
         tokens = null;
         int i = 0;
@@ -98,6 +99,38 @@ public static class TaskTokenizer
         tokens = result;
         error = null;
         return true;
+    }
+
+    // e^{-2t}, t^{2} as in LaTeX: the braces of an exponent are its parentheses (same length, so the positions stay).
+    private static string ExponentBraces(string text)
+    {
+        if (!text.Contains("^{", StringComparison.Ordinal))
+        {
+            return text;
+        }
+
+        char[] chars = text.ToCharArray();
+        for (int i = 0; i + 1 < chars.Length; i++)
+        {
+            if (chars[i] != '^' || chars[i + 1] != '{')
+            {
+                continue;
+            }
+
+            int depth = 0;
+            for (int j = i + 1; j < chars.Length; j++)
+            {
+                depth += chars[j] switch { '{' => 1, '}' => -1, _ => 0 };
+                if (depth == 0)
+                {
+                    chars[i + 1] = '(';
+                    chars[j] = ')';
+                    break;
+                }
+            }
+        }
+
+        return new string(chars);
     }
 
     // ½, ⅓, ⅔, ¼, ¾, ⅕, ⅙, ⅛ as numbers.

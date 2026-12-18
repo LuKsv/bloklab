@@ -147,7 +147,7 @@ Zadanie wpisuje się „jak na kartce”. Poniższa tabela jest źródłem prawd
 Zasady:
 - Zmienna czasu to `t`, zmienna transformaty to `s` (inna zmienna: komunikat po polsku z poprawką).
 - Niewiadoma funkcja jest oznaczona: pochodną (`x'`), zapisem `x(t)` albo w `dx/dt`; ta sama litera bez znaków też jest niewiadomą. Każda inna litera (`A`, `R`, `L`, `ω`, `x_0`) to stały parametr: zostaje w wyniku, a program wypisuje w kroku „Dane”, czego nie może być (np. „Zakładamy: a ≠ b, L ≠ 0”). Dwie różne oznaczone litery to błąd („jedna niewiadoma”).
-- Spacje są dowolne; `^` i `**` znaczą potęgę; `−` i `-` są tym samym minusem.
+- Spacje są dowolne; `^` i `**` znaczą potęgę; `−` i `-` są tym samym minusem. Klamry po `^` (jak w LaTeX: `e^{-2t}`, `t^{2}`) są nawiasami wykładnika; inne klamry i nawiasy kwadratowe w równaniu dają komunikat „Użyj zwykłych nawiasów ( ).”.
 - Potęga potęgi łączy się od prawej, jak na kartce: `e^t^2` = e^(t²) (a nie (e^t)² = e^(2t)), `2^3^2` = 2⁹. Warunki początkowe podaje się tylko w t = 0 (`x(0)`, `x(0+)`, `x(0⁺)`, `x(0-)`); inny punkt, np. `x(1) = 2`, daje komunikat zamiast cichego przyjęcia t = 0.
 - Pochodna w `'` i w zapisie Leibniza to ta sama pochodna; mieszanie obu w jednym równaniu jest dozwolone.
 - Bieguny niewymierne (np. `x'' + 2x = 0`, `x'' + x' + x = 0`) dają wynik dokładny z pierwiastkiem: cos(√2·t), e^(−t/2)·sin(√3t/2) (D26). Komunikat zostaje tylko dla czynnika stopnia ≥ 3 bez pierwiastków wymiernych.
