@@ -191,7 +191,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: sprawdź i popraw, żeby przełączenie motywu (ustawienia, motyw systemowy) przemalowało całe okno: pole wzoru, przybornik, pola warunków, panel rozwiązania i podpowiedzi; dziś motyw ustawia się tylko przy otwarciu.
   Gotowe, gdy: test (zmiana palety w trakcie zmienia kolory wszystkich kontrolek, także `EquationEditor`).
 
-- [ ] **NAP-046** Ustawienia: „zawsze otwieraj” dla każdego działu i bez uciętego napisu — M14
+- [x] **NAP-046** Ustawienia: „zawsze otwieraj” dla każdego działu i bez uciętego napisu — M14
   Zrób: w oknie Ustawienia ostatni napis jest ucięty („…bez ekranu wyb”) i dotyczy tylko „Schematów blokowych”, choć jest już dział Laplace’a. Napis z nazwą zapamiętanego działu (albo lista działów), zawijany; okno ustawień dostępne także z okna Laplace’a.
   Gotowe, gdy: testy (napis mieści się w oknie, dla Laplace’a pokazuje jego nazwę).
 

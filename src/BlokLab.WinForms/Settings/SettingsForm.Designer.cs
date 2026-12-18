@@ -250,10 +250,9 @@ namespace BlokLab.WinForms.Settings
             // alwaysSectionCheckBox
             //
             alwaysSectionCheckBox.AccessibleName = Ui.SettingsAlwaysSection;
-            alwaysSectionCheckBox.AutoSize = true;
             alwaysSectionCheckBox.Location = new System.Drawing.Point(12, 22);
             alwaysSectionCheckBox.Name = "alwaysSectionCheckBox";
-            alwaysSectionCheckBox.Size = new System.Drawing.Size(300, 22);
+            alwaysSectionCheckBox.Size = new System.Drawing.Size(312, 22);
             alwaysSectionCheckBox.TabIndex = 0;
             alwaysSectionCheckBox.Text = Ui.SettingsAlwaysSection;
             alwaysSectionCheckBox.UseVisualStyleBackColor = true;

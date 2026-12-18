@@ -21,7 +21,7 @@ namespace BlokLab.WinForms.Laplace;
 /// the equation and which letter is the unknown and which are parameters. The menu „Przykłady” holds the tasks of the set.
 /// Built in the Visual Studio form designer (<c>LaplaceForm.Designer.cs</c>); this file holds the behaviour.
 /// </summary>
-public partial class LaplaceForm : SectionShell
+public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
 {
     private readonly List<EquationEditor> _conditionBoxes = [];
     private readonly Settings.LaplaceWindowSettingsStore? _settings;
@@ -380,6 +380,34 @@ public partial class LaplaceForm : SectionShell
             }
         }
     }
+
+    ThemeMode Settings.ISettingsHost.ThemeMode
+    {
+        get => _themeChoice ?? ThemeMode.System;
+        set => ThemeChoice = value;
+    }
+
+    Start.StartSection Settings.ISettingsHost.Section => Start.StartSection.Laplace;
+
+    /// <summary>The id of the section opened at the start without the choice screen (Ustawienia, the start screen's box), or null.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string? AlwaysSection { get; set; }
+
+    /// <summary>Puts the settings of the window back to their defaults: the system theme, the choice screen at the start.</summary>
+    public void ResetSettings()
+    {
+        ThemeChoice = ThemeMode.System;
+        AlwaysSection = null;
+    }
+
+    /// <summary>Opens the settings window (Plik → Ustawienia); the changes apply at once.</summary>
+    public void ShowSettings()
+    {
+        using var window = new Settings.SettingsForm(this);
+        window.ShowDialog(this);
+    }
+
+    private void settingsMenuItem_Click(object? sender, EventArgs e) => ShowSettings();
 
     /// <summary>Whether Windows prefers dark apps now (replaced in tests).</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

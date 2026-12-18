@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using BlokLab.WinForms.Canvas;
 using BlokLab.WinForms.Theming;
 
@@ -6,18 +7,22 @@ namespace BlokLab.WinForms.Settings;
 
 /// <summary>
 /// The „Ustawienia” window (the twin of the website's /ustawienia): theme, style of summing junctions, decimal separator,
-/// fractions or decimals and the grid. Every change applies to the main window at once and is remembered when it closes.
+/// fractions or decimals and the grid. Every change applies to the window at once and is remembered when it closes. The
+/// window of another section (<see cref="ISettingsHost"/>) gets only the common part: the theme and the start.
 /// </summary>
 public sealed partial class SettingsForm : Form
 {
-    private readonly MainForm _main;
+    private readonly ISettingsHost _host;
+    private readonly MainForm? _main;
+    private readonly List<GroupBox> _hidden = [];
     private bool _syncing;
 
-    /// <summary>A window that changes the settings of <paramref name="main"/>.</summary>
-    public SettingsForm(MainForm main)
+    /// <summary>A window that changes the settings of <paramref name="host"/>.</summary>
+    public SettingsForm(ISettingsHost host)
     {
-        ArgumentNullException.ThrowIfNull(main);
-        _main = main;
+        ArgumentNullException.ThrowIfNull(host);
+        _host = host;
+        _main = host as MainForm;
         Font = new Font(Theme.UiFontFamily, 9F);
         InitializeComponent();
         Icon = AppIcon.Load();
@@ -30,8 +35,44 @@ public sealed partial class SettingsForm : Form
         separatorDotRadio.Tag = '.';
         numbersFractionsRadio.Tag = false;
         numbersDecimalsRadio.Tag = true;
+        string section = Start.SectionRegistry.Default().Find(host.Section)?.Title ?? Ui.SectionBlocks;
+        alwaysSectionCheckBox.Text = alwaysSectionCheckBox.AccessibleName = string.Format(CultureInfo.CurrentCulture, Ui.SettingsAlwaysSectionFormat, section);
+        if (_main is null)
+        {
+            _hidden.AddRange([sumGroup, separatorGroup, numbersGroup, gridGroup, animationsGroup]);
+            foreach (GroupBox group in _hidden)
+            {
+                group.Visible = false;
+            }
+
+            startGroup.Top = themeGroup.Bottom + LogicalToDeviceUnits(4);
+        }
+
         Sync();
-        Theme.Apply(this, main.Palette);
+        Recolour();
+    }
+
+    /// <summary>The groups of settings that are shown, from the top.</summary>
+    [Browsable(false)]
+    internal IEnumerable<GroupBox> ShownGroups => Controls.OfType<GroupBox>().Except(_hidden).OrderBy(group => group.Top);
+
+    /// <summary>The group „Start programu”.</summary>
+    [Browsable(false)]
+    internal GroupBox StartGroup => startGroup;
+
+    /// <summary>The width of the text of a tick box (without its square).</summary>
+    internal static int TextWidth(CheckBox box) => box.Width - box.LogicalToDeviceUnits(20);
+
+    // The colours of the host, then the end of the window fitted to the (wrapped) text of the start.
+    private void Recolour()
+    {
+        Theme.Apply(this, _host.Palette);
+        CheckBox box = alwaysSectionCheckBox;
+        Size text = TextRenderer.MeasureText(box.Text, box.Font, new Size(TextWidth(box), int.MaxValue), TextFormatFlags.WordBreak);
+        box.Height = Math.Max(LogicalToDeviceUnits(22), text.Height + LogicalToDeviceUnits(6));
+        startGroup.Height = alwaysSectionCheckBox.Bottom + LogicalToDeviceUnits(10);
+        resetButton.Top = closeButton.Top = startGroup.Bottom + LogicalToDeviceUnits(14);
+        ClientSize = new Size(ClientSize.Width, closeButton.Bottom + LogicalToDeviceUnits(16));
     }
 
     /// <summary>The settings radio buttons and the tick box, in the order of the window.</summary>
@@ -66,17 +107,17 @@ public sealed partial class SettingsForm : Form
         {
             radio.Checked = radio.Tag switch
             {
-                ThemeMode mode => mode == _main.ThemeMode,
-                SumStyle style => style == _main.SumStyle,
-                char separator => separator == _main.DecimalSeparator,
-                bool decimals => decimals == _main.Decimals,
+                ThemeMode mode => mode == _host.ThemeMode,
+                SumStyle style => style == _main?.SumStyle,
+                char separator => separator == _main?.DecimalSeparator,
+                bool decimals => decimals == _main?.Decimals,
                 _ => false,
             };
         }
 
-        gridCheckBox.Checked = _main.ShowGrid;
-        animationsCheckBox.Checked = _main.Animations;
-        alwaysSectionCheckBox.Checked = _main.AlwaysSection is not null;
+        gridCheckBox.Checked = _main?.ShowGrid ?? false;
+        animationsCheckBox.Checked = _main?.Animations ?? false;
+        alwaysSectionCheckBox.Checked = _host.AlwaysSection is not null;
         _syncing = false;
     }
 
@@ -84,14 +125,14 @@ public sealed partial class SettingsForm : Form
     {
         if (!_syncing && sender is RadioButton { Checked: true, Tag: ThemeMode mode })
         {
-            _main.ThemeMode = mode;
-            Theme.Apply(this, _main.Palette);
+            _host.ThemeMode = mode;
+            Recolour();
         }
     }
 
     private void sumRadio_CheckedChanged(object? sender, EventArgs e)
     {
-        if (!_syncing && sender is RadioButton { Checked: true, Tag: SumStyle style })
+        if (!_syncing && _main is not null && sender is RadioButton { Checked: true, Tag: SumStyle style })
         {
             _main.SumStyle = style;
         }
@@ -99,7 +140,7 @@ public sealed partial class SettingsForm : Form
 
     private void separatorRadio_CheckedChanged(object? sender, EventArgs e)
     {
-        if (!_syncing && sender is RadioButton { Checked: true, Tag: char separator })
+        if (!_syncing && _main is not null && sender is RadioButton { Checked: true, Tag: char separator })
         {
             _main.DecimalSeparator = separator;
         }
@@ -107,7 +148,7 @@ public sealed partial class SettingsForm : Form
 
     private void numbersRadio_CheckedChanged(object? sender, EventArgs e)
     {
-        if (!_syncing && sender is RadioButton { Checked: true, Tag: bool decimals })
+        if (!_syncing && _main is not null && sender is RadioButton { Checked: true, Tag: bool decimals })
         {
             _main.Decimals = decimals;
         }
@@ -115,7 +156,7 @@ public sealed partial class SettingsForm : Form
 
     private void gridCheckBox_CheckedChanged(object? sender, EventArgs e)
     {
-        if (!_syncing)
+        if (!_syncing && _main is not null)
         {
             _main.ShowGrid = gridCheckBox.Checked;
         }
@@ -123,7 +164,7 @@ public sealed partial class SettingsForm : Form
 
     private void animationsCheckBox_CheckedChanged(object? sender, EventArgs e)
     {
-        if (!_syncing)
+        if (!_syncing && _main is not null)
         {
             _main.Animations = animationsCheckBox.Checked;
         }
@@ -133,14 +174,14 @@ public sealed partial class SettingsForm : Form
     {
         if (!_syncing)
         {
-            _main.AlwaysSection = alwaysSectionCheckBox.Checked ? Start.SectionRegistry.Default().Find(Start.StartSection.Blocks)!.Id : null;
+            _host.AlwaysSection = alwaysSectionCheckBox.Checked ? Start.SectionRegistry.Default().Find(_host.Section)!.Id : null;
         }
     }
 
     private void resetButton_Click(object? sender, EventArgs e)
     {
-        _main.ResetSettings();
+        _host.ResetSettings();
         Sync();
-        Theme.Apply(this, _main.Palette);
+        Recolour();
     }
 }

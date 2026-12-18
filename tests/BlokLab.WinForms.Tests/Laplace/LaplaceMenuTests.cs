@@ -18,7 +18,7 @@ public class LaplaceMenuTests
         using LaplaceForm form = new(Theme.Light);
 
         Assert.Equal([Ui.MenuFile, Ui.MenuEdit, Ui.LaplaceMenuExamples, Ui.LaplaceMenuTask, Ui.MenuHelpWindows], form.MainMenuStrip!.Items.Cast<ToolStripItem>().Select(item => item.Text));
-        Assert.Equal([Ui.LaplaceMenuCopyResult, "—", Ui.MenuChangeSection, Ui.MenuExit], Shown(Menu(form, Ui.MenuFile)));
+        Assert.Equal([Ui.LaplaceMenuCopyResult, "—", Ui.MenuSettings, Ui.MenuChangeSection, Ui.MenuExit], Shown(Menu(form, Ui.MenuFile)));
         Assert.Equal([Ui.ShortcutUndo, Ui.ShortcutRedo, "—", Ui.EquationMenuCut, Ui.ShortcutCopy, Ui.ShortcutPaste, Ui.EquationMenuSelectAll], Shown(Menu(form, Ui.MenuEdit)));
         Assert.Equal([Ui.LaplaceSolve, Ui.LaplaceMenuClear], Shown(Menu(form, Ui.LaplaceMenuTask)));
         Assert.Equal([Ui.LaplaceMenuShortcuts, Ui.MenuReportProblem, "—", Ui.LaplaceMenuAbout], Shown(Menu(form, Ui.MenuHelpWindows)));

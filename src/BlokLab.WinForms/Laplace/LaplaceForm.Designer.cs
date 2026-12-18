@@ -12,6 +12,7 @@ namespace BlokLab.WinForms.Laplace
         {
             fileMenu = new System.Windows.Forms.ToolStripMenuItem();
             changeSectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            settingsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             editMenu = new System.Windows.Forms.ToolStripMenuItem();
             undoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -97,9 +98,15 @@ namespace BlokLab.WinForms.Laplace
             //
             // fileMenu
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { savePdfMenuItem, printMenuItem, copyResultMenuItem, fileSeparator, changeSectionMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { savePdfMenuItem, printMenuItem, copyResultMenuItem, fileSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
+            //
+            // settingsMenuItem
+            //
+            settingsMenuItem.Name = "settingsMenuItem";
+            settingsMenuItem.Text = Ui.MenuSettings;
+            settingsMenuItem.Click += settingsMenuItem_Click;
             //
             // changeSectionMenuItem
             //
@@ -842,6 +849,7 @@ namespace BlokLab.WinForms.Laplace
 
         private System.Windows.Forms.ToolStripMenuItem fileMenu;
         private System.Windows.Forms.ToolStripMenuItem changeSectionMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem settingsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem exitMenuItem;
         private System.Windows.Forms.ToolStripMenuItem editMenu;
         private System.Windows.Forms.ToolStripMenuItem undoMenuItem;

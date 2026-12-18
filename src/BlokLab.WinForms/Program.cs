@@ -118,10 +118,16 @@ internal static class Program
                     RememberSection(alwaysSection);
                 }
 
-                using Laplace.LaplaceForm laplace = new(palette) { ThemeChoice = ThemeMode.System };
+                using Laplace.LaplaceForm laplace = new(palette) { ThemeChoice = ThemeMode.System, AlwaysSection = alwaysSection };
                 Animation.WindowFade.In(laplace);
                 splash.Finish();
                 Application.Run(laplace);
+                if (laplace.AlwaysSection != alwaysSection)
+                {
+                    // Changed in the settings of the window.
+                    RememberSection(laplace.AlwaysSection);
+                }
+
                 if (!laplace.ChangeSectionRequested)
                 {
                     return;

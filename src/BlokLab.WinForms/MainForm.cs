@@ -17,7 +17,7 @@ namespace BlokLab.WinForms;
 /// between the panels. It holds the one <see cref="EditorState"/> (WIN-002) and remembers its size, position, panel
 /// widths and theme (docs/UX.md §9.3).
 /// </summary>
-public sealed partial class MainForm : SectionShell
+public sealed partial class MainForm : SectionShell, Settings.ISettingsHost
 {
     /// <summary>The palette width at 96 DPI when nothing is remembered.</summary>
     public const int DefaultPaletteWidth = 104;
@@ -376,6 +376,8 @@ public sealed partial class MainForm : SectionShell
         get => Animation.AnimationPolicy.ProgramEnabled;
         set => Animation.AnimationPolicy.ProgramEnabled = value;
     }
+
+    Start.StartSection Settings.ISettingsHost.Section => Start.StartSection.Blocks;
 
     /// <summary>Puts every setting of the settings window back to its default.</summary>
     public void ResetSettings()
