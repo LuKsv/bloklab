@@ -50,6 +50,15 @@ public sealed class EquationRow
         _items.Clear();
     }
 
+    // The place of every character of the text of the row (see EquationNode.MapText).
+    internal void MapText(List<EquationCaret> map)
+    {
+        for (int i = 0; i < _items.Count; i++)
+        {
+            _items[i].MapText(map, new EquationCaret(this, i));
+        }
+    }
+
     /// <summary>The row in the notation of the parser.</summary>
     public void WriteText(StringBuilder text)
     {

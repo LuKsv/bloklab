@@ -14,6 +14,15 @@ public sealed class EquationPower : EquationNode
     /// <inheritdoc/>
     public override IReadOnlyList<EquationRow> Rows => [Exponent];
 
+    // „^(” and „)” belong to the power, the rest to the exponent.
+    internal override void MapText(List<EquationCaret> map, EquationCaret self)
+    {
+        map.Add(self);
+        map.Add(self);
+        Exponent.MapText(map);
+        map.Add(self);
+    }
+
     /// <inheritdoc/>
     public override void WriteText(StringBuilder text)
     {

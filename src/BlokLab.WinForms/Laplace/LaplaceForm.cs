@@ -171,7 +171,7 @@ public partial class LaplaceForm : SectionShell
 
         if (!OdeParser.TryParse(equationEditor.Text, out OdeTask? task, out ParseError? error))
         {
-            ShowProblem(error.Message);
+            ShowProblem(error.Message, error.Position);
             return false;
         }
 
@@ -274,7 +274,7 @@ public partial class LaplaceForm : SectionShell
         }
         else
         {
-            ShowProblem(error.Message);
+            ShowProblem(error.Message, error.Position);
         }
     }
 
@@ -295,6 +295,8 @@ public partial class LaplaceForm : SectionShell
     }
 
     private void solve_Click(object? sender, EventArgs e) => Solve();
+
+    private void problemLabel_Click(object? sender, EventArgs e) => equationEditor.GoToError();
 
     private void exampleMenuItem_Click(object? sender, EventArgs e)
     {
@@ -354,8 +356,11 @@ public partial class LaplaceForm : SectionShell
         previewView.Visible = true;
     }
 
-    private void ShowProblem(string message)
+    // A message about the equation itself marks its place there (position in the text), and a click on it goes there.
+    private void ShowProblem(string message, int? position = null)
     {
+        equationEditor.ShowErrorAt(position);
+        problemLabel.Cursor = position is null ? Cursors.Default : Cursors.Hand;
         Problem = message;
         problemLabel.Text = message;
         problemLabel.Height = problemLabel.GetPreferredSize(new Size(Math.Max(1, canvasArea.ClientSize.Width - canvasArea.Padding.Horizontal), 0)).Height + problemLabel.Padding.Vertical;
@@ -365,6 +370,7 @@ public partial class LaplaceForm : SectionShell
 
     private void HideProblem()
     {
+        equationEditor.ShowErrorAt(null);
         Problem = "";
         problemLabel.Text = "";
         problemLabel.Visible = false;

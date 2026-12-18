@@ -166,6 +166,21 @@ public class LaplaceFormTests
     }
 
     [Fact]
+    public void ATypo_IsMarkedInTheField_AndTheMessageLeadsThere()
+    {
+        using LaplaceForm form = new(Theme.Light);
+
+        form.EquationText = "x' + x == 0";
+
+        Assert.Equal(new BlokLab.Editing.Equations.EquationCaret(form.EquationBox.Document.Root, 8), form.EquationBox.ErrorPlace);
+        form.EquationBox.GoToError();
+        Assert.Equal(new BlokLab.Editing.Equations.EquationCaret(form.EquationBox.Document.Root, 8), form.EquationBox.Document.Caret);
+
+        form.EquationText = "x' + x = 0";
+        Assert.Null(form.EquationBox.ErrorPlace);
+    }
+
+    [Fact]
     public void AWrongConditionValue_IsShownWithItsName()
     {
         using LaplaceForm form = new(Theme.Light);

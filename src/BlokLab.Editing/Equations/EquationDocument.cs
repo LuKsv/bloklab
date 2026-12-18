@@ -40,6 +40,24 @@ public sealed class EquationDocument
         return text.ToString();
     }
 
+    /// <summary>
+    /// The place of the character <paramref name="position"/> of <see cref="ToText"/> (e.g. the position of a parse error):
+    /// the caret before the element that wrote it, inside a numerator, a denominator or an exponent when it comes from there.
+    /// A position past the end gives the end of the equation.
+    /// </summary>
+    public EquationCaret CaretAt(int position)
+    {
+        var map = new List<EquationCaret>();
+        Root.MapText(map);
+        return position < 0 ? new EquationCaret(Root, 0)
+            : position < map.Count ? map[position]
+            : new EquationCaret(Root, Root.Items.Count);
+    }
+
+    /// <summary>The element that wrote the character <paramref name="position"/> of <see cref="ToText"/>; null past the end.</summary>
+    public EquationNode? NodeAt(int position) =>
+        CaretAt(position) is var caret && caret.Index < caret.Row.Items.Count ? caret.Row.Items[caret.Index] : null;
+
     /// <summary>Replaces the content by <paramref name="text"/>; the caret goes to the end.</summary>
     public void Load(string text)
     {

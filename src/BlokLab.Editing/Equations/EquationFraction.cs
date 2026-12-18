@@ -41,6 +41,24 @@ public sealed partial class EquationFraction : EquationNode
         text.Append('(').Append(top).Append(")/(").Append(bottom).Append(')');
     }
 
+    // „(”, „)/(” and „)” belong to the fraction; a Leibniz derivative (dx/dt) is one element as a whole.
+    internal override void MapText(List<EquationCaret> map, EquationCaret self)
+    {
+        var text = new StringBuilder();
+        WriteText(text);
+        if (text.Length == 0 || text[0] != '(')
+        {
+            map.AddRange(Enumerable.Repeat(self, text.Length));
+            return;
+        }
+
+        map.Add(self);
+        Numerator.MapText(map);
+        map.AddRange([self, self, self]);
+        Denominator.MapText(map);
+        map.Add(self);
+    }
+
     [GeneratedRegex(@"^d(\^\(\d+\)|\^\d+|\d+)?\p{L}?$")]
     private static partial Regex LeibnizTop();
 

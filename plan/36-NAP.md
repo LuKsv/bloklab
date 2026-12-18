@@ -71,7 +71,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: `x' + y = 0` rozwiązuje się jako −y·t (y jest parametrem), choć student zwykle myli niewiadome. Gdy parametr jest jedną małą literą typową dla funkcji (x, y, z, u, v, w, i, q), pokaż pod podglądem ostrzeżenie „y traktuję jako stałą. Jeśli to funkcja, zapisz y(t) albo y′ (wtedy to układ równań).”
   Gotowe, gdy: test (ostrzeżenie dla x' + y = 0, brak dla L i' + R i = E).
 
-- [ ] **NAP-017** Pozycja błędu wskazana w edytorze wzorów — M14
+- [x] **NAP-017** Pozycja błędu wskazana w edytorze wzorów — M14
   Zrób: `ParseError.Position` liczy znaki tekstu z `ToText` (np. `(1)/(2)`), a nie to, co widać. Dodaj w `EquationDocument` mapowanie pozycji tekstu na miejsce w drzewie; `EquationEditor` podkreśla falką element z błędem (kolor `HlReplaced`) i klik w komunikat przenosi tam kursor. Powiązane: LDZ-004.
   Gotowe, gdy: testy mapowania (pozycje w ułamku, wykładniku, po spacji) i testy kontrolki (falka pod właściwym elementem).
 

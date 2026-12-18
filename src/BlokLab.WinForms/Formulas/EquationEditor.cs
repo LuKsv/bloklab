@@ -24,6 +24,7 @@ public sealed class EquationEditor : Control, IThemed
     private ThemePalette _palette = Theme.Light;
     private float _scroll;
     private bool _caretShown = true;
+    private EquationCaret? _error;
 
     /// <summary>An empty field.</summary>
     public EquationEditor()
@@ -33,6 +34,8 @@ public sealed class EquationEditor : Control, IThemed
         Cursor = Cursors.IBeam;
         _document.Changed += (_, _) =>
         {
+            // A change makes the old error place stale; the owner marks the new one after parsing again.
+            _error = null;
             Arrange();
             OnTextChanged(EventArgs.Empty);
         };
@@ -72,6 +75,36 @@ public sealed class EquationEditor : Control, IThemed
     public RectangleF CaretBounds => _frame.Slots.FirstOrDefault(slot => slot.Row == _document.Caret.Row && slot.Index == _document.Caret.Index) is { Row: not null } slot
         ? new RectangleF(slot.X - _scroll, slot.Top, 1, slot.Bottom - slot.Top)
         : RectangleF.Empty;
+
+    /// <summary>The place of the error marked by <see cref="ShowErrorAt"/>; null when there is none.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public EquationCaret? ErrorPlace => _error;
+
+    /// <summary>Where the wavy underline of the error is drawn (relative to the control), empty without an error; for tests.</summary>
+    [Browsable(false)]
+    public RectangleF ErrorBounds => ErrorSpan() is { } span ? span with { X = span.X - _scroll } : RectangleF.Empty;
+
+    /// <summary>
+    /// Underlines with a red wave the element that wrote the character <paramref name="position"/> of <see cref="Text"/>
+    /// (the position of a parse error, <see cref="EquationDocument.CaretAt"/>); null takes the underline away.
+    /// </summary>
+    public void ShowErrorAt(int? position)
+    {
+        _error = position is int at ? _document.CaretAt(at) : null;
+        Invalidate();
+    }
+
+    /// <summary>Puts the caret before the element with the error (what a click on the message does).</summary>
+    public void GoToError()
+    {
+        if (_error is { } place)
+        {
+            _document.MoveTo(place);
+            Focus();
+            ShowCaret();
+        }
+    }
 
     /// <summary>Inserts an empty fraction at the caret and puts the caret into the numerator.</summary>
     public void InsertFraction() => Edit(_document.InsertFraction);
@@ -239,6 +272,11 @@ public sealed class EquationEditor : Control, IThemed
             TextRenderer.DrawText(g, glyph.Text, glyph.Font, new Point((int)Math.Round(glyph.X), (int)Math.Round(glyph.Top)), _palette.Text, TextFormatFlags.NoPadding | TextFormatFlags.NoClipping | TextFormatFlags.PreserveGraphicsTranslateTransform | TextFormatFlags.PreserveGraphicsClipping);
         }
 
+        if (ErrorSpan() is { } error)
+        {
+            PaintWave(g, error);
+        }
+
         if (Focused && _caretShown && _frame.Slots.FirstOrDefault(slot => slot.Row == _document.Caret.Row && slot.Index == _document.Caret.Index) is { Row: not null } caret)
         {
             g.FillRectangle(bar, caret.X, caret.Top, Math.Max(1.5F, LogicalToDeviceUnits(1) * 1.5F), caret.Bottom - caret.Top);
@@ -311,6 +349,54 @@ public sealed class EquationEditor : Control, IThemed
         else if (caret.X - _scroll < SidePadding)
         {
             _scroll = Math.Max(0, caret.X - SidePadding);
+        }
+    }
+
+    // Under the element at the error place: from its slot to the next one; at the end of a row, a short piece after it.
+    private RectangleF? ErrorSpan()
+    {
+        if (_error is not { } place)
+        {
+            return null;
+        }
+
+        Slot? start = null;
+        Slot? end = null;
+        foreach (Slot slot in _frame.Slots.Where(slot => slot.Row == place.Row))
+        {
+            if (slot.Index == place.Index)
+            {
+                start = slot;
+            }
+            else if (slot.Index == place.Index + 1)
+            {
+                end = slot;
+            }
+        }
+
+        if (start is not { } from)
+        {
+            return null;
+        }
+
+        float width = end is { } to ? to.X - from.X : BaseSize * 0.5F;
+        return new RectangleF(from.X, from.Bottom - LogicalToDeviceUnits(2), Math.Max(width, LogicalToDeviceUnits(4)), LogicalToDeviceUnits(4));
+    }
+
+    // The wavy underline of a spelling error, in the colour of a replaced part.
+    private void PaintWave(Graphics g, RectangleF span)
+    {
+        float step = Math.Max(2F, LogicalToDeviceUnits(2));
+        var points = new List<PointF>();
+        for (float x = span.Left, k = 0; x <= span.Right; x += step, k++)
+        {
+            points.Add(new PointF(x, k % 2 == 0 ? span.Bottom : span.Top));
+        }
+
+        if (points.Count > 1)
+        {
+            using var pen = new Pen(_palette.HlReplaced, Math.Max(1F, LogicalToDeviceUnits(1)));
+            g.DrawLines(pen, [.. points]);
         }
     }
 

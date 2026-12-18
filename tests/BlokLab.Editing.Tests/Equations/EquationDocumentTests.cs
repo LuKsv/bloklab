@@ -249,4 +249,56 @@ public sealed class EquationDocumentTests
 
         Assert.Equal(2, changes);
     }
+
+    [Fact]
+    public void APositionOfTheText_InAFraction_IsMappedToTheNumeratorOrTheDenominator()
+    {
+        var document = new EquationDocument();
+        document.Load("x' + x = (1)/(2a)");
+        EquationFraction fraction = Assert.IsType<EquationFraction>(document.Root.Items[^1]);
+        string text = document.ToText();
+
+        Assert.Equal(new EquationCaret(fraction.Numerator, 0), document.CaretAt(text.IndexOf('1', StringComparison.Ordinal)));
+        Assert.Equal(new EquationCaret(fraction.Denominator, 1), document.CaretAt(text.IndexOf('a', StringComparison.Ordinal)));
+        Assert.Same(fraction, document.NodeAt(text.IndexOf(")/(", StringComparison.Ordinal)));
+        Assert.Same(fraction, document.NodeAt(text.Length - 1));
+    }
+
+    [Fact]
+    public void APositionOfTheText_InAnExponent_IsMappedIntoIt()
+    {
+        var document = new EquationDocument();
+        document.Load("x' + x = e^(-2t)");
+        EquationPower power = Assert.IsType<EquationPower>(document.Root.Items[^1]);
+        string text = document.ToText();
+
+        Assert.Equal(new EquationCaret(power.Exponent, 2), document.CaretAt(text.IndexOf('t', StringComparison.Ordinal)));
+        Assert.Same(power, document.NodeAt(text.IndexOf('^', StringComparison.Ordinal)));
+        Assert.Same(power, document.NodeAt(text.Length - 1));
+    }
+
+    [Fact]
+    public void APositionAfterASpace_IsTheElementThere_AndPastTheEndIsTheEnd()
+    {
+        var document = new EquationDocument();
+        document.Load("x'  +  x == 0");
+        string text = document.ToText();
+        int position = text.IndexOf("==", StringComparison.Ordinal);
+
+        Assert.Equal(new EquationCaret(document.Root, position), document.CaretAt(position));
+        Assert.Equal('=', Assert.IsType<EquationSymbol>(document.NodeAt(position)).Value);
+        Assert.Equal(new EquationCaret(document.Root, document.Root.Items.Count), document.CaretAt(text.Length));
+        Assert.Null(document.NodeAt(text.Length + 3));
+    }
+
+    [Fact]
+    public void ALeibnizFraction_IsOneElementForEveryPositionOfItsText()
+    {
+        var document = new EquationDocument();
+        document.Load("dx/dt + x = 0");
+        EquationFraction fraction = Assert.IsType<EquationFraction>(document.Root.Items[0]);
+
+        Assert.All(Enumerable.Range(0, 5), position => Assert.Same(fraction, document.NodeAt(position)));
+        Assert.Equal(new EquationCaret(document.Root, 2), document.CaretAt(6));
+    }
 }

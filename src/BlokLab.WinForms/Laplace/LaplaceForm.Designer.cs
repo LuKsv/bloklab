@@ -539,6 +539,7 @@ namespace BlokLab.WinForms.Laplace
             problemLabel.TabIndex = 5;
             problemLabel.Tag = "problem";
             problemLabel.Visible = false;
+            problemLabel.Click += problemLabel_Click;
             //
             // conditionsLabel
             //

@@ -17,6 +17,8 @@ public sealed class EquationSymbol : EquationNode
     /// <summary>True for a letter (a name of the unknown, a parameter or a part of a function name).</summary>
     public bool IsLetter => char.IsLetter(Value);
 
+    internal override void MapText(List<EquationCaret> map, EquationCaret self) => map.Add(self);
+
     /// <inheritdoc/>
     public override void WriteText(StringBuilder text)
     {

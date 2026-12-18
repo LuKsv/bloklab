@@ -19,4 +19,10 @@ public abstract class EquationNode
 
     /// <summary>Writes the element in the notation of the parser (docs/DSL.md §10): <c>(a)/(b)</c>, <c>^(n)</c>.</summary>
     public abstract void WriteText(StringBuilder text);
+
+    /// <summary>
+    /// For every character <see cref="WriteText"/> writes, adds the place it comes from: <paramref name="self"/> for the
+    /// characters of the element itself (<c>^(</c>, the bar), the place inside a row for the characters of its content.
+    /// </summary>
+    internal abstract void MapText(List<EquationCaret> map, EquationCaret self);
 }
