@@ -46,6 +46,18 @@ public class LaplaceConditionEditorTests
         Assert.IsType<EquationFraction>(Assert.Single(form.ConditionBoxes[0].Document.Root.Items));
     }
 
+    // The active control inside the split containers of the window.
+    private static Control? Innermost(ContainerControl container)
+    {
+        Control? active = container.ActiveControl;
+        while (active is ContainerControl inner && inner.ActiveControl is { } deeper)
+        {
+            active = deeper;
+        }
+
+        return active;
+    }
+
     [Fact]
     public void Enter_Solves_AndTabGoesToTheNextField()
     {
@@ -54,13 +66,13 @@ public class LaplaceConditionEditorTests
         form.EquationText = "x'' + x = 0";
         EquationEditor first = form.ConditionBoxes[0];
         first.Text = "1";
-        first.Focus();
-        Assert.True(first.Focused);
+        form.ActiveControl = first;
 
+        // Tab is left to the window, which moves on to the next field (the window need not be in front for this).
         Assert.False(first.KeepsKey(Keys.Tab));
         Assert.True(first.KeepsKey(Keys.Enter));
         form.SelectNextControl(first, forward: true, tabStopOnly: true, nested: true, wrap: true);
-        Assert.True(form.ConditionBoxes[1].Focused);
+        Assert.Same(form.ConditionBoxes[1], Innermost(form));
 
         form.ConditionBoxes[1].PressKey(Keys.Enter);
         Assert.NotNull(form.LastSolution);
