@@ -407,7 +407,7 @@ public partial class LaplaceForm : SectionShell
         }
     }
 
-    // The button, the menu item and the toolbar follow the equation: grey with the reason in the hint.
+    // The button and the menu item follow the equation: grey with the reason in the hint.
     private void UpdateSolveState()
     {
         string? why = string.IsNullOrWhiteSpace(equationEditor.Text) ? Ui.LaplaceSolveWhyEmpty
@@ -415,8 +415,8 @@ public partial class LaplaceForm : SectionShell
             : _task is null ? Ui.LaplaceSolveWhyError
             : null;
         string hint = why ?? Ui.LaplaceSolveReady;
-        solveActionButton.Enabled = solveMenuItem.Enabled = solveButton.Enabled = why is null;
-        solveMenuItem.ToolTipText = solveButton.ToolTipText = hint;
+        solveActionButton.Enabled = solveMenuItem.Enabled = why is null;
+        solveMenuItem.ToolTipText = hint;
         toolTip.SetToolTip(solveActionButton, hint);
         solveActionButton.AccessibleDescription = hint;
     }

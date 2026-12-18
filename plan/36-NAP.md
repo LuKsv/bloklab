@@ -159,7 +159,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przy pustym polu nagłówek „Podgląd (tak program rozumie równanie)” stoi nad niczym; napis o warunkach ma inne wcięcie niż nagłówek. Ukryj nagłówek podglądu bez treści, wyrównaj wszystkie opisy do tej samej lewej krawędzi (`Theme.Space`).
   Gotowe, gdy: test (nagłówek ukryty przy pustym polu); migawka okna zatwierdzona.
 
-- [ ] **NAP-038** Pasek narzędzi z jednym napisem „Rozwiąż” — M14
+- [x] **NAP-038** Pasek narzędzi z jednym napisem „Rozwiąż” — M14
   Zrób: pod menu jest osobny pasek z samym słowem „Rozwiąż” (wygląda na błąd). Zrób pasek jak w oknie schematów: ikony z podpisami Nowe, Otwórz, Zapisz, Cofnij, Ponów, przycisk akcentowy „Rozwiąż”, albo usuń pasek.
   Gotowe, gdy: test (pasek ma ikony z nazwami dostępności albo nie istnieje); migawka.
 

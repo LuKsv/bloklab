@@ -22,7 +22,6 @@ namespace BlokLab.WinForms.Laplace
             solveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            solveButton = new System.Windows.Forms.ToolStripButton();
             statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
             example3MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             example4MenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -221,15 +220,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // toolStrip
             //
-            toolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { solveButton });
-            //
-            // solveButton
-            //
-            solveButton.AccessibleName = Ui.LaplaceSolve;
-            solveButton.Name = "solveButton";
-            solveButton.Text = Ui.LaplaceSolve;
-            solveButton.ToolTipText = Ui.LaplaceSolveButton;
-            solveButton.Click += solve_Click;
+            toolStrip.Visible = false;
             //
             // statusStrip
             //
@@ -745,7 +736,6 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem solveMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
-        private System.Windows.Forms.ToolStripButton solveButton;
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;
         private System.Windows.Forms.ToolStripMenuItem example3MenuItem;
         private System.Windows.Forms.ToolStripMenuItem example4MenuItem;
