@@ -351,4 +351,100 @@ public sealed class EquationDocumentTests
 
         Assert.Equal("(1)/(s+1)", document.ToText());
     }
+
+    private static EquationDocument Loaded(string text)
+    {
+        var document = new EquationDocument();
+        document.Load(text);
+        return document;
+    }
+
+    [Fact]
+    public void ShiftArrows_SelectInTheRow_AndAMoveTakesTheSelectionAway()
+    {
+        EquationDocument document = Loaded("x' + 4x = 1");
+        document.MoveHome();
+        document.ExtendRight();
+        document.ExtendRight();
+
+        Assert.Equal(new EquationSelection(document.Root, 0, 2), document.Selection);
+        document.ExtendLeft();
+        Assert.Equal(new EquationSelection(document.Root, 0, 1), document.Selection);
+        document.ExtendEnd();
+        Assert.Equal(document.Root.Items.Count, document.Selection!.Value.End);
+        document.MoveLeft();
+        Assert.Null(document.Selection);
+    }
+
+    [Fact]
+    public void Typing_ReplacesTheSelection_AndBackspaceDeletesIt()
+    {
+        EquationDocument document = Loaded("x' + 4x = 1");
+        document.Select(new EquationSelection(document.Root, 5, 7));
+        document.Type('9');
+        Assert.Equal("x' + 9 = 1", document.ToText());
+
+        document.Select(new EquationSelection(document.Root, 2, 6));
+        document.Backspace();
+        Assert.Equal("x' = 1", document.ToText());
+
+        document.SelectAll();
+        document.Delete();
+        Assert.True(document.IsEmpty);
+    }
+
+    [Fact]
+    public void SlashAndTheFractionButton_PutTheSelectionIntoTheNumerator()
+    {
+        EquationDocument document = Loaded("x' + 4x = 1");
+        document.Select(new EquationSelection(document.Root, 5, 7));
+        document.Type('/');
+        document.Type('3');
+        Assert.Equal("x' + (4x)/(3) = 1", document.ToText());
+
+        document = Loaded("y = a + b");
+        document.Select(new EquationSelection(document.Root, 4, 9));
+        document.InsertFraction();
+        document.Type('2');
+        Assert.Equal("y = (a + b)/(2)", document.ToText());
+    }
+
+    [Fact]
+    public void TheParenthesesTemplate_GoesAroundTheSelection()
+    {
+        EquationDocument document = Loaded("y = a + b");
+        document.Select(new EquationSelection(document.Root, 4, 9));
+        document.InsertTemplate("(▯)", '▯');
+
+        Assert.Equal("y = (a + b)", document.ToText());
+        Assert.Null(document.Selection);
+    }
+
+    [Theory]
+    [InlineData(6, 5, 10)]
+    [InlineData(10, 5, 10)]
+    [InlineData(14, 13, 17)]
+    [InlineData(2, 2, 3)]
+    public void ADoubleClick_SelectsTheWordOrTheNumber(int index, int start, int end)
+    {
+        EquationDocument document = Loaded("x' + 12.5x = sinh(2)");
+
+        document.SelectWordAt(new EquationCaret(document.Root, index));
+
+        Assert.Equal(new EquationSelection(document.Root, start, end), document.Selection);
+    }
+
+    [Fact]
+    public void ADrag_IntoAFraction_SelectsTheWholeFraction()
+    {
+        EquationDocument document = Loaded("x' + x = 1/2 + t");
+        EquationFraction fraction = document.Root.Items.OfType<EquationFraction>().Single();
+        int at = document.Root.IndexOf(fraction);
+
+        document.SelectBetween(new EquationCaret(document.Root, at - 2), new EquationCaret(fraction.Denominator, 1));
+        Assert.Equal(new EquationSelection(document.Root, at - 2, at + 1), document.Selection);
+
+        document.SelectBetween(new EquationCaret(document.Root, at + 3), new EquationCaret(fraction.Numerator, 0));
+        Assert.Equal(new EquationSelection(document.Root, at, at + 3), document.Selection);
+    }
 }

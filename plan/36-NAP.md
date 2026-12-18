@@ -81,7 +81,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: dziś po `/` albo `^` wszystko, co się dalej pisze, trafia do mianownika lub wykładnika: `x'/2+x=1` daje x′/(2+x=1) i błąd, `t/2+1` daje t/(2+1). Jak w Wordzie: w prostym mianowniku/wykładniku (bez nawiasu otwartego) znak `+`, `−` (nie na początku), `=`, `,`, `;` i spacja kończą ułamek/wykładnik i są wpisywane za nim; w nawiasie zostają w środku. Dokumentuj w podpowiedzi.
   Gotowe, gdy: testy (`x'/2+x=1` → (x′)/(2) + x = 1; `e^-2t + 1` → e^(−2t) + 1; `e^(-2t+1)` zostaje w wykładniku; `(t+1)/(2+s)` bez zmian) i test okna, że każde z równań się rozwiązuje.
 
-- [ ] **NAP-019** Zaznaczanie w edytorze wzorów — M14
+- [x] **NAP-019** Zaznaczanie w edytorze wzorów — M14
   Zrób: nie da się zaznaczyć fragmentu. Dodaj zaznaczenie w obrębie wiersza: Shift+strzałki, Shift+Home/End, przeciąganie myszą, dwuklik (słowo/liczba), Ctrl+A (całe równanie); zaznaczenie podświetlone kolorem akcentu; pisanie zastępuje zaznaczenie, Backspace/Delete je usuwa, `/` i przycisk a/b robią ułamek z zaznaczenia (zaznaczenie do licznika), nawias z przybornika obejmuje zaznaczenie.
   Gotowe, gdy: testy modelu (`EquationDocument.Selection`) i kontrolki (rysowanie zaznaczenia, zastępowanie).
 

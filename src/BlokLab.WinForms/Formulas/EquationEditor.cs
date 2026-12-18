@@ -25,6 +25,7 @@ public sealed class EquationEditor : Control, IThemed
     private float _scroll;
     private bool _caretShown = true;
     private EquationCaret? _error;
+    private EquationCaret? _dragStart;
 
     /// <summary>An empty field.</summary>
     public EquationEditor()
@@ -115,8 +116,42 @@ public sealed class EquationEditor : Control, IThemed
     /// <summary>Inserts characters with the caret at <paramref name="slot"/> (e.g. <c>sin(▯)</c>).</summary>
     public void InsertTemplate(string template, char slot) => Edit(() => _document.InsertTemplate(template, slot));
 
+    /// <summary>Where the selection is highlighted (relative to the control), empty without a selection; for tests.</summary>
+    [Browsable(false)]
+    public RectangleF SelectionBounds => SelectionSpan() is { } span ? span with { X = span.X - _scroll } : RectangleF.Empty;
+
     /// <summary>Puts the caret at the place nearest to <paramref name="point"/> (what a click does).</summary>
     public void PlaceCaret(Point point)
+    {
+        if (PlaceAt(point) is { } place)
+        {
+            _document.MoveTo(place);
+            ShowCaret();
+        }
+    }
+
+    /// <summary>A drag of the mouse from <paramref name="start"/> to <paramref name="end"/>: selects in the row where it started.</summary>
+    public void SelectBetween(Point start, Point end)
+    {
+        if (PlaceAt(start) is { } from && PlaceAt(end) is { } to)
+        {
+            _document.SelectBetween(from, to);
+            ShowCaret();
+        }
+    }
+
+    /// <summary>A double click at <paramref name="point"/>: the word or the number there.</summary>
+    public void SelectWordAt(Point point)
+    {
+        if (PlaceAt(point) is { } place)
+        {
+            _document.SelectWordAt(place);
+            ShowCaret();
+        }
+    }
+
+    // The place of the caret nearest to the point.
+    private EquationCaret? PlaceAt(Point point)
     {
         Slot? best = null;
         float bestCost = float.MaxValue;
@@ -132,11 +167,7 @@ public sealed class EquationEditor : Control, IThemed
             }
         }
 
-        if (best is { } found)
-        {
-            _document.MoveTo(new EquationCaret(found.Row, found.Index));
-            ShowCaret();
-        }
+        return best is { } found ? new EquationCaret(found.Row, found.Index) : null;
     }
 
     /// <inheritdoc/>
@@ -164,6 +195,11 @@ public sealed class EquationEditor : Control, IThemed
 
         Action? action = (e.KeyCode, e.Control) switch
         {
+            (Keys.Left, _) when e.Shift => _document.ExtendLeft,
+            (Keys.Right, _) when e.Shift => _document.ExtendRight,
+            (Keys.Home, _) when e.Shift => _document.ExtendHome,
+            (Keys.End, _) when e.Shift => _document.ExtendEnd,
+            (Keys.A, true) => _document.SelectAll,
             (Keys.Left, _) => _document.MoveLeft,
             (Keys.Right, _) => _document.MoveRight,
             (Keys.Up, _) => _document.MoveUp,
@@ -198,7 +234,31 @@ public sealed class EquationEditor : Control, IThemed
     {
         base.OnMouseDown(e);
         Focus();
+        if (e.Button == MouseButtons.Left && e.Clicks == 2)
+        {
+            SelectWordAt(e.Location);
+            _dragStart = null;
+            return;
+        }
+
         PlaceCaret(e.Location);
+        _dragStart = e.Button == MouseButtons.Left ? _document.Caret : null;
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (_dragStart is { } start && e.Button == MouseButtons.Left && PlaceAt(e.Location) is { } place)
+        {
+            _document.SelectBetween(start, place);
+            ShowCaret();
+        }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        _dragStart = null;
     }
 
     protected override void OnGotFocus(EventArgs e)
@@ -259,6 +319,12 @@ public sealed class EquationEditor : Control, IThemed
         foreach (RectangleF box in _frame.Placeholders)
         {
             g.DrawRectangle(dotted, box.X, box.Y, box.Width, box.Height);
+        }
+
+        if (SelectionSpan() is { } selection)
+        {
+            using var highlight = new SolidBrush(Color.FromArgb(_palette.IsDark ? 110 : 70, _palette.Accent));
+            g.FillRectangle(highlight, selection);
         }
 
         using var bar = new SolidBrush(_palette.Text);
@@ -350,6 +416,48 @@ public sealed class EquationEditor : Control, IThemed
         {
             _scroll = Math.Max(0, caret.X - SidePadding);
         }
+    }
+
+    // From the slot at the start of the selection to the slot at its end, as high as the row.
+    private RectangleF? SelectionSpan()
+    {
+        if (_document.Selection is not { } selection)
+        {
+            return null;
+        }
+
+        Slot[] slots = [.. _frame.Slots.Where(slot => slot.Row == selection.Row && (slot.Index == selection.Start || slot.Index == selection.End))];
+        if (slots.Length < 2)
+        {
+            return null;
+        }
+
+        Slot first = slots.First(slot => slot.Index == selection.Start);
+        Slot last = slots.First(slot => slot.Index == selection.End);
+        float top = Math.Min(first.Top, last.Top);
+        float bottom = Math.Max(first.Bottom, last.Bottom);
+        // A fraction or an exponent inside: the highlight covers its whole height.
+        var inner = new HashSet<EquationRow>();
+        var pending = new Stack<EquationNode>(selection.Row.Items.Skip(selection.Start).Take(selection.Length));
+        while (pending.Count > 0)
+        {
+            foreach (EquationRow row in pending.Pop().Rows)
+            {
+                inner.Add(row);
+                foreach (EquationNode node in row.Items)
+                {
+                    pending.Push(node);
+                }
+            }
+        }
+
+        foreach (Slot slot in _frame.Slots.Where(slot => inner.Contains(slot.Row)))
+        {
+            top = Math.Min(top, slot.Top);
+            bottom = Math.Max(bottom, slot.Bottom);
+        }
+
+        return RectangleF.FromLTRB(first.X, top, last.X, bottom);
     }
 
     // Under the element at the error place: from its slot to the next one; at the end of a row, a short piece after it.

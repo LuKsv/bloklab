@@ -17,6 +17,9 @@ public sealed class EquationDocument
     private bool _typing;
     private EquationCaret _caret;
 
+    // The other end of the selection in the row of the caret; null without a selection.
+    private int? _anchor;
+
     /// <summary>An empty equation with the caret at its start.</summary>
     public EquationDocument()
     {
@@ -38,7 +41,124 @@ public sealed class EquationDocument
         {
             _caret = value;
             _typing = false;
+            _anchor = null;
         }
+    }
+
+    /// <summary>The selected part of the row of the caret (Shift+arrows, a drag, a double click, Ctrl+A); null without one.</summary>
+    public EquationSelection? Selection => _anchor is int anchor && anchor != Caret.Index
+        ? new EquationSelection(Caret.Row, Math.Min(anchor, Caret.Index), Math.Max(anchor, Caret.Index))
+        : null;
+
+    /// <summary>Shift+→: the selection grows by the element after the caret (in the same row).</summary>
+    public void ExtendRight() => ExtendTo(Math.Min(Caret.Index + 1, Caret.Row.Items.Count));
+
+    /// <summary>Shift+←: the selection grows by the element before the caret.</summary>
+    public void ExtendLeft() => ExtendTo(Math.Max(Caret.Index - 1, 0));
+
+    /// <summary>Shift+Home: the selection to the start of the row.</summary>
+    public void ExtendHome() => ExtendTo(0);
+
+    /// <summary>Shift+End: the selection to the end of the row.</summary>
+    public void ExtendEnd() => ExtendTo(Caret.Row.Items.Count);
+
+    /// <summary>Ctrl+A: the whole equation.</summary>
+    public void SelectAll() => Select(new EquationSelection(Root, 0, Root.Items.Count));
+
+    /// <summary>Selects <paramref name="selection"/>; the caret stands at its end.</summary>
+    public void Select(EquationSelection selection)
+    {
+        ArgumentNullException.ThrowIfNull(selection.Row);
+        int start = Math.Clamp(selection.Start, 0, selection.Row.Items.Count);
+        int end = Math.Clamp(selection.End, start, selection.Row.Items.Count);
+        Caret = new EquationCaret(selection.Row, end);
+        _anchor = start;
+    }
+
+    /// <summary>A drag of the mouse from <paramref name="start"/> to <paramref name="end"/>: within the row where it started.</summary>
+    public void SelectBetween(EquationCaret start, EquationCaret end)
+    {
+        ArgumentNullException.ThrowIfNull(start.Row);
+        int index = end.Row == start.Row ? end.Index : IndexIn(start.Row, end, start.Index);
+        Caret = start with { Index = Math.Clamp(index, 0, start.Row.Items.Count) };
+        _anchor = Math.Clamp(start.Index, 0, start.Row.Items.Count);
+    }
+
+    /// <summary>A double click: the word or the number at <paramref name="place"/> (letters, digits and the decimal point).</summary>
+    public void SelectWordAt(EquationCaret place)
+    {
+        ArgumentNullException.ThrowIfNull(place.Row);
+        IReadOnlyList<EquationNode> items = place.Row.Items;
+        static bool Word(EquationNode node) => node is EquationSymbol { Value: var c } && (char.IsLetterOrDigit(c) || c is '.' or '_');
+        int start = Math.Clamp(place.Index, 0, items.Count);
+        if (start < items.Count && !Word(items[start]) && start > 0 && Word(items[start - 1]))
+        {
+            start--;
+        }
+
+        if (start >= items.Count || !Word(items[start]))
+        {
+            Select(new EquationSelection(place.Row, start, Math.Min(start + 1, items.Count)));
+            return;
+        }
+
+        int end = start;
+        while (start > 0 && Word(items[start - 1]))
+        {
+            start--;
+        }
+
+        while (end < items.Count && Word(items[end]))
+        {
+            end++;
+        }
+
+        Select(new EquationSelection(place.Row, start, end));
+    }
+
+    // Where a place in another row lies in row: around the element of row that contains it (after it when it is right of the anchor).
+    private static int IndexIn(EquationRow row, EquationCaret place, int anchor)
+    {
+        EquationRow? current = place.Row;
+        int index = place.Index;
+        while (current is not null && current != row)
+        {
+            if (current.Owner is not { Parent: { } parent } owner)
+            {
+                return row.Items.Count;
+            }
+
+            int at = parent.IndexOf(owner);
+            index = parent == row && at < anchor ? at : at + 1;
+            current = parent;
+        }
+
+        return index;
+    }
+
+    private void ExtendTo(int index)
+    {
+        int anchor = _anchor ?? Caret.Index;
+        Caret = Caret with { Index = index };
+        _anchor = anchor;
+    }
+
+    // Takes the selected elements out of their row; the caret stands where they were.
+    private List<EquationNode> TakeSelection()
+    {
+        if (Selection is not { } selection)
+        {
+            return [];
+        }
+
+        var taken = new List<EquationNode>();
+        for (int i = selection.Start; i < selection.End; i++)
+        {
+            taken.Add(selection.Row.RemoveAt(selection.Start));
+        }
+
+        Caret = new EquationCaret(selection.Row, selection.Start);
+        return taken;
     }
 
     /// <summary>True when nothing is typed.</summary>
@@ -101,6 +221,28 @@ public sealed class EquationDocument
     public void Type(char character)
     {
         bool typing = _typing;
+        if (character is '\t' or '\r' or '\n')
+        {
+            return;
+        }
+
+        if (Selection is { } selected)
+        {
+            if (character == '/')
+            {
+                // The selection becomes the numerator.
+                EquationFraction made = Wrap(selected.Row, selected.Start, selected.End);
+                Caret = new EquationCaret(made.Denominator, 0);
+                _typedPlaces.Add(Caret.Row);
+                OnChanged();
+                _typing = true;
+                return;
+            }
+
+            TakeSelection();
+            typing = false;
+        }
+
         switch (character)
         {
             case '/':
@@ -113,8 +255,6 @@ public sealed class EquationDocument
             case '^':
                 InsertPower();
                 _typedPlaces.Add(Caret.Row);
-                break;
-            case '\t' or '\r' or '\n':
                 break;
             default:
                 while (typing && LeavesThePlace(character))
@@ -150,6 +290,7 @@ public sealed class EquationDocument
     public void TypeText(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
+        TakeSelection();
         Caret = Caret with { Index = Read(text, Caret.Row, Caret.Index) };
         OnChanged();
     }
@@ -164,18 +305,38 @@ public sealed class EquationDocument
         int place = template.IndexOf(slot, StringComparison.Ordinal);
         string before = place < 0 ? template : template[..place];
         string after = place < 0 ? "" : template[(place + 1)..].Replace(slot.ToString(), "", StringComparison.Ordinal);
+        List<EquationNode> selected = TakeSelection();
         TypeText(before);
+        foreach (EquationNode node in selected)
+        {
+            // The selection goes into the slot: „( )” around it, sin(…) of it.
+            Caret.Row.Insert(Caret.Index, node);
+            Caret = Caret with { Index = Caret.Index + 1 };
+        }
+
         EquationCaret caret = Caret;
         TypeText(after);
-        Caret = caret;
+        Caret = selected.Count > 0 ? Caret : caret;
     }
 
     /// <summary>An empty fraction at the caret; the caret goes into the numerator (the button „a/b”).</summary>
-    public void InsertFraction() => MakeFraction(takeOperand: false);
+    public void InsertFraction()
+    {
+        if (Selection is { } selected)
+        {
+            EquationFraction made = Wrap(selected.Row, selected.Start, selected.End);
+            Caret = new EquationCaret(made.Denominator, 0);
+            OnChanged();
+            return;
+        }
+
+        MakeFraction(takeOperand: false);
+    }
 
     /// <summary>An empty exponent at the caret; the caret goes into it.</summary>
     public void InsertPower()
     {
+        TakeSelection();
         var power = new EquationPower();
         Caret.Row.Insert(Caret.Index, power);
         Caret = new EquationCaret(power.Exponent, 0);
@@ -246,6 +407,13 @@ public sealed class EquationDocument
     /// </summary>
     public void Backspace()
     {
+        if (Selection is not null)
+        {
+            TakeSelection();
+            OnChanged();
+            return;
+        }
+
         (EquationRow row, int index) = Caret;
         if (index > 0)
         {
@@ -268,6 +436,13 @@ public sealed class EquationDocument
     /// <summary>Delete: the mirror of <see cref="Backspace"/> for the element after the caret.</summary>
     public void Delete()
     {
+        if (Selection is not null)
+        {
+            TakeSelection();
+            OnChanged();
+            return;
+        }
+
         (EquationRow row, int index) = Caret;
         if (index < row.Items.Count)
         {
