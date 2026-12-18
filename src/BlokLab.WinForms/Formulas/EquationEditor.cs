@@ -469,7 +469,9 @@ public sealed class EquationEditor : Control, IThemed
         float size = BaseSize;
         RowBox root = Measure(_document.Root, size);
         int verticalPadding = LogicalToDeviceUnits(Theme.Space(2));
-        int height = (int)Math.Ceiling(root.Ascent + root.Descent) + (2 * verticalPadding) + LogicalToDeviceUnits(4);
+        // The field is as high as one level of a fraction from the start, so the first fraction does not move what is below.
+        float content = Math.Max(root.Ascent + root.Descent, OneFractionHeight(size));
+        int height = (int)Math.Ceiling(content) + (2 * verticalPadding) + LogicalToDeviceUnits(4);
         int wanted = Math.Max(MinimumSize.Height, height);
         if (wanted != Height && Dock is DockStyle.Top or DockStyle.Bottom or DockStyle.None)
         {
@@ -632,6 +634,19 @@ public sealed class EquationEditor : Control, IThemed
 
         box.Finish();
         return box;
+    }
+
+    // The height of a fraction of single characters (x over 2) with an exponent in it: the room kept for one level.
+    private float OneFractionHeight(float size)
+    {
+        var sample = new EquationFraction();
+        sample.Numerator.Insert(0, new EquationSymbol('x'));
+        var power = new EquationPower();
+        power.Exponent.Insert(0, new EquationSymbol('2'));
+        sample.Denominator.Insert(0, new EquationSymbol('s'));
+        sample.Denominator.Insert(1, power);
+        Box box = MeasureFraction(sample, size);
+        return box.Ascent + box.Descent;
     }
 
     private Box MeasureFraction(EquationFraction fraction, float size)

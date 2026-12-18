@@ -105,7 +105,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: dwa i trzy apostrofy rysują się jako dwa/trzy osobne znaki ′ z odstępem. Rysuj ″ i ‴ (jeden znak, ściśle przy literze); w podglądzie i w rozwiązaniu (`MathView`) primy mają stać tuż przy literze, nie jak odległy wykładnik.
   Gotowe, gdy: testy układu (szerokość x″ < szerokość x′′ z dwóch znaków); migawka podglądu zatwierdzona.
 
-- [ ] **NAP-025** Pole nie skacze przy pierwszym ułamku — M14
+- [x] **NAP-025** Pole nie skacze przy pierwszym ułamku — M14
   Zrób: po wstawieniu ułamka pole rośnie, a wszystko pod nim (podpowiedź, podgląd, warunki) przesuwa się w dół. Ustal minimalną wysokość pola na jeden poziom ułamka (licznik + mianownik) i rośnij dopiero przy ułamku w ułamku.
   Gotowe, gdy: test (wysokość pola z jednym ułamkiem = wysokość pustego pola).
 
