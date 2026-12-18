@@ -393,9 +393,10 @@ public sealed class EquationEditor : Control, IThemed
         RoundedRectangle.Paint(g, ClientRectangle, LogicalToDeviceUnits(Theme.Radius), _palette.Surface, Focused ? _palette.Focus : _palette.Border, LogicalToDeviceUnits(1) * (Focused ? 2F : 1F));
         Rectangle inner = Rectangle.Inflate(ClientRectangle, -LogicalToDeviceUnits(2), -LogicalToDeviceUnits(2));
         g.SetClip(inner);
-        if (_document.IsEmpty && Placeholder.Length > 0 && !Focused)
+        if (ShowsPlaceholder)
         {
-            TextRenderer.DrawText(g, Placeholder, base.Font, new Point(SidePadding, (Height - base.Font.Height) / 2), _palette.TextMuted, TextFormatFlags.NoPadding);
+            // Drawn also with the caret in the field (the window opens so), a little after the caret.
+            TextRenderer.DrawText(g, Placeholder, base.Font, new Point(SidePadding + LogicalToDeviceUnits(4), (Height - base.Font.Height) / 2), _palette.TextMuted, TextFormatFlags.NoPadding);
         }
 
         g.TranslateTransform(-_scroll, 0);
@@ -471,6 +472,10 @@ public sealed class EquationEditor : Control, IThemed
         };
         return menu;
     }
+
+    /// <summary>True when the hint is drawn: the field is empty, whether it has the caret or not.</summary>
+    [Browsable(false)]
+    public bool ShowsPlaceholder => _document.IsEmpty && Placeholder.Length > 0;
 
     private int SidePadding => LogicalToDeviceUnits(Theme.Space(3));
 

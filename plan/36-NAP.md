@@ -113,7 +113,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przy długim równaniu pole przewija się w bok bez znaku, że część jest ukryta. Dodaj zanikanie przy krawędzi i strzałkę po stronie ukrytej części (klik przewija); kółko myszy z Shift przewija w bok. Rozważ zawijanie na drugi wiersz po przecinku warunków.
   Gotowe, gdy: testy (wskaźnik pojawia się tylko, gdy treść jest szersza niż pole; przewijanie kółkiem).
 
-- [ ] **NAP-027** Podpowiedź w pustym polu widoczna także z kursorem — M14
+- [x] **NAP-027** Podpowiedź w pustym polu widoczna także z kursorem — M14
   Zrób: okno otwiera się z kursorem w polu, a podpowiedź „np. x'' + 4x' + 13x = 0” jest rysowana tylko bez fokusu, więc nikt jej nie widzi. Rysuj ją zawsze, gdy pole jest puste (z kursorem przed nią).
   Gotowe, gdy: test rysowania (pusty z fokusem: tekst podpowiedzi jest na bitmapie).
 
