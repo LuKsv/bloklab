@@ -117,7 +117,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: okno otwiera się z kursorem w polu, a podpowiedź „np. x'' + 4x' + 13x = 0” jest rysowana tylko bez fokusu, więc nikt jej nie widzi. Rysuj ją zawsze, gdy pole jest puste (z kursorem przed nią).
   Gotowe, gdy: test rysowania (pusty z fokusem: tekst podpowiedzi jest na bitmapie).
 
-- [ ] **NAP-028** Rozbicie ułamka bez utraty treści — M14
+- [x] **NAP-028** Rozbicie ułamka bez utraty treści — M14
   Zrób: Backspace przy ułamku z treścią tylko wchodzi do środka; nie da się zamienić ułamka z powrotem na zwykły tekst. Backspace na początku licznika (pierwszy raz zaznacza cały ułamek, drugi raz) zamienia ułamek na `(licznik)/(mianownik)` w jednej linii; to samo dla wykładnika.
   Gotowe, gdy: testy modelu (rozbicie ułamka i wykładnika, cofnij przywraca).
 

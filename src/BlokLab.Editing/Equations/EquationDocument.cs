@@ -20,6 +20,12 @@ public sealed class EquationDocument
     // The other end of the selection in the row of the caret; null without a selection.
     private int? _anchor;
 
+    // The fraction or exponent selected by Backspace at the start of its first place: the next Backspace writes it inline.
+    private EquationNode? _armed;
+
+    // A change that keeps the text but not the look (a fraction written inline) is still a step of undo.
+    private bool _keepStep;
+
     // Undo and redo: the text and the place of the caret before every change (typed characters of a word are one change).
     private const int HistoryLimit = 200;
     private readonly List<Snapshot> _undo = [];
@@ -50,6 +56,7 @@ public sealed class EquationDocument
             _caret = value;
             _typing = false;
             _anchor = null;
+            _armed = null;
         }
     }
 
@@ -543,11 +550,28 @@ public sealed class EquationDocument
 
     /// <summary>
     /// Backspace: deletes the character before the caret; an empty fraction or exponent before it is deleted, a filled one
-    /// is entered. At the start of a place the caret goes back (an empty fraction or exponent is deleted).
+    /// is entered. At the start of a place the caret goes back (an empty fraction or exponent is deleted). At the start of
+    /// a filled numerator or exponent the first Backspace selects the whole fraction or power and the second one writes it
+    /// in one line, <c>(a)/(b)</c> or <c>e^(…)</c>, without losing anything.
     /// </summary>
     public void Backspace()
     {
         using IDisposable change = Change(typing: false);
+        EquationNode? armed = _armed;
+        if (Selection is { Length: 1 } single && armed is not null && single.Row.Items[single.Start] == armed)
+        {
+            WriteInline(single.Row, single.Start);
+            return;
+        }
+
+        if (Caret is { Index: 0, Row.Owner: { Parent: { } owner } node } && !node.IsEmpty && node.Rows[0] == Caret.Row)
+        {
+            int position = owner.IndexOf(node);
+            Select(new EquationSelection(owner, position, position + 1));
+            _armed = node;
+            return;
+        }
+
         if (Selection is not null)
         {
             TakeSelection();
@@ -621,6 +645,56 @@ public sealed class EquationDocument
             }
         }
     }
+
+    // Replaces the fraction or the power at row[index] by its content in one line: (numerator)/(denominator), ^(exponent).
+    private void WriteInline(EquationRow row, int index)
+    {
+        EquationNode node = row.RemoveAt(index);
+        var line = new List<EquationNode>();
+        if (node is EquationFraction fraction)
+        {
+            AddGroup(line, fraction.Numerator, IsBareNumerator(fraction.Numerator));
+            line.Add(new EquationSymbol('/'));
+            AddGroup(line, fraction.Denominator, fraction.Denominator.Items.Count == 1);
+        }
+        else
+        {
+            line.Add(new EquationSymbol('^'));
+            AddGroup(line, node.Rows[0], node.Rows[0].Items.Count == 1);
+        }
+
+        for (int i = 0; i < line.Count; i++)
+        {
+            row.Insert(index + i, line[i]);
+        }
+
+        Caret = new EquationCaret(row, index);
+        _keepStep = true;
+        OnChanged();
+    }
+
+    // The items of place, in parentheses unless bare.
+    private static void AddGroup(List<EquationNode> line, EquationRow place, bool bare)
+    {
+        if (!bare)
+        {
+            line.Add(new EquationSymbol('('));
+        }
+
+        while (place.Items.Count > 0)
+        {
+            line.Add(place.RemoveAt(0));
+        }
+
+        if (!bare)
+        {
+            line.Add(new EquationSymbol(')'));
+        }
+    }
+
+    // 2x/3 reads as (2x)/3: a numerator of letters and digits needs no parentheses.
+    private static bool IsBareNumerator(EquationRow numerator) =>
+        numerator.Items.All(item => item is EquationSymbol { Value: var c } && (char.IsLetterOrDigit(c) || c is '\'' or '.'));
 
     private void InsertSymbol(char character)
     {
@@ -921,7 +995,9 @@ public sealed class EquationDocument
             return;
         }
 
-        if (_pushed && _undo[^1].Text == ToText())
+        bool keep = _keepStep;
+        _keepStep = false;
+        if (_pushed && !keep && _undo[^1].Text == ToText())
         {
             _undo.RemoveAt(_undo.Count - 1);
             return;
