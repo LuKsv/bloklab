@@ -22,6 +22,17 @@ namespace BlokLab.WinForms.Laplace
             solveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            savePdfMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            printMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            copyResultMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            fileSeparator = new System.Windows.Forms.ToolStripSeparator();
+            cutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            copyMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            pasteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            selectAllMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            shortcutsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            reportProblemMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            helpSeparator = new System.Windows.Forms.ToolStripSeparator();
             statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
             example3MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             example4MenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -83,7 +94,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // fileMenu
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { changeSectionMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { savePdfMenuItem, printMenuItem, copyResultMenuItem, fileSeparator, changeSectionMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
@@ -101,7 +112,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // editMenu
             //
-            editMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { undoMenuItem, redoMenuItem, editSeparator, clearMenuItem });
+            editMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { undoMenuItem, redoMenuItem, editSeparator, cutMenuItem, copyMenuItem, pasteMenuItem, selectAllMenuItem });
             editMenu.Name = "editMenu";
             editMenu.Text = Ui.MenuEdit;
             //
@@ -195,22 +206,90 @@ namespace BlokLab.WinForms.Laplace
             //
             // taskMenu
             //
-            taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem });
+            taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem, clearMenuItem });
             taskMenu.Name = "taskMenu";
             taskMenu.Text = Ui.LaplaceMenuTask;
             //
             // solveMenuItem
             //
             solveMenuItem.Name = "solveMenuItem";
-            solveMenuItem.ShortcutKeyDisplayString = "Enter";
+            solveMenuItem.ShortcutKeyDisplayString = "Enter, F5";
+            solveMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F5;
             solveMenuItem.Text = Ui.LaplaceSolve;
             solveMenuItem.Click += solve_Click;
             //
             // helpMenu
             //
-            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { aboutMenuItem });
+            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, reportProblemMenuItem, helpSeparator, aboutMenuItem });
             helpMenu.Name = "helpMenu";
             helpMenu.Text = Ui.MenuHelpWindows;
+            //
+            // savePdfMenuItem
+            //
+            savePdfMenuItem.Available = false;
+            savePdfMenuItem.Name = "savePdfMenuItem";
+            savePdfMenuItem.Text = Ui.MenuSavePdf;
+            //
+            // printMenuItem
+            //
+            printMenuItem.Available = false;
+            printMenuItem.Name = "printMenuItem";
+            printMenuItem.Text = Ui.MenuPrint;
+            //
+            // copyResultMenuItem
+            //
+            copyResultMenuItem.Name = "copyResultMenuItem";
+            copyResultMenuItem.Text = Ui.LaplaceMenuCopyResult;
+            copyResultMenuItem.Click += copyResultMenuItem_Click;
+            //
+            // fileSeparator
+            //
+            fileSeparator.Name = "fileSeparator";
+            //
+            // cutMenuItem
+            //
+            cutMenuItem.ShortcutKeyDisplayString = "Ctrl+X";
+            cutMenuItem.Name = "cutMenuItem";
+            cutMenuItem.Text = Ui.EquationMenuCut;
+            cutMenuItem.Click += cutMenuItem_Click;
+            //
+            // copyMenuItem
+            //
+            copyMenuItem.ShortcutKeyDisplayString = "Ctrl+C";
+            copyMenuItem.Name = "copyMenuItem";
+            copyMenuItem.Text = Ui.ShortcutCopy;
+            copyMenuItem.Click += copyMenuItem_Click;
+            //
+            // pasteMenuItem
+            //
+            pasteMenuItem.ShortcutKeyDisplayString = "Ctrl+V";
+            pasteMenuItem.Name = "pasteMenuItem";
+            pasteMenuItem.Text = Ui.ShortcutPaste;
+            pasteMenuItem.Click += pasteMenuItem_Click;
+            //
+            // selectAllMenuItem
+            //
+            selectAllMenuItem.ShortcutKeyDisplayString = "Ctrl+A";
+            selectAllMenuItem.Name = "selectAllMenuItem";
+            selectAllMenuItem.Text = Ui.EquationMenuSelectAll;
+            selectAllMenuItem.Click += selectAllMenuItem_Click;
+            //
+            // shortcutsMenuItem
+            //
+            shortcutsMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F1;
+            shortcutsMenuItem.Name = "shortcutsMenuItem";
+            shortcutsMenuItem.Text = Ui.LaplaceMenuShortcuts;
+            shortcutsMenuItem.Click += shortcutsMenuItem_Click;
+            //
+            // reportProblemMenuItem
+            //
+            reportProblemMenuItem.Name = "reportProblemMenuItem";
+            reportProblemMenuItem.Text = Ui.MenuReportProblem;
+            reportProblemMenuItem.Click += reportProblemMenuItem_Click;
+            //
+            // helpSeparator
+            //
+            helpSeparator.Name = "helpSeparator";
             //
             // aboutMenuItem
             //
@@ -736,6 +815,17 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem solveMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem printMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem copyResultMenuItem;
+        private System.Windows.Forms.ToolStripSeparator fileSeparator;
+        private System.Windows.Forms.ToolStripMenuItem cutMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem copyMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem pasteMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem selectAllMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem shortcutsMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem reportProblemMenuItem;
+        private System.Windows.Forms.ToolStripSeparator helpSeparator;
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;
         private System.Windows.Forms.ToolStripMenuItem example3MenuItem;
         private System.Windows.Forms.ToolStripMenuItem example4MenuItem;

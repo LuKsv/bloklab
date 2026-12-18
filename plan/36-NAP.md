@@ -163,7 +163,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: pod menu jest osobny pasek z samym słowem „Rozwiąż” (wygląda na błąd). Zrób pasek jak w oknie schematów: ikony z podpisami Nowe, Otwórz, Zapisz, Cofnij, Ponów, przycisk akcentowy „Rozwiąż”, albo usuń pasek.
   Gotowe, gdy: test (pasek ma ikony z nazwami dostępności albo nie istnieje); migawka.
 
-- [ ] **NAP-039** Menu okna Laplace’a: brakujące pozycje — M14 — po: NAP-020, NAP-021
+- [x] **NAP-039** Menu okna Laplace’a: brakujące pozycje — M14 — po: NAP-020, NAP-021
   Zrób: Plik ma tylko „Zmień dział” i „Zakończ”, Edycja tylko „Wyczyść zadanie”, Pomoc tylko „O dziale”; „Rozwiąż” nie ma skrótu w menu. Dodaj: Plik → Zapisz rozwiązanie jako PDF…, Drukuj…, Kopiuj wynik; Edycja → Cofnij, Ponów, Wytnij, Kopiuj, Wklej, Zaznacz wszystko; Zadanie → Rozwiąż (Enter, F5), Wyczyść; Pomoc → Skróty klawiszowe (F1), Zgłoś problem. Pozycje bez silnika (PDF) zależą od LDZ-018: do tego czasu ukryte.
   Gotowe, gdy: testy menu (kolejność, skróty, każda pozycja działa albo jest ukryta).
 

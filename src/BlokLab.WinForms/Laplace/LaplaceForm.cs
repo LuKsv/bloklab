@@ -59,6 +59,7 @@ public partial class LaplaceForm : SectionShell
         ApplyTheme();
         ActiveControl = equationEditor;
         GreekMenu = BuildGreekMenu();
+        DescribeShortcuts();
         UpdateSolveState();
         canvasArea.Resize += (_, _) => FitTexts();
         FitTexts();
@@ -559,6 +560,112 @@ public partial class LaplaceForm : SectionShell
         {
             (ActiveControl as EquationEditor ?? equationEditor).Redo();
         }
+    }
+
+    // The equation field that has the caret: a field of a condition or the equation itself.
+    private EquationEditor ActiveField => ActiveControlDeep() as EquationEditor ?? equationEditor;
+
+    private Control? ActiveControlDeep()
+    {
+        Control? active = ActiveControl;
+        while (active is ContainerControl inner && inner.ActiveControl is { } deeper)
+        {
+            active = deeper;
+        }
+
+        return active;
+    }
+
+    private void cutMenuItem_Click(object? sender, EventArgs e) => ActiveField.Cut();
+
+    private void copyMenuItem_Click(object? sender, EventArgs e) => ActiveField.Copy();
+
+    private void pasteMenuItem_Click(object? sender, EventArgs e) => ActiveField.Paste();
+
+    private void selectAllMenuItem_Click(object? sender, EventArgs e)
+    {
+        EquationEditor field = ActiveField;
+        field.Document.SelectAll();
+        field.Invalidate();
+    }
+
+    private void copyResultMenuItem_Click(object? sender, EventArgs e) => CopyResult();
+
+    /// <summary>Copies the result „x(t) = …” as text (Plik → Kopiuj wynik); says so when nothing is solved.</summary>
+    /// <returns>True when it was copied.</returns>
+    public bool CopyResult()
+    {
+        if (LastSolution is null)
+        {
+            statusLabel.Text = Ui.LaplaceNothingToCopy;
+            return false;
+        }
+
+        bool copied = CopyToClipboard(TextFormatter.Format(LastSolution.Solution.Result));
+        statusLabel.Text = copied ? Ui.Copied : Ui.CopyFailedWindows;
+        return copied;
+    }
+
+    /// <summary>Copies text to the clipboard (false when it is busy); tests replace the Windows clipboard.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal Func<string, bool> CopyToClipboard { get; set; } = WindowsClipboard.SetText;
+
+    /// <summary>
+    /// The keys of the window for the window „Skróty klawiszowe” (Pomoc → Skróty klawiszowe, F1); the keys of the equation
+    /// field are described there too.
+    /// </summary>
+    [Browsable(false)]
+    public BlokLab.Editing.ShortcutRegistry Shortcuts { get; } = new();
+
+    private Help.ShortcutHelpForm? _shortcutHelp;
+
+    // The keys of the menu of the window.
+    private void DescribeShortcuts()
+    {
+        Shortcuts.Describe("laplace-solve", "Enter / F5", Ui.LaplaceSolve, BlokLab.Editing.ShortcutGroup.Solving);
+        Shortcuts.Describe("laplace-undo", "Ctrl+Z", Ui.ShortcutUndo, BlokLab.Editing.ShortcutGroup.Editing);
+        Shortcuts.Describe("laplace-redo", "Ctrl+Y / Ctrl+Shift+Z", Ui.ShortcutRedo, BlokLab.Editing.ShortcutGroup.Editing);
+        Shortcuts.Describe("laplace-help", "F1", Ui.LaplaceMenuShortcuts, BlokLab.Editing.ShortcutGroup.Help);
+    }
+
+    private void shortcutsMenuItem_Click(object? sender, EventArgs e) => ShowShortcutHelp();
+
+    /// <summary>Opens the window „Skróty klawiszowe” with <see cref="Shortcuts"/> (F1); a second F1 closes it.</summary>
+    /// <returns>The window, or null when it was closed.</returns>
+    public Help.ShortcutHelpForm? ShowShortcutHelp()
+    {
+        if (_shortcutHelp is { IsDisposed: false } open)
+        {
+            open.Close();
+            _shortcutHelp = null;
+            return null;
+        }
+
+        var window = new Help.ShortcutHelpForm(Shortcuts, Palette);
+        _shortcutHelp = window;
+        window.Show(this);
+        return window;
+    }
+
+    private void reportProblemMenuItem_Click(object? sender, EventArgs e)
+    {
+        using var form = new Diagnostics.ProblemReportForm(Palette);
+        if (form.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        using var dialog = new SaveFileDialog { Filter = Ui.ReportFileFilter, FileName = Ui.ReportFileName };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        // The task goes with the report instead of a diagram, when the user agrees to send it.
+        string? task = form.IncludeDiagram ? equationEditor.Text : null;
+        bool saved = Diagnostics.ProblemReport.Save(dialog.FileName, form.Description, Diagnostics.ErrorLog.ForCurrentUser(), task);
+        _ = MessageBox.Show(this, saved ? string.Format(CultureInfo.CurrentCulture, Ui.ReportSaved, dialog.FileName) : Ui.ReportFailed, Ui.ReportTitle);
     }
 
     private void clearMenuItem_Click(object? sender, EventArgs e)

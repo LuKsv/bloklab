@@ -54,6 +54,9 @@ public static class Ui
     public const string LaplaceMenuExamples = "&Przykłady";
     public const string LaplaceMenuClear = "Wyczyść zadanie";
     public const string LaplaceMenuAbout = "O dziale";
+    public const string LaplaceMenuCopyResult = "Kopiuj &wynik";
+    public const string LaplaceMenuShortcuts = "Skróty klawiszowe";
+    public const string LaplaceNothingToCopy = "Nie ma czego kopiować: najpierw rozwiąż równanie (Enter).";
     public const string LaplaceAboutText = "Dział „Transformata Laplace’a”: wpisujesz równanie różniczkowe liniowe o stałych współczynnikach (dowolnego rzędu) i warunki początkowe, a program rozwiązuje je krok po kroku jak na zajęciach: rozpisuje transformatę każdego elementu, wyznacza X(s), rozkłada na ułamki proste, odwraca z tablicy i sprawdza wynik. Niewiadomą funkcję oznaczasz pochodną (x′) albo zapisem x(t); każda inna litera (A, R, L, ω) jest stałym parametrem i zostaje w wyniku.";
     public const string LaplaceSolve = "Rozwiąż";
     public const string LaplaceSolveButton = "Rozwiąż (Enter)";
