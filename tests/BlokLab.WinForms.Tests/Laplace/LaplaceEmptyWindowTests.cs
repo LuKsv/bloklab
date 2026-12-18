@@ -23,6 +23,22 @@ public class LaplaceEmptyWindowTests
     }
 
     [Fact]
+    public void ThePreviewHeading_StaysAboveThePreview_WhenShownAgain()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.Show();
+
+        form.EquationText = "x' + x = 1";
+        form.EquationText = "";
+        form.EquationText = "y'' + 4y' + 13y = 0";
+        Application.DoEvents();
+
+        string[] names = [.. form.TaskPartsFromTop.Select(control => control.Name)];
+        Assert.True(Array.IndexOf(names, "previewLabel") < Array.IndexOf(names, "previewView"), string.Join(", ", names));
+        Assert.True(Array.IndexOf(names, "previewView") < Array.IndexOf(names, "variablesLabel"), string.Join(", ", names));
+    }
+
+    [Fact]
     public void TheTextsOfTheLeftPart_StartAtOneLeftEdge()
     {
         using LaplaceForm form = new(Theme.Light);

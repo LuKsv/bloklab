@@ -13,13 +13,23 @@ namespace BlokLab.WinForms.Solving;
 /// </summary>
 internal static class SolutionContent
 {
+    /// <summary>The title of the solution: the title of the type scale, the largest text.</summary>
+    public static readonly float TitlePoints = ThemeLook.TypeScale[4];
+
+    /// <summary>The heading of a step („1. Dane”): the heading of the type scale, larger than the text of the step.</summary>
+    public static readonly float HeadingPoints = ThemeLook.TypeScale[3];
+
+    // A step heading with some air above it, so the steps read as sections.
+    private static WrapLabel Heading(string text) =>
+        new(text) { Tag = "strong", Font = new Font(Theme.UiFontFamily, HeadingPoints, FontStyle.Bold), Margin = new Padding(0, 10, 0, 2) };
+
     /// <summary>Adds the controls of <paramref name="solution"/> to <paramref name="content"/>; <paramref name="hover"/> hears the references of the step texts.</summary>
     public static void Add(StackPanel content, Solution solution, Func<string, bool> copy, EventHandler<ReferenceHoverEventArgs>? hover)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(solution);
         ArgumentNullException.ThrowIfNull(copy);
-        content.Controls.Add(new WrapLabel(solution.Title) { Tag = "strong", Font = new Font(Theme.UiFontFamily, 10F, FontStyle.Bold) });
+        content.Controls.Add(new WrapLabel(solution.Title) { Tag = "strong", Font = new Font(Theme.UiFontFamily, TitlePoints, FontStyle.Bold) });
         content.Controls.Add(new WrapLabel(solution.Method) { Tag = "muted" });
         if (!solution.VerifiedBy.IsEmpty)
         {
@@ -28,7 +38,7 @@ internal static class SolutionContent
 
         foreach (SolutionStep step in solution.Steps)
         {
-            content.Controls.Add(new WrapLabel($"{step.Number}. {step.Title}") { Tag = "strong" });
+            content.Controls.Add(Heading($"{step.Number}. {step.Title}"));
             var body = new RichTextView { Content = step.Body, AccessibleName = string.Concat(step.Body.Segments.Select(SegmentText)) };
             if (hover is not null)
             {
@@ -42,11 +52,11 @@ internal static class SolutionContent
             }
         }
 
-        content.Controls.Add(new WrapLabel(Ui.SolutionResultTitle) { Tag = "strong" });
+        content.Controls.Add(Heading(Ui.SolutionResultTitle));
         content.Controls.Add(Formula(solution.Result, copy));
         if (!solution.Warnings.IsEmpty)
         {
-            content.Controls.Add(new WrapLabel(Ui.SolutionWarningsTitle) { Tag = "strong" });
+            content.Controls.Add(Heading(Ui.SolutionWarningsTitle));
             foreach (string warning in solution.Warnings)
             {
                 content.Controls.Add(new WrapLabel(warning));

@@ -171,7 +171,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: okno „Skróty klawiszowe” zna tylko skróty płótna schematów. Rejestr skrótów działu Laplace’a (pisanie wzorów: `/`, `^`, strzałki, Enter, Ctrl+Z…), okno skrótów otwierane F1 z tego działu pokazuje ten rejestr.
   Gotowe, gdy: test (F1 w oknie Laplace’a pokazuje skróty edytora wzorów).
 
-- [ ] **NAP-041** Nagłówki kroków większe niż treść — M14
+- [x] **NAP-041** Nagłówki kroków większe niż treść — M14
   Zrób: w rozwiązaniu nagłówki „1. Dane”, „2. Rozpiszemy…” są pisane mniejszą czcionką (~9 pt) niż tekst kroku (~13 pt), więc hierarchia jest odwrócona. Nagłówek kroku według skali pisma `ThemeLook.TypeScale` (lead/heading), tekst body; tytuł „Równanie różniczkowe rzędu 2” największy.
   Gotowe, gdy: test (rozmiar czcionki nagłówka > treści); migawka panelu rozwiązania zatwierdzona.
 

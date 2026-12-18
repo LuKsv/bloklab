@@ -381,8 +381,27 @@ public partial class LaplaceForm : SectionShell
     private void equationEditor_TextChanged(object? sender, EventArgs e)
     {
         ShowEquationState();
+        KeepTaskOrder();
         UpdateSolveState();
     }
+
+    // Parts that are shown again can move in the list of the task area; they are put back in the order of the designer
+    // (the last docks at the top), so the heading „Podgląd” always stays above the preview.
+    private void KeepTaskOrder()
+    {
+        Control[] order = [conditionsPanel, conditionsLabel, problemLabel, variablesLabel, previewView, previewLabel, syntaxLabel, equationEditor, toolboxPanel, equationLabel];
+        for (int i = 0; i < order.Length; i++)
+        {
+            if (canvasArea.Controls.GetChildIndex(order[i]) != i)
+            {
+                canvasArea.Controls.SetChildIndex(order[i], i);
+            }
+        }
+    }
+
+    /// <summary>The parts of the task from the top down, as they are laid out (for tests).</summary>
+    [Browsable(false)]
+    public IEnumerable<Control> TaskPartsFromTop => canvasArea.Controls.Cast<Control>().Where(control => control.Visible).OrderBy(control => control.Top);
 
     /// <summary>True when „Rozwiąż” can be pressed: the equation is typed, has no empty places and is read without a mistake.</summary>
     [Browsable(false)]
@@ -398,8 +417,8 @@ public partial class LaplaceForm : SectionShell
         foreach (Label label in new[] { syntaxLabel, conditionsEmptyLabel })
         {
             int width = Math.Max(1, canvasArea.ClientSize.Width - canvasArea.Padding.Horizontal - label.Padding.Horizontal - label.Margin.Horizontal);
-            Size text = TextRenderer.MeasureText(label.Text, label.Font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak);
-            label.Height = text.Height + label.Padding.Vertical + LogicalToDeviceUnits(2);
+            // The label measures itself as it draws (its own wrapping and padding).
+            label.Height = label.GetPreferredSize(new Size(width + label.Padding.Horizontal, 0)).Height + LogicalToDeviceUnits(2);
             if (label == conditionsEmptyLabel)
             {
                 label.Width = width;
