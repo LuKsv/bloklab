@@ -14,6 +14,9 @@ namespace BlokLab.WinForms.Laplace
             changeSectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             editMenu = new System.Windows.Forms.ToolStripMenuItem();
+            undoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            redoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            editSeparator = new System.Windows.Forms.ToolStripSeparator();
             clearMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             taskMenu = new System.Windows.Forms.ToolStripMenuItem();
             solveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -95,9 +98,27 @@ namespace BlokLab.WinForms.Laplace
             //
             // editMenu
             //
-            editMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { clearMenuItem });
+            editMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { undoMenuItem, redoMenuItem, editSeparator, clearMenuItem });
             editMenu.Name = "editMenu";
             editMenu.Text = Ui.MenuEdit;
+            //
+            // undoMenuItem
+            //
+            undoMenuItem.Name = "undoMenuItem";
+            undoMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Z;
+            undoMenuItem.Text = Ui.ShortcutUndo;
+            undoMenuItem.Click += undoMenuItem_Click;
+            //
+            // redoMenuItem
+            //
+            redoMenuItem.Name = "redoMenuItem";
+            redoMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Y;
+            redoMenuItem.Text = Ui.ShortcutRedo;
+            redoMenuItem.Click += redoMenuItem_Click;
+            //
+            // editSeparator
+            //
+            editSeparator.Name = "editSeparator";
             //
             // clearMenuItem
             //
@@ -650,6 +671,9 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem changeSectionMenuItem;
         private System.Windows.Forms.ToolStripMenuItem exitMenuItem;
         private System.Windows.Forms.ToolStripMenuItem editMenu;
+        private System.Windows.Forms.ToolStripMenuItem undoMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem redoMenuItem;
+        private System.Windows.Forms.ToolStripSeparator editSeparator;
         private System.Windows.Forms.ToolStripMenuItem clearMenuItem;
         private System.Windows.Forms.ToolStripMenuItem taskMenu;
         private System.Windows.Forms.ToolStripMenuItem solveMenuItem;

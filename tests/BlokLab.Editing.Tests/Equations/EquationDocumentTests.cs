@@ -447,4 +447,81 @@ public sealed class EquationDocumentTests
         document.SelectBetween(new EquationCaret(document.Root, at + 3), new EquationCaret(fraction.Numerator, 0));
         Assert.Equal(new EquationSelection(document.Root, at, at + 3), document.Selection);
     }
+
+    [Fact]
+    public void AWordTyped_IsUndoneInOneStep_AndRedoneAgain()
+    {
+        var document = new EquationDocument();
+        foreach (char key in "x' + 12x")
+        {
+            document.Type(key);
+        }
+
+        Assert.True(document.Undo());
+        Assert.Equal("x' + ", document.ToText());
+        Assert.Equal(document.Root.Items.Count, document.Caret.Index);
+        Assert.True(document.Redo());
+        Assert.Equal("x' + 12x", document.ToText());
+        Assert.Equal(document.Root.Items.Count, document.Caret.Index);
+    }
+
+    [Fact]
+    public void AFractionOfTheToolbox_IsAChangeOfItsOwn_AndTheCaretComesBackIntoIt()
+    {
+        var document = new EquationDocument();
+        document.Type('y');
+        document.Type('=');
+        document.InsertFraction();
+        document.Type('1');
+        document.MoveDown();
+        document.Type('2');
+
+        Assert.True(document.Undo());
+        Assert.Equal("y=(1)/()", document.ToText());
+        EquationFraction fraction = Assert.IsType<EquationFraction>(document.Root.Items[^1]);
+        Assert.Equal(new EquationCaret(fraction.Denominator, 0), document.Caret);
+        Assert.True(document.Undo());
+        Assert.Equal("y=()/()", document.ToText());
+        Assert.True(document.Undo());
+        Assert.Equal("y=", document.ToText());
+    }
+
+    [Fact]
+    public void ANewChange_ClearsRedo_AndAMoveIsNoChange()
+    {
+        var document = new EquationDocument();
+        document.Type('a');
+        document.Type('b');
+        document.Undo();
+        Assert.True(document.CanRedo);
+
+        document.Type('c');
+        Assert.False(document.CanRedo);
+        Assert.False(document.Redo());
+
+        document.MoveHome();
+        document.Backspace();
+        Assert.True(document.Undo());
+        Assert.Equal("", document.ToText());
+        Assert.False(document.CanUndo);
+        Assert.False(document.Undo());
+    }
+
+    [Fact]
+    public void TheHistory_KeepsTheLast200Changes()
+    {
+        var document = new EquationDocument();
+        for (int i = 0; i < 250; i++)
+        {
+            document.Type(' ');
+        }
+
+        int undone = 0;
+        while (document.Undo())
+        {
+            undone++;
+        }
+
+        Assert.Equal(200, undone);
+    }
 }

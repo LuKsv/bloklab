@@ -249,6 +249,29 @@ public class LaplaceFormTests
     }
 
     [Fact]
+    public void TheEditMenu_HasUndoAndRedo_WithTheirShortcuts_AndTheyWork()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.Show();
+        ToolStripMenuItem edit = form.MenuBar.Items.OfType<ToolStripMenuItem>().Single(item => item.Text == Ui.MenuEdit);
+        ToolStripMenuItem undo = edit.DropDownItems.OfType<ToolStripMenuItem>().Single(item => item.Text == Ui.ShortcutUndo);
+        ToolStripMenuItem redo = edit.DropDownItems.OfType<ToolStripMenuItem>().Single(item => item.Text == Ui.ShortcutRedo);
+        Assert.Equal(Keys.Control | Keys.Z, undo.ShortcutKeys);
+        Assert.Equal(Keys.Control | Keys.Y, redo.ShortcutKeys);
+        form.EquationText = "";
+        form.EquationBox.Focus();
+        foreach (char key in "x' + x = 1")
+        {
+            form.EquationBox.Document.Type(key);
+        }
+
+        undo.PerformClick();
+        Assert.Equal("x' + x = ", form.EquationText);
+        redo.PerformClick();
+        Assert.Equal("x' + x = 1", form.EquationText);
+    }
+
+    [Fact]
     public void TheExponentialButton_RaisesTheExponent()
     {
         using LaplaceForm form = new(Theme.Light);

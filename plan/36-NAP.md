@@ -85,7 +85,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: nie da się zaznaczyć fragmentu. Dodaj zaznaczenie w obrębie wiersza: Shift+strzałki, Shift+Home/End, przeciąganie myszą, dwuklik (słowo/liczba), Ctrl+A (całe równanie); zaznaczenie podświetlone kolorem akcentu; pisanie zastępuje zaznaczenie, Backspace/Delete je usuwa, `/` i przycisk a/b robią ułamek z zaznaczenia (zaznaczenie do licznika), nawias z przybornika obejmuje zaznaczenie.
   Gotowe, gdy: testy modelu (`EquationDocument.Selection`) i kontrolki (rysowanie zaznaczenia, zastępowanie).
 
-- [ ] **NAP-020** Cofnij i ponów w edytorze wzorów — M14 — po: NAP-019
+- [x] **NAP-020** Cofnij i ponów w edytorze wzorów — M14 — po: NAP-019
   Zrób: Ctrl+Z / Ctrl+Y (i Ctrl+Shift+Z) nie działają. Historia zmian w `EquationDocument` (migawki tekstu i kursora, łączenie wpisywanych znaków w jedną zmianę, limit 200); menu Edycja okna Laplace’a dostaje Cofnij/Ponów z tymi skrótami.
   Gotowe, gdy: testy (pisanie słowa cofa się jednym krokiem, ułamek z przybornika osobnym, ponów po cofnij, nowa zmiana czyści ponów).
 

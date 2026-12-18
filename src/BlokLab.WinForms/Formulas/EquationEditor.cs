@@ -113,6 +113,12 @@ public sealed class EquationEditor : Control, IThemed
     /// <summary>Inserts an empty exponent at the caret.</summary>
     public void InsertPower() => Edit(_document.InsertPower);
 
+    /// <summary>Ctrl+Z: the equation before the last change.</summary>
+    public void Undo() => Edit(() => _document.Undo());
+
+    /// <summary>Ctrl+Y or Ctrl+Shift+Z: the last undone change again.</summary>
+    public void Redo() => Edit(() => _document.Redo());
+
     /// <summary>Inserts characters with the caret at <paramref name="slot"/> (e.g. <c>sin(▯)</c>).</summary>
     public void InsertTemplate(string template, char slot) => Edit(() => _document.InsertTemplate(template, slot));
 
@@ -200,6 +206,9 @@ public sealed class EquationEditor : Control, IThemed
             (Keys.Home, _) when e.Shift => _document.ExtendHome,
             (Keys.End, _) when e.Shift => _document.ExtendEnd,
             (Keys.A, true) => _document.SelectAll,
+            (Keys.Z, true) when e.Shift => () => _document.Redo(),
+            (Keys.Z, true) => () => _document.Undo(),
+            (Keys.Y, true) => () => _document.Redo(),
             (Keys.Left, _) => _document.MoveLeft,
             (Keys.Right, _) => _document.MoveRight,
             (Keys.Up, _) => _document.MoveUp,

@@ -340,6 +340,26 @@ public partial class LaplaceForm : SectionShell
 
     private void exitMenuItem_Click(object? sender, EventArgs e) => Close();
 
+    // Edycja → Cofnij/Ponów: in a field of a condition its own undo, otherwise the history of the equation.
+    private void undoMenuItem_Click(object? sender, EventArgs e)
+    {
+        if (ActiveControl is TextBoxBase box)
+        {
+            box.Undo();
+            return;
+        }
+
+        equationEditor.Undo();
+    }
+
+    private void redoMenuItem_Click(object? sender, EventArgs e)
+    {
+        if (ActiveControl is not TextBoxBase)
+        {
+            equationEditor.Redo();
+        }
+    }
+
     private void clearMenuItem_Click(object? sender, EventArgs e)
     {
         equationEditor.Text = "";

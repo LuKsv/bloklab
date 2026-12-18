@@ -20,6 +20,14 @@ public sealed class EquationDocument
     // The other end of the selection in the row of the caret; null without a selection.
     private int? _anchor;
 
+    // Undo and redo: the text and the place of the caret before every change (typed characters of a word are one change).
+    private const int HistoryLimit = 200;
+    private readonly List<Snapshot> _undo = [];
+    private readonly List<Snapshot> _redo = [];
+    private int _changeDepth;
+    private bool _pushed;
+    private bool _lastWasTyping;
+
     /// <summary>An empty equation with the caret at its start.</summary>
     public EquationDocument()
     {
@@ -197,6 +205,7 @@ public sealed class EquationDocument
     public void Load(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
+        using IDisposable change = Change(typing: false);
         Root.Clear();
         _typedPlaces.Clear();
         Caret = new EquationCaret(Root, 0);
@@ -226,6 +235,8 @@ public sealed class EquationDocument
             return;
         }
 
+        // The letters and digits of one word are one change; a space, „/”, „^” or a replaced selection starts a new one.
+        using IDisposable change = Change(typing: Selection is null && character is not (' ' or '/' or '^'));
         if (Selection is { } selected)
         {
             if (character == '/')
@@ -290,6 +301,7 @@ public sealed class EquationDocument
     public void TypeText(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
+        using IDisposable change = Change(typing: false);
         TakeSelection();
         Caret = Caret with { Index = Read(text, Caret.Row, Caret.Index) };
         OnChanged();
@@ -302,6 +314,7 @@ public sealed class EquationDocument
     public void InsertTemplate(string template, char slot)
     {
         ArgumentNullException.ThrowIfNull(template);
+        using IDisposable change = Change(typing: false);
         int place = template.IndexOf(slot, StringComparison.Ordinal);
         string before = place < 0 ? template : template[..place];
         string after = place < 0 ? "" : template[(place + 1)..].Replace(slot.ToString(), "", StringComparison.Ordinal);
@@ -322,6 +335,7 @@ public sealed class EquationDocument
     /// <summary>An empty fraction at the caret; the caret goes into the numerator (the button „a/b”).</summary>
     public void InsertFraction()
     {
+        using IDisposable change = Change(typing: false);
         if (Selection is { } selected)
         {
             EquationFraction made = Wrap(selected.Row, selected.Start, selected.End);
@@ -336,6 +350,7 @@ public sealed class EquationDocument
     /// <summary>An empty exponent at the caret; the caret goes into it.</summary>
     public void InsertPower()
     {
+        using IDisposable change = Change(typing: false);
         TakeSelection();
         var power = new EquationPower();
         Caret.Row.Insert(Caret.Index, power);
@@ -407,6 +422,7 @@ public sealed class EquationDocument
     /// </summary>
     public void Backspace()
     {
+        using IDisposable change = Change(typing: false);
         if (Selection is not null)
         {
             TakeSelection();
@@ -436,6 +452,7 @@ public sealed class EquationDocument
     /// <summary>Delete: the mirror of <see cref="Backspace"/> for the element after the caret.</summary>
     public void Delete()
     {
+        using IDisposable change = Change(typing: false);
         if (Selection is not null)
         {
             TakeSelection();
@@ -722,4 +739,117 @@ public sealed class EquationDocument
     }
 
     private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>True when there is a change to undo.</summary>
+    public bool CanUndo => _undo.Count > 0;
+
+    /// <summary>True when there is an undone change to redo.</summary>
+    public bool CanRedo => _redo.Count > 0;
+
+    /// <summary>Ctrl+Z: goes back to the equation before the last change (with the caret where it was).</summary>
+    public bool Undo() => Step(_undo, _redo);
+
+    /// <summary>Ctrl+Y or Ctrl+Shift+Z: makes the last undone change again.</summary>
+    public bool Redo() => Step(_redo, _undo);
+
+    private bool Step(List<Snapshot> from, List<Snapshot> to)
+    {
+        if (from.Count == 0)
+        {
+            return false;
+        }
+
+        Snapshot target = from[^1];
+        from.RemoveAt(from.Count - 1);
+        to.Add(Take());
+        Restore(target);
+        _lastWasTyping = false;
+        return true;
+    }
+
+    // Starts a change: the state before it goes to the undo list (unless the typing of a word goes on); the end of the
+    // outermost change drops the entry again when the text did not change (e.g. Backspace that only moved the caret).
+    private IDisposable Change(bool typing)
+    {
+        if (_changeDepth++ == 0)
+        {
+            _pushed = !(typing && _lastWasTyping && _typing && _undo.Count > 0);
+            if (_pushed)
+            {
+                _undo.Add(Take());
+                if (_undo.Count > HistoryLimit)
+                {
+                    _undo.RemoveAt(0);
+                }
+            }
+
+            _lastWasTyping = typing;
+        }
+
+        return new ChangeScope(this);
+    }
+
+    private void EndChange()
+    {
+        if (--_changeDepth > 0)
+        {
+            return;
+        }
+
+        if (_pushed && _undo[^1].Text == ToText())
+        {
+            _undo.RemoveAt(_undo.Count - 1);
+            return;
+        }
+
+        if (_pushed)
+        {
+            _redo.Clear();
+        }
+    }
+
+    // The text and the caret as a path of positions from the whole equation down to its row.
+    private Snapshot Take()
+    {
+        var path = new List<int>();
+        EquationRow row = Caret.Row;
+        while (row.Owner is { Parent: { } parent } owner)
+        {
+            path.Insert(0, owner.Rows.ToList().IndexOf(row));
+            path.Insert(0, parent.IndexOf(owner));
+            row = parent;
+        }
+
+        return new Snapshot(ToText(), [.. path], Caret.Index);
+    }
+
+    private void Restore(Snapshot snapshot)
+    {
+        Root.Clear();
+        _typedPlaces.Clear();
+        Read(snapshot.Text, Root, 0);
+        EquationRow row = Root;
+        int index = snapshot.Index;
+        for (int i = 0; i + 1 < snapshot.Path.Length; i += 2)
+        {
+            if (snapshot.Path[i] >= row.Items.Count || snapshot.Path[i + 1] >= row.Items[snapshot.Path[i]].Rows.Count)
+            {
+                // The text read back has another shape: the caret goes to the end.
+                (row, index) = (Root, Root.Items.Count);
+                break;
+            }
+
+            row = row.Items[snapshot.Path[i]].Rows[snapshot.Path[i + 1]];
+        }
+
+        Caret = new EquationCaret(row, Math.Clamp(index, 0, row.Items.Count));
+        OnChanged();
+    }
+
+    private sealed record Snapshot(string Text, int[] Path, int Index);
+
+    private sealed class ChangeScope(EquationDocument document) : IDisposable
+    {
+        public void Dispose() => document.EndChange();
+    }
 }
