@@ -65,6 +65,7 @@ namespace BlokLab.WinForms.Laplace
             conditionsPanel = new System.Windows.Forms.FlowLayoutPanel();
             conditionsEmptyLabel = new System.Windows.Forms.Label();
             solveActionButton = new System.Windows.Forms.Button();
+            solveBar = new System.Windows.Forms.Panel();
             solutionLabel = new System.Windows.Forms.Label();
             resultsPanel = new System.Windows.Forms.Panel();
             solutionEmptyLabel = new System.Windows.Forms.Label();
@@ -252,7 +253,6 @@ namespace BlokLab.WinForms.Laplace
             // canvasArea
             //
             canvasArea.AutoScroll = true;
-            canvasArea.Controls.Add(solveActionButton);
             canvasArea.Controls.Add(conditionsPanel);
             canvasArea.Controls.Add(conditionsLabel);
             canvasArea.Controls.Add(problemLabel);
@@ -647,7 +647,7 @@ namespace BlokLab.WinForms.Laplace
             // solveActionButton
             //
             solveActionButton.AccessibleName = Ui.LaplaceSolveButton;
-            solveActionButton.Dock = System.Windows.Forms.DockStyle.Top;
+            solveActionButton.Dock = System.Windows.Forms.DockStyle.Fill;
             solveActionButton.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold);
             solveActionButton.Name = "solveActionButton";
             solveActionButton.Size = new System.Drawing.Size(400, 40);
@@ -655,6 +655,20 @@ namespace BlokLab.WinForms.Laplace
             solveActionButton.Text = Ui.LaplaceSolveButton;
             solveActionButton.UseVisualStyleBackColor = true;
             solveActionButton.Click += solve_Click;
+            //
+            // solveBar
+            //
+            solveBar.AccessibleName = Ui.LaplaceSolveButton;
+            solveBar.Controls.Add(solveActionButton);
+            solveBar.Dock = System.Windows.Forms.DockStyle.Bottom;
+            solveBar.Name = "solveBar";
+            solveBar.Padding = new System.Windows.Forms.Padding(12, 8, 12, 12);
+            solveBar.Size = new System.Drawing.Size(400, 60);
+            solveBar.TabIndex = 1;
+            //
+            // workspace.Panel1
+            //
+            workspace.Panel1.Controls.Add(solveBar);
             //
             // workspace.Panel2
             //
@@ -772,6 +786,7 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.FlowLayoutPanel conditionsPanel;
         private System.Windows.Forms.Label conditionsEmptyLabel;
         private System.Windows.Forms.Button solveActionButton;
+        private System.Windows.Forms.Panel solveBar;
         private System.Windows.Forms.Label solutionLabel;
         private System.Windows.Forms.Panel resultsPanel;
         private System.Windows.Forms.Label solutionEmptyLabel;

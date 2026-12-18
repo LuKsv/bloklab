@@ -143,7 +143,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: pola warunków to zwykłe TextBoxy (inna czcionka, ułamek tylko jako 1/2). Użyj `EquationEditor` w wersji jednowierszowej (bez przybornika), z tym samym wyglądem, Enter rozwiązuje, Tab przechodzi dalej.
   Gotowe, gdy: testy (ułamek w polu, parametry, Enter i Tab).
 
-- [ ] **NAP-034** Lewy panel przewija się i nie ucina „Rozwiąż” — M14
+- [x] **NAP-034** Lewy panel przewija się i nie ucina „Rozwiąż” — M14
   Zrób: w oknie 800 × 560 przycisk „Rozwiąż (Enter)” jest ucięty, a przy równaniu rzędu 3 i więcej pola warunków wychodzą poza okno. Lewy panel z `AutoScroll` (przewijanie kółkiem), przycisk „Rozwiąż” przyklejony na dole panelu.
   Gotowe, gdy: test (przy 800 × 560 i rzędzie 4 przycisk jest w całości widoczny, ostatnie pole osiągalne przewinięciem).
 

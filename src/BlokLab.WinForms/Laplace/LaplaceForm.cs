@@ -116,6 +116,14 @@ public partial class LaplaceForm : SectionShell
         }
     }
 
+    /// <summary>The button „Rozwiąż (Enter)” at the bottom of the left part (it stays there while the part scrolls).</summary>
+    [Browsable(false)]
+    public Button SolveButton => solveActionButton;
+
+    /// <summary>The left part with the equation and the conditions; it scrolls when they do not fit.</summary>
+    [Browsable(false)]
+    public Panel TaskArea => canvasArea;
+
     /// <summary>The field of the equation (drawn like on paper, with fractions and exponents).</summary>
     [Browsable(false)]
     public EquationEditor EquationBox => equationEditor;
@@ -252,6 +260,7 @@ public partial class LaplaceForm : SectionShell
     {
         Theme.Apply(this, Palette);
         SolutionPanel.Style(canvasArea, Palette);
+        solveBar.BackColor = canvasArea.BackColor;
         SolutionPanel.Style(workspace.Panel2, Palette);
     }
 
