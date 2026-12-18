@@ -253,6 +253,17 @@ public sealed class SolutionPanel : Panel, IThemed
         _scroll.ResumeLayout();
     }
 
+    protected override void OnVisibleChanged(EventArgs e)
+    {
+        base.OnVisibleChanged(e);
+        // Before the window is shown every child counts as hidden and the column is laid out empty (the heading cut to a
+        // strip); once it can be seen it is laid out again.
+        if (Visible)
+        {
+            ArrangeContent();
+        }
+    }
+
     private void ArrangeContent()
     {
         int width = Math.Max(1, _scroll.ClientSize.Width);

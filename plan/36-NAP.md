@@ -201,7 +201,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: nad płótnem widać tylko „…owiedź” i „Sprawdź”: zakładki wersji i „Mój krok” są poza widokiem, a „Podpowiedź” obcięta (`StepCheckBar` w zbyt wąskim albo przesuniętym obszarze). Pasek ma zaczynać się przy lewej krawędzi płótna, mieścić wszystkie przyciski (zawijanie) i nie zasłaniać schematu; przy pustym schemacie może być ukryty.
   Gotowe, gdy: test (wszystkie przyciski paska są w całości w obszarze płótna przy 900 × 600 i 1280 × 800); migawka.
 
-- [ ] **NAP-048** Nagłówek „Rozwiązanie” niewidoczny przy pustym schemacie — M14
+- [x] **NAP-048** Nagłówek „Rozwiązanie” niewidoczny przy pustym schemacie — M14
   Zrób: przy pustym schemacie w prawym panelu widać tylko kawałek nagłówka „Rozwiązanie” (ucięty/zasłonięty). Pokaż pełny nagłówek i pusty stan („Narysuj schemat i naciśnij Ctrl+Enter”).
   Gotowe, gdy: test (nagłówek widoczny w całości przy pustym schemacie).
 
