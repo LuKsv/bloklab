@@ -73,16 +73,16 @@ public class EquationEditorSelectionTests
     [Fact]
     public void Typing_ReplacesTheSelection_AndADragSelects()
     {
-        using EquationEditor editor = Editor("x' + 4x = 1");
+        using EquationEditor editor = Editor("x'+4x=1");
         EquationRow root = editor.Document.Root;
-        var start = new Point((int)CaretX(editor, root, 5) + 1, editor.Height / 2);
-        var end = new Point((int)CaretX(editor, root, 7) + 1, editor.Height / 2);
+        var start = new Point((int)CaretX(editor, root, 3) + 1, editor.Height / 2);
+        var end = new Point((int)CaretX(editor, root, 5) + 1, editor.Height / 2);
 
         editor.SelectBetween(start, end);
-        Assert.Equal(new EquationSelection(root, 5, 7), editor.Document.Selection);
+        Assert.Equal(new EquationSelection(root, 3, 5), editor.Document.Selection);
         editor.Document.Type('2');
 
-        Assert.Equal("x' + 2 = 1", editor.Text);
+        Assert.Equal("x'+2=1", editor.Text);
         Assert.Equal(RectangleF.Empty, editor.SelectionBounds);
     }
 

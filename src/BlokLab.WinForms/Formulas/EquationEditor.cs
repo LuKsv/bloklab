@@ -645,7 +645,33 @@ public sealed class EquationEditor : Control, IThemed
     private GlyphBox MeasureSymbol(EquationRow row, int index, EquationSymbol symbol, float size, bool upright)
     {
         char c = symbol.Value;
-        bool unary = c is '-' or '+' && (index == 0 || row.Items[index - 1] is EquationSymbol { Value: '(' or '=' or ',' or ';' or '^' });
+        int previous = index - 1;
+        while (previous >= 0 && row.Items[previous] is EquationSymbol { Value: ' ' })
+        {
+            previous--;
+        }
+
+        bool unary = c is '-' or '+' && (previous < 0 || row.Items[previous] is EquationSymbol { Value: '(' or '=' or ',' or ';' or '^' });
+
+        // Typed spaces next to an operator (which has its own gap) take no room, and a run of spaces is one gap: never two.
+        bool collapsed = false;
+        if (c == ' ')
+        {
+            int start = index;
+            while (start > 0 && row.Items[start - 1] is EquationSymbol { Value: ' ' })
+            {
+                start--;
+            }
+
+            int end = index;
+            while (end + 1 < row.Items.Count && row.Items[end + 1] is EquationSymbol { Value: ' ' })
+            {
+                end++;
+            }
+
+            static bool Operator(EquationNode node) => node is EquationSymbol { Value: '+' or '-' or '−' or '=' or '*' or ',' or ';' };
+            collapsed = index != start || (start > 0 && Operator(row.Items[start - 1])) || (end + 1 < row.Items.Count && Operator(row.Items[end + 1]));
+        }
         (string text, float before, float after) = c switch
         {
             '-' => ("−", unary ? 0 : 0.22F, unary ? 0.05F : 0.22F),
@@ -654,7 +680,7 @@ public sealed class EquationEditor : Control, IThemed
             '*' => ("·", 0.1F, 0.1F),
             '\'' => ("′", 0, 0.02F),
             ',' or ';' => (c.ToString(), 0, 0.4F),
-            ' ' => ("", 0, 0.18F),
+            ' ' => ("", 0, collapsed ? 0 : 0.18F),
             _ => (c.ToString(), 0, 0),
         };
         bool italic = char.IsLetter(c) && !upright && c is not ('e' or 'π');

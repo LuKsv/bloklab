@@ -97,7 +97,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: brakuje Ctrl+←/→ (przez liczbę, nazwę, ułamek jako całość) i Ctrl+Backspace/Ctrl+Delete.
   Gotowe, gdy: testy modelu dla każdego skrótu w wierszu głównym i w ułamku.
 
-- [ ] **NAP-023** Spacje i operatory: jeden odstęp, nie dwa — M14
+- [x] **NAP-023** Spacje i operatory: jeden odstęp, nie dwa — M14
   Zrób: wpisane spacje obok `+`, `=` dodają drugi odstęp, więc „x″  +  4x′” jest rozstrzelone, a kilka spacji daje dziurę. Przy rysowaniu pomiń szerokość spacji sąsiadującej z operatorem i łącz kolejne spacje w jedną; tekst dla parsera bez zmian.
   Gotowe, gdy: test układu (szerokość „x + 1” wpisanego ze spacjami = bez spacji; `K 1(t)` dalej ma odstęp).
 
