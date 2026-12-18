@@ -53,8 +53,24 @@ public sealed class LinearOde
             .Order(SymbolOrder.Comparer)
             .Select(v => v.Name)];
         Forcing = TimeCalculus.Combine(
-            Right.Where(t => !t.IsUnknown).Select(t => t.KnownWithCoefficient!)
-                .Concat(Left.Where(t => !t.IsUnknown).Select(t => Negate(t.KnownWithCoefficient!))));
+            Right.Where(t => !t.IsUnknown && !t.IsShifted).Select(t => t.KnownWithCoefficient!)
+                .Concat(Left.Where(t => !t.IsUnknown && !t.IsShifted).Select(t => Negate(t.KnownWithCoefficient!))));
+        var shifted = new List<ShiftedInput>();
+        foreach ((OdeTerm term, RationalFunction sign) in Right.Select(t => (t, RationalFunction.One)).Concat(Left.Select(t => (t, -RationalFunction.One))).Where(p => p.Item1.IsShifted))
+        {
+            int index = shifted.FindIndex(s => s.Delay == term.Delay!.Value && s.Impulse == term.Impulse);
+            RationalFunction value = term.Coefficient * sign;
+            if (index < 0)
+            {
+                shifted.Add(new ShiftedInput(value, term.Delay!.Value, term.Impulse));
+            }
+            else
+            {
+                shifted[index] = shifted[index] with { Coefficient = shifted[index].Coefficient + value };
+            }
+        }
+
+        Shifted = [.. shifted.Where(s => !s.Coefficient.IsZero).OrderBy(s => s.Delay).ThenBy(s => s.Impulse)];
     }
 
     /// <summary>The name of the unknown function.</summary>
@@ -75,8 +91,15 @@ public sealed class LinearOde
     /// <summary>The coefficients <c>a₀ … aₙ</c> of the normal form (index = order of the derivative); the last is not zero.</summary>
     public ImmutableArray<RationalFunction> Coefficients { get; }
 
-    /// <summary>The right side <c>f(t)</c> of the normal form (known terms moved to the right).</summary>
+    /// <summary>The right side <c>f(t)</c> of the normal form (known terms moved to the right), without delayed steps and impulses.</summary>
     public ImmutableArray<ParamTimeTerm> Forcing { get; }
+
+    /// <summary>The delayed steps <c>c·1(t − τ)</c> and impulses <c>c·δ(t − τ)</c> of the right side, by growing τ.</summary>
+    public ImmutableArray<ShiftedInput> Shifted { get; }
+
+    /// <summary>The same equation without delayed steps and impulses (the part solved by the table).</summary>
+    public LinearOde WithoutShifted() =>
+        Shifted.IsEmpty ? this : new LinearOde(Unknown, Left.Where(t => !t.IsShifted), Right.Where(t => !t.IsShifted), Notation) { Identities = Identities };
 
     /// <summary>The names of the parameters (letters other than the unknown and t), in the symbolic order.</summary>
     public ImmutableArray<string> Parameters { get; }
@@ -105,12 +128,25 @@ public sealed class LinearOde
     {
         ArgumentNullException.ThrowIfNull(term);
         RationalFunction magnitude = ParamValue.Abs(term.Coefficient);
+        if (term.Delay is { } delay)
+        {
+            return ParamValue.Times(magnitude, ShiftedNode(delay, term.Impulse));
+        }
+
         if (term.Known is { } known)
         {
             return TimeDisplay.Magnitude(known.WithCoefficient(magnitude * known.Coefficient));
         }
 
         return ParamValue.Times(magnitude, DerivativeNode(term.Order));
+    }
+
+    /// <summary><c>1(t − τ)</c> or <c>δ(t − τ)</c>.</summary>
+    public static MathNode ShiftedNode(BigRational delay, bool impulse)
+    {
+        MathNode time = new MathNode.Symbol("t");
+        MathNode argument = delay.IsZero ? time : MathNode.SumOf(MathNode.Plus(time), MathNode.Minus(new MathNode.Number(delay)));
+        return impulse ? new MathNode.Delta(argument) : new MathNode.Step(argument);
     }
 
     private MathNode SideNode(ImmutableArray<OdeTerm> terms) =>

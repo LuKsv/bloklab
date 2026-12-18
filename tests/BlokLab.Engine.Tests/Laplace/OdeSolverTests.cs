@@ -346,6 +346,57 @@ public sealed class OdeSolverTests
         }
     }
 
+    [Theory]
+    [InlineData("y' + y = 1(t-1)", "y(t) = (1 - e^(-(t - 1)))*1(t - 1)")]
+    [InlineData("y' + y = δ(t)", "y(t) = e^(-t)")]
+    [InlineData("y'' + y = δ(t-1), y(0) = 1", "y(t) = cos(t) + sin(t - 1)*1(t - 1)")]
+    [InlineData("x'' + 3x' + 2x = 2·1(t-2) - 2·1(t-3) + δ(t-1)", "x(t) = (e^(-(t - 1)) - e^(-2*(t - 1)))*1(t - 1) + (1 - 2*e^(-(t - 2)) + e^(-2*(t - 2)))*1(t - 2) + (-1 + 2*e^(-(t - 3)) - e^(-2*(t - 3)))*1(t - 3)")]
+    [InlineData("x' + x = e^(-t) + 3 δ(t - 1/2), x(0) = 2", "x(t) = 2*e^(-t) + t*e^(-t) + 3*e^(-(t - 1/2))*1(t - 1/2)")]
+    public void DelayedStepsAndImpulses_AreSolvedByTheShiftTheorem_AndAgreeWithASimulation(string text, string expected)
+    {
+        OdeSolution solution = Solve(text);
+
+        Assert.Equal(expected, Result(solution));
+        Assert.Empty(solution.Solution.Warnings);
+        Assert.Equal(3, solution.Solution.VerifiedBy.Length);
+        Assert.Contains("przedziałami", solution.Solution.VerifiedBy[1], StringComparison.Ordinal);
+
+        // The second method: RK4 with the step switched on at τ and the impulse as a jump of the highest derivative.
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
+        LinearOde ode = task.Equation;
+        double[] a = [.. ode.Coefficients.Select(Numeric)];
+        double[] state = [.. task.ConditionsOrZero().Select(Numeric)];
+        double Input(double t) => Evaluate(ode.Forcing, t) + ode.Shifted.Where(s => !s.Impulse && t >= s.Delay.ToDouble()).Sum(s => Numeric(s.Coefficient));
+        double[] Rates(double t, double[] y) => [.. y.Skip(1), (Input(t) - y.Select((v, k) => a[k] * v).Sum()) / a[^1]];
+        const double H = 1e-3;
+        for (int step = 0; step < 3000; step++)
+        {
+            double t = step * H;
+            foreach (ShiftedInput kick in ode.Shifted.Where(s => s.Impulse && Math.Abs(s.Delay.ToDouble() - t) < H / 2))
+            {
+                state[^1] += Numeric(kick.Coefficient) / a[^1];
+            }
+
+            // Half steps around a switching time keep RK4 accurate: the input is evaluated just after the switch.
+            double[] k1 = Rates(t + 1e-10, state);
+            double[] k2 = Rates(t + (H / 2), [.. state.Select((v, i) => v + (H / 2 * k1[i]))]);
+            double[] k3 = Rates(t + (H / 2), [.. state.Select((v, i) => v + (H / 2 * k2[i]))]);
+            double[] k4 = Rates(t + H - 1e-10, [.. state.Select((v, i) => v + (H * k3[i]))]);
+            state = [.. state.Select((v, i) => v + (H / 6 * (k1[i] + (2 * k2[i]) + (2 * k3[i]) + k4[i])))];
+        }
+
+        double symbolic = Evaluate(solution.Result, 3) + solution.Shifted.Where(p => p.Delay.ToDouble() <= 3).Sum(p => Evaluate(p.Terms, 3 - p.Delay.ToDouble()));
+        Assert.Equal(symbolic, state[0], 1e-6);
+    }
+
+    [Fact]
+    public void AnImpulseAtZero_SaysTheConditionJumps()
+    {
+        string given = SolutionTextWriter.Write(Solve("y' + y = δ(t)").Solution).Split("2. ")[0];
+
+        Assert.Contains("y(0⁺) = y(0⁻) + 1", given, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void TheTableEntriesWithT_AgreeWithTheShiftTheorem()
     {

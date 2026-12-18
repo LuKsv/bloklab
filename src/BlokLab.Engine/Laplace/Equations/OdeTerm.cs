@@ -15,6 +15,15 @@ public sealed record OdeTerm(RationalFunction Coefficient, int Order, ParamTimeT
     /// <summary>True for a derivative of the unknown (or the unknown itself).</summary>
     public bool IsUnknown => Known is null;
 
+    /// <summary>τ of a delayed step <c>1(t − τ)</c> or of an impulse <c>δ(t − τ)</c>; null for an ordinary term.</summary>
+    public BigRational? Delay { get; init; }
+
+    /// <summary>True for an impulse <c>δ(t − τ)</c> (<see cref="Delay"/> holds τ, possibly 0).</summary>
+    public bool Impulse { get; init; }
+
+    /// <summary>True for a delayed step or an impulse: solved by the shift theorem, not by the table of the forcing.</summary>
+    public bool IsShifted => Delay is not null;
+
     /// <summary>The known function with its coefficient; null for the unknown.</summary>
     public ParamTimeTerm? KnownWithCoefficient => Known?.WithCoefficient(Coefficient * Known.Coefficient);
 

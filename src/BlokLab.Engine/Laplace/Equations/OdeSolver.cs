@@ -42,6 +42,12 @@ public static class OdeSolver
         }
 
         solution = null;
+        if (!ode.Shifted.IsEmpty)
+        {
+            // Delayed steps and impulses: linearity and the shift theorem (ShiftedOdeSolver).
+            return ShiftedOdeSolver.TrySolve(ode, conditions, notGiven, out solution, out error);
+        }
+
         var context = new Context(ode, conditions, [.. notGiven.Where(k => k >= 0 && k < ode.Order).Distinct().Order()]);
         RationalFunction transform = context.Transform();
         ParamPolynomial numerator = ParamPolynomial.FromPolynomial(transform.Numerator);

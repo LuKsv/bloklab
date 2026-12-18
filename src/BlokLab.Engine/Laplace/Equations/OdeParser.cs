@@ -230,7 +230,12 @@ public static class OdeParser
         public static Form Known(ParamTimeTerm term) =>
             new(term.Coefficient.IsZero ? [] : [new OdeTerm(term.Coefficient, 0, term.WithCoefficient(RationalFunction.One))]);
 
-        public bool IsConstant => Terms.All(t => t.Known is { Power: 0, Shape: TimeShape.Plain } k && k.Rate.IsZero);
+        public bool IsConstant => Terms.All(t => !t.IsShifted && t.Known is { Power: 0, Shape: TimeShape.Plain } k && k.Rate.IsZero);
+
+        public bool HasShifted => Terms.Any(t => t.IsShifted);
+
+        public static Form Shifted(BigRational delay, bool impulse) =>
+            new([new OdeTerm(RationalFunction.One, 0, new ParamTimeTerm(RationalFunction.One, 0, RationalFunction.Zero)) { Delay = delay, Impulse = impulse }]);
 
         public bool HasUnknown => Terms.Any(t => t.IsUnknown);
 
@@ -572,7 +577,8 @@ public static class OdeParser
                 case TaskTokenKind.UnitStep:
                     return UnitStep(token);
                 case TaskTokenKind.Delta:
-                    throw new SyntaxException(token.Position, "Równań z impulsem δ(t) program jeszcze nie rozwiązuje. Usuń δ(t) albo zastąp je inną funkcją.");
+                    _index++;
+                    return Form.Shifted(ShiftArgument(token, "δ"), impulse: true);
                 case TaskTokenKind.Pi:
                     throw new SyntaxException(token.Position, "Liczba π nie jest wymierna, a program liczy dokładnie na ułamkach. Wpisz liczbę wymierną.");
                 case TaskTokenKind.ZeroPlus or TaskTokenKind.ZeroMinus:
@@ -748,13 +754,39 @@ public static class OdeParser
         private Form UnitStep(TaskToken token)
         {
             _index++;
-            if (Current is { Kind: TaskTokenKind.LeftParenthesis } && Peek(1) is { Kind: TaskTokenKind.Variable, Name: "t" } && Peek(2) is { Kind: TaskTokenKind.RightParenthesis })
+            BigRational delay = ShiftArgument(token, "1");
+            return delay.IsZero ? Form.Constant(RationalFunction.One) : Form.Shifted(delay, impulse: false);
+        }
+
+        // (t) or (t − τ) with a number τ ≥ 0, after 1 or δ.
+        private BigRational ShiftArgument(TaskToken token, string name)
+        {
+            string message = $"Po {name} wpisz argument (t) albo (t − τ) z liczbą τ ≥ 0, np. {name}(t-2).";
+            if (Current is not { Kind: TaskTokenKind.LeftParenthesis } || Peek(1) is not { Kind: TaskTokenKind.Variable, Name: "t" })
             {
-                _index += 3;
-                return Form.Constant(RationalFunction.One);
+                throw new SyntaxException(token.Position, message);
             }
 
-            throw new SyntaxException(token.Position, "Opóźnionego skoku 1(t − τ) program jeszcze nie rozwiązuje w równaniach. Użyj 1(t) albo stałej.");
+            _index += 2;
+            BigRational delay = BigRational.Zero;
+            if (Current is { Kind: TaskTokenKind.Minus } && Peek(1) is { Kind: TaskTokenKind.Number } number)
+            {
+                delay = number.Number;
+                _index += 2;
+                if (Current is { Kind: TaskTokenKind.Divide } && Peek(1) is { Kind: TaskTokenKind.Number } below && !below.Number.IsZero)
+                {
+                    delay /= below.Number;
+                    _index += 2;
+                }
+            }
+
+            if (Current is not { Kind: TaskTokenKind.RightParenthesis })
+            {
+                throw new SyntaxException(Current?.Position ?? token.Position, message);
+            }
+
+            _index++;
+            return delay;
         }
 
         private Form Multiply(Form left, Form right, int position)
@@ -772,6 +804,11 @@ public static class OdeParser
             if (left.HasUnknown || right.HasUnknown)
             {
                 throw new SyntaxException(position, "Niewiadomą można mnożyć tylko przez stałą: liczbę albo parametr (równanie liniowe o stałych współczynnikach).");
+            }
+
+            if (left.HasShifted || right.HasShifted)
+            {
+                throw new SyntaxException(position, "Skok 1(t − τ) i impuls δ(t − τ) można mnożyć tylko przez stałą. Iloczyn z inną funkcją rozpisz osobno.");
             }
 
             var terms = new List<ParamTimeTerm>();

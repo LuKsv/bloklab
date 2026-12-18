@@ -157,38 +157,11 @@ public static class Surds
     }
 
     /// <summary>The display tree with every root symbol shown as √d.</summary>
-    public static MathNode Rewrite(MathNode node)
-    {
-        ArgumentNullException.ThrowIfNull(node);
-        return node switch
-        {
-            MathNode.Symbol { Letter: "r", Subscript: { } sub } when sub.StartsWith(Prefix, StringComparison.Ordinal) && BigInteger.TryParse(sub.AsSpan(Prefix.Length), System.Globalization.CultureInfo.InvariantCulture, out BigInteger d)
-                => new MathNode.Root(new MathNode.Number(new BigRational(d))),
-            MathNode.Sum s => new MathNode.Sum(new ValueList<MathNode.SumTerm>(s.Terms.Select(t => t with { Node = Rewrite(t.Node) }))),
-            MathNode.Product p => new MathNode.Product(Map(p.Factors)),
-            MathNode.Fraction f => new MathNode.Fraction(Rewrite(f.Numerator), Rewrite(f.Denominator)),
-            MathNode.Power p => new MathNode.Power(Rewrite(p.Base), Rewrite(p.Exponent)),
-            MathNode.Group g => new MathNode.Group(Rewrite(g.Inner)),
-            MathNode.Matrix m => m with { Rows = new ValueList<ValueList<MathNode>>(m.Rows.Select(Map)) },
-            MathNode.Equation e => new MathNode.Equation(Map(e.Sides)),
-            MathNode.Row r => new MathNode.Row(Map(r.Items)),
-            MathNode.Root r => new MathNode.Root(Rewrite(r.Radicand), r.Index is null ? null : Rewrite(r.Index)),
-            MathNode.Function f => f with { Argument = Rewrite(f.Argument) },
-            MathNode.Derivative d => d with { Subject = Rewrite(d.Subject) },
-            MathNode.Evaluated e => new MathNode.Evaluated(Rewrite(e.Expression), Rewrite(e.Point), e.Variable is null ? null : Rewrite(e.Variable)),
-            MathNode.OneSided o => o with { Value = Rewrite(o.Value) },
-            MathNode.Step s => new MathNode.Step(Rewrite(s.Argument)),
-            MathNode.Delta d => new MathNode.Delta(Rewrite(d.Argument)),
-            MathNode.Highlight h => h with { Inner = Rewrite(h.Inner) },
-            MathNode.Cancel c => new MathNode.Cancel(Rewrite(c.Inner)),
-            MathNode.Limit l => new MathNode.Limit(Rewrite(l.Expression), Rewrite(l.Variable), Rewrite(l.Target)),
-            MathNode.Boxed b => new MathNode.Boxed(Rewrite(b.Inner)),
-            MathNode.AlignedChain c => new MathNode.AlignedChain(new ValueList<MathNode.AlignedRow>(c.Rows.Select(r => new MathNode.AlignedRow(r.Left is null ? null : Rewrite(r.Left), Rewrite(r.Right))))),
-            _ => node,
-        };
-    }
-
-    private static ValueList<MathNode> Map(IEnumerable<MathNode> nodes) => new(nodes.Select(Rewrite));
+    public static MathNode Rewrite(MathNode node) =>
+        MathNodeMap.Map(node, leaf => leaf is MathNode.Symbol { Letter: "r", Subscript: { } sub } && sub.StartsWith(Prefix, StringComparison.Ordinal)
+            && BigInteger.TryParse(sub.AsSpan(Prefix.Length), System.Globalization.CultureInfo.InvariantCulture, out BigInteger d)
+                ? new MathNode.Root(new MathNode.Number(new BigRational(d)))
+                : null);
 
     // Σ cₖ·rᵏ = (Σ c₂ⱼ·qʲ) + (Σ c₂ⱼ₊₁·qʲ)·r with q = r².
     private static (RationalFunction Even, RationalFunction Odd) Split(Polynomial polynomial, Symbol root, RationalFunction square)

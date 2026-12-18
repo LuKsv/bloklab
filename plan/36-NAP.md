@@ -49,7 +49,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: `x'' + x = t sin(t)`, `y' + y = sin(t) cos(t)`, `y' + y = sin(t)^2` dają „takiego iloczynu nie ma w tablicy”. Dodaj do tablicy t·sin ωt, t·cos ωt, tⁿ·e^(at)·sin/cos oraz przekształcenie sin·cos = ½ sin 2t, sin² = ½ − ½ cos 2t, cos² = ½ + ½ cos 2t jako krok z nazwą wzoru trygonometrycznego.
   Gotowe, gdy: testy (3 równania z dowodu i 4 transformaty z tablicy sprawdzone pochodną/podstawieniem); krok pokazuje użyty wzór.
 
-- [ ] **NAP-012** Skok opóźniony 1(t − τ) i impuls δ(t) w równaniach — M14 — po: NAP-008
+- [x] **NAP-012** Skok opóźniony 1(t − τ) i impuls δ(t) w równaniach — M14 — po: NAP-008
   Zrób: `y' + y = 1(t-1)` i `y' + y = δ(t)` dają „jeszcze nie rozwiązuje”. Dodaj e^(−sτ) w X(s) i wynik z 1(t − τ) (twierdzenie o przesunięciu) oraz ℒ{δ} = 1 z uwagą o skoku warunku w 0⁺. Ogólne kroki: LTR-017, LRR-013.
   Gotowe, gdy: testy (oba równania, wynik sprawdzony przedziałami i numerycznie); docs/DSL.md uzupełnione.
 
