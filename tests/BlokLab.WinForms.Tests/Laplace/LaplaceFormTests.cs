@@ -295,6 +295,31 @@ public class LaplaceFormTests
         Assert.Equal("Niewiadoma: i(t). Parametry (stałe): E, L, R.", form.Variables);
     }
 
+    [Theory]
+    [InlineData("x' + y = 0", "y traktuję jako stałą. Jeśli to funkcja, zapisz y(t) albo y′ (wtedy to układ równań).")]
+    [InlineData("u' + R i = 0", "i traktuję jako stałą. Jeśli to funkcja, zapisz i(t) albo i′ (wtedy to układ równań).")]
+    public void ASmallLetterOfAFunction_AsAParameter_IsWarnedAbout(string equation, string warning)
+    {
+        using LaplaceForm form = new(Theme.Light);
+
+        form.EquationText = equation;
+
+        Assert.EndsWith(warning, form.Variables, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("L i' + R i = E")]
+    [InlineData("m x'' + k x = F")]
+    [InlineData("x' + a x = x_0")]
+    public void UsualParameters_GetNoWarning(string equation)
+    {
+        using LaplaceForm form = new(Theme.Light);
+
+        form.EquationText = equation;
+
+        Assert.DoesNotContain("traktuję jako stałą", form.Variables, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void AParameter_CanBeAnInitialValue()
     {

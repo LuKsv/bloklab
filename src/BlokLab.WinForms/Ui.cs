@@ -90,6 +90,7 @@ public static class Ui
     public const string LaplacePreviewLabel = "Podgląd (tak program rozumie równanie)";
     public const string LaplaceVariablesFormat = "Niewiadoma: {0}(t). Parametry (stałe): {1}.";
     public const string LaplaceVariablesNoParametersFormat = "Niewiadoma: {0}(t). Bez parametrów: same liczby.";
+    public const string LaplaceFunctionLikeParameterFormat = "{0} traktuję jako stałą. Jeśli to funkcja, zapisz {0}(t) albo {0}′ (wtedy to układ równań).";
     public const string LaplaceConditionsLabel = "Warunki początkowe";
     public const string LaplaceConditionsEmpty = "Pola warunków pojawią się po wpisaniu równania (tyle, ile wynosi jego rząd). Puste pole oznacza 0; wpisać można też parametr, np. A.";
     public const string LaplaceConditionFormat = "{0}(0⁺) =";

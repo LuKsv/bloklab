@@ -67,7 +67,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: wklejenie `3e^{-2t}` (zapis jak w LaTeX) daje w edytorze `3e^(){-2t}` i błąd nawiasu. `EquationDocument.Load` (i tokenizer) traktują `^{…}` jak `^(…)`; inne klamry dają komunikat „Użyj zwykłych nawiasów ( ).”
   Gotowe, gdy: testy (`e^{-2t}`, `t^{2}` wczytują się jako wykładniki; `{x}` daje komunikat).
 
-- [ ] **NAP-016** Druga litera jako parametr: ostrzeżenie zamiast zgadywania — M14
+- [x] **NAP-016** Druga litera jako parametr: ostrzeżenie zamiast zgadywania — M14
   Zrób: `x' + y = 0` rozwiązuje się jako −y·t (y jest parametrem), choć student zwykle myli niewiadome. Gdy parametr jest jedną małą literą typową dla funkcji (x, y, z, u, v, w, i, q), pokaż pod podglądem ostrzeżenie „y traktuję jako stałą. Jeśli to funkcja, zapisz y(t) albo y′ (wtedy to układ równań).”
   Gotowe, gdy: test (ostrzeżenie dla x' + y = 0, brak dla L i' + R i = E).
 

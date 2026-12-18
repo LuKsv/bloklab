@@ -183,4 +183,16 @@ public class OdeParserTests
         Assert.Equal("Użyj zwykłych nawiasów ( ).", error.Message);
         Assert.Equal(position, error.Position);
     }
+
+    [Theory]
+    [InlineData("x' + y = 0", "y")]
+    [InlineData("u' + R i + q = 0", "i,q")]
+    [InlineData("L i' + R i = E", "")]
+    [InlineData("x' + a x = x_0", "")]
+    public void SmallLettersOfFunctions_AmongTheParameters_AreFound(string text, string expected)
+    {
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out ParseError? error), error?.Message);
+
+        Assert.Equal(expected, string.Join(",", task.Equation.FunctionLikeParameters));
+    }
 }

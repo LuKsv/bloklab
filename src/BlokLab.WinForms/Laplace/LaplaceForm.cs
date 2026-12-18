@@ -322,6 +322,12 @@ public partial class LaplaceForm : SectionShell
         variablesLabel.Text = equation.Parameters.IsEmpty
             ? string.Format(CultureInfo.CurrentCulture, Ui.LaplaceVariablesNoParametersFormat, equation.Unknown)
             : string.Format(CultureInfo.CurrentCulture, Ui.LaplaceVariablesFormat, equation.Unknown, string.Join(", ", equation.Parameters));
+        foreach (string name in equation.FunctionLikeParameters)
+        {
+            // „y traktuję jako stałą…”: a second small letter is more often a mistaken unknown than a parameter.
+            variablesLabel.Text += " " + string.Format(CultureInfo.CurrentCulture, Ui.LaplaceFunctionLikeParameterFormat, name);
+        }
+
         variablesLabel.Visible = true;
         Variables = variablesLabel.Text;
     }

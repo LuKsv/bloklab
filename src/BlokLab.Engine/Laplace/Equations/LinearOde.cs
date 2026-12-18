@@ -104,6 +104,12 @@ public sealed class LinearOde
     /// <summary>The names of the parameters (letters other than the unknown and t), in the symbolic order.</summary>
     public ImmutableArray<string> Parameters { get; }
 
+    /// <summary>
+    /// The parameters named like a function of time (one small letter x, y, z, u, v, w, i, q): in <c>x' + y = 0</c> the y is
+    /// taken as a constant, though the student usually meant a second unknown.
+    /// </summary>
+    public ImmutableArray<string> FunctionLikeParameters => [.. Parameters.Where(name => name is "x" or "y" or "z" or "u" or "v" or "w" or "i" or "q")];
+
     /// <summary>The order of the equation (the highest derivative).</summary>
     public int Order => Coefficients.Length - 1;
 
