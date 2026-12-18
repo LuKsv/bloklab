@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Drawing.Drawing2D;
 using BlokLab.Editing.Equations;
 using BlokLab.WinForms.Controls;
@@ -472,6 +473,16 @@ public sealed class EquationEditor : Control, IThemed
         };
         return menu;
     }
+
+    /// <summary>The name of the place of the caret for screen readers: the equation, a numerator, a denominator or an exponent.</summary>
+    [Browsable(false)]
+    public string CaretPlaceName => _document.Caret.Row.Owner switch
+    {
+        EquationFraction fraction when _document.Caret.Row == fraction.Numerator => Ui.EquationPlaceNumerator,
+        EquationFraction => Ui.EquationPlaceDenominator,
+        EquationPower => Ui.EquationPlaceExponent,
+        _ => Ui.EquationPlaceMain,
+    };
 
     /// <summary>True when the hint is drawn: the field is empty, whether it has the caret or not.</summary>
     [Browsable(false)]
@@ -1031,10 +1042,15 @@ public sealed class EquationEditor : Control, IThemed
     {
         public override AccessibleRole Role => AccessibleRole.Text;
 
+        // As on paper (1/2, e^(-t)), not the notation of the parser with its extra parentheses.
         public override string? Value
         {
-            get => owner.Text;
+            get => owner.Document.Root.PlainText();
             set => owner.Text = value ?? "";
         }
+
+        // Where the caret is (numerator, denominator, exponent), then the description of the field.
+        public override string Description =>
+            string.Format(CultureInfo.CurrentCulture, Ui.EquationCaretPlaceFormat, owner.CaretPlaceName, owner.AccessibleDescription ?? "").TrimEnd();
     }
 }

@@ -362,6 +362,11 @@ public static class Ui
     public const string EquationMenuCut = "Wytnij";
     public const string EquationMenuSelectAll = "Zaznacz wszystko";
     public const string EquationMenuClear = "Wyczyść";
+    public const string EquationPlaceMain = "równanie";
+    public const string EquationPlaceNumerator = "licznik";
+    public const string EquationPlaceDenominator = "mianownik";
+    public const string EquationPlaceExponent = "wykładnik";
+    public const string EquationCaretPlaceFormat = "Kursor: {0}. {1}";
     public const string ShortcutPaste = "Wklej";
     public const string ShortcutDuplicate = "Duplikuj";
     public const string ShortcutNextElement = "Zaznacz następny element (z Shift poprzedni)";

@@ -129,7 +129,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przybornik ma tylko ω, α, τ; z klawiatury nie da się wpisać ζ, β, λ, φ, σ, Ω ani sinh/cosh. Dodaj przycisk „α β …” z listą liter (ζ, β, γ, δ, λ, μ, φ, σ, ψ, Ω) i skróty tekstowe (`\zeta` + spacja → ζ, `omega` + spacja → ω), oraz przyciski sinh, cosh. Nazwy w `Ui.cs`, podpowiedzi z odpowiednikiem klawiaturowym.
   Gotowe, gdy: testy (lista wstawia literę, zamiana `\zeta␣`), test UiText.
 
-- [ ] **NAP-031** Czytnik ekranu czyta wzór po ludzku — M14
+- [x] **NAP-031** Czytnik ekranu czyta wzór po ludzku — M14
   Zrób: `EditorAccessible.Value` zwraca tekst parsera z nawiasami „(1)/(2)”. Zwracaj czytelny opis („x bis plus 4 x prim … jedna druga”) z `TextFormatter` albo prosty zapis „1/2”; nazwa miejsca z kursorem („licznik”, „mianownik”, „wykładnik”) w `AccessibleDescription`.
   Gotowe, gdy: test dostępności (wartość bez „)/(”, opis miejsca kursora).
 
