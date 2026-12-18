@@ -125,7 +125,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: wpisanie `(` nie dodaje `)`, a brak nawiasu daje błąd dopiero przy rozwiązaniu. Jak w edytorach: `(` wstawia parę z kursorem w środku, wpisanie `)` przed istniejącym nawiasem tylko go przeskakuje, Backspace za pustą parą usuwa obie.
   Gotowe, gdy: testy (pisanie `sin(3t)` daje dokładnie jedną parę; `(()` w tekście wklejonym nie jest poprawiane).
 
-- [ ] **NAP-030** Więcej liter greckich i funkcji w przyborniku — M14
+- [x] **NAP-030** Więcej liter greckich i funkcji w przyborniku — M14
   Zrób: przybornik ma tylko ω, α, τ; z klawiatury nie da się wpisać ζ, β, λ, φ, σ, Ω ani sinh/cosh. Dodaj przycisk „α β …” z listą liter (ζ, β, γ, δ, λ, μ, φ, σ, ψ, Ω) i skróty tekstowe (`\zeta` + spacja → ζ, `omega` + spacja → ω), oraz przyciski sinh, cosh. Nazwy w `Ui.cs`, podpowiedzi z odpowiednikiem klawiaturowym.
   Gotowe, gdy: testy (lista wstawia literę, zamiana `\zeta␣`), test UiText.
 

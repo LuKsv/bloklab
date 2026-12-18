@@ -3,6 +3,7 @@ using System.Globalization;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
+using BlokLab.Editing.Equations;
 using BlokLab.Engine.Laplace.Equations;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Formulas;
@@ -46,7 +47,15 @@ public partial class LaplaceForm : SectionShell
         previewView.Visible = false;
         ApplyTheme();
         ActiveControl = equationEditor;
+        GreekMenu = BuildGreekMenu();
     }
+
+    /// <summary>The letters of the button „α β …”, in its list.</summary>
+    public static IReadOnlyList<char> MoreGreekLetters { get; } = ['ζ', 'β', 'γ', 'δ', 'λ', 'μ', 'φ', 'σ', 'ψ', 'Ω'];
+
+    /// <summary>The list of the button „α β …”: one item for each of <see cref="MoreGreekLetters"/>.</summary>
+    [Browsable(false)]
+    public ContextMenuStrip GreekMenu { get; }
 
     /// <summary>The examples of the menu „Przykłady”: the item and the task it puts into the window.</summary>
     [Browsable(false)]
@@ -72,6 +81,8 @@ public partial class LaplaceForm : SectionShell
         (expButton, "e^(▯)"),
         (sinButton, "sin(▯)"),
         (cosButton, "cos(▯)"),
+        (sinhButton, "sinh(▯)"),
+        (coshButton, "cosh(▯)"),
         (parenthesesButton, "(▯)"),
         (stepButton, "1(t)"),
         (firstButton, _unknown + "'"),
@@ -238,6 +249,7 @@ public partial class LaplaceForm : SectionShell
         {
             Icon?.Dispose();
             toolTip.Dispose();
+            GreekMenu.Dispose();
         }
 
         base.Dispose(disposing);
@@ -310,6 +322,26 @@ public partial class LaplaceForm : SectionShell
             }
         }
     }
+
+    private ContextMenuStrip BuildGreekMenu()
+    {
+        var menu = new ContextMenuStrip();
+        foreach (char letter in MoreGreekLetters)
+        {
+            string name = GreekLetters.All.First(entry => entry.Letter == letter).Name;
+            var item = new ToolStripMenuItem(string.Format(CultureInfo.CurrentCulture, Ui.LaplaceToolGreekLetterFormat, letter, name)) { Tag = letter, AccessibleName = letter.ToString() };
+            item.Click += (_, _) =>
+            {
+                equationEditor.InsertTemplate(letter.ToString(), Slot);
+                equationEditor.Focus();
+            };
+            menu.Items.Add(item);
+        }
+
+        return menu;
+    }
+
+    private void greekButton_Click(object? sender, EventArgs e) => GreekMenu.Show(greekButton, new Point(0, greekButton.Height));
 
     private void toolButton_Click(object? sender, EventArgs e)
     {

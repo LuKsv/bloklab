@@ -306,6 +306,8 @@ public sealed class EquationDocument
                 Caret.Row.Insert(Caret.Index, new EquationSymbol(')'));
                 OnChanged();
                 break;
+            case ' ' when ReplaceGreekName():
+                break;
             case ')' when Next is EquationSymbol { Value: ')' } && Balanced(Caret.Row):
                 // The closing parenthesis is already there: it is stepped over.
                 Caret = Caret with { Index = Caret.Index + 1 };
@@ -324,6 +326,45 @@ public sealed class EquationDocument
         }
 
         _typing = true;
+    }
+
+    // \zeta or omega before the caret, typed with a space after it, becomes ζ or ω (the space is not typed).
+    private bool ReplaceGreekName()
+    {
+        (EquationRow row, int index) = Caret;
+        int start = index;
+        while (start > 0 && row.Items[start - 1] is EquationSymbol { Value: var c } && char.IsAsciiLetter(c))
+        {
+            start--;
+        }
+
+        if (start == index)
+        {
+            return false;
+        }
+
+        bool backslash = start > 0 && row.Items[start - 1] is EquationSymbol { Value: '\\' };
+        if (!backslash && start > 0 && row.Items[start - 1] is EquationSymbol { Value: '_' })
+        {
+            return false;
+        }
+
+        string name = string.Concat(row.Items.Skip(start).Take(index - start).Cast<EquationSymbol>().Select(symbol => symbol.Value));
+        if (GreekLetters.Find(name, backslash) is not { } letter)
+        {
+            return false;
+        }
+
+        int first = backslash ? start - 1 : start;
+        for (int i = first; i < index; i++)
+        {
+            row.RemoveAt(first);
+        }
+
+        row.Insert(first, new EquationSymbol(letter));
+        Caret = new EquationCaret(row, first + 1);
+        OnChanged();
+        return true;
     }
 
     private EquationNode? Next => Caret.Index < Caret.Row.Items.Count ? Caret.Row.Items[Caret.Index] : null;

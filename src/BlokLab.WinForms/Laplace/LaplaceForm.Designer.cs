@@ -42,6 +42,8 @@ namespace BlokLab.WinForms.Laplace
             expButton = new System.Windows.Forms.Button();
             sinButton = new System.Windows.Forms.Button();
             cosButton = new System.Windows.Forms.Button();
+            sinhButton = new System.Windows.Forms.Button();
+            coshButton = new System.Windows.Forms.Button();
             parenthesesButton = new System.Windows.Forms.Button();
             stepButton = new System.Windows.Forms.Button();
             firstButton = new System.Windows.Forms.Button();
@@ -51,6 +53,7 @@ namespace BlokLab.WinForms.Laplace
             omegaButton = new System.Windows.Forms.Button();
             alphaButton = new System.Windows.Forms.Button();
             tauButton = new System.Windows.Forms.Button();
+            greekButton = new System.Windows.Forms.Button();
             variablesLabel = new System.Windows.Forms.Label();
             equationLabel = new System.Windows.Forms.Label();
             equationEditor = new BlokLab.WinForms.Formulas.EquationEditor();
@@ -282,6 +285,8 @@ namespace BlokLab.WinForms.Laplace
             toolboxPanel.Controls.Add(expButton);
             toolboxPanel.Controls.Add(sinButton);
             toolboxPanel.Controls.Add(cosButton);
+            toolboxPanel.Controls.Add(sinhButton);
+            toolboxPanel.Controls.Add(coshButton);
             toolboxPanel.Controls.Add(parenthesesButton);
             toolboxPanel.Controls.Add(stepButton);
             toolboxPanel.Controls.Add(firstButton);
@@ -291,6 +296,7 @@ namespace BlokLab.WinForms.Laplace
             toolboxPanel.Controls.Add(omegaButton);
             toolboxPanel.Controls.Add(alphaButton);
             toolboxPanel.Controls.Add(tauButton);
+            toolboxPanel.Controls.Add(greekButton);
             toolboxPanel.Dock = System.Windows.Forms.DockStyle.Top;
             toolboxPanel.Name = "toolboxPanel";
             toolboxPanel.Padding = new System.Windows.Forms.Padding(0, 2, 0, 4);
@@ -367,6 +373,34 @@ namespace BlokLab.WinForms.Laplace
             cosButton.UseVisualStyleBackColor = true;
             cosButton.Click += toolButton_Click;
             //
+            // sinhButton
+            //
+            sinhButton.AccessibleDescription = Ui.LaplaceToolSinhHint;
+            sinhButton.AccessibleName = Ui.LaplaceToolSinh;
+            sinhButton.Font = new System.Drawing.Font("Segoe UI", 11F);
+            sinhButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            sinhButton.Name = "sinhButton";
+            sinhButton.Size = new System.Drawing.Size(56, 34);
+            sinhButton.TabIndex = 5;
+            sinhButton.Text = Ui.LaplaceToolSinh;
+            toolTip.SetToolTip(sinhButton, Ui.LaplaceToolSinhHint);
+            sinhButton.UseVisualStyleBackColor = true;
+            sinhButton.Click += toolButton_Click;
+            //
+            // coshButton
+            //
+            coshButton.AccessibleDescription = Ui.LaplaceToolCoshHint;
+            coshButton.AccessibleName = Ui.LaplaceToolCosh;
+            coshButton.Font = new System.Drawing.Font("Segoe UI", 11F);
+            coshButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            coshButton.Name = "coshButton";
+            coshButton.Size = new System.Drawing.Size(56, 34);
+            coshButton.TabIndex = 6;
+            coshButton.Text = Ui.LaplaceToolCosh;
+            toolTip.SetToolTip(coshButton, Ui.LaplaceToolCoshHint);
+            coshButton.UseVisualStyleBackColor = true;
+            coshButton.Click += toolButton_Click;
+            //
             // parenthesesButton
             //
             parenthesesButton.AccessibleDescription = Ui.LaplaceToolParenthesesHint;
@@ -375,7 +409,7 @@ namespace BlokLab.WinForms.Laplace
             parenthesesButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             parenthesesButton.Name = "parenthesesButton";
             parenthesesButton.Size = new System.Drawing.Size(50, 34);
-            parenthesesButton.TabIndex = 5;
+            parenthesesButton.TabIndex = 7;
             parenthesesButton.Text = Ui.LaplaceToolParentheses;
             toolTip.SetToolTip(parenthesesButton, Ui.LaplaceToolParenthesesHint);
             parenthesesButton.UseVisualStyleBackColor = true;
@@ -389,7 +423,7 @@ namespace BlokLab.WinForms.Laplace
             stepButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             stepButton.Name = "stepButton";
             stepButton.Size = new System.Drawing.Size(50, 34);
-            stepButton.TabIndex = 6;
+            stepButton.TabIndex = 8;
             stepButton.Text = Ui.LaplaceToolStep;
             toolTip.SetToolTip(stepButton, Ui.LaplaceToolStepHint);
             stepButton.UseVisualStyleBackColor = true;
@@ -403,7 +437,7 @@ namespace BlokLab.WinForms.Laplace
             firstButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             firstButton.Name = "firstButton";
             firstButton.Size = new System.Drawing.Size(50, 34);
-            firstButton.TabIndex = 7;
+            firstButton.TabIndex = 9;
             firstButton.Text = Ui.LaplaceToolFirst;
             toolTip.SetToolTip(firstButton, Ui.LaplaceToolFirstHint);
             firstButton.UseVisualStyleBackColor = true;
@@ -417,7 +451,7 @@ namespace BlokLab.WinForms.Laplace
             secondButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             secondButton.Name = "secondButton";
             secondButton.Size = new System.Drawing.Size(50, 34);
-            secondButton.TabIndex = 8;
+            secondButton.TabIndex = 10;
             secondButton.Text = Ui.LaplaceToolSecond;
             toolTip.SetToolTip(secondButton, Ui.LaplaceToolSecondHint);
             secondButton.UseVisualStyleBackColor = true;
@@ -431,7 +465,7 @@ namespace BlokLab.WinForms.Laplace
             thirdButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             thirdButton.Name = "thirdButton";
             thirdButton.Size = new System.Drawing.Size(50, 34);
-            thirdButton.TabIndex = 9;
+            thirdButton.TabIndex = 11;
             thirdButton.Text = Ui.LaplaceToolThird;
             toolTip.SetToolTip(thirdButton, Ui.LaplaceToolThirdHint);
             thirdButton.UseVisualStyleBackColor = true;
@@ -445,7 +479,7 @@ namespace BlokLab.WinForms.Laplace
             functionButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             functionButton.Name = "functionButton";
             functionButton.Size = new System.Drawing.Size(50, 34);
-            functionButton.TabIndex = 10;
+            functionButton.TabIndex = 12;
             functionButton.Text = Ui.LaplaceToolFunction;
             toolTip.SetToolTip(functionButton, Ui.LaplaceToolFunctionHint);
             functionButton.UseVisualStyleBackColor = true;
@@ -459,7 +493,7 @@ namespace BlokLab.WinForms.Laplace
             omegaButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             omegaButton.Name = "omegaButton";
             omegaButton.Size = new System.Drawing.Size(50, 34);
-            omegaButton.TabIndex = 11;
+            omegaButton.TabIndex = 13;
             omegaButton.Text = Ui.LaplaceToolOmega;
             toolTip.SetToolTip(omegaButton, Ui.LaplaceToolGreekHint);
             omegaButton.UseVisualStyleBackColor = true;
@@ -473,7 +507,7 @@ namespace BlokLab.WinForms.Laplace
             alphaButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             alphaButton.Name = "alphaButton";
             alphaButton.Size = new System.Drawing.Size(50, 34);
-            alphaButton.TabIndex = 12;
+            alphaButton.TabIndex = 14;
             alphaButton.Text = Ui.LaplaceToolAlpha;
             toolTip.SetToolTip(alphaButton, Ui.LaplaceToolGreekHint);
             alphaButton.UseVisualStyleBackColor = true;
@@ -487,11 +521,25 @@ namespace BlokLab.WinForms.Laplace
             tauButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
             tauButton.Name = "tauButton";
             tauButton.Size = new System.Drawing.Size(50, 34);
-            tauButton.TabIndex = 13;
+            tauButton.TabIndex = 15;
             tauButton.Text = Ui.LaplaceToolTau;
             toolTip.SetToolTip(tauButton, Ui.LaplaceToolGreekHint);
             tauButton.UseVisualStyleBackColor = true;
             tauButton.Click += toolButton_Click;
+            //
+            // greekButton
+            //
+            greekButton.AccessibleDescription = Ui.LaplaceToolGreekMoreHint;
+            greekButton.AccessibleName = Ui.LaplaceToolGreekMore;
+            greekButton.Font = new System.Drawing.Font("Segoe UI", 11F);
+            greekButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            greekButton.Name = "greekButton";
+            greekButton.Size = new System.Drawing.Size(70, 34);
+            greekButton.TabIndex = 16;
+            greekButton.Text = Ui.LaplaceToolGreekMore;
+            toolTip.SetToolTip(greekButton, Ui.LaplaceToolGreekMoreHint);
+            greekButton.UseVisualStyleBackColor = true;
+            greekButton.Click += greekButton_Click;
             //
             // equationEditor
             //
@@ -700,6 +748,8 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.Button expButton;
         private System.Windows.Forms.Button sinButton;
         private System.Windows.Forms.Button cosButton;
+        private System.Windows.Forms.Button sinhButton;
+        private System.Windows.Forms.Button coshButton;
         private System.Windows.Forms.Button parenthesesButton;
         private System.Windows.Forms.Button stepButton;
         private System.Windows.Forms.Button firstButton;
@@ -709,6 +759,7 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.Button omegaButton;
         private System.Windows.Forms.Button alphaButton;
         private System.Windows.Forms.Button tauButton;
+        private System.Windows.Forms.Button greekButton;
         private System.Windows.Forms.Label variablesLabel;
         private System.Windows.Forms.Label equationLabel;
         private BlokLab.WinForms.Formulas.EquationEditor equationEditor;

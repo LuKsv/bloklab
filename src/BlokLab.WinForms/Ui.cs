@@ -71,6 +71,10 @@ public static class Ui
     public const string LaplaceToolSinHint = "Sinus: sin(ωt).";
     public const string LaplaceToolCos = "cos";
     public const string LaplaceToolCosHint = "Cosinus: cos(ωt).";
+    public const string LaplaceToolSinh = "sinh";
+    public const string LaplaceToolSinhHint = "Sinus hiperboliczny: sinh(at). Z klawiatury: sinh(.";
+    public const string LaplaceToolCosh = "cosh";
+    public const string LaplaceToolCoshHint = "Cosinus hiperboliczny: cosh(at). Z klawiatury: cosh(.";
     public const string LaplaceToolParentheses = "( )";
     public const string LaplaceToolParenthesesHint = "Nawias; zaznaczony tekst trafia do środka.";
     public const string LaplaceToolStep = "1(t)";
@@ -87,6 +91,9 @@ public static class Ui
     public const string LaplaceToolAlpha = "α";
     public const string LaplaceToolTau = "τ";
     public const string LaplaceToolGreekHint = "Grecka litera jako parametr (stała).";
+    public const string LaplaceToolGreekMore = "α β …";
+    public const string LaplaceToolGreekMoreHint = "Inne litery greckie: ζ, β, γ, δ, λ, μ, φ, σ, ψ, Ω. Z klawiatury: ukośnik, nazwa i spacja, np. \\zeta → ζ, albo sama nazwa: omega → ω.";
+    public const string LaplaceToolGreekLetterFormat = "{0}   (\\{1} i spacja)";
     public const string LaplacePreviewLabel = "Podgląd (tak program rozumie równanie)";
     public const string LaplaceVariablesFormat = "Niewiadoma: {0}(t). Parametry (stałe): {1}.";
     public const string LaplaceVariablesNoParametersFormat = "Niewiadoma: {0}(t). Bez parametrów: same liczby.";
