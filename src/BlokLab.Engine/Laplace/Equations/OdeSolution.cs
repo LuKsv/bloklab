@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
 using BlokLab.Engine.Solutions;
 
 namespace BlokLab.Engine.Laplace.Equations;
@@ -13,4 +14,27 @@ public sealed record OdeSolution(Solution Solution, RationalFunction Transform, 
 {
     /// <summary>The parts that start later, <c>g(t − τ)·1(t − τ)</c>, by growing τ; empty without delayed steps and impulses.</summary>
     public ImmutableArray<ShiftedPart> Shifted { get; init; } = [];
+
+    /// <summary>
+    /// The same solution whose step „Dane” shows the equation as typed (<paramref name="typed"/>) and then, when it looks
+    /// different, the equation put in order on a line of its own („po uporządkowaniu”); without <paramref name="typed"/> it is unchanged.
+    /// </summary>
+    public OdeSolution WithTypedEquation(MathNode? typed)
+    {
+        if (typed is null || Solution.Steps.IsEmpty || Solution.Steps[0] is not { RuleId: "dane", Formulas: [var ordered, .. var rest] } given)
+        {
+            return this;
+        }
+
+        List<MathNode> formulas = [typed];
+        if (TextFormatter.Format(typed) != TextFormatter.Format(ordered))
+        {
+            formulas.Add(MathNode.RowOf(new MathNode.Text("po uporządkowaniu: "), ordered));
+        }
+
+        formulas.AddRange(rest);
+        var step = new SolutionStep(given.Number, given.Title, given.RuleId, given.Body, formulas, given.Snapshot, given.Highlights, given.Legend);
+        var solution = new Solution(Solution.Title, Solution.Method, Solution.Steps.SetItem(0, step), Solution.Result, Solution.Warnings, Solution.VerifiedBy);
+        return this with { Solution = solution };
+    }
 }

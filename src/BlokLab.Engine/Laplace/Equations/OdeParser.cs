@@ -74,7 +74,7 @@ public static class OdeParser
                 }
             }
 
-            task = new OdeTask(equation, conditions.ToImmutable());
+            task = new OdeTask(equation, conditions.ToImmutable()) { Typed = TypedEquation.Show(segments[equationIndex]) };
             error = null;
             return true;
         }

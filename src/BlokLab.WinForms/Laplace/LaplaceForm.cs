@@ -339,6 +339,8 @@ public partial class LaplaceForm : SectionShell
             return false;
         }
 
+        solution = solution.WithTypedEquation(task.Typed);
+
         HideProblem();
         LastSolution = solution;
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };

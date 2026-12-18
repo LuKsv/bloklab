@@ -179,7 +179,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: na końcu rozwiązania jest „7. Wynik” w ramce, a pod „8. Sprawdzenie” jeszcze raz karta „Wynik” z tym samym wzorem. Zostaw jedno: wynik w ramce w kroku 7 i przypięty pasek wyniku u góry panelu (z kopiowaniem), bez drugiej karty na dole.
   Gotowe, gdy: test (wzór wyniku występuje raz w treści i raz w pasku u góry).
 
-- [ ] **NAP-043** „Dane” w zapisie użytkownika — M14
+- [x] **NAP-043** „Dane” w zapisie użytkownika — M14
   Zrób: krok „Dane” pokazuje równanie już przekształcone: `1(t)` zamienione na 1, `½(z′ + z)` rozpisane na ½z′ + ½z. Pokaż najpierw równanie tak, jak je wpisano (z 1(t), z nawiasem), a przekształcenie jako osobną linię „po uporządkowaniu”.
   Gotowe, gdy: testy (oba przykłady z dowodu); wzorce tekstów zatwierdzone.
 
