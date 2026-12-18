@@ -101,7 +101,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: wpisane spacje obok `+`, `=` dodają drugi odstęp, więc „x″  +  4x′” jest rozstrzelone, a kilka spacji daje dziurę. Przy rysowaniu pomiń szerokość spacji sąsiadującej z operatorem i łącz kolejne spacje w jedną; tekst dla parsera bez zmian.
   Gotowe, gdy: test układu (szerokość „x + 1” wpisanego ze spacjami = bez spacji; `K 1(t)` dalej ma odstęp).
 
-- [ ] **NAP-024** Primy jak w druku: x″ i x‴ zamiast dwóch osobnych kresek — M14
+- [x] **NAP-024** Primy jak w druku: x″ i x‴ zamiast dwóch osobnych kresek — M14
   Zrób: dwa i trzy apostrofy rysują się jako dwa/trzy osobne znaki ′ z odstępem. Rysuj ″ i ‴ (jeden znak, ściśle przy literze); w podglądzie i w rozwiązaniu (`MathView`) primy mają stać tuż przy literze, nie jak odległy wykładnik.
   Gotowe, gdy: testy układu (szerokość x″ < szerokość x′′ z dwóch znaków); migawka podglądu zatwierdzona.
 

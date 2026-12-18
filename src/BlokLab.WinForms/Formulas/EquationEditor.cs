@@ -678,16 +678,47 @@ public sealed class EquationEditor : Control, IThemed
             '+' => ("+", unary ? 0 : 0.22F, unary ? 0.05F : 0.22F),
             '=' => ("=", 0.28F, 0.28F),
             '*' => ("·", 0.1F, 0.1F),
-            '\'' => ("′", 0, 0.02F),
+            '\'' => (Primes(row, index), 0, 0.02F),
             ',' or ';' => (c.ToString(), 0, 0.4F),
             ' ' => ("", 0, collapsed ? 0 : 0.18F),
             _ => (c.ToString(), 0, 0),
         };
+        if (c == '\'' && text.Length == 0)
+        {
+            // The second and third prime of ″ and ‴ are drawn by the first one.
+            after = 0;
+        }
+
         bool italic = char.IsLetter(c) && !upright && c is not ('e' or 'π');
         Font font = FontOf(size, italic);
         float width = TextRenderer.MeasureText(text, font, Size.Empty, TextFormatFlags.NoPadding).Width;
         float ascent = font.FontFamily.GetCellAscent(font.Style) * font.Size / font.FontFamily.GetEmHeight(font.Style);
         return new GlyphBox(text, font, width, size * before, size * after, ascent, size);
+    }
+
+    // Two or three apostrophes in a row are drawn as one mark, ″ or ‴, close to the letter; the rest of the run takes no room.
+    private static string Primes(EquationRow row, int index)
+    {
+        static bool Prime(EquationNode node) => node is EquationSymbol { Value: '\'' };
+        int start = index;
+        while (start > 0 && Prime(row.Items[start - 1]))
+        {
+            start--;
+        }
+
+        int end = index;
+        while (end + 1 < row.Items.Count && Prime(row.Items[end + 1]))
+        {
+            end++;
+        }
+
+        int length = end - start + 1;
+        if (length > 3)
+        {
+            return "′";
+        }
+
+        return index != start ? "" : length switch { 1 => "′", 2 => "″", _ => "‴" };
     }
 
     // Letters of sin, cos, sinh, cosh and exp stand upright, like on paper.

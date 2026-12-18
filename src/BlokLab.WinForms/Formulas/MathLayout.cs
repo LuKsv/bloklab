@@ -97,6 +97,7 @@ public sealed class MathLayout(IMathFont font)
         "mo" => Operator(e.Value, OperatorForm.Infix, style),
         "mfrac" => Fraction(Child(e, 0), Child(e, 1), style),
         "msub" => Scripts(Child(e, 0), Child(e, 1), null, style),
+        "msup" when Child(e, 1) is { Name.LocalName: "mo", Value: "′" or "″" or "‴" } prime => Primed(Child(e, 0), prime.Value, style),
         "msup" => Scripts(Child(e, 0), null, Child(e, 1), style),
         "msubsup" => Scripts(Child(e, 0), Child(e, 1), Child(e, 2), style),
         "msqrt" => Radical(Row(e.Elements(), style), null, style),
@@ -170,6 +171,17 @@ public sealed class MathLayout(IMathFont font)
     }
 
     // A lone operator as a script (the + of 0⁺) has no spaces around it.
+    // x′, x″, x‴ as in print: the prime glyph already stands high, so it keeps the size of the letter and follows it closely.
+    private MathBox Primed(XElement baseElement, string marks, Style style)
+    {
+        MathBox body = Element(baseElement, style);
+        MathBox prime = Text(marks, style);
+        var items = ImmutableArray.CreateBuilder<MathPrimitive>();
+        items.AddRange(body.Items);
+        items.AddRange(prime.ItemsAt(body.Width, 0));
+        return new MathBox(body.Width + prime.Width, Math.Max(body.Ascent, prime.Ascent), Math.Max(body.Descent, prime.Descent), items.ToImmutable());
+    }
+
     private MathBox ScriptElement(XElement e, Style style) => e.Name.LocalName == "mo" ? Text(e.Value, style) : Element(e, style);
 
     private static XElement Child(XElement e, int index) => e.Elements().ElementAt(index);
