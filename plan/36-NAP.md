@@ -151,7 +151,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: lewy panel ma stałą szerokość ~480 px także w oknie 1920 px; rozwiązanie w małym oknie jest ściśnięte. Rozdzielacz do przeciągania (min. 360 px po obu stronach), proporcja, rozmiar i położenie okna Laplace’a zapisane w ustawieniach (jak okno schematów).
   Gotowe, gdy: testy (zapis i odczyt ustawień, minimalne szerokości).
 
-- [ ] **NAP-036** Przycisk „Rozwiąż” nieaktywny przy pustym albo błędnym równaniu — M14
+- [x] **NAP-036** Przycisk „Rozwiąż” nieaktywny przy pustym albo błędnym równaniu — M14
   Zrób: „Rozwiąż (Enter)” i pozycja menu są aktywne przy pustym polu i przy błędzie; klik daje tylko komunikat. Wyszarz je, gdy pole jest puste, ma puste miejsca albo błąd parsera (z podpowiedzią dlaczego).
   Gotowe, gdy: test (stan przycisku dla pustego, błędnego, poprawnego).
 

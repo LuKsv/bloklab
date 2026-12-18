@@ -57,6 +57,10 @@ public static class Ui
     public const string LaplaceAboutText = "Dział „Transformata Laplace’a”: wpisujesz równanie różniczkowe liniowe o stałych współczynnikach (dowolnego rzędu) i warunki początkowe, a program rozwiązuje je krok po kroku jak na zajęciach: rozpisuje transformatę każdego elementu, wyznacza X(s), rozkłada na ułamki proste, odwraca z tablicy i sprawdza wynik. Niewiadomą funkcję oznaczasz pochodną (x′) albo zapisem x(t); każda inna litera (A, R, L, ω) jest stałym parametrem i zostaje w wyniku.";
     public const string LaplaceSolve = "Rozwiąż";
     public const string LaplaceSolveButton = "Rozwiąż (Enter)";
+    public const string LaplaceSolveReady = "Rozwiązuje równanie krok po kroku (Enter).";
+    public const string LaplaceSolveWhyEmpty = "Najpierw wpisz równanie.";
+    public const string LaplaceSolveWhyPlace = "Najpierw uzupełnij puste miejsca w równaniu.";
+    public const string LaplaceSolveWhyError = "Najpierw popraw równanie: opis błędu jest pod podglądem.";
     public const string LaplaceEquationLabel = "Równanie różniczkowe";
     public const string LaplaceEquationPlaceholder = "np. x'' + 4x' + 13x = 0   albo   L i' + R i = E";
     public const string LaplaceSyntaxHint = "/ robi ułamek z kreską, ^ wykładnik; +, −, =, przecinek i spacja na końcu mianownika lub wykładnika wychodzą z niego (w nawiasie zostają w środku), strzałki i kliknięcie przenoszą między licznikiem a mianownikiem. Niewiadoma ma pochodną (x′) albo (t); inne litery (A, R, ω) to stałe. Warunki: po przecinku, np. x(0) = 1.";

@@ -59,6 +59,7 @@ public partial class LaplaceForm : SectionShell
         ApplyTheme();
         ActiveControl = equationEditor;
         GreekMenu = BuildGreekMenu();
+        UpdateSolveState();
     }
 
     /// <summary>The letters of the button „α β …”, in its list.</summary>
@@ -369,6 +370,34 @@ public partial class LaplaceForm : SectionShell
     // The preview and the fields of the conditions follow the equation as it is typed.
     private void equationEditor_TextChanged(object? sender, EventArgs e)
     {
+        ShowEquationState();
+        UpdateSolveState();
+    }
+
+    /// <summary>True when „Rozwiąż” can be pressed: the equation is typed, has no empty places and is read without a mistake.</summary>
+    [Browsable(false)]
+    public bool CanSolve => solveActionButton.Enabled;
+
+    /// <summary>Why „Rozwiąż” is grey, or what it does when it is not (its hint).</summary>
+    [Browsable(false)]
+    public string SolveHint => solveMenuItem.ToolTipText ?? "";
+
+    // The button, the menu item and the toolbar follow the equation: grey with the reason in the hint.
+    private void UpdateSolveState()
+    {
+        string? why = string.IsNullOrWhiteSpace(equationEditor.Text) ? Ui.LaplaceSolveWhyEmpty
+            : equationEditor.Document.HasEmptyPlace ? Ui.LaplaceSolveWhyPlace
+            : _task is null ? Ui.LaplaceSolveWhyError
+            : null;
+        string hint = why ?? Ui.LaplaceSolveReady;
+        solveActionButton.Enabled = solveMenuItem.Enabled = solveButton.Enabled = why is null;
+        solveMenuItem.ToolTipText = solveButton.ToolTipText = hint;
+        toolTip.SetToolTip(solveActionButton, hint);
+        solveActionButton.AccessibleDescription = hint;
+    }
+
+    private void ShowEquationState()
+    {
         if (string.IsNullOrWhiteSpace(equationEditor.Text))
         {
             _task = null;
@@ -383,6 +412,7 @@ public partial class LaplaceForm : SectionShell
 
         if (equationEditor.Document.HasEmptyPlace)
         {
+            _task = null;
             previewView.Visible = false;
             variablesLabel.Visible = false;
             ShowProblem(Ui.LaplaceEmptyPlace);
@@ -397,6 +427,7 @@ public partial class LaplaceForm : SectionShell
         }
         else
         {
+            _task = null;
             ShowProblem(error.Message, error.Position);
         }
     }
