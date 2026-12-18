@@ -59,7 +59,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: `x' + x == 0` daje „Po lewej stronie „=” czegoś brakuje”, co myli. Rozpoznaj „==” („Wpisz jeden znak =”), `x(t)'` („Zapisz pochodną jako x'(t) albo x'”), `x'(0)` w środku równania („Warunek początkowy oddziel przecinkiem od równania”), `1e5` („Zapis 1e5 nie jest obsługiwany: wpisz 100000”), samo `e` („e to liczba niewymierna, jak π…”).
   Gotowe, gdy: test na każdy przypadek z dokładnym tekstem i pozycją.
 
-- [ ] **NAP-014** Operator d/dt przed funkcją — M14
+- [x] **NAP-014** Operator d/dt przed funkcją — M14
   Zrób: `d/dt x + x = 0` (w edytorze ułamek d nad dt) daje komunikat o dzieleniu. Rozpoznaj `d/dt x`, `d/dt(x)` i `d²/dt² x` jako pochodną (także z drzewa ułamka edytora) albo daj komunikat z podpowiedzią „Zapisz dx/dt albo x'”.
   Gotowe, gdy: testy parsera i edytora (wpisanie d/dt x rozwiązuje się jak x').
 

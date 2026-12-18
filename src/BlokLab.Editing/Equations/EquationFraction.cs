@@ -22,7 +22,7 @@ public sealed partial class EquationFraction : EquationNode
     /// <inheritdoc/>
     public override IReadOnlyList<EquationRow> Rows => [Numerator, Denominator];
 
-    /// <summary>Writes <c>(a)/(b)</c>; a derivative in the Leibniz notation stays <c>dx/dt</c>, <c>d^(2)x/dt^(2)</c>.</summary>
+    /// <summary>Writes <c>(a)/(b)</c>; a derivative in the Leibniz notation stays <c>dx/dt</c>, <c>d^(2)x/dt^(2)</c>, <c>d/dt</c>.</summary>
     public override void WriteText(StringBuilder text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -41,7 +41,7 @@ public sealed partial class EquationFraction : EquationNode
         text.Append('(').Append(top).Append(")/(").Append(bottom).Append(')');
     }
 
-    [GeneratedRegex(@"^d(\^\(\d+\)|\^\d+|\d+)?\p{L}$")]
+    [GeneratedRegex(@"^d(\^\(\d+\)|\^\d+|\d+)?\p{L}?$")]
     private static partial Regex LeibnizTop();
 
     [GeneratedRegex(@"^dt(\^\(\d+\)|\^\d+|\d+)?$")]

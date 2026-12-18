@@ -1,3 +1,4 @@
+using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
 using BlokLab.Engine.Laplace.Equations;
 
@@ -123,5 +124,39 @@ public class OdeParserTests
         Assert.StartsWith("Program rozwiązuje równania do rzędu 8", error.Message, StringComparison.Ordinal);
         Assert.Contains("primów", error.Message, StringComparison.Ordinal);
         Assert.Equal(position, error.Position);
+    }
+
+    [Theory]
+    [InlineData("d/dt x + x = 0, x(0) = 1", "x' + x = 0, x(0) = 1")]
+    [InlineData("d/dt(x) + x = 0, x(0) = 1", "x' + x = 0, x(0) = 1")]
+    [InlineData("d/dt x(t) + x = 0, x(0) = 1", "x' + x = 0, x(0) = 1")]
+    [InlineData("d^2/dt^2 x + x = 0, x(0) = 1", "x'' + x = 0, x(0) = 1")]
+    [InlineData("d2/dt2 x + 4 d/dt x + 4x = 1", "x'' + 4x' + 4x = 1")]
+    [InlineData("(d)/(dt) x + x = 0, x(0) = 1", "x' + x = 0, x(0) = 1")]
+    [InlineData("(d)/dt x + x = 0, x(0) = 1", "x' + x = 0, x(0) = 1")]
+    [InlineData("(d^(2))/(dt^(2)) y + y = 0, y(0) = 1", "y'' + y = 0, y(0) = 1")]
+    [InlineData("(dx)/(dt) + x = 0, x(0) = 1", "x' + x = 0, x(0) = 1")]
+    public void TheOperatorDdt_BeforeTheFunction_IsTheDerivative(string text, string same)
+    {
+        Assert.True(OdeParser.TryParse(text, out OdeTask? a, out ParseError? e1), e1?.Message);
+        Assert.True(OdeParser.TryParse(same, out OdeTask? b, out ParseError? e2), e2?.Message);
+
+        Assert.Equal(b.Equation.Order, a.Equation.Order);
+        Assert.Equal(b.Equation.Unknown, a.Equation.Unknown);
+        Assert.Equal(DerivativeNotation.Leibniz, a.Equation.Notation);
+        Assert.True(OdeSolver.TrySolve(a.Equation, a.ConditionsOrZero(), out OdeSolution? first, out string? m1), m1);
+        Assert.True(OdeSolver.TrySolve(b.Equation, b.ConditionsOrZero(), out OdeSolution? second, out string? m2), m2);
+        Assert.Equal(TextFormatter.Format(second.Solution.Result), TextFormatter.Format(first.Solution.Result));
+    }
+
+    [Theory]
+    [InlineData("d/dt + x = 0")]
+    [InlineData("x' + d/dt = 0")]
+    [InlineData("x' + d/dt 2 = 0")]
+    public void TheOperatorDdt_WithoutAFunction_AsksForOne(string text)
+    {
+        Assert.False(OdeParser.TryParse(text, out _, out ParseError? error));
+
+        Assert.Equal("Po d/dt wpisz niewiadomą funkcję, np. d/dt x, albo zapisz pochodną jako dx/dt lub x'.", error.Message);
     }
 }

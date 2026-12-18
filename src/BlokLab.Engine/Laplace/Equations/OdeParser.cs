@@ -163,6 +163,8 @@ public static class OdeParser
             bool marked = token switch
             {
                 { Kind: TaskTokenKind.Derivative, Name.Length: > 0 } => true,
+                { Kind: TaskTokenKind.Name } when i > 0 && (tokens[i - 1] is { Kind: TaskTokenKind.Derivative, Name.Length: 0 }
+                    || (i > 1 && tokens[i - 1].Kind == TaskTokenKind.LeftParenthesis && tokens[i - 2] is { Kind: TaskTokenKind.Derivative, Name.Length: 0 })) => true,
                 { Kind: TaskTokenKind.Name } => (i + 1 < tokens.Count && tokens[i + 1].Kind == TaskTokenKind.Prime)
                     || (i + 3 < tokens.Count && tokens[i + 1].Kind == TaskTokenKind.LeftParenthesis && tokens[i + 2] is { Kind: TaskTokenKind.Variable, Name: "t" } && tokens[i + 3].Kind == TaskTokenKind.RightParenthesis),
                 _ => false,
@@ -572,7 +574,7 @@ public static class OdeParser
                     state.Leibniz = true;
                     return Unknown(token, token.Name, token.Order, primesAllowed: false);
                 case TaskTokenKind.Derivative:
-                    throw new SyntaxException(token.Position, "Zapisz pochodną razem z nazwą funkcji, np. dx/dt albo d2x/dt2.");
+                    return Operator(token);
                 case TaskTokenKind.LeftParenthesis:
                     _index++;
                     Form inner = ParseSum();
@@ -596,6 +598,28 @@ public static class OdeParser
                 default:
                     throw Unexpected(token);
             }
+        }
+
+        // d/dt x, d/dt(x), d^2/dt^2 x: the operator before the unknown, the same as dx/dt.
+        private Form Operator(TaskToken token)
+        {
+            const string Hint = "Po d/dt wpisz niewiadomą funkcję, np. d/dt x, albo zapisz pochodną jako dx/dt lub x'.";
+            bool parenthesis = Peek(1) is { Kind: TaskTokenKind.LeftParenthesis } && Peek(2) is { Kind: TaskTokenKind.Name };
+            TaskToken? name = parenthesis ? Peek(2) : Peek(1);
+            if (name is not { Kind: TaskTokenKind.Name } || name.Name != state.Unknown)
+            {
+                throw new SyntaxException(token.Position, Hint);
+            }
+
+            _index += parenthesis ? 2 : 1;
+            state.Leibniz = true;
+            Form form = Unknown(token, name.Name, token.Order, primesAllowed: false);
+            if (parenthesis)
+            {
+                ExpectRight();
+            }
+
+            return form;
         }
 
         // A constant such as A, R_1, ω.

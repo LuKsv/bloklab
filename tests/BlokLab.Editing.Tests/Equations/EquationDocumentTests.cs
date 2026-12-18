@@ -68,6 +68,22 @@ public sealed class EquationDocumentTests
     }
 
     [Fact]
+    public void AFractionOfDOverDt_IsWrittenAsTheOperator()
+    {
+        var document = new EquationDocument();
+        document.InsertFraction();
+        document.Type('d');
+        document.MoveDown();
+        document.Type('d');
+        document.Type('t');
+        document.MoveRight();
+        document.Type(' ');
+        document.Type('x');
+
+        Assert.Equal("d/dt x", document.ToText());
+    }
+
+    [Fact]
     public void Caret_RaisesTheExponent_UntilTheArrowRight()
     {
         EquationDocument document = Typed("e^-2t");

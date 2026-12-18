@@ -194,6 +194,27 @@ public class LaplaceFormTests
     }
 
     [Fact]
+    public void TheFractionDOverDt_BeforeTheFunction_SolvesLikeAPrime()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationText = "";
+        form.UseTool(form.Tools.Single(tool => tool.Button.Text == Ui.LaplaceToolFraction).Button);
+        form.EquationBox.Document.Type('d');
+        form.EquationBox.Document.MoveDown();
+        form.EquationBox.Document.Type('d');
+        form.EquationBox.Document.Type('t');
+        form.EquationBox.Document.MoveRight();
+        foreach (char c in " x + x = 0, x(0) = 1")
+        {
+            form.EquationBox.Document.Type(c);
+        }
+
+        Assert.Equal("d/dt x + x = 0, x(0) = 1", form.EquationText);
+        Assert.True(form.Solve(), form.Problem);
+        Assert.Contains(form.SolutionTexts, text => text == "x(t) = e^(-t)");
+    }
+
+    [Fact]
     public void TheExponentialButton_RaisesTheExponent()
     {
         using LaplaceForm form = new(Theme.Light);

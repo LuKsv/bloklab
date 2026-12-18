@@ -75,6 +75,14 @@ public static class TaskTokenizer
                 result.Add(new TaskToken(TaskTokenKind.Caret, i, "**"));
                 i += 2;
             }
+            else if (c == '(' && TryReadWrittenFraction(text, ref i, result, out ParseError? fractionError) is var read && (read || fractionError is not null))
+            {
+                if (!read)
+                {
+                    error = fractionError!;
+                    return false;
+                }
+            }
             else if (SingleCharacterKind(c) is TaskTokenKind kind)
             {
                 result.Add(new TaskToken(kind, i, c.ToString()));
@@ -327,6 +335,84 @@ public static class TaskTokenizer
         }
 
         return false;
+    }
+
+    // The editor's fraction around a Leibniz derivative: (d)/(dt), (d)/dt, (d^(2))/(dt^(2)), (dx)/(dt). Returns false (error null) otherwise.
+    private static bool TryReadWrittenFraction(string text, ref int i, List<TaskToken> tokens, out ParseError? error)
+    {
+        error = null;
+        int close = Closing(text, i);
+        if (i + 1 >= text.Length || text[i + 1] != 'd' || close < 0 || close + 1 >= text.Length || text[close + 1] != '/')
+        {
+            return false;
+        }
+
+        string top = text[(i + 1)..close];
+        int k = close + 2;
+        string bottom;
+        if (k < text.Length && text[k] == '(')
+        {
+            int end = Closing(text, k);
+            if (end < 0)
+            {
+                return false;
+            }
+
+            bottom = text[(k + 1)..end];
+            k = end + 1;
+        }
+        else
+        {
+            int j = k;
+            if (j + 1 >= text.Length || text[j] != 'd' || text[j + 1] != 't')
+            {
+                return false;
+            }
+
+            j += 2;
+            ReadOrder(text, ref j);
+            bottom = text[k..j];
+            k = j;
+        }
+
+        string joined = top + "/" + bottom;
+        var single = new List<TaskToken>();
+        int at = 0;
+        if (!TryReadLeibniz(joined, ref at, single, out ParseError? inner))
+        {
+            if (inner is not null)
+            {
+                error = new ParseError(i, inner.Message);
+            }
+
+            return false;
+        }
+
+        if (at != joined.Length)
+        {
+            return false;
+        }
+
+        TaskToken derivative = single[0];
+        tokens.Add(derivative with { Position = i, Text = text[i..k] });
+        i = k;
+        return true;
+    }
+
+    // The index of the parenthesis closing the one at open; −1 when it is not closed.
+    private static int Closing(string text, int open)
+    {
+        int depth = 0;
+        for (int j = open; j < text.Length; j++)
+        {
+            depth += text[j] switch { '(' => 1, ')' => -1, _ => 0 };
+            if (depth == 0)
+            {
+                return j;
+            }
+        }
+
+        return -1;
     }
 
     // dx/dt, d2x/dt2, d^2x/dt^2, d/dt. Returns false (error null) when the text is not a Leibniz derivative at all.

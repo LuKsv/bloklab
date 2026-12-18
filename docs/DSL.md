@@ -129,6 +129,7 @@ Zadanie wpisuje się „jak na kartce”. Poniższa tabela jest źródłem prawd
 | `x'`, `x''`, `x'''` | pochodna 1., 2., 3. rzędu | x′, x″, x‴ |
 | `x^(4)`, `x(4)` jako rząd w nawiasie po ^ | pochodna 4. i wyższego rzędu | x⁽⁴⁾ |
 | `dx/dt`, `d2x/dt2`, `d^2x/dt^2` | pochodna wg zapisu Leibniza | dx/dt, d²x/dt² |
+| `d/dt x`, `d/dt(x)`, `d^2/dt^2 x`, `(d)/(dt) x` | operator d/dt przed funkcją: to samo co `dx/dt` | dx/dt, d²x/dt² |
 | `x'(0)`, `x'(0+)`, `x'(0-)` | warunek początkowy w 0 (bez znaku jak 0⁺) | x′(0⁺), x′(0⁻) |
 | `e^(-t)`, `e^-t`, `exp(-t)` | funkcja wykładnicza | e^(−t) |
 | `sin(2t)`, `sin 2t`, `cos(3t)`, `sinh t`, `cosh t` | funkcje z argumentem liniowym | sin 2t, cos 3t |
