@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using BlokLab.Editing.Equations;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Theming;
