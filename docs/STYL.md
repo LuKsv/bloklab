@@ -28,6 +28,7 @@
 4. **Wyłączenie X(s)** przed nawias: V(s)(s² + 4s + 4) = 2s + 12.
 5. **X(s) jako suma prostych części:**
    - licznik przepisany pod mianownik: (2s + 12)/(s + 2)² = (2(s + 2) + 8)/(s + 2)² = 2/(s+2) + 8/(s+2)²,
+   - kilka biegunów: najpierw postać ogólna z literami, X(s) = G/(s²(s + 4/3)) = A/s + B/s² + C/(s + 4/3) (biegun k-krotny daje k ułamków), potem każda stała metodą residuów z podstawieniem: B = s²X(s)|ₛ₌₀ = G/(s + 4/3)|ₛ₌₀ = 3G/4, A = d/ds[s²X(s)]|ₛ₌₀ = −G/(s + 4/3)²|ₛ₌₀ = −9G/16 (n-ta pochodna dzielona przez n!), C = (s + 4/3)X(s)|ₛ₌₋₄/₃ = 9G/16; na końcu rozkład z wartościami jako zwykłe ułamki: −9G/(16s) + 3G/(4s²) + 9G/(16(s + 4/3)). Litery pomijają nazwy parametrów zadania; licznik trójmianu to Ds + E (z porównania liczników),
    - bieguny zespolone: dopełnienie do kwadratu, (s + 4)/(s² + 4s + 13) = (s + 2)/((s + 2)² + 3²) + ⅔ · 3/((s + 2)² + 3²),
    - składniki, które wynikły z przekształceń (zadanie 4), zostają osobno: każdy odwracany niezależnie.
 6. **Transformata odwrotna każdej części:** z tablicy, gdy pasuje wprost (ℒ⁻¹[1/(s+2)] = e^(−2t), ℒ⁻¹[1/(s+2)²] = t·e^(−2t), przesunięcie w s: ℒ⁻¹[F(s − a)] = e^(at)f(t)), inaczej metodą residuów z §1.

@@ -511,4 +511,43 @@ public sealed class OdeSolverTests
         Assert.Equal("x", task.Equation.Unknown);
         Assert.Equal(["A", "B", "C"], task.Equation.Parameters);
     }
+
+    [Fact]
+    public void PartialFractions_AreWrittenWithLetters_AndEveryLetterByTheResidueFormula()
+    {
+        string text = SolutionTextWriter.Write(Solve("4/3 x' + x'' = G").Solution);
+
+        Assert.Contains("X(s) = G/(s²(s + 4/3)) = A/s + B/s² + C/(s + 4/3)", text, StringComparison.Ordinal);
+        Assert.Contains("B = (s²X(s))|ₛ₌₀ = (G/(s + 4/3))|ₛ₌₀ = 3G/4", text, StringComparison.Ordinal);
+        Assert.Contains("A = ((d/(ds))(s²X(s)))|ₛ₌₀ = ((d/(ds))(G/(s + 4/3)))|ₛ₌₀ = (−G/(s + 4/3)²)|ₛ₌₀ = −9G/16", text, StringComparison.Ordinal);
+        Assert.Contains("C = ((s + 4/3)X(s))|_(s=−4/3) = (G/s²)|_(s=−4/3) = 9G/16", text, StringComparison.Ordinal);
+        Assert.Contains("X(s) = −9G/(16s) + 3G/(4s²) + 9G/(16(s + 4/3))", text, StringComparison.Ordinal);
+        Assert.Contains("metodą residuów", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ATripleNumericPole_UsesTheSecondDerivativeOverTwoFactorial()
+    {
+        string text = SolutionTextWriter.Write(Solve("x''' + x'' = 1").Solution);
+
+        Assert.Contains("A/s + B/s² + C/s³ + D/(s + 1)", text, StringComparison.Ordinal);
+        Assert.Contains("A = (1/2!)((d²/(ds²))(s³X(s)))|ₛ₌₀", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheLetters_SkipTheNamesOfParameters()
+    {
+        string text = SolutionTextWriter.Write(Solve("x'' + 3x' + 2x = A").Solution);
+
+        Assert.Contains("= B/s + C/(s + 1) + D/(s + 2)", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AParameterInTheConstant_GoesUnderTheBar()
+    {
+        string text = SolutionTextWriter.Write(Solve("L i' + R i = E").Solution);
+
+        Assert.Contains("I(s) = E/(Ls(s + R/L)) = A/s + B/(s + R/L)", text, StringComparison.Ordinal);
+        Assert.Contains("I(s) = E/(Rs) − E/(R(s + R/L))", text, StringComparison.Ordinal);
+    }
 }

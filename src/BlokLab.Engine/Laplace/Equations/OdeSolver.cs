@@ -247,7 +247,6 @@ public static class OdeSolver
 
     private sealed class Context(LinearOde ode, IReadOnlyList<RationalFunction> conditions, IReadOnlyList<int> notGiven)
     {
-        private readonly Dictionary<ParamPolynomial, int> _poleIndexes = [];
 
         private MathNode X => new MathNode.Evaluated(ode.TransformSymbol, SDisplay.S);
 
@@ -600,33 +599,7 @@ public static class OdeSolver
             }
             else
             {
-                formulas.Add(MathNode.EquationOf(X, FractionsNode(fractions)));
-                body.AddText("Rozkładamy na ułamki proste.");
-                bool simple = false;
-                bool multiple = false;
-                foreach ((ParamFactor factor, int power) in factors.Where(f => !f.Factor.IsQuadratic))
-                {
-                    multiple |= power > 1;
-                    if (power == 1 && fractions.FirstOrDefault(f => f.Factor == factor) is { } term)
-                    {
-                        simple = true;
-                        MathNode covered = new MathNode.Evaluated(
-                            MathNode.ProductOf(Grouped(SDisplay.Linear(factor.Pole)), X),
-                            ParamValue.Signed(factor.Pole),
-                            SDisplay.S);
-                        formulas.Add(MathNode.EquationOf(Coefficient(term), covered, ParamValue.Signed(term.Numerator[0])));
-                    }
-                }
-
-                if (simple)
-                {
-                    body.AddText(" Współczynnik przy biegunie pojedynczym: mnożymy przez jego czynnik (skraca się w mianowniku) i podstawiamy biegun.");
-                }
-
-                if (multiple)
-                {
-                    body.AddText(" Przy biegunie wielokrotnym współczynniki wynikają z porównania liczników.");
-                }
+                Residues(numerator * constant.Inverse(), factors, fractions, formulas, body);
             }
 
             if (fractions.Any(t => t.Factor.IsQuadratic))
@@ -814,16 +787,158 @@ public static class OdeSolver
             return ParamValue.Of(new BigRational(lcm));
         }
 
-        private MathNode Coefficient(ParamFraction term)
+        // As on the classes: the form with letters (A/s + B/s² + C/(s + 4/3)), every letter by the residue formula with the
+        // substitution shown, then the sum with the values. Quadratic factors get (Ds + E) and are found by comparing numerators.
+        private void Residues(ParamPolynomial top, IReadOnlyList<(ParamFactor Factor, int Power)> factors, List<ParamFraction> fractions, List<MathNode> formulas, RichTextBuilder body)
         {
-            if (!_poleIndexes.TryGetValue(term.Factor.Base, out int index))
+            Queue<string> letters = new(Enumerable.Range('A', 26).Select(c => ((char)c).ToString()).Where(l => !ode.Parameters.Contains(l) && l != ode.TransformName && l != "X"));
+            var form = new List<MathNode.SumTerm>();
+            var computed = new List<MathNode>();
+            var poles = new List<(MathNode Pole, string Multiplicity)>();
+            var compared = new List<MathNode>();
+            foreach ((ParamFactor factor, int power) in factors)
             {
-                index = _poleIndexes.Count + 1;
-                _poleIndexes[term.Factor.Base] = index;
+                if (factor.IsQuadratic)
+                {
+                    for (int j = 1; j <= power; j++)
+                    {
+                        string d = letters.Dequeue();
+                        string e = letters.Dequeue();
+                        MathNode bottom = SDisplay.Polynomial(factor.Base);
+                        MathNode denominator = j == 1 ? bottom : new MathNode.Power(new MathNode.Group(bottom), new MathNode.Number(j));
+                        form.Add(MathNode.Plus(new MathNode.Fraction(MathNode.SumOf(MathNode.Plus(MathNode.ProductOf(new MathNode.Symbol(d), SDisplay.S)), MathNode.Plus(new MathNode.Symbol(e))), denominator)));
+                        ParamPolynomial found = fractions.FirstOrDefault(f => f.Factor == factor && f.Power == j)?.Numerator ?? ParamPolynomial.Zero;
+                        compared.Add(MathNode.EquationOf(new MathNode.Symbol(d), ParamValue.Signed(found[1])));
+                        compared.Add(MathNode.EquationOf(new MathNode.Symbol(e), ParamValue.Signed(found[0])));
+                    }
+
+                    continue;
+                }
+
+                RationalFunction pole = factor.Pole;
+                ParamPolynomial others = factors.Where(f => f.Factor != factor).Aggregate(ParamPolynomial.One, (product, f) => product * f.Factor.Base.Pow(f.Power));
+                ParamPolynomial derivativeOfOthers = others.Derivative();
+                poles.Add((MathNode.EquationOf(SDisplay.S, ParamValue.Signed(pole)), power == 1 ? "pojedynczy" : power == 2 ? "podwójny" : $"{power}-krotny"));
+                var lettersOfPole = new List<string>();
+                for (int j = 1; j <= power; j++)
+                {
+                    lettersOfPole.Add(letters.Dequeue());
+                    form.Add(MathNode.Plus(new MathNode.Fraction(new MathNode.Symbol(lettersOfPole[^1]), SDisplay.LinearPower(pole, j))));
+                }
+
+                // (s − p)ᵐ·X(s) = top/others; its n-th derivative is numₙ/othersⁿ⁺¹ with numₙ₊₁ = numₙ′·others − (n + 1)·numₙ·others′.
+                MathNode covered = power == 1 && pole.IsZero ? MathNode.ProductOf(SDisplay.S, X) : MathNode.ProductOf(Grouped(SDisplay.LinearPower(pole, power)), X);
+                MathNode reduced = Over(top, factors, factor, 1);
+                ParamPolynomial current = top;
+                RationalFunction factorial = RationalFunction.One;
+                for (int n = 0; n < power; n++)
+                {
+                    if (n > 0)
+                    {
+                        current = (current.Derivative() * others) - (current * derivativeOfOthers * ParamValue.Of(new BigRational(n)));
+                        factorial *= ParamValue.Of(new BigRational(n));
+                    }
+
+                    RationalFunction value = Surds.Reduce(current.Evaluate(pole) / (others.Pow(n + 1).Evaluate(pole) * factorial));
+                    RationalFunction expected = fractions.FirstOrDefault(f => f.Factor == factor && f.Power == power - n)?.Numerator[0] ?? RationalFunction.Zero;
+                    if (!Surds.Reduce(value - expected).IsZero)
+                    {
+                        throw new InvalidOperationException("The residue disagrees with the partial fractions.");
+                    }
+
+                    MathNode point = ParamValue.Signed(pole);
+                    MathNode letter = new MathNode.Symbol(lettersOfPole[power - n - 1]);
+                    var sides = new List<MathNode> { letter };
+                    MathNode Scaled(MathNode node) => n < 2 ? node : MathNode.ProductOf(new MathNode.Fraction(new MathNode.Number(BigRational.One), new MathNode.Symbol($"{n}!")), node);
+                    sides.Add(Scaled(new MathNode.Evaluated(OfDerivative(n, covered), point, SDisplay.S)));
+                    if (!others.Equals(ParamPolynomial.One) || n > 0)
+                    {
+                        sides.Add(Scaled(new MathNode.Evaluated(OfDerivative(n, reduced), point, SDisplay.S)));
+                    }
+
+                    if (n > 0)
+                    {
+                        sides.Add(Scaled(new MathNode.Evaluated(Over(current, factors, factor, n + 1), point, SDisplay.S)));
+                    }
+
+                    sides.Add(ParamValue.Signed(value));
+                    computed.Add(MathNode.EquationOf(sides));
+                }
             }
 
-            return new MathNode.Symbol("A", index.ToString(CultureInfo.InvariantCulture));
+            formulas.Add(MathNode.EquationOf(X, Over(top, factors, null, 1), MathNode.SumOf(form)));
+            formulas.AddRange(computed);
+            formulas.AddRange(compared);
+            formulas.Add(MathNode.EquationOf(X, FractionsNode(fractions)));
+            string x = ode.TransformName + "(s)";
+            body.AddText("Rozkładamy na ułamki proste. Bieguny: ");
+            for (int i = 0; i < poles.Count; i++)
+            {
+                body.AddMath(poles[i].Pole).AddText($" ({poles[i].Multiplicity})" + (i < poles.Count - 1 ? ", " : ""));
+            }
+
+            body.AddText("; biegun k-krotny daje k ułamków z kolejnymi potęgami. ")
+                .AddText($"Stałe liczymy metodą residuów: mnożymy {x} przez czynnik bieguna (skraca się w mianowniku) i podstawiamy biegun. ")
+                .AddText(HasMultiplePole(factors) ? "Przy biegunie wielokrotnym stałe przy niższych potęgach dają kolejne pochodne tego iloczynu (n-ta pochodna dzielona przez n!)." : "");
+            if (compared.Count > 0)
+            {
+                body.AddText(" Stałe przy trójmianie (licznik Ds + E) wynikają z porównania współczynników liczników.");
+            }
         }
+
+        // top / Π factors (without the one taken out), every factor to its power times the multiplier: G/(s + 4/3), −G/(s + 4/3)².
+        private static MathNode Over(ParamPolynomial top, IReadOnlyList<(ParamFactor Factor, int Power)> factors, ParamFactor? without, int multiplier)
+        {
+            List<(ParamFactor Factor, int Power)> rest = [.. factors.Where(f => f.Factor != without)];
+            if (rest.Count == 0)
+            {
+                return SDisplay.Polynomial(top);
+            }
+
+            var nodes = new List<MathNode>();
+            foreach ((ParamFactor factor, int power) in rest)
+            {
+                MathNode node = factor.IsQuadratic ? SDisplay.Polynomial(factor.Base) : SDisplay.Linear(factor.Pole);
+                int exponent = power * multiplier;
+                bool alone = rest.Count == 1;
+                MathNode grouped = node is MathNode.Sum && (!alone || exponent > 1) ? new MathNode.Group(node) : node;
+                nodes.Add(exponent == 1 ? grouped : new MathNode.Power(grouped, new MathNode.Number(exponent)));
+            }
+
+            bool negative = !top.IsZero && top.Ascending.All(c => c.IsZero || ParamValue.IsNegative(c));
+            ParamPolynomial shown = negative ? -top : top;
+            if (shown.Degree == 0 && ParamValue.AsNumber(shown[0]) is { IsInteger: false } number)
+            {
+                // 1/2 over s(s + 1/3) is 1/(2s(s + 1/3)).
+                nodes.Insert(0, new MathNode.Number(new BigRational(number.Denominator)));
+                shown = ParamPolynomial.Constant(ParamValue.Of(new BigRational(number.Numerator)));
+            }
+            else if (shown.Degree == 0 && shown[0].Denominator != Polynomial.One && !Surds.IsNumberWithRoots(shown[0].Numerator))
+            {
+                // A constant numerator E/L moves its denominator down: E/(Ls(s + R/L)), not (E/L)/(s(s + R/L)).
+                nodes.Insert(0, ParamValue.Factor(new RationalFunction(shown[0].Denominator, Polynomial.One)));
+                shown = ParamPolynomial.Constant(new RationalFunction(shown[0].Numerator, Polynomial.One));
+            }
+
+            MathNode fraction = new MathNode.Fraction(SDisplay.Polynomial(shown), nodes.Count == 1 ? nodes[0] : MathNode.ProductOf(nodes));
+            return negative ? MathNode.Negate(fraction) : fraction;
+        }
+
+        // dⁿ/dsⁿ [expression] (the expression alone for n = 0).
+        private static MathNode OfDerivative(int n, MathNode expression)
+        {
+            if (n == 0)
+            {
+                return expression;
+            }
+
+            MathNode d = new MathNode.Symbol("d");
+            MathNode top = n == 1 ? d : new MathNode.Power(d, new MathNode.Number(n));
+            MathNode bottom = MathNode.ProductOf(d, n == 1 ? SDisplay.S : new MathNode.Power(SDisplay.S, new MathNode.Number(n)));
+            return MathNode.ProductOf(new MathNode.Fraction(top, bottom), new MathNode.Group(expression));
+        }
+
+        private static bool HasMultiplePole(IReadOnlyList<(ParamFactor Factor, int Power)> factors) => factors.Any(f => !f.Factor.IsQuadratic && f.Power > 1);
 
         private static MathNode Scaled(RationalFunction coefficient, MathNode fraction)
         {
@@ -873,8 +988,15 @@ public static class OdeSolver
             {
                 if (!term.Factor.IsQuadratic)
                 {
-                    RationalFunction a = term.Numerator[0];
-                    parts.Add(new MathNode.SumTerm(ParamValue.IsNegative(a), LinearFraction(ParamValue.Abs(a), term.Factor.Pole, term.Power)));
+                    // One fraction as on paper: 9G/(16(s + 4/3)), E/(Rs).
+                    RationalFunction a = ParamValue.Abs(term.Numerator[0]);
+                    MathNode bottom = SDisplay.LinearPower(term.Factor.Pole, term.Power);
+                    MathNode node = a.Denominator == Polynomial.One || !ParamValue.IsNumber(a) && Surds.IsNumberWithRoots(a.Numerator)
+                        ? LinearFraction(a, term.Factor.Pole, term.Power)
+                        : new MathNode.Fraction(
+                            ParamValue.Node(new RationalFunction(a.Numerator, Polynomial.One)),
+                            MathNode.ProductOf(ParamValue.Factor(new RationalFunction(a.Denominator, Polynomial.One)), Grouped(bottom)));
+                    parts.Add(new MathNode.SumTerm(ParamValue.IsNegative(term.Numerator[0]), node));
                 }
                 else
                 {

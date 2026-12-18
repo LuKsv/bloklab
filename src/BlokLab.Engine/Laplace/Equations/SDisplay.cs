@@ -122,6 +122,13 @@ public static class SDisplay
         }
 
         ParamPolynomial top = numerator * scale.Inverse();
+        if (top.Degree == 0 && ParamValue.AsNumber(top[0]) is { IsInteger: false } number)
+        {
+            // 3/2 over s(3s + 1) is 3/(2s(3s + 1)).
+            nodes.Insert(0, new MathNode.Number(new BigRational(number.Denominator)));
+            top = ParamPolynomial.Constant(ParamValue.Of(new BigRational(number.Numerator)));
+        }
+
         bool negative = top.Ascending.All(c => c.IsZero || ParamValue.IsNegative(c));
         MathNode bottom = nodes.Count switch
         {
