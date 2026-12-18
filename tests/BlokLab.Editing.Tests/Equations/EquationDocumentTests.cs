@@ -539,4 +539,72 @@ public sealed class EquationDocumentTests
         Assert.Equal(copied, document.CopyText());
         Assert.Equal(document.ToText(), Loaded(copied).ToText());
     }
+
+    [Fact]
+    public void CtrlRight_JumpsOverWordsNumbersOperatorsAndAWholeFraction()
+    {
+        EquationDocument document = Loaded("x'' + 12.5x = 1/2 + t");
+        document.MoveHome();
+        var stops = new List<int>();
+        for (int i = 0; i < 6; i++)
+        {
+            document.MoveWordRight();
+            stops.Add(document.Caret.Index);
+        }
+
+        // x'' | + | 12.5x | = | (1/2) | + …
+        Assert.Equal([4, 6, 12, 14, 16, 18], stops);
+    }
+
+    [Fact]
+    public void CtrlLeft_IsTheMirror()
+    {
+        EquationDocument document = Loaded("x'' + 12.5x = 1/2 + t");
+        var stops = new List<int>();
+        for (int i = 0; i < 4; i++)
+        {
+            document.MoveWordLeft();
+            stops.Add(document.Caret.Index);
+        }
+
+        Assert.Equal([18, 16, 14, 12], stops);
+    }
+
+    [Fact]
+    public void CtrlBackspaceAndCtrlDelete_DeleteAWord()
+    {
+        EquationDocument document = Loaded("x'' + 12.5x = 1");
+        document.MoveTo(new EquationCaret(document.Root, 11));
+        document.DeleteWordLeft();
+        Assert.Equal("x'' +  = 1", document.ToText());
+
+        document.MoveHome();
+        document.DeleteWordRight();
+        Assert.Equal("+  = 1", document.ToText());
+        Assert.True(document.Undo());
+        Assert.Equal("x'' +  = 1", document.ToText());
+    }
+
+    [Fact]
+    public void InAFraction_TheWordKeysStayInThePlace_AndLeaveItAtItsEnd()
+    {
+        EquationDocument document = Loaded("y = (2s + 10)/(s + 4)");
+        EquationFraction fraction = document.Root.Items.OfType<EquationFraction>().Single();
+        document.MoveTo(new EquationCaret(fraction.Numerator, 0));
+
+        document.MoveWordRight();
+        Assert.Equal(new EquationCaret(fraction.Numerator, 3), document.Caret);
+        document.MoveWordRight();
+        document.MoveWordRight();
+        Assert.Equal(new EquationCaret(fraction.Numerator, fraction.Numerator.Items.Count), document.Caret);
+        document.MoveWordRight();
+        Assert.Equal(new EquationCaret(fraction.Denominator, 0), document.Caret);
+
+        document.MoveTo(new EquationCaret(fraction.Numerator, fraction.Numerator.Items.Count));
+        document.DeleteWordLeft();
+        Assert.Equal("y = (2s + )/(s + 4)", document.ToText());
+        document.MoveTo(new EquationCaret(fraction.Denominator, 0));
+        document.DeleteWordRight();
+        Assert.Equal("y = (2s + )/(+ 4)", document.ToText());
+    }
 }

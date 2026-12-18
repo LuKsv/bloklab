@@ -248,6 +248,10 @@ public sealed class EquationEditor : Control, IThemed
 
         Action? action = (e.KeyCode, e.Control) switch
         {
+            (Keys.Left, true) when !e.Shift => _document.MoveWordLeft,
+            (Keys.Right, true) when !e.Shift => _document.MoveWordRight,
+            (Keys.Back, true) => _document.DeleteWordLeft,
+            (Keys.Delete, true) => _document.DeleteWordRight,
             (Keys.Left, _) when e.Shift => _document.ExtendLeft,
             (Keys.Right, _) when e.Shift => _document.ExtendRight,
             (Keys.Home, _) when e.Shift => _document.ExtendHome,

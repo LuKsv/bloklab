@@ -427,6 +427,114 @@ public sealed class EquationDocument
     /// <summary>The arrow down: from a numerator to its denominator.</summary>
     public void MoveDown() => MoveVertically(fromDenominator: false);
 
+    /// <summary>
+    /// Ctrl+→: over one word (a number or a name with its primes, a fraction or an exponent as a whole, one operator) and
+    /// the spaces after it; at the end of a place out of it.
+    /// </summary>
+    public void MoveWordRight()
+    {
+        if (Caret.Index == Caret.Row.Items.Count)
+        {
+            MoveRight();
+            return;
+        }
+
+        Caret = Caret with { Index = WordEnd(Caret.Row, Caret.Index) };
+    }
+
+    /// <summary>Ctrl+←: the mirror of <see cref="MoveWordRight"/>.</summary>
+    public void MoveWordLeft()
+    {
+        if (Caret.Index == 0)
+        {
+            MoveLeft();
+            return;
+        }
+
+        Caret = Caret with { Index = WordStart(Caret.Row, Caret.Index) };
+    }
+
+    /// <summary>Ctrl+Backspace: deletes the word before the caret (a selection when there is one).</summary>
+    public void DeleteWordLeft()
+    {
+        if (Selection is null && Caret.Index > 0)
+        {
+            int end = Caret.Index;
+            Caret = Caret with { Index = WordStart(Caret.Row, end) };
+            _anchor = end;
+        }
+
+        Backspace();
+    }
+
+    /// <summary>Ctrl+Delete: deletes the word after the caret (a selection when there is one).</summary>
+    public void DeleteWordRight()
+    {
+        if (Selection is null && Caret.Index < Caret.Row.Items.Count)
+        {
+            int start = Caret.Index;
+            Caret = Caret with { Index = WordEnd(Caret.Row, start) };
+            _anchor = start;
+        }
+
+        Delete();
+    }
+
+    private static bool IsWordPart(EquationNode node) =>
+        node is EquationSymbol { Value: var c } && (char.IsLetterOrDigit(c) || c is '.' or '_' or '\'' or '′' or '″' or '‴');
+
+    private static bool IsSpace(EquationNode node) => node is EquationSymbol { Value: ' ' };
+
+    // After the word at index and the spaces behind it.
+    private static int WordEnd(EquationRow row, int index)
+    {
+        IReadOnlyList<EquationNode> items = row.Items;
+        int i = index;
+        if (i < items.Count && IsWordPart(items[i]))
+        {
+            while (i < items.Count && IsWordPart(items[i]))
+            {
+                i++;
+            }
+        }
+        else if (i < items.Count && !IsSpace(items[i]))
+        {
+            i++;
+        }
+
+        while (i < items.Count && IsSpace(items[i]))
+        {
+            i++;
+        }
+
+        return i;
+    }
+
+    // At the start of the word before index (the spaces before index skipped first).
+    private static int WordStart(EquationRow row, int index)
+    {
+        IReadOnlyList<EquationNode> items = row.Items;
+        int i = index;
+        while (i > 0 && IsSpace(items[i - 1]))
+        {
+            i--;
+        }
+
+        if (i > 0 && IsWordPart(items[i - 1]))
+        {
+            while (i > 0 && IsWordPart(items[i - 1]))
+            {
+                i--;
+            }
+        }
+        else if (i > 0)
+        {
+            i--;
+        }
+
+        return i;
+    }
+
     /// <summary>Home: the start of the current row.</summary>
     public void MoveHome() => Caret = Caret with { Index = 0 };
 

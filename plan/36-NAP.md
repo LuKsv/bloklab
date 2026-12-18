@@ -93,7 +93,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: `EquationEditor` woła `Clipboard.SetText/GetText` bezpośrednio, więc zajęty schowek wyrzuca wyjątek i okno „Coś poszło nie tak”; na pustym polu Ctrl+C wkłada do schowka spację. Użyj `WindowsClipboard` (z obsługą błędu i komunikatem na pasku), kopiuj zaznaczenie (albo całość bez zaznaczenia), dodaj Ctrl+X i menu kontekstowe (Wytnij, Kopiuj, Wklej, Zaznacz wszystko, Wyczyść); kopiowany tekst w zapisie „jak na kartce” (`1/2`, `e^(-t)`), nie `(1)/(2)`.
   Gotowe, gdy: testy z wstrzykniętym schowkiem (błąd schowka nie wyrzuca wyjątku, pusty nie kopiuje spacji, Ctrl+X usuwa zaznaczenie, tekst kopiowany ma postać ładną).
 
-- [ ] **NAP-022** Skoki o słowo i usuwanie słowa — M14
+- [x] **NAP-022** Skoki o słowo i usuwanie słowa — M14
   Zrób: brakuje Ctrl+←/→ (przez liczbę, nazwę, ułamek jako całość) i Ctrl+Backspace/Ctrl+Delete.
   Gotowe, gdy: testy modelu dla każdego skrótu w wierszu głównym i w ułamku.
 
