@@ -187,7 +187,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: dla `x' + a x = sin(ωt)` rozkład ma „(−ω/(a² + ω²)·s + aω/(a² + ω²))/(s² + ω²)”, a wynik powtarza 1/(a² + ω²) trzy razy. Wyłącz wspólny czynnik przed nawias (w rozkładzie i w wyniku: 1/(a² + ω²)·(ω e^(−at) − ω cos ωt + a sin ωt)); kolejność składników jak w przypadku liczbowym (najpierw stała i zanikające, potem drgania).
   Gotowe, gdy: testy postaci (wspólny czynnik wyłączony, kolejność stała); równoważność z dotychczasowym wynikiem.
 
-- [ ] **NAP-045** Zmiana motywu w oknie Laplace’a — M14
+- [x] **NAP-045** Zmiana motywu w oknie Laplace’a — M14
   Zrób: sprawdź i popraw, żeby przełączenie motywu (ustawienia, motyw systemowy) przemalowało całe okno: pole wzoru, przybornik, pola warunków, panel rozwiązania i podpowiedzi; dziś motyw ustawia się tylko przy otwarciu.
   Gotowe, gdy: test (zmiana palety w trakcie zmienia kolory wszystkich kontrolek, także `EquationEditor`).
 

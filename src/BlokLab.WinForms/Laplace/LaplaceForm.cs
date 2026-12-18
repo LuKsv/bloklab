@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using Microsoft.Win32;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
@@ -31,6 +32,7 @@ public partial class LaplaceForm : SectionShell
     private OdeTask? _task;
     private string _conditionsUnknown = "";
     private string _unknown = "x";
+    private ThemeMode? _themeChoice;
 
     /// <summary>The place for the cursor (and for the selected text) in a template of the toolbox.</summary>
     public const char Slot = '▯';
@@ -58,9 +60,10 @@ public partial class LaplaceForm : SectionShell
         previewView.Visible = previewLabel.Visible = false;
         // A formula view names itself after its formula; without one it keeps the name of the bar.
         resultView.AccessibleName = Ui.LaplaceResultBar;
+        GreekMenu = BuildGreekMenu();
         ApplyTheme();
         ActiveControl = equationEditor;
-        GreekMenu = BuildGreekMenu();
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         UpdateSolveState();
         canvasArea.Resize += (_, _) => FitTexts();
         FitTexts();
@@ -360,6 +363,45 @@ public partial class LaplaceForm : SectionShell
         ApplyTheme();
     }
 
+    /// <summary>
+    /// The chosen theme; null keeps the palette given to the window. Setting it recolours the window at once, and with
+    /// „Systemowy” the window follows Windows when its theme (or high contrast) changes.
+    /// </summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ThemeMode? ThemeChoice
+    {
+        get => _themeChoice;
+        set
+        {
+            _themeChoice = value;
+            if (value is { } mode)
+            {
+                ApplyPalette(Theme.Resolve(mode, SystemPrefersDark()));
+            }
+        }
+    }
+
+    /// <summary>Whether Windows prefers dark apps now (replaced in tests).</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal Func<bool> SystemPrefersDark { get; set; } = Theme.SystemPrefersDark;
+
+    /// <summary>The system theme has changed: a window that follows it takes the new palette.</summary>
+    internal void FollowSystemTheme()
+    {
+        if (!IsDisposed && _themeChoice is { } mode && (mode == ThemeMode.System || SystemInformation.HighContrast || Palette.HighContrast))
+        {
+            ApplyPalette(Theme.Resolve(mode, SystemPrefersDark()));
+        }
+    }
+
+    private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Accessibility or UserPreferenceCategory.Color && IsHandleCreated && !IsDisposed)
+        {
+            BeginInvoke(FollowSystemTheme);
+        }
+    }
+
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
@@ -373,12 +415,15 @@ public partial class LaplaceForm : SectionShell
         SolutionPanel.Style(canvasArea, Palette);
         solveBar.BackColor = canvasArea.BackColor;
         SolutionPanel.Style(workspace.Panel2, Palette);
+        // The menu of more Greek letters is not a child of the window.
+        Theme.Apply(GreekMenu, Palette);
     }
 
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
+            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             Icon?.Dispose();
             toolTip.Dispose();
             GreekMenu.Dispose();

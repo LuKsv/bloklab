@@ -226,6 +226,10 @@ public sealed class EquationEditor : Control, IThemed
         return best is { } found ? new EquationCaret(found.Row, found.Index) : null;
     }
 
+    /// <summary>The colours the field is painted in.</summary>
+    [Browsable(false)]
+    public ThemePalette Palette => _palette;
+
     /// <inheritdoc/>
     public void ApplyTheme(ThemePalette palette)
     {

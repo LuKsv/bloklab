@@ -73,7 +73,7 @@ internal static class Program
 
                 // A remembered section skips the choice (UX-019); Plik → „Zmień dział…” brings the choice back.
                 string? remembered = Settings.WindowSettingsStore.ForCurrentUser().Load()?.AlwaysSection;
-                Start.SectionRegistry sections = Start.SectionRegistry.Default(static () => new MainForm(), () => new Laplace.LaplaceForm(palette, Settings.LaplaceWindowSettingsStore.ForCurrentUser()));
+                Start.SectionRegistry sections = Start.SectionRegistry.Default(static () => new MainForm(), () => new Laplace.LaplaceForm(palette, Settings.LaplaceWindowSettingsStore.ForCurrentUser()) { ThemeChoice = ThemeMode.System });
                 if (!forceStart && remembered is not null && sections.Find(remembered) is { IsAvailable: true } rememberedSection)
                 {
                     alwaysSection = remembered;
@@ -118,7 +118,7 @@ internal static class Program
                     RememberSection(alwaysSection);
                 }
 
-                using Laplace.LaplaceForm laplace = new(palette);
+                using Laplace.LaplaceForm laplace = new(palette) { ThemeChoice = ThemeMode.System };
                 Animation.WindowFade.In(laplace);
                 splash.Finish();
                 Application.Run(laplace);
