@@ -121,7 +121,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: Backspace przy ułamku z treścią tylko wchodzi do środka; nie da się zamienić ułamka z powrotem na zwykły tekst. Backspace na początku licznika (pierwszy raz zaznacza cały ułamek, drugi raz) zamienia ułamek na `(licznik)/(mianownik)` w jednej linii; to samo dla wykładnika.
   Gotowe, gdy: testy modelu (rozbicie ułamka i wykładnika, cofnij przywraca).
 
-- [ ] **NAP-029** Nawias zamyka się sam — M14
+- [x] **NAP-029** Nawias zamyka się sam — M14
   Zrób: wpisanie `(` nie dodaje `)`, a brak nawiasu daje błąd dopiero przy rozwiązaniu. Jak w edytorach: `(` wstawia parę z kursorem w środku, wpisanie `)` przed istniejącym nawiasem tylko go przeskakuje, Backspace za pustą parą usuwa obie.
   Gotowe, gdy: testy (pisanie `sin(3t)` daje dokładnie jedną parę; `(()` w tekście wklejonym nie jest poprawiane).
 

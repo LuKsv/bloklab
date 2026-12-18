@@ -263,6 +263,16 @@ public sealed class EquationDocument
         using IDisposable change = Change(typing: Selection is null && character is not (' ' or '/' or '^'));
         if (Selection is { } selected)
         {
+            if (character == '(')
+            {
+                // As in code editors: the selection goes into parentheses.
+                selected.Row.Insert(selected.End, new EquationSymbol(')'));
+                selected.Row.Insert(selected.Start, new EquationSymbol('('));
+                Caret = new EquationCaret(selected.Row, selected.End + 2);
+                OnChanged();
+                return;
+            }
+
             if (character == '/')
             {
                 // The selection becomes the numerator.
@@ -291,6 +301,15 @@ public sealed class EquationDocument
                 InsertPower();
                 _typedPlaces.Add(Caret.Row);
                 break;
+            case '(' when ClosesItself():
+                InsertSymbol('(');
+                Caret.Row.Insert(Caret.Index, new EquationSymbol(')'));
+                OnChanged();
+                break;
+            case ')' when Next is EquationSymbol { Value: ')' } && Balanced(Caret.Row):
+                // The closing parenthesis is already there: it is stepped over.
+                Caret = Caret with { Index = Caret.Index + 1 };
+                break;
             default:
                 while (typing && LeavesThePlace(character))
                 {
@@ -306,6 +325,14 @@ public sealed class EquationDocument
 
         _typing = true;
     }
+
+    private EquationNode? Next => Caret.Index < Caret.Row.Items.Count ? Caret.Row.Items[Caret.Index] : null;
+
+    // „(” gets its „)” when nothing stands right after it that it could open (the end, a sign, a closing parenthesis).
+    private bool ClosesItself() => Next is null or EquationSymbol { Value: ')' or '+' or '-' or '−' or '=' or ',' or ';' or ' ' };
+
+    private static bool Balanced(EquationRow row) =>
+        row.Items.OfType<EquationSymbol>().Sum(symbol => symbol.Value switch { '(' => 1, ')' => -1, _ => 0 }) == 0;
 
     // A sign typed at the end of a simple typed place (nothing open in it, not its first character) ends the place.
     private bool LeavesThePlace(char character)
@@ -587,6 +614,12 @@ public sealed class EquationDocument
             {
                 MoveLeft();
                 return;
+            }
+
+            if (previous is EquationSymbol { Value: '(' } && index < row.Items.Count && row.Items[index] is EquationSymbol { Value: ')' })
+            {
+                // An empty pair goes away at once.
+                row.RemoveAt(index);
             }
 
             row.RemoveAt(index - 1);
