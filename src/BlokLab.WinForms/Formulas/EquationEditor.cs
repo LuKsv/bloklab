@@ -25,6 +25,7 @@ public sealed class EquationEditor : Control, IThemed
     private ThemePalette _palette = Theme.Light;
     private float _scroll;
     private float _contentWidth;
+    private bool _lit;
     private bool _caretShown = true;
     private EquationCaret? _error;
     private EquationCaret? _dragStart;
@@ -240,6 +241,12 @@ public sealed class EquationEditor : Control, IThemed
         _ => base.IsInputKey(keyData),
     };
 
+    /// <summary>True when the field keeps the key itself (Tab is not kept: it moves the focus on); for tests.</summary>
+    internal bool KeepsKey(Keys key) => IsInputKey(key);
+
+    /// <summary>A key pressed in the field, as from the keyboard; for tests.</summary>
+    internal void PressKey(Keys key) => OnKeyDown(new KeyEventArgs(key));
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -391,7 +398,7 @@ public sealed class EquationEditor : Control, IThemed
         base.OnPaint(e);
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        RoundedRectangle.Paint(g, ClientRectangle, LogicalToDeviceUnits(Theme.Radius), _palette.Surface, Focused ? _palette.Focus : _palette.Border, LogicalToDeviceUnits(1) * (Focused ? 2F : 1F));
+        RoundedRectangle.Paint(g, ClientRectangle, LogicalToDeviceUnits(Theme.Radius), IsLit ? LitSurface() : _palette.Surface, Focused ? _palette.Focus : _palette.Border, LogicalToDeviceUnits(1) * (Focused ? 2F : 1F));
         Rectangle inner = Rectangle.Inflate(ClientRectangle, -LogicalToDeviceUnits(2), -LogicalToDeviceUnits(2));
         g.SetClip(inner);
         if (ShowsPlaceholder)
@@ -483,6 +490,28 @@ public sealed class EquationEditor : Control, IThemed
         EquationPower => Ui.EquationPlaceExponent,
         _ => Ui.EquationPlaceMain,
     };
+
+    /// <summary>True while the field is lit in the accent colour (a value has just been put into it).</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool IsLit
+    {
+        get => _lit;
+        set
+        {
+            _lit = value;
+            Invalidate();
+        }
+    }
+
+    // The surface with a quarter of the accent.
+    private Color LitSurface()
+    {
+        static int Mix(int surface, int accent) => surface + ((accent - surface) / 4);
+        Color surface = _palette.Surface;
+        Color accent = _palette.Accent;
+        return Color.FromArgb(Mix(surface.R, accent.R), Mix(surface.G, accent.G), Mix(surface.B, accent.B));
+    }
 
     /// <summary>True when the hint is drawn: the field is empty, whether it has the caret or not.</summary>
     [Browsable(false)]

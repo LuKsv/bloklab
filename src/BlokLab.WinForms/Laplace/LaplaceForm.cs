@@ -22,7 +22,7 @@ namespace BlokLab.WinForms.Laplace;
 /// </summary>
 public partial class LaplaceForm : SectionShell
 {
-    private readonly List<TextBox> _conditionBoxes = [];
+    private readonly List<EquationEditor> _conditionBoxes = [];
     private StackPanel _results = new();
     private OdeTask? _task;
     private string _conditionsUnknown = "";
@@ -120,9 +120,12 @@ public partial class LaplaceForm : SectionShell
     [Browsable(false)]
     public EquationEditor EquationBox => equationEditor;
 
-    /// <summary>The fields of the initial conditions x(0⁺), x′(0⁺), … (as many as the order of the equation).</summary>
+    /// <summary>
+    /// The fields of the initial conditions x(0⁺), x′(0⁺), … (as many as the order of the equation): small equation fields
+    /// with fractions and parameters drawn as on paper.
+    /// </summary>
     [Browsable(false)]
-    public IReadOnlyList<TextBox> ConditionBoxes => _conditionBoxes;
+    public IReadOnlyList<EquationEditor> ConditionBoxes => _conditionBoxes;
 
     /// <summary>The message about a mistake in the task (empty when there is none).</summary>
     [Browsable(false)]
@@ -392,14 +395,14 @@ public partial class LaplaceForm : SectionShell
             return;
         }
 
-        equationEditor.Undo();
+        (ActiveControl as EquationEditor ?? equationEditor).Undo();
     }
 
     private void redoMenuItem_Click(object? sender, EventArgs e)
     {
         if (ActiveControl is not TextBoxBase)
         {
-            equationEditor.Redo();
+            (ActiveControl as EquationEditor ?? equationEditor).Redo();
         }
     }
 
@@ -467,17 +470,20 @@ public partial class LaplaceForm : SectionShell
                     TextAlign = ContentAlignment.MiddleRight,
                     Font = new Font("Segoe UI", 12F),
                 };
-                var box = new TextBox
+                var box = new EquationEditor
                 {
-                    Text = k < kept.Count ? kept[k] : "",
                     AccessibleName = name,
-                    PlaceholderText = Ui.LaplaceConditionDefault,
-                    Location = new Point(LogicalToDeviceUnits(106), LogicalToDeviceUnits(2)),
-                    Width = LogicalToDeviceUnits(120),
-                    Font = new Font("Segoe UI", 12F),
+                    AccessibleDescription = Ui.LaplaceConditionHint,
+                    Placeholder = Ui.LaplaceConditionDefault,
+                    Location = new Point(LogicalToDeviceUnits(106), 0),
+                    Width = LogicalToDeviceUnits(160),
+                    Font = new Font("Segoe UI", 14F),
                 };
+                box.Text = k < kept.Count ? kept[k] : "";
                 box.KeyDown += field_KeyDown;
-                var row = new Panel { AccessibleName = name, Size = new Size(LogicalToDeviceUnits(240), LogicalToDeviceUnits(36)), Margin = new Padding(0, 2, 0, 2) };
+                box.CopyFailed += equationEditor_CopyFailed;
+                label.Height = box.Height;
+                var row = new Panel { AccessibleName = name, Size = new Size(LogicalToDeviceUnits(270), box.Height + LogicalToDeviceUnits(2)), Margin = new Padding(0, 2, 0, 2) };
                 row.Controls.Add(label);
                 row.Controls.Add(box);
                 conditionsPanel.Controls.Add(row);
@@ -525,19 +531,16 @@ public partial class LaplaceForm : SectionShell
     }
 
     // A filled field lights up in the accent colour for a moment, so the eye follows the value that moved.
-    private void Flash(TextBox box)
+    private static void Flash(EquationEditor box)
     {
-        static int Mix(int surface, int accent) => surface + ((accent - surface) / 4);
-        Color surface = Palette.Surface;
-        Color accent = Palette.Accent;
-        box.BackColor = Color.FromArgb(Mix(surface.R, accent.R), Mix(surface.G, accent.G), Mix(surface.B, accent.B));
+        box.IsLit = true;
         var timer = new System.Windows.Forms.Timer { Interval = 700 };
         timer.Tick += (_, _) =>
         {
             timer.Dispose();
             if (!box.IsDisposed)
             {
-                box.BackColor = Palette.Surface;
+                box.IsLit = false;
             }
         };
         timer.Start();

@@ -301,7 +301,7 @@ public class LaplaceFormTests
         using LaplaceForm form = new(Theme.Light);
         form.EquationText = "x'' + 3x' + 2x = 1, x(0) = 1";
 
-        Assert.Equal(Ui.LaplaceConditionDefault, form.ConditionBoxes[1].PlaceholderText);
+        Assert.Equal(Ui.LaplaceConditionDefault, form.ConditionBoxes[1].Placeholder);
         Assert.True(form.Solve(), form.Problem);
         Assert.Contains("nie podano", BlokLab.Engine.Solutions.SolutionTextWriter.Write(form.LastSolution!.Solution), StringComparison.Ordinal);
     }

@@ -139,7 +139,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przy `x' + x = 0, x(0) = 1` wartość wpisana w pole (np. 5) jest po cichu nadpisywana jedynką z równania przy „Rozwiąż”, a warunki widać dwa razy. Wybierz zachowanie: warunki wpisane po przecinku przenoszą się do pól i znikają z równania (z animacją i komunikatem na pasku), a dalej edytuje się je w polach; pola mają pierwszeństwo.
   Gotowe, gdy: testy (przeniesienie, pole nie jest nadpisywane, cofnij przywraca tekst); test z dowodu daje wynik 5e^(−t).
 
-- [ ] **NAP-033** Pola warunków jako mały edytor wzorów — M14 — po: NAP-032
+- [x] **NAP-033** Pola warunków jako mały edytor wzorów — M14 — po: NAP-032
   Zrób: pola warunków to zwykłe TextBoxy (inna czcionka, ułamek tylko jako 1/2). Użyj `EquationEditor` w wersji jednowierszowej (bez przybornika), z tym samym wyglądem, Enter rozwiązuje, Tab przechodzi dalej.
   Gotowe, gdy: testy (ułamek w polu, parametry, Enter i Tab).
 
