@@ -269,6 +269,11 @@ public static class OdeParser
 
             int equalsPosition = Current.Position;
             _index++;
+            if (Current is { Kind: TaskTokenKind.Equals } doubled)
+            {
+                throw new SyntaxException(doubled.Position, "Wpisz jeden znak „=”, a nie „==”.");
+            }
+
             if (Current is null)
             {
                 throw new SyntaxException(textLength, "Po znaku „=” brakuje prawej strony. Dopisz np. 0.");
@@ -547,6 +552,11 @@ public static class OdeParser
             switch (token.Kind)
             {
                 case TaskTokenKind.Number:
+                    if (ScientificNotation(token) is { } written)
+                    {
+                        throw new SyntaxException(token.Position, $"Zapis {written.Text} nie jest obsługiwany: wpisz {written.Value}.");
+                    }
+
                     _index++;
                     return Form.Constant(ParamValue.Of(token.Number));
                 case TaskTokenKind.Variable when token.Name == "t":
@@ -624,6 +634,10 @@ public static class OdeParser
                 if (Peek(1) is { Kind: TaskTokenKind.Variable, Name: "t" } && Peek(2) is { Kind: TaskTokenKind.RightParenthesis })
                 {
                     _index += 3;
+                    if (Current is { Kind: TaskTokenKind.Prime } late)
+                    {
+                        throw new SyntaxException(late.Position, $"Zapisz pochodną jako {name}'(t) albo {name}'.");
+                    }
                 }
                 else if (Peek(1) is { Kind: TaskTokenKind.Number or TaskTokenKind.ZeroPlus or TaskTokenKind.ZeroMinus })
                 {
@@ -632,6 +646,49 @@ public static class OdeParser
             }
 
             return new Form([new OdeTerm(RationalFunction.One, order, null)]);
+        }
+
+        // 1e5, 2.5e-3 written without spaces: the number, the letter e and an exponent right after it.
+        private (string Text, string Value)? ScientificNotation(TaskToken number)
+        {
+            int end = number.Position + number.Text.Length;
+            if (Peek(1) is not { Kind: TaskTokenKind.Function, Name: "e" } letter || letter.Position != end)
+            {
+                return null;
+            }
+
+            int next = 2;
+            bool negative = false;
+            if (Peek(next) is { Kind: TaskTokenKind.Minus } minus && minus.Position == letter.Position + 1)
+            {
+                negative = true;
+                next++;
+            }
+
+            if (Peek(next) is not { Kind: TaskTokenKind.Number } power || power.Position != Peek(next - 1)!.Position + Peek(next - 1)!.Text.Length || !power.Number.IsInteger || power.Number > 30)
+            {
+                return null;
+            }
+
+            string text = number.Text + "e" + (negative ? "-" : "") + power.Text;
+            return (text, ShiftPoint(number.Text, negative ? -(int)power.Number.Numerator : (int)power.Number.Numerator));
+        }
+
+        // The decimal point of a number moved by k places (k < 0: to the left), written plainly: 2.5, −3 → 0.0025.
+        private static string ShiftPoint(string number, int k)
+        {
+            char separator = number.Contains(',', StringComparison.Ordinal) ? ',' : '.';
+            int point = number.IndexOfAny(['.', ',']);
+            string digits = point < 0 ? number : number.Remove(point, 1);
+            int position = (point < 0 ? number.Length : point) + k;
+            string result = position <= 0
+                ? "0" + separator + new string('0', -position) + digits
+                : position >= digits.Length
+                    ? digits + new string('0', position - digits.Length)
+                    : digits[..position] + separator + digits[position..];
+            string whole = result.Split(separator)[0].TrimStart('0');
+            string fraction = result.Contains(separator, StringComparison.Ordinal) ? result.Split(separator)[1].TrimEnd('0') : "";
+            return (whole.Length == 0 ? "0" : whole) + (fraction.Length == 0 ? "" : separator + fraction);
         }
 
         // e^(at), e^-at, exp(at).
@@ -654,7 +711,7 @@ public static class OdeParser
             {
                 if (Current is not { Kind: TaskTokenKind.Caret })
                 {
-                    throw new SyntaxException(token.Position, "Po „e” wpisz wykładnik, np. e^(-2t).");
+                    throw new SyntaxException(token.Position, "„e” to liczba niewymierna, jak π, a program liczy dokładnie na ułamkach. Funkcję wykładniczą wpisz z wykładnikiem, np. e^(-2t).");
                 }
 
                 _index++;

@@ -91,6 +91,28 @@ public class OdeParserTests
     }
 
     [Theory]
+    [InlineData("x' + x == 0", 8, "Wpisz jeden znak „=”, a nie „==”.")]
+    [InlineData("x(t)' + x = 0", 4, "Zapisz pochodną jako x'(t) albo x'.")]
+    [InlineData("x' + x'(0) = 0", 7, "Warunek początkowy oddziel od równania przecinkiem, np. x' + x = 0, x(0) = 1.")]
+    [InlineData("x' + x = 1e5", 9, "Zapis 1e5 nie jest obsługiwany: wpisz 100000.")]
+    [InlineData("x' + x = 2.5e-3", 9, "Zapis 2.5e-3 nie jest obsługiwany: wpisz 0.0025.")]
+    [InlineData("x' + x = e", 9, "„e” to liczba niewymierna, jak π, a program liczy dokładnie na ułamkach. Funkcję wykładniczą wpisz z wykładnikiem, np. e^(-2t).")]
+    [InlineData("x' + e x = 1", 5, "„e” to liczba niewymierna, jak π, a program liczy dokładnie na ułamkach. Funkcję wykładniczą wpisz z wykładnikiem, np. e^(-2t).")]
+    public void ATypo_GetsAnExactMessage_AtItsPlace(string text, int position, string message)
+    {
+        Assert.False(OdeParser.TryParse(text, out _, out ParseError? error));
+
+        Assert.Equal(message, error.Message);
+        Assert.Equal(position, error.Position);
+    }
+
+    [Theory]
+    [InlineData("x' + x = 2e^(-t)")]
+    [InlineData("x' + x = 2 e^(-t)")]
+    public void ANumberBeforeTheExponential_IsStillAProduct(string text) =>
+        Assert.True(OdeParser.TryParse(text, out _, out _));
+
+    [Theory]
     [InlineData("x''''''''' + x = 0", 0)]
     [InlineData("x' + x''''''''''''''''''''''' = 0", 5)]
     [InlineData("d9x/dt9 + x = 0", 0)]

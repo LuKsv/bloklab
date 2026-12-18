@@ -55,7 +55,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 
 ## B. Komunikaty i zapis zadań
 
-- [ ] **NAP-013** Podwójne „==” i inne literówki z dokładnym komunikatem — M14
+- [x] **NAP-013** Podwójne „==” i inne literówki z dokładnym komunikatem — M14
   Zrób: `x' + x == 0` daje „Po lewej stronie „=” czegoś brakuje”, co myli. Rozpoznaj „==” („Wpisz jeden znak =”), `x(t)'` („Zapisz pochodną jako x'(t) albo x'”), `x'(0)` w środku równania („Warunek początkowy oddziel przecinkiem od równania”), `1e5` („Zapis 1e5 nie jest obsługiwany: wpisz 100000”), samo `e` („e to liczba niewymierna, jak π…”).
   Gotowe, gdy: test na każdy przypadek z dokładnym tekstem i pozycją.
 
