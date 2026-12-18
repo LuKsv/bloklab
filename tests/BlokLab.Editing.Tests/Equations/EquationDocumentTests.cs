@@ -524,4 +524,19 @@ public sealed class EquationDocumentTests
 
         Assert.Equal(200, undone);
     }
+
+    [Theory]
+    [InlineData("x' + x = 1/2", "x' + x = 1/2")]
+    [InlineData("x' + x = e^(-2t)", "x' + x = e^(-2t)")]
+    [InlineData("y = 1/s^2 + t^2", "y = 1/s^2 + t^2")]
+    [InlineData("y = (t + 1)/(s + 2)", "y = (t + 1)/(s + 2)")]
+    [InlineData("dx/dt + x = 0", "dx/dt + x = 0")]
+    [InlineData("y = 2x/3", "y = 2x/3")]
+    public void TheTextToCopy_IsAsOnPaper_AndReadsBackTheSame(string text, string copied)
+    {
+        EquationDocument document = Loaded(text);
+
+        Assert.Equal(copied, document.CopyText());
+        Assert.Equal(document.ToText(), Loaded(copied).ToText());
+    }
 }

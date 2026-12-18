@@ -89,7 +89,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: Ctrl+Z / Ctrl+Y (i Ctrl+Shift+Z) nie działają. Historia zmian w `EquationDocument` (migawki tekstu i kursora, łączenie wpisywanych znaków w jedną zmianę, limit 200); menu Edycja okna Laplace’a dostaje Cofnij/Ponów z tymi skrótami.
   Gotowe, gdy: testy (pisanie słowa cofa się jednym krokiem, ułamek z przybornika osobnym, ponów po cofnij, nowa zmiana czyści ponów).
 
-- [ ] **NAP-021** Kopiuj, wytnij, wklej bez błędów schowka — M14 — po: NAP-019
+- [x] **NAP-021** Kopiuj, wytnij, wklej bez błędów schowka — M14 — po: NAP-019
   Zrób: `EquationEditor` woła `Clipboard.SetText/GetText` bezpośrednio, więc zajęty schowek wyrzuca wyjątek i okno „Coś poszło nie tak”; na pustym polu Ctrl+C wkłada do schowka spację. Użyj `WindowsClipboard` (z obsługą błędu i komunikatem na pasku), kopiuj zaznaczenie (albo całość bez zaznaczenia), dodaj Ctrl+X i menu kontekstowe (Wytnij, Kopiuj, Wklej, Zaznacz wszystko, Wyczyść); kopiowany tekst w zapisie „jak na kartce” (`1/2`, `e^(-t)`), nie `(1)/(2)`.
   Gotowe, gdy: testy z wstrzykniętym schowkiem (błąd schowka nie wyrzuca wyjątku, pusty nie kopiuje spacji, Ctrl+X usuwa zaznaczenie, tekst kopiowany ma postać ładną).
 

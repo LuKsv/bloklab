@@ -41,6 +41,30 @@ public sealed partial class EquationFraction : EquationNode
         text.Append('(').Append(top).Append(")/(").Append(bottom).Append(')');
     }
 
+    /// <inheritdoc/>
+    public override void WritePlain(StringBuilder text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var written = new StringBuilder();
+        WriteText(written);
+        if (written.Length > 0 && written[0] != '(')
+        {
+            // dx/dt stays as it is.
+            text.Append(written);
+            return;
+        }
+
+        string numerator = Numerator.PlainText().Trim();
+        string denominator = Denominator.PlainText().Trim();
+        text.Append(SimpleNumerator().IsMatch(numerator) ? numerator : "(" + numerator + ")")
+            .Append('/')
+            .Append(EquationRow.IsSimple(denominator) ? denominator : "(" + denominator + ")");
+    }
+
+    // 2x, x', 3t^2: what can stand before „/” without parentheses (read back as the numerator).
+    [GeneratedRegex(@"^[\p{L}\p{N}.'′^_]+$")]
+    private static partial Regex SimpleNumerator();
+
     // „(”, „)/(” and „)” belong to the fraction; a Leibniz derivative (dx/dt) is one element as a whole.
     internal override void MapText(List<EquationCaret> map, EquationCaret self)
     {

@@ -58,6 +58,23 @@ public sealed class EquationDocument
         ? new EquationSelection(Caret.Row, Math.Min(anchor, Caret.Index), Math.Max(anchor, Caret.Index))
         : null;
 
+    /// <summary>What Ctrl+C copies: the selection, or the whole equation without one, as on paper (<c>1/2</c>, <c>e^(-t)</c>).</summary>
+    public string CopyText()
+    {
+        if (Selection is not { } selection)
+        {
+            return Root.PlainText();
+        }
+
+        var text = new System.Text.StringBuilder();
+        for (int i = selection.Start; i < selection.End; i++)
+        {
+            selection.Row.Items[i].WritePlain(text);
+        }
+
+        return text.ToString();
+    }
+
     /// <summary>Shift+→: the selection grows by the element after the caret (in the same row).</summary>
     public void ExtendRight() => ExtendTo(Math.Min(Caret.Index + 1, Caret.Row.Items.Count));
 

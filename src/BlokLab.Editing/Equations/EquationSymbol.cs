@@ -20,6 +20,13 @@ public sealed class EquationSymbol : EquationNode
     internal override void MapText(List<EquationCaret> map, EquationCaret self) => map.Add(self);
 
     /// <inheritdoc/>
+    public override void WritePlain(StringBuilder text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        text.Append(Value);
+    }
+
+    /// <inheritdoc/>
     public override void WriteText(StringBuilder text)
     {
         ArgumentNullException.ThrowIfNull(text);

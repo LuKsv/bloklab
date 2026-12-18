@@ -40,12 +40,24 @@ public sealed class EquationEditor : Control, IThemed
             Arrange();
             OnTextChanged(EventArgs.Empty);
         };
+        ContextMenuStrip = BuildMenu();
         _blink.Tick += (_, _) =>
         {
             _caretShown = !_caretShown;
             Invalidate();
         };
     }
+
+    /// <summary>Raised when the clipboard is held by another program and nothing was copied.</summary>
+    public event EventHandler? CopyFailed;
+
+    /// <summary>Copies text to the clipboard (false when it is busy); tests replace the Windows clipboard.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal Func<string, bool> CopyToClipboard { get; set; } = WindowsClipboard.SetText;
+
+    /// <summary>Reads text from the clipboard (null when empty or busy); tests replace the Windows clipboard.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal Func<string?> ReadClipboard { get; set; } = WindowsClipboard.GetText;
 
     /// <summary>The content being edited.</summary>
     [Browsable(false)]
@@ -112,6 +124,41 @@ public sealed class EquationEditor : Control, IThemed
 
     /// <summary>Inserts an empty exponent at the caret.</summary>
     public void InsertPower() => Edit(_document.InsertPower);
+
+    /// <summary>Ctrl+C: the selection (or the whole equation) as on paper; false when nothing was copied.</summary>
+    public bool Copy()
+    {
+        if (_document.IsEmpty)
+        {
+            return false;
+        }
+
+        if (CopyToClipboard(_document.CopyText()))
+        {
+            return true;
+        }
+
+        CopyFailed?.Invoke(this, EventArgs.Empty);
+        return false;
+    }
+
+    /// <summary>Ctrl+X: copies the selection and deletes it (nothing without a selection).</summary>
+    public void Cut()
+    {
+        if (_document.Selection is not null && Copy())
+        {
+            Edit(_document.Backspace);
+        }
+    }
+
+    /// <summary>Ctrl+V: the text of the clipboard at the caret (in place of the selection); nothing when the clipboard is busy.</summary>
+    public void Paste()
+    {
+        if (ReadClipboard() is { Length: > 0 } text)
+        {
+            Edit(() => _document.TypeText(text));
+        }
+    }
 
     /// <summary>Ctrl+Z: the equation before the last change.</summary>
     public void Undo() => Edit(() => _document.Undo());
@@ -217,8 +264,9 @@ public sealed class EquationEditor : Control, IThemed
             (Keys.End, _) => _document.MoveEnd,
             (Keys.Back, _) => _document.Backspace,
             (Keys.Delete, _) => _document.Delete,
-            (Keys.V, true) => () => _document.TypeText(Clipboard.ContainsText() ? Clipboard.GetText() : ""),
-            (Keys.C, true) => () => Clipboard.SetText(Text.Length == 0 ? " " : Text),
+            (Keys.V, true) => Paste,
+            (Keys.C, true) => () => Copy(),
+            (Keys.X, true) => Cut,
             _ => null,
         };
         if (action is not null)
@@ -365,10 +413,33 @@ public sealed class EquationEditor : Control, IThemed
         if (disposing)
         {
             _blink.Dispose();
+            ContextMenuStrip?.Dispose();
             ClearFonts();
         }
 
         base.Dispose(disposing);
+    }
+
+    // The menu of the right button: cut, copy, paste, select all, clear.
+    private ContextMenuStrip BuildMenu()
+    {
+        var menu = new ContextMenuStrip();
+        var cut = new ToolStripMenuItem(Ui.EquationMenuCut, null, (_, _) => Cut()) { ShortcutKeyDisplayString = "Ctrl+X" };
+        var copy = new ToolStripMenuItem(Ui.ShortcutCopy, null, (_, _) => Copy()) { ShortcutKeyDisplayString = "Ctrl+C" };
+        var paste = new ToolStripMenuItem(Ui.ShortcutPaste, null, (_, _) => Paste()) { ShortcutKeyDisplayString = "Ctrl+V" };
+        var all = new ToolStripMenuItem(Ui.EquationMenuSelectAll, null, (_, _) => Edit(_document.SelectAll)) { ShortcutKeyDisplayString = "Ctrl+A" };
+        var clear = new ToolStripMenuItem(Ui.EquationMenuClear, null, (_, _) => Edit(() =>
+        {
+            _document.SelectAll();
+            _document.Delete();
+        }));
+        menu.Items.AddRange([cut, copy, paste, new ToolStripSeparator(), all, clear]);
+        menu.Opening += (_, _) =>
+        {
+            cut.Enabled = _document.Selection is not null;
+            copy.Enabled = clear.Enabled = !_document.IsEmpty;
+        };
+        return menu;
     }
 
     private int SidePadding => LogicalToDeviceUnits(Theme.Space(3));

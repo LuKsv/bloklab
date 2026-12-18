@@ -25,4 +25,7 @@ public abstract class EquationNode
     /// characters of the element itself (<c>^(</c>, the bar), the place inside a row for the characters of its content.
     /// </summary>
     internal abstract void MapText(List<EquationCaret> map, EquationCaret self);
+
+    /// <summary>Writes the element as on paper, with parentheses only where needed: <c>1/2</c>, <c>e^(-t)</c>, <c>t^2</c>.</summary>
+    public abstract void WritePlain(StringBuilder text);
 }

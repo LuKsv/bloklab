@@ -296,6 +296,8 @@ public partial class LaplaceForm : SectionShell
 
     private void solve_Click(object? sender, EventArgs e) => Solve();
 
+    private void equationEditor_CopyFailed(object? sender, EventArgs e) => statusLabel.Text = Ui.CopyFailedWindows;
+
     private void problemLabel_Click(object? sender, EventArgs e) => equationEditor.GoToError();
 
     private void exampleMenuItem_Click(object? sender, EventArgs e)

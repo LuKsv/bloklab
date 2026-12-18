@@ -59,6 +59,22 @@ public sealed class EquationRow
         }
     }
 
+    /// <summary>The row as on paper (see <see cref="EquationNode.WritePlain"/>).</summary>
+    public string PlainText()
+    {
+        var text = new StringBuilder();
+        foreach (EquationNode node in _items)
+        {
+            node.WritePlain(text);
+        }
+
+        return text.ToString();
+    }
+
+    // A number, a single name or a number with a name and a power (2, s, 10, s^2): written without parentheses.
+    internal static bool IsSimple(string text) =>
+        text.Length > 0 && (text.All(c => char.IsAsciiDigit(c) || c == '.') || (text.Length == 1 && char.IsLetter(text[0])) || System.Text.RegularExpressions.Regex.IsMatch(text, @"^\p{L}\^\d+$"));
+
     /// <summary>The row in the notation of the parser.</summary>
     public void WriteText(StringBuilder text)
     {

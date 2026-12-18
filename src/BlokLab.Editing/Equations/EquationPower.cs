@@ -24,6 +24,14 @@ public sealed class EquationPower : EquationNode
     }
 
     /// <inheritdoc/>
+    public override void WritePlain(StringBuilder text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        string exponent = Exponent.PlainText();
+        text.Append('^').Append(EquationRow.IsSimple(exponent) ? exponent : "(" + exponent + ")");
+    }
+
+    /// <inheritdoc/>
     public override void WriteText(StringBuilder text)
     {
         ArgumentNullException.ThrowIfNull(text);

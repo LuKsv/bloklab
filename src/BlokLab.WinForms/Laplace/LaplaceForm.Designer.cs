@@ -505,6 +505,7 @@ namespace BlokLab.WinForms.Laplace
             equationEditor.Size = new System.Drawing.Size(400, 56);
             equationEditor.TabIndex = 2;
             equationEditor.TextChanged += equationEditor_TextChanged;
+            equationEditor.CopyFailed += equationEditor_CopyFailed;
             equationEditor.KeyDown += field_KeyDown;
             //
             // syntaxLabel

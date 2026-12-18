@@ -352,6 +352,9 @@ public static class Ui
     public const string ShortcutMove = "Przesuń o 1 kratkę (z Shift o 5)";
     public const string ShortcutDelete = "Usuń zaznaczone elementy albo przewód";
     public const string ShortcutCopy = "Kopiuj";
+    public const string EquationMenuCut = "Wytnij";
+    public const string EquationMenuSelectAll = "Zaznacz wszystko";
+    public const string EquationMenuClear = "Wyczyść";
     public const string ShortcutPaste = "Wklej";
     public const string ShortcutDuplicate = "Duplikuj";
     public const string ShortcutNextElement = "Zaznacz następny element (z Shift poprzedni)";
