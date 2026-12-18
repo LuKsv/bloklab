@@ -197,7 +197,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 
 ## E. Okno schematów blokowych
 
-- [ ] **NAP-047** Pasek wersji nad płótnem jest ucięty — M14
+- [x] **NAP-047** Pasek wersji nad płótnem jest ucięty — M14
   Zrób: nad płótnem widać tylko „…owiedź” i „Sprawdź”: zakładki wersji i „Mój krok” są poza widokiem, a „Podpowiedź” obcięta (`StepCheckBar` w zbyt wąskim albo przesuniętym obszarze). Pasek ma zaczynać się przy lewej krawędzi płótna, mieścić wszystkie przyciski (zawijanie) i nie zasłaniać schematu; przy pustym schemacie może być ukryty.
   Gotowe, gdy: test (wszystkie przyciski paska są w całości w obszarze płótna przy 900 × 600 i 1280 × 800); migawka.
 

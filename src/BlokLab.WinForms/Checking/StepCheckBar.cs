@@ -47,7 +47,8 @@ public sealed class StepCheckBar : Panel, IThemed
         _verify = new Button { Text = Ui.VersionCheck, AccessibleName = Ui.VersionCheck, AutoSize = true };
         _row = new FlowLayoutPanel { AutoSize = true, WrapContents = true, Margin = Padding.Empty, AccessibleName = Ui.VersionBarLabel };
         _row.Controls.AddRange([_tabs, _myStep, _hint, _verify]);
-        _feedback = new StackPanel { AccessibleName = Ui.VersionBarLabel };
+        // Without a hint or a verdict the column is hidden: an empty one would lie over the buttons (its default 200 × 100).
+        _feedback = new StackPanel { AccessibleName = Ui.VersionBarLabel, Visible = false };
         Controls.Add(_row);
         Controls.Add(_feedback);
         _tips.SetToolTip(_myStep, Ui.VersionMyStepHint);
@@ -159,6 +160,7 @@ public sealed class StepCheckBar : Panel, IThemed
 
         StackPanel old = _feedback;
         _feedback = feedback;
+        feedback.Visible = feedback.Controls.Count > 0;
         Controls.Add(feedback);
         Controls.Remove(old);
         old.Dispose();
@@ -244,10 +246,11 @@ public sealed class StepCheckBar : Panel, IThemed
             Size rowSize = _row.GetPreferredSize(new Size(width, 0));
             _row.SetBounds(0, 0, width, rowSize.Height);
             int y = rowSize.Height;
-            if (_feedback.Controls.Count > 0)
+            _feedback.Visible = _feedback.Controls.Count > 0;
+            if (_feedback.Visible)
             {
                 int height = _feedback.Arrange(width);
-                _feedback.Location = new Point(0, y);
+                _feedback.SetBounds(0, y, width, height);
                 y += height;
             }
 
