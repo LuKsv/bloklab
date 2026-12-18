@@ -90,13 +90,20 @@ public static class OdeSolver
         steps.Add(context.ResultStep(steps.Count + 1, result));
         (SolutionStep check, List<string> verified, List<string> warnings) = context.CheckStep(steps.Count + 1, result, transform);
         steps.Add(check);
-        MathNode final = MathNode.EquationOf(context.UnknownOfTime(), TimeDisplay.Folded(result) ?? TimeDisplay.Sum(result));
+        MathNode final = Surds.Rewrite(MathNode.EquationOf(context.UnknownOfTime(), TimeDisplay.Folded(result) ?? TimeDisplay.Sum(result)));
         solution = new OdeSolution(
-            new Solution($"Równanie różniczkowe rzędu {ode.Order}", "Metoda transformaty Laplace’a: rozpisanie każdego elementu, ułamki proste, tablica.", steps, final, warnings, verified),
+            new Solution($"Równanie różniczkowe rzędu {ode.Order}", "Metoda transformaty Laplace’a: rozpisanie każdego elementu, ułamki proste, tablica.", [.. steps.Select(WithRoots)], final, warnings, verified),
             transform,
             result);
         error = null;
         return true;
+    }
+
+    // Root symbols (D26) shown as √d in the formulas and in the text of a step.
+    private static SolutionStep WithRoots(SolutionStep step)
+    {
+        RichText body = new([.. step.Body.Segments.Select(segment => segment is RichText.MathSegment math ? math with { Node = Surds.Rewrite(math.Node) } : segment)]);
+        return new SolutionStep(step.Number, step.Title, step.RuleId, body, [.. step.Formulas.Select(Surds.Rewrite)], step.Snapshot, step.Highlights, step.Legend);
     }
 
     // Different factors must stay different: two real poles must not meet (a ≠ b), two pairs with one σ must not have one ω.
@@ -198,7 +205,7 @@ public static class OdeSolver
             RationalFunction lead = matrix[column, column];
             for (int k = column; k <= size; k++)
             {
-                matrix[column, k] /= lead;
+                matrix[column, k] = Surds.Reduce(matrix[column, k] / lead);
             }
 
             for (int row = 0; row < size; row++)
@@ -208,7 +215,7 @@ public static class OdeSolver
                     RationalFunction times = matrix[row, column];
                     for (int k = column; k <= size; k++)
                     {
-                        matrix[row, k] -= times * matrix[column, k];
+                        matrix[row, k] = Surds.Reduce(matrix[row, k] - (times * matrix[column, k]));
                     }
                 }
             }
@@ -222,7 +229,7 @@ public static class OdeSolver
     {
         RationalFunction b = fraction.Numerator[1];
         RationalFunction c = fraction.Numerator[0];
-        return (b, (c + (b * fraction.Factor.Pole)) / fraction.Factor.Omega);
+        return (b, Surds.Reduce((c + (b * fraction.Factor.Pole)) / fraction.Factor.Omega));
     }
 
     private sealed class Context(LinearOde ode, IReadOnlyList<RationalFunction> conditions, IReadOnlyList<int> notGiven)
@@ -693,7 +700,7 @@ public static class OdeSolver
             }
 
             RationalFunction back = result.Aggregate(RationalFunction.Zero, (sum, t) => sum + t.ToLaplace());
-            bool transformAgrees = RationalFunction.IsEquivalent(back, transform);
+            bool transformAgrees = Surds.Reduce(back - transform).IsZero;
             if (transformAgrees)
             {
                 verified.Add("transformata wyniku");
@@ -831,20 +838,20 @@ public static class OdeSolver
         {
             ParamFactor factor = term.Factor;
             RationalFunction b = term.Numerator[1];
-            RationalFunction c = term.Numerator[0] + (b * factor.Pole);
+            RationalFunction c = Surds.Reduce(term.Numerator[0] + (b * factor.Pole));
             RationalFunction omega = factor.Omega;
             MathNode bottom = SquarePower(factor, 2);
             var parts = new List<(RationalFunction, MathNode, int)>();
             if (!b.IsZero)
             {
                 RationalFunction two = ParamValue.Of(new BigRational(2)) * omega;
-                parts.Add((b / two, new MathNode.Fraction(ParamValue.Times(two, Grouped(SDisplay.Linear(factor.Pole))), bottom), 13));
+                parts.Add((Surds.Reduce(b / two), new MathNode.Fraction(ParamValue.Times(two, Grouped(SDisplay.Linear(factor.Pole))), bottom), 13));
             }
 
             if (!c.IsZero)
             {
-                RationalFunction cube = ParamValue.Of(new BigRational(2)) * omega * omega * omega;
-                parts.Add((c / cube, new MathNode.Fraction(ParamValue.Node(cube), bottom), 17));
+                RationalFunction cube = Surds.Reduce(ParamValue.Of(new BigRational(2)) * omega * omega * omega);
+                parts.Add((Surds.Reduce(c / cube), new MathNode.Fraction(ParamValue.Node(cube), bottom), 17));
             }
 
             return parts;

@@ -115,13 +115,16 @@ public static class ParamFactorization
                 case ExactFactorKind.ComplexPair:
                     BigRational sigma = -factor.Polynomial.Coefficients[1] / 2;
                     RationalFunction square = ParamValue.Of(factor.Polynomial.Coefficients[2] - (sigma * sigma));
-                    if (ParamValue.SquareRoot(square) is not { } omega)
-                    {
-                        error = Irrational;
-                        return false;
-                    }
-
+                    // ω may be irrational: ω = k√d, exact (D26).
+                    RationalFunction omega = Surds.Sqrt(ParamValue.AsNumber(square)!.Value);
                     Add(factors, ParamFactor.QuadraticOf(ParamValue.Of(sigma), omega), factor.Power);
+                    break;
+                case ExactFactorKind.IrrationalRealRoots when factor.Polynomial.Degree == 2:
+                    // s² + bs + c = (s − σ − h)(s − σ + h) with σ = −b/2 and h = √(σ² − c) irrational.
+                    BigRational middle = -factor.Polynomial.Coefficients[1] / 2;
+                    RationalFunction shift = Surds.Sqrt((middle * middle) - factor.Polynomial.Coefficients[2]);
+                    Add(factors, ParamFactor.LinearOf(ParamValue.Of(middle) + shift), factor.Power);
+                    Add(factors, ParamFactor.LinearOf(ParamValue.Of(middle) - shift), factor.Power);
                     break;
                 default:
                     error = Irrational;
@@ -133,7 +136,7 @@ public static class ParamFactorization
         return true;
     }
 
-    private const string Irrational = "Mianownik ma pierwiastki niewymierne, a program rozpisuje na razie bieguny wymierne i pary zespolone z wymierną częstością. Spróbuj innych współczynników.";
+    private const string Irrational = "Mianownik ma czynnik stopnia wyższego niż 2 bez pierwiastków wymiernych, więc jego bieguny nie dają się zapisać przez pierwiastki kwadratowe. Spróbuj innych współczynników.";
 
     private static void Add(List<(ParamFactor Factor, int Power)> factors, ParamFactor factor, int power)
     {

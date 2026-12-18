@@ -37,7 +37,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: `x'' + x = sin(t)`, `x'' + 4x = cos(2t)`, `x'' + 9x = sin(3t)`, `x'''' + 2x'' + x = 0`, `x'' + 2x' + 5x = e^(−t) sin(2t)` kończą się komunikatem „rezonans”. Dodaj odwrotną transformatę (s² + ω²)^−2 i ((s + a)² + ω²)^−2 (wzory z tablicy: t·sin, t·cos, sin − ωt·cos) z krokami w stylu zajęć; wynik z t·sin(ωt). Postać wyniku zgodna z D24 i docs/STYL.md. Ogólny krok w LRR-012.
   Gotowe, gdy: testy dla 5 równań z dowodu: wynik spełnia równanie i warunki (podstawienie dokładne) oraz zgadza się z symulacją numeryczną; komunikatu „rezonans” nie ma dla rzędu ≤ 4.
 
-- [ ] **NAP-009** Pierwiastki niewymierne (decyzja: postać wyniku) — M14
+- [x] **NAP-009** Pierwiastki niewymierne (decyzja: postać wyniku) — M14
   Zrób: `x'' + 2x = 0` (ω = √2), `x'' + 3x = 1`, `x'' + x' + x = 0` (ω = √3/2), `x''' + x = 0`, `x''' − x = 1`, `x'' + 0,001x = 0` dziś się nie rozwiązują. Przedstaw 2–3 opcje (dokładnie z √: liczby a + b√d w `Algebra`; postać z √ tylko w wyświetlaniu, liczenie w ciele rozszerzonym; przybliżenie dziesiętne z uwagą) z rekomendacją; po wyborze zrób dla trójmianów kwadratowych i biegunów rzeczywistych postaci ±√d. Decyzję zapisz w docs/DECISIONS.md. Powiązane: LTR-016.
   Gotowe, gdy: decyzja zapisana; 6 równań z dowodu ma wynik sprawdzony podstawieniem (dokładnie albo z jawną dokładnością) i numerycznie.
 

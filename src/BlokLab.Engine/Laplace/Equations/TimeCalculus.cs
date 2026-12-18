@@ -69,7 +69,7 @@ public static class TimeCalculus
     public static RationalFunction ValueAtZero(IEnumerable<ParamTimeTerm> terms)
     {
         ArgumentNullException.ThrowIfNull(terms);
-        return terms.Where(t => t.Power == 0 && t.Shape != TimeShape.Sine).Aggregate(RationalFunction.Zero, (sum, t) => sum + t.Coefficient);
+        return Surds.Reduce(terms.Where(t => t.Power == 0 && t.Shape != TimeShape.Sine).Aggregate(RationalFunction.Zero, (sum, t) => sum + t.Coefficient));
     }
 
     /// <summary>Like terms (same power, rate, shape and frequency) added, zero terms dropped; the first occurrence keeps its place.</summary>
@@ -83,7 +83,7 @@ public static class TimeCalculus
             var key = (term.Power, term.Rate, term.Shape, term.Frequency);
             if (sums.TryGetValue(key, out RationalFunction? sum))
             {
-                sums[key] = sum + term.Coefficient;
+                sums[key] = Surds.Reduce(sum + term.Coefficient);
             }
             else
             {

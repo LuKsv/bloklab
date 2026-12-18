@@ -120,3 +120,8 @@ Same przewody nie mogą leżeć na sobie (D20), ale ich krzyżowanie też utrudn
 - **Wybór:** wariant A. Zadanie wpisuje się tak, jak zapisuje się je na kartce: primy i zapis Leibniza, `e^(-t)` i `exp(-t)`, mnożenie domyślne, warunki początkowe po przecinku lub średniku. Warianty B (tylko primy, `exp()`, jawne `*`) i C (jak w LaTeX) odrzucone.
 - **Dlaczego:** decyzja użytkownika; student przepisuje zadanie z kartki bez uczenia się osobnego zapisu, a parser i tak zwraca jedno drzewo (`MathNode`), więc różne zapisy tego samego dają ten sam wynik.
 - **Konsekwencje:** tabela zapisu w docs/DSL.md §10 jest źródłem prawdy dla tokenizera i parsera (LWE-002 i dalsze). Zapis niejednoznaczny parser zgłasza komunikatem po polsku, bez zgadywania.
+
+## D26 (2026-12-18) Pierwiastki niewymierne w równaniach: dokładnie z √
+- **Wybór:** wariant „dokładnie z √”. Gdy bieguny X(s) są niewymierne (ω = √2, σ ± √5/2), wynik jest dokładny: liczby a + b√d (d bez kwadratów) liczone w `RationalFunction` z zarezerwowanym symbolem √d, z regułą (√d)² = d i usuwaniem pierwiastka z mianownika (`Surds`). Warianty „√ tylko w wyświetlaniu” i „przybliżenie dziesiętne” odrzucone.
+- **Dlaczego:** decyzja użytkownika; priorytet poprawności matematycznej: wynik nadal sprawdzają dokładnie warunki początkowe, podstawienie do równania i transformata wyniku.
+- **Konsekwencje:** program rozwiązuje trójmiany kwadratowe z niewymiernymi pierwiastkami (także kilka różnych √ naraz). Czynnik stopnia ≥ 3 bez pierwiastków wymiernych nadal daje komunikat. W kroku „Dane” pierwiastki nie są parametrami (nie ma dla nich założeń „≠ 0”).

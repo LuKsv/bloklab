@@ -64,7 +64,8 @@ internal static class ParamAssumptions
 
     private static void Add(Polynomial factor, List<Polynomial> factors)
     {
-        if (!factors.Contains(factor))
+        // Numbers with roots (√2, 1 + √3) are never zero: nothing to assume.
+        if (!Surds.IsNumberWithRoots(factor) && !factors.Contains(factor))
         {
             factors.Add(factor);
         }

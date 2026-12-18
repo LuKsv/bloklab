@@ -149,11 +149,48 @@ public sealed class OdeSolverTests
     }
 
     [Fact]
-    public void IrrationalPoles_GiveAPolishMessage()
+    public void PolesBeyondSquareRoots_GiveAPolishMessage()
     {
-        Assert.True(OdeParser.TryParse("x'' + x' - x = 0, x(0) = 1", out OdeTask? task, out _));
+        // s³ + s + 1 has no rational root: its poles need cube roots.
+        Assert.True(OdeParser.TryParse("x''' + x' + x = 0, x(0) = 1", out OdeTask? task, out _));
         Assert.False(OdeSolver.TrySolve(task.Equation, task.ConditionsOrZero(), out _, out string? error));
-        Assert.Contains("niewymierne", error, StringComparison.Ordinal);
+        Assert.Contains("pierwiastki kwadratowe", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("x'' + 2x = 0, x(0) = 1", "x(t) = cos(sqrt(2)*t)")]
+    [InlineData("x'' + 3x = 1", "x(t) = 1/3 - 1/3*cos(sqrt(3)*t)")]
+    [InlineData("x'' + x' + x = 0, x(0) = 1", "x(t) = e^(-t/2)*(cos(sqrt(3)*t/2) + sqrt(3)/3*sin(sqrt(3)*t/2))")]
+    [InlineData("x''' + x = 0, x(0) = 1", "x(t) = 1/3*e^(-t) + 2/3*e^(t/2)*cos(sqrt(3)*t/2)")]
+    [InlineData("x''' - x = 1", "x(t) = 1/3*e^(t) - 1 + 2/3*e^(-t/2)*cos(sqrt(3)*t/2)")]
+    [InlineData("x'' + 0,001x = 0, x(0) = 1", "x(t) = cos(sqrt(10)*t/100)")]
+    [InlineData("x'' + x' - x = 0, x(0) = 1", "x(t) = (5 + sqrt(5))/10*e^((-1 + sqrt(5))*t/2) + (5 - sqrt(5))/10*e^(-(1 + sqrt(5))*t/2)")]
+    public void IrrationalRoots_GiveAnExactResult_ThatAgreesWithASimulation(string text, string expected)
+    {
+        OdeSolution solution = Solve(text);
+
+        Assert.Equal(expected, Result(solution));
+        Assert.Empty(solution.Solution.Warnings);
+        Assert.Equal(3, solution.Solution.VerifiedBy.Length);
+        Assert.DoesNotContain("sqrt", SolutionTextWriter.Write(solution.Solution), StringComparison.Ordinal);
+        Assert.DoesNotContain("√", SolutionTextWriter.Write(solution.Solution).Split("2. ")[0], StringComparison.Ordinal);
+
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
+        Assert.Equal(Evaluate(solution.Result, 3), Simulate(task, 3), 1e-6);
+    }
+
+    [Fact]
+    public void ARoot_IsReducedAndFreedFromTheDenominator()
+    {
+        RationalFunction r = RationalFunction.Of(Surds.Of(3));
+        RationalFunction one = RationalFunction.One;
+
+        Assert.Equal(ParamValue.Of(3), Surds.Reduce(r * r));
+        Assert.Equal(r / 3, Surds.Reduce(one / r));
+        Assert.Equal((r - one) / 2, Surds.Reduce(one / (r + one)));
+        Assert.Equal(ParamValue.Of(Q(1, 2)) * RationalFunction.Of(Surds.Of(2)), Surds.Sqrt(Q(1, 2)));
+        Assert.Equal(ParamValue.Of(Q(1, 100)) * RationalFunction.Of(Surds.Of(10)), Surds.Sqrt(Q(1, 1000)));
+        Assert.Equal(ParamValue.Of(Q(3, 2)), Surds.Sqrt(Q(9, 4)));
     }
     [Theory]
     [InlineData("L i' + R i = E, i(0) = 0", "L=2;R=3;E=5")]
@@ -237,9 +274,15 @@ public sealed class OdeSolverTests
 
         // The second, independent method: the equation integrated numerically (RK4) from the same initial values.
         Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
+        Assert.Equal(Evaluate(solution.Result, 4), Simulate(task, 4), 1e-6);
+    }
+
+    // RK4 with step 10⁻³ from t = 0 to the given time; the value of the unknown.
+    private static double Simulate(OdeTask task, double until)
+    {
         LinearOde ode = task.Equation;
-        double[] a = [.. ode.Coefficients.Select(c => ParamValue.AsNumber(c)!.Value.ToDouble())];
-        double[] state = [.. task.ConditionsOrZero().Select(c => ParamValue.AsNumber(c)!.Value.ToDouble())];
+        double[] a = [.. ode.Coefficients.Select(Numeric)];
+        double[] state = [.. task.ConditionsOrZero().Select(Numeric)];
         double[] Rates(double t, double[] y)
         {
             double highest = (Evaluate(ode.Forcing, t) - y.Select((v, k) => a[k] * v).Sum()) / a[^1];
@@ -247,7 +290,8 @@ public sealed class OdeSolverTests
         }
 
         const double H = 1e-3;
-        for (int step = 0; step < 4000; step++)
+        int steps = (int)Math.Round(until / H);
+        for (int step = 0; step < steps; step++)
         {
             double t = step * H;
             double[] k1 = Rates(t, state);
@@ -257,14 +301,21 @@ public sealed class OdeSolverTests
             state = [.. state.Select((v, i) => v + (H / 6 * (k1[i] + (2 * k2[i]) + (2 * k3[i]) + k4[i])))];
         }
 
-        Assert.Equal(Evaluate(solution.Result, 4), state[0], 1e-6);
+        return state[0];
+    }
+
+    // A number, possibly with square roots (D26), as a double.
+    private static double Numeric(RationalFunction value)
+    {
+        double Of(Polynomial p) => p.Terms.Sum(term => term.Coefficient.ToDouble() * term.Monomial.Factors.Aggregate(1.0, (product, f) => product * Math.Pow(Math.Sqrt((double)Surds.RadicandOf(f.Symbol)!.Value), f.Exponent)));
+        return Of(value.Numerator) / Of(value.Denominator);
     }
 
     private static double Evaluate(IEnumerable<ParamTimeTerm> terms, double t) =>
         terms.Sum(term =>
         {
-            double value = ParamValue.AsNumber(term.Coefficient)!.Value.ToDouble() * Math.Pow(t, term.Power) * Math.Exp(ParamValue.AsNumber(term.Rate)!.Value.ToDouble() * t);
-            double angle = ParamValue.AsNumber(term.Frequency)!.Value.ToDouble() * t;
+            double value = Numeric(term.Coefficient) * Math.Pow(t, term.Power) * Math.Exp(Numeric(term.Rate) * t);
+            double angle = Numeric(term.Frequency) * t;
             return term.Shape switch
             {
                 TimeShape.Sine => value * Math.Sin(angle),

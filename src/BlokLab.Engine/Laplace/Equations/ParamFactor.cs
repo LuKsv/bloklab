@@ -19,5 +19,5 @@ public sealed record ParamFactor(ParamPolynomial Base, RationalFunction Pole, Ra
 
     /// <summary><c>(s − σ)² + ω²</c>.</summary>
     public static ParamFactor QuadraticOf(RationalFunction sigma, RationalFunction omega) =>
-        new(ParamPolynomial.Linear(sigma).Pow(2) + ParamPolynomial.Constant(omega * omega), sigma, omega);
+        new(Surds.Reduce(ParamPolynomial.Linear(sigma).Pow(2) + ParamPolynomial.Constant(omega * omega)), sigma, omega);
 }

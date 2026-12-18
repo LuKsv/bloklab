@@ -74,10 +74,10 @@ public static class ParamPartialFractions
             matrix[row] = new RationalFunction[m + 1];
             for (int column = 0; column < m; column++)
             {
-                matrix[row][column] = columns[column][row];
+                matrix[row][column] = Surds.Reduce(columns[column][row]);
             }
 
-            matrix[row][m] = target[row];
+            matrix[row][m] = Surds.Reduce(target[row]);
         }
 
         int pivotRow = 0;
@@ -95,7 +95,7 @@ public static class ParamPartialFractions
             RationalFunction pivot = matrix[pivotRow][column];
             for (int k = column; k <= m; k++)
             {
-                matrix[pivotRow][k] /= pivot;
+                matrix[pivotRow][k] = Surds.Reduce(matrix[pivotRow][k] / pivot);
             }
 
             for (int row = 0; row < n; row++)
@@ -105,7 +105,7 @@ public static class ParamPartialFractions
                     RationalFunction factor = matrix[row][column];
                     for (int k = column; k <= m; k++)
                     {
-                        matrix[row][k] -= factor * matrix[pivotRow][k];
+                        matrix[row][k] = Surds.Reduce(matrix[row][k] - (factor * matrix[pivotRow][k]));
                     }
                 }
             }

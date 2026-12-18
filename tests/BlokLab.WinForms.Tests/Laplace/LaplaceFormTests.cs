@@ -154,7 +154,7 @@ public class LaplaceFormTests
     [Theory]
     [InlineData("x'' + 4x' = ", "prawej strony")]
     [InlineData("x' + y' = 0", "jedna niewiadoma")]
-    [InlineData("x'' + x' - x = 0, x(0) = 1", "niewymierne")]
+    [InlineData("x''' + x' + x = 0, x(0) = 1", "pierwiastki kwadratowe")]
     public void AMistake_IsShownInPolish(string equation, string fragment)
     {
         using LaplaceForm form = new(Theme.Light);

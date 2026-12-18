@@ -21,11 +21,11 @@ public sealed record ParamTimeTerm
             throw new ArgumentException("A sine or a cosine needs a frequency; a plain term has no frequency.");
         }
 
-        Coefficient = coefficient;
+        Coefficient = Surds.Reduce(coefficient);
         Power = power;
-        Rate = rate;
+        Rate = Surds.Reduce(rate);
         Shape = shape;
-        Frequency = frequency;
+        Frequency = Surds.Reduce(frequency);
     }
 
     /// <summary>The factor in front.</summary>
@@ -58,6 +58,12 @@ public sealed record ParamTimeTerm
             return ParamPolynomial.Constant(Coefficient * Factorial(Power));
         }
 
+        return Surds.Reduce(TrigonometricNumerator());
+    }
+
+    private ParamPolynomial TrigonometricNumerator()
+    {
+
         ParamPolynomial u = ParamPolynomial.Linear(Rate);
         int m = Power + 1;
         ParamPolynomial sum = ParamPolynomial.Zero;
@@ -80,9 +86,9 @@ public sealed record ParamTimeTerm
     }
 
     /// <summary>The denominator of the transform: <c>(s − p)ⁿ⁺¹</c> or <c>((s − p)² + ω²)ⁿ⁺¹</c>.</summary>
-    public ParamPolynomial TransformDenominator() => Shape == TimeShape.Plain
+    public ParamPolynomial TransformDenominator() => Surds.Reduce(Shape == TimeShape.Plain
         ? ParamPolynomial.Linear(Rate).Pow(Power + 1)
-        : (ParamPolynomial.Linear(Rate).Pow(2) + ParamPolynomial.Constant(Frequency * Frequency)).Pow(Power + 1);
+        : (ParamPolynomial.Linear(Rate).Pow(2) + ParamPolynomial.Constant(Surds.Reduce(Frequency * Frequency))).Pow(Power + 1));
 
     /// <summary>The factor of the denominator of the transform (for the factorization of X(s)).</summary>
     public ParamFactor Factor() => Shape == TimeShape.Plain
@@ -90,7 +96,7 @@ public sealed record ParamTimeTerm
         : ParamFactor.QuadraticOf(Rate, Frequency);
 
     /// <summary>The Laplace transform (table read from time to s), a rational function of s and the parameters.</summary>
-    public RationalFunction ToLaplace() => TransformNumerator().ToRational() / TransformDenominator().ToRational();
+    public RationalFunction ToLaplace() => Surds.Reduce(TransformNumerator().ToRational() / TransformDenominator().ToRational());
 
     // n!
     private static BigRational Factorial(int n) => new(Enumerable.Range(2, Math.Max(0, n - 1)).Aggregate(BigInteger.One, (acc, i) => acc * i));
