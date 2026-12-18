@@ -374,7 +374,7 @@ public static class OdeSolver
 
         public SolutionStep ElementsStep(int number)
         {
-            var formulas = new List<MathNode>();
+            var formulas = new List<MathNode>(ode.Identities);
             var tables = new SortedSet<int>();
             foreach (int order in ode.Left.Concat(ode.Right).Where(t => t.IsUnknown).Select(t => t.Order).Distinct().OrderDescending())
             {
@@ -387,12 +387,22 @@ public static class OdeSolver
                 ParamTimeTerm known = Magnitude(term.KnownWithCoefficient!);
                 if (seen.Add(known))
                 {
-                    formulas.Add(MathNode.EquationOf(L(TimeDisplay.Magnitude(known)), DisplayBuilder.FromRational(known.ToLaplace())));
+                    // tⁿ·sin, tⁿ·cos: the denominator stays a power of the square, ((s − σ)² + ω²)ⁿ⁺¹, as in the table (T13, T14).
+                    MathNode transform = known.Shape != TimeShape.Plain && known.Power > 0
+                        ? new MathNode.Fraction(SDisplay.Polynomial(known.TransformNumerator()), new MathNode.Power(new MathNode.Group(SquareDenominator(known.Rate, known.Frequency)), new MathNode.Number(known.Power + 1)))
+                        : DisplayBuilder.FromRational(known.ToLaplace());
+                    formulas.Add(MathNode.EquationOf(L(TimeDisplay.Magnitude(known)), transform));
                     tables.Add(TableNumber(known.Shape, known.Power, known.Rate.IsZero));
                 }
             }
 
-            RichTextBuilder body = new RichTextBuilder()
+            RichTextBuilder body = new();
+            if (!ode.Identities.IsEmpty)
+            {
+                body.AddText("Iloczyn funkcji trygonometrycznych zamieniamy na sumę wzorami na iloczyn: sin α·cos β = ½[sin(α + β) + sin(α − β)], sin α·sin β = ½[cos(α − β) − cos(α + β)], cos α·cos β = ½[cos(α − β) + cos(α + β)]. ");
+            }
+
+            body
                 .AddText("Transformata pochodnej (W5): ")
                 .AddMath(MathNode.EquationOf(L(new MathNode.Derivative(ode.UnknownSymbol, 1)), MathNode.SumOf(MathNode.Plus(MathNode.ProductOf(SDisplay.S, X)), MathNode.Minus(Condition(0)))));
             if (ode.Order > 1)
@@ -1003,10 +1013,12 @@ public static class OdeSolver
             (TimeShape.Plain, _, true) => 4,
             (TimeShape.Plain, 0, false) => 5,
             (TimeShape.Plain, _, false) => 6,
-            (TimeShape.Sine, _, true) => 7,
-            (TimeShape.Cosine, _, true) => 8,
-            (TimeShape.Sine, _, false) => 9,
-            _ => 10,
+            (TimeShape.Sine, 0, true) => 7,
+            (TimeShape.Cosine, 0, true) => 8,
+            (TimeShape.Sine, 0, false) => 9,
+            (TimeShape.Cosine, 0, false) => 10,
+            (TimeShape.Sine, _, _) => 13,
+            _ => 14,
         };
     }
 }

@@ -60,6 +60,9 @@ public sealed class LinearOde
     /// <summary>The name of the unknown function.</summary>
     public string Unknown { get; }
 
+    /// <summary>The trigonometric identities used to turn products into sums while reading (<c>sin t·cos t = ½ sin 2t</c>).</summary>
+    public ImmutableArray<MathNode> Identities { get; init; } = [];
+
     /// <summary>The terms of the left side as typed.</summary>
     public ImmutableArray<OdeTerm> Left { get; }
 

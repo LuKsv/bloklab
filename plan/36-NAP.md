@@ -45,7 +45,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: `m x'' + k x = 0` i `m x'' + b x' + k x = F` kończą się komunikatem „wprowadź nowy parametr ω”. Dla trójmianu as² + c (a, c parametry) program sam wprowadza ω² = c/a z uwagą „oznaczmy ω = √(k/m)”, a wynik zapisuje przez ω; dla postaci `x'' + 2ζω x' + ω² x` (klasyczny człon II rzędu) rozpoznaje ζ i ω i rozwiązuje przypadek ζ < 1 z ω_d = ω√(1 − ζ²) (z założeniem 0 < ζ < 1 w kroku „Dane”).
   Gotowe, gdy: testy (oba równania z dowodu i postać z ζ dają wynik; po podstawieniu liczb zgodny z rozwiązaniem liczbowym); założenia wypisane (NAP-005).
 
-- [ ] **NAP-011** Iloczyny w wymuszeniu: t·sin, sin·cos, sin² — M14
+- [x] **NAP-011** Iloczyny w wymuszeniu: t·sin, sin·cos, sin² — M14
   Zrób: `x'' + x = t sin(t)`, `y' + y = sin(t) cos(t)`, `y' + y = sin(t)^2` dają „takiego iloczynu nie ma w tablicy”. Dodaj do tablicy t·sin ωt, t·cos ωt, tⁿ·e^(at)·sin/cos oraz przekształcenie sin·cos = ½ sin 2t, sin² = ½ − ½ cos 2t, cos² = ½ + ½ cos 2t jako krok z nazwą wzoru trygonometrycznego.
   Gotowe, gdy: testy (3 równania z dowodu i 4 transformaty z tablicy sprawdzone pochodną/podstawieniem); krok pokazuje użyty wzór.
 

@@ -324,6 +324,46 @@ public sealed class OdeSolverTests
             };
         });
 
+    [Theory]
+    [InlineData("x'' + x = t sin(t)", "x(t) = 1/4*t*sin(t) - 1/4*t^2*cos(t)", "")]
+    [InlineData("y' + y = sin(t) cos(t)", "y(t) = 1/5*e^(-t) - 1/5*cos(2*t) + 1/10*sin(2*t)", "sin(t)cos(t) = (1/2)sin(2t)")]
+    [InlineData("y' + y = sin(t)^2", "y(t) = 1/2 - 2/5*e^(-t) - 1/10*cos(2*t) - 1/5*sin(2*t)", "sin(t)² = 1/2 − (1/2)cos(2t)")]
+    [InlineData("y' + y = cos(t)^2, y(0) = 1", "y(t) = 1/2 + 2/5*e^(-t) + 1/10*cos(2*t) + 1/5*sin(2*t)", "cos(t)² = 1/2 + (1/2)cos(2t)")]
+    public void ProductsInTheForcing_AreSolved_AndTheFormulaIsShown(string text, string expected, string identity)
+    {
+        OdeSolution solution = Solve(text);
+
+        Assert.Equal(expected, Result(solution));
+        Assert.Empty(solution.Solution.Warnings);
+        Assert.Equal(3, solution.Solution.VerifiedBy.Length);
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
+        Assert.Equal(Evaluate(solution.Result, 3), Simulate(task, 3), 1e-6);
+        if (identity.Length > 0)
+        {
+            string elements = SolutionTextWriter.Write(solution.Solution).Split("2. ")[1].Split("3. ")[0];
+            Assert.Contains("wzorami na iloczyn", elements, StringComparison.Ordinal);
+            Assert.Contains(identity, elements, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void TheTableEntriesWithT_AgreeWithTheShiftTheorem()
+    {
+        // T13 and T14, and the same shifted by W2: ℒ{e^(at)f(t)} = F(s − a).
+        Symbol sSymbol = new("s");
+        RationalFunction s = RationalFunction.Of(sSymbol);
+        RationalFunction two = ParamValue.Of(2);
+        RationalFunction four = ParamValue.Of(4);
+        RationalFunction t13 = two * two * s / ((s * s) + four).Pow(2);
+        RationalFunction t14 = ((s * s) - four) / ((s * s) + four).Pow(2);
+        var shift = new Dictionary<Symbol, RationalFunction> { [sSymbol] = s + ParamValue.Of(3) };
+
+        Assert.True(RationalFunction.IsEquivalent(new ParamTimeTerm(ParamValue.Of(1), 1, ParamValue.Of(0), TimeShape.Sine, two).ToLaplace(), t13));
+        Assert.True(RationalFunction.IsEquivalent(new ParamTimeTerm(ParamValue.Of(1), 1, ParamValue.Of(0), TimeShape.Cosine, two).ToLaplace(), t14));
+        Assert.True(RationalFunction.IsEquivalent(new ParamTimeTerm(ParamValue.Of(1), 1, ParamValue.Of(-3), TimeShape.Sine, two).ToLaplace(), t13.SubstituteAll(shift)));
+        Assert.True(RationalFunction.IsEquivalent(new ParamTimeTerm(ParamValue.Of(1), 1, ParamValue.Of(-3), TimeShape.Cosine, two).ToLaplace(), t14.SubstituteAll(shift)));
+    }
+
     [Fact]
     public void TheTransformOfTTimesASine_IsTheTableEntry()
     {

@@ -216,6 +216,8 @@ public static class OdeParser
     {
         public string? Unknown { get; set; }
 
+        public List<MathNode> Identities { get; } = [];
+
         public bool Leibniz { get; set; }
     }
 
@@ -282,7 +284,10 @@ public static class OdeParser
 
             try
             {
-                return new LinearOde(state.Unknown, left.Terms, right.Terms, state.Leibniz ? DerivativeNotation.Leibniz : DerivativeNotation.Prime);
+                return new LinearOde(state.Unknown, left.Terms, right.Terms, state.Leibniz ? DerivativeNotation.Leibniz : DerivativeNotation.Prime)
+                {
+                    Identities = [.. state.Identities.Distinct()],
+                };
             }
             catch (ArgumentException)
             {
@@ -774,9 +779,16 @@ public static class OdeParser
             {
                 foreach (OdeTerm b in right.Terms)
                 {
-                    ParamTimeTerm product = TimeCalculus.Multiply(a.KnownWithCoefficient!, b.KnownWithCoefficient!)
-                        ?? throw new SyntaxException(position, "Takiego iloczynu (np. t·sin ωt albo sin·cos) nie ma jeszcze w tablicy. Rozpisz go albo użyj prostszej funkcji.");
-                    terms.Add(product);
+                    terms.AddRange(TimeCalculus.Product(a.KnownWithCoefficient!, b.KnownWithCoefficient!));
+                    if (a.Known!.Shape != TimeShape.Plain && b.Known!.Shape != TimeShape.Plain)
+                    {
+                        // sin·cos, sin²: the product-to-sum formula is shown in the solution.
+                        MathNode first = TimeDisplay.Magnitude(a.Known!);
+                        MathNode product = a.Known == b.Known
+                            ? new MathNode.Power(first, new MathNode.Number(2))
+                            : MathNode.ProductOf(first, TimeDisplay.Magnitude(b.Known!));
+                        state.Identities.Add(MathNode.EquationOf(product, TimeDisplay.Sum(TimeCalculus.Product(a.Known!, b.Known!))));
+                    }
                 }
             }
 

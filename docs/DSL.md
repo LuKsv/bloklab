@@ -151,6 +151,7 @@ Zasady:
 - Pochodna w `'` i w zapisie Leibniza to ta sama pochodna; mieszanie obu w jednym równaniu jest dozwolone.
 - Bieguny niewymierne (np. `x'' + 2x = 0`, `x'' + x' + x = 0`) dają wynik dokładny z pierwiastkiem: cos(√2·t), e^(−t/2)·sin(√3t/2) (D26). Komunikat zostaje tylko dla czynnika stopnia ≥ 3 bez pierwiastków wymiernych.
 - Gdy częstość drgań jest pierwiastkiem z parametrów (`m x'' + k x = 0`, `x'' + 2ζω x' + ω^2 x = 0`), program sam wprowadza nowy symbol: „Oznaczmy ω = √(k/m)” albo „ω_d = ω√(1 − ζ²)”, z założeniem, że wyrażenie pod pierwiastkiem jest dodatnie (drgania), i zapisuje wynik przez ten symbol.
+- Iloczyny w wymuszeniu: `t sin(t)`, `t e^(-t) cos(2t)` (T13, T14 z przesunięciem W2) oraz `sin(t) cos(t)`, `sin(t)^2`, `cos(t)^2` zamieniane na sumę wzorami na iloczyn; użyty wzór jest pokazany w kroku „Rozpiszemy każdy element”.
 - Równanie różniczkowe ma rząd najwyżej 8 (`OdeParser.MaxOrder`); pochodna wyższego rzędu daje komunikat „Program rozwiązuje równania do rzędu 8 … Sprawdź liczbę primów.”.
 - `*` między liczbą lub zmienną a nawiasem to mnożenie; `*` między dwiema nazwami funkcji czasu to splot.
 - Zapis niejednoznaczny (np. `2t^2e^-t` bez nawiasów w wykładniku) program czyta zgodnie z zasadą „najwęższy argument” i pokazuje, jak go zrozumiał (np. „e^(−t)”), zamiast zgadywać.
