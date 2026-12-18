@@ -109,7 +109,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: po wstawieniu ułamka pole rośnie, a wszystko pod nim (podpowiedź, podgląd, warunki) przesuwa się w dół. Ustal minimalną wysokość pola na jeden poziom ułamka (licznik + mianownik) i rośnij dopiero przy ułamku w ułamku.
   Gotowe, gdy: test (wysokość pola z jednym ułamkiem = wysokość pustego pola).
 
-- [ ] **NAP-026** Długie równanie: widać, że coś jest poza polem — M14
+- [x] **NAP-026** Długie równanie: widać, że coś jest poza polem — M14
   Zrób: przy długim równaniu pole przewija się w bok bez znaku, że część jest ukryta. Dodaj zanikanie przy krawędzi i strzałkę po stronie ukrytej części (klik przewija); kółko myszy z Shift przewija w bok. Rozważ zawijanie na drugi wiersz po przecinku warunków.
   Gotowe, gdy: testy (wskaźnik pojawia się tylko, gdy treść jest szersza niż pole; przewijanie kółkiem).
 

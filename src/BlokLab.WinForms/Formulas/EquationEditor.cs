@@ -23,6 +23,7 @@ public sealed class EquationEditor : Control, IThemed
     private Frame _frame = new();
     private ThemePalette _palette = Theme.Light;
     private float _scroll;
+    private float _contentWidth;
     private bool _caretShown = true;
     private EquationCaret? _error;
     private EquationCaret? _dragStart;
@@ -302,6 +303,13 @@ public sealed class EquationEditor : Control, IThemed
             return;
         }
 
+        if (e.Button == MouseButtons.Left && ArrowAt(e.Location) is { } step)
+        {
+            ScrollBy(step);
+            _dragStart = null;
+            return;
+        }
+
         PlaceCaret(e.Location);
         _dragStart = e.Button == MouseButtons.Left ? _document.Caret : null;
     }
@@ -309,10 +317,25 @@ public sealed class EquationEditor : Control, IThemed
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        Cursor = e.Button == MouseButtons.None && ArrowAt(e.Location) is not null ? Cursors.Hand : Cursors.IBeam;
         if (_dragStart is { } start && e.Button == MouseButtons.Left && PlaceAt(e.Location) is { } place)
         {
             _document.SelectBetween(start, place);
             ShowCaret();
+        }
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        // Shift with the wheel moves the formula sideways, as in a text box with a long line.
+        if ((ModifierKeys & Keys.Shift) == Keys.Shift)
+        {
+            WheelSideways(e.Delta);
+            if (e is HandledMouseEventArgs handled)
+            {
+                handled.Handled = true;
+            }
         }
     }
 
@@ -404,6 +427,9 @@ public sealed class EquationEditor : Control, IThemed
             PaintWave(g, error);
         }
 
+        g.ResetTransform();
+        PaintHiddenSides(g, inner);
+        g.TranslateTransform(-_scroll, 0);
         if (Focused && _caretShown && _frame.Slots.FirstOrDefault(slot => slot.Row == _document.Caret.Row && slot.Index == _document.Caret.Index) is { Row: not null } caret)
         {
             g.FillRectangle(bar, caret.X, caret.Top, Math.Max(1.5F, LogicalToDeviceUnits(1) * 1.5F), caret.Bottom - caret.Top);
@@ -482,6 +508,7 @@ public sealed class EquationEditor : Control, IThemed
         float baseline = ((Height - (root.Ascent + root.Descent)) / 2F) + root.Ascent;
         root.Place(SidePadding, baseline, frame);
         _frame = frame;
+        _contentWidth = root.Width + (2 * SidePadding);
         ScrollToCaret();
         Invalidate();
     }
@@ -501,6 +528,87 @@ public sealed class EquationEditor : Control, IThemed
         else if (caret.X - _scroll < SidePadding)
         {
             _scroll = Math.Max(0, caret.X - SidePadding);
+        }
+
+        _scroll = Math.Clamp(_scroll, 0, MaxScroll);
+    }
+
+    private float MaxScroll => Math.Max(0, _contentWidth - Width);
+
+    /// <summary>How far the formula is moved to the left (0 at its start).</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public float ScrollOffset => _scroll;
+
+    /// <summary>True when a part of the formula is hidden behind the left edge.</summary>
+    [Browsable(false)]
+    public bool IsCutOnTheLeft => _scroll > 0.5F;
+
+    /// <summary>True when a part of the formula is hidden behind the right edge.</summary>
+    [Browsable(false)]
+    public bool IsCutOnTheRight => _scroll < MaxScroll - 0.5F;
+
+    /// <summary>The arrow at the left edge, clicked to see the hidden start (empty when nothing is hidden there).</summary>
+    [Browsable(false)]
+    public Rectangle LeftArrowBounds => IsCutOnTheLeft ? ArrowBounds(left: true) : Rectangle.Empty;
+
+    /// <summary>The arrow at the right edge, clicked to see the hidden end (empty when nothing is hidden there).</summary>
+    [Browsable(false)]
+    public Rectangle RightArrowBounds => IsCutOnTheRight ? ArrowBounds(left: false) : Rectangle.Empty;
+
+    /// <summary>Moves the formula sideways by a turn of the wheel (positive delta shows the start).</summary>
+    public void WheelSideways(int delta) => ScrollBy(-delta / 120F * Step);
+
+    // One click of an arrow or one notch of the wheel: a third of the field.
+    private float Step => Math.Max(LogicalToDeviceUnits(24), Width / 3F);
+
+    private void ScrollBy(float distance)
+    {
+        float wanted = Math.Clamp(_scroll + distance, 0, MaxScroll);
+        if (wanted != _scroll)
+        {
+            _scroll = wanted;
+            Invalidate();
+        }
+    }
+
+    private Rectangle ArrowBounds(bool left)
+    {
+        int width = LogicalToDeviceUnits(18);
+        int edge = LogicalToDeviceUnits(2);
+        return new Rectangle(left ? edge : Width - edge - width, edge, width, Height - (2 * edge));
+    }
+
+    private float? ArrowAt(Point point) =>
+        LeftArrowBounds.Contains(point) ? -Step
+        : RightArrowBounds.Contains(point) ? Step
+        : null;
+
+    // A side with a hidden part fades into the background and shows a small arrow that points to it.
+    private void PaintHiddenSides(Graphics g, Rectangle inner)
+    {
+        foreach ((Rectangle arrow, bool left) in new[] { (LeftArrowBounds, true), (RightArrowBounds, false) })
+        {
+            if (arrow.IsEmpty)
+            {
+                continue;
+            }
+
+            int fadeWidth = LogicalToDeviceUnits(36);
+            var fade = new Rectangle(left ? inner.Left : inner.Right - fadeWidth, inner.Top, fadeWidth, inner.Height);
+            Color solid = _palette.Surface;
+            Color clear = Color.FromArgb(0, solid);
+            using (var brush = new LinearGradientBrush(new Rectangle(fade.X - 1, fade.Y, fade.Width + 2, fade.Height), left ? solid : clear, left ? clear : solid, LinearGradientMode.Horizontal))
+            {
+                g.FillRectangle(brush, fade);
+            }
+
+            float middleY = arrow.Top + (arrow.Height / 2F);
+            float half = LogicalToDeviceUnits(4);
+            float tipX = left ? arrow.Left + LogicalToDeviceUnits(5) : arrow.Right - LogicalToDeviceUnits(5);
+            float backX = left ? tipX + half : tipX - half;
+            using var pen = new Pen(_palette.Accent, Math.Max(1.5F, LogicalToDeviceUnits(1) * 1.75F)) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            g.DrawLines(pen, [new PointF(backX, middleY - half), new PointF(tipX, middleY), new PointF(backX, middleY + half)]);
         }
     }
 
