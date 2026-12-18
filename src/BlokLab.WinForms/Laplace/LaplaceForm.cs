@@ -55,11 +55,13 @@ public partial class LaplaceForm : SectionShell
         InitializeComponent();
         Palette = palette;
         Icon = AppIcon.Load();
-        previewView.Visible = false;
+        previewView.Visible = previewLabel.Visible = false;
         ApplyTheme();
         ActiveControl = equationEditor;
         GreekMenu = BuildGreekMenu();
         UpdateSolveState();
+        canvasArea.Resize += (_, _) => FitTexts();
+        FitTexts();
     }
 
     /// <summary>The letters of the button „α β …”, in its list.</summary>
@@ -206,6 +208,14 @@ public partial class LaplaceForm : SectionShell
             _settings?.Save(CurrentSettings());
         }
     }
+
+    /// <summary>True when the heading „Podgląd …” is shown (only together with a preview).</summary>
+    [Browsable(false)]
+    public bool PreviewHeadingShown => previewLabel.Visible;
+
+    /// <summary>The headings and the descriptions of the left part that are shown (they start at one left edge).</summary>
+    [Browsable(false)]
+    public IEnumerable<Control> LeftTexts => new Control[] { equationLabel, syntaxLabel, previewLabel, variablesLabel, problemLabel, conditionsLabel, conditionsEmptyLabel }.Where(control => control.Visible);
 
     /// <summary>The button „Rozwiąż (Enter)” at the bottom of the left part (it stays there while the part scrolls).</summary>
     [Browsable(false)]
@@ -382,6 +392,21 @@ public partial class LaplaceForm : SectionShell
     [Browsable(false)]
     public string SolveHint => solveMenuItem.ToolTipText ?? "";
 
+    // The descriptions of the left part are as high as their wrapped text, so no line is cut off.
+    private void FitTexts()
+    {
+        foreach (Label label in new[] { syntaxLabel, conditionsEmptyLabel })
+        {
+            int width = Math.Max(1, canvasArea.ClientSize.Width - canvasArea.Padding.Horizontal - label.Padding.Horizontal - label.Margin.Horizontal);
+            Size text = TextRenderer.MeasureText(label.Text, label.Font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak);
+            label.Height = text.Height + label.Padding.Vertical + LogicalToDeviceUnits(2);
+            if (label == conditionsEmptyLabel)
+            {
+                label.Width = width;
+            }
+        }
+    }
+
     // The button, the menu item and the toolbar follow the equation: grey with the reason in the hint.
     private void UpdateSolveState()
     {
@@ -401,7 +426,7 @@ public partial class LaplaceForm : SectionShell
         if (string.IsNullOrWhiteSpace(equationEditor.Text))
         {
             _task = null;
-            previewView.Visible = false;
+            previewView.Visible = previewLabel.Visible = false;
             variablesLabel.Visible = false;
             Variables = "";
             HideProblem();
@@ -413,7 +438,7 @@ public partial class LaplaceForm : SectionShell
         if (equationEditor.Document.HasEmptyPlace)
         {
             _task = null;
-            previewView.Visible = false;
+            previewView.Visible = previewLabel.Visible = false;
             variablesLabel.Visible = false;
             ShowProblem(Ui.LaplaceEmptyPlace);
         }
@@ -549,7 +574,7 @@ public partial class LaplaceForm : SectionShell
         previewView.Node = node;
         previewView.AccessibleDescription = TextFormatter.Format(node);
         previewView.Height = Math.Max(LogicalToDeviceUnits(32), previewView.GetPreferredSize(Size.Empty).Height);
-        previewView.Visible = true;
+        previewView.Visible = previewLabel.Visible = true;
     }
 
     // A message about the equation itself marks its place there (position in the text), and a click on it goes there.

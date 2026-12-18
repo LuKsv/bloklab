@@ -155,7 +155,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: „Rozwiąż (Enter)” i pozycja menu są aktywne przy pustym polu i przy błędzie; klik daje tylko komunikat. Wyszarz je, gdy pole jest puste, ma puste miejsca albo błąd parsera (z podpowiedzią dlaczego).
   Gotowe, gdy: test (stan przycisku dla pustego, błędnego, poprawnego).
 
-- [ ] **NAP-037** Pusty „Podgląd” i porządek lewego panelu — M14
+- [x] **NAP-037** Pusty „Podgląd” i porządek lewego panelu — M14
   Zrób: przy pustym polu nagłówek „Podgląd (tak program rozumie równanie)” stoi nad niczym; napis o warunkach ma inne wcięcie niż nagłówek. Ukryj nagłówek podglądu bez treści, wyrównaj wszystkie opisy do tej samej lewej krawędzi (`Theme.Space`).
   Gotowe, gdy: test (nagłówek ukryty przy pustym polu); migawka okna zatwierdzona.
 

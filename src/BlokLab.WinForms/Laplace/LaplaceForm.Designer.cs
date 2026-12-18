@@ -575,6 +575,7 @@ namespace BlokLab.WinForms.Laplace
             previewLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
             previewLabel.Name = "previewLabel";
             previewLabel.Size = new System.Drawing.Size(400, 24);
+            previewLabel.Visible = false;
             previewLabel.TabIndex = 3;
             previewLabel.Text = Ui.LaplacePreviewLabel;
             //
@@ -638,6 +639,7 @@ namespace BlokLab.WinForms.Laplace
             // conditionsEmptyLabel
             //
             conditionsEmptyLabel.AccessibleName = Ui.LaplaceConditionsEmpty;
+            conditionsEmptyLabel.Margin = new System.Windows.Forms.Padding(0);
             conditionsEmptyLabel.Name = "conditionsEmptyLabel";
             conditionsEmptyLabel.Size = new System.Drawing.Size(380, 40);
             conditionsEmptyLabel.TabIndex = 0;
