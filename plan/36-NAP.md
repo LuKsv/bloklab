@@ -41,7 +41,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: `x'' + 2x = 0` (ω = √2), `x'' + 3x = 1`, `x'' + x' + x = 0` (ω = √3/2), `x''' + x = 0`, `x''' − x = 1`, `x'' + 0,001x = 0` dziś się nie rozwiązują. Przedstaw 2–3 opcje (dokładnie z √: liczby a + b√d w `Algebra`; postać z √ tylko w wyświetlaniu, liczenie w ciele rozszerzonym; przybliżenie dziesiętne z uwagą) z rekomendacją; po wyborze zrób dla trójmianów kwadratowych i biegunów rzeczywistych postaci ±√d. Decyzję zapisz w docs/DECISIONS.md. Powiązane: LTR-016.
   Gotowe, gdy: decyzja zapisana; 6 równań z dowodu ma wynik sprawdzony podstawieniem (dokładnie albo z jawną dokładnością) i numerycznie.
 
-- [ ] **NAP-010** Oscylator z parametrami: ω = √(k/m) wprowadzane samo — M14 — po: NAP-009
+- [x] **NAP-010** Oscylator z parametrami: ω = √(k/m) wprowadzane samo — M14 — po: NAP-009
   Zrób: `m x'' + k x = 0` i `m x'' + b x' + k x = F` kończą się komunikatem „wprowadź nowy parametr ω”. Dla trójmianu as² + c (a, c parametry) program sam wprowadza ω² = c/a z uwagą „oznaczmy ω = √(k/m)”, a wynik zapisuje przez ω; dla postaci `x'' + 2ζω x' + ω² x` (klasyczny człon II rzędu) rozpoznaje ζ i ω i rozwiązuje przypadek ζ < 1 z ω_d = ω√(1 − ζ²) (z założeniem 0 < ζ < 1 w kroku „Dane”).
   Gotowe, gdy: testy (oba równania z dowodu i postać z ζ dają wynik; po podstawieniu liczb zgodny z rozwiązaniem liczbowym); założenia wypisane (NAP-005).
 

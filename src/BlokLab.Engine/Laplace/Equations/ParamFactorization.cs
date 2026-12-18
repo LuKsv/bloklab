@@ -19,8 +19,25 @@ public static class ParamFactorization
         IEnumerable<ParamFactor> known,
         [NotNullWhen(true)] out RationalFunction? constant,
         [NotNullWhen(true)] out List<(ParamFactor Factor, int Power)>? factors,
+        [NotNullWhen(false)] out string? error) =>
+        TryFactor(denominator, known, [], out constant, out factors, out _, out error);
+
+    /// <summary>
+    /// Like the other overload; when a quadratic factor has a frequency that is a root of parameters (ω² = k/m), a new
+    /// symbol (ω, ω_d, not one of <paramref name="taken"/>) stands for it and is returned in <paramref name="roots"/> with
+    /// its square, to be defined by <see cref="Surds.Define"/> while the task is solved (the oscillating case is assumed).
+    /// </summary>
+    public static bool TryFactor(
+        ParamPolynomial denominator,
+        IEnumerable<ParamFactor> known,
+        IReadOnlyCollection<string> taken,
+        [NotNullWhen(true)] out RationalFunction? constant,
+        [NotNullWhen(true)] out List<(ParamFactor Factor, int Power)>? factors,
+        [NotNullWhen(true)] out List<(Symbol Root, RationalFunction Square)>? roots,
         [NotNullWhen(false)] out string? error)
     {
+        ArgumentNullException.ThrowIfNull(taken);
+        roots = [];
         ArgumentNullException.ThrowIfNull(denominator);
         ArgumentNullException.ThrowIfNull(known);
         constant = denominator.Leading;
@@ -94,12 +111,29 @@ public static class ParamFactorization
                     return true;
                 }
 
-                error = "Pierwiastki mianownika zależą od parametrów przez pierwiastek kwadratowy (np. ω = 1/√(LC)). Wprowadź nowy parametr, np. ω, i zapisz równanie przez niego (x'' + ω²x = …), albo podstaw liczby.";
-                return false;
+                // ω = √(c − σ²) is a root of parameters: a new symbol stands for it (D26), e.g. ω = √(k/m), ω_d = ω√(1 − ζ²).
+                Symbol named = NewName(sigma.IsZero ? "ω" : "ω_d", taken, rest);
+                roots.Add((named, square));
+                Add(factors, new ParamFactor(rest, sigma, RationalFunction.Of(named)), 1);
+                return true;
             default:
                 error = $"Mianownik stopnia {rest.Degree} z parametrami nie rozkłada się na czynniki, które program zna. Podstaw liczby za część parametrów.";
                 return false;
         }
+    }
+
+    private static Symbol NewName(string preferred, IReadOnlyCollection<string> taken, ParamPolynomial rest)
+    {
+        var used = new HashSet<string>(taken, StringComparer.Ordinal);
+        used.UnionWith(rest.Ascending.SelectMany(c => c.Variables).Select(v => v.Name));
+        string stem = preferred.Contains('_', StringComparison.Ordinal) ? preferred : preferred + "_";
+        string name = preferred;
+        for (int i = 0; used.Contains(name); i++)
+        {
+            name = stem + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        return new Symbol(name);
     }
 
     private static bool TryNumeric(UnivariatePolynomial polynomial, List<(ParamFactor Factor, int Power)> factors, [NotNullWhen(false)] out string? error)

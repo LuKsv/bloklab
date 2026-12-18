@@ -13,8 +13,20 @@ internal static class ParamAssumptions
     /// The assumptions for the divisors <paramref name="divisors"/> (they must not be zero) and for the denominators of
     /// <paramref name="values"/> (each value is defined only when its denominator is not zero).
     /// </summary>
-    public static IReadOnlyList<MathNode> Of(IEnumerable<RationalFunction> divisors, IEnumerable<RationalFunction> values)
+    public static IReadOnlyList<MathNode> Of(IEnumerable<RationalFunction> divisors, IEnumerable<RationalFunction> values) =>
+        Of(divisors, values, []);
+
+    /// <summary>Like the other overload, without the factors in <paramref name="implied"/> (already said to be positive).</summary>
+    public static IReadOnlyList<MathNode> Of(IEnumerable<RationalFunction> divisors, IEnumerable<RationalFunction> values, IEnumerable<RationalFunction> implied)
     {
+        ArgumentNullException.ThrowIfNull(implied);
+        var known = new List<Polynomial>();
+        foreach (RationalFunction value in implied)
+        {
+            Collect(value.Numerator, known);
+            Collect(value.Denominator, known);
+        }
+
         var factors = new List<Polynomial>();
         foreach (RationalFunction divisor in divisors)
         {
@@ -28,6 +40,7 @@ internal static class ParamAssumptions
         }
 
         Refine(factors);
+        factors.RemoveAll(known.Contains);
         return [.. factors
             .Select(Node)
             .Select(node => (Node: node, Text: TextFormatter.Format(node)))

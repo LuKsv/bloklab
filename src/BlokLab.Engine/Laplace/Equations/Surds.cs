@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Numerics;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
@@ -9,10 +10,44 @@ namespace BlokLab.Engine.Laplace.Equations;
 /// <c>r_sqrtd</c> inside <see cref="RationalFunction"/>, so every value is a + b√d with a and b rational functions of the
 /// parameters. <see cref="Reduce(RationalFunction)"/> applies (√d)² = d and frees the denominator from √d, which makes the
 /// form unique, so equality and zero are exact. For display the symbol becomes the root sign (<see cref="Rewrite"/>).
+/// A root of an expression with parameters (ω with ω² = k/m) is a named symbol defined by <see cref="Define"/> while an
+/// equation is solved; inside that scope it is reduced the same way.
 /// </summary>
 public static class Surds
 {
     private const string Prefix = "sqrt";
+
+    private static readonly AsyncLocal<ImmutableDictionary<Symbol, RationalFunction>?> Defined = new();
+
+    /// <summary>
+    /// Until the returned scope is disposed, every symbol of <paramref name="roots"/> is the positive root of its square
+    /// (e.g. ω with ω² = k/m): <see cref="Reduce(RationalFunction)"/> applies the square.
+    /// </summary>
+    public static IDisposable Define(IEnumerable<(Symbol Root, RationalFunction Square)> roots)
+    {
+        ArgumentNullException.ThrowIfNull(roots);
+        ImmutableDictionary<Symbol, RationalFunction>? before = Defined.Value;
+        ImmutableDictionary<Symbol, RationalFunction> now = before ?? ImmutableDictionary<Symbol, RationalFunction>.Empty;
+        foreach ((Symbol root, RationalFunction square) in roots)
+        {
+            now = now.SetItem(root, square);
+        }
+
+        Defined.Value = now;
+        return new Scope(before);
+    }
+
+    /// <summary>The square of a root symbol (d for √d, k/m for ω defined by <see cref="Define"/>), otherwise null.</summary>
+    public static RationalFunction? SquareOf(Symbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        if (RadicandOf(symbol) is { } d)
+        {
+            return ParamValue.Of(new BigRational(d));
+        }
+
+        return Defined.Value is { } defined && defined.TryGetValue(symbol, out RationalFunction? square) ? square : null;
+    }
 
     /// <summary>The symbol of √<paramref name="radicand"/> (radicand square-free, at least 2).</summary>
     public static Symbol Of(BigInteger radicand) => new($"r_{Prefix}{radicand}");
@@ -27,8 +62,11 @@ public static class Surds
             : null;
     }
 
-    /// <summary>True when <paramref name="symbol"/> is a square root, not a parameter.</summary>
+    /// <summary>True when <paramref name="symbol"/> is a square root of a number, not a parameter.</summary>
     public static bool IsSurd(Symbol symbol) => RadicandOf(symbol) is not null;
+
+    /// <summary>True when <paramref name="symbol"/> is a root: of a number or defined by <see cref="Define"/>.</summary>
+    public static bool IsRoot(Symbol symbol) => SquareOf(symbol) is not null;
 
     /// <summary>√<paramref name="square"/> for a non-negative rational: rational when it is a square, otherwise k·√d with d square-free.</summary>
     public static RationalFunction Sqrt(BigRational square)
@@ -45,49 +83,77 @@ public static class Surds
     public static RationalFunction Reduce(RationalFunction value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        Symbol[] roots = [.. value.Variables.Where(IsSurd)];
+        (Symbol Root, RationalFunction Square)[] roots = [.. value.Variables.Select(v => (Root: v, Square: SquareOf(v))).Where(p => p.Square is not null).Select(p => (p.Root, p.Square!))];
         if (roots.Length == 0)
         {
             return value;
         }
 
-        Polynomial numerator = value.Numerator;
-        Polynomial denominator = value.Denominator;
-        foreach (Symbol root in roots)
+        foreach ((Symbol root, RationalFunction square) in roots)
         {
-            denominator = ReducePolynomial(denominator, root);
-            numerator = ReducePolynomial(numerator, root);
-            if (denominator.Degree(root) > 0)
+            // (N)/(a + b·r) · (a − b·r)/(a − b·r) = N(a − b·r)/(a² − b²·r²).
+            (RationalFunction a, RationalFunction b) = Split(value.Denominator, root, square);
+            if (!b.IsZero)
             {
-                // (a + b√d) · (a − b√d) = a² − b²d.
-                // CoefficientsIn lists the highest power first: [b, a] for a + b√d.
-                IReadOnlyList<Polynomial> parts = denominator.CoefficientsIn(root);
-                Polynomial conjugate = parts[1] - (parts[0] * Polynomial.Of(root));
-                denominator = ReducePolynomial(denominator * conjugate, root);
-                numerator = ReducePolynomial(numerator * conjugate, root);
+                RationalFunction conjugate = a - (b * RationalFunction.Of(root));
+                value = (RationalFunction.FromPolynomial(value.Numerator) * conjugate) / ((a * a) - (b * b * square));
             }
         }
 
-        foreach (Symbol root in roots)
+        foreach ((Symbol root, RationalFunction square) in roots)
         {
-            numerator = ReducePolynomial(numerator, root);
+            (RationalFunction even, RationalFunction odd) = Split(value.Numerator, root, square);
+            value = (even + (odd * RationalFunction.Of(root))) / RationalFunction.FromPolynomial(value.Denominator);
         }
 
-        return new RationalFunction(numerator, denominator);
+        return value;
     }
+
+    /// <summary>
+    /// The value for display: B·r with r a root defined by <see cref="Define"/> is shown as (B·r²)/r when that is
+    /// simpler, e.g. ζω_d/(ω(1 − ζ²)) as ζω/ω_d. Not for computing (the result is not reduced).
+    /// </summary>
+    public static RationalFunction ForDisplay(RationalFunction value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        if (Defined.Value is not { } defined)
+        {
+            return value;
+        }
+
+        foreach ((Symbol root, RationalFunction square) in defined)
+        {
+            (RationalFunction even, RationalFunction odd) = Split(value.Numerator, root, RationalFunction.One);
+            if (!even.IsZero || odd.IsZero || value.Denominator.Degree(root) > 0)
+            {
+                continue;
+            }
+
+            RationalFunction b = odd / RationalFunction.FromPolynomial(value.Denominator);
+            RationalFunction inverse = b * square;
+            if (Size(inverse) < Size(b))
+            {
+                return new RationalFunction(inverse.Numerator, inverse.Denominator * Polynomial.Of(root));
+            }
+        }
+
+        return value;
+    }
+
+    private static int Size(RationalFunction value) => value.Numerator.Terms.Count + value.Denominator.Terms.Count;
 
     /// <summary>The polynomial in s with every coefficient reduced.</summary>
     public static ParamPolynomial Reduce(ParamPolynomial polynomial)
     {
         ArgumentNullException.ThrowIfNull(polynomial);
-        return polynomial.Ascending.Any(c => c.Variables.Any(IsSurd)) ? ParamPolynomial.FromAscending(polynomial.Ascending.Select(Reduce)) : polynomial;
+        return polynomial.Ascending.Any(c => c.Variables.Any(IsRoot)) ? ParamPolynomial.FromAscending(polynomial.Ascending.Select(Reduce)) : polynomial;
     }
 
     /// <summary>True when the value has only roots and numbers (√2, 1 + √3): it is never zero unless it is 0.</summary>
     public static bool IsNumberWithRoots(Polynomial polynomial)
     {
         ArgumentNullException.ThrowIfNull(polynomial);
-        return polynomial.Variables.All(IsSurd);
+        return polynomial.Variables.All(IsRoot);
     }
 
     /// <summary>The display tree with every root symbol shown as √d.</summary>
@@ -124,31 +190,30 @@ public static class Surds
 
     private static ValueList<MathNode> Map(IEnumerable<MathNode> nodes) => new(nodes.Select(Rewrite));
 
-    // Σ cₖ√dᵏ = Σ cₖ d^⌊k/2⌋ √d^(k mod 2).
-    private static Polynomial ReducePolynomial(Polynomial polynomial, Symbol root)
+    // Σ cₖ·rᵏ = (Σ c₂ⱼ·qʲ) + (Σ c₂ⱼ₊₁·qʲ)·r with q = r².
+    private static (RationalFunction Even, RationalFunction Odd) Split(Polynomial polynomial, Symbol root, RationalFunction square)
     {
         IReadOnlyList<Polynomial> parts = [.. polynomial.CoefficientsIn(root).Reverse()];
-        if (parts.Count <= 2)
+        if (parts.Count == 0)
         {
-            return polynomial;
+            return (RationalFunction.Zero, RationalFunction.Zero);
         }
 
-        BigRational d = new(RadicandOf(root)!.Value);
-        Polynomial even = Polynomial.Zero;
-        Polynomial odd = Polynomial.Zero;
-        BigRational power = BigRational.One;
+        RationalFunction even = RationalFunction.Zero;
+        RationalFunction odd = RationalFunction.Zero;
+        RationalFunction power = RationalFunction.One;
         for (int k = 0; k < parts.Count; k += 2)
         {
-            even += parts[k] * power;
+            even += RationalFunction.FromPolynomial(parts[k]) * power;
             if (k + 1 < parts.Count)
             {
-                odd += parts[k + 1] * power;
+                odd += RationalFunction.FromPolynomial(parts[k + 1]) * power;
             }
 
-            power *= d;
+            power *= square;
         }
 
-        return even + (odd * Polynomial.Of(root));
+        return (even, odd);
     }
 
     // n = k²·d with d square-free (trial division; a large prime factor left over stays in d).
@@ -203,5 +268,10 @@ public static class Surds
         }
 
         return x;
+    }
+
+    private sealed class Scope(ImmutableDictionary<Symbol, RationalFunction>? before) : IDisposable
+    {
+        public void Dispose() => Defined.Value = before;
     }
 }

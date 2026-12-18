@@ -27,7 +27,9 @@ public static class ParamValue
     public static bool IsNegative(RationalFunction value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        return !value.IsZero && value.Numerator.Terms.All(t => t.Coefficient.Sign < 0);
+        // Judged on the form that is shown (a root defined for the task may move to the denominator).
+        RationalFunction shown = Surds.ForDisplay(value);
+        return !shown.IsZero && shown.Numerator.Terms.All(t => t.Coefficient.Sign < 0);
     }
 
     /// <summary>The value without the minus in front (see <see cref="IsNegative"/>).</summary>
@@ -54,14 +56,14 @@ public static class ParamValue
     public static MathNode Node(RationalFunction value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        return AsNumber(value) is { } number ? new MathNode.Number(number) : DisplayBuilder.FromRational(value);
+        return AsNumber(value) is { } number ? new MathNode.Number(number) : DisplayBuilder.FromRational(Surds.ForDisplay(value));
     }
 
     /// <summary>The value with its sign, standing alone: <c>−1/2</c>, <c>A</c>, <c>−E/R</c>.</summary>
     public static MathNode Signed(RationalFunction value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        return AsNumber(value) is { } number ? MathNode.FromNumber(number) : DisplayBuilder.FromRational(value);
+        return AsNumber(value) is { } number ? MathNode.FromNumber(number) : DisplayBuilder.FromRational(Surds.ForDisplay(value));
     }
 
     /// <summary>

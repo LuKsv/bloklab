@@ -345,7 +345,57 @@ public sealed class OdeSolverTests
     }
 
     [Theory]
-    [InlineData("L C u'' + u = E", "pierwiastek")]
+    [InlineData("m x'' + k x = 0, x(0) = A", "m=2;k=8;A=3", "x(t) = A*cos(ω*t)", "ω = √(k/m) (zakładamy k/m > 0")]
+    [InlineData("m x'' + b x' + k x = F", "m=2;b=1;k=8;F=4", "x(t) = F/k - F/k*e^(-b*t/(2*m))*cos(ω_d*t) - b*F/(2*k*m*ω_d)*e^(-b*t/(2*m))*sin(ω_d*t)", "ω_d = √(−b² + 4km)/(2m)")]
+    [InlineData("x'' + 2ζω x' + ω^2 x = 0, x(0) = 1", "ζ=1/4;ω=3", "x(t) = e^(-ζ*ω*t)*(cos(ω_d*t) + ζ*ω/ω_d*sin(ω_d*t))", "ω_d = ω√(1 − ζ²) (zakładamy 1 − ζ² > 0")]
+    [InlineData("L C u'' + u = E", "L=1/2;C=2;E=5", "u(t) = E - E*cos(ω*t)", "Oznaczmy ω = √(")]
+    public void TheOscillatorWithParameters_GetsANewFrequency_AndAgreesWithNumbers(string text, string values, string expected, string note)
+    {
+        OdeSolution solution = Solve(text);
+
+        Assert.Equal(expected, Result(solution));
+        Assert.Empty(solution.Solution.Warnings);
+        Assert.Equal(3, solution.Solution.VerifiedBy.Length);
+        Assert.Contains(note, SolutionTextWriter.Write(solution.Solution).Split("2. ")[0], StringComparison.Ordinal);
+
+        // The second method: the numbers put into the result agree with the equation with numbers integrated numerically.
+        var numbers = new Dictionary<string, double>(StringComparer.Ordinal);
+        string numeric = text;
+        foreach (string pair in values.Split(';'))
+        {
+            string[] parts = pair.Split('=');
+            numbers[parts[0]] = BigRational.Parse(parts[1]).ToDouble();
+            numeric = numeric.Replace(parts[0], "(" + parts[1] + ")", StringComparison.Ordinal);
+        }
+
+        double Get(string name) => numbers.TryGetValue(name, out double v) ? v : 0;
+        numbers["ω_d"] = text.Contains('ζ', StringComparison.Ordinal)
+            ? Get("ω") * Math.Sqrt(1 - (Get("ζ") * Get("ζ")))
+            : Math.Sqrt((4 * Get("k") * Get("m")) - (Get("b") * Get("b"))) / (2 * Get("m"));
+        if (!numbers.ContainsKey("ω"))
+        {
+            numbers["ω"] = text.StartsWith("L C", StringComparison.Ordinal) ? 1 / Math.Sqrt(Get("L") * Get("C")) : Math.Sqrt(Get("k") / Get("m"));
+        }
+
+        Assert.True(OdeParser.TryParse(numeric, out OdeTask? task, out var error), error?.Message);
+        double ValueOf(RationalFunction f)
+        {
+            double Of(Polynomial p) => p.Terms.Sum(term => term.Coefficient.ToDouble() * term.Monomial.Factors.Aggregate(1.0, (product, x) => product * Math.Pow(numbers[x.Symbol.Name], x.Exponent)));
+            return Of(f.Numerator) / Of(f.Denominator);
+        }
+
+        const double T = 2.5;
+        double symbolic = solution.Result.Sum(term =>
+        {
+            double value = ValueOf(term.Coefficient) * Math.Pow(T, term.Power) * Math.Exp(ValueOf(term.Rate) * T);
+            double angle = ValueOf(term.Frequency) * T;
+            return term.Shape switch { TimeShape.Sine => value * Math.Sin(angle), TimeShape.Cosine => value * Math.Cos(angle), _ => value };
+        });
+        Assert.Equal(Simulate(task, T), symbolic, 1e-6);
+    }
+
+    [Theory]
+    [InlineData("a x''' + x' + x = 0, x(0) = 1", "nie rozkłada się")]
     public void UnsupportedParameterTasks_GiveAPolishMessage(string text, string fragment)
     {
         Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));

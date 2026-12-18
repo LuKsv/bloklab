@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Numerics;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Solutions;
@@ -47,15 +48,20 @@ public static class OdeSolver
         ParamPolynomial denominator = ParamPolynomial.FromPolynomial(transform.Denominator);
         RationalFunction constant = denominator.Leading;
         List<(ParamFactor Factor, int Power)> factors = [];
+        List<(Symbol Root, RationalFunction Square)> roots = [];
         if (!numerator.IsZero)
         {
-            if (!ParamFactorization.TryFactor(denominator, ode.Forcing.Select(t => t.Factor()), out RationalFunction? found, out List<(ParamFactor Factor, int Power)>? split, out error))
+            string[] taken = [.. ode.Parameters, .. conditions.SelectMany(ParamValue.Names)];
+            if (!ParamFactorization.TryFactor(denominator, ode.Forcing.Select(t => t.Factor()), taken, out RationalFunction? found, out List<(ParamFactor Factor, int Power)>? split, out List<(Symbol Root, RationalFunction Square)>? named, out error))
             {
                 return false;
             }
 
-            (constant, factors) = (found, split);
+            (constant, factors, roots) = (found, split, named);
         }
+
+        // A frequency written by a new symbol (ω = √(k/m)) is reduced by its square in everything below.
+        using IDisposable scope = Surds.Define(roots);
 
         List<ParamFraction> fractions = ParamPartialFractions.Of(numerator, constant, factors);
         var parts = new List<(ParamFraction Fraction, IReadOnlyList<ParamTimeTerm> Original)>();
@@ -73,10 +79,11 @@ public static class OdeSolver
                 .. fractions.SelectMany(f => f.Numerator.Ascending),
                 .. parts.SelectMany(p => p.Original).SelectMany(t => new[] { t.Coefficient, t.Rate, t.Frequency }),
                 .. result.SelectMany(t => new[] { t.Coefficient, t.Rate, t.Frequency }),
-            ]);
+            ],
+            [.. roots.Select(r => Context.RootParts(r.Square).Inside)]);
         var steps = new List<SolutionStep>
         {
-            context.GivenStep(1, assumptions),
+            context.GivenStep(1, assumptions, roots),
             context.ElementsStep(2),
             context.EquationInSStep(3),
             context.TransformStep(4, transform, numerator, constant, factors),
@@ -269,7 +276,42 @@ public static class OdeSolver
             return right / Characteristic().ToRational();
         }
 
-        public SolutionStep GivenStep(int number, IReadOnlyList<MathNode> assumptions)
+        // q = outside² · inside, with every square factor of single terms taken out: ω²(1 − ζ²) → ω, 1 − ζ²; (4km − b²)/(4m²) → 1/(2m), 4km − b²; k/m → 1, k/m.
+        public static (RationalFunction Outside, RationalFunction Inside) RootParts(RationalFunction square)
+        {
+            (Polynomial topOut, Polynomial topIn) = SquarePart(square.Numerator);
+            (Polynomial bottomOut, Polynomial bottomIn) = SquarePart(square.Denominator);
+            return (new RationalFunction(topOut, bottomOut), new RationalFunction(topIn, bottomIn));
+        }
+
+        private static (Polynomial Outside, Polynomial Inside) SquarePart(Polynomial polynomial)
+        {
+            Monomial content = polynomial.MonomialContent;
+            Monomial outside = Monomial.FromFactors(content.Factors.Where(f => f.Exponent >= 2).Select(f => (f.Symbol, f.Exponent / 2)));
+            Polynomial outsidePolynomial = Polynomial.FromTerms([(outside, BigRational.One)]);
+            Polynomial square = outsidePolynomial * outsidePolynomial;
+            BigRational numeric = polynomial.NumericContent;
+            BigInteger whole = IntegerRoot(numeric.Numerator);
+            BigInteger part = IntegerRoot(numeric.Denominator);
+            BigRational scale = whole * whole == numeric.Numerator && part * part == numeric.Denominator ? new BigRational(whole, part) : BigRational.One;
+            Polynomial inside = Polynomial.TryDivideExact(polynomial, square * (scale * scale), out Polynomial? quotient) ? quotient : polynomial;
+            return (Polynomial.TryDivideExact(polynomial, square * (scale * scale), out _) ? outsidePolynomial * scale : Polynomial.One, inside);
+        }
+
+        private static BigInteger IntegerRoot(BigInteger n)
+        {
+            BigInteger x = BigInteger.Abs(n);
+            BigInteger y = (x + 1) / 2;
+            while (y < x)
+            {
+                x = y;
+                y = (x + (BigInteger.Abs(n) / x)) / 2;
+            }
+
+            return x;
+        }
+
+        public SolutionStep GivenStep(int number, IReadOnlyList<MathNode> assumptions, IReadOnlyList<(Symbol Root, RationalFunction Square)> roots)
         {
             var formulas = new List<MathNode> { ode.ToMathNode() };
             for (int k = 0; k < ode.Order; k++)
@@ -298,6 +340,21 @@ public static class OdeSolver
             {
                 body.AddText((parameters.Length == 1 ? " Parametr " : " Parametry ") + string.Join(", ", parameters)
                     + (parameters.Length == 1 ? " jest stałą" : " są stałymi") + ".");
+            }
+
+            foreach ((Symbol root, RationalFunction square) in roots)
+            {
+                // ω² = k/m: the new symbol, its value with the root sign and the case it assumes.
+                (RationalFunction outside, RationalFunction inside) = RootParts(square);
+                MathNode rootNode = new MathNode.Root(ParamValue.Node(inside));
+                MathNode value = ParamValue.IsOne(outside) ? rootNode
+                    : outside.Numerator == Polynomial.One ? new MathNode.Fraction(rootNode, ParamValue.Node(RationalFunction.FromPolynomial(outside.Denominator)))
+                    : MathNode.ProductOf(ParamValue.Factor(outside), rootNode);
+                body.AddText(" Oznaczmy ")
+                    .AddMath(MathNode.EquationOf(LinearOde.SymbolOf(root.Name), value))
+                    .AddText(" (zakładamy ")
+                    .AddMath(MathNode.RowOf(ParamValue.Node(inside), new MathNode.Text(">"), new MathNode.Number(BigRational.Zero)))
+                    .AddText(", czyli drgania).");
             }
 
             if (assumptions.Count > 0)
