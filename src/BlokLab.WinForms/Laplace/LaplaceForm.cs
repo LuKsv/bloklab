@@ -59,7 +59,6 @@ public partial class LaplaceForm : SectionShell
         ApplyTheme();
         ActiveControl = equationEditor;
         GreekMenu = BuildGreekMenu();
-        DescribeShortcuts();
         UpdateSolveState();
         canvasArea.Resize += (_, _) => FitTexts();
         FitTexts();
@@ -616,18 +615,10 @@ public partial class LaplaceForm : SectionShell
     /// field are described there too.
     /// </summary>
     [Browsable(false)]
-    public BlokLab.Editing.ShortcutRegistry Shortcuts { get; } = new();
+    public BlokLab.Editing.ShortcutRegistry Shortcuts { get; } = LaplaceShortcuts.Create();
 
     private Help.ShortcutHelpForm? _shortcutHelp;
 
-    // The keys of the menu of the window.
-    private void DescribeShortcuts()
-    {
-        Shortcuts.Describe("laplace-solve", "Enter / F5", Ui.LaplaceSolve, BlokLab.Editing.ShortcutGroup.Solving);
-        Shortcuts.Describe("laplace-undo", "Ctrl+Z", Ui.ShortcutUndo, BlokLab.Editing.ShortcutGroup.Editing);
-        Shortcuts.Describe("laplace-redo", "Ctrl+Y / Ctrl+Shift+Z", Ui.ShortcutRedo, BlokLab.Editing.ShortcutGroup.Editing);
-        Shortcuts.Describe("laplace-help", "F1", Ui.LaplaceMenuShortcuts, BlokLab.Editing.ShortcutGroup.Help);
-    }
 
     private void shortcutsMenuItem_Click(object? sender, EventArgs e) => ShowShortcutHelp();
 

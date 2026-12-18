@@ -167,7 +167,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: Plik ma tylko „Zmień dział” i „Zakończ”, Edycja tylko „Wyczyść zadanie”, Pomoc tylko „O dziale”; „Rozwiąż” nie ma skrótu w menu. Dodaj: Plik → Zapisz rozwiązanie jako PDF…, Drukuj…, Kopiuj wynik; Edycja → Cofnij, Ponów, Wytnij, Kopiuj, Wklej, Zaznacz wszystko; Zadanie → Rozwiąż (Enter, F5), Wyczyść; Pomoc → Skróty klawiszowe (F1), Zgłoś problem. Pozycje bez silnika (PDF) zależą od LDZ-018: do tego czasu ukryte.
   Gotowe, gdy: testy menu (kolejność, skróty, każda pozycja działa albo jest ukryta).
 
-- [ ] **NAP-040** Okno skrótów dla działu Laplace’a — M14 — po: NAP-039
+- [x] **NAP-040** Okno skrótów dla działu Laplace’a — M14 — po: NAP-039
   Zrób: okno „Skróty klawiszowe” zna tylko skróty płótna schematów. Rejestr skrótów działu Laplace’a (pisanie wzorów: `/`, `^`, strzałki, Enter, Ctrl+Z…), okno skrótów otwierane F1 z tego działu pokazuje ten rejestr.
   Gotowe, gdy: test (F1 w oknie Laplace’a pokazuje skróty edytora wzorów).
 
