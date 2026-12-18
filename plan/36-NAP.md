@@ -175,7 +175,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w rozwiązaniu nagłówki „1. Dane”, „2. Rozpiszemy…” są pisane mniejszą czcionką (~9 pt) niż tekst kroku (~13 pt), więc hierarchia jest odwrócona. Nagłówek kroku według skali pisma `ThemeLook.TypeScale` (lead/heading), tekst body; tytuł „Równanie różniczkowe rzędu 2” największy.
   Gotowe, gdy: test (rozmiar czcionki nagłówka > treści); migawka panelu rozwiązania zatwierdzona.
 
-- [ ] **NAP-042** Wynik nie powtarza się dwa razy — M14
+- [x] **NAP-042** Wynik nie powtarza się dwa razy — M14
   Zrób: na końcu rozwiązania jest „7. Wynik” w ramce, a pod „8. Sprawdzenie” jeszcze raz karta „Wynik” z tym samym wzorem. Zostaw jedno: wynik w ramce w kroku 7 i przypięty pasek wyniku u góry panelu (z kopiowaniem), bez drugiej karty na dole.
   Gotowe, gdy: test (wzór wyniku występuje raz w treści i raz w pasku u góry).
 

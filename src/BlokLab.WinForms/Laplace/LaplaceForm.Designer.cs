@@ -70,6 +70,9 @@ namespace BlokLab.WinForms.Laplace
             syntaxLabel = new System.Windows.Forms.Label();
             previewLabel = new System.Windows.Forms.Label();
             previewView = new BlokLab.WinForms.Formulas.MathView();
+            resultBar = new System.Windows.Forms.Panel();
+            resultView = new BlokLab.WinForms.Formulas.MathView();
+            copyResultButton = new System.Windows.Forms.Button();
             problemLabel = new System.Windows.Forms.Label();
             conditionsLabel = new System.Windows.Forms.Label();
             conditionsPanel = new System.Windows.Forms.FlowLayoutPanel();
@@ -745,7 +748,41 @@ namespace BlokLab.WinForms.Laplace
             // workspace.Panel2
             //
             workspace.Panel2.Controls.Add(resultsPanel);
+            workspace.Panel2.Controls.Add(resultBar);
             workspace.Panel2.Controls.Add(solutionLabel);
+            //
+            // resultBar
+            //
+            resultBar.AccessibleName = Ui.LaplaceResultBar;
+            resultBar.Controls.Add(resultView);
+            resultBar.Controls.Add(copyResultButton);
+            resultBar.Dock = System.Windows.Forms.DockStyle.Top;
+            resultBar.Name = "resultBar";
+            resultBar.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
+            resultBar.Size = new System.Drawing.Size(300, 64);
+            resultBar.TabIndex = 2;
+            resultBar.Visible = false;
+            //
+            // resultView
+            //
+            resultView.AccessibleName = Ui.LaplaceResultBar;
+            resultView.AccessibleRole = System.Windows.Forms.AccessibleRole.Graphic;
+            resultView.Block = true;
+            resultView.Dock = System.Windows.Forms.DockStyle.Fill;
+            resultView.Name = "resultView";
+            resultView.TabIndex = 0;
+            //
+            // copyResultButton
+            //
+            copyResultButton.AccessibleName = Ui.LaplaceMenuCopyResult;
+            copyResultButton.AutoSize = true;
+            copyResultButton.Dock = System.Windows.Forms.DockStyle.Right;
+            copyResultButton.Name = "copyResultButton";
+            copyResultButton.TabIndex = 1;
+            copyResultButton.Text = Ui.ShortcutCopy;
+            toolTip.SetToolTip(copyResultButton, Ui.LaplaceCopyResultHint);
+            copyResultButton.UseVisualStyleBackColor = true;
+            copyResultButton.Click += copyResultMenuItem_Click;
             //
             // solutionLabel
             //
@@ -869,6 +906,9 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.Label conditionsEmptyLabel;
         private System.Windows.Forms.Button solveActionButton;
         private System.Windows.Forms.Panel solveBar;
+        private System.Windows.Forms.Panel resultBar;
+        private BlokLab.WinForms.Formulas.MathView resultView;
+        private System.Windows.Forms.Button copyResultButton;
         private System.Windows.Forms.Label solutionLabel;
         private System.Windows.Forms.Panel resultsPanel;
         private System.Windows.Forms.Label solutionEmptyLabel;

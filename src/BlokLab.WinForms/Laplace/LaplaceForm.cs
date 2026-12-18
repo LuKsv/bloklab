@@ -56,6 +56,8 @@ public partial class LaplaceForm : SectionShell
         Palette = palette;
         Icon = AppIcon.Load();
         previewView.Visible = previewLabel.Visible = false;
+        // A formula view names itself after its formula; without one it keeps the name of the bar.
+        resultView.AccessibleName = Ui.LaplaceResultBar;
         ApplyTheme();
         ActiveControl = equationEditor;
         GreekMenu = BuildGreekMenu();
@@ -248,9 +250,13 @@ public partial class LaplaceForm : SectionShell
     [Browsable(false)]
     public OdeSolution? LastSolution { get; private set; }
 
-    /// <summary>Every text shown in the solution (formulas as plain text), for tests and screen readers.</summary>
+    /// <summary>Every text shown in the solution: the pinned result, then the steps (formulas as plain text), for tests and screen readers.</summary>
     [Browsable(false)]
-    public IEnumerable<string> SolutionTexts => Descendants(_results).Select(control => control switch
+    public IEnumerable<string> SolutionTexts => (PinnedResult is { } pinned ? [TextFormatter.Format(pinned)] : Array.Empty<string>()).Concat(StepTexts);
+
+    /// <summary>The texts of the steps alone (without the pinned result).</summary>
+    [Browsable(false)]
+    public IEnumerable<string> StepTexts => Descendants(_results).Select(control => control switch
     {
         Formulas.MathView { Node: { } node } => TextFormatter.Format(node),
         _ => control.Text,
@@ -336,7 +342,9 @@ public partial class LaplaceForm : SectionShell
         HideProblem();
         LastSolution = solution;
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
-        SolutionContent.Add(content, solution.Solution, WindowsClipboard.SetText, null);
+        // The result is framed in its step and pinned above the steps, not repeated after them.
+        SolutionContent.Add(content, solution.Solution, WindowsClipboard.SetText, null, resultAtTheEnd: false);
+        ShowResultBar(solution.Solution.Result);
         ShowResults(content);
         statusLabel.Text = Ui.LaplaceStatusSolved;
         return true;
@@ -608,6 +616,24 @@ public partial class LaplaceForm : SectionShell
     }
 
     private void copyResultMenuItem_Click(object? sender, EventArgs e) => CopyResult();
+
+    /// <summary>The result pinned above the steps (null while nothing is solved).</summary>
+    [Browsable(false)]
+    public MathNode? PinnedResult { get; private set; }
+
+    private void ShowResultBar(MathNode? result)
+    {
+        PinnedResult = result;
+        resultView.Node = result;
+        resultView.AccessibleName ??= Ui.LaplaceResultBar;
+        resultView.AccessibleDescription = result is null ? null : TextFormatter.Format(result);
+        if (result is not null)
+        {
+            resultBar.Height = Math.Max(LogicalToDeviceUnits(48), resultView.GetPreferredSize(Size.Empty).Height + resultBar.Padding.Vertical);
+        }
+
+        resultBar.Visible = result is not null;
+    }
 
     /// <summary>Copies the result „x(t) = …” as text (Plik → Kopiuj wynik); says so when nothing is solved.</summary>
     /// <returns>True when it was copied.</returns>

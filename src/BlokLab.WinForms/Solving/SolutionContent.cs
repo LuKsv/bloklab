@@ -23,8 +23,12 @@ internal static class SolutionContent
     private static WrapLabel Heading(string text) =>
         new(text) { Tag = "strong", Font = new Font(Theme.UiFontFamily, HeadingPoints, FontStyle.Bold), Margin = new Padding(0, 10, 0, 2) };
 
-    /// <summary>Adds the controls of <paramref name="solution"/> to <paramref name="content"/>; <paramref name="hover"/> hears the references of the step texts.</summary>
-    public static void Add(StackPanel content, Solution solution, Func<string, bool> copy, EventHandler<ReferenceHoverEventArgs>? hover)
+    /// <summary>
+    /// Adds the controls of <paramref name="solution"/> to <paramref name="content"/>; <paramref name="hover"/> hears the
+    /// references of the step texts. Without <paramref name="resultAtTheEnd"/> the result is not repeated after the steps
+    /// (when a step already shows it framed and the window pins it above).
+    /// </summary>
+    public static void Add(StackPanel content, Solution solution, Func<string, bool> copy, EventHandler<ReferenceHoverEventArgs>? hover, bool resultAtTheEnd = true)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(solution);
@@ -52,8 +56,12 @@ internal static class SolutionContent
             }
         }
 
-        content.Controls.Add(Heading(Ui.SolutionResultTitle));
-        content.Controls.Add(Formula(solution.Result, copy));
+        if (resultAtTheEnd)
+        {
+            content.Controls.Add(Heading(Ui.SolutionResultTitle));
+            content.Controls.Add(Formula(solution.Result, copy));
+        }
+
         if (!solution.Warnings.IsEmpty)
         {
             content.Controls.Add(Heading(Ui.SolutionWarningsTitle));
