@@ -63,7 +63,8 @@ public static class OdeSolver
                 return false;
             }
 
-            (constant, factors, roots) = (found, split, named);
+            // As with numbers: real poles first, then the pairs (the decaying parts before the oscillations).
+            (constant, factors, roots) = (found, [.. split.OrderBy(f => f.Factor.IsQuadratic)], named);
         }
 
         // A frequency written by a new symbol (ω = √(k/m)) is reduced by its square in everything below.
@@ -103,7 +104,7 @@ public static class OdeSolver
         steps.Add(context.ResultStep(steps.Count + 1, result));
         (SolutionStep check, List<string> verified, List<string> warnings) = context.CheckStep(steps.Count + 1, result, transform);
         steps.Add(check);
-        MathNode final = Surds.Rewrite(MathNode.EquationOf(context.UnknownOfTime(), TimeDisplay.Folded(result) ?? TimeDisplay.Sum(result)));
+        MathNode final = Surds.Rewrite(MathNode.EquationOf(context.UnknownOfTime(), TimeDisplay.Folded(result) ?? TimeDisplay.Shared(result) ?? TimeDisplay.Sum(result)));
         solution = new OdeSolution(
             new Solution($"Równanie różniczkowe rzędu {ode.Order}", "Metoda transformaty Laplace’a: rozpisanie każdego elementu, ułamki proste, tablica.", [.. steps.Select(WithRoots)], final, warnings, verified),
             transform,
@@ -604,7 +605,8 @@ public static class OdeSolver
 
             if (fractions.Any(t => t.Factor.IsQuadratic))
             {
-                foreach (ParamFraction term in fractions.Where(t => t.Factor.IsQuadratic))
+                RationalFunction scale = SharedOf(fractions) ?? RationalFunction.One;
+                foreach (ParamFraction term in Scaled(fractions, scale).Where(t => t.Factor.IsQuadratic))
                 {
                     formulas.Add(CompletedSquare(term));
                 }
@@ -624,6 +626,13 @@ public static class OdeSolver
             var formulas = new List<MathNode>();
             var tables = new SortedSet<int>();
             bool shifted = false;
+            RationalFunction? common = SharedOf([.. parts.Select(p => p.Fraction)]);
+            if (common is not null)
+            {
+                // The factor 1/(a² + ω²) stays before the parenthesis; the parts inside are inverted.
+                parts = [.. parts.Select(p => (Scaled([p.Fraction], common)[0], (IReadOnlyList<ParamTimeTerm>)[.. p.Original.Select(t => t.WithCoefficient(t.Coefficient * common))]))];
+            }
+
             foreach ((ParamFraction term, IReadOnlyList<ParamTimeTerm> original) in parts)
             {
                 ParamFactor factor = term.Factor;
@@ -660,9 +669,14 @@ public static class OdeSolver
 
             string list = string.Join(", ", tables.Select(t => "T" + t.ToString(CultureInfo.InvariantCulture)));
             shifted |= tables.Any(t => t is 9 or 10);
-            RichText body = new RichTextBuilder()
-                .AddText("Każdą część odwracamy z tablicy (" + list + ")" + (shifted ? "; przy (s − σ) działa przesunięcie w s, W2: ℒ⁻¹[F(s − σ)] = e^(σt)·f(t)." : "."))
-                .Build();
+            var text = new RichTextBuilder()
+                .AddText("Każdą część odwracamy z tablicy (" + list + ")" + (shifted ? "; przy (s − σ) działa przesunięcie w s, W2: ℒ⁻¹[F(s − σ)] = e^(σt)·f(t)." : "."));
+            if (common is not null)
+            {
+                text.AddText(" Wspólny czynnik ").AddMath(TimeDisplay.Reciprocal(common)).AddText(" zostaje przed nawiasem, odwracamy części w nawiasie (transformata jest liniowa, W1).");
+            }
+
+            RichText body = text.Build();
             return new SolutionStep(number, "Transformata odwrotna każdej części", "tablica", body, formulas);
         }
 
@@ -670,11 +684,21 @@ public static class OdeSolver
         {
             MathNode expanded = TimeDisplay.Sum(result);
             MathNode? folded = TimeDisplay.Folded(result);
-            MathNode formula = folded is null
-                ? MathNode.EquationOf(UnknownOfTime(), new MathNode.Boxed(expanded))
-                : MathNode.EquationOf(UnknownOfTime(), expanded, new MathNode.Boxed(folded));
+            MathNode? shared = folded is null ? TimeDisplay.Shared(result) : null;
+            MathNode formula = (folded, shared) switch
+            {
+                (not null, _) => MathNode.EquationOf(UnknownOfTime(), expanded, new MathNode.Boxed(folded)),
+                (_, not null) => MathNode.EquationOf(UnknownOfTime(), new MathNode.Boxed(shared)),
+                _ => MathNode.EquationOf(UnknownOfTime(), new MathNode.Boxed(expanded)),
+            };
+            string how = (folded, shared) switch
+            {
+                (not null, _) => " i wyłączamy wspólny czynnik",
+                (_, not null) => "; wspólny czynnik zostaje przed nawiasem",
+                _ => "",
+            };
             RichText body = new RichTextBuilder()
-                .AddText("Dodajemy części" + (folded is null ? "" : " i wyłączamy wspólny czynnik") + ". Wynik dla t ≥ 0:")
+                .AddText("Dodajemy części" + how + ". Wynik dla t ≥ 0:")
                 .Build();
             return new SolutionStep(number, "Wynik", "wynik", body, [formula]);
         }
@@ -869,7 +893,9 @@ public static class OdeSolver
             formulas.Add(MathNode.EquationOf(X, Over(top, factors, null, 1), MathNode.SumOf(form)));
             formulas.AddRange(computed);
             formulas.AddRange(compared);
-            formulas.Add(MathNode.EquationOf(X, FractionsNode(fractions)));
+            formulas.Add(MathNode.EquationOf(X, SharedOf(fractions) is { } shared
+                ? MathNode.ProductOf(TimeDisplay.Reciprocal(shared), new MathNode.Group(FractionsNode(Scaled(fractions, shared))))
+                : FractionsNode(fractions)));
             string x = ode.TransformName + "(s)";
             body.AddText("Rozkładamy na ułamki proste. Bieguny: ");
             for (int i = 0; i < poles.Count; i++)
@@ -980,6 +1006,13 @@ public static class OdeSolver
                 ? new MathNode.Fraction(ParamValue.Node(a), bottom)
                 : MathNode.ProductOf(ParamValue.Factor(a), new MathNode.Fraction(new MathNode.Number(BigRational.One), bottom));
         }
+
+        // The shared denominator of all the constants of the fractions (ParamValue.SharedDenominator), or null.
+        private static RationalFunction? SharedOf(IReadOnlyList<ParamFraction> fractions) =>
+            ParamValue.SharedDenominator(fractions.SelectMany(f => f.Numerator.Ascending));
+
+        private static List<ParamFraction> Scaled(IEnumerable<ParamFraction> fractions, RationalFunction factor) =>
+            [.. fractions.Select(f => f with { Numerator = f.Numerator * factor })];
 
         private static MathNode FractionsNode(List<ParamFraction> fractions)
         {

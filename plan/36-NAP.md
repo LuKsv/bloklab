@@ -183,7 +183,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: krok „Dane” pokazuje równanie już przekształcone: `1(t)` zamienione na 1, `½(z′ + z)` rozpisane na ½z′ + ½z. Pokaż najpierw równanie tak, jak je wpisano (z 1(t), z nawiasem), a przekształcenie jako osobną linię „po uporządkowaniu”.
   Gotowe, gdy: testy (oba przykłady z dowodu); wzorce tekstów zatwierdzone.
 
-- [ ] **NAP-044** Ładniejsze współczynniki przy parametrach — M14
+- [x] **NAP-044** Ładniejsze współczynniki przy parametrach — M14
   Zrób: dla `x' + a x = sin(ωt)` rozkład ma „(−ω/(a² + ω²)·s + aω/(a² + ω²))/(s² + ω²)”, a wynik powtarza 1/(a² + ω²) trzy razy. Wyłącz wspólny czynnik przed nawias (w rozkładzie i w wyniku: 1/(a² + ω²)·(ω e^(−at) − ω cos ωt + a sin ωt)); kolejność składników jak w przypadku liczbowym (najpierw stała i zanikające, potem drgania).
   Gotowe, gdy: testy postaci (wspólny czynnik wyłączony, kolejność stała); równoważność z dotychczasowym wynikiem.
 

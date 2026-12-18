@@ -78,6 +78,24 @@ public static class TimeDisplay
         return ParamValue.IsNegative(factor) ? MathNode.Negate(product) : product;
     }
 
+    /// <summary>
+    /// The form with the shared denominator of the coefficients before a parenthesis (<see cref="ParamValue.SharedDenominator"/>):
+    /// <c>1/(a² + ω²)·(ωe^(−at) − ω cos ωt + a sin ωt)</c>; otherwise null.
+    /// </summary>
+    public static MathNode? Shared(IReadOnlyList<ParamTimeTerm> terms)
+    {
+        ArgumentNullException.ThrowIfNull(terms);
+        if (ParamValue.SharedDenominator(terms.Select(t => t.Coefficient)) is not { } bottom)
+        {
+            return null;
+        }
+
+        return MathNode.ProductOf(Reciprocal(bottom), new MathNode.Group(Sum(terms.Select(t => t.WithCoefficient(t.Coefficient * bottom)))));
+    }
+
+    /// <summary><c>1/(a² + ω²)</c>: one over the value.</summary>
+    public static MathNode Reciprocal(RationalFunction value) => new MathNode.Fraction(new MathNode.Number(BigRational.One), ParamValue.Node(value));
+
     /// <summary><c>e^(pt)</c>: <c>e^(−2t)</c>, <c>e^(−t/3)</c>, <c>e^(−Rt/L)</c>.</summary>
     public static MathNode Exponential(RationalFunction rate)
     {

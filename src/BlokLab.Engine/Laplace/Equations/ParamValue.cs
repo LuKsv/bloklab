@@ -93,6 +93,28 @@ public static class ParamValue
     public static MathNode.SumTerm Term(RationalFunction value, MathNode factor) =>
         new(IsNegative(value), Times(Abs(value), factor));
 
+    /// <summary>
+    /// The denominator shared by every nonzero value when there are at least two of them and it is a sum of parameters
+    /// (<c>a² + ω²</c>), as a value to take out before a parenthesis; otherwise null.
+    /// </summary>
+    public static RationalFunction? SharedDenominator(IEnumerable<RationalFunction> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        List<RationalFunction> nonzero = [.. values.Where(v => !v.IsZero)];
+        if (nonzero.Count < 2)
+        {
+            return null;
+        }
+
+        Polynomial bottom = nonzero[0].Denominator;
+        if (bottom.Terms.Count < 2 || nonzero.Any(v => v.Denominator != bottom || Surds.ForDisplay(v) != v))
+        {
+            return null;
+        }
+
+        return new RationalFunction(bottom, Polynomial.One);
+    }
+
     /// <summary>The names of the parameters in the value.</summary>
     public static IEnumerable<string> Names(RationalFunction value)
     {
