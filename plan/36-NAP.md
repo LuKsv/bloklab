@@ -135,7 +135,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 
 ## D. Okno „Transformata Laplace’a”
 
-- [ ] **NAP-032** Warunki w równaniu i w polach: jedno źródło prawdy — M14
+- [x] **NAP-032** Warunki w równaniu i w polach: jedno źródło prawdy — M14
   Zrób: przy `x' + x = 0, x(0) = 1` wartość wpisana w pole (np. 5) jest po cichu nadpisywana jedynką z równania przy „Rozwiąż”, a warunki widać dwa razy. Wybierz zachowanie: warunki wpisane po przecinku przenoszą się do pól i znikają z równania (z animacją i komunikatem na pasku), a dalej edytuje się je w polach; pola mają pierwszeństwo.
   Gotowe, gdy: testy (przeniesienie, pole nie jest nadpisywane, cofnij przywraca tekst); test z dowodu daje wynik 5e^(−t).
 

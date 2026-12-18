@@ -106,7 +106,15 @@ public partial class LaplaceForm : SectionShell
     /// <summary>The equation as typed.</summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string EquationText { get => equationEditor.Text; set => equationEditor.Text = value; }
+    public string EquationText
+    {
+        get => equationEditor.Text;
+        set
+        {
+            equationEditor.Text = value;
+            MoveConditionsToFields();
+        }
+    }
 
     /// <summary>The field of the equation (drawn like on paper, with fractions and exponents).</summary>
     [Browsable(false)]
@@ -166,7 +174,7 @@ public partial class LaplaceForm : SectionShell
     public bool ShowExample(string task)
     {
         ArgumentNullException.ThrowIfNull(task);
-        equationEditor.Text = task;
+        EquationText = task;
         return Solve();
     }
 
@@ -180,6 +188,7 @@ public partial class LaplaceForm : SectionShell
             return false;
         }
 
+        MoveConditionsToFields();
         if (!OdeParser.TryParse(equationEditor.Text, out OdeTask? task, out ParseError? error))
         {
             ShowProblem(error.Message, error.Position);
@@ -481,16 +490,60 @@ public partial class LaplaceForm : SectionShell
             ApplyTheme();
         }
 
-        if (task is not null)
-        {
-            foreach ((int k, RationalFunction value) in task.Conditions)
-            {
-                _conditionBoxes[k].Text = TextFormatter.Format(ParamValue.Signed(value));
-            }
-        }
-
         _task = task;
     }
+
+    /// <summary>
+    /// Conditions typed after a comma in the equation go into their fields and leave the equation, so that every value is
+    /// in one place and the fields are what is solved (Ctrl+Z brings the text back). Done when the text is put in, when
+    /// the equation field is left and before solving.
+    /// </summary>
+    /// <returns>True when something was moved.</returns>
+    public bool MoveConditionsToFields()
+    {
+        if (equationEditor.Document.ConditionsStart() is not { } start
+            || equationEditor.Document.HasEmptyPlace
+            || !OdeParser.TryParse(equationEditor.Text, out OdeTask? task, out _)
+            || task.Conditions.IsEmpty)
+        {
+            return false;
+        }
+
+        UpdateConditions(task);
+        var moved = new List<string>();
+        foreach ((int k, RationalFunction value) in task.Conditions)
+        {
+            string text = TextFormatter.Format(ParamValue.Signed(value));
+            _conditionBoxes[k].Text = text;
+            moved.Add(ConditionName(task.Equation, k) + " " + text);
+            Flash(_conditionBoxes[k]);
+        }
+
+        equationEditor.Document.RemoveEndFrom(start);
+        statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceStatusConditionsMovedFormat, string.Join("; ", moved));
+        return true;
+    }
+
+    // A filled field lights up in the accent colour for a moment, so the eye follows the value that moved.
+    private void Flash(TextBox box)
+    {
+        static int Mix(int surface, int accent) => surface + ((accent - surface) / 4);
+        Color surface = Palette.Surface;
+        Color accent = Palette.Accent;
+        box.BackColor = Color.FromArgb(Mix(surface.R, accent.R), Mix(surface.G, accent.G), Mix(surface.B, accent.B));
+        var timer = new System.Windows.Forms.Timer { Interval = 700 };
+        timer.Tick += (_, _) =>
+        {
+            timer.Dispose();
+            if (!box.IsDisposed)
+            {
+                box.BackColor = Palette.Surface;
+            }
+        };
+        timer.Start();
+    }
+
+    private void equationEditor_Leave(object? sender, EventArgs e) => MoveConditionsToFields();
 
     // x(0⁺) =, x′(0⁺) =, x⁽⁴⁾(0⁺) =.
     private static string ConditionName(LinearOde equation, int order)

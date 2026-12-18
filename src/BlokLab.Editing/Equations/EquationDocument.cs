@@ -238,6 +238,50 @@ public sealed class EquationDocument
         OnChanged();
     }
 
+    /// <summary>
+    /// The index in <see cref="Root"/> of the first comma or semicolon outside parentheses (where the initial conditions
+    /// typed after the equation start); null when there is none.
+    /// </summary>
+    public int? ConditionsStart()
+    {
+        int depth = 0;
+        for (int i = 0; i < Root.Items.Count; i++)
+        {
+            switch (Root.Items[i])
+            {
+                case EquationSymbol { Value: '(' }:
+                    depth++;
+                    break;
+                case EquationSymbol { Value: ')' }:
+                    depth--;
+                    break;
+                case EquationSymbol { Value: ',' or ';' } when depth == 0:
+                    return i;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Removes the end of the equation from <paramref name="index"/> of <see cref="Root"/> (and the spaces before it) as one step of undo.</summary>
+    public void RemoveEndFrom(int index)
+    {
+        using IDisposable change = Change(typing: false);
+        int start = Math.Clamp(index, 0, Root.Items.Count);
+        while (start > 0 && Root.Items[start - 1] is EquationSymbol { Value: ' ' })
+        {
+            start--;
+        }
+
+        while (Root.Items.Count > start)
+        {
+            Root.RemoveAt(start);
+        }
+
+        Caret = new EquationCaret(Root, start);
+        OnChanged();
+    }
+
     /// <summary>Puts the caret at <paramref name="caret"/> (a place in a row of this equation).</summary>
     public void MoveTo(EquationCaret caret)
     {

@@ -109,6 +109,7 @@ public static class Ui
     public const string LaplaceStatusReady = "Wpisz równanie i warunki początkowe, potem Enter.";
     public const string LaplaceStatusOrderFormat = "Równanie rzędu {0}: uzupełnij warunki początkowe i naciśnij Enter.";
     public const string LaplaceStatusSolved = "Rozwiązane i sprawdzone.";
+    public const string LaplaceStatusConditionsMovedFormat = "Warunki przeniesione do pól: {0}. Dalej zmieniaj je w polach (Ctrl+Z cofa).";
     public const string LaplaceStatusProblem = "Popraw zadanie: opis jest pod podglądem.";
     public const string LaplaceErrorTitle = "Nie da się rozwiązać";
     public const string LaplaceExample3 = "Zad. 3:  ½(z′ + z) = e^(−t)";
