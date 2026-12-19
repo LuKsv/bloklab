@@ -96,7 +96,7 @@ public static class ReductionEngine
         {
             RationalFunction? mason = MasonSolver.Solve(diagram, input, output).Result;
             steps.Add(FallbackStep(state, input, output, mason));
-            return new ReductionResult(ClearerLayouts(steps, options.ClearerLayout), state, false, mason) { LimitExceeded = limitExceeded, UsedMasonFallback = true };
+            return new ReductionResult(ClearerLayouts(steps, options.ClearerLayout, input, output), state, false, mason) { LimitExceeded = limitExceeded, UsedMasonFallback = true };
         }
 
         if (complete && ResultFormStep(state, input, output) is ReductionStep form)
@@ -104,30 +104,42 @@ public static class ReductionEngine
             steps.Add(form);
         }
 
-        return new ReductionResult(ClearerLayouts(steps, options.ClearerLayout), state, complete, complete ? state.TransferFunction(input, output) : null) { LimitExceeded = limitExceeded };
+        return new ReductionResult(ClearerLayouts(steps, options.ClearerLayout, input, output), state, complete, complete ? state.TransferFunction(input, output) : null) { LimitExceeded = limitExceeded };
     }
 
-    // Display only: each distinct diagram of the steps is drawn in the layout with fewer wire crossings; the reduction itself is untouched.
-    private static ImmutableArray<ReductionStep> ClearerLayouts(List<ReductionStep> steps, bool enabled)
+    // Display only: every diagram of the steps is drawn around the same main path (StepSpineLayout): the line from the
+    // input to the output is straight and keeps its place, so each step shows only its change; the reduction is untouched.
+    private static ImmutableArray<ReductionStep> ClearerLayouts(List<ReductionStep> steps, bool enabled, string input, string output)
     {
-        if (!enabled)
+        if (!enabled || steps.Count == 0)
         {
             return [.. steps];
         }
 
-        Dictionary<Diagram, Diagram> chosen = [];
-        ReductionState Pick(ReductionState state)
+        // The pictures in order: the task, then after every step (a step that does not start where the last one ended
+        // starts a picture of its own).
+        var pictures = new List<Diagram>();
+        var beforeIndex = new int[steps.Count];
+        var afterIndex = new int[steps.Count];
+        for (int i = 0; i < steps.Count; i++)
         {
-            if (!chosen.TryGetValue(state.Diagram, out Diagram? better))
+            if (pictures.Count == 0 || !steps[i].Before.Diagram.Equals(pictures[^1]))
             {
-                better = Layout.CrossingFreeLayout.Choose(state.Diagram);
-                chosen[state.Diagram] = better;
+                pictures.Add(steps[i].Before.Diagram);
             }
 
-            return ReferenceEquals(better, state.Diagram) ? state : state.WithDiagram(better);
+            beforeIndex[i] = pictures.Count - 1;
+            if (!steps[i].After.Diagram.Equals(pictures[^1]))
+            {
+                pictures.Add(steps[i].After.Diagram);
+            }
+
+            afterIndex[i] = pictures.Count - 1;
         }
 
-        return [.. steps.Select(step => step with { Before = Pick(step.Before), After = Pick(step.After) })];
+        Diagram task = pictures[0];
+        ImmutableArray<Diagram> drawn = Layout.StepSpineLayout.Arrange(pictures, task.FindByName(input)?.Id, task.FindByName(output)?.Id);
+        return [.. steps.Select((step, i) => step with { Before = step.Before.WithDiagram(drawn[beforeIndex[i]]), After = step.After.WithDiagram(drawn[afterIndex[i]]) })];
     }
 
     // All simple reductions, one after another, until nothing fits.

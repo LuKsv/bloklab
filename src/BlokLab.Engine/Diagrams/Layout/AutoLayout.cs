@@ -16,7 +16,30 @@ public static class AutoLayout
     /// <summary>Returns the diagram with new positions, orientations and sum input sides; the structure is unchanged.</summary>
     /// <param name="diagram">Diagram to arrange.</param>
     /// <returns>An arranged copy; the same input always gives the same layout.</returns>
-    public static Diagram Arrange(Diagram diagram)
+    public static Diagram Arrange(Diagram diagram) => Arrange(diagram, null, null);
+
+    /// <summary>
+    /// Like <see cref="Arrange(Diagram)"/>, but an element of the main path whose id is in <paramref name="mainColumns"/>
+    /// stands at least at that column (its left edge), so that the main path of the next step of a reduction keeps the
+    /// places of the previous one: the line stays where it was and only what the step changes moves.
+    /// </summary>
+    /// <param name="diagram">Diagram to arrange.</param>
+    /// <param name="mainColumns">Wanted left columns of elements of the main path, by element id; null for none.</param>
+    /// <param name="keptMain">
+    /// Elements that were on the main path before the step: of the paths from the input to the output the one with most
+    /// of them is the main path (then the one with most elements in <paramref name="mainColumns"/>, then the longest).
+    /// </param>
+    /// <param name="clearVerticals">
+    /// When true, a side chain whose vertical wire to the main path would pass through a block of a nearer row goes to the
+    /// other side of the main path if it fits there (interlocked loops: one below, one above, as drawn in class).
+    /// </param>
+    /// <param name="preferredSides">With <paramref name="clearVerticals"/>: the side (+1 below, −1 above) where an element stood before; a chain with such an element tries that side first.</param>
+    public static Diagram Arrange(
+        Diagram diagram,
+        IReadOnlyDictionary<string, int>? mainColumns,
+        IReadOnlySet<string>? keptMain = null,
+        bool clearVerticals = false,
+        IReadOnlyDictionary<string, int>? preferredSides = null)
     {
         ArgumentNullException.ThrowIfNull(diagram);
         if (diagram.Elements.IsEmpty)
@@ -24,15 +47,22 @@ public static class AutoLayout
             return diagram;
         }
 
-        Arrangement arrangement = new(diagram);
+        Arrangement arrangement = new(diagram, mainColumns, keptMain, clearVerticals, preferredSides);
         arrangement.PlaceMainPath();
         arrangement.PlaceSideChains();
         arrangement.PlaceLeftovers();
         return arrangement.Build();
     }
 
-    private sealed class Arrangement(Diagram diagram)
+    private sealed class Arrangement(
+        Diagram diagram,
+        IReadOnlyDictionary<string, int>? mainColumns,
+        IReadOnlySet<string>? keptMain,
+        bool clearVerticals,
+        IReadOnlyDictionary<string, int>? preferredSides)
     {
+        // Vertical wires from the main path down (side +1) or up (side −1) to the row of a placed chain.
+        private readonly List<(int X, int Side, int Depth)> _verticals = [];
         private readonly Dictionary<string, Element> _elements = diagram.Elements.ToDictionary(element => element.Id, StringComparer.Ordinal);
         private readonly Dictionary<string, int> _order = diagram.Elements.Select((element, index) => (element.Id, index)).ToDictionary(item => item.Id, item => item.index, StringComparer.Ordinal);
         private readonly Dictionary<string, Placement> _placed = new(StringComparer.Ordinal);
@@ -53,15 +83,21 @@ public static class AutoLayout
             }
 
             int cursor = 0;
+            int left = 0;
             foreach (string id in ids)
             {
                 Element element = _elements[id];
                 (int width, _) = SizeOf(element, Orientation.Right);
-                _placed[id] = new Placement(cursor, 0, Orientation.Right, width);
-                cursor = checked(cursor + width + Gap);
+                int place = mainColumns is not null && mainColumns.TryGetValue(id, out int wanted) && wanted > cursor ? wanted : cursor;
+                if (id == ids[0])
+                {
+                    left = place;
+                }
+
+                _placed[id] = new Placement(place, 0, Orientation.Right, width);
+                cursor = checked(place + width + Gap);
             }
 
-            int left = 0;
             int right = cursor - Gap;
             _rowIntervals[0] = [(left, right)];
         }
@@ -124,50 +160,52 @@ public static class AutoLayout
         }
 
         // Longest input → output path in the graph without DFS back edges; ties prefer lower sum inputs, then wire order.
+        // Between steps of a reduction the path through most of the former main path wins first (keptMain), then the one
+        // through most anchored elements (mainColumns), so the line the steps are built on stays the same.
         private List<Wire> FindMainPath()
         {
             HashSet<string> backEdges = FindBackEdges();
             Wire[] forward = [.. diagram.Wires.Where(wire => !backEdges.Contains(wire.Id))];
-            Dictionary<string, (int Length, string Key, List<Wire> Path)> best = new(StringComparer.Ordinal);
-            List<(int Length, string Key, List<Wire> Path)> candidates = [];
+            Dictionary<string, Route> best = new(StringComparer.Ordinal);
+            List<Route> candidates = [];
 
             foreach (InputElement input in diagram.Elements.OfType<InputElement>())
             {
-                (int Length, string Key, List<Wire> Path) result = Longest(input.Id);
+                Route result = Longest(input.Id);
                 if (result.Path.Count > 0 && _elements[result.Path[^1].To.ElementId] is OutputElement)
                 {
-                    candidates.Add(result);
+                    candidates.Add(result with { Kept = result.Kept + Weight(keptMain, input.Id), Anchored = result.Anchored + Weight(mainColumns, input.Id) });
                 }
             }
 
             return candidates.Count == 0
                 ? []
-                : candidates.OrderByDescending(item => item.Length).ThenBy(item => item.Key, StringComparer.Ordinal).First().Path;
+                : candidates.OrderByDescending(item => item.Kept).ThenByDescending(item => item.Anchored).ThenByDescending(item => item.Length)
+                    .ThenBy(item => item.Key, StringComparer.Ordinal).First().Path;
 
-            (int Length, string Key, List<Wire> Path) Longest(string id)
+            Route Longest(string id)
             {
-                if (best.TryGetValue(id, out (int Length, string Key, List<Wire> Path) known))
+                if (best.TryGetValue(id, out Route? known))
                 {
                     return known;
                 }
 
-                (int Length, string Key, List<Wire> Path) choice = (0, "", []);
+                Route choice = new(0, 0, 0, "", []);
                 bool reachesOutput = _elements[id] is OutputElement;
                 foreach (Wire wire in forward.Where(wire => wire.From.ElementId == id))
                 {
-                    (int Length, string Key, List<Wire> Path) next = Longest(wire.To.ElementId);
-                    bool nextReachesOutput = _elements[wire.To.ElementId] is OutputElement
+                    string to = wire.To.ElementId;
+                    Route next = Longest(to);
+                    bool nextReachesOutput = _elements[to] is OutputElement
                         || (next.Path.Count > 0 && _elements[next.Path[^1].To.ElementId] is OutputElement);
                     if (!nextReachesOutput)
                     {
                         continue;
                     }
 
-                    string key = $"{wire.To.Index:D4}{_order[wire.To.ElementId]:D6}|{next.Key}";
-                    (int Length, string Key, List<Wire> Path) candidate = (next.Length + 1, key, [wire, .. next.Path]);
-                    if (!reachesOutput
-                        || candidate.Length > choice.Length
-                        || (candidate.Length == choice.Length && string.CompareOrdinal(candidate.Key, choice.Key) < 0))
+                    string key = $"{wire.To.Index:D4}{_order[to]:D6}|{next.Key}";
+                    Route candidate = new(next.Kept + Weight(keptMain, to), next.Anchored + Weight(mainColumns, to), next.Length + 1, key, [wire, .. next.Path]);
+                    if (!reachesOutput || Better(candidate, choice))
                     {
                         choice = candidate;
                         reachesOutput = true;
@@ -177,13 +215,25 @@ public static class AutoLayout
                 best[id] = choice;
                 return choice;
             }
+
+            static bool Better(Route a, Route b) =>
+                a.Kept != b.Kept ? a.Kept > b.Kept
+                : a.Anchored != b.Anchored ? a.Anchored > b.Anchored
+                : a.Length != b.Length ? a.Length > b.Length
+                : string.CompareOrdinal(a.Key, b.Key) < 0;
         }
+
+        private static int Weight(IReadOnlySet<string>? set, string id) => set is not null && set.Contains(id) ? 1 : 0;
+
+        private static int Weight(IReadOnlyDictionary<string, int>? map, string id) => map is not null && map.ContainsKey(id) ? 1 : 0;
 
         private HashSet<string> FindBackEdges()
         {
             HashSet<string> backEdges = new(StringComparer.Ordinal);
             Dictionary<string, int> state = new(StringComparer.Ordinal); // 1 = on the stack, 2 = done
-            IEnumerable<Element> roots = diagram.Elements.OfType<InputElement>().Cast<Element>().Concat(diagram.Elements);
+            // The input of the former main path first: its line decides which wires go forward.
+            IEnumerable<Element> roots = diagram.Elements.OfType<InputElement>().OrderBy(input => Weight(keptMain, input.Id) == 1 ? 0 : 1)
+                .Cast<Element>().Concat(diagram.Elements);
             foreach (Element root in roots)
             {
                 Visit(root.Id);
@@ -315,7 +365,7 @@ public static class AutoLayout
             int spanLeft = Math.Min(left, Math.Min(startX ?? left, endX ?? left));
             int spanRight = Math.Max(left + total, Math.Max(startX ?? left + total, endX ?? left + total));
             int startLevel = Math.Max(1, Math.Abs(anchorRow));
-            return new Chain(members, widths, left, orientation, side, startLevel, spanLeft, spanRight, order, endId);
+            return new Chain(members, widths, left, orientation, side, startLevel, spanLeft, spanRight, order, endId) { StartX = startX, EndX = endX };
         }
 
         // Moves the chain sideways so that none of its blocks sits right under (or over) a port that one of its members
@@ -370,6 +420,11 @@ public static class AutoLayout
 
         private void Place(Chain chain)
         {
+            if (clearVerticals && TryPlaceClear(chain))
+            {
+                return;
+            }
+
             int level = chain.StartLevel;
             while (true)
             {
@@ -398,6 +453,83 @@ public static class AutoLayout
 
                 level++;
             }
+        }
+
+        // The nearest row on either side (its own side first) where the chain fits and no vertical wire passes through a
+        // block: neither the wires of this chain through the rows between it and the main path, nor earlier wires through it.
+        private bool TryPlaceClear(Chain chain)
+        {
+            int[] anchors = [.. new[] { chain.StartX, chain.EndX }.OfType<int>()];
+            bool fromMain = chain.StartLevel == 1;
+            for (int level = chain.StartLevel; level < chain.StartLevel + 4; level++)
+            {
+                int first = chain.Members.Select(id => preferredSides is not null && preferredSides.TryGetValue(id, out int was) ? was : 0).FirstOrDefault(was => was != 0, chain.Side);
+                foreach (int side in fromMain ? new[] { first, -first } : [chain.Side])
+                {
+                    if (side != first && (chain.EndId is not null && _sumClaims.TryGetValue(chain.EndId, out HashSet<int>? claims) && claims.Contains(side)))
+                    {
+                        continue;
+                    }
+
+                    int row = side * level;
+                    List<(int Left, int Right)> intervals = _rowIntervals.TryGetValue(row, out List<(int Left, int Right)>? existing) ? existing : [];
+                    bool free = intervals.All(interval => chain.SpanRight + IntervalMargin <= interval.Left || interval.Right + IntervalMargin <= chain.SpanLeft);
+                    if (!free || !fromMain || !VerticalsClear(chain, anchors, side, level))
+                    {
+                        continue;
+                    }
+
+                    intervals.Add((chain.SpanLeft, chain.SpanRight));
+                    _rowIntervals[row] = intervals;
+                    if (chain.EndId is not null && _elements[chain.EndId] is SumElement)
+                    {
+                        if (!_sumClaims.TryGetValue(chain.EndId, out HashSet<int>? sides))
+                        {
+                            sides = [];
+                            _sumClaims[chain.EndId] = sides;
+                        }
+
+                        sides.Add(side);
+                    }
+
+                    foreach (int x in anchors)
+                    {
+                        _verticals.Add((x, side, level));
+                    }
+
+                    PlaceMembers(chain, row);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool VerticalsClear(Chain chain, int[] anchors, int side, int level)
+        {
+            // This chain's wires down to its row pass the rows between.
+            foreach (Placement placed in _placed.Values.Where(p => p.Row != 0 && Math.Sign(p.Row) == side && Math.Abs(p.Row) < level))
+            {
+                if (anchors.Any(x => x >= placed.Left - 1 && x <= placed.Left + placed.Width + 1))
+                {
+                    return false;
+                }
+            }
+
+            // Wires of chains further out pass this row: no block of this chain may stand on them.
+            int cursor = chain.Left;
+            foreach (int width in chain.Widths)
+            {
+                int left = cursor;
+                if (_verticals.Any(v => v.Side == side && v.Depth > level && v.X >= left - 1 && v.X <= left + width + 1))
+                {
+                    return false;
+                }
+
+                cursor = checked(cursor + width + Gap);
+            }
+
+            return true;
         }
 
         private void PlaceMembers(Chain chain, int row)
@@ -498,6 +630,8 @@ public static class AutoLayout
         }
     }
 
+    private sealed record Route(int Kept, int Anchored, int Length, string Key, List<Wire> Path);
+
     private sealed record Placement(int Left, int Row, Orientation Orientation, int Width)
     {
         public int CenterX => Left + (Width / 2);
@@ -516,5 +650,9 @@ public static class AutoLayout
         string? EndId)
     {
         public int Span => SpanRight - SpanLeft;
+
+        public int? StartX { get; init; }
+
+        public int? EndX { get; init; }
     }
 }
