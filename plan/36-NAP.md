@@ -268,7 +268,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w oknach Ćwiczenia, Zadania, Tekst, Obwody, Zdjęcie pola tekstowe i listy stykają się z lewą krawędzią okna (x ≈ 8 px), a etykiety i przyciski mają margines 22 px. Wspólny margines z `Theme.Space` dla wszystkich kontrolek tych okien; pola nie szersze niż czytelna szerokość (np. 720 px).
   Gotowe, gdy: test (lewa krawędź każdej kontrolki ≥ margines strony w 5 oknach).
 
-- [ ] **NAP-059** Pierwsze pole w „Obwody” bez ramki — M14
+- [x] **NAP-059** Pierwsze pole w „Obwody” bez ramki — M14
   Zrób: pole „Ramię szeregowe Z₁” jest rysowane bez górnej ramki (inaczej niż pole Z₂). Ten sam styl ramki dla obu pól (i we wszystkich oknach).
   Gotowe, gdy: test (oba pola mają ten sam `BorderStyle` i wysokość); migawka.
 

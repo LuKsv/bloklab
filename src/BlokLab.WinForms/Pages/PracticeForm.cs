@@ -30,7 +30,7 @@ public sealed partial class PracticeForm : Form
         InitializeComponent();
         Icon = AppIcon.Load();
         headingLabel.Font = new Font(Theme.UiFontFamily, 16F, FontStyle.Bold);
-        answerTextBox.Font = new Font(Theme.MathFontFamily, 10F);
+        answerTextBox.Font = new Font(Theme.CodeFontFamily, 10F);
         resultsPanel.Controls.Add(_results);
         levelComboBox.SelectedIndex = 0;
         levelComboBox.SelectedIndexChanged += (_, _) => Session.Level = Level;

@@ -28,9 +28,9 @@ public sealed partial class CircuitsForm : Form
         InitializeComponent();
         Icon = AppIcon.Load();
         headingLabel.Font = new Font(Theme.UiFontFamily, 16F, FontStyle.Bold);
-        seriesTextBox.Font = new Font(Theme.MathFontFamily, 10F);
-        shuntTextBox.Font = new Font(Theme.MathFontFamily, 10F);
-        valuesTextBox.Font = new Font(Theme.MathFontFamily, 10F);
+        seriesTextBox.Font = new Font(Theme.CodeFontFamily, 10F);
+        shuntTextBox.Font = new Font(Theme.CodeFontFamily, 10F);
+        valuesTextBox.Font = new Font(Theme.CodeFontFamily, 10F);
         resultsPanel.Controls.Add(_results);
         AddButtons(seriesButtons, CircuitArm.Series);
         AddButtons(shuntButtons, CircuitArm.Shunt);
