@@ -96,6 +96,81 @@ public class StepSpineLayoutTests
         Assert.Empty(problems);
     }
 
+    [Theory]
+    [MemberData(nameof(Files))]
+    public void EveryLoop_FitsUnderTheStretchOfTheMainPathBetweenItsEnds_AndNoWireGoesPastTheOutput(string file)
+    {
+        List<string> problems = [];
+        foreach ((string pair, ReductionResult result, string[] ends) in Solved(file))
+        {
+            int number = 0;
+            foreach (ReductionStep step in result.Steps)
+            {
+                number++;
+                Diagram picture = step.After.Diagram;
+                problems.AddRange(LoopsOutsideTheirStretch(picture).Select(problem => $"{pair} krok {number} {step.RuleId}: {problem}"));
+                int output = new ElementGeometry(picture.FindByName(ends[1])!).Bounds.X;
+                problems.AddRange(WireRouter.RouteAll(picture)
+                    .Where(route => route.Value.Any(point => point.X > output))
+                    .Select(route => $"{pair} krok {number} {step.RuleId}: {route.Key} past the output"));
+            }
+        }
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    // The groups of elements off the main row, each with the elements of the main row it is wired to: a group wired to two
+    // or more of them (a loop or a parallel branch, without inputs or outputs of its own) lies within the stretch between
+    // the leftmost and the rightmost.
+    private static IEnumerable<string> LoopsOutsideTheirStretch(Diagram diagram)
+    {
+        Dictionary<string, Element> byId = diagram.Elements.ToDictionary(element => element.Id, StringComparer.Ordinal);
+        HashSet<string> off = [.. diagram.Elements.Where(element => !StepSpineLayout.OnMainRow(element)).Select(element => element.Id)];
+        HashSet<string> seen = new(StringComparer.Ordinal);
+        foreach (string first in off.Order(StringComparer.Ordinal))
+        {
+            if (!seen.Add(first))
+            {
+                continue;
+            }
+
+            List<string> group = [first];
+            HashSet<string> anchors = new(StringComparer.Ordinal);
+            for (int index = 0; index < group.Count; index++)
+            {
+                foreach (Wire wire in diagram.Wires.Where(wire => wire.From.ElementId == group[index] || wire.To.ElementId == group[index]))
+                {
+                    string other = wire.From.ElementId == group[index] ? wire.To.ElementId : wire.From.ElementId;
+                    if (!off.Contains(other))
+                    {
+                        anchors.Add(other);
+                    }
+                    else if (seen.Add(other))
+                    {
+                        group.Add(other);
+                    }
+                }
+            }
+
+            // Only loops and branches: a group with an input or output of its own is the rest of a larger diagram.
+            if (anchors.Count < 2 || group.Any(id => byId[id] is InputElement or OutputElement))
+            {
+                continue;
+            }
+
+            int left = anchors.Min(id => new ElementGeometry(byId[id]).Center.X);
+            int right = anchors.Max(id => new ElementGeometry(byId[id]).Center.X);
+            foreach (BlockElement block in group.Select(id => byId[id]).OfType<BlockElement>())
+            {
+                GridRectangle bounds = new ElementGeometry(block).Bounds;
+                if (bounds.X < left || bounds.Right > right)
+                {
+                    yield return $"{block.Name} [{bounds.X}, {bounds.Right}] outside [{left}, {right}]";
+                }
+            }
+        }
+    }
+
     [Fact]
     public void ANewBlock_TakesTheColumnOfTheFirstElementItReplaces()
     {

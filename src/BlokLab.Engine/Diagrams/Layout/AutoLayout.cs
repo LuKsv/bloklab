@@ -47,20 +47,45 @@ public static class AutoLayout
             return diagram;
         }
 
-        Arrangement arrangement = new(diagram, mainColumns, keptMain, clearVerticals, preferredSides);
-        arrangement.PlaceMainPath();
-        arrangement.PlaceSideChains();
-        arrangement.PlaceLeftovers();
+        // A loop wider than the stretch of the main path between its ends widens that stretch, and everything is placed again.
+        var widen = new Dictionary<string, int>(StringComparer.Ordinal);
+        Arrangement arrangement;
+        for (int round = 0; ; round++)
+        {
+            arrangement = new(diagram, mainColumns, keptMain, clearVerticals, preferredSides, widen);
+            arrangement.PlaceMainPath();
+            arrangement.PlaceSideChains();
+            arrangement.PlaceLeftovers();
+            if (arrangement.Widenings.Count == 0 || round >= MaximumWideningRounds)
+            {
+                break;
+            }
+
+            foreach ((string id, int extra) in arrangement.Widenings)
+            {
+                widen[id] = checked(widen.GetValueOrDefault(id) + extra);
+            }
+        }
+
         return arrangement.Build();
     }
+
+    private const int MaximumWideningRounds = 8;
 
     private sealed class Arrangement(
         Diagram diagram,
         IReadOnlyDictionary<string, int>? mainColumns,
         IReadOnlySet<string>? keptMain,
         bool clearVerticals,
-        IReadOnlyDictionary<string, int>? preferredSides)
+        IReadOnlyDictionary<string, int>? preferredSides,
+        IReadOnlyDictionary<string, int> widen)
     {
+        // Elements of the main path that must move right (by the given columns) so that a loop fits between its ends.
+        public Dictionary<string, int> Widenings { get; } = new(StringComparer.Ordinal);
+
+        // The elements of the main path from the input to the output.
+        private readonly List<string> _mainOrder = [];
+
         // Vertical wires from the main path down (side +1) or up (side −1) to the row of a placed chain.
         private readonly List<(int X, int Side, int Depth)> _verticals = [];
         private readonly Dictionary<string, Element> _elements = diagram.Elements.ToDictionary(element => element.Id, StringComparer.Ordinal);
@@ -84,10 +109,12 @@ public static class AutoLayout
 
             int cursor = 0;
             int left = 0;
+            _mainOrder.AddRange(ids);
             foreach (string id in ids)
             {
                 Element element = _elements[id];
                 (int width, _) = SizeOf(element, Orientation.Right);
+                cursor = checked(cursor + widen.GetValueOrDefault(id));
                 int place = mainColumns is not null && mainColumns.TryGetValue(id, out int wanted) && wanted > cursor ? wanted : cursor;
                 if (id == ids[0])
                 {
@@ -366,7 +393,7 @@ public static class AutoLayout
             int spanLeft = Math.Min(left, Math.Min(startX ?? left, endX ?? left));
             int spanRight = Math.Max(left + total, Math.Max(startX ?? left + total, endX ?? left + total));
             int startLevel = Math.Max(1, Math.Abs(anchorRow));
-            return new Chain(members, widths, left, orientation, side, startLevel, spanLeft, spanRight, order, endId) { StartX = startX, EndX = endX };
+            return new Chain(members, widths, left, orientation, side, startLevel, spanLeft, spanRight, order, endId) { StartId = startId, StartX = startX, EndX = endX };
         }
 
         // Moves the chain sideways so that none of its blocks sits right under (or over) a port that one of its members
@@ -421,6 +448,7 @@ public static class AutoLayout
 
         private void Place(Chain chain)
         {
+            NoteWidening(chain);
             if (clearVerticals && TryPlaceClear(chain))
             {
                 return;
@@ -453,6 +481,46 @@ public static class AutoLayout
                 }
 
                 level++;
+            }
+        }
+
+        // A loop with both ends on the main path needs the stretch between them to be as wide as its blocks and a gap on
+        // each side; otherwise the element of the main path at its right end moves right by what is missing.
+        private void NoteWidening(Chain chain)
+        {
+            if (chain.StartId is not { } startId || _placed[startId].Row != 0)
+            {
+                return;
+            }
+
+            int total = chain.Widths.Sum() + (Gap * (chain.Members.Count - 1));
+            if (chain.EndId is not { } endId || _placed[endId].Row != 0)
+            {
+                // A branch forward that does not come back to the main path: the next element of the main path (towards
+                // the output) stands beyond its end, so the output stays the rightmost element.
+                int next = _mainOrder.IndexOf(startId) + 1;
+                if (chain.Orientation == Orientation.Right && next > 0 && next < _mainOrder.Count)
+                {
+                    int lacking = checked(chain.Left + total + Gap - _placed[_mainOrder[next]].Left);
+                    if (lacking > 0)
+                    {
+                        Widenings[_mainOrder[next]] = Math.Max(Widenings.GetValueOrDefault(_mainOrder[next]), lacking);
+                    }
+                }
+
+                return;
+            }
+
+            if (startId == endId || chain.StartX is not int startX || chain.EndX is not int endX)
+            {
+                return;
+            }
+
+            int missing = checked(total + (2 * Gap) - Math.Abs(endX - startX));
+            if (missing > 0)
+            {
+                string right = startX > endX ? startId : endId;
+                Widenings[right] = Math.Max(Widenings.GetValueOrDefault(right), missing);
             }
         }
 
@@ -651,6 +719,8 @@ public static class AutoLayout
         string? EndId)
     {
         public int Span => SpanRight - SpanLeft;
+
+        public string? StartId { get; init; }
 
         public int? StartX { get; init; }
 

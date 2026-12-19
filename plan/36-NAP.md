@@ -241,7 +241,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: rysunki kroków (to, co widzi użytkownik, `ClearerLayout`) układane wokół jednego toru głównego od wejścia do wyjścia liczonej transmitancji: tor w jednym prostym rzędzie, każdy element toru ma jedną kolumnę przez całe rozwiązanie, nowy blok staje w miejscu pierwszego zastąpionego, wejście i wyjście się nie ruszają; pętla, której pionowy przewód szedłby przez blok innej pętli, idzie na drugą stronę toru i zostaje po swojej stronie w kolejnych krokach (`StepSpineLayout`, `AutoLayout` z kotwicami).
   Gotowe, gdy: testy `StepSpineLayoutTests` dla 32 przykładów (wejście i wyjście w miejscu, tor prosty, kolumny stałe, D20 na rysunkach z programu).
 
-- [ ] **NAP-078** Pętla szersza niż odcinek toru (przykład 25) — M14 — po: NAP-077
+- [x] **NAP-078** Pętla szersza niż odcinek toru (przykład 25) — M14 — po: NAP-077
   Zrób: w krokach 2–6 przykładu 25 łańcuch sprzężenia 5 → G4 → 3 → G5 → … jest szerszy niż odcinek toru między węzłem 5 a sumatorem 4, więc przewody owijają się wokół G4 i wychodzą za wyjście. Odcinek toru głównego między początkiem i końcem pętli ma się rozsunąć tak, żeby łańcuch zmieścił się pod nim (kolumny `StepSpineLayout`).
   Gotowe, gdy: test (w krokach 32 przykładów żaden blok pętli nie wystaje poza odcinek toru między jej końcami, żaden przewód nie wychodzi na prawo od wyjścia).
 
