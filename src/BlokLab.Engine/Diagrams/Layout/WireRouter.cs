@@ -11,6 +11,9 @@ public static class WireRouter
 
     // A route without crossings may be at most this many times longer than one with crossings.
     private const int DetourFactor = 2;
+
+    // A wire alongside a block keeps at least one cell of the grid (two units) from it.
+    private const int BlockClearance = 2;
     private static readonly ConditionalWeakTable<Diagram, ImmutableDictionary<string, ImmutableArray<GridPoint>>> Cache = new();
 
     /// <summary>Routes a wire between its element ports using straight, L, Z, or feedback U geometry.</summary>
@@ -133,6 +136,12 @@ public static class WireRouter
                     found = null;
                 }
 
+                // Without crossings the wire would still be squeezed against a block or run through one: a crossing is better.
+                if (hard && found is { } still && CrossesElement(still, obstacles, wire) && across is { } clear && !CrossesElement(clear, obstacles, wire))
+                {
+                    found = clear;
+                }
+
                 if (found is null && hard)
                 {
                     found = across;
@@ -238,7 +247,8 @@ public static class WireRouter
 
     /// <summary>
     /// True when some segment of the route passes through the inside of an element, runs along the edge of a block the
-    /// wire does not connect (there it would look like part of the block) or crosses the name written above such a block.
+    /// wire does not connect (there it would look like part of the block) or closer than a cell to it, or crosses the name
+    /// written above such a block.
     /// </summary>
     private static bool CrossesElement(ImmutableArray<GridPoint> route, ElementGeometry[] obstacles, Wire wire)
     {
@@ -249,6 +259,7 @@ public static class WireRouter
                 bool other = obstacle.Element.Id != wire.From.ElementId && obstacle.Element.Id != wire.To.ElementId;
                 if (RouteGeometry.SegmentCrossesInterior(route[index], route[index + 1], obstacle.Bounds)
                     || (other && obstacle.Element is BlockElement && RouteGeometry.SegmentRunsAlongEdge(route[index], route[index + 1], obstacle.Bounds))
+                    || (other && obstacle.Element is BlockElement && RouteGeometry.SegmentRunsNearEdge(route[index], route[index + 1], obstacle.Bounds, BlockClearance))
                     || (other && obstacle.NameBounds is { } name && RouteGeometry.SegmentCrossesInterior(route[index], route[index + 1], name)))
                 {
                     return true;

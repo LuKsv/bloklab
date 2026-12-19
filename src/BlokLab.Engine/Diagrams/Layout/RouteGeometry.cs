@@ -139,6 +139,27 @@ public static class RouteGeometry
         return false;
     }
 
+    /// <summary>
+    /// True when an orthogonal segment runs alongside an edge of a rectangle, outside it, closer than
+    /// <paramref name="gap"/> grid units, for some length (as if it were squeezed against the element).
+    /// </summary>
+    public static bool SegmentRunsNearEdge(GridPoint start, GridPoint end, GridRectangle bounds, int gap)
+    {
+        if (start.Y == end.Y && start.X != end.X)
+        {
+            return ((start.Y > bounds.Bottom && start.Y < bounds.Bottom + gap) || (start.Y < bounds.Y && start.Y > bounds.Y - gap))
+                && Math.Max(Math.Min(start.X, end.X), bounds.X) < Math.Min(Math.Max(start.X, end.X), bounds.Right);
+        }
+
+        if (start.X == end.X && start.Y != end.Y)
+        {
+            return ((start.X > bounds.Right && start.X < bounds.Right + gap) || (start.X < bounds.X && start.X > bounds.X - gap))
+                && Math.Max(Math.Min(start.Y, end.Y), bounds.Y) < Math.Min(Math.Max(start.Y, end.Y), bounds.Bottom);
+        }
+
+        return false;
+    }
+
     private static bool IsCollinear(GridPoint a, GridPoint b, GridPoint c) =>
         (a.X == b.X && b.X == c.X && Math.Sign(b.Y - a.Y) == Math.Sign(c.Y - b.Y))
         || (a.Y == b.Y && b.Y == c.Y && Math.Sign(b.X - a.X) == Math.Sign(c.X - b.X));

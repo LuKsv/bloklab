@@ -225,7 +225,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w przykładach 09, 12, 13, 20, 25, 30 wzór w bloku (np. 1/(s + 1)) jest malutki i nieczytelny, a podpis G1 nad blokiem duży. Wzór w bloku ma mieć co najmniej rozmiar zwykłego tekstu (blok rośnie na szerokość wzoru), strzałka kierunku nie zabiera miejsca wzorowi.
   Gotowe, gdy: test (wysokość cyfr wzoru w bloku ≥ 70% wysokości nazwy bloku przy powiększeniu 100%); migawki zatwierdzone.
 
-- [ ] **NAP-054** Ciasne sprzężenie jednostkowe pod blokami — M14 — po: NAP-049
+- [x] **NAP-054** Ciasne sprzężenie jednostkowe pod blokami — M14 — po: NAP-049
   Zrób: w przykładach 09, 12, 30 przewód sprzężenia jednostkowego biegnie tuż pod dolną krawędzią bloków. Minimalny odstęp od bloku (np. 1 kratka) dla przewodów równoległych do krawędzi.
   Gotowe, gdy: test odstępu od bloków ≥ 1 kratka dla 32 przykładów.
 

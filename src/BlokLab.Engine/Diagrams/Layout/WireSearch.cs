@@ -13,6 +13,7 @@ internal static class WireSearch
     private const int CrossingCost = 4;
     private const int EdgeCost = 3;
     private const int BlockEdgeCost = 40;
+    private const int NearBlockCost = 10;
     private const int Margin = 8;
     private static readonly (int Dx, int Dy)[] Directions = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
@@ -46,6 +47,7 @@ internal static class WireSearch
         HashSet<long> blocked = [];
         HashSet<long> edgeCells = [];
         HashSet<long> blockEdges = [];
+        HashSet<long> nearBlocks = [];
         foreach (GridRectangle box in obstacles)
         {
             for (int x = box.X; x <= box.Right; x++)
@@ -89,6 +91,19 @@ internal static class WireSearch
             {
                 blockEdges.Add(Edge(box.X, y, horizontal: false));
                 blockEdges.Add(Edge(box.Right, y, horizontal: false));
+            }
+
+            // Alongside the block, closer than a cell of the grid: allowed, but it looks squeezed.
+            for (int x = box.X; x < box.Right; x++)
+            {
+                nearBlocks.Add(Edge(x, box.Y - 1, horizontal: true));
+                nearBlocks.Add(Edge(x, box.Bottom + 1, horizontal: true));
+            }
+
+            for (int y = box.Y; y < box.Bottom; y++)
+            {
+                nearBlocks.Add(Edge(box.X - 1, y, horizontal: false));
+                nearBlocks.Add(Edge(box.Right + 1, y, horizontal: false));
             }
         }
 
@@ -144,7 +159,7 @@ internal static class WireSearch
                     continue;
                 }
 
-                (List<GridPoint>? path, int cost) = Search(from, dir, to, area, blocked, edgeCells, blockEdges, occupied, crossable, allowCrossings);
+                (List<GridPoint>? path, int cost) = Search(from, dir, to, area, blocked, edgeCells, blockEdges, nearBlocks, occupied, crossable, allowCrossings);
                 if (path is null)
                 {
                     continue;
@@ -171,6 +186,7 @@ internal static class WireSearch
         HashSet<long> blocked,
         HashSet<long> edgeCells,
         HashSet<long> blockEdges,
+        HashSet<long> nearBlocks,
         HashSet<long> occupied,
         HashSet<long> crossable,
         bool allowCrossings)
@@ -232,6 +248,7 @@ internal static class WireSearch
                 int step = 1
                     + (state.Dir >= 0 && state.Dir != d ? BendCost : 0)
                     + (blockEdges.Contains(edge) ? BlockEdgeCost : edgeCells.Contains(edge) ? EdgeCost : 0)
+                    + (nearBlocks.Contains(edge) ? NearBlockCost : 0)
                     + (crossable.Contains(Point(nx, ny)) ? CrossingCost : 0);
                 (int, int, int) next = (nx, ny, d);
                 int total = cost + step;
