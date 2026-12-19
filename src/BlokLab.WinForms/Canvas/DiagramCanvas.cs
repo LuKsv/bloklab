@@ -37,7 +37,10 @@ public sealed class DiagramCanvas : Control, IThemed
     internal const float DirectionWidth = 0.06F;
     internal const float BlockRadius = 0.35F;
     internal const float BlockFormulaInset = 0.35F;
-    internal const float BlockFormulaSize = 0.85F;
+    internal const float BlockFormulaSize = 1F;
+
+    // The room kept free for the arrow of the signal direction, at the side of the block the signal leaves (grid units).
+    internal const float DirectionRoom = 1.1F;
     internal const float LabelSize = 1F;
     internal const float SumRadius = 0.9F;
     internal const float BranchRadius = 0.32F;
@@ -1720,29 +1723,50 @@ public sealed class DiagramCanvas : Control, IThemed
             DrawLabel(g, block.Name, bounds.X + (bounds.Width / 2F), bounds.Y - 0.45F, LabelSize * scale);
         }
 
-        // The formula fills the block minus a small margin and shrinks when it does not fit (as the website's MathML does).
-        float inset = BlockFormulaInset * scale;
-        SizeF area = new(rect.Width - (2 * inset), rect.Height - (2 * inset));
-        if (area.Width > 2 && area.Height > 2)
+        if (BlockFormulaLayout(block, rect, scale) is { } layout)
         {
-            MathBox box = _math.MeasureToFit(BlockFormula(block), area, Math.Max(MathLayout.MinimumSize, BlockFormulaSize * scale));
-            float left = rect.Left + ((rect.Width - box.Width) / 2);
-            float baseline = rect.Top + ((rect.Height - box.Height) / 2) + box.Ascent;
+            float left = layout.Area.Left + ((layout.Area.Width - layout.Box.Width) / 2);
+            float baseline = layout.Area.Top + ((layout.Area.Height - layout.Box.Height) / 2) + layout.Box.Ascent;
             GraphicsState state = g.Save();
             g.SetClip(rect);
-            _math.Draw(g, box, new PointF(left, baseline), _palette.Text);
+            _math.Draw(g, layout.Box, new PointF(left, baseline), _palette.Text);
             g.Restore(state);
         }
 
-        // The short arrow inside the block that shows the direction of the signal.
+        // The short arrow at the edge of the block that shows the direction of the signal (beside the formula, not over it).
         (float x1, float y1, float x2, float y2) = block.Orientation switch
         {
-            Orientation.Left => (2F, bounds.Height / 2F, 1F, bounds.Height / 2F),
-            Orientation.Up => (bounds.Width / 2F, 2F, bounds.Width / 2F, 1F),
-            Orientation.Down => (bounds.Width / 2F, bounds.Height - 2F, bounds.Width / 2F, bounds.Height - 1F),
-            _ => (bounds.Width - 2F, bounds.Height / 2F, bounds.Width - 1F, bounds.Height / 2F),
+            Orientation.Left => (1F, bounds.Height / 2F, 0.35F, bounds.Height / 2F),
+            Orientation.Up => (bounds.Width / 2F, 1F, bounds.Width / 2F, 0.35F),
+            Orientation.Down => (bounds.Width / 2F, bounds.Height - 1F, bounds.Width / 2F, bounds.Height - 0.35F),
+            _ => (bounds.Width - 1F, bounds.Height / 2F, bounds.Width - 0.35F, bounds.Height / 2F),
         };
         DrawDirection(g, bounds.X + x1, bounds.Y + y1, bounds.X + x2, bounds.Y + y2, scale);
+    }
+
+    /// <summary>
+    /// The formula of a block laid out to fit it: display style (fractions at full size), at most the size of ordinary text,
+    /// in the block minus a small margin and the room of the direction arrow; null when the block is too small to show it.
+    /// </summary>
+    internal (MathBox Box, RectangleF Area)? BlockFormulaLayout(BlockElement block, RectangleF rect, float scale)
+    {
+        float inset = BlockFormulaInset * scale;
+        float room = DirectionRoom * scale;
+        RectangleF area = RectangleF.FromLTRB(rect.Left + inset, rect.Top + inset, rect.Right - inset, rect.Bottom - inset);
+        area = block.Orientation switch
+        {
+            Orientation.Left => RectangleF.FromLTRB(rect.Left + room, area.Top, area.Right, area.Bottom),
+            Orientation.Up => RectangleF.FromLTRB(area.Left, rect.Top + room, area.Right, area.Bottom),
+            Orientation.Down => RectangleF.FromLTRB(area.Left, area.Top, area.Right, rect.Bottom - room),
+            _ => RectangleF.FromLTRB(area.Left, area.Top, rect.Right - room, area.Bottom),
+        };
+        if (area.Width <= 2 || area.Height <= 2)
+        {
+            return null;
+        }
+
+        MathBox box = _math.MeasureToFit(BlockFormula(block), area.Size, Math.Max(MathLayout.MinimumSize, BlockFormulaSize * scale), display: true);
+        return (box, area);
     }
 
     private void DrawSum(Graphics g, SumElement sum, float scale, Color outline, float outlineWidth)

@@ -21,8 +21,8 @@ public sealed class MathNodeRenderer : IDisposable
     public MathBox Measure(MathNode node, float size, bool block = false) => _layout.Layout(node, size, block);
 
     /// <summary>The boxes of <paramref name="node"/> shrunk to fit <paramref name="area"/> (see <see cref="MathLayout.LayoutToFit"/>).</summary>
-    public MathBox MeasureToFit(MathNode node, SizeF area, float size, float minimumSize = MathLayout.MinimumSize) =>
-        _layout.LayoutToFit(node, area, size, minimumSize);
+    public MathBox MeasureToFit(MathNode node, SizeF area, float size, float minimumSize = MathLayout.MinimumSize, bool display = false) =>
+        _layout.LayoutToFit(node, area, size, minimumSize, display);
 
     /// <summary>Draws <paramref name="box"/> with the left end of its baseline at <paramref name="origin"/>.</summary>
     public void Draw(Graphics g, MathBox box, PointF origin, Color color)

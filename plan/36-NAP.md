@@ -221,7 +221,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w przykładzie 31 przewód od V schodzi do sumatora tuż nad przewodem Σ → G₁ (kilka pikseli). Minimalny odstęp równoległych przewodów i wejść sumatora (np. pół kratki), wejścia z góry rozłożone na różne miejsca obwodu.
   Gotowe, gdy: test odstępów (≥ pół kratki) dla 32 przykładów.
 
-- [ ] **NAP-053** Czytelne transmitancje w blokach liczbowych — M14
+- [x] **NAP-053** Czytelne transmitancje w blokach liczbowych — M14
   Zrób: w przykładach 09, 12, 13, 20, 25, 30 wzór w bloku (np. 1/(s + 1)) jest malutki i nieczytelny, a podpis G1 nad blokiem duży. Wzór w bloku ma mieć co najmniej rozmiar zwykłego tekstu (blok rośnie na szerokość wzoru), strzałka kierunku nie zabiera miejsca wzorowi.
   Gotowe, gdy: test (wysokość cyfr wzoru w bloku ≥ 70% wysokości nazwy bloku przy powiększeniu 100%); migawki zatwierdzone.
 

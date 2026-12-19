@@ -66,21 +66,22 @@ public sealed class MathLayout(IMathFont font)
     /// <summary>
     /// The boxes of <paramref name="node"/> at the largest size not above <paramref name="size"/> that fits into
     /// <paramref name="area"/> (formulas inside blocks on the canvas); never below <paramref name="minimumSize"/>,
-    /// so a formula that cannot fit comes out at the minimum size and the caller clips it.
+    /// so a formula that cannot fit comes out at the minimum size and the caller clips it. <paramref name="display"/>: fractions
+    /// with their parts at full size (a formula in a block, which has the room for them).
     /// </summary>
-    public MathBox LayoutToFit(MathNode node, SizeF area, float size, float minimumSize = MinimumSize)
+    public MathBox LayoutToFit(MathNode node, SizeF area, float size, float minimumSize = MinimumSize, bool display = false)
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minimumSize);
         float current = size;
-        MathBox box = Layout(node, current);
+        MathBox box = Layout(node, current, display);
         // Widths and heights grow almost linearly with the size: shrink by the ratio, then in small steps for rounding.
         for (int attempt = 0; attempt < 12 && !Fits(box, area) && current > minimumSize; attempt++)
         {
             float ratio = MathF.Min(area.Width / MathF.Max(box.Width, 0.001F), area.Height / MathF.Max(box.Height, 0.001F));
             current = MathF.Max(minimumSize, MathF.Min(current * 0.95F, current * ratio));
-            box = Layout(node, current);
+            box = Layout(node, current, display);
         }
 
         return box;
