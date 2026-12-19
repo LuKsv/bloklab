@@ -233,7 +233,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w oknie 900 × 600 schemat 07 jest dopasowany do bardzo małej skali (podpisy ~5 px). Ustal minimalną skalę dopasowania (np. 75%) z przewijaniem płótna zamiast dalszego zmniejszania; panel rozwiązania może się zwinąć do ikony, gdy okno jest wąskie.
   Gotowe, gdy: test (skala po dopasowaniu ≥ minimalnej, przewijanie dostępne).
 
-- [ ] **NAP-056** Zakładki rozwiązania mieszczą się w jednym rzędzie — M14
+- [x] **NAP-056** Zakładki rozwiązania mieszczą się w jednym rzędzie — M14
   Zrób: w oknie 1280 px zakładki „Wynik, Krok po kroku, Mason, Równania, Liczbowo” zawijają się do dwóch rzędów. Węższe zakładki (segmentowany pasek) albo przewijanie w poziomie, jeden rząd od 1024 px.
   Gotowe, gdy: test (jeden rząd przy szerokości panelu z domyślnego układu).
 

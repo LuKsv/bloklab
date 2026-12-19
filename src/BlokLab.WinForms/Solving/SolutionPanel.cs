@@ -26,6 +26,9 @@ public sealed class SolutionPanel : Panel, IThemed
     private const string Problem = "problem";
     private const string Selected = "selected";
 
+    // The tabs touch each other as one segmented bar, in a slightly smaller type, so all five fit in one row.
+    private static readonly Font TabFont = new(Theme.UiFontFamily, 8.5F);
+
     private static readonly (SolutionTab Tab, string Label)[] Tabs =
     [
         (SolutionTab.Result, Ui.SolutionTabResult),
@@ -279,7 +282,8 @@ public sealed class SolutionPanel : Panel, IThemed
 
     private void AddTabs(StackPanel content)
     {
-        var bar = new FlowLayoutPanel { WrapContents = true, AccessibleName = Ui.SolutionTabsLabel, AccessibleRole = AccessibleRole.PageTabList };
+        // One row of compact tabs, as a segmented bar (NAP-056); in a very narrow panel the row scrolls instead of wrapping.
+        var bar = new FlowLayoutPanel { WrapContents = false, AutoScroll = true, AccessibleName = Ui.SolutionTabsLabel, AccessibleRole = AccessibleRole.PageTabList };
         var buttons = new List<Button>();
         foreach ((SolutionTab tab, string label) in Tabs)
         {
@@ -287,6 +291,11 @@ public sealed class SolutionPanel : Panel, IThemed
             {
                 Text = label,
                 AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(0, LogicalToDeviceUnits(28)),
+                Padding = new Padding(0),
+                Margin = new Padding(0),
+                Font = TabFont,
                 AccessibleName = label,
                 AccessibleRole = AccessibleRole.PageTab,
                 Tag = tab == Solutions.Tab ? Selected : null,
