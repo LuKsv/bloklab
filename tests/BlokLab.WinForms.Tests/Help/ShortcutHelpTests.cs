@@ -71,4 +71,37 @@ public class ShortcutHelpTests
 
         Assert.Equal([Ui.MenuWelcome, Ui.ShortcutHelpTitle, Ui.MenuReportProblem, Ui.MenuAbout], texts);
     }
+
+    [Fact]
+    public void CloseButton_HasTheUsualHeight_NotTheWholeBar()
+    {
+        using var form = new MainForm(() => false);
+        using var window = new ShortcutHelpForm(form.Shortcuts, Theme.Light);
+        window.PerformLayout();
+
+        Assert.Equal(window.LogicalToDeviceUnits(34), window.CloseButton.Height);
+        Assert.True(window.CloseButton.Parent!.Height > window.CloseButton.Height + window.LogicalToDeviceUnits(16));
+    }
+
+    [Fact]
+    public void Search_NarrowsTheList_AndAnEmptySearchShowsEverything()
+    {
+        using var form = new MainForm(() => false);
+        using var window = new ShortcutHelpForm(form.Shortcuts, Theme.Light);
+        int all = window.ShortcutList.Items.Count;
+        ShortcutHelpItem first = form.Shortcuts.Help[0];
+
+        window.Filter = first.Description.ToUpperInvariant();
+
+        Assert.InRange(window.ShortcutList.Items.Count, 1, all - 1);
+        Assert.All(window.ShortcutList.Items.Cast<ListViewItem>(), item =>
+            Assert.True(item.SubItems[0].Text.Contains(window.Filter, StringComparison.CurrentCultureIgnoreCase)
+                || item.SubItems[1].Text.Contains(window.Filter, StringComparison.CurrentCultureIgnoreCase)));
+
+        window.Filter = "zzz-nie-ma-takiego";
+        Assert.Empty(window.ShortcutList.Items);
+
+        window.Filter = string.Empty;
+        Assert.Equal(all, window.ShortcutList.Items.Count);
+    }
 }

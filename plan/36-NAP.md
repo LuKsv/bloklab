@@ -284,7 +284,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: test `HelpMenu_HasTheShortcutsItem_BeforeAbout` jest stale czerwony od UX-047 (w menu Pomoc doszło „Zgłoś problem…”). Ustal kolejność menu Pomoc (Witaj, Skróty, Zgłoś problem, O projekcie) w docs/UX.md i popraw test na tę kolejność.
   Gotowe, gdy: test zielony i zgodny z docs/UX.md.
 
-- [ ] **NAP-063** Okno skrótów: przycisk „Zamknij” i ucięty ostatni wiersz — M14
+- [x] **NAP-063** Okno skrótów: przycisk „Zamknij” i ucięty ostatni wiersz — M14
   Zrób: przycisk „Zamknij” jest wysoki jak cały pasek (~55 px), a ostatni widoczny wiersz listy jest przecięty. Zwykła wysokość przycisku, lista kończy się pełnym wierszem, wyszukiwanie skrótu (pole „Szukaj”).
   Gotowe, gdy: test (wysokość przycisku = wysokość standardowa; filtr zawęża listę).
 

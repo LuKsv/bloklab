@@ -10,6 +10,7 @@ namespace BlokLab.WinForms.Help
         /// </summary>
         private void InitializeComponent()
         {
+            searchBox = new System.Windows.Forms.TextBox();
             shortcutList = new System.Windows.Forms.ListView();
             keysColumn = new System.Windows.Forms.ColumnHeader();
             actionColumn = new System.Windows.Forms.ColumnHeader();
@@ -19,6 +20,17 @@ namespace BlokLab.WinForms.Help
             bottomPanel.SuspendLayout();
             SuspendLayout();
             //
+            // searchBox
+            //
+            searchBox.AccessibleName = Ui.ShortcutHelpSearch;
+            searchBox.Dock = System.Windows.Forms.DockStyle.Top;
+            searchBox.Location = new System.Drawing.Point(0, 0);
+            searchBox.Name = "searchBox";
+            searchBox.PlaceholderText = Ui.ShortcutHelpSearch;
+            searchBox.Size = new System.Drawing.Size(560, 27);
+            searchBox.TabIndex = 0;
+            searchBox.TextChanged += searchBox_TextChanged;
+            //
             // shortcutList
             //
             shortcutList.AccessibleName = Ui.ShortcutHelpTitle;
@@ -26,11 +38,11 @@ namespace BlokLab.WinForms.Help
             shortcutList.Dock = System.Windows.Forms.DockStyle.Fill;
             shortcutList.FullRowSelect = true;
             shortcutList.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.Nonclickable;
-            shortcutList.Location = new System.Drawing.Point(0, 0);
+            shortcutList.Location = new System.Drawing.Point(0, 27);
             shortcutList.MultiSelect = false;
             shortcutList.Name = "shortcutList";
-            shortcutList.Size = new System.Drawing.Size(560, 380);
-            shortcutList.TabIndex = 0;
+            shortcutList.Size = new System.Drawing.Size(560, 353);
+            shortcutList.TabIndex = 1;
             shortcutList.UseCompatibleStateImageBehavior = false;
             shortcutList.View = System.Windows.Forms.View.Details;
             //
@@ -53,15 +65,15 @@ namespace BlokLab.WinForms.Help
             bottomPanel.Name = "bottomPanel";
             bottomPanel.Padding = new System.Windows.Forms.Padding(8);
             bottomPanel.Size = new System.Drawing.Size(560, 70);
-            bottomPanel.TabIndex = 1;
+            bottomPanel.TabIndex = 2;
             //
             // noteLabel
             //
             noteLabel.AccessibleName = Ui.ShortcutHelpNote;
-            noteLabel.Dock = System.Windows.Forms.DockStyle.Fill;
+            noteLabel.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             noteLabel.Location = new System.Drawing.Point(8, 8);
             noteLabel.Name = "noteLabel";
-            noteLabel.Size = new System.Drawing.Size(444, 54);
+            noteLabel.Size = new System.Drawing.Size(436, 54);
             noteLabel.TabIndex = 0;
             noteLabel.Text = Ui.ShortcutHelpNote;
             //
@@ -69,10 +81,10 @@ namespace BlokLab.WinForms.Help
             //
             closeButton.AccessibleName = Ui.ShortcutHelpClose;
             closeButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            closeButton.Dock = System.Windows.Forms.DockStyle.Right;
-            closeButton.Location = new System.Drawing.Point(452, 8);
+            closeButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
+            closeButton.Location = new System.Drawing.Point(452, 18);
             closeButton.Name = "closeButton";
-            closeButton.Size = new System.Drawing.Size(100, 54);
+            closeButton.Size = new System.Drawing.Size(100, 34);
             closeButton.TabIndex = 1;
             closeButton.Text = Ui.ShortcutHelpClose;
             closeButton.UseVisualStyleBackColor = true;
@@ -85,6 +97,7 @@ namespace BlokLab.WinForms.Help
             CancelButton = closeButton;
             ClientSize = new System.Drawing.Size(560, 450);
             Controls.Add(shortcutList);
+            Controls.Add(searchBox);
             Controls.Add(bottomPanel);
             KeyPreview = true;
             MaximizeBox = false;
@@ -96,10 +109,12 @@ namespace BlokLab.WinForms.Help
             Text = Ui.ShortcutHelpTitle;
             bottomPanel.ResumeLayout(false);
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
 
+        private System.Windows.Forms.TextBox searchBox;
         private System.Windows.Forms.ListView shortcutList;
         private System.Windows.Forms.ColumnHeader keysColumn;
         private System.Windows.Forms.ColumnHeader actionColumn;

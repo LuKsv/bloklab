@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.ComponentModel;
 using BlokLab.Editing;
 using BlokLab.WinForms.Theming;
@@ -11,6 +12,8 @@ namespace BlokLab.WinForms.Help;
 /// </summary>
 public sealed partial class ShortcutHelpForm : Form
 {
+    private readonly ImmutableArray<ShortcutHelpItem> _items;
+
     /// <summary>A window listing <paramref name="shortcuts"/> in <paramref name="palette"/>.</summary>
     public ShortcutHelpForm(ShortcutRegistry shortcuts, ThemePalette palette)
     {
@@ -20,7 +23,8 @@ public sealed partial class ShortcutHelpForm : Form
         InitializeComponent();
         Icon = AppIcon.Load();
         Palette = palette;
-        Fill(shortcuts);
+        _items = [.. shortcuts.Help];
+        Fill(string.Empty);
         Theme.Apply(this, palette);
     }
 
@@ -30,6 +34,15 @@ public sealed partial class ShortcutHelpForm : Form
     /// <summary>The list with the shortcuts.</summary>
     [Browsable(false)]
     public ListView ShortcutList => shortcutList;
+
+    /// <summary>The text that narrows the list (keys or description containing it, case ignored).</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string Filter
+    {
+        get => searchBox.Text;
+        set => searchBox.Text = value;
+    }
 
     /// <summary>The „Zamknij” button.</summary>
     [Browsable(false)]
@@ -57,7 +70,7 @@ public sealed partial class ShortcutHelpForm : Form
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (IsHelpKey(e.KeyData))
+        if (IsHelpKey(e.KeyData) && !searchBox.Focused)
         {
             e.Handled = true;
             Close();
@@ -80,11 +93,18 @@ public sealed partial class ShortcutHelpForm : Form
         base.Dispose(disposing);
     }
 
-    // One list group per group of shortcuts, in the order of the registry.
-    private void Fill(ShortcutRegistry shortcuts)
+    private void searchBox_TextChanged(object? sender, EventArgs e) => Fill(searchBox.Text.Trim());
+
+    // One list group per group of shortcuts, in the order of the registry; only the shortcuts that contain the filter.
+    private void Fill(string filter)
     {
+        shortcutList.BeginUpdate();
+        shortcutList.Items.Clear();
+        shortcutList.Groups.Clear();
         var groups = new Dictionary<ShortcutGroup, ListViewGroup>();
-        foreach (ShortcutHelpItem item in shortcuts.Help)
+        foreach (ShortcutHelpItem item in _items.Where(item => filter.Length == 0
+            || item.Keys.Contains(filter, StringComparison.CurrentCultureIgnoreCase)
+            || item.Description.Contains(filter, StringComparison.CurrentCultureIgnoreCase)))
         {
             if (!groups.TryGetValue(item.Group, out ListViewGroup? group))
             {
@@ -95,5 +115,7 @@ public sealed partial class ShortcutHelpForm : Form
 
             shortcutList.Items.Add(new ListViewItem([item.Keys, item.Description], group));
         }
+
+        shortcutList.EndUpdate();
     }
 }
