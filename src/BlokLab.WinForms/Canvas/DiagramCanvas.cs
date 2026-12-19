@@ -157,12 +157,12 @@ public sealed class DiagramCanvas : Control, IThemed
     internal const float SumSignHitRadius = 0.55F;
 
     /// <summary>Where the sign of a summing-junction input on <paramref name="side"/> is drawn, relative to the junction.</summary>
-    internal static PointF SumSignPosition(Side side) => side switch
+    internal static PointF SumSignPosition(Side side, int shift = 0) => side switch
     {
-        Side.Top => new PointF(1F, -0.15F),
-        Side.Bottom => new PointF(1F, 2.15F),
-        Side.Right => new PointF(2.15F, 1.3F),
-        _ => new PointF(-0.15F, 1.3F),
+        Side.Top => new PointF(1F + (shift * 1.15F), -0.15F),
+        Side.Bottom => new PointF(1F + (shift * 1.15F), 2.15F),
+        Side.Right => new PointF(2.15F, 1.3F + (shift * 1.15F)),
+        _ => new PointF(-0.15F, 1.3F + (shift * 1.15F)),
     };
 
     /// <summary>The open edit box of a block, or null.</summary>
@@ -273,7 +273,7 @@ public sealed class DiagramCanvas : Control, IThemed
 
             for (int input = 0; input < sum.Inputs.Length; input++)
             {
-                PointF sign = SumSignPosition(sum.Inputs[input].Side);
+                PointF sign = SumSignPosition(sum.Inputs[input].Side, new ElementGeometry(sum).PortShift(PortRef.In(sum.Id, input)));
                 float distance = Distance(point, GridToScreen(sum.Position.X + sign.X, sum.Position.Y + sign.Y));
                 if (distance <= signReach && distance < best)
                 {
@@ -1759,6 +1759,27 @@ public sealed class DiagramCanvas : Control, IThemed
         using (var pen = new Pen(outline, outlineWidth))
         {
             g.DrawEllipse(pen, center.X - r, center.Y - r, 2 * r, 2 * r);
+
+            // An input that shares its side stands at a corner: a short line leads from it to the circle.
+            var geometry = new ElementGeometry(sum);
+            for (int index = 0; index < sum.Inputs.Length; index++)
+            {
+                PortRef input = PortRef.In(sum.Id, index);
+                if (geometry.PortShift(input) == 0)
+                {
+                    continue;
+                }
+
+                GridPoint port = geometry.PortPosition(input);
+                PointF at = GridToScreen(port.X, port.Y);
+                float dx = at.X - center.X;
+                float dy = at.Y - center.Y;
+                float length = MathF.Sqrt((dx * dx) + (dy * dy));
+                if (length > r)
+                {
+                    g.DrawLine(pen, at, new PointF(center.X + (dx * r / length), center.Y + (dy * r / length)));
+                }
+            }
         }
 
         (float x1, float y1, float x2, float y2) = sum.Orientation switch
@@ -1814,9 +1835,11 @@ public sealed class DiagramCanvas : Control, IThemed
 
         float x = sum.Position.X;
         float y = sum.Position.Y;
-        foreach (SumInput input in sum.Inputs)
+        var geometry = new ElementGeometry(sum);
+        for (int index = 0; index < sum.Inputs.Length; index++)
         {
-            PointF sign = SumSignPosition(input.Side);
+            SumInput input = sum.Inputs[index];
+            PointF sign = SumSignPosition(input.Side, geometry.PortShift(PortRef.In(sum.Id, index)));
             DrawLabel(g, input.Sign == Sign.Plus ? "+" : "−", x + sign.X, y + sign.Y, LabelSize * scale);
         }
     }

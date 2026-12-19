@@ -61,11 +61,39 @@ public sealed class ElementGeometry
         {
             if (elementPort.Reference == port)
             {
-                return PositionOnSide(elementPort.Side);
+                GridPoint middle = PositionOnSide(elementPort.Side);
+                int shift = PortShift(port);
+                return elementPort.Side is Side.Top or Side.Bottom ? middle with { X = checked(middle.X + shift) } : middle with { Y = checked(middle.Y + shift) };
             }
         }
 
         throw new ArgumentException("Port nie należy do tego elementu.", nameof(port));
+    }
+
+    /// <summary>
+    /// How far along its side a port stands from the middle, in grid units: a port that shares its side with earlier ports
+    /// (a sum with more inputs than sides) stands at the corner, the second one towards the output, the third away from it,
+    /// so the wires of different signals never meet in one point.
+    /// </summary>
+    /// <param name="port">Reference to one of this element's ports.</param>
+    public int PortShift(PortRef port)
+    {
+        ElementPort target = _ports.FirstOrDefault(candidate => candidate.Reference == port);
+        if (target.Reference != port)
+        {
+            throw new ArgumentException("Port nie należy do tego elementu.", nameof(port));
+        }
+
+        int shared = _ports.TakeWhile(candidate => candidate.Reference != port).Count(candidate => candidate.Side == target.Side);
+        if (shared == 0 || Element is not SumElement sum || port == PortRef.Out(sum.Id))
+        {
+            return 0;
+        }
+
+        int half = (target.Side is Side.Top or Side.Bottom ? Bounds.Width : Bounds.Height) / 2;
+        // Towards the output: right (or down) for a sum whose output is on the right (or bottom).
+        int towardsOutput = sum.Orientation is Orientation.Left or Orientation.Up ? -1 : 1;
+        return shared % 2 == 1 ? towardsOutput * half : -towardsOutput * half;
     }
 
     private GridPoint PositionOnSide(Side side) => side switch

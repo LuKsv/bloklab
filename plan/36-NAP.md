@@ -217,7 +217,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w przykładzie 11 sprzężenie od G₂ do H₁ idzie w górę nad G₃, za wyjście Y i w dół; w 26 tor G₃ obchodzi wyjście Y dookoła. Router ma karać trasy wychodzące poza prostokąt schematu za wyjściem i wybierać krótszą trasę pod spodem; dopisz miarę „długość przewodów” do testu jakości układu.
   Gotowe, gdy: test (łączna długość przewodów 11 i 26 mniejsza niż dziś, żaden przewód nie wychodzi na prawo od wyjścia).
 
-- [ ] **NAP-052** Przewód tuż przy innym przewodzie (przykład 31) — M14 — po: NAP-049
+- [x] **NAP-052** Przewód tuż przy innym przewodzie (przykład 31) — M14 — po: NAP-049
   Zrób: w przykładzie 31 przewód od V schodzi do sumatora tuż nad przewodem Σ → G₁ (kilka pikseli). Minimalny odstęp równoległych przewodów i wejść sumatora (np. pół kratki), wejścia z góry rozłożone na różne miejsca obwodu.
   Gotowe, gdy: test odstępów (≥ pół kratki) dla 32 przykładów.
 
@@ -252,6 +252,10 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 - [ ] **NAP-080** Przewód dochodzi do portu wzdłuż krawędzi własnego bloku — M14 — po: NAP-049
   Zrób: gdy wejście bloku jest zajęte z przodu, wyszukiwarka tras dochodzi do portu wzdłuż krawędzi tego bloku (np. przykład 22, kroki 2–4: przewód do H₁ sunie po jego prawej krawędzi). Przewód ma dochodzić do portu prostopadle; reguła krawędzi z NAP-049 obejmuje też bloki, które przewód łączy (poza samym portem).
   Gotowe, gdy: test (na rysunkach kroków i w układzie startowym 32 przykładów żaden przewód nie biegnie po krawędzi żadnego bloku).
+
+- [ ] **NAP-081** Przewody różnych sygnałów stykają się na rysunkach kroków — M14 — po: NAP-052
+  Zrób: na rysunkach kroków (to, co pokazuje program) przewód kończy się na przewodzie innego sygnału albo w tym samym punkcie (np. 02 E/U krok 2: pętla H₁ schodzi wzdłuż własnej krawędzi do wejścia sumatora, w które wchodzi przewód od G_z1; podobnie 10, 14, 15, 19, 23, 25). Test `WireSpacingTests.Problems` rozszerzony na rysunki kroków.
+  Gotowe, gdy: test (na rysunkach kroków 32 przykładów żaden przewód nie kończy się na przewodzie innego sygnału).
 
 ## F. Pozostałe okna
 
