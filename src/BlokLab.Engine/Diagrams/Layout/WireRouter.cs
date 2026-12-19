@@ -8,6 +8,9 @@ public static class WireRouter
 {
     private const int TrackSpacing = 2;
     private const int MaximumTrackAttempts = 64;
+
+    // A route without crossings may be at most this many times longer than one with crossings.
+    private const int DetourFactor = 2;
     private static readonly ConditionalWeakTable<Diagram, ImmutableDictionary<string, ImmutableArray<GridPoint>>> Cache = new();
 
     /// <summary>Routes a wire between its element ports using straight, L, Z, or feedback U geometry.</summary>
@@ -89,6 +92,9 @@ public static class WireRouter
         ElementGeometry[] obstacles)
     {
         GridRectangle[] boxes = [.. obstacles.Select(obstacle => obstacle.Bounds)];
+        int? rightLimit = RightLimit(diagram);
+        int left = boxes.Length == 0 ? 0 : boxes.Min(box => box.X);
+        int right = boxes.Length == 0 ? 0 : boxes.Max(box => box.Right);
         for (int pass = 0; pass < 3; pass++)
         {
             bool changed = false;
@@ -116,10 +122,20 @@ public static class WireRouter
                 // The names written above the other blocks are closed to the wire like the elements.
                 GridRectangle[] closed = [.. boxes, .. unconnected.Select(obstacle => obstacle.NameBounds).OfType<GridRectangle>()];
                 // First a route that crosses nothing; only a wire that overlaps or runs through an element settles for crossings.
-                ImmutableArray<GridPoint>? found = WireSearch.Find(ends.Start, ends.SourceIsPoint ? null : ends.SourceSide, ends.End, ends.DestinationSide, closed, others, allowCrossings: false, blocks);
+                ImmutableArray<GridPoint>? found = WireSearch.Find(ends.Start, ends.SourceIsPoint ? null : ends.SourceSide, ends.End, ends.DestinationSide, closed, others, allowCrossings: false, blocks, rightLimit);
+                ImmutableArray<GridPoint>? across = hard
+                    ? WireSearch.Find(ends.Start, ends.SourceIsPoint ? null : ends.SourceSide, ends.End, ends.DestinationSide, closed, others, allowCrossings: true, blocks, rightLimit)
+                    : routes[wire.Id];
+
+                // A route round the whole diagram (out past its first or last element) is worse than a crossing at a right angle.
+                if (found is { } free && across is { } shorter && free.Any(point => point.X < left || point.X > right) && Length(free) > DetourFactor * Length(shorter))
+                {
+                    found = null;
+                }
+
                 if (found is null && hard)
                 {
-                    found = WireSearch.Find(ends.Start, ends.SourceIsPoint ? null : ends.SourceSide, ends.End, ends.DestinationSide, closed, others, allowCrossings: true, blocks);
+                    found = across;
                 }
 
                 if (found is { } route && !route.SequenceEqual(routes[wire.Id]) && (hard || CrossingsOf(diagram, wire, route, routes) < CrossingsOf(diagram, wire, routes[wire.Id], routes)))
@@ -197,6 +213,24 @@ public static class WireRouter
         }
 
         return preferred;
+    }
+
+    private static int Length(ImmutableArray<GridPoint> route)
+    {
+        int length = 0;
+        for (int index = 0; index + 1 < route.Length; index++)
+        {
+            length = checked(length + Math.Abs(route[index + 1].X - route[index].X) + Math.Abs(route[index + 1].Y - route[index].Y));
+        }
+
+        return length;
+    }
+
+    // Wires do not go round the output: they stay left of the rightmost output (a column short of it).
+    private static int? RightLimit(Diagram diagram)
+    {
+        int[] outputs = [.. diagram.Elements.OfType<OutputElement>().Select(output => new ElementGeometry(output).Bounds.X)];
+        return outputs.Length == 0 ? null : checked(outputs.Max() - 1);
     }
 
     private static ElementGeometry[] Obstacles(Diagram diagram) =>

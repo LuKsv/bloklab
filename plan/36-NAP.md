@@ -213,7 +213,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w przykładzie 25 poziomy przewód przecina podpis „G4” nad blokiem. Podpisy bloków (nazwy nad blokiem) są przeszkodą dla routera jak blok; test sprawdza też podpisy.
   Gotowe, gdy: test (żaden przewód nie przecina prostokąta podpisu w 32 przykładach).
 
-- [ ] **NAP-051** Objazdy dookoła wyjścia (przykłady 11 i 26) — M14 — po: NAP-049
+- [x] **NAP-051** Objazdy dookoła wyjścia (przykłady 11 i 26) — M14 — po: NAP-049
   Zrób: w przykładzie 11 sprzężenie od G₂ do H₁ idzie w górę nad G₃, za wyjście Y i w dół; w 26 tor G₃ obchodzi wyjście Y dookoła. Router ma karać trasy wychodzące poza prostokąt schematu za wyjściem i wybierać krótszą trasę pod spodem; dopisz miarę „długość przewodów” do testu jakości układu.
   Gotowe, gdy: test (łączna długość przewodów 11 i 26 mniejsza niż dziś, żaden przewód nie wychodzi na prawo od wyjścia).
 

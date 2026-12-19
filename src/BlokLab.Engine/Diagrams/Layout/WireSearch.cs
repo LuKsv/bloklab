@@ -24,6 +24,7 @@ internal static class WireSearch
     /// <param name="obstacles">Bounds of the elements (their interiors are closed to wires).</param>
     /// <param name="others">Routes of the wires carrying other signals; no segment may lie on them.</param>
     /// <param name="allowCrossings">False: the route may not cross the other wires at all (it is then null when there is no such route); true: a crossing costs extra.</param>
+    /// <param name="rightLimit">The route stays left of this column (the output of the diagram), unless an end of it is further right.</param>
     /// <param name="blocks">Bounds of the blocks the wire does not connect: running along their edges costs much more (it looks like part of the block).</param>
     public static ImmutableArray<GridPoint>? Find(
         GridPoint start,
@@ -33,9 +34,15 @@ internal static class WireSearch
         IReadOnlyList<GridRectangle> obstacles,
         IReadOnlyList<ImmutableArray<GridPoint>> others,
         bool allowCrossings = true,
-        IReadOnlyList<GridRectangle>? blocks = null)
+        IReadOnlyList<GridRectangle>? blocks = null,
+        int? rightLimit = null)
     {
         Area area = Area.Of(start, end, obstacles, others);
+        if (rightLimit is { } limit)
+        {
+            area = area with { Right = Math.Min(area.Right, Math.Max(limit, Math.Max(start.X, end.X) + Stub)) };
+        }
+
         HashSet<long> blocked = [];
         HashSet<long> edgeCells = [];
         HashSet<long> blockEdges = [];

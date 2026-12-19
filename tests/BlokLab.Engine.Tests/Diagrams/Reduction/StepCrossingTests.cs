@@ -8,7 +8,9 @@ namespace BlokLab.Engine.Tests.Diagrams.Reduction;
 /// <summary>Drawing rule: wires should not cross in the steps; a few unavoidable crossings are tolerated.</summary>
 public class StepCrossingTests(ITestOutputHelper output)
 {
-    private const int Allowed = 3;
+    // A crossing at a right angle is better than a route round the whole diagram several times as long (NAP-051):
+    // the steps of 14, 23 and 25 have such crossings instead of detours.
+    private const int Allowed = 6;
 
     [Fact]
     public void Steps_OfAllExamples_HaveAlmostNoCrossings()

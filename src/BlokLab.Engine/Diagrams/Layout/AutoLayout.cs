@@ -337,10 +337,11 @@ public static class AutoLayout
 
             // Feedback goes below the main path, everything else above; a chain leaving a side row stays on that side.
             int side = anchorRow != 0 ? Math.Sign(anchorRow) : backward ? 1 : -1;
-            if (anchorRow == 0 && backward && endId is not null && _elements[endId] is SumElement
-                && _sumClaims.TryGetValue(endId, out HashSet<int>? claimed) && claimed.Contains(1) && !claimed.Contains(-1))
+            // A side of the sum that another chain already enters is taken: the chain goes to the other side of the main path.
+            if (anchorRow == 0 && endId is not null && _elements[endId] is SumElement
+                && _sumClaims.TryGetValue(endId, out HashSet<int>? claimed) && claimed.Contains(side) && !claimed.Contains(-side))
             {
-                side = -1;
+                side = -side;
             }
 
             Orientation orientation = backward ? Orientation.Left : Orientation.Right;
