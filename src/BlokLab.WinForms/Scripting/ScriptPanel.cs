@@ -43,7 +43,7 @@ public sealed class ScriptPanel : Panel, IThemed
             ScrollBars = ScrollBars.Vertical,
             WordWrap = false,
             Dock = DockStyle.Fill,
-            Font = new Font(Theme.MathFontFamily, 10F),
+            Font = new Font(Theme.CodeFontFamily, 10F),
             AccessibleName = Ui.EditorScriptLabel,
             Text = state.Text,
         };

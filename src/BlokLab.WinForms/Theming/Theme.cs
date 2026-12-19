@@ -76,6 +76,10 @@ public static class Theme
     /// <summary>Font of formulas (the website uses <c>math</c>, which is Cambria Math on Windows).</summary>
     public const string MathFontFamily = "Cambria Math";
 
+    /// <summary>Fixed-width font of code and data fields (Consolas, or Courier New when it is missing).</summary>
+    public static string CodeFontFamily { get; } =
+        FontFamily.Families.Any(family => family.Name == "Consolas") ? "Consolas" : "Courier New";
+
     /// <summary>The palette for a mode; <paramref name="systemPrefersDark"/> decides <see cref="ThemeMode.System"/>. In Windows high-contrast mode it is <see cref="HighContrastPalette"/>.</summary>
     public static ThemePalette Resolve(ThemeMode mode, bool systemPrefersDark) =>
         Resolve(mode, systemPrefersDark, SystemInformation.HighContrast);

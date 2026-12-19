@@ -260,7 +260,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 
 ## F. Pozostałe okna
 
-- [ ] **NAP-057** Pola kodu: czcionka o stałej szerokości zamiast Cambria Math — M14
+- [x] **NAP-057** Pola kodu: czcionka o stałej szerokości zamiast Cambria Math — M14
   Zrób: w oknach „Tekst” i „Zadania” pole BlokScript/danych ma czcionkę Cambria Math: ogromne odstępy między wierszami (~70 px), pogrubiony szeryf, widać 2 linie. Użyj Consolas (fallback Courier New) w rozmiarze body, z numerami wierszy jak w polu skryptu okna schematów.
   Gotowe, gdy: test (czcionka pól to font o stałej szerokości, w polu wysokości 180 px mieści się ≥ 8 wierszy).
 

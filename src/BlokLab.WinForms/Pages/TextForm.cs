@@ -26,7 +26,7 @@ public sealed partial class TextForm : Form
         InitializeComponent();
         Icon = AppIcon.Load();
         headingLabel.Font = new Font(Theme.UiFontFamily, 16F, FontStyle.Bold);
-        scriptTextBox.Font = new Font(Theme.MathFontFamily, 10F);
+        scriptTextBox.Font = new Font(Theme.CodeFontFamily, 10F);
         scriptTextBox.Text = Ui.TextStarterScript.Replace("\n", Environment.NewLine, StringComparison.Ordinal);
         resultsPanel.Controls.Add(_results);
         ActiveControl = scriptTextBox;
@@ -57,6 +57,9 @@ public sealed partial class TextForm : Form
     /// <summary>The column with the errors or the solutions.</summary>
     [Browsable(false)]
     public StackPanel Results => _results;
+
+    /// <summary>The box of the BlokScript text.</summary>
+    internal TextBox ScriptBox => scriptTextBox;
 
     /// <summary>The „Rozwiąż” button.</summary>
     [Browsable(false)]

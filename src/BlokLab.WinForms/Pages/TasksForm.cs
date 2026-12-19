@@ -31,7 +31,7 @@ public sealed partial class TasksForm : Form
         InitializeComponent();
         Icon = AppIcon.Load();
         headingLabel.Font = new Font(Theme.UiFontFamily, 16F, FontStyle.Bold);
-        inputTextBox.Font = new Font(Theme.MathFontFamily, 10F);
+        inputTextBox.Font = new Font(Theme.CodeFontFamily, 10F);
         resultsPanel.Controls.Add(_results);
         foreach (ITaskType type in Ordered())
         {
@@ -63,6 +63,9 @@ public sealed partial class TasksForm : Form
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ITaskType SelectedType => _selected;
+
+    /// <summary>The box of the data of the task.</summary>
+    internal TextBox InputBox => inputTextBox;
 
     /// <summary>The data of the task typed in the box.</summary>
     [Browsable(false)]
