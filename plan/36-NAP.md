@@ -209,7 +209,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w oknie schematów przykład 07 ma przewód biegnący po górnej krawędzi bloku G₂ i pionowy odcinek wzdłuż jego lewej krawędzi (D20). Popraw `AutoLayout`/router dla schematu startowego (nie tylko w krokach) i rozszerz `StepWireOverlapTests` (albo nowy test) na układ startowy wszystkich przykładów: żaden odcinek nie leży na krawędzi ani we wnętrzu bloku (z marginesem).
   Gotowe, gdy: nowy test dla 32 przykładów zielony; wzorce układów zatwierdzone przez użytkownika, jeśli się zmieniają.
 
-- [ ] **NAP-050** Przewód przez podpis bloku (przykład 25) — M14 — po: NAP-049
+- [x] **NAP-050** Przewód przez podpis bloku (przykład 25) — M14 — po: NAP-049
   Zrób: w przykładzie 25 poziomy przewód przecina podpis „G4” nad blokiem. Podpisy bloków (nazwy nad blokiem) są przeszkodą dla routera jak blok; test sprawdza też podpisy.
   Gotowe, gdy: test (żaden przewód nie przecina prostokąta podpisu w 32 przykładach).
 

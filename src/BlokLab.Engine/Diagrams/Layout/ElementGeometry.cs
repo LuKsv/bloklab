@@ -27,6 +27,25 @@ public sealed class ElementGeometry
     /// <summary>The element's bounding rectangle in grid units.</summary>
     public GridRectangle Bounds { get; }
 
+    /// <summary>
+    /// Where the name of a block with a value (for example G1 above <c>1/(s + 1)</c>) is written: centred above the block,
+    /// with the line just above the block inside, so a wire there crosses the name; null when no name is written.
+    /// </summary>
+    public GridRectangle? NameBounds
+    {
+        get
+        {
+            if (Element is not BlockElement { Value: not null } block)
+            {
+                return null;
+            }
+
+            int width = Math.Min(WireLabelPlacer.LabelWidth(block.Name), Bounds.Width);
+            int left = checked(Bounds.X + ((Bounds.Width - width) / 2));
+            return new GridRectangle(left, checked(Bounds.Y - 2), checked(width + ((Bounds.Width - width) % 2)), 2);
+        }
+    }
+
     /// <summary>The element's center in grid units.</summary>
     public GridPoint Center { get; }
 
