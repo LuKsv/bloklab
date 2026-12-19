@@ -33,7 +33,7 @@ public static class WireRouter
         ElementGeometry[] obstacles = Obstacles(diagram);
         return plan.UsesTrack
             ? ChooseTrack(diagram, wire, plan, plan.DefaultTrack, obstacles, routes: null)
-            : ChooseFixed(plan, obstacles);
+            : ChooseFixed(plan, obstacles, wire);
     }
 
     /// <summary>
@@ -59,7 +59,7 @@ public static class WireRouter
             plans.Add(wire.Id, plan);
             if (!plan.UsesTrack)
             {
-                routes.Add(wire.Id, ChooseFixed(plan, obstacles));
+                routes.Add(wire.Id, ChooseFixed(plan, obstacles, wire));
             }
         }
 
@@ -111,11 +111,14 @@ public static class WireRouter
                     .Where(other => other.Id != wire.Id && other.From != wire.From)
                     .Select(other => routes[other.Id])];
                 Endpoints ends = plan.Ends;
+                GridRectangle[] blocks = [.. obstacles
+                    .Where(obstacle => obstacle.Element is BlockElement && obstacle.Element.Id != wire.From.ElementId && obstacle.Element.Id != wire.To.ElementId)
+                    .Select(obstacle => obstacle.Bounds)];
                 // First a route that crosses nothing; only a wire that overlaps or runs through an element settles for crossings.
-                ImmutableArray<GridPoint>? found = WireSearch.Find(ends.Start, ends.SourceIsPoint ? null : ends.SourceSide, ends.End, ends.DestinationSide, boxes, others, allowCrossings: false);
+                ImmutableArray<GridPoint>? found = WireSearch.Find(ends.Start, ends.SourceIsPoint ? null : ends.SourceSide, ends.End, ends.DestinationSide, boxes, others, allowCrossings: false, blocks);
                 if (found is null && hard)
                 {
-                    found = WireSearch.Find(ends.Start, ends.SourceIsPoint ? null : ends.SourceSide, ends.End, ends.DestinationSide, boxes, others);
+                    found = WireSearch.Find(ends.Start, ends.SourceIsPoint ? null : ends.SourceSide, ends.End, ends.DestinationSide, boxes, others, allowCrossings: true, blocks);
                 }
 
                 if (found is { } route && !route.SequenceEqual(routes[wire.Id]) && (hard || CrossingsOf(diagram, wire, route, routes) < CrossingsOf(diagram, wire, routes[wire.Id], routes)))
@@ -144,7 +147,7 @@ public static class WireRouter
         ImmutableArray<GridPoint> route,
         Dictionary<string, ImmutableArray<GridPoint>> routes,
         ElementGeometry[] obstacles) =>
-        CrossesElement(route, obstacles) || OverlapsOtherWire(diagram, wire, route, routes);
+        CrossesElement(route, obstacles, wire) || OverlapsOtherWire(diagram, wire, route, routes);
 
     // Moves the track away from the main path until it neither lies on another wire nor crosses an element.
     private static ImmutableArray<GridPoint> ChooseTrack(
@@ -159,7 +162,7 @@ public static class WireRouter
         for (int attempt = 0; attempt < MaximumTrackAttempts; attempt++)
         {
             ImmutableArray<GridPoint> route = plan.Build(checked(firstTrack + (attempt * plan.Direction * TrackSpacing)));
-            if (CrossesElement(route, obstacles))
+            if (CrossesElement(route, obstacles, wire))
             {
                 continue;
             }
@@ -176,17 +179,17 @@ public static class WireRouter
 
     // Keeps the simple shape when it is clear; otherwise tries shifted middles, then detours below and above.
     // A route set by the user is never changed.
-    private static ImmutableArray<GridPoint> ChooseFixed(WirePlan plan, ElementGeometry[] obstacles)
+    private static ImmutableArray<GridPoint> ChooseFixed(WirePlan plan, ElementGeometry[] obstacles, Wire wire)
     {
         ImmutableArray<GridPoint> preferred = plan.Build(0);
-        if (plan.IsManual || !CrossesElement(preferred, obstacles))
+        if (plan.IsManual || !CrossesElement(preferred, obstacles, wire))
         {
             return preferred;
         }
 
         foreach (ImmutableArray<GridPoint> candidate in plan.Alternatives())
         {
-            if (!CrossesElement(candidate, obstacles))
+            if (!CrossesElement(candidate, obstacles, wire))
             {
                 return candidate;
             }
@@ -198,14 +201,19 @@ public static class WireRouter
     private static ElementGeometry[] Obstacles(Diagram diagram) =>
         [.. diagram.Elements.Where(element => element is not BranchElement).Select(element => new ElementGeometry(element))];
 
-    /// <summary>True when some segment of the route passes through the inside of an element.</summary>
-    private static bool CrossesElement(ImmutableArray<GridPoint> route, ElementGeometry[] obstacles)
+    /// <summary>
+    /// True when some segment of the route passes through the inside of an element or runs along the edge of a block
+    /// the wire does not connect (there it would look like part of the block).
+    /// </summary>
+    private static bool CrossesElement(ImmutableArray<GridPoint> route, ElementGeometry[] obstacles, Wire wire)
     {
         for (int index = 0; index + 1 < route.Length; index++)
         {
             foreach (ElementGeometry obstacle in obstacles)
             {
-                if (RouteGeometry.SegmentCrossesInterior(route[index], route[index + 1], obstacle.Bounds))
+                if (RouteGeometry.SegmentCrossesInterior(route[index], route[index + 1], obstacle.Bounds)
+                    || (obstacle.Element is BlockElement && obstacle.Element.Id != wire.From.ElementId && obstacle.Element.Id != wire.To.ElementId
+                        && RouteGeometry.SegmentRunsAlongEdge(route[index], route[index + 1], obstacle.Bounds)))
                 {
                     return true;
                 }

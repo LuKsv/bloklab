@@ -12,6 +12,7 @@ internal static class WireSearch
     private const int BendCost = 3;
     private const int CrossingCost = 4;
     private const int EdgeCost = 3;
+    private const int BlockEdgeCost = 40;
     private const int Margin = 8;
     private static readonly (int Dx, int Dy)[] Directions = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
@@ -23,6 +24,7 @@ internal static class WireSearch
     /// <param name="obstacles">Bounds of the elements (their interiors are closed to wires).</param>
     /// <param name="others">Routes of the wires carrying other signals; no segment may lie on them.</param>
     /// <param name="allowCrossings">False: the route may not cross the other wires at all (it is then null when there is no such route); true: a crossing costs extra.</param>
+    /// <param name="blocks">Bounds of the blocks the wire does not connect: running along their edges costs much more (it looks like part of the block).</param>
     public static ImmutableArray<GridPoint>? Find(
         GridPoint start,
         Side? startSide,
@@ -30,11 +32,13 @@ internal static class WireSearch
         Side endSide,
         IReadOnlyList<GridRectangle> obstacles,
         IReadOnlyList<ImmutableArray<GridPoint>> others,
-        bool allowCrossings = true)
+        bool allowCrossings = true,
+        IReadOnlyList<GridRectangle>? blocks = null)
     {
         Area area = Area.Of(start, end, obstacles, others);
         HashSet<long> blocked = [];
         HashSet<long> edgeCells = [];
+        HashSet<long> blockEdges = [];
         foreach (GridRectangle box in obstacles)
         {
             for (int x = box.X; x <= box.Right; x++)
@@ -63,6 +67,21 @@ internal static class WireSearch
                         edgeCells.Add(Edge(x, y, horizontal: false));
                     }
                 }
+            }
+        }
+
+        foreach (GridRectangle box in blocks ?? [])
+        {
+            for (int x = box.X; x < box.Right; x++)
+            {
+                blockEdges.Add(Edge(x, box.Y, horizontal: true));
+                blockEdges.Add(Edge(x, box.Bottom, horizontal: true));
+            }
+
+            for (int y = box.Y; y < box.Bottom; y++)
+            {
+                blockEdges.Add(Edge(box.X, y, horizontal: false));
+                blockEdges.Add(Edge(box.Right, y, horizontal: false));
             }
         }
 
@@ -118,7 +137,7 @@ internal static class WireSearch
                     continue;
                 }
 
-                (List<GridPoint>? path, int cost) = Search(from, dir, to, area, blocked, edgeCells, occupied, crossable, allowCrossings);
+                (List<GridPoint>? path, int cost) = Search(from, dir, to, area, blocked, edgeCells, blockEdges, occupied, crossable, allowCrossings);
                 if (path is null)
                 {
                     continue;
@@ -144,6 +163,7 @@ internal static class WireSearch
         Area area,
         HashSet<long> blocked,
         HashSet<long> edgeCells,
+        HashSet<long> blockEdges,
         HashSet<long> occupied,
         HashSet<long> crossable,
         bool allowCrossings)
@@ -204,7 +224,7 @@ internal static class WireSearch
 
                 int step = 1
                     + (state.Dir >= 0 && state.Dir != d ? BendCost : 0)
-                    + (edgeCells.Contains(edge) ? EdgeCost : 0)
+                    + (blockEdges.Contains(edge) ? BlockEdgeCost : edgeCells.Contains(edge) ? EdgeCost : 0)
                     + (crossable.Contains(Point(nx, ny)) ? CrossingCost : 0);
                 (int, int, int) next = (nx, ny, d);
                 int total = cost + step;

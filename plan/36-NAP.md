@@ -205,7 +205,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przy pustym schemacie w prawym panelu widać tylko kawałek nagłówka „Rozwiązanie” (ucięty/zasłonięty). Pokaż pełny nagłówek i pusty stan („Narysuj schemat i naciśnij Ctrl+Enter”).
   Gotowe, gdy: test (nagłówek widoczny w całości przy pustym schemacie).
 
-- [ ] **NAP-049** Przykład 07: przewód po krawędzi bloku G₂ — M14
+- [x] **NAP-049** Przykład 07: przewód po krawędzi bloku G₂ — M14
   Zrób: w oknie schematów przykład 07 ma przewód biegnący po górnej krawędzi bloku G₂ i pionowy odcinek wzdłuż jego lewej krawędzi (D20). Popraw `AutoLayout`/router dla schematu startowego (nie tylko w krokach) i rozszerz `StepWireOverlapTests` (albo nowy test) na układ startowy wszystkich przykładów: żaden odcinek nie leży na krawędzi ani we wnętrzu bloku (z marginesem).
   Gotowe, gdy: nowy test dla 32 przykładów zielony; wzorce układów zatwierdzone przez użytkownika, jeśli się zmieniają.
 
@@ -248,6 +248,10 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 - [ ] **NAP-079** Kopia bloku na gałęzi, nie na torze głównym (decyzja) — M14 — po: NAP-077
   Zrób: przy przenoszeniu odgałęzienia przed blok (przykład 11, krok 1) program przenosi gałąź prowadzącą do wyjścia Y, więc kopia G_z1 staje na torze głównym, a G₃ schodzi do pętli z H₂. Czytelniej: przenosić gałąź pętli (do H₂), żeby G₃ został na torze, a kopia była w pętli. Zmienia zatwierdzony tekst kroków 11 (`Approved/11.steps.txt`), więc wymaga zgody użytkownika.
   Gotowe, gdy: decyzja użytkownika; po zgodzie reguła woli gałąź, która nie prowadzi do wyjścia, i wzorce zatwierdzone.
+
+- [ ] **NAP-080** Przewód dochodzi do portu wzdłuż krawędzi własnego bloku — M14 — po: NAP-049
+  Zrób: gdy wejście bloku jest zajęte z przodu, wyszukiwarka tras dochodzi do portu wzdłuż krawędzi tego bloku (np. przykład 22, kroki 2–4: przewód do H₁ sunie po jego prawej krawędzi). Przewód ma dochodzić do portu prostopadle; reguła krawędzi z NAP-049 obejmuje też bloki, które przewód łączy (poza samym portem).
+  Gotowe, gdy: test (na rysunkach kroków i w układzie startowym 32 przykładów żaden przewód nie biegnie po krawędzi żadnego bloku).
 
 ## F. Pozostałe okna
 

@@ -39,7 +39,8 @@ public class StepWireOverlapTests(ITestOutputHelper output)
         Assert.Empty(problems);
     }
 
-    internal static IEnumerable<string> Problems(Diagram diagram)
+    // edges: also a wire along the edge of a block it does not connect (checked on the pictures the program shows).
+    internal static IEnumerable<string> Problems(Diagram diagram, bool edges = false)
     {
         ImmutableDictionary<string, ImmutableArray<GridPoint>> routes = WireRouter.RouteAll(diagram);
         Wire[] wires = [.. diagram.Wires];
@@ -71,6 +72,11 @@ public class StepWireOverlapTests(ITestOutputHelper output)
                     if (RouteGeometry.SegmentCrossesInterior(route[k], route[k + 1], element.Bounds))
                     {
                         yield return $"wire {wire.Id} runs through an element";
+                    }
+                    else if (edges && element.Element is BlockElement && element.Element.Id != wire.From.ElementId && element.Element.Id != wire.To.ElementId
+                        && RouteGeometry.SegmentRunsAlongEdge(route[k], route[k + 1], element.Bounds))
+                    {
+                        yield return $"wire {wire.Id} runs along the edge of {element.Element.Name}";
                     }
                 }
             }

@@ -87,7 +87,7 @@ public class StepSpineLayoutTests
             foreach (ReductionStep step in result.Steps)
             {
                 number++;
-                problems.AddRange(StepWireOverlapTests.Problems(step.Before.Diagram).Concat(StepWireOverlapTests.Problems(step.After.Diagram))
+                problems.AddRange(StepWireOverlapTests.Problems(step.Before.Diagram, edges: true).Concat(StepWireOverlapTests.Problems(step.After.Diagram, edges: true))
                     .Distinct().Select(problem => $"{pair} krok {number} {step.RuleId}: {problem}"));
                 Assert.True(ReferenceEquals(step.After.Diagram, Tidy.Resolve(step.After.Diagram)), $"{pair} krok {number}: elementy na sobie");
             }
