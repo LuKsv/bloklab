@@ -249,9 +249,10 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przy przenoszeniu odgałęzienia przed blok (przykład 11, krok 1) program przenosi gałąź prowadzącą do wyjścia Y, więc kopia G_z1 staje na torze głównym, a G₃ schodzi do pętli z H₂. Czytelniej: przenosić gałąź pętli (do H₂), żeby G₃ został na torze, a kopia była w pętli. Zmienia zatwierdzony tekst kroków 11 (`Approved/11.steps.txt`), więc wymaga zgody użytkownika.
   Gotowe, gdy: decyzja użytkownika; po zgodzie reguła woli gałąź, która nie prowadzi do wyjścia, i wzorce zatwierdzone.
 
-- [ ] **NAP-080** Przewód dochodzi do portu wzdłuż krawędzi własnego bloku — M14 — po: NAP-049
+- [!] **NAP-080** Przewód dochodzi do portu wzdłuż krawędzi własnego bloku — M14 — po: NAP-049
   Zrób: gdy wejście bloku jest zajęte z przodu, wyszukiwarka tras dochodzi do portu wzdłuż krawędzi tego bloku (np. przykład 22, kroki 2–4: przewód do H₁ sunie po jego prawej krawędzi). Przewód ma dochodzić do portu prostopadle; reguła krawędzi z NAP-049 obejmuje też bloki, które przewód łączy (poza samym portem).
   Gotowe, gdy: test (na rysunkach kroków i w układzie startowym 32 przykładów żaden przewód nie biegnie po krawędzi żadnego bloku).
+  Blokada: w układzie startowym 07 i 11 blok H₂ stoi pod węzłem P1, więc każda trasa P1 → H₁ albo biegnie 1 jednostkę od bloków (łamie NAP-054), albo zjeżdża wzdłuż krawędzi H₁ (to, co zabrania ten krok). Potrzebna zmiana układu startowego (pętla H₂ nad torem, jak w krokach, `clearVerticals`), która zmienia zatwierdzony `Approved/layout-07.txt`: decyzja użytkownika.
 
 - [ ] **NAP-081** Przewody różnych sygnałów stykają się na rysunkach kroków — M14 — po: NAP-052
   Zrób: na rysunkach kroków (to, co pokazuje program) przewód kończy się na przewodzie innego sygnału albo w tym samym punkcie (np. 02 E/U krok 2: pętla H₁ schodzi wzdłuż własnej krawędzi do wejścia sumatora, w które wchodzi przewód od G_z1; podobnie 10, 14, 15, 19, 23, 25). Test `WireSpacingTests.Problems` rozszerzony na rysunki kroków.
