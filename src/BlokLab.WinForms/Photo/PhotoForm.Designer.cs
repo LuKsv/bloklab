@@ -147,7 +147,9 @@ namespace BlokLab.WinForms.Photo
             // pictureBox
             //
             pictureBox.AccessibleName = Ui.PhotoHeading;
+            pictureBox.AllowDrop = true;
             pictureBox.Dock = System.Windows.Forms.DockStyle.Fill;
+            pictureBox.EmptyText = Ui.PhotoEmpty;
             pictureBox.Location = new System.Drawing.Point(0, 96);
             pictureBox.Name = "pictureBox";
             pictureBox.Size = new System.Drawing.Size(760, 200);
@@ -226,6 +228,7 @@ namespace BlokLab.WinForms.Photo
             // recognizeButton
             //
             recognizeButton.AccessibleName = Ui.PhotoRecognize;
+            recognizeButton.Enabled = false;
             recognizeButton.Location = new System.Drawing.Point(15, 7);
             recognizeButton.Name = "recognizeButton";
             recognizeButton.Size = new System.Drawing.Size(170, 34);
@@ -250,6 +253,11 @@ namespace BlokLab.WinForms.Photo
             //
             confirmButton.AccessibleName = Ui.PhotoConfirm;
             confirmButton.AutoSize = true;
+            confirmButton.Location = new System.Drawing.Point(483, 7);
+            confirmButton.MaximumSize = new System.Drawing.Size(0, 34);
+            confirmButton.MinimumSize = new System.Drawing.Size(150, 34);
+            confirmButton.Size = new System.Drawing.Size(170, 34);
+            confirmButton.TabIndex = 3;
             confirmButton.Enabled = false;
             confirmButton.Name = "confirmButton";
             confirmButton.Text = Ui.PhotoConfirm;

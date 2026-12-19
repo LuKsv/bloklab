@@ -27,6 +27,21 @@ public sealed class CropBox : Control
         DoubleClick += (_, _) => ClearSelection();
     }
 
+    /// <summary>The hint drawn in a dashed frame while there is no picture.</summary>
+    [Localizable(true)]
+    [DefaultValue("")]
+    public string EmptyText
+    {
+        get => _emptyText;
+        set
+        {
+            _emptyText = value ?? string.Empty;
+            Invalidate();
+        }
+    }
+
+    private string _emptyText = string.Empty;
+
     /// <summary>Raised when the rectangle changes.</summary>
     public event EventHandler? SelectionChanged;
 
@@ -205,6 +220,25 @@ public sealed class CropBox : Control
         _ => Cursors.Cross,
     };
 
+    private void PaintEmpty(Graphics g)
+    {
+        if (_emptyText.Length == 0)
+        {
+            return;
+        }
+
+        int inset = LogicalToDeviceUnits(12);
+        Rectangle frame = Rectangle.Inflate(ClientRectangle, -inset, -inset);
+        if (frame.Width <= 0 || frame.Height <= 0)
+        {
+            return;
+        }
+
+        using var pen = new Pen(Color.FromArgb(140, ForeColor), LogicalToDeviceUnits(2)) { DashStyle = DashStyle.Dash };
+        g.DrawRectangle(pen, frame);
+        TextRenderer.DrawText(g, _emptyText, Font, frame, ForeColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -212,6 +246,7 @@ public sealed class CropBox : Control
         g.Clear(BackColor);
         if (_image is null)
         {
+            PaintEmpty(g);
             return;
         }
 

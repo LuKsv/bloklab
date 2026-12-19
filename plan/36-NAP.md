@@ -276,7 +276,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przed „Nowe zadanie” okno ma dużą pustą plamę; lista „Poziom” jest wyżej niż etykieta i ma kropkowaną ramkę fokusu. Pokaż w pustym miejscu podpowiedź („Wybierz poziom i naciśnij Nowe zadanie”), wyrównaj etykietę i listę do jednej linii bazowej, lista w stylu motywu.
   Gotowe, gdy: test (napis pustego stanu, wyrównanie środków etykiety i listy ±2 px).
 
-- [ ] **NAP-061** Zdjęcie: pusty obszar i przyciski bez zdjęcia — M14
+- [x] **NAP-061** Zdjęcie: pusty obszar i przyciski bez zdjęcia — M14
   Zrób: przed wyborem zdjęcia duży pusty obszar bez wskazówki; „Rozpoznaj schemat” i „Otwórz w edytorze” wyglądają na aktywne; „Zatwierdź zaznaczone” ma inną wysokość niż sąsiednie przyciski; ikony obrotu są malutkie. Dodaj pusty stan z przeciąganiem pliku („Przeciągnij zdjęcie tutaj albo kliknij Wybierz zdjęcie”), wyszarz przyciski bez zdjęcia/zgody/klucza, wyrównaj wysokości, większe ikony.
   Gotowe, gdy: testy (stany przycisków, przeciągnięcie pliku ładuje zdjęcie, równe wysokości).
 

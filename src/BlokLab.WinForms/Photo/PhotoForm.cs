@@ -36,9 +36,17 @@ public sealed partial class PhotoForm : Form
             keyTextBox.Text = saved.ApiKey ?? string.Empty;
         }
 
+        rotateLeftButton.Font = rotateRightButton.Font = new Font(Theme.UiFontFamily, 11F);
         AllowDrop = true;
-        DragEnter += (_, e) => e.Effect = PhotoDrop.FirstFile(e.Data) is null ? DragDropEffects.None : DragDropEffects.Copy;
-        DragDrop += (_, e) => { if (PhotoDrop.FirstFile(e.Data) is string dropped) { LoadImage(dropped); } };
+        foreach (Control target in new Control[] { this, pictureBox })
+        {
+            target.DragEnter += (_, e) => e.Effect = PhotoDrop.FirstFile(e.Data) is null ? DragDropEffects.None : DragDropEffects.Copy;
+            target.DragDrop += (_, e) => Drop(e.Data);
+        }
+
+        consentCheckBox.CheckedChanged += (_, _) => UpdateRecognize();
+        keyTextBox.TextChanged += (_, _) => UpdateRecognize();
+        UpdateRecognize();
         Palette = palette;
         Theme.Apply(this, palette);
     }
@@ -151,6 +159,26 @@ public sealed partial class PhotoForm : Form
         get => pictureBox.Selection;
         set => pictureBox.Selection = value;
     }
+
+    /// <summary>Loads the first file of what was dropped on the window or on the picture; false when it held no file.</summary>
+    public bool Drop(IDataObject? data)
+    {
+        if (PhotoDrop.FirstFile(data) is not string dropped)
+        {
+            return false;
+        }
+
+        LoadImage(dropped);
+        return true;
+    }
+
+    /// <summary>The picture area (it shows the hint while there is no photo).</summary>
+    [Browsable(false)]
+    public CropBox PictureArea => pictureBox;
+
+    /// <summary>The „Zatwierdź zaznaczone” button.</summary>
+    [Browsable(false)]
+    public Button ConfirmButton => confirmButton;
 
     /// <summary>Loads a JPG or PNG file into the preview; a Polish message when it cannot be read, otherwise null.</summary>
     public string? LoadImage(string path)
@@ -281,6 +309,7 @@ public sealed partial class PhotoForm : Form
         old?.Dispose();
         rotateLeftButton.Enabled = rotateRightButton.Enabled = true;
         Rebuild(keepCrop: false);
+        UpdateRecognize();
     }
 
     // Makes the straightened and improved pictures from the original according to the three boxes and shows the right one.
@@ -302,9 +331,13 @@ public sealed partial class PhotoForm : Form
 
     private void optionChanged(object? sender, EventArgs e) => Rebuild(keepCrop: sender == improveCheckBox || sender == previewCheckBox);
 
+    // „Rozpoznaj schemat” works only with a photo, the consent and a key (and not while it already runs).
+    private void UpdateRecognize() =>
+        recognizeButton.Enabled = _cancellation is null && BaseImage is not null && ConsentGiven && !string.IsNullOrWhiteSpace(ApiKey);
+
     private void SetBusy(bool busy)
     {
-        recognizeButton.Enabled = !busy;
+        recognizeButton.Enabled = !busy && BaseImage is not null && ConsentGiven && !string.IsNullOrWhiteSpace(ApiKey);
         chooseButton.Enabled = !busy;
         rotateLeftButton.Enabled = rotateRightButton.Enabled = !busy && _original is not null;
         cancelButton.Enabled = busy;

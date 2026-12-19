@@ -264,6 +264,7 @@ public static class Ui
     public const string MenuPhoto = "Wczytaj ze &zdjęcia…";
     public const string PhotoPageTitle = "Schemat ze zdjęcia · BlokLab";
     public const string PhotoHeading = "Wczytaj schemat ze zdjęcia";
+    public const string PhotoEmpty = "Przeciągnij zdjęcie tutaj albo kliknij „Wybierz zdjęcie”.";
     public const string PhotoChoose = "Wybierz zdjęcie…";
     public const string PhotoFromClipboard = "Obraz ze schowka";
     public const string PhotoImprove = "Popraw kontrast i tło";
