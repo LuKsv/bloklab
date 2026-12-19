@@ -36,7 +36,7 @@ namespace BlokLab.WinForms.Pages
             headingLabel.Dock = System.Windows.Forms.DockStyle.Top;
             headingLabel.Location = new System.Drawing.Point(0, 0);
             headingLabel.Name = "headingLabel";
-            headingLabel.Padding = new System.Windows.Forms.Padding(12, 12, 12, 0);
+            headingLabel.Padding = new System.Windows.Forms.Padding(0, 12, 0, 0);
             headingLabel.Size = new System.Drawing.Size(800, 48);
             headingLabel.TabIndex = 0;
             headingLabel.Text = Ui.PracticeHeading;
@@ -47,7 +47,7 @@ namespace BlokLab.WinForms.Pages
             leadLabel.Dock = System.Windows.Forms.DockStyle.Top;
             leadLabel.Location = new System.Drawing.Point(0, 48);
             leadLabel.Name = "leadLabel";
-            leadLabel.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            leadLabel.Padding = new System.Windows.Forms.Padding(0, 0, 0, 0);
             leadLabel.Size = new System.Drawing.Size(800, 40);
             leadLabel.TabIndex = 1;
             leadLabel.Text = Ui.PracticeLead;
@@ -62,7 +62,7 @@ namespace BlokLab.WinForms.Pages
             topPanel.Dock = System.Windows.Forms.DockStyle.Top;
             topPanel.Location = new System.Drawing.Point(0, 88);
             topPanel.Name = "topPanel";
-            topPanel.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
+            topPanel.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
             topPanel.Size = new System.Drawing.Size(800, 48);
             topPanel.TabIndex = 2;
             //
@@ -136,7 +136,7 @@ namespace BlokLab.WinForms.Pages
             answerLabel.Dock = System.Windows.Forms.DockStyle.Top;
             answerLabel.Location = new System.Drawing.Point(0, 366);
             answerLabel.Name = "answerLabel";
-            answerLabel.Padding = new System.Windows.Forms.Padding(12, 8, 12, 0);
+            answerLabel.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
             answerLabel.Size = new System.Drawing.Size(800, 28);
             answerLabel.TabIndex = 4;
             answerLabel.Text = Ui.PracticeAnswerLabel;
@@ -157,7 +157,7 @@ namespace BlokLab.WinForms.Pages
             buttonsPanel.Dock = System.Windows.Forms.DockStyle.Top;
             buttonsPanel.Location = new System.Drawing.Point(0, 421);
             buttonsPanel.Name = "buttonsPanel";
-            buttonsPanel.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
+            buttonsPanel.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
             buttonsPanel.Size = new System.Drawing.Size(800, 48);
             buttonsPanel.TabIndex = 6;
             //
@@ -189,7 +189,7 @@ namespace BlokLab.WinForms.Pages
             verdictLabel.Dock = System.Windows.Forms.DockStyle.Top;
             verdictLabel.Location = new System.Drawing.Point(0, 469);
             verdictLabel.Name = "verdictLabel";
-            verdictLabel.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            verdictLabel.Padding = new System.Windows.Forms.Padding(0, 0, 0, 0);
             verdictLabel.Size = new System.Drawing.Size(800, 44);
             verdictLabel.TabIndex = 7;
             //
@@ -207,6 +207,7 @@ namespace BlokLab.WinForms.Pages
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
             ClientSize = new System.Drawing.Size(800, 700);
             Controls.Add(resultsPanel);
             Controls.Add(verdictLabel);

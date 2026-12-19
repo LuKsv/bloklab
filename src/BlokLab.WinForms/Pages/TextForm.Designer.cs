@@ -24,7 +24,7 @@ namespace BlokLab.WinForms.Pages
             headingLabel.Dock = System.Windows.Forms.DockStyle.Top;
             headingLabel.Location = new System.Drawing.Point(0, 0);
             headingLabel.Name = "headingLabel";
-            headingLabel.Padding = new System.Windows.Forms.Padding(12, 12, 12, 0);
+            headingLabel.Padding = new System.Windows.Forms.Padding(0, 12, 0, 0);
             headingLabel.Size = new System.Drawing.Size(760, 48);
             headingLabel.TabIndex = 0;
             headingLabel.Text = Ui.TextHeading;
@@ -35,7 +35,7 @@ namespace BlokLab.WinForms.Pages
             leadLabel.Dock = System.Windows.Forms.DockStyle.Top;
             leadLabel.Location = new System.Drawing.Point(0, 48);
             leadLabel.Name = "leadLabel";
-            leadLabel.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            leadLabel.Padding = new System.Windows.Forms.Padding(0, 0, 0, 0);
             leadLabel.Size = new System.Drawing.Size(760, 28);
             leadLabel.TabIndex = 1;
             leadLabel.Text = Ui.TextLead;
@@ -46,7 +46,7 @@ namespace BlokLab.WinForms.Pages
             scriptLabel.Dock = System.Windows.Forms.DockStyle.Top;
             scriptLabel.Location = new System.Drawing.Point(0, 76);
             scriptLabel.Name = "scriptLabel";
-            scriptLabel.Padding = new System.Windows.Forms.Padding(12, 8, 12, 0);
+            scriptLabel.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
             scriptLabel.Size = new System.Drawing.Size(760, 28);
             scriptLabel.TabIndex = 2;
             scriptLabel.Text = Ui.TextScriptLabel;
@@ -91,6 +91,7 @@ namespace BlokLab.WinForms.Pages
             AcceptButton = null;
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
             ClientSize = new System.Drawing.Size(760, 600);
             Controls.Add(resultsPanel);
             Controls.Add(solveButton);

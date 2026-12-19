@@ -29,7 +29,7 @@ namespace BlokLab.WinForms.Pages
             headingLabel.Dock = System.Windows.Forms.DockStyle.Top;
             headingLabel.Location = new System.Drawing.Point(0, 0);
             headingLabel.Name = "headingLabel";
-            headingLabel.Padding = new System.Windows.Forms.Padding(12, 12, 12, 0);
+            headingLabel.Padding = new System.Windows.Forms.Padding(0, 12, 0, 0);
             headingLabel.Size = new System.Drawing.Size(800, 48);
             headingLabel.TabIndex = 0;
             headingLabel.Text = Ui.TasksHeading;
@@ -40,7 +40,7 @@ namespace BlokLab.WinForms.Pages
             leadLabel.Dock = System.Windows.Forms.DockStyle.Top;
             leadLabel.Location = new System.Drawing.Point(0, 48);
             leadLabel.Name = "leadLabel";
-            leadLabel.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            leadLabel.Padding = new System.Windows.Forms.Padding(0, 0, 0, 0);
             leadLabel.Size = new System.Drawing.Size(800, 40);
             leadLabel.TabIndex = 1;
             leadLabel.Text = Ui.TasksLead;
@@ -50,7 +50,7 @@ namespace BlokLab.WinForms.Pages
             tilesPanel.Dock = System.Windows.Forms.DockStyle.Top;
             tilesPanel.Location = new System.Drawing.Point(0, 88);
             tilesPanel.Name = "tilesPanel";
-            tilesPanel.Padding = new System.Windows.Forms.Padding(12, 4, 12, 0);
+            tilesPanel.Padding = new System.Windows.Forms.Padding(0, 4, 0, 0);
             tilesPanel.Size = new System.Drawing.Size(800, 124);
             tilesPanel.TabIndex = 2;
             //
@@ -59,7 +59,7 @@ namespace BlokLab.WinForms.Pages
             descriptionLabel.Dock = System.Windows.Forms.DockStyle.Top;
             descriptionLabel.Location = new System.Drawing.Point(0, 212);
             descriptionLabel.Name = "descriptionLabel";
-            descriptionLabel.Padding = new System.Windows.Forms.Padding(12, 4, 12, 0);
+            descriptionLabel.Padding = new System.Windows.Forms.Padding(0, 4, 0, 0);
             descriptionLabel.Size = new System.Drawing.Size(800, 44);
             descriptionLabel.TabIndex = 3;
             //
@@ -69,7 +69,7 @@ namespace BlokLab.WinForms.Pages
             inputLabel.Dock = System.Windows.Forms.DockStyle.Top;
             inputLabel.Location = new System.Drawing.Point(0, 256);
             inputLabel.Name = "inputLabel";
-            inputLabel.Padding = new System.Windows.Forms.Padding(12, 8, 12, 0);
+            inputLabel.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
             inputLabel.Size = new System.Drawing.Size(800, 28);
             inputLabel.TabIndex = 4;
             inputLabel.Text = Ui.TasksInputLabel;
@@ -94,7 +94,7 @@ namespace BlokLab.WinForms.Pages
             buttonsPanel.Dock = System.Windows.Forms.DockStyle.Top;
             buttonsPanel.Location = new System.Drawing.Point(0, 394);
             buttonsPanel.Name = "buttonsPanel";
-            buttonsPanel.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
+            buttonsPanel.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
             buttonsPanel.Size = new System.Drawing.Size(800, 48);
             buttonsPanel.TabIndex = 6;
             //
@@ -134,6 +134,7 @@ namespace BlokLab.WinForms.Pages
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
             ClientSize = new System.Drawing.Size(800, 700);
             Controls.Add(resultsPanel);
             Controls.Add(buttonsPanel);

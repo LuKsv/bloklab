@@ -34,7 +34,7 @@ namespace BlokLab.WinForms.Pages
             headingLabel.Dock = System.Windows.Forms.DockStyle.Top;
             headingLabel.Location = new System.Drawing.Point(0, 0);
             headingLabel.Name = "headingLabel";
-            headingLabel.Padding = new System.Windows.Forms.Padding(12, 12, 12, 0);
+            headingLabel.Padding = new System.Windows.Forms.Padding(0, 12, 0, 0);
             headingLabel.Size = new System.Drawing.Size(800, 48);
             headingLabel.TabIndex = 0;
             headingLabel.Text = Ui.CircuitsHeading;
@@ -45,7 +45,7 @@ namespace BlokLab.WinForms.Pages
             leadLabel.Dock = System.Windows.Forms.DockStyle.Top;
             leadLabel.Location = new System.Drawing.Point(0, 48);
             leadLabel.Name = "leadLabel";
-            leadLabel.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            leadLabel.Padding = new System.Windows.Forms.Padding(0, 0, 0, 0);
             leadLabel.Size = new System.Drawing.Size(800, 40);
             leadLabel.TabIndex = 1;
             leadLabel.Text = Ui.CircuitsLead;
@@ -56,7 +56,7 @@ namespace BlokLab.WinForms.Pages
             seriesLabel.Dock = System.Windows.Forms.DockStyle.Top;
             seriesLabel.Location = new System.Drawing.Point(0, 88);
             seriesLabel.Name = "seriesLabel";
-            seriesLabel.Padding = new System.Windows.Forms.Padding(12, 8, 12, 0);
+            seriesLabel.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
             seriesLabel.Size = new System.Drawing.Size(800, 28);
             seriesLabel.TabIndex = 2;
             seriesLabel.Text = Ui.CircuitsSeriesLabel;
@@ -75,7 +75,7 @@ namespace BlokLab.WinForms.Pages
             seriesButtons.Dock = System.Windows.Forms.DockStyle.Top;
             seriesButtons.Location = new System.Drawing.Point(0, 143);
             seriesButtons.Name = "seriesButtons";
-            seriesButtons.Padding = new System.Windows.Forms.Padding(12, 2, 12, 2);
+            seriesButtons.Padding = new System.Windows.Forms.Padding(0, 2, 0, 2);
             seriesButtons.Size = new System.Drawing.Size(800, 44);
             seriesButtons.TabIndex = 4;
             //
@@ -85,7 +85,7 @@ namespace BlokLab.WinForms.Pages
             shuntLabel.Dock = System.Windows.Forms.DockStyle.Top;
             shuntLabel.Location = new System.Drawing.Point(0, 187);
             shuntLabel.Name = "shuntLabel";
-            shuntLabel.Padding = new System.Windows.Forms.Padding(12, 8, 12, 0);
+            shuntLabel.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
             shuntLabel.Size = new System.Drawing.Size(800, 28);
             shuntLabel.TabIndex = 5;
             shuntLabel.Text = Ui.CircuitsShuntLabel;
@@ -104,7 +104,7 @@ namespace BlokLab.WinForms.Pages
             shuntButtons.Dock = System.Windows.Forms.DockStyle.Top;
             shuntButtons.Location = new System.Drawing.Point(0, 242);
             shuntButtons.Name = "shuntButtons";
-            shuntButtons.Padding = new System.Windows.Forms.Padding(12, 2, 12, 2);
+            shuntButtons.Padding = new System.Windows.Forms.Padding(0, 2, 0, 2);
             shuntButtons.Size = new System.Drawing.Size(800, 44);
             shuntButtons.TabIndex = 7;
             //
@@ -114,7 +114,7 @@ namespace BlokLab.WinForms.Pages
             valuesLabel.Dock = System.Windows.Forms.DockStyle.Top;
             valuesLabel.Location = new System.Drawing.Point(0, 286);
             valuesLabel.Name = "valuesLabel";
-            valuesLabel.Padding = new System.Windows.Forms.Padding(12, 8, 12, 0);
+            valuesLabel.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
             valuesLabel.Size = new System.Drawing.Size(800, 28);
             valuesLabel.TabIndex = 8;
             valuesLabel.Text = Ui.CircuitsValuesLabel;
@@ -137,7 +137,7 @@ namespace BlokLab.WinForms.Pages
             solvePanel.Dock = System.Windows.Forms.DockStyle.Top;
             solvePanel.Location = new System.Drawing.Point(0, 394);
             solvePanel.Name = "solvePanel";
-            solvePanel.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
+            solvePanel.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
             solvePanel.Size = new System.Drawing.Size(800, 48);
             solvePanel.TabIndex = 10;
             //
@@ -166,6 +166,7 @@ namespace BlokLab.WinForms.Pages
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
             ClientSize = new System.Drawing.Size(800, 700);
             Controls.Add(resultsPanel);
             Controls.Add(solvePanel);

@@ -42,7 +42,7 @@ namespace BlokLab.WinForms.Photo
             headingLabel.Dock = System.Windows.Forms.DockStyle.Top;
             headingLabel.Location = new System.Drawing.Point(0, 0);
             headingLabel.Name = "headingLabel";
-            headingLabel.Padding = new System.Windows.Forms.Padding(12, 12, 12, 0);
+            headingLabel.Padding = new System.Windows.Forms.Padding(0, 12, 0, 0);
             headingLabel.Size = new System.Drawing.Size(760, 48);
             headingLabel.TabIndex = 0;
             headingLabel.Text = Ui.PhotoHeading;
@@ -56,7 +56,7 @@ namespace BlokLab.WinForms.Photo
             fileRow.Dock = System.Windows.Forms.DockStyle.Top;
             fileRow.Location = new System.Drawing.Point(0, 48);
             fileRow.Name = "fileRow";
-            fileRow.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
+            fileRow.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
             fileRow.Size = new System.Drawing.Size(760, 48);
             fileRow.TabIndex = 1;
             //
@@ -69,7 +69,7 @@ namespace BlokLab.WinForms.Photo
             optionsRow.Dock = System.Windows.Forms.DockStyle.Top;
             optionsRow.Location = new System.Drawing.Point(0, 96);
             optionsRow.Name = "optionsRow";
-            optionsRow.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            optionsRow.Padding = new System.Windows.Forms.Padding(0, 0, 0, 0);
             optionsRow.Size = new System.Drawing.Size(760, 32);
             optionsRow.TabIndex = 8;
             //
@@ -160,7 +160,7 @@ namespace BlokLab.WinForms.Photo
             uncertainLabel.Dock = System.Windows.Forms.DockStyle.Bottom;
             uncertainLabel.Location = new System.Drawing.Point(0, 296);
             uncertainLabel.Name = "uncertainLabel";
-            uncertainLabel.Padding = new System.Windows.Forms.Padding(12, 6, 12, 0);
+            uncertainLabel.Padding = new System.Windows.Forms.Padding(0, 6, 0, 0);
             uncertainLabel.Size = new System.Drawing.Size(760, 28);
             uncertainLabel.TabIndex = 3;
             uncertainLabel.Text = Ui.PhotoUncertainLabel;
@@ -183,7 +183,7 @@ namespace BlokLab.WinForms.Photo
             consentCheckBox.Dock = System.Windows.Forms.DockStyle.Bottom;
             consentCheckBox.Location = new System.Drawing.Point(0, 404);
             consentCheckBox.Name = "consentCheckBox";
-            consentCheckBox.Padding = new System.Windows.Forms.Padding(12, 4, 12, 0);
+            consentCheckBox.Padding = new System.Windows.Forms.Padding(0, 4, 0, 0);
             consentCheckBox.Size = new System.Drawing.Size(760, 56);
             consentCheckBox.TabIndex = 5;
             consentCheckBox.Text = Ui.PhotoConsent;
@@ -195,7 +195,7 @@ namespace BlokLab.WinForms.Photo
             keyLabel.Dock = System.Windows.Forms.DockStyle.Bottom;
             keyLabel.Location = new System.Drawing.Point(0, 460);
             keyLabel.Name = "keyLabel";
-            keyLabel.Padding = new System.Windows.Forms.Padding(12, 6, 12, 0);
+            keyLabel.Padding = new System.Windows.Forms.Padding(0, 6, 0, 0);
             keyLabel.Size = new System.Drawing.Size(760, 28);
             keyLabel.TabIndex = 6;
             keyLabel.Text = Ui.PhotoKeyLabel;
@@ -219,7 +219,7 @@ namespace BlokLab.WinForms.Photo
             buttonsRow.Dock = System.Windows.Forms.DockStyle.Bottom;
             buttonsRow.Location = new System.Drawing.Point(0, 515);
             buttonsRow.Name = "buttonsRow";
-            buttonsRow.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
+            buttonsRow.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
             buttonsRow.Size = new System.Drawing.Size(760, 48);
             buttonsRow.TabIndex = 8;
             //
@@ -274,7 +274,7 @@ namespace BlokLab.WinForms.Photo
             statusLabel.Dock = System.Windows.Forms.DockStyle.Bottom;
             statusLabel.Location = new System.Drawing.Point(0, 563);
             statusLabel.Name = "statusLabel";
-            statusLabel.Padding = new System.Windows.Forms.Padding(12, 0, 12, 8);
+            statusLabel.Padding = new System.Windows.Forms.Padding(0, 0, 0, 8);
             statusLabel.Size = new System.Drawing.Size(760, 56);
             statusLabel.TabIndex = 9;
             statusLabel.Text = Ui.PhotoStatusReady;
@@ -283,6 +283,7 @@ namespace BlokLab.WinForms.Photo
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
             ClientSize = new System.Drawing.Size(760, 700);
             Controls.Add(pictureBox);
             Controls.Add(uncertainLabel);
