@@ -69,6 +69,6 @@ public class ShortcutHelpTests
 
         string[] texts = [.. help.DropDownItems.OfType<ToolStripMenuItem>().Select(item => item.Text ?? "")];
 
-        Assert.Equal([Ui.MenuWelcome, Ui.ShortcutHelpTitle, Ui.MenuAbout], texts);
+        Assert.Equal([Ui.MenuWelcome, Ui.ShortcutHelpTitle, Ui.MenuReportProblem, Ui.MenuAbout], texts);
     }
 }

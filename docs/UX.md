@@ -174,6 +174,7 @@ Promień zaokrąglenia kart i dużych przycisków: 12 px (`RadiusLarge`; pola i 
 
 ### 9.3 Co jest „po windowsowemu”
 - Pasek menu Plik/Edycja/Widok/Pomoc i standardowe okna dialogowe (Otwórz, Zapisz, Drukuj).
+- Menu Pomoc (w tej kolejności): Powitanie · Skróty klawiszowe · Zgłoś problem… · O projekcie.
 - `Ctrl+S` zapisuje do pliku `.blok`/`.json` zamiast „Udostępnij”.
 - Okno pamięta rozmiar, położenie i szerokość paneli.
 

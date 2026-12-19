@@ -280,7 +280,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przed wyborem zdjęcia duży pusty obszar bez wskazówki; „Rozpoznaj schemat” i „Otwórz w edytorze” wyglądają na aktywne; „Zatwierdź zaznaczone” ma inną wysokość niż sąsiednie przyciski; ikony obrotu są malutkie. Dodaj pusty stan z przeciąganiem pliku („Przeciągnij zdjęcie tutaj albo kliknij Wybierz zdjęcie”), wyszarz przyciski bez zdjęcia/zgody/klucza, wyrównaj wysokości, większe ikony.
   Gotowe, gdy: testy (stany przycisków, przeciągnięcie pliku ładuje zdjęcie, równe wysokości).
 
-- [ ] **NAP-062** Zgłoś problem: test menu Pomoc — M14
+- [x] **NAP-062** Zgłoś problem: test menu Pomoc — M14
   Zrób: test `HelpMenu_HasTheShortcutsItem_BeforeAbout` jest stale czerwony od UX-047 (w menu Pomoc doszło „Zgłoś problem…”). Ustal kolejność menu Pomoc (Witaj, Skróty, Zgłoś problem, O projekcie) w docs/UX.md i popraw test na tę kolejność.
   Gotowe, gdy: test zielony i zgodny z docs/UX.md.
 
