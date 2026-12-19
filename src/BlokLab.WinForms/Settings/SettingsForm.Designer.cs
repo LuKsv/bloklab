@@ -63,7 +63,7 @@ namespace BlokLab.WinForms.Settings
             separatorGroup.AccessibleName = Ui.SettingsSeparator;
             separatorGroup.Controls.Add(separatorCommaRadio);
             separatorGroup.Controls.Add(separatorDotRadio);
-            separatorGroup.Location = new System.Drawing.Point(12, 216);
+            separatorGroup.Location = new System.Drawing.Point(360, 12);
             separatorGroup.Name = "separatorGroup";
             separatorGroup.Size = new System.Drawing.Size(336, 86);
             separatorGroup.TabIndex = 2;
@@ -75,7 +75,7 @@ namespace BlokLab.WinForms.Settings
             numbersGroup.AccessibleName = Ui.SettingsNumbers;
             numbersGroup.Controls.Add(numbersFractionsRadio);
             numbersGroup.Controls.Add(numbersDecimalsRadio);
-            numbersGroup.Location = new System.Drawing.Point(12, 306);
+            numbersGroup.Location = new System.Drawing.Point(360, 102);
             numbersGroup.Name = "numbersGroup";
             numbersGroup.Size = new System.Drawing.Size(336, 86);
             numbersGroup.TabIndex = 3;
@@ -194,7 +194,7 @@ namespace BlokLab.WinForms.Settings
             //
             gridGroup.AccessibleName = Ui.SettingsGrid;
             gridGroup.Controls.Add(gridCheckBox);
-            gridGroup.Location = new System.Drawing.Point(12, 396);
+            gridGroup.Location = new System.Drawing.Point(12, 216);
             gridGroup.Name = "gridGroup";
             gridGroup.Size = new System.Drawing.Size(336, 54);
             gridGroup.TabIndex = 4;
@@ -217,7 +217,7 @@ namespace BlokLab.WinForms.Settings
             //
             animationsGroup.AccessibleName = Ui.SettingsAnimations;
             animationsGroup.Controls.Add(animationsCheckBox);
-            animationsGroup.Location = new System.Drawing.Point(12, 456);
+            animationsGroup.Location = new System.Drawing.Point(12, 274);
             animationsGroup.Name = "animationsGroup";
             animationsGroup.Size = new System.Drawing.Size(336, 54);
             animationsGroup.TabIndex = 5;
@@ -240,7 +240,7 @@ namespace BlokLab.WinForms.Settings
             //
             startGroup.AccessibleName = Ui.SettingsStart;
             startGroup.Controls.Add(alwaysSectionCheckBox);
-            startGroup.Location = new System.Drawing.Point(12, 522);
+            startGroup.Location = new System.Drawing.Point(360, 192);
             startGroup.Name = "startGroup";
             startGroup.Size = new System.Drawing.Size(336, 54);
             startGroup.TabIndex = 8;
@@ -261,7 +261,7 @@ namespace BlokLab.WinForms.Settings
             // resetButton
             //
             resetButton.AccessibleName = Ui.SettingsReset;
-            resetButton.Location = new System.Drawing.Point(12, 590);
+            resetButton.Location = new System.Drawing.Point(12, 344);
             resetButton.Name = "resetButton";
             resetButton.Size = new System.Drawing.Size(160, 32);
             resetButton.TabIndex = 6;
@@ -273,7 +273,7 @@ namespace BlokLab.WinForms.Settings
             //
             closeButton.AccessibleName = Ui.SettingsClose;
             closeButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            closeButton.Location = new System.Drawing.Point(248, 590);
+            closeButton.Location = new System.Drawing.Point(596, 344);
             closeButton.Name = "closeButton";
             closeButton.Size = new System.Drawing.Size(100, 32);
             closeButton.TabIndex = 7;
@@ -285,7 +285,7 @@ namespace BlokLab.WinForms.Settings
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             CancelButton = closeButton;
-            ClientSize = new System.Drawing.Size(360, 638);
+            ClientSize = new System.Drawing.Size(708, 388);
             Controls.Add(closeButton);
             Controls.Add(animationsGroup);
             Controls.Add(startGroup);

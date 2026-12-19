@@ -45,7 +45,10 @@ public sealed partial class SettingsForm : Form
                 group.Visible = false;
             }
 
-            startGroup.Top = themeGroup.Bottom + LogicalToDeviceUnits(4);
+            // Only the theme and the start: one column under each other.
+            startGroup.Location = new Point(themeGroup.Left, themeGroup.Bottom + LogicalToDeviceUnits(4));
+            ClientSize = new Size(themeGroup.Right + themeGroup.Left, ClientSize.Height);
+            closeButton.Left = ClientSize.Width - themeGroup.Left - closeButton.Width;
         }
 
         Sync();
@@ -63,7 +66,7 @@ public sealed partial class SettingsForm : Form
     /// <summary>The width of the text of a tick box (without its square).</summary>
     internal static int TextWidth(CheckBox box) => box.Width - box.LogicalToDeviceUnits(20);
 
-    // The colours of the host, then the end of the window fitted to the (wrapped) text of the start.
+    // The colours of the host, then the end of the window fitted to the lower of the two columns (with the wrapped text of the start).
     private void Recolour()
     {
         Theme.Apply(this, _host.Palette);
@@ -71,7 +74,8 @@ public sealed partial class SettingsForm : Form
         Size text = TextRenderer.MeasureText(box.Text, box.Font, new Size(TextWidth(box), int.MaxValue), TextFormatFlags.WordBreak);
         box.Height = Math.Max(LogicalToDeviceUnits(22), text.Height + LogicalToDeviceUnits(6));
         startGroup.Height = alwaysSectionCheckBox.Bottom + LogicalToDeviceUnits(10);
-        resetButton.Top = closeButton.Top = startGroup.Bottom + LogicalToDeviceUnits(14);
+        int bottom = ShownGroups.Max(group => group.Bottom);
+        resetButton.Top = closeButton.Top = bottom + LogicalToDeviceUnits(14);
         ClientSize = new Size(ClientSize.Width, closeButton.Bottom + LogicalToDeviceUnits(16));
     }
 

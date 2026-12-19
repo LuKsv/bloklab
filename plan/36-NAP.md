@@ -288,7 +288,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przycisk „Zamknij” jest wysoki jak cały pasek (~55 px), a ostatni widoczny wiersz listy jest przecięty. Zwykła wysokość przycisku, lista kończy się pełnym wierszem, wyszukiwanie skrótu (pole „Szukaj”).
   Gotowe, gdy: test (wysokość przycisku = wysokość standardowa; filtr zawęża listę).
 
-- [ ] **NAP-064** Okno ustawień: układ w dwóch kolumnach — M14
+- [x] **NAP-064** Okno ustawień: układ w dwóch kolumnach — M14
   Zrób: okno ustawień jest wąskie i bardzo wysokie (7 grup jedna pod drugą), napisy się nie mieszczą. Dwie kolumny (Wygląd | Rozwiązania i start), szerokość ≥ 560 px, wszystko widoczne bez przewijania przy 768 px wysokości ekranu.
   Gotowe, gdy: test (wysokość okna ≤ 640 px, żaden napis nie jest ucięty: `GetPreferredSize` ≤ szerokość).
 
