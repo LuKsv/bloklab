@@ -298,7 +298,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: po zmianie tła na jednolite (D25) migawki `splash-*`, `login-*`, `sections-*` się różnią. Pokaż użytkownikowi nowe obrazy i po akceptacji zapisz wzorce (BLOKLAB_UPDATE_SNAPSHOTS=1).
   Gotowe, gdy: użytkownik zatwierdził obrazy; testy migawek zielone.
 
-- [ ] **NAP-066** Migawki niezależne od wygładzania czcionek — M14
+- [x] **NAP-066** Migawki niezależne od wygładzania czcionek — M14
   Zrób: `EmptyState_LooksAsApproved` nie przechodzi, choć obraz wygląda identycznie (różnica tylko w wygładzaniu ClearType na tej maszynie). Rysuj migawki z ustalonym `TextRenderingHint` (AntiAlias bez ClearType) albo porównuj z tolerancją jasności; opisz w docs/TESTING.md.
   Gotowe, gdy: testy migawek przechodzą na tej maszynie przy włączonym i wyłączonym ClearType (zmiana ustawienia w teście).
 

@@ -63,6 +63,61 @@ public class WindowSnapshotTests
         SnapshotAssert.Matches($"empty-state-{Suffix(dark)}", picture);
     }
 
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public void FontSmoothing_DoesNotChangeTheVerdict(bool dark)
+    {
+        // The windows draw their texts with GDI (TextRenderer), which smooths them as the font quality says: the same text with
+        // ClearType and with grey anti-aliasing is what the system setting changes.
+        ThemePalette palette = dark ? Theme.Dark : Theme.Light;
+        using Bitmap clearType = Text(palette, ClearTypeQuality, palette.Text);
+        using Bitmap grey = Text(palette, AntialiasedQuality, palette.Text);
+        using Bitmap otherColour = Text(palette, AntialiasedQuality, palette.Accent);
+
+        Assert.True(SnapshotAssert.Difference(clearType, grey) <= SnapshotAssert.PixelTolerance, $"{SnapshotAssert.Difference(clearType, grey):P2}");
+        Assert.True(SnapshotAssert.Difference(grey, otherColour) > SnapshotAssert.PixelTolerance, $"{SnapshotAssert.Difference(grey, otherColour):P2}");
+    }
+
+    private const byte AntialiasedQuality = 4;
+    private const byte ClearTypeQuality = 5;
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private sealed class LogFont
+    {
+        public int Height;
+        public int Width;
+        public int Escapement;
+        public int Orientation;
+        public int Weight;
+        public byte Italic;
+        public byte Underline;
+        public byte StrikeOut;
+        public byte CharSet;
+        public byte OutPrecision;
+        public byte ClipPrecision;
+        public byte Quality;
+        public byte PitchAndFamily;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string FaceName = string.Empty;
+    }
+
+    // A few lines of interface text on the background of the theme, drawn by GDI with the given font quality.
+    private static Bitmap Text(ThemePalette palette, byte quality, Color ink)
+    {
+        var bitmap = new Bitmap(480, 160);
+        using Graphics g = Graphics.FromImage(bitmap);
+        g.Clear(palette.Bg);
+        using var plain = new Font(Theme.UiFontFamily, 11F);
+        var log = new LogFont();
+        plain.ToLogFont(log, g);
+        log.Quality = quality;
+        using Font font = Font.FromLogFont(log, g.GetHdc());
+        g.ReleaseHdc();
+        string text = "Wybierz dział, w którym chcesz pracować.\nSchematy blokowe · Laplace · Obwody\nZaloguj się albo załóż konto.";
+        TextRenderer.DrawText(g, text, font, new Rectangle(12, 12, 456, 136), ink, palette.Bg, TextFormatFlags.WordBreak);
+        return bitmap;
+    }
+
     [Fact]
     public void ADifferentPicture_IsNotAccepted()
     {

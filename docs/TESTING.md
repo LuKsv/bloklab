@@ -40,3 +40,10 @@ dotnet run --project src/BlokLab.Cli -- test examples   # same przykłady (od kr
 Dla kilku kluczowych przykładów zapisujemy pełny tekst rozwiązania krok po kroku (`Approved/NN-nazwa.steps.txt`).
 Test porównuje bieżący wynik z plikiem. Gdy wynik się zmieni, test zapisuje `*.received.txt` obok i nie przechodzi.
 Użytkownik ogląda różnicę i sam podmienia plik, jeśli nowa wersja jest lepsza.
+
+### Migawki okien (obrazy)
+Okna Windows Forms porównujemy z obrazami `tests/BlokLab.WinForms.Tests/Approved/*.png` (`SnapshotAssert`).
+Piksel jest „inny”, gdy w drugim obrazie w odległości najwyżej 1 piksela nie ma piksela tego samego koloru (każdy kanał ±16), w obie strony; obraz pasuje, gdy innych pikseli jest najwyżej 1,5%.
+Dzięki temu wygładzanie czcionek (ClearType z kolorowymi brzegami albo szare wygładzanie, brzeg litery o piksel dalej) nie psuje testu, a zmieniony kolor albo element przesunięty o więcej niż piksel tak.
+Test `FontSmoothing_DoesNotChangeTheVerdict` rysuje ten sam tekst przez GDI z jakością ClearType i z szarym wygładzaniem i sprawdza, że porównanie uznaje je za równe, a tekst w innym kolorze za różny.
+Nowe obrazy zapisuje się tylko za zgodą użytkownika: `BLOKLAB_UPDATE_SNAPSHOTS=1`.

@@ -4,8 +4,10 @@ namespace BlokLab.WinForms.Tests.Snapshots;
 
 /// <summary>
 /// Compares a rendering of a window with its approved picture in <c>tests/BlokLab.WinForms.Tests/Approved/</c> (UX-042).
-/// A pixel counts as different when a colour channel differs by more than <see cref="ChannelTolerance"/>; the picture matches when at most
-/// <see cref="PixelTolerance"/> of the pixels differ, so a slightly different anti-aliasing does not fail the test.
+/// A pixel counts as different when no pixel at most one step away in the other picture has the same colour (each channel within
+/// <see cref="ChannelTolerance"/>), in both directions; the picture matches when at most <see cref="PixelTolerance"/> of the pixels differ.
+/// So the smoothing of the fonts (ClearType with coloured edges, grey anti-aliasing, a glyph edge a pixel further, NAP-066) does not fail the
+/// test, but a changed colour or an element moved by more than a pixel does.
 /// An approved picture is changed only with the consent of the user: set <c>BLOKLAB_UPDATE_SNAPSHOTS=1</c> to write new ones.
 /// </summary>
 internal static class SnapshotAssert
@@ -25,21 +27,68 @@ internal static class SnapshotAssert
             return 1;
         }
 
+        int[] pa = Pixels(a);
+        int[] pb = Pixels(b);
+        int width = a.Width;
+        int height = a.Height;
         int different = 0;
-        for (int y = 0; y < a.Height; y++)
+        for (int y = 0; y < height; y++)
         {
-            for (int x = 0; x < a.Width; x++)
+            for (int x = 0; x < width; x++)
             {
-                Color p = a.GetPixel(x, y);
-                Color q = b.GetPixel(x, y);
-                if (Math.Abs(p.R - q.R) > ChannelTolerance || Math.Abs(p.G - q.G) > ChannelTolerance || Math.Abs(p.B - q.B) > ChannelTolerance)
+                if (!HasNeighbour(pa[(y * width) + x], pb, x, y, width, height) && !HasNeighbour(pb[(y * width) + x], pa, x, y, width, height))
                 {
                     different++;
                 }
             }
         }
 
-        return different / (double)(a.Width * a.Height);
+        return different / (double)(width * height);
+    }
+
+    // Whether a pixel of the picture at most one step from (x, y) has the colour of the given one.
+    private static bool HasNeighbour(int colour, int[] picture, int x, int y, int width, int height)
+    {
+        for (int dy = -1; dy <= 1; dy++)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                int nx = x + dx;
+                int ny = y + dy;
+                if (nx >= 0 && ny >= 0 && nx < width && ny < height && Close(colour, picture[(ny * width) + nx]))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool Close(int p, int q) =>
+        Math.Abs(((p >> 16) & 0xFF) - ((q >> 16) & 0xFF)) <= ChannelTolerance
+        && Math.Abs(((p >> 8) & 0xFF) - ((q >> 8) & 0xFF)) <= ChannelTolerance
+        && Math.Abs((p & 0xFF) - (q & 0xFF)) <= ChannelTolerance;
+
+    // The colours of a picture as 0xRRGGBB, row after row.
+    private static int[] Pixels(Bitmap bitmap)
+    {
+        using Bitmap copy = bitmap.Clone(new Rectangle(Point.Empty, bitmap.Size), PixelFormat.Format32bppArgb);
+        BitmapData data = copy.LockBits(new Rectangle(Point.Empty, copy.Size), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        try
+        {
+            int[] pixels = new int[copy.Width * copy.Height];
+            for (int y = 0; y < copy.Height; y++)
+            {
+                System.Runtime.InteropServices.Marshal.Copy(data.Scan0 + (y * data.Stride), pixels, y * copy.Width, copy.Width);
+            }
+
+            return pixels;
+        }
+        finally
+        {
+            copy.UnlockBits(data);
+        }
     }
 
     /// <summary>Fails unless <paramref name="actual"/> matches the approved picture called <paramref name="name"/>.</summary>
