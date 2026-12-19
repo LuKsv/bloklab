@@ -272,7 +272,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: pole „Ramię szeregowe Z₁” jest rysowane bez górnej ramki (inaczej niż pole Z₂). Ten sam styl ramki dla obu pól (i we wszystkich oknach).
   Gotowe, gdy: test (oba pola mają ten sam `BorderStyle` i wysokość); migawka.
 
-- [ ] **NAP-060** Ćwiczenia: pusty stan i lista poziomu — M14
+- [x] **NAP-060** Ćwiczenia: pusty stan i lista poziomu — M14
   Zrób: przed „Nowe zadanie” okno ma dużą pustą plamę; lista „Poziom” jest wyżej niż etykieta i ma kropkowaną ramkę fokusu. Pokaż w pustym miejscu podpowiedź („Wybierz poziom i naciśnij Nowe zadanie”), wyrównaj etykietę i listę do jednej linii bazowej, lista w stylu motywu.
   Gotowe, gdy: test (napis pustego stanu, wyrównanie środków etykiety i listy ±2 px).
 

@@ -19,6 +19,7 @@ namespace BlokLab.WinForms.Pages
             worksheetButton = new System.Windows.Forms.Button();
             scoreLabel = new System.Windows.Forms.Label();
             picturePanel = new System.Windows.Forms.Panel();
+            emptyLabel = new System.Windows.Forms.Label();
             answerLabel = new System.Windows.Forms.Label();
             answerTextBox = new System.Windows.Forms.TextBox();
             buttonsPanel = new System.Windows.Forms.FlowLayoutPanel();
@@ -27,6 +28,7 @@ namespace BlokLab.WinForms.Pages
             verdictLabel = new System.Windows.Forms.Label();
             resultsPanel = new System.Windows.Forms.Panel();
             topPanel.SuspendLayout();
+            picturePanel.SuspendLayout();
             buttonsPanel.SuspendLayout();
             SuspendLayout();
             //
@@ -68,11 +70,10 @@ namespace BlokLab.WinForms.Pages
             //
             // levelLabel
             //
-            levelLabel.AutoSize = true;
-            levelLabel.Location = new System.Drawing.Point(15, 14);
-            levelLabel.Margin = new System.Windows.Forms.Padding(3, 10, 3, 0);
+            levelLabel.Location = new System.Drawing.Point(15, 7);
             levelLabel.Name = "levelLabel";
-            levelLabel.Size = new System.Drawing.Size(50, 20);
+            levelLabel.Size = new System.Drawing.Size(50, 28);
+            levelLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             levelLabel.TabIndex = 0;
             levelLabel.Text = Ui.PracticeLevelLabel;
             //
@@ -80,6 +81,7 @@ namespace BlokLab.WinForms.Pages
             //
             levelComboBox.AccessibleName = Ui.PracticeLevelLabel;
             levelComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            levelComboBox.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             levelComboBox.Items.AddRange(new object[] { Ui.PracticeLevelEasy, Ui.PracticeLevelMedium, Ui.PracticeLevelHard });
             levelComboBox.Location = new System.Drawing.Point(71, 7);
             levelComboBox.Name = "levelComboBox";
@@ -124,11 +126,22 @@ namespace BlokLab.WinForms.Pages
             // picturePanel
             //
             picturePanel.AccessibleName = Ui.PracticePictureLabel;
+            picturePanel.Controls.Add(emptyLabel);
             picturePanel.Dock = System.Windows.Forms.DockStyle.Top;
             picturePanel.Location = new System.Drawing.Point(0, 136);
             picturePanel.Name = "picturePanel";
             picturePanel.Size = new System.Drawing.Size(800, 230);
             picturePanel.TabIndex = 3;
+            //
+            // emptyLabel
+            //
+            emptyLabel.Dock = System.Windows.Forms.DockStyle.Fill;
+            emptyLabel.Location = new System.Drawing.Point(0, 0);
+            emptyLabel.Name = "emptyLabel";
+            emptyLabel.Size = new System.Drawing.Size(776, 230);
+            emptyLabel.TabIndex = 0;
+            emptyLabel.Text = Ui.PracticeEmpty;
+            emptyLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
             // answerLabel
             //
@@ -224,6 +237,7 @@ namespace BlokLab.WinForms.Pages
             Text = Ui.PracticePageTitle;
             topPanel.ResumeLayout(false);
             topPanel.PerformLayout();
+            picturePanel.ResumeLayout(false);
             buttonsPanel.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
@@ -235,6 +249,7 @@ namespace BlokLab.WinForms.Pages
         private System.Windows.Forms.Label leadLabel;
         private System.Windows.Forms.FlowLayoutPanel topPanel;
         private System.Windows.Forms.Label levelLabel;
+        private System.Windows.Forms.Label emptyLabel;
         private System.Windows.Forms.ComboBox levelComboBox;
         private System.Windows.Forms.Button newButton;
         private System.Windows.Forms.Button worksheetButton;

@@ -31,6 +31,9 @@ public sealed partial class PracticeForm : Form
         Icon = AppIcon.Load();
         headingLabel.Font = new Font(Theme.UiFontFamily, 16F, FontStyle.Bold);
         answerTextBox.Font = new Font(Theme.CodeFontFamily, 10F);
+        levelLabel.Size = new Size(levelLabel.PreferredWidth, levelComboBox.Height);
+        levelLabel.Margin = levelComboBox.Margin;
+        emptyLabel.Font = new Font(Theme.UiFontFamily, 11F);
         resultsPanel.Controls.Add(_results);
         levelComboBox.SelectedIndex = 0;
         levelComboBox.SelectedIndexChanged += (_, _) => Session.Level = Level;
@@ -97,6 +100,15 @@ public sealed partial class PracticeForm : Form
         _ => control.Text,
     }).Where(text => !string.IsNullOrEmpty(text));
 
+    /// <summary>The hint shown in the picture area before the first task.</summary>
+    internal Label EmptyHint => emptyLabel;
+
+    /// <summary>The label of the level list.</summary>
+    internal Label LevelLabel => levelLabel;
+
+    /// <summary>The list of levels.</summary>
+    internal ComboBox LevelList => levelComboBox;
+
     /// <summary>Draws the next task of the chosen level (what „Nowe zadanie” does).</summary>
     public void NewProblem()
     {
@@ -108,6 +120,7 @@ public sealed partial class PracticeForm : Form
         _canvas = new DiagramCanvas(state) { ReadOnly = true, Dock = DockStyle.Fill, AccessibleName = Ui.PracticePictureLabel };
         _canvas.ApplyTheme(Palette);
         picturePanel.Controls.Add(_canvas);
+        emptyLabel.Visible = false;
         if (old is not null)
         {
             picturePanel.Controls.Remove(old);

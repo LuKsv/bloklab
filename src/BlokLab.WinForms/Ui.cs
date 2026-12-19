@@ -331,6 +331,7 @@ public static class Ui
     public const string PracticeAnswerLabel = "Twoja odpowiedź: Y/U =";
     public const string PracticePictureLabel = "Schemat zadania";
     public const string PracticeScore = "Poprawne: {0} z {1}";
+    public const string PracticeEmpty = "Wybierz poziom i naciśnij „Nowe zadanie”.";
     public const string PracticeNoTask = "Najpierw wylosuj zadanie przyciskiem „Nowe zadanie”.";
     public const string PracticeCorrect = "Dobrze! Transmitancja się zgadza.";
     public const string PracticeCorrectKeyShown = "Zgadza się, ale klucz był już pokazany, więc punkt nie liczy się.";
