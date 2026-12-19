@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using BlokLab.Engine.Diagrams;
 using BlokLab.Engine.Diagrams.Layout;
+using BlokLab.Engine.Diagrams.Reduction;
 using BlokLab.Engine.Diagrams.Script;
 using BlokLab.Engine.Tests.Diagrams.Reduction;
 
@@ -67,6 +68,25 @@ public class WireSpacingTests
     public void WiresOfDifferentSignals_DoNotMeet_InTheStartLayout(string file)
     {
         Assert.Empty(Problems(Load(file)));
+    }
+
+    [Theory]
+    [MemberData(nameof(Files))]
+    public void WiresOfDifferentSignals_DoNotMeet_InTheShownSteps(string file)
+    {
+        Diagram diagram = Load(file);
+        List<string> problems = [];
+        foreach (DiagramExpectation pair in diagram.Expectations)
+        {
+            int number = 0;
+            foreach (ReductionStep step in ReductionEngine.Solve(diagram, pair.InputName, pair.OutputName, new ReductionOptions { ClearerLayout = true }).Steps)
+            {
+                number++;
+                problems.AddRange(Problems(step.After.Diagram).Select(problem => $"{pair.OutputName}/{pair.InputName} krok {number}: {problem}"));
+            }
+        }
+
+        Assert.Empty(problems);
     }
 
     [Fact]

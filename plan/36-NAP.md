@@ -254,7 +254,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Gotowe, gdy: test (na rysunkach kroków i w układzie startowym 32 przykładów żaden przewód nie biegnie po krawędzi żadnego bloku).
   Blokada: w układzie startowym 07 i 11 blok H₂ stoi pod węzłem P1, więc każda trasa P1 → H₁ albo biegnie 1 jednostkę od bloków (łamie NAP-054), albo zjeżdża wzdłuż krawędzi H₁ (to, co zabrania ten krok). Potrzebna zmiana układu startowego (pętla H₂ nad torem, jak w krokach, `clearVerticals`), która zmienia zatwierdzony `Approved/layout-07.txt`: decyzja użytkownika.
 
-- [ ] **NAP-081** Przewody różnych sygnałów stykają się na rysunkach kroków — M14 — po: NAP-052
+- [x] **NAP-081** Przewody różnych sygnałów stykają się na rysunkach kroków — M14 — po: NAP-052
   Zrób: na rysunkach kroków (to, co pokazuje program) przewód kończy się na przewodzie innego sygnału albo w tym samym punkcie (np. 02 E/U krok 2: pętla H₁ schodzi wzdłuż własnej krawędzi do wejścia sumatora, w które wchodzi przewód od G_z1; podobnie 10, 14, 15, 19, 23, 25). Test `WireSpacingTests.Problems` rozszerzony na rysunki kroków.
   Gotowe, gdy: test (na rysunkach kroków 32 przykładów żaden przewód nie kończy się na przewodzie innego sygnału).
 
