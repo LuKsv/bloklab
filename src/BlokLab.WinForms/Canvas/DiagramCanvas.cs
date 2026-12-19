@@ -29,6 +29,9 @@ public sealed class DiagramCanvas : Control, IThemed
     /// <summary>Grid scale in pixels per grid unit (at 96 DPI) for an empty or small diagram.</summary>
     public const float DefaultScale = 20F;
 
+    /// <summary>The smallest fitted scale of the editor as a share of the default one (NAP-055).</summary>
+    public const float MinimumFitShare = 0.6F;
+
     // Sizes in grid units, as in src/BlokLab.Web/Components/Canvas/*.razor(.css).
     internal const float OutlineWidth = 0.08F;
     internal const float SelectedOutlineWidth = 0.15F;
@@ -778,6 +781,9 @@ public sealed class DiagramCanvas : Control, IThemed
     /// <summary>The largest scale when fitting, in pixels per grid unit at the current DPI.</summary>
     public float MaximumFitScale => DefaultScale * DeviceDpi / 96F;
 
+    /// <summary>The smallest scale the editor fits a diagram to (60% of <see cref="MaximumFitScale"/>): a larger diagram is moved, not shrunk.</summary>
+    public float MinimumFitScale => MaximumFitScale * MinimumFitShare;
+
     /// <summary>The colours in use.</summary>
     public ThemePalette Palette => _palette;
 
@@ -789,7 +795,8 @@ public sealed class DiagramCanvas : Control, IThemed
             return;
         }
 
-        View.Fit(Editor.Diagram, ClientSize.Width, ClientSize.Height, padding: Math.Min(24, (Math.Min(ClientSize.Width, ClientSize.Height) / 2) - 1), maximumScale: MaximumFitScale);
+        // The editor never shrinks a diagram below the readable minimum (a picture shows it whole).
+        View.Fit(Editor.Diagram, ClientSize.Width, ClientSize.Height, padding: Math.Min(24, (Math.Min(ClientSize.Width, ClientSize.Height) / 2) - 1), maximumScale: MaximumFitScale, minimumScale: ReadOnly ? 0 : MinimumFitScale);
         _fitted = true;
         PlaceBlockEdit();
         Invalidate();

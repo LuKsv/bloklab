@@ -229,7 +229,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w przykładach 09, 12, 30 przewód sprzężenia jednostkowego biegnie tuż pod dolną krawędzią bloków. Minimalny odstęp od bloku (np. 1 kratka) dla przewodów równoległych do krawędzi.
   Gotowe, gdy: test odstępu od bloków ≥ 1 kratka dla 32 przykładów.
 
-- [ ] **NAP-055** Małe okno: schemat za mały, wzory nieczytelne — M14
+- [x] **NAP-055** Małe okno: schemat za mały, wzory nieczytelne — M14
   Zrób: w oknie 900 × 600 schemat 07 jest dopasowany do bardzo małej skali (podpisy ~5 px). Ustal minimalną skalę dopasowania (np. 75%) z przewijaniem płótna zamiast dalszego zmniejszania; panel rozwiązania może się zwinąć do ikony, gdy okno jest wąskie.
   Gotowe, gdy: test (skala po dopasowaniu ≥ minimalnej, przewijanie dostępne).
 

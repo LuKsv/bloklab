@@ -27,17 +27,29 @@ public sealed class CanvasViewState
 
     /// <summary>
     /// Fits <paramref name="diagram"/> to the given viewport and resets zoom and pan; a small diagram is not enlarged beyond
-    /// <paramref name="maximumScale"/> viewport units per grid unit but centred at that scale (also an empty one).
+    /// <paramref name="maximumScale"/> viewport units per grid unit but centred at that scale (also an empty one). A diagram
+    /// too large for the viewport is not shrunk below <paramref name="minimumScale"/>: it starts at its input (the left edge,
+    /// centred vertically when it fits) and the rest is reached by moving the view.
     /// </summary>
-    public void Fit(Diagram diagram, double width, double height, double padding = 12, double maximumScale = double.PositiveInfinity)
+    public void Fit(Diagram diagram, double width, double height, double padding = 12, double maximumScale = double.PositiveInfinity, double minimumScale = 0)
     {
+        ArgumentNullException.ThrowIfNull(diagram);
         ViewportTransform fitted = ViewportTransform.Fit(diagram, width, height, padding);
+        GridRectangle bounds = DiagramBounds.GetBounds(diagram);
         if (fitted.Scale > maximumScale || (diagram.Elements.IsEmpty && double.IsFinite(maximumScale)))
         {
-            GridRectangle bounds = DiagramBounds.GetBounds(diagram);
             double centerX = bounds.X + (bounds.Width / 2d);
             double centerY = bounds.Y + (bounds.Height / 2d);
             fitted = new ViewportTransform(maximumScale, (width / 2) - (centerX * maximumScale), (height / 2) - (centerY * maximumScale));
+        }
+        else if (fitted.Scale < minimumScale && !diagram.Elements.IsEmpty)
+        {
+            double scale = Math.Min(minimumScale, maximumScale);
+            double offsetX = padding - (bounds.X * scale);
+            double offsetY = bounds.Height * scale <= height - (2 * padding)
+                ? (height / 2) - ((bounds.Y + (bounds.Height / 2d)) * scale)
+                : padding - (bounds.Y * scale);
+            fitted = new ViewportTransform(scale, offsetX, offsetY);
         }
 
         Transform = fitted;

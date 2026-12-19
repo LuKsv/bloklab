@@ -87,6 +87,38 @@ public sealed class CanvasViewStateTests
     }
 
     [Fact]
+    public void Fit_LargeDiagram_IsNotShrunkBelowTheMinimumScale_AndStartsAtItsLeftEdge()
+    {
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, -1)))
+            .AddElement(new OutputElement("e2", "Y", new GridPoint(200, -1)));
+        CanvasViewState view = new();
+
+        view.Fit(diagram, 800, 600, padding: 24, maximumScale: 20, minimumScale: 15);
+
+        Assert.Equal(15, view.Transform.Scale);
+        Assert.Equal(24, view.Transform.Transform(new GridPoint(0, 0)).X, 6);
+        Assert.Equal(300, view.Transform.Transform(new GridPoint(0, 0)).Y, 6);
+        view.PanBy(-500, 0);
+        Assert.Equal(-476, view.Transform.Transform(new GridPoint(0, 0)).X, 6);
+    }
+
+    [Fact]
+    public void Fit_ADiagramThatFits_IsNotChangedByTheMinimumScale()
+    {
+        Diagram diagram = Diagram.Empty
+            .AddElement(new InputElement("e1", "U", new GridPoint(0, 0)))
+            .AddElement(new OutputElement("e2", "Y", new GridPoint(30, 0)));
+        CanvasViewState free = new();
+        CanvasViewState floored = new();
+
+        free.Fit(diagram, 800, 600, maximumScale: 20);
+        floored.Fit(diagram, 800, 600, maximumScale: 20, minimumScale: 15);
+
+        Assert.Equal(free.Transform, floored.Transform);
+    }
+
+    [Fact]
     public void ZoomWithMaximumScale_HasWallsAroundTheStartingSize()
     {
         CanvasViewState view = new();
