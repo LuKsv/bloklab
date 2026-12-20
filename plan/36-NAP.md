@@ -346,6 +346,6 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: krótka lista do sprawdzenia w Visual Studio (F5): pisanie równań z ułamkami i wykładnikami, warunki, okno schematów z przykładami 07, 11, 25, 26, 31; zebrane uwagi trafiają jako nowe kroki NAP.
   Gotowe, gdy: użytkownik przeszedł listę; uwagi zapisane w planie.
 
-- [ ] **NAP-082** Ułamek w wykładniku potęgi t: zły komunikat o nawiasie — M14 — po: NAP-072
+- [x] **NAP-082** Ułamek w wykładniku potęgi t: zły komunikat o nawiasie — M14 — po: NAP-072
   Zrób: `x' + x = t^(1/2)` daje „Brakuje nawiasu zamykającego „)””, choć nawiasy są sparowane (znalezione w teście zbiorczym NAP-072, wiersz `no?`). Komunikat ma mówić, że wykładnik potęgi musi być liczbą całkowitą do 20 (jak dla `2^t`), z miejscem błędu na wykładniku.
   Gotowe, gdy: test (komunikat jak wyżej); wiersz w `OdeCorpus.txt` zmieniony z `no?` na `no` z tym komunikatem.

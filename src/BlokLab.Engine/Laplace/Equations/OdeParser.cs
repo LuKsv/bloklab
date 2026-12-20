@@ -518,6 +518,12 @@ public static class OdeParser
             int value = RaiseByTower((int)number.Number.Numerator);
             if (parenthesis)
             {
+                if (Current is not null and not { Kind: TaskTokenKind.RightParenthesis })
+                {
+                    // t^(1/2), t^(2t): more than one integer in the parentheses, so the exponent itself is wrong.
+                    throw new SyntaxException(number.Position, $"Wykładnik potęgi musi być liczbą całkowitą do {MaxExponent}, np. t^2.");
+                }
+
                 ExpectRight();
                 value = RaiseByTower(value);
             }

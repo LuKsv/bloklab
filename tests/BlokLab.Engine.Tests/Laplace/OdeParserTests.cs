@@ -108,6 +108,18 @@ public class OdeParserTests
     }
 
     [Theory]
+    [InlineData("x' + x = t^(1/2)", 12)]
+    [InlineData("x' + x = t^(3/2), x(0) = 1", 12)]
+    [InlineData("x' + x = t^(2t)", 12)]
+    public void AFractionInTheExponentOfT_IsNotAMissingParenthesis(string text, int position)
+    {
+        Assert.False(OdeParser.TryParse(text, out _, out ParseError? error));
+
+        Assert.Equal("Wykładnik potęgi musi być liczbą całkowitą do 20, np. t^2.", error.Message);
+        Assert.Equal(position, error.Position);
+    }
+
+    [Theory]
     [InlineData("x' + x = 2e^(-t)")]
     [InlineData("x' + x = 2 e^(-t)")]
     public void ANumberBeforeTheExponential_IsStillAProduct(string text) =>
