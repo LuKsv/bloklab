@@ -12,7 +12,7 @@ public sealed class MasonExplainerTests
     [InlineData("15-*", "mason-15.txt")]
     public void Explain_Examples_MatchesApprovedText(string pattern, string approvedFile)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, pattern + ".blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
         MasonResult result = MasonSolver.Solve(diagram, "U", "Y");
@@ -37,7 +37,7 @@ public sealed class MasonExplainerTests
     [InlineData("09-*", 2)]
     public void Explain_ResultStep_ShowsFormulaWithValuesOnlyWhenBlocksHaveValues(string pattern, int formulas)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(Directory.EnumerateFiles(examples, pattern + ".blok").Single()));
 
         Solution solution = MasonExplainer.Explain(diagram, MasonSolver.Solve(diagram, "U", "Y"));

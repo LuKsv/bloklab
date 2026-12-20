@@ -9,7 +9,7 @@ namespace BlokLab.Engine.Tests.Diagrams.Checking;
 /// <summary>Twenty-plus scenarios of good and bad student steps on the examples 03, 07 and 11 (CHK-008).</summary>
 public class StepScenarioTests
 {
-    private static readonly string Examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+    private static readonly string Examples = RepositoryFiles.PathOf("examples");
 
     private static Diagram Example(string number) => BlokScriptParser.Parse(File.ReadAllText(Directory.EnumerateFiles(Examples, $"{number}-*.blok").Single()));
 

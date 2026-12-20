@@ -11,7 +11,7 @@ public class ExampleReductionTests
     public static TheoryData<string> Files()
     {
         TheoryData<string> data = [];
-        foreach (string file in Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"), "*.blok").Order(StringComparer.Ordinal))
+        foreach (string file in Directory.EnumerateFiles(RepositoryFiles.PathOf("examples"), "*.blok").Order(StringComparer.Ordinal))
         {
             data.Add(Path.GetFileName(file));
         }
@@ -23,7 +23,7 @@ public class ExampleReductionTests
     [MemberData(nameof(Files))]
     public void Example_IsReducedExactly(string file)
     {
-        Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", file)));
+        Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), file)));
         Dictionary<Symbol, RationalFunction> values = diagram.Elements.OfType<BlockElement>().Where(b => b.Value is not null || diagram.Values.ContainsKey(b.Name))
             .ToDictionary(b => new Symbol(b.Name), b => BlockValues.Resolve(b, diagram));
         Assert.NotEmpty(diagram.Expectations);

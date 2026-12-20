@@ -144,7 +144,7 @@ public sealed class WireTrackTests
 
     private static Diagram LoadExample(string number, string positions)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string source = File.ReadAllText(Directory.EnumerateFiles(examples, $"{number}-*.blok").Single());
         return BlokScriptParser.Parse(source + "\n" + positions);
     }

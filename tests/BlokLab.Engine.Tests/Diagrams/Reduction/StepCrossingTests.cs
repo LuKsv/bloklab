@@ -19,7 +19,7 @@ public class StepCrossingTests(ITestOutputHelper output)
         foreach (TheoryDataRow<string> row in ExampleReductionTests.Files())
         {
             string file = row.Data;
-            Diagram diagram = AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", file))));
+            Diagram diagram = AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), file))));
             foreach (DiagramExpectation pair in diagram.Expectations)
             {
                 int number = 0;

@@ -42,7 +42,7 @@ public sealed class CramerExplainerTests
 
     private static Diagram ParseExample(string pattern)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, pattern + ".blok").Single();
         return BlokScriptParser.Parse(File.ReadAllText(example));
     }

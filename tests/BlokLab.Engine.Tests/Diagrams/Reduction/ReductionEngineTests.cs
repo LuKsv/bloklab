@@ -9,7 +9,7 @@ namespace BlokLab.Engine.Tests.Diagrams.Reduction;
 public class ReductionEngineTests
 {
     private static Diagram Example(string file) =>
-        BlokScriptParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", file)));
+        BlokScriptParser.Parse(File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), file)));
 
     private static void AssertSolved(string file)
     {

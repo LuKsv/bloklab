@@ -6,7 +6,7 @@ namespace BlokLab.Engine.Tests.Diagrams.Checking;
 
 public class AnswerCheckerTests
 {
-    private static readonly string Examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+    private static readonly string Examples = RepositoryFiles.PathOf("examples");
 
     private static Diagram Example(string number) => BlokScriptParser.Parse(File.ReadAllText(Directory.EnumerateFiles(Examples, $"{number}-*.blok").Single()));
 

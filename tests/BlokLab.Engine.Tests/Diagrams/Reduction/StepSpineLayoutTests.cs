@@ -16,7 +16,7 @@ public class StepSpineLayoutTests
     private static readonly ReductionOptions Shown = new() { ClearerLayout = true };
 
     private static Diagram Load(string file) =>
-        AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", file))));
+        AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), file))));
 
     private static IEnumerable<(string Pair, ReductionResult Result, string[] Ends)> Solved(string file)
     {

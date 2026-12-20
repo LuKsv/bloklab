@@ -62,7 +62,7 @@ public sealed class SubstitutionSolverStepsTests
         Assert.Throws<ArgumentException>(() => SubstitutionSolver.Solve(ParseExample("01"), input, output));
 
     private static string ExamplesPath =>
-        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        RepositoryFiles.PathOf("examples");
 
     private static Solution AssertMatchesMason(Diagram diagram, string expected)
     {

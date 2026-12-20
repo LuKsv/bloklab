@@ -7,7 +7,7 @@ public class BlokScriptTokenizerTests
     [Fact]
     public void Tokenize_AllExampleFiles_FindsNoLexicalErrors()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
 
         foreach (string path in Directory.EnumerateFiles(examples, "*.blok"))
         {

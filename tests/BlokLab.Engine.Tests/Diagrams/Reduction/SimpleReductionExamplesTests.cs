@@ -21,7 +21,7 @@ public class SimpleReductionExamplesTests
     [MemberData(nameof(Files))]
     public void Example_EndsInOneBlock_WithoutMovingNodes_AndMatchesTheExpectation(string file)
     {
-        Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", file)));
+        Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), file)));
         Assert.NotEmpty(diagram.Expectations);
         Dictionary<Symbol, RationalFunction> values = diagram.Elements.OfType<BlockElement>().Where(block => block.Value is not null || diagram.Values.ContainsKey(block.Name))
             .ToDictionary(block => new Symbol(block.Name), block => BlockValues.Resolve(block, diagram));

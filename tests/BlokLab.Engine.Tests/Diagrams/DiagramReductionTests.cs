@@ -7,7 +7,7 @@ namespace BlokLab.Engine.Tests.Diagrams;
 public class DiagramReductionTests
 {
     private static Diagram Example(string file) =>
-        BlokScriptParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", file)));
+        BlokScriptParser.Parse(File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), file)));
 
     [Theory]
     [InlineData("06-zaklocenie.blok")]

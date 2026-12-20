@@ -8,7 +8,7 @@ namespace BlokLab.Web.Tests.Services;
 public sealed class ExampleLibraryTests
 {
     private static readonly string ExamplesDirectory =
-        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        RepositoryFiles.PathOf("examples");
 
     [Fact]
     public void Examples_ContainEveryRepositoryExampleInOrder()

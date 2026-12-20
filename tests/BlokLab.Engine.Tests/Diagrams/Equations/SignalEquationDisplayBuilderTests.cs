@@ -12,7 +12,7 @@ public sealed class SignalEquationDisplayBuilderTests
     [InlineData("06-*", new[] { "E₁ = U − H₁Y", "E₂ = G₁E₁ + Z", "Y = G₂E₂" })]
     public void Build_Examples_FormatsNotebookEquations(string pattern, string[] expected)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, pattern + ".blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
 

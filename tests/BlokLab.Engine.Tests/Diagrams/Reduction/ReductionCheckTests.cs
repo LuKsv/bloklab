@@ -56,7 +56,7 @@ public class ReductionCheckTests
     [Fact]
     public void EveryExampleWithOneInput_PassesTheExactCheck()
     {
-        string dir = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples");
+        string dir = RepositoryFiles.PathOf("examples");
         foreach (string file in Directory.EnumerateFiles(dir, "*.blok"))
         {
             Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(file));

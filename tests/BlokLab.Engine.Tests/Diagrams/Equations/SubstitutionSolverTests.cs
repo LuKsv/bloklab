@@ -44,7 +44,7 @@ public sealed class SubstitutionSolverTests
     [Fact]
     public void Solve_MatchesMason_ForEveryPairInAllExamples()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         foreach (string path in Directory.EnumerateFiles(examples, "*.blok").Order(StringComparer.Ordinal))
         {
             Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(path));
@@ -61,7 +61,7 @@ public sealed class SubstitutionSolverTests
 
     private static Diagram ParseExample(string pattern)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, pattern + ".blok").Single();
         return BlokScriptParser.Parse(File.ReadAllText(example));
     }

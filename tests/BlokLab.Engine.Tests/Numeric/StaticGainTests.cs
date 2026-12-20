@@ -7,7 +7,7 @@ namespace BlokLab.Engine.Tests.Numeric;
 
 public class StaticGainTests
 {
-    private static readonly string Examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+    private static readonly string Examples = RepositoryFiles.PathOf("examples");
 
     private static StaticGain Of(string transfer) => StaticGain.Of(BlockValues.Parse(transfer));
 

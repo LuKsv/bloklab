@@ -11,7 +11,7 @@ public sealed class NonTouchingLoopSetFinderTests
     [Fact]
     public void Find_Example04_ReturnsOneNonTouchingPair()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, "04-*.blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
         InputElement input = Assert.IsType<InputElement>(diagram.FindByName("U"));

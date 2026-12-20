@@ -12,7 +12,7 @@ public sealed class MasonSolverTests
     [Fact]
     public void Solve_Example07_MatchesMasonsFormulaAndKeepsIntermediateTerms()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, "07-*.blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
 
@@ -36,7 +36,7 @@ public sealed class MasonSolverTests
     [Fact]
     public void Solve_Example10_SumsParallelForwardPaths()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, "10-*.blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
 
@@ -53,7 +53,7 @@ public sealed class MasonSolverTests
     [InlineData("14-*", 4)]
     public void SolveAll_Examples_ReturnEveryInputOutputPair(string pattern, int expectedCount)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, pattern + ".blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
 
@@ -121,7 +121,7 @@ public sealed class MasonSolverTests
     [InlineData("13-*")]
     public void Solve_ValuedExamples_MatchesEverySymbolicAndNumericExpectation(string pattern)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, pattern + ".blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
 

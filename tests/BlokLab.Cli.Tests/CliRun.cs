@@ -4,7 +4,7 @@ namespace BlokLab.Cli.Tests;
 internal sealed record CliRun(int ExitCode, string Output, string Error)
 {
     public static string ExamplesDirectory { get; } =
-        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        RepositoryFiles.PathOf("examples");
 
     public static string Example(string prefix) =>
         Directory.EnumerateFiles(ExamplesDirectory, $"{prefix}-*.blok").Single();

@@ -114,7 +114,7 @@ public class TidyTests
     [Fact]
     public void Resolve_EveryExampleAsArranged_IsAlreadyTidy()
     {
-        string dir = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples");
+        string dir = RepositoryFiles.PathOf("examples");
         foreach (string file in Directory.EnumerateFiles(dir, "*.blok"))
         {
             Diagram d = AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(file)));

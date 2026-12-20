@@ -108,7 +108,7 @@ public class BlokScriptParserTests
     [Fact]
     public void Parse_AllExampleFiles_BuildsDeclaredInputsAndOutputs()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
 
         foreach (string path in Directory.EnumerateFiles(examples, "*.blok"))
         {
@@ -132,7 +132,7 @@ public class BlokScriptParserTests
     [Fact]
     public void Parse_Examples_StoresValueAndExpectationStatements()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         Diagram numeric = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(examples, "09-liczbowy.blok")));
         Diagram regulator = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(examples, "12-regulator-p.blok")));
         Diagram shortcut = BlokScriptParser.Parse(File.ReadAllText(Path.Combine(examples, "13-szybki-zapis.blok")));

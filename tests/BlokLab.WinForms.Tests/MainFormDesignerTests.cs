@@ -8,7 +8,7 @@ public class MainFormDesignerTests
     [Fact]
     public void DesignerFile_ExistsNextToTheWindow_AndDeclaresTheLayoutControls()
     {
-        string folder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "BlokLab.WinForms"));
+        string folder = RepositoryFiles.PathOf("src/BlokLab.WinForms");
         Assert.True(File.Exists(Path.Combine(folder, "MainForm.Designer.cs")));
 
         string[] fields = ["menuStrip", "toolStrip", "statusStrip", "body", "workspace", "palettePanel", "canvasArea", "solveButton", "undoMenuItem"];
@@ -35,7 +35,7 @@ public class MainFormDesignerTests
     [Fact]
     public void EveryWindowOfTheProject_HasADesignerFile()
     {
-        string folder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "BlokLab.WinForms"));
+        string folder = RepositoryFiles.PathOf("src/BlokLab.WinForms");
         Type[] forms = [.. typeof(MainForm).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Form)) && !type.IsAbstract)];
 
         Assert.NotEmpty(forms);

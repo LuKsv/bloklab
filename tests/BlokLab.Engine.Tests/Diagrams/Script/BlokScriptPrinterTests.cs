@@ -9,7 +9,7 @@ public class BlokScriptPrinterTests
     [Fact]
     public void Print_AllExamples_ParseBackToSameDiagramStructure()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
 
         foreach (string path in Directory.EnumerateFiles(examples, "*.blok"))
         {

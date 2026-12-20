@@ -50,5 +50,5 @@ public sealed class MasonExampleExpectationTests
     }
 
     private static string GetExamplesDirectory() =>
-        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        RepositoryFiles.PathOf("examples");
 }

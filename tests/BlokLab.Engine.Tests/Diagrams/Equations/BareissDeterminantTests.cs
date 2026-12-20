@@ -50,7 +50,7 @@ public sealed class BareissDeterminantTests
     [Fact]
     public void Calculate_MatchesMasonDelta_ForAllExamples()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         foreach (string path in Directory.EnumerateFiles(examples, "*.blok").Order(StringComparer.Ordinal))
         {
             Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(path));

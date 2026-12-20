@@ -10,10 +10,10 @@ namespace BlokLab.Engine.Tests.Diagrams.Layout;
 public sealed class AutoLayoutTests
 {
     private static readonly string ExamplesDirectory =
-        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        RepositoryFiles.PathOf("examples");
 
     private static readonly string ApprovedDirectory =
-        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Approved"));
+        RepositoryFiles.PathOf("tests/BlokLab.Engine.Tests/Approved");
 
     public static TheoryData<string> Examples
     {

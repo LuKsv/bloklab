@@ -26,7 +26,7 @@ public class DisturbanceErrorTests
 
     private static Diagram ExampleDiagram(string name)
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", name);
+        string path = Path.Combine(RepositoryFiles.PathOf("examples"), name);
         return BlokScriptParser.Parse(File.ReadAllText(path));
     }
 
@@ -34,7 +34,7 @@ public class DisturbanceErrorTests
     public void Example14WithValues_GivesTheFinalValueOfTheDisturbance()
     {
         // G1 = 2/(s+1), G2 = 3/(s+2), H1 = 1: E/Z = −1/(1 + 6/((s+1)(s+2))) , E/Z at 0 = −1/(1 + 3) = −1/4.
-        string script = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", "14-zaklocenie-i-uchyb.blok"));
+        string script = File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), "14-zaklocenie-i-uchyb.blok"));
         script = string.Join('\n', script.Split('\n').Where(line => !line.StartsWith("oczekiwane", StringComparison.Ordinal))) + "\nG1 = 2/(s+1)\nG2 = 3/(s+2)\nH1 = 1\n";
 
         DisturbanceError error = DisturbanceError.Of(BlokScriptParser.Parse(script), "Z", "E");

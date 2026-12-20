@@ -482,7 +482,4 @@ $RECYCLE.BIN/
 *.swp
 
 # Testy z zatwierdzonymi plikami (docs/TESTING.md §4)
-*.received.txt
-
-# Renderings of windows that differ from the approved pictures (UX-042)
-*.received.png
+*.received.*

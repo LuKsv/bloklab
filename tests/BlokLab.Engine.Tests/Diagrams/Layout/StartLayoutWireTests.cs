@@ -18,7 +18,7 @@ public class StartLayoutWireTests
     [MemberData(nameof(Files))]
     public void TheStartLayout_HasNoWireOnAnotherWire_ThroughAnElement_AlongABlock_OrThroughAName(string file)
     {
-        Diagram diagram = AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", file))));
+        Diagram diagram = AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), file))));
 
         Assert.Empty(StepWireOverlapTests.Problems(diagram, edges: true));
     }

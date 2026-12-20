@@ -40,7 +40,7 @@ public sealed class CramerSolverTests
     [Fact]
     public void Solve_MatchesMason_ForAllInputOutputPairsInExamples()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         foreach (string path in Directory.EnumerateFiles(examples, "*.blok").Order(StringComparer.Ordinal))
         {
             Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(path));
@@ -88,5 +88,5 @@ public sealed class CramerSolverTests
     }
 
     private static string GetExamplesDirectory() =>
-        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        RepositoryFiles.PathOf("examples");
 }

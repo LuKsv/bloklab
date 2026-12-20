@@ -13,7 +13,7 @@ public sealed class SignalEquationsTests
     [InlineData("04-*", new[] { "E1", "E2", "Y" })]
     public void Build_Examples_CreatesExpectedSignalEquations(string pattern, string[] equationNames)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, pattern + ".blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
 

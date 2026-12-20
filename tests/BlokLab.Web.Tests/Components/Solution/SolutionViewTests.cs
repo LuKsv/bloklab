@@ -22,7 +22,7 @@ public sealed class SolutionViewTests : BunitContext
     [Fact]
     public void Render_MasonSolution_ShowsStepsFormulasWarningsVerificationAndReferences()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, "07-*.blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
         EngineSolution explained = MasonExplainer.Explain(diagram, MasonSolver.Solve(diagram, "U", "Y"));

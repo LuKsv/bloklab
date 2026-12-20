@@ -316,7 +316,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: pełny przebieg raz kończy się po 8 testach, raz po 25, raz po 452, a czasem wisi do limitu czasu. Znajdź test, który zawiesza host (okno modalne, `ShowDialog`, `MessageBox`, pętla `DoEvents`) przez `--blame-hang-timeout 60s`, usuń przyczynę (wstrzykiwane okna dialogowe), dodaj limit czasu do `dotnet test` w docs/TESTING.md.
   Gotowe, gdy: 5 pełnych przebiegów z tą samą liczbą testów, bez zawieszenia, w < 5 min.
 
-- [ ] **NAP-070** Pliki `.received` nie lądują w złym miejscu — M14
+- [x] **NAP-070** Pliki `.received` nie lądują w złym miejscu — M14
   Zrób: przy budowaniu z innym `BaseOutputPath` testy Engine szukają wzorców obok wyjścia i zapisują `.received` w `tests/BlokLab.WinForms.Tests/Approved` (i padają). Ścieżkę folderu Approved licz od pliku źródłowego testu (`[CallerFilePath]`) albo od katalogu repozytorium, nie od `AppContext.BaseDirectory`; `.received.*` dopisz do `.gitignore`.
   Gotowe, gdy: testy Engine przechodzą przy `-p:BaseOutputPath=...`; `.received` trafiają obok właściwego wzorca.
 

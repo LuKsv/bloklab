@@ -35,7 +35,7 @@ public class ReductionLegendTests
     [Fact]
     public void Example15_EveryReplacementBlockIsEitherInlineOrInTheLegend()
     {
-        string dir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string dir = RepositoryFiles.PathOf("examples");
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(Directory.EnumerateFiles(dir, "15-*.blok").Single()));
         var pair = diagram.Expectations[0];
 

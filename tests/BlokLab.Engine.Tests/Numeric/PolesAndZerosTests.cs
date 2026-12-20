@@ -7,7 +7,7 @@ namespace BlokLab.Engine.Tests.Numeric;
 
 public class PolesAndZerosTests
 {
-    private static readonly string Examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+    private static readonly string Examples = RepositoryFiles.PathOf("examples");
 
     private static PolesAndZeros Of(string transfer) => PolesAndZeros.Of(BlockValues.Parse(transfer));
 

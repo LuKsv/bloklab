@@ -14,7 +14,7 @@ public class StepLayoutTests
     [MemberData(nameof(Files))]
     public void EveryStep_LeavesNoOverlappingElements(string file)
     {
-        Diagram diagram = AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", file))));
+        Diagram diagram = AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), file))));
 
         foreach (DiagramExpectation pair in diagram.Expectations)
         {

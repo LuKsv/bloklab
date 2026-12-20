@@ -92,7 +92,7 @@ public class StructuralKeyTests
     [Fact]
     public void Key_EveryExampleIsStableUnderRenamingAndReordering()
     {
-        string dir = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples");
+        string dir = RepositoryFiles.PathOf("examples");
         foreach (string file in Directory.EnumerateFiles(dir, "*.blok"))
         {
             Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(file));

@@ -7,7 +7,7 @@ public sealed class BlokScriptExampleTests
     [Fact]
     public void ParseWithDiagnostics_AllExamplesHaveValidMetadataAndDiagram()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string[] paths = Directory.EnumerateFiles(examples, "*.blok").Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(32, paths.Length);

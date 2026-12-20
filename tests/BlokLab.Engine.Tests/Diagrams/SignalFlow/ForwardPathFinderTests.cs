@@ -13,7 +13,7 @@ public sealed class ForwardPathFinderTests
     [InlineData("15-*", "G1G2G3", "G4")]
     public void Find_Examples_ReturnsExpectedForwardPathGains(string pattern, string firstGain, string secondGain)
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, pattern + ".blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
         InputElement input = Assert.IsType<InputElement>(diagram.FindByName("U"));

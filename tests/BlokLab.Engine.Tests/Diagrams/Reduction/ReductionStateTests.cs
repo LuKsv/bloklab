@@ -8,7 +8,7 @@ namespace BlokLab.Engine.Tests.Diagrams.Reduction;
 public class ReductionStateTests
 {
     private static Diagram Example01() =>
-        BlokScriptParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", "01-pojedyncza-petla.blok")));
+        BlokScriptParser.Parse(File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), "01-pojedyncza-petla.blok")));
 
     private static BlockElement Block(Diagram d, string name) => d.Elements.OfType<BlockElement>().Single(b => b.Name == name);
 

@@ -5,7 +5,7 @@ namespace BlokLab.Engine.Tests.Diagrams.Script;
 /// <summary>examples/index.json (EX-009): metadata of every example, consistent with the .blok files.</summary>
 public sealed class ExampleIndexTests
 {
-    private static readonly string Examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+    private static readonly string Examples = RepositoryFiles.PathOf("examples");
     private static readonly string[] Levels = ["łatwy", "średni", "trudny"];
 
     private static JsonElement[] Entries()

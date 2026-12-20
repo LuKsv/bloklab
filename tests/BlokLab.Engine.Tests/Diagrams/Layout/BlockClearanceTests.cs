@@ -17,7 +17,7 @@ public class BlockClearanceTests
     [MemberData(nameof(Files))]
     public void WiresAlongsideBlocks_KeepACellFromThem(string file)
     {
-        Diagram diagram = AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples", file))));
+        Diagram diagram = AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Path.Combine(RepositoryFiles.PathOf("examples"), file))));
         ImmutableDictionary<string, ImmutableArray<GridPoint>> routes = WireRouter.RouteAll(diagram);
         List<string> problems = [];
         foreach (Wire wire in diagram.Wires)

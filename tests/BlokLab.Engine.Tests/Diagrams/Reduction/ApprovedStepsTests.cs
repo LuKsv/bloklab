@@ -8,8 +8,8 @@ namespace BlokLab.Engine.Tests.Diagrams.Reduction;
 /// <summary>Approved texts of the step-by-step solutions (docs/TESTING.md §4): a change writes *.received.txt and fails.</summary>
 public class ApprovedStepsTests
 {
-    private static readonly string Examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
-    private static readonly string Approved = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Approved"));
+    private static readonly string Examples = RepositoryFiles.PathOf("examples");
+    private static readonly string Approved = RepositoryFiles.PathOf("tests/BlokLab.Engine.Tests/Approved");
 
     [Theory]
     [InlineData("03")]

@@ -10,7 +10,7 @@ public class StepPlaybackTests
 {
     private static Solution Example07()
     {
-        string dir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string dir = RepositoryFiles.PathOf("examples");
         Diagram diagram = BlokLab.Engine.Diagrams.Layout.AutoLayout.Arrange(BlokScriptParser.Parse(File.ReadAllText(Directory.EnumerateFiles(dir, "07-*.blok").Single())));
         var pair = diagram.Expectations[0];
         return ReductionSolution.Build(diagram, pair.InputName, pair.OutputName, new ReductionOptions { ExactCheck = true });

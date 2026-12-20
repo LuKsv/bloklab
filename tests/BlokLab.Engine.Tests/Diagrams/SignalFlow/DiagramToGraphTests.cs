@@ -10,7 +10,7 @@ public sealed class DiagramToGraphTests
     [Fact]
     public void Build_Example01_CreatesExpectedSignalFlowGraphAndMappings()
     {
-        string examples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "examples"));
+        string examples = RepositoryFiles.PathOf("examples");
         string example = Directory.EnumerateFiles(examples, "01-*.blok").Single();
         Diagram diagram = BlokScriptParser.Parse(File.ReadAllText(example));
 
