@@ -102,3 +102,19 @@ classDiagram
 - Ekran powitalny `SplashForm` ([SplashForm.cs](../src/BlokLab.WinForms/Start/SplashForm.cs)) rysuje znak `BrandMark` ([BrandMark.cs](../src/BlokLab.WinForms/Theming/BrandMark.cs)); etapy uruchamiania wykonuje `StartupRunner`.
 - Ekran działów `StartForm` ([StartForm.cs](../src/BlokLab.WinForms/Start/StartForm.cs)) buduje karty `SectionCard` ([SectionCard.cs](../src/BlokLab.WinForms/Controls/SectionCard.cs)) z rejestru `SectionRegistry` ([SectionRegistry.cs](../src/BlokLab.WinForms/Start/SectionRegistry.cs)); dział to interfejs `ISection` (polimorfizm: każdy dział otwiera inne okno).
 - Animacje: klasa `Animator` ([Animator.cs](../src/BlokLab.WinForms/Animation/Animator.cs)) dostaje warunek `Func<bool>` (wstrzyknięta zależność), więc testy sterują nią bez czekania.
+
+## 11. Dział Laplace’a i edytor wzorów
+
+Dobry przykład na zajęcia: model drzewa z dziedziczeniem, osobno od kontrolki, która go rysuje.
+
+- **Dziedziczenie i polimorfizm w modelu wzoru.** Klasa abstrakcyjna `EquationNode` ([EquationNode.cs](../src/BlokLab.Editing/Equations/EquationNode.cs)) to jeden element wiersza wzoru. Ma metody abstrakcyjne `WriteText` (zapis dla parsera) i `WritePlain` (zapis jak na kartce) oraz właściwość `Rows` (miejsca wewnątrz). Dziedziczą po niej:
+  - `EquationSymbol` ([EquationSymbol.cs](../src/BlokLab.Editing/Equations/EquationSymbol.cs)): jeden znak, bez miejsc w środku;
+  - `EquationFraction` ([EquationFraction.cs](../src/BlokLab.Editing/Equations/EquationFraction.cs)): licznik i mianownik;
+  - `EquationPower` ([EquationPower.cs](../src/BlokLab.Editing/Equations/EquationPower.cs)): wykładnik.
+
+  Wiersz `EquationRow` ([EquationRow.cs](../src/BlokLab.Editing/Equations/EquationRow.cs)) trzyma listę elementów, więc ułamek w wykładniku w ułamku to zwykłe drzewo. Kod, który zapisuje wzór, woła `WriteText` i nie sprawdza, jakiego rodzaju jest element.
+- **Enkapsulacja.** `EquationDocument` ([EquationDocument.cs](../src/BlokLab.Editing/Equations/EquationDocument.cs)) to cały wzór z kursorem `EquationCaret` ([EquationCaret.cs](../src/BlokLab.Editing/Equations/EquationCaret.cs)), zaznaczeniem `EquationSelection` ([EquationSelection.cs](../src/BlokLab.Editing/Equations/EquationSelection.cs)) i historią cofania. Z zewnątrz są tylko operacje (`Type`, `Backspace`, `MoveRight`, `Undo`) i zdarzenie `Changed`; listy cofania i miejsca wpisane z klawiatury są prywatne. Model nie zna Windows Forms (projekt Editing), więc testuje się go bez okien.
+- **Własna kontrolka.** `EquationEditor` ([EquationEditor.cs](../src/BlokLab.WinForms/Formulas/EquationEditor.cs)) dziedziczy po `Control`, rysuje wzór w `OnPaint`, a klawisze i mysz zamienia na operacje dokumentu (`OnKeyDown`, `OnKeyPress`, `OnMouseDown`). Implementuje `IThemed`, jak inne kontrolki.
+- **Interfejs jako zależność.** Układ wzoru `MathLayout` ([MathLayout.cs](../src/BlokLab.WinForms/Formulas/MathLayout.cs)) mierzy tekst przez interfejs `IMathFont` ([IMathFont.cs](../src/BlokLab.WinForms/Formulas/IMathFont.cs)). W programie to `GdiMathFont` ([GdiMathFont.cs](../src/BlokLab.WinForms/Formulas/GdiMathFont.cs)), a w testach udawana czcionka o stałych szerokościach (`FakeMathFont`).
+- **Okno działu.** `LaplaceForm` ([LaplaceForm.cs](../src/BlokLab.WinForms/Laplace/LaplaceForm.cs)) dziedziczy po `SectionShell` ([SectionShell.cs](../src/BlokLab.WinForms/SectionShell.cs)), wspólnym oknie działów z menu i paskiem stanu, oraz implementuje `ISettingsHost`. Okno powstaje w projektancie (`LaplaceForm.Designer.cs`).
+- **Silnik.** Równanie czyta `OdeParser` ([OdeParser.cs](../src/BlokLab.Engine/Laplace/Equations/OdeParser.cs)), a rozwiązuje `OdeSolver` ([OdeSolver.cs](../src/BlokLab.Engine/Laplace/Equations/OdeSolver.cs)), krok po kroku, dokładnie, na ułamkach.

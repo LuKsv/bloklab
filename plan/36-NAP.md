@@ -334,7 +334,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: zasada mówi „w części symbolicznej Engine nie ma double”, a `double` jest w `Criteria/ParameterBound`, `ParameterConditions`, `ParameterSets`, `Frequency/Bode*`, `GainCrossover`, `NyquistPlot`, `Diagrams/Layout/ViewportTransform`. Przenieś części liczbowe do przestrzeni `Numeric` (albo zostaw z wpisem w docs/DECISIONS.md, dlaczego są liczbowe) i dodaj test architektury wykrywający `double` poza dozwolonymi przestrzeniami.
   Gotowe, gdy: test architektury zielony; lista wyjątków w DECISIONS.md.
 
-- [ ] **NAP-074** Dokumenty o dziale Laplace’a i edytorze wzorów — M14
+- [x] **NAP-074** Dokumenty o dziale Laplace’a i edytorze wzorów — M14
   Zrób: docs/OOP.md, docs/ARCHITECTURE.md, docs/GLOSSARY.md i docs/TESTING.md nie wspominają działu Laplace’a, `EquationDocument` (Editing) ani `EquationEditor` (własna kontrolka rysowana w `OnPaint`, model drzewa węzłów: dziedziczenie `EquationNode` → symbol/ułamek/potęga). Dopisz je (dobry przykład programowania obiektowego na zajęcia).
   Gotowe, gdy: każdy z 4 dokumentów ma sekcję z odnośnikami do plików; nazwy zgodne ze słownikiem.
 

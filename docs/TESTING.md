@@ -19,8 +19,8 @@ Uruchamianie:
 dotnet test                                   # wszystko
 dotnet test --filter "Category!=Perf"        # bez testów wydajności
 dotnet run --project src/BlokLab.Cli -- test examples   # same przykłady (od kroku CLI-005)
-```
-
+```
+
 Testy Windows Forms zawsze z limitem czasu: zawieszony test kończy przebieg po 90 s zamiast blokować go bez końca, a w `TestResults/` zostaje zrzut i plik `Sequence_*.xml` z testami, które wtedy trwały:
 ```
 dotnet test tests/BlokLab.WinForms.Tests --blame-hang-timeout 90s
@@ -45,11 +45,22 @@ Pełny przebieg trwa około 2 minut (ok. 1450 testów). Testy WinForms działaj�
 ## 4. Zatwierdzone teksty (snapshot)
 Dla kilku kluczowych przykładów zapisujemy pełny tekst rozwiązania krok po kroku (`Approved/NN-nazwa.steps.txt`).
 Test porównuje bieżący wynik z plikiem. Gdy wynik się zmieni, test zapisuje `*.received.txt` obok i nie przechodzi.
-Użytkownik ogląda różnicę i sam podmienia plik, jeśli nowa wersja jest lepsza.
-
+Użytkownik ogląda różnicę i sam podmienia plik, jeśli nowa wersja jest lepsza.
+
 ### Migawki okien (obrazy)
 Okna Windows Forms porównujemy z obrazami `tests/BlokLab.WinForms.Tests/Approved/*.png` (`SnapshotAssert`).
 Piksel jest „inny”, gdy w drugim obrazie w odległości najwyżej 1 piksela nie ma piksela tego samego koloru (każdy kanał ±16), w obie strony; obraz pasuje, gdy innych pikseli jest najwyżej 1,5%.
 Dzięki temu wygładzanie czcionek (ClearType z kolorowymi brzegami albo szare wygładzanie, brzeg litery o piksel dalej) nie psuje testu, a zmieniony kolor albo element przesunięty o więcej niż piksel tak.
 Test `FontSmoothing_DoesNotChangeTheVerdict` rysuje ten sam tekst przez GDI z jakością ClearType i z szarym wygładzaniem i sprawdza, że porównanie uznaje je za równe, a tekst w innym kolorze za różny.
 Nowe obrazy zapisuje się tylko za zgodą użytkownika: `BLOKLAB_UPDATE_SNAPSHOTS=1`.
+
+## 5. Dział Laplace’a i edytor wzorów
+
+| Co | Gdzie | Jak |
+|---|---|---|
+| Czytanie równań | [OdeParserTests.cs](../tests/BlokLab.Engine.Tests/Laplace/OdeParserTests.cs), [TaskTokenizerTests.cs](../tests/BlokLab.Engine.Tests/Laplace/TaskTokenizerTests.cs) | zapisy „jak na kartce” (docs/DSL.md §10) i komunikaty po polsku |
+| Rozwiązywanie | [OdeSolverTests.cs](../tests/BlokLab.Engine.Tests/Laplace/OdeSolverTests.cs) | wynik dokładny; druga metoda: całkowanie liczbowe (RK4) tego samego równania |
+| Test zbiorczy | [OdeCorpusTests.cs](../tests/BlokLab.Engine.Tests/Laplace/OdeCorpusTests.cs) + [OdeCorpus.txt](../tests/BlokLab.Engine.Tests/Laplace/OdeCorpus.txt) | ~150 równań: rozwiązane sprawdzane podstawieniem do równania i warunków, odrzucone mają komunikat |
+| Model wzoru | [EquationDocumentTests.cs](../tests/BlokLab.Editing.Tests/Equations/EquationDocumentTests.cs) i sąsiednie | pisanie jak w Wordzie: ułamki, wykładniki, nawiasy, cofanie |
+| Edytor ↔ parser | [EquationTypingPropertyTests.cs](../tests/BlokLab.Editing.Tests/Equations/EquationTypingPropertyTests.cs) | test losowy (stałe ziarno, 2000 równań): wpisane znak po znaku czyta się jak tekst wprost |
+| Kontrolka i okno | [Formulas/](../tests/BlokLab.WinForms.Tests/Formulas/), [Laplace/](../tests/BlokLab.WinForms.Tests/Laplace/) | układ wzoru z udawaną czcionką `FakeMathFont` (`IMathFont`), okno bez pokazywania |

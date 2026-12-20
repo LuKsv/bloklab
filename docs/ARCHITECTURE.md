@@ -187,3 +187,15 @@ Każdy typ zadania (`ITaskType`: id, nazwa, ikona, trasa, komponent wejścia, so
 
 ## 10. Programowanie obiektowe
 Gdzie w kodzie są klasy, dziedziczenie, interfejsy, polimorfizm, enkapsulacja i zdarzenia: docs/OOP.md.
+
+## 11. Dział Laplace’a i edytor wzorów
+Przepływ: student wpisuje równanie w `EquationEditor` (WinForms), który zmienia `EquationDocument` (Editing). `ToText()` daje tekst, który czyta `OdeParser` (Engine), a `OdeSolver` zwraca `OdeSolution` z `Solution` (kroki jak w innych działach). Okno `LaplaceForm` pokazuje kroki tym samym panelem rozwiązania.
+
+| Warstwa | Przestrzeń nazw | Typy | Pliki |
+|---|---|---|---|
+| Zapis zadania | `BlokLab.Engine.Laplace.Notation` | `TaskTokenizer`, `TaskSFunctionParser`, `TypedEquation` | [Notation/](../src/BlokLab.Engine/Laplace/Notation/) |
+| Równania | `BlokLab.Engine.Laplace.Equations` | `OdeParser`, `LinearOde`, `OdeTask`, `OdeSolver`, `OdeSolution`, `ShiftedOdeSolver`, `Surds` | [Equations/](../src/BlokLab.Engine/Laplace/Equations/) |
+| Model wzoru | `BlokLab.Editing.Equations` | `EquationDocument`, `EquationNode` → `EquationSymbol` / `EquationFraction` / `EquationPower`, `EquationRow`, `EquationCaret`, `EquationSelection` | [Equations/](../src/BlokLab.Editing/Equations/) |
+| Kontrolka i okno | `BlokLab.WinForms.Formulas`, `BlokLab.WinForms.Laplace` | `EquationEditor`, `MathLayout`, `IMathFont`, `LaplaceForm` | [EquationEditor.cs](../src/BlokLab.WinForms/Formulas/EquationEditor.cs), [LaplaceForm.cs](../src/BlokLab.WinForms/Laplace/LaplaceForm.cs) |
+
+Składnia równań „jak na kartce”: docs/DSL.md §10 (D24). Pierwiastki niewymierne liczone dokładnie z √ (D26). Programowanie obiektowe w tym dziale: docs/OOP.md §11.

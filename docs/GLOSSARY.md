@@ -45,3 +45,23 @@
 | równania stanu | state-space equations | (M12) |
 | krok rozwiązania | solution step | `SolutionStep` |
 | kamień milowy | milestone | `M0`…`M12` w planie |
+
+## Dział Laplace’a i edytor wzorów
+
+| Po polsku (UI, dokumenty) | Po angielsku | W kodzie |
+|---|---|---|
+| równanie różniczkowe (liniowe, o stałych współczynnikach) | linear ODE with constant coefficients | `LinearOde` ([LinearOde.cs](../src/BlokLab.Engine/Laplace/Equations/LinearOde.cs)) |
+| zadanie: równanie z warunkami | task | `OdeTask` |
+| warunki początkowe | initial conditions | `OdeTask.Conditions` |
+| niewiadoma funkcja | unknown function | `LinearOde.Unknown` |
+| parametr (stała literowa) | parameter | `LinearOde.Parameters` |
+| wymuszenie (prawa strona) | forcing | `LinearOde.Forcing` |
+| skok opóźniony, impuls | delayed step, impulse | `ShiftedInput` |
+| odczytanie równania | parsing | `OdeParser` ([OdeParser.cs](../src/BlokLab.Engine/Laplace/Equations/OdeParser.cs)) |
+| rozwiązanie równania | solving | `OdeSolver` ([OdeSolver.cs](../src/BlokLab.Engine/Laplace/Equations/OdeSolver.cs)), `OdeSolution` |
+| edytor wzorów | equation editor | `EquationEditor` ([EquationEditor.cs](../src/BlokLab.WinForms/Formulas/EquationEditor.cs)) |
+| wzór w edytorze (dokument) | equation document | `EquationDocument` ([EquationDocument.cs](../src/BlokLab.Editing/Equations/EquationDocument.cs)) |
+| element wzoru: znak, ułamek, potęga | node: symbol, fraction, power | `EquationNode`, `EquationSymbol`, `EquationFraction`, `EquationPower` |
+| wiersz wzoru (licznik, mianownik, wykładnik) | row | `EquationRow` |
+| kursor, zaznaczenie | caret, selection | `EquationCaret`, `EquationSelection` |
+| okno działu Laplace’a | Laplace window | `LaplaceForm` ([LaplaceForm.cs](../src/BlokLab.WinForms/Laplace/LaplaceForm.cs)) |
