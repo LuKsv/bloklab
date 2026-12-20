@@ -320,7 +320,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: przy budowaniu z innym `BaseOutputPath` testy Engine szukają wzorców obok wyjścia i zapisują `.received` w `tests/BlokLab.WinForms.Tests/Approved` (i padają). Ścieżkę folderu Approved licz od pliku źródłowego testu (`[CallerFilePath]`) albo od katalogu repozytorium, nie od `AppContext.BaseDirectory`; `.received.*` dopisz do `.gitignore`.
   Gotowe, gdy: testy Engine przechodzą przy `-p:BaseOutputPath=...`; `.received` trafiają obok właściwego wzorca.
 
-- [ ] **NAP-071** Testy losowe: edytor wzorów ↔ parser — M14 — po: NAP-018
+- [x] **NAP-071** Testy losowe: edytor wzorów ↔ parser — M14 — po: NAP-018
   Zrób: test własności ze stałym ziarnem: losowe równania (pochodne, ułamki, potęgi, funkcje, parametry) → wpisywanie znak po znaku w `EquationDocument` → `ToText` → parser daje to samo drzewo co tekst bezpośrednio; przy błędzie wypisuje ziarno i najmniejszy przypadek.
   Gotowe, gdy: 2000 przypadków zielonych; znalezione rozbieżności naprawione albo zapisane jako nowe kroki.
 
