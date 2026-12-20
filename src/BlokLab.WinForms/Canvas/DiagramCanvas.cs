@@ -614,7 +614,7 @@ public sealed class DiagramCanvas : Control, IThemed
         AccessibleName = Ui.EditorCanvasLabel;
         AccessibleRole = AccessibleRole.Graphic;
         Editor.Changed += OnEditorChanged;
-        AllowDrop = true;
+        AllowDrop = DropSupport.Available;
     }
 
     private bool _readOnly;
@@ -632,7 +632,7 @@ public sealed class DiagramCanvas : Control, IThemed
         {
             _readOnly = value;
             TabStop = !value;
-            AllowDrop = !value;
+            AllowDrop = !value && DropSupport.Available;
             FitToView();
             Invalidate();
         }

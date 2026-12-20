@@ -147,7 +147,6 @@ namespace BlokLab.WinForms.Photo
             // pictureBox
             //
             pictureBox.AccessibleName = Ui.PhotoHeading;
-            pictureBox.AllowDrop = true;
             pictureBox.Dock = System.Windows.Forms.DockStyle.Fill;
             pictureBox.EmptyText = Ui.PhotoEmpty;
             pictureBox.Location = new System.Drawing.Point(0, 96);

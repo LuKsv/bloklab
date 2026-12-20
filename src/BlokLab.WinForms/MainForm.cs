@@ -140,7 +140,7 @@ public sealed partial class MainForm : SectionShell, Settings.ISettingsHost
         Toasts.Attach(this, () => StatusBar.Height);
         Canvas.Notice += (_, message) => ShowNotice(message);
         Canvas.ImagePasted += (_, image) => ShowPhotoWindow().LoadBitmap(image);
-        AllowDrop = true;
+        AllowDrop = DropSupport.Available;
         DragEnter += (_, e) => e.Effect = Photo.PhotoDrop.FirstFile(e.Data) is null ? DragDropEffects.None : DragDropEffects.Copy;
         DragDrop += (_, e) => DropPhoto(Photo.PhotoDrop.FirstFile(e.Data));
         Editor.Changed += OnEditorChanged;

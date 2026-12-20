@@ -56,7 +56,7 @@ public sealed class PhotoEmptyStateTests : IDisposable
         Assert.True(window.Drop(data));
 
         Assert.NotNull(window.Image);
-        Assert.True(window.PictureArea.AllowDrop);
+        Assert.Equal(DropSupport.Available, window.PictureArea.AllowDrop);
         Assert.False(window.Drop(new DataObject(DataFormats.Text, "zadanie")));
     }
 

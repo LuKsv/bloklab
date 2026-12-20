@@ -37,7 +37,8 @@ public sealed partial class PhotoForm : Form
         }
 
         rotateLeftButton.Font = rotateRightButton.Font = new Font(Theme.UiFontFamily, 11F);
-        AllowDrop = true;
+        AllowDrop = DropSupport.Available;
+        pictureBox.AllowDrop = DropSupport.Available;
         foreach (Control target in new Control[] { this, pictureBox })
         {
             target.DragEnter += (_, e) => e.Effect = PhotoDrop.FirstFile(e.Data) is null ? DragDropEffects.None : DragDropEffects.Copy;

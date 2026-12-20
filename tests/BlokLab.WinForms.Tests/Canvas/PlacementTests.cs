@@ -169,7 +169,7 @@ public class PlacementTests
 
         Assert.True(data.TryGetData(DiagramCanvas.ToolDataFormat, out string? tool));
         Assert.Equal(nameof(EditorTool.AddOutput), tool);
-        Assert.True(form.Canvas.AllowDrop);
+        Assert.Equal(DropSupport.Available, form.Canvas.AllowDrop);
     }
 
     [Fact]

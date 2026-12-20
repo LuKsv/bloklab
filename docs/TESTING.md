@@ -19,7 +19,13 @@ Uruchamianie:
 dotnet test                                   # wszystko
 dotnet test --filter "Category!=Perf"        # bez testów wydajności
 dotnet run --project src/BlokLab.Cli -- test examples   # same przykłady (od kroku CLI-005)
+```
+
+Testy Windows Forms zawsze z limitem czasu: zawieszony test kończy przebieg po 90 s zamiast blokować go bez końca, a w `TestResults/` zostaje zrzut i plik `Sequence_*.xml` z testami, które wtedy trwały:
 ```
+dotnet test tests/BlokLab.WinForms.Tests --blame-hang-timeout 90s
+```
+Pełny przebieg trwa około 2 minut (ok. 1450 testów). Testy WinForms działają w wątkach MTA, więc okna nie rejestrują w nich przeciągania plików (`DropSupport`): rejestracja OLE poza wątkiem STA trwała sekundy i potrafiła zawiesić test. Testy mierzące czas albo liczące uchwyty całego procesu należą do kolekcji `TimingCollection` (bez równoległości).
 
 ## 2. Zasady
 1. Każdy krok planu, który dodaje logikę, dodaje też testy w tym samym commicie.
@@ -39,8 +45,8 @@ dotnet run --project src/BlokLab.Cli -- test examples   # same przykłady (od kr
 ## 4. Zatwierdzone teksty (snapshot)
 Dla kilku kluczowych przykładów zapisujemy pełny tekst rozwiązania krok po kroku (`Approved/NN-nazwa.steps.txt`).
 Test porównuje bieżący wynik z plikiem. Gdy wynik się zmieni, test zapisuje `*.received.txt` obok i nie przechodzi.
-Użytkownik ogląda różnicę i sam podmienia plik, jeśli nowa wersja jest lepsza.
-
+Użytkownik ogląda różnicę i sam podmienia plik, jeśli nowa wersja jest lepsza.
+
 ### Migawki okien (obrazy)
 Okna Windows Forms porównujemy z obrazami `tests/BlokLab.WinForms.Tests/Approved/*.png` (`SnapshotAssert`).
 Piksel jest „inny”, gdy w drugim obrazie w odległości najwyżej 1 piksela nie ma piksela tego samego koloru (każdy kanał ±16), w obie strony; obraz pasuje, gdy innych pikseli jest najwyżej 1,5%.

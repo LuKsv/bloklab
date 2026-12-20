@@ -9,6 +9,7 @@ using BlokLab.WinForms.Theming;
 namespace BlokLab.WinForms.Tests.Controls;
 
 /// <summary>Drawing speed, double buffering and no leaked handles in the new windows (UX-046).</summary>
+[Collection(TimingCollection.Name)]
 public class DrawingPerformanceTests
 {
     [DllImport("user32.dll")]
@@ -53,14 +54,20 @@ public class DrawingPerformanceTests
         void Paint() => onPaint.Invoke(card, [new PaintEventArgs(g, area)]);
         Paint(); // the first drawing loads fonts and makes the shadow
 
-        var watch = Stopwatch.StartNew();
-        const int Rounds = 50;
-        for (int i = 0; i < Rounds; i++)
+        // The best of five series of ten: other processes can only slow a series down, so the fastest one is the drawing itself.
+        const int Rounds = 10;
+        double each = double.MaxValue;
+        for (int series = 0; series < 5; series++)
         {
-            Paint();
+            var watch = Stopwatch.StartNew();
+            for (int i = 0; i < Rounds; i++)
+            {
+                Paint();
+            }
+
+            each = Math.Min(each, watch.Elapsed.TotalMilliseconds / Rounds);
         }
 
-        double each = watch.Elapsed.TotalMilliseconds / Rounds;
         Assert.True(each < 5, $"a card takes {each:0.0} ms to draw");
     }
 
@@ -91,6 +98,7 @@ public class DrawingPerformanceTests
         GC.Collect();
         GC.WaitForPendingFinalizers();
         uint after = GetGuiResources(Process.GetCurrentProcess().Handle, 0);
-        Assert.True(after - before <= 30, $"GDI objects grew from {before} to {after} after 15 rounds");
+        long growth = (long)after - before; // may be negative: the warm-up left some objects that are freed later
+        Assert.True(growth <= 30, $"GDI objects grew from {before} to {after} after 15 rounds");
     }
 }

@@ -312,7 +312,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: pełny przebieg testów WinForms losowo pada na „An item with the same key has already been added” w `KeysConverter.AddLocalizedKeyNames` (WinForms buduje słownik nazw klawiszy przy pierwszym napisie skrótu w menu; testy w równoległych klasach robią to naraz). Rozgrzej `KeysConverter` raz na starcie zestawu testów (moduł inicjalizujący) albo wyłącz równoległość dla klas tworzących menu; sprawdź `ShadowPainter.Cache` (statyczny `Dictionary` bez blokady) pod kątem tego samego.
   Gotowe, gdy: 5 pełnych przebiegów testów WinForms z rzędu bez tego błędu.
 
-- [ ] **NAP-069** Testy WinForms nie zawieszają się i liczba testów się nie zmienia — M14 — po: NAP-068
+- [x] **NAP-069** Testy WinForms nie zawieszają się i liczba testów się nie zmienia — M14 — po: NAP-068
   Zrób: pełny przebieg raz kończy się po 8 testach, raz po 25, raz po 452, a czasem wisi do limitu czasu. Znajdź test, który zawiesza host (okno modalne, `ShowDialog`, `MessageBox`, pętla `DoEvents`) przez `--blame-hang-timeout 60s`, usuń przyczynę (wstrzykiwane okna dialogowe), dodaj limit czasu do `dotnet test` w docs/TESTING.md.
   Gotowe, gdy: 5 pełnych przebiegów z tą samą liczbą testów, bez zawieszenia, w < 5 min.
 
