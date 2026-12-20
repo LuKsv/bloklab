@@ -125,3 +125,15 @@ Same przewody nie mogą leżeć na sobie (D20), ale ich krzyżowanie też utrudn
 - **Wybór:** wariant „dokładnie z √”. Gdy bieguny X(s) są niewymierne (ω = √2, σ ± √5/2), wynik jest dokładny: liczby a + b√d (d bez kwadratów) liczone w `RationalFunction` z zarezerwowanym symbolem √d, z regułą (√d)² = d i usuwaniem pierwiastka z mianownika (`Surds`). Warianty „√ tylko w wyświetlaniu” i „przybliżenie dziesiętne” odrzucone.
 - **Dlaczego:** decyzja użytkownika; priorytet poprawności matematycznej: wynik nadal sprawdzają dokładnie warunki początkowe, podstawienie do równania i transformata wyniku.
 - **Konsekwencje:** program rozwiązuje trójmiany kwadratowe z niewymiernymi pierwiastkami (także kilka różnych √ naraz). Czynnik stopnia ≥ 3 bez pierwiastków wymiernych nadal daje komunikat. W kroku „Dane” pierwiastki nie są parametrami (nie ma dla nich założeń „≠ 0”).
+
+## D27 (2026-12-20) Gdzie wolno liczyć na `double`
+- **Wybór:** w Algebra i Engine `double` i `float` są tylko w przestrzeniach liczbowych i w kilku wyjątkach. Reszta (część symboliczna) liczy dokładnie na `BigRational`. Pilnuje tego test architektury `FloatingPointTests` (NAP-073), który ma tę samą listę.
+  - `BlokLab.Algebra.Numeric`, `BlokLab.Engine.Numeric`: obliczenia liczbowe z założenia (pierwiastki, odpowiedź skokowa, druga metoda sprawdzenia).
+  - `BlokLab.Engine.Frequency`: charakterystyki Bodego i Nyquista, przecięcia i zapasy stabilności odczytywane z wykresu (wartości przybliżone, rysowane i podpisywane w przybliżeniu).
+  - `BlokLab.Engine.Criteria`: granice parametru w kryteriach stabilności; każda granica ma też dokładną wartość (`ParameterBound.Exact`), liczba służy tylko do porządku na osi i do wykresu.
+  - `BlokLab.Engine.Pdf`: geometria strony PDF w punktach (współrzędne, rozmiary czcionek).
+  - `BigRational`, `QuadraticSurd`: tylko zamiana na liczbę (`ToDouble`) do rysowania i sprawdzeń, nigdy do decyzji.
+  - `ExactComplex`: przybliżony argument (`ApproximateArgument`) do rysowania.
+  - `ViewportTransform`: przeliczenie siatki schematu na piksele ekranu.
+- **Dlaczego:** zasada AGENTS.md §4 mówiła „bez `double` poza Numeric”, a w kodzie były uzasadnione wyjątki bez zapisu. Przenoszenie wykresów i geometrii strony do `Numeric` nie zmieniłoby obliczeń, a pomieszałoby przestrzenie nazw.
+- **Konsekwencje:** nowy `double` poza tymi miejscami czerwieni test. Trzeba wtedy przenieść kod do `Numeric` albo dopisać tu powód (i do listy w teście).
