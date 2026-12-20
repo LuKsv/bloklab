@@ -308,7 +308,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 
 ## H. Testy i stabilność
 
-- [ ] **NAP-068** Testy WinForms bez wyścigu w `KeysConverter` — M14
+- [x] **NAP-068** Testy WinForms bez wyścigu w `KeysConverter` — M14
   Zrób: pełny przebieg testów WinForms losowo pada na „An item with the same key has already been added” w `KeysConverter.AddLocalizedKeyNames` (WinForms buduje słownik nazw klawiszy przy pierwszym napisie skrótu w menu; testy w równoległych klasach robią to naraz). Rozgrzej `KeysConverter` raz na starcie zestawu testów (moduł inicjalizujący) albo wyłącz równoległość dla klas tworzących menu; sprawdź `ShadowPainter.Cache` (statyczny `Dictionary` bez blokady) pod kątem tego samego.
   Gotowe, gdy: 5 pełnych przebiegów testów WinForms z rzędu bez tego błędu.
 
