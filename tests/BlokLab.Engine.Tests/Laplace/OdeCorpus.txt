@@ -1,0 +1,159 @@
+# Równania z przeglądu programu (NAP-072): każdy wiersz to rodzaj, równanie i po „ => ” oczekiwanie.
+# ok:  rozwiązane; wynik sprawdzany podstawieniem do równania i warunków (symbolicznie, a liczbowo dla podanych wartości parametrów
+#      i nowych symboli albo dla skoków i impulsów przesuniętych w czasie).
+# no:  nieobsługiwane (poza zakresem programu); po „ => ” fragment polskiego komunikatu.
+# err: błędnie wpisane; po „ => ” fragment polskiego komunikatu.
+# no?: nieobsługiwane z niewłaściwym komunikatem (zapisane jako osobny krok planu); sprawdzane jest tylko, że program odmawia po polsku.
+
+ok: x' + 2x = 0, x(0) = 1
+ok: x' - 3x = 0, x(0) = 2
+ok: x' + x = 1, x(0) = 0
+ok: x' + 4x = 8
+ok: 2x' + 6x = 3, x(0) = 1
+ok: x' + x = t
+ok: x' + x = t^2, x(0) = 1
+ok: x' + 2x = e^(-t), x(0) = 0
+ok: x' + 2x = e^(-2t)
+ok: x' + x = sin t, x(0) = 0
+ok: x' + x = cos 2t
+ok: x' + 3x = sin(2t) + cos(2t)
+ok: x' = 4, x(0) = 1
+ok: x' = t, x(0) = 0
+ok: x' = e^(-t)
+ok: ½(z' + z) = e^(-t), z(0+) = 2
+ok: 3x' + e^(-t) + x = 4
+ok: x' + x = 1(t)
+ok: x' + 2x = 5·1(t), x(0) = 1
+ok: y' + 5y = 10, y(0) = -1
+ok: i' + 2i = 0, i(0) = 3
+ok: L i' + R i = E
+ok: R C u' + u = E, u(0) = 0
+ok: x'' + 4x' + 13x = 0, x(0) = 1, x'(0) = 0
+ok: x'' + 3x' + 2x = 0, x(0) = 1, x'(0) = 0
+ok: x'' + 2x' + x = 0, x(0) = 1, x'(0) = 1
+ok: x'' + 4x = 0, x(0) = 1, x'(0) = 0
+ok: x'' + 9x = 0, x(0) = 0, x'(0) = 3
+ok: x'' - x = 0, x(0) = 1, x'(0) = 0
+ok: x'' - 4x = 0, x(0) = 0, x'(0) = 2
+ok: x'' + x' = 0, x(0) = 1, x'(0) = 1
+ok: x'' = 2, x(0) = 0, x'(0) = 0
+ok: x'' = t, x(0) = 1, x'(0) = 0
+ok: x'' + 3x' + 2x = 1, x(0) = 0, x'(0) = 0
+ok: x'' + 3x' + 2x = e^(-3t), x(0) = 0, x'(0) = 0
+ok: x'' + 3x' + 2x = e^(-t), x(0) = 0, x'(0) = 0
+ok: x'' + 2x' + x = e^(-t), x(0) = 0, x'(0) = 0
+ok: x'' + 4x = sin t, x(0) = 0, x'(0) = 0
+ok: x'' + 4x = sin 2t, x(0) = 0, x'(0) = 0
+ok: x'' + x = cos t, x(0) = 0, x'(0) = 0
+ok: x'' + 2x' + 5x = 0, x(0) = 1, x'(0) = 0
+ok: x'' + 2x' + 5x = 10, x(0) = 0, x'(0) = 0
+ok: x'' + 6x' + 9x = 9, x(0) = 0, x'(0) = 0
+ok: x'' + 5x' + 6x = t, x(0) = 0, x'(0) = 0
+ok: x'' + 5x' + 6x = 6·1(t), x(0) = 1, x'(0) = 0
+ok: x'' + x = t, x(0) = 0, x'(0) = 0
+ok: x'' + x = e^(-t), x(0) = 1, x'(0) = 0
+ok: x'' + 4x' + 4x = t e^(-2t), x(0) = 0, x'(0) = 0
+ok: x'' + 2x' + 2x = sin t, x(0) = 0, x'(0) = 0
+ok: x'' + 2x' + 2x = e^(-t) cos t, x(0) = 0, x'(0) = 0
+ok: x'' - 2x' + x = 0, x(0) = 0, x'(0) = 1
+ok: x'' - 3x' + 2x = 2, x(0) = 0, x'(0) = 0
+ok: y'' + 7y' + 12y = 0, y(0) = 1, y'(0) = -2
+ok: y'' + y' - 2y = 0, y(0) = 3, y'(0) = 0
+ok: y'' + 4y' + 5y = 5, y(0) = 0, y'(0) = 0
+ok: 2x'' + 8x' + 8x = 4, x(0) = 0, x'(0) = 0
+ok: x'' + 0.5x' + x = 0, x(0) = 1, x'(0) = 0
+ok: x'' + 4x = 1(t), x(0) = 0, x'(0) = 0
+ok: x'' + x = sinh t, x(0) = 0, x'(0) = 0
+ok: x'' - x = cosh t, x(0) = 0, x'(0) = 0
+ok: x'' + 4x = t sin t, x(0) = 0, x'(0) = 0
+ok: x'' + x = sin t cos t, x(0) = 0, x'(0) = 0
+err: x'' + 4x = sin^2 t, x(0) = 0, x'(0) = 0 => Argument funkcji wpisz w nawiasie
+ok: x'' + x = 2cos t, x(0) = 1, x'(0) = 0
+ok: m x'' + k x = 0, x(0) = A, x'(0) = 0 => m=2 k=8 A=3 ω=2
+ok: x'' + ω^2 x = 0, x(0) = 1, x'(0) = 0
+ok: x'' + 2ζωx' + ω^2 x = 0, x(0) = 1, x'(0) = 0 => ζ=0.5 ω=2 ω_d=1.7320508075688772
+ok: x'' + a x = 0, x(0) = 1, x'(0) = 0 => a=9 ω=3
+ok: x' + a x = 0, x(0) = 1
+ok: x' + a x = b
+ok: T x' + x = k, x(0) = 0
+ok: x''' + x = 0, x(0) = 1, x'(0) = 0, x''(0) = 0
+ok: x''' + 6x'' + 11x' + 6x = 0, x(0) = 1, x'(0) = 0, x''(0) = 0
+ok: x''' + 3x'' + 3x' + x = 1, x(0) = 0, x'(0) = 0, x''(0) = 0
+ok: x''' - x' = 0, x(0) = 1, x'(0) = 1, x''(0) = 1
+ok: x''' = 6, x(0) = 0, x'(0) = 0, x''(0) = 0
+ok: x''' + x'' = t, x(0) = 0, x'(0) = 0, x''(0) = 0
+ok: x'''' - x = 0, x(0) = 1, x'(0) = 0, x''(0) = 0, x'''(0) = 0
+ok: x'''' + 2x'' + x = 0, x(0) = 0, x'(0) = 1, x''(0) = 0, x'''(0) = 0
+ok: x'''' + 4x = 0, x(0) = 1, x'(0) = 0, x''(0) = 0, x'''(0) = 0
+ok: d2y/dt2 + 2dy/dt + y = sin 2t
+ok: dx/dt + 3x = 6, x(0) = 0
+ok: d2x/dt2 + 4x = 0, x(0) = 2, x'(0) = 0
+err: x(t)'' + x(t) = 0, x(0) = 1, x'(0) = 0 => Zapisz pochodną jako x'(t) albo x'
+ok: x'' + 3x' + 2x = δ(t), x(0) = 0, x'(0) = 0
+ok: x' + x = δ(t), x(0) = 0
+ok: x' + x = 1(t - 1), x(0) = 0
+ok: x' + 2x = 1(t) - 1(t - 2), x(0) = 0
+no: x'' + x = 1(t - π), x(0) = 0, x'(0) = 0 => Liczba π nie jest wymierna
+no: x' + x = e^t^2 => Wykładnik e musi mieć postać a·t
+no: x'' + 4x = 0, x(1) = 0 => Program rozwiązuje zagadnienie początkowe
+no: x' + x^2 = 0, x(0) = 1 => Niewiadoma nie może być w potędze
+no: x' + t x = 0, x(0) = 1 => Niewiadomą można mnożyć tylko przez stałą
+no: x' x + x = 0 => Niewiadomą można mnożyć tylko przez stałą
+err: x' + sin x = 0 => Argument funkcji wpisz w nawiasie
+no: x' + x = ln t => Funkcji „ln” nie ma w tablicy transformat
+no: x' + x = 1/t => Dzielić można tylko przez stałą (liczbę albo parametr)
+no: x' + x = tan t => Funkcji „tan” nie ma w tablicy transformat
+err: x' + x = √t => Nieoczekiwany znak „√”
+err: x' + |x| = 0 => Nieoczekiwany znak „|”
+no: x'' + x' x = 0 => Niewiadomą można mnożyć tylko przez stałą
+err: x' + x = 0, x(0) = 1, x(0) = 2 => Ten warunek początkowy jest wpisany dwa razy
+err: x' + x = 0, x'(0) = 1 => Równanie jest rzędu 1
+err: x(0) = 1 => Brakuje równania
+err: x' + = 2 => Po lewej stronie „=” czegoś brakuje
+err: x' + 2x =  => Po znaku „=” brakuje prawej strony
+err: x' + 2x = (1 => Brakuje nawiasu zamykającego „)”
+err: x' + 2x = 1) => Nawias zamykający „)” nie ma pary
+err: = x => Po lewej stronie „=” czegoś brakuje
+err: x' + 2x = 0, x(0) = => Brakuje wartości
+err: x'' + x = 0, x(0) = 1, x'(0) = 0, x''(0) = 0 => Równanie jest rzędu 2
+no: x'''''''''' + x = 0 => Program rozwiązuje równania do rzędu 8
+ok: x' + 2y = 0
+err: x' + 2x == 1 => Wpisz jeden znak „=”
+ok: x' + 2x = 1 ++ 2
+err: x'' + 4x = sin, x(0) = 0 => Argument funkcji wpisz w nawiasie
+err: x'' + 4x = e^, x(0) = 0 => Argument funkcji wpisz w nawiasie
+no: x' + x = 2^t => Wykładnik potęgi musi być liczbą całkowitą do 20
+no?: x' + x = t^(1/2) => NAP-082
+no: x' + x = e^(t^2) => Wykładnik e musi mieć postać a·t
+ok: x' + 2x = sin(t)^3
+err: 2 = 3 => W równaniu nie ma niewiadomej funkcji
+ok: x'' + x = 0, x(0) = abc
+ok: x' + x = 0; x(0) = 1
+ok: x' + x = 0
+err: x(0) = 1 => Brakuje równania
+ok: x' + x = 3e^(-2t), x(0) = 1
+ok: x' - x = t e^t, x(0) = 0
+ok: x'' + 9x = cos 3t, x(0) = 0, x'(0) = 0
+ok: x'' + 16x = 8 sin 4t, x(0) = 0, x'(0) = 0
+ok: x'' + 2x' + 10x = 0, x(0) = 1, x'(0) = -1
+ok: x'' + 2x' + 10x = 10, x(0) = 0, x'(0) = 0
+ok: x'' + 8x' + 16x = 0, x(0) = 2, x'(0) = 0
+ok: x'' + x' - 6x = e^(2t), x(0) = 0, x'(0) = 0
+ok: x'' - 5x' + 6x = e^(3t), x(0) = 0, x'(0) = 0
+ok: x'' + 4x' + 3x = t^2, x(0) = 0, x'(0) = 0
+ok: x'' + x = t^2, x(0) = 0, x'(0) = 0
+ok: x'' + 2x = 4, x(0) = 0, x'(0) = 0
+ok: x'' + 3x = 0, x(0) = 1, x'(0) = 0
+ok: x'' + 2x' - x = 0, x(0) = 1, x'(0) = 0
+ok: 3x'' + 2x' + x = 0, x(0) = 1, x'(0) = 0
+ok: x' + 1/2 x = 1, x(0) = 0
+ok: 1/3 x' + x = 2, x(0) = 0
+ok: x' + 2(x - 1) = 0, x(0) = 0
+ok: 2(x' + x) = 4, x(0) = 0
+ok: x' + x = 2e^(-t) + 3, x(0) = 0
+ok: x'' + 4x = 4cos 2t + 1, x(0) = 0, x'(0) = 0
+ok: x' + 3x = cosh 2t, x(0) = 0
+ok: x' + x = sinh t, x(0) = 0
+ok: q'' + 4q = 0, q(0) = 1, q'(0) = 0
+ok: u' + 10u = 10, u(0) = 0
+ok: w'' + w = 0, w(0) = 0, w'(0) = 1

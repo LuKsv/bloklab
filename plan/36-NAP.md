@@ -324,7 +324,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: test własności ze stałym ziarnem: losowe równania (pochodne, ułamki, potęgi, funkcje, parametry) → wpisywanie znak po znaku w `EquationDocument` → `ToText` → parser daje to samo drzewo co tekst bezpośrednio; przy błędzie wypisuje ziarno i najmniejszy przypadek.
   Gotowe, gdy: 2000 przypadków zielonych; znalezione rozbieżności naprawione albo zapisane jako nowe kroki.
 
-- [ ] **NAP-072** Test zbiorczy równań z przeglądu — M14
+- [x] **NAP-072** Test zbiorczy równań z przeglądu — M14
   Zrób: plik testowy z ~150 równaniami z tego przeglądu (poprawne, nieobsługiwane, błędne) i oczekiwanym wynikiem albo komunikatem; nowa obsługa (NAP-008…012) przesuwa przypadki z „nieobsługiwane” do „rozwiązane”.
   Gotowe, gdy: test zielony; każdy rozwiązany przypadek sprawdzony podstawieniem.
 
@@ -345,3 +345,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 - [ ] **NAP-076** Przegląd z użytkownikiem po naprawach (wymaga użytkownika) — M14 — po: NAP-018, NAP-032, NAP-047, NAP-049
   Zrób: krótka lista do sprawdzenia w Visual Studio (F5): pisanie równań z ułamkami i wykładnikami, warunki, okno schematów z przykładami 07, 11, 25, 26, 31; zebrane uwagi trafiają jako nowe kroki NAP.
   Gotowe, gdy: użytkownik przeszedł listę; uwagi zapisane w planie.
+
+- [ ] **NAP-082** Ułamek w wykładniku potęgi t: zły komunikat o nawiasie — M14 — po: NAP-072
+  Zrób: `x' + x = t^(1/2)` daje „Brakuje nawiasu zamykającego „)””, choć nawiasy są sparowane (znalezione w teście zbiorczym NAP-072, wiersz `no?`). Komunikat ma mówić, że wykładnik potęgi musi być liczbą całkowitą do 20 (jak dla `2^t`), z miejscem błędu na wykładniku.
+  Gotowe, gdy: test (komunikat jak wyżej); wiersz w `OdeCorpus.txt` zmieniony z `no?` na `no` z tym komunikatem.
