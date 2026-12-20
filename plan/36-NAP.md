@@ -338,7 +338,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: docs/OOP.md, docs/ARCHITECTURE.md, docs/GLOSSARY.md i docs/TESTING.md nie wspominają działu Laplace’a, `EquationDocument` (Editing) ani `EquationEditor` (własna kontrolka rysowana w `OnPaint`, model drzewa węzłów: dziedziczenie `EquationNode` → symbol/ułamek/potęga). Dopisz je (dobry przykład programowania obiektowego na zajęcia).
   Gotowe, gdy: każdy z 4 dokumentów ma sekcję z odnośnikami do plików; nazwy zgodne ze słownikiem.
 
-- [ ] **NAP-075** docs/UX.md: okno Laplace’a — M14
+- [x] **NAP-075** docs/UX.md: okno Laplace’a — M14
   Zrób: docs/UX.md nie opisuje obecnego okna Laplace’a (przybornik, edytor wzorów, warunki, menu Przykłady, skróty). Dopisz sekcję jako źródło prawdy dla kolejnych kroków LDZ.
   Gotowe, gdy: sekcja w UX.md zgodna z oknem (test UiText sprawdza, że wymienione napisy istnieją w `Ui.cs`).
 

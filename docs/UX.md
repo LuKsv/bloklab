@@ -254,3 +254,40 @@ Zasady:
 - Kolory pochodzą wyłącznie z `ThemePalette` (jasny, ciemny, wysoki kontrast); nowe kontrolki z własnym rysowaniem implementują `IThemed`.
 - Każda kontrolka ma nazwę dla czytnika ekranu i działa z klawiatury; napisy tylko w `Ui.cs`.
 - Wygląd chronią migawki okien (`WindowSnapshotTests`, wzorce w `Approved/`) i pomiar czasu rysowania.
+
+## 12. Okno działu Laplace’a
+
+Źródło prawdy dla kroków LDZ. Napisy w cudzysłowach to dokładne teksty z pliku Ui.cs (nazwa stałej w nawiasie); test `LaplaceUxSectionTests` sprawdza, że każda wymieniona stała istnieje i ma tu podany tekst.
+
+- Tytuł okna: „Transformata Laplace’a · BlokLab” (`Ui.LaplaceWindowTitle`).
+- Menu: Plik · Edycja · „Zadanie” (`Ui.LaplaceMenuTask`: „Rozwiąż” (`Ui.LaplaceSolve`), „Wyczyść zadanie” (`Ui.LaplaceMenuClear`)) · „Przykłady” (`Ui.LaplaceMenuExamples`) · Pomoc („Skróty klawiszowe” (`Ui.LaplaceMenuShortcuts`), Zgłoś problem…, „O dziale” (`Ui.LaplaceMenuAbout`)). W menu Plik jest „Kopiuj wynik” (`Ui.LaplaceMenuCopyResult`), który kopiuje wynik jako tekst.
+- Menu Przykłady ma sześć równań z zajęć i, za kreską, trzy zadania z fizyki: `Ui.LaplaceExample3`, `Ui.LaplaceExample4`, `Ui.LaplaceExample5`, `Ui.LaplaceExample6`, `Ui.LaplaceExampleForced`, `Ui.LaplaceExampleThird` | `Ui.LaplaceExampleRl`, `Ui.LaplaceExampleOscillator`, `Ui.LaplaceExampleInertia`. Wybranie przykładu wpisuje równanie i warunki, nie rozwiązuje.
+
+### Układ (od góry)
+
+1. „Równanie różniczkowe” (`Ui.LaplaceEquationLabel`).
+2. „Przybornik” (`Ui.LaplaceToolboxLabel`): przyciski wstawiające do edytora w miejscu kursora: „a/b” (`Ui.LaplaceToolFraction`), „xⁿ” (`Ui.LaplaceToolPower`), „eˣ” (`Ui.LaplaceToolExp`), „sin” (`Ui.LaplaceToolSin`), „cos” (`Ui.LaplaceToolCos`), „sinh” (`Ui.LaplaceToolSinh`), „cosh” (`Ui.LaplaceToolCosh`), „( )” (`Ui.LaplaceToolParentheses`), „1(t)” (`Ui.LaplaceToolStep`), „x′” (`Ui.LaplaceToolFirst`), „x″” (`Ui.LaplaceToolSecond`), „x‴” (`Ui.LaplaceToolThird`), „x(t)” (`Ui.LaplaceToolFunction`), „ω” (`Ui.LaplaceToolOmega`), „α” (`Ui.LaplaceToolAlpha`), „τ” (`Ui.LaplaceToolTau`), „α β …” (`Ui.LaplaceToolGreekMore`, menu pozostałych liter greckich). Każdy przycisk ma podpowiedź (`…Hint`).
+3. Edytor wzorów (`EquationEditor`): ułamki z kreską, wykładniki u góry, nawiasy zamykane same. Pusty edytor pokazuje „np. x'' + 4x' + 13x = 0   albo   L i' + R i = E” (`Ui.LaplaceEquationPlaceholder`); pod nim jedna linia składni (`Ui.LaplaceSyntaxHint`).
+4. „Podgląd (tak program rozumie równanie)” (`Ui.LaplacePreviewLabel`): równanie w zapisie matematycznym, pod nim linia „Niewiadoma: … Parametry (stałe): …” i opis błędu, jeśli równanie jest niepoprawne.
+5. „Warunki początkowe” (`Ui.LaplaceConditionsLabel`): tyle pól, ile wynosi rząd równania, każde z podpisem „{0}(0⁺) =” (`Ui.LaplaceConditionFormat`). Przed wpisaniem równania zamiast pól jest `Ui.LaplaceConditionsEmpty`. Puste pole oznacza 0.
+6. Przycisk „Rozwiąż (Enter)” (`Ui.LaplaceSolveButton`); gdy nie da się rozwiązać, jest wyłączony, a podpowiedź mówi dlaczego (`Ui.LaplaceSolveWhyEmpty`, `Ui.LaplaceSolveWhyPlace`, `Ui.LaplaceSolveWhyError`).
+7. Po prawej „Rozwiązanie” (`Ui.LaplaceSolutionLabel`): kroki jak na zajęciach (transformaty elementów, X(s), ułamki proste, tablica, sprawdzenie), na dole pasek „Wynik” (`Ui.LaplaceResultBar`) z x(t).
+8. Pasek stanu: „Wpisz równanie i warunki początkowe, potem Enter.” (`Ui.LaplaceStatusReady`) albo podsumowanie rozwiązania (`Ui.LaplaceStatusSolved`).
+
+### Skróty (okno „Skróty klawiszowe”, F1)
+
+| Klawisz | Działanie |
+|---|---|
+| `/` | ułamek z kreską; to, co stoi przed kursorem, idzie do licznika |
+| `^` | wykładnik u góry |
+| `(` | nawias, zamyka się sam |
+| `\nazwa` + spacja | litera grecka, np. `\zeta` → ζ |
+| strzałki, Home, End | kursor; w górę i w dół między licznikiem a mianownikiem |
+| Shift+strzałki, Ctrl+A, dwuklik | zaznaczanie |
+| Ctrl+← →, Ctrl+Backspace, Ctrl+Delete | skok o słowo, usuwanie słowa |
+| Backspace na początku licznika | zaznacza ułamek, drugi raz zapisuje go w jednej linii |
+| Ctrl+X, Ctrl+C, Ctrl+V | wytnij, kopiuj, wklej |
+| Ctrl+Z, Ctrl+Y (Ctrl+Shift+Z) | cofnij, ponów |
+| Tab / Esc | do pól warunków / z powrotem do równania |
+| Shift+kółko myszy | przewijanie długiego równania w bok |
+| Enter, F5 | rozwiąż |
