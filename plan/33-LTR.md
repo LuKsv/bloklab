@@ -11,7 +11,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: przedstaw warianty na zadaniu 6: A) e^(−2t)(cos 3t + ⅔ sin 3t) (jak w większości zbiorów, rekomendacja), B) (√13/3) e^(−2t) sin(3t + φ), φ = arctg(3/2), C) obie, B jako dopisek; oraz dla pierwiastków niewymiernych rzeczywistych: e^(at)(A cosh bt + B sinh bt) czy suma wykładniczych z √. Zapisz D25.
   Gotowe, gdy: decyzja zapisana w docs/DECISIONS.md i docs/MATH.md §12.
 
-- [ ] **LTR-003** Model funkcji czasu `TimeExpr` — M14 — po: LTR-001, LAL-001
+- [x] **LTR-003** Model funkcji czasu `TimeExpr` — M14 — po: LTR-001, LAL-001
   Zrób: rozszerz `TimeTerm`/`TimeFunction`: współczynniki `QuadraticSurd`, kształty: zwykły, sin, cos, sinh, cosh; opóźnienie τ (mnożnik 1(t − τ)); składniki δ(t − τ) i δ′; częstotliwość i wykładnik mogą być z √; postać kanoniczna (łączenie wyrazów podobnych, sortowanie po stabilnym kluczu); `ToMathNode` według D25.
   Gotowe, gdy: testy postaci kanonicznej (łączenie, kolejność, zero) i wyświetlania.
 

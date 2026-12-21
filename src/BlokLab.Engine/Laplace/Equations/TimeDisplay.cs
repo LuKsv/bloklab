@@ -97,41 +97,49 @@ public static class TimeDisplay
     public static MathNode Reciprocal(RationalFunction value) => new MathNode.Fraction(new MathNode.Number(BigRational.One), ParamValue.Node(value));
 
     /// <summary><c>e^(pt)</c>: <c>e^(−2t)</c>, <c>e^(−t/3)</c>, <c>e^(−Rt/L)</c>.</summary>
-    public static MathNode Exponential(RationalFunction rate)
+    public static MathNode Exponential(RationalFunction rate) => Exponential(rate, Time);
+
+    /// <summary><c>e^(p·time)</c> for another argument than t, e.g. <c>e^(−2(t − 1))</c>.</summary>
+    public static MathNode Exponential(RationalFunction rate, MathNode time)
     {
         ArgumentNullException.ThrowIfNull(rate);
+        ArgumentNullException.ThrowIfNull(time);
         if (ParamValue.AsNumber(rate) is { } number)
         {
-            return ExactDisplay.Exponential(number, Time);
+            return ExactDisplay.Exponential(number, time);
         }
 
-        MathNode exponent = MultipleOfTime(ParamValue.Abs(rate));
+        MathNode exponent = MultipleOfTime(ParamValue.Abs(rate), time);
         return new MathNode.Power(new MathNode.Symbol("e"), ParamValue.IsNegative(rate) ? MathNode.Negate(exponent) : exponent);
     }
 
     /// <summary><c>sin ωt</c> or <c>cos ωt</c>.</summary>
-    public static MathNode Trigonometric(TimeShape shape, RationalFunction frequency)
+    public static MathNode Trigonometric(TimeShape shape, RationalFunction frequency) =>
+        FunctionOf(shape == TimeShape.Sine ? "sin" : "cos", frequency, Time);
+
+    /// <summary>A function of a multiple of the argument: <c>sin ωt</c>, <c>cosh(2(t − 1))</c>, <c>sinh √2t</c>.</summary>
+    public static MathNode FunctionOf(string name, RationalFunction frequency, MathNode time)
     {
         ArgumentNullException.ThrowIfNull(frequency);
-        string name = shape == TimeShape.Sine ? "sin" : "cos";
+        ArgumentNullException.ThrowIfNull(time);
         if (ParamValue.AsNumber(frequency) is { } number)
         {
-            return ExactDisplay.FunctionOf(name, number, Time);
+            return ExactDisplay.FunctionOf(name, number, time);
         }
 
-        return new MathNode.Function(name, MultipleOfTime(frequency));
+        return new MathNode.Function(name, MultipleOfTime(frequency, time));
     }
 
     // a·t for a ≥ 0 written as on paper: ωt, Rt/L, (a + b)t.
-    private static MathNode MultipleOfTime(RationalFunction factor)
+    private static MathNode MultipleOfTime(RationalFunction factor, MathNode time)
     {
         if (factor.Denominator == Polynomial.One)
         {
-            return ParamValue.Times(factor, Time);
+            return ParamValue.Times(factor, time);
         }
 
         RationalFunction top = RationalFunction.FromPolynomial(factor.Numerator);
-        return new MathNode.Fraction(ParamValue.Times(top, Time), ParamValue.Node(RationalFunction.FromPolynomial(factor.Denominator)));
+        return new MathNode.Fraction(ParamValue.Times(top, time), ParamValue.Node(RationalFunction.FromPolynomial(factor.Denominator)));
     }
 
     private static IEnumerable<MathNode> Shape(ParamTimeTerm term)
