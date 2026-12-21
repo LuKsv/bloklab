@@ -7,7 +7,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: nowy rozdział „Transformata Laplace’a”: definicja (całka od 0⁻), tablica T1…T20 (δ, 1(t), t, tⁿ, e^(at), tⁿe^(at), sin, cos, e^(at)sin, e^(at)cos, sinh, cosh, t·sin, t·cos, opóźnione 1(t−τ)…), własności W1…W12 (liniowość, przesunięcie w s, w czasie, zmiana skali, pochodna oryginału z warunkami, całka, mnożenie przez t, dzielenie przez t, splot, wartość początkowa, wartość końcowa, okresowość), konwencje zapisu (0⁺, 1(t), kolejność składników wyniku, ułamki), strategia wyboru metody rozkładu (LTR-022) i typowe błędy (LRR-021).
   Gotowe, gdy: rozdział zatwierdzony przez użytkownika; test, że numery pozycji w kodzie (LTR-006) odpowiadają tabeli w dokumencie.
 
-- [ ] **LTR-002** Postać wyniku dla biegunów zespolonych (decyzja) — M14 — po: LTR-001
+- [x] **LTR-002** Postać wyniku dla biegunów zespolonych (decyzja) — M14 — po: LTR-001
   Zrób: przedstaw warianty na zadaniu 6: A) e^(−2t)(cos 3t + ⅔ sin 3t) (jak w większości zbiorów, rekomendacja), B) (√13/3) e^(−2t) sin(3t + φ), φ = arctg(3/2), C) obie, B jako dopisek; oraz dla pierwiastków niewymiernych rzeczywistych: e^(at)(A cosh bt + B sinh bt) czy suma wykładniczych z √. Zapisz D25.
   Gotowe, gdy: decyzja zapisana w docs/DECISIONS.md i docs/MATH.md §12.
 

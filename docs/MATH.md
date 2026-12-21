@@ -261,7 +261,8 @@ Druga ścieżka (dla równań różniczkowych i sprawdzenia metodą niezależną
 - **Kolejność składników** wyniku z residuów: bieguny w kolejności czynników mianownika, tak jak są zapisane w zadaniu (zadanie 1: s², potem 3s + 1; zadanie 2: s + 2, potem (s − 3)²); dla mianownika podanego jako wielomian rozwinięty: bieguny rzeczywiste malejąco, potem zespolone. W obrębie jednego bieguna: potęgi t malejąco (te·e^(3t) przed e^(3t)).
 - **Postać zwinięta** (po rozwiniętej): wspólny czynnik e^(at) wyłączony, stałe wymierne wyciągnięte przed nawias: `2e^(−t)(t + 1)`, `(2/25)[e^(−2t) + e^(3t)(5t − 1)]`.
 - Wynik końcowy w ramce, przy t ≥ 0 (czynnik 1(t) opcjonalny).
-- Bieguny zespolone: `e^(σt)(cos ωt + k·sin ωt)` (wersja do zatwierdzenia w LTR-002); ω i σ dokładne (LAL-003).
+- Bieguny zespolone: `e^(σt)(A cos ωt + B sin ωt)`, np. e^(−2t)(cos 3t + ⅔ sin 3t), bez postaci z amplitudą i fazą (D28); ω i σ dokładne (LAL-003).
+- Bieguny rzeczywiste niewymierne a ± b√d: suma wykładniczych z √, np. A e^((−1+√2)t) + B e^((−1−√2)t), a nie cosh i sinh (D28, D26).
 - Liczby niewymierne w postaci szkolnej (√2/2, nie 1/√2; LAL-009).
 
 ### 12.8 Strategia wyboru metody (LTR-022)

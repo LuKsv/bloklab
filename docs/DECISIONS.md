@@ -137,3 +137,8 @@ Same przewody nie mogą leżeć na sobie (D20), ale ich krzyżowanie też utrudn
   - `ViewportTransform`: przeliczenie siatki schematu na piksele ekranu.
 - **Dlaczego:** zasada AGENTS.md §4 mówiła „bez `double` poza Numeric”, a w kodzie były uzasadnione wyjątki bez zapisu. Przenoszenie wykresów i geometrii strony do `Numeric` nie zmieniłoby obliczeń, a pomieszałoby przestrzenie nazw.
 - **Konsekwencje:** nowy `double` poza tymi miejscami czerwieni test. Trzeba wtedy przenieść kod do `Numeric` albo dopisać tu powód (i do listy w teście).
+
+## D28 (2026-12-21) Postać wyniku dla biegunów zespolonych i niewymiernych (LTR-002)
+- **Wybór:** para biegunów zespolonych σ ± jω daje `e^(σt)(A cos ωt + B sin ωt)` (wariant A), np. zadanie 6: y(t) = e^(−2t)(cos 3t + ⅔ sin 3t). Bez postaci z amplitudą i fazą, ani w wyniku, ani w dopisku. Pierwiastki rzeczywiste niewymierne a ± b√d dają sumę wykładniczych z √ (jak z residuów, D26), np. A e^((−1+√2)t) + B e^((−1−√2)t), a nie e^(at)(A cosh bt + B sinh bt).
+- **Dlaczego:** decyzja użytkownika. Postać A jest w większości zbiorów zadań i jest dokładna (faza wymagałaby arctg); suma wykładniczych wynika wprost z residuów, bez dodatkowego przeliczenia.
+- **Konsekwencje:** docs/MATH.md §12.7 opisuje te postacie; `ToMathNode` funkcji czasu (LTR-003) i kroki dopełnienia do kwadratu (LTR-014) je stosują. Obecny dział Laplace’a już tak pisze wyniki.
