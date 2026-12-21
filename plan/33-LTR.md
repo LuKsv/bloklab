@@ -23,7 +23,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: wartość dokładna w t = 0⁺ i granica t → ∞ (gdy istnieje), wartość numeryczna w dowolnym t (double, tylko w `Numeric`) i próbkowanie do wykresu.
   Gotowe, gdy: testy (f(0⁺) zadania 1 = 0, granica dla zanikających, brak granicy dla oscylacji nietłumionych).
 
-- [ ] **LTR-006** Transformata prosta z tablicy — M14 — po: LTR-003
+- [x] **LTR-006** Transformata prosta z tablicy — M14 — po: LTR-003
   Zrób: każdy składnik dopasowany do pozycji T1…T20 (z numerem i parametrami: „T9: a = −2, ω = 3”), suma przez liniowość (W1); krok: wzór ogólny pozycji → podstawienie → wynik.
   Gotowe, gdy: testy każdej pozycji tablicy (transformata zgodna ze wzorem w dokumencie) i odwołań.
 
