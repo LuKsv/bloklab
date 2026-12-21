@@ -95,6 +95,59 @@ public sealed class TimeExpr : IEquatable<TimeExpr>
         return Of(Terms.Select(term => term.WithCoefficient(term.Coefficient * factor)));
     }
 
+    /// <summary>True when the function is a constant c (no t, no delay, no impulse); <paramref name="value"/> is c.</summary>
+    public bool IsConstant(out RationalFunction value)
+    {
+        value = RationalFunction.Zero;
+        if (IsZero)
+        {
+            return true;
+        }
+
+        if (Terms is [TimeWave { Power: 0, Shape: WaveShape.Plain, Delay.IsZero: true } wave] && wave.Rate.IsZero)
+        {
+            value = wave.Coefficient;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The product when it is again in the table: a constant times anything, and products of entries without delays
+    /// (<c>t·e^(−t)</c>, <c>t·sinh 2t</c>; two sines or cosines by the product-to-sum formulas, hyperbolic functions as
+    /// exponentials). Otherwise null (a delayed step or an impulse times a function of t: written differently in LTR-008).
+    /// </summary>
+    public TimeExpr? TryMultiply(TimeExpr other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        if (IsConstant(out RationalFunction left))
+        {
+            return other.Times(left);
+        }
+
+        if (other.IsConstant(out RationalFunction right))
+        {
+            return Times(right);
+        }
+
+        var product = new List<TimeExprTerm>();
+        foreach (TimeExprTerm a in Terms)
+        {
+            foreach (TimeExprTerm b in other.Terms)
+            {
+                if (a is not TimeWave x || b is not TimeWave y || !x.Delay.IsZero || !y.Delay.IsZero)
+                {
+                    return null;
+                }
+
+                product.AddRange(Multiply(x, y));
+            }
+        }
+
+        return Of(product);
+    }
+
     /// <summary>
     /// The function as written by hand: terms in the canonical order, a cosine and a sine with the same e^(σt) and ω written
     /// together as <c>e^(σt)(A cos ωt + B sin ωt)</c> with A taken out (D28), e.g. <c>e^(−2t)(cos 3t + ⅔ sin 3t)</c>.
@@ -134,6 +187,45 @@ public sealed class TimeExpr : IEquatable<TimeExpr>
 
     /// <inheritdoc/>
     public override string ToString() => TextFormatter.Format(ToMathNode());
+
+    // Two entries without delays: at most one shape directly, two sines or cosines by product-to-sum, hyperbolic as exponentials.
+    private static IEnumerable<TimeExprTerm> Multiply(TimeWave x, TimeWave y)
+    {
+        if (x.Shape == WaveShape.Plain || y.Shape == WaveShape.Plain)
+        {
+            (TimeWave plain, TimeWave other) = x.Shape == WaveShape.Plain ? (x, y) : (y, x);
+            return [new TimeWave(x.Coefficient * y.Coefficient, plain.Power + other.Power, plain.Rate + other.Rate, other.Shape, other.Frequency)];
+        }
+
+        if (IsHyperbolic(x) || IsHyperbolic(y))
+        {
+            return Exponentials(x).SelectMany(a => Exponentials(y).SelectMany(b => Multiply(a, b)));
+        }
+
+        return TimeCalculus.Product(ToTableTerm(x), ToTableTerm(y)).Select(TimeWave.From);
+    }
+
+    private static bool IsHyperbolic(TimeWave wave) => wave.Shape is WaveShape.HyperbolicSine or WaveShape.HyperbolicCosine;
+
+    // cosh bt = ½(e^(bt) + e^(−bt)), sinh bt = ½(e^(bt) − e^(−bt)); other entries unchanged.
+    private static TimeWave[] Exponentials(TimeWave wave)
+    {
+        if (!IsHyperbolic(wave))
+        {
+            return [wave];
+        }
+
+        RationalFunction half = wave.Coefficient * ParamValue.Of(new BigRational(1, 2));
+        RationalFunction second = wave.Shape == WaveShape.HyperbolicSine ? -half : half;
+        return
+        [
+            new TimeWave(half, wave.Power, wave.Rate + wave.Frequency),
+            new TimeWave(second, wave.Power, wave.Rate - wave.Frequency),
+        ];
+    }
+
+    private static ParamTimeTerm ToTableTerm(TimeWave wave) =>
+        new(wave.Coefficient, wave.Power, wave.Rate, wave.Shape == WaveShape.Sine ? TimeShape.Sine : TimeShape.Cosine, wave.Frequency);
 
     // sin(−ωt) = −sin ωt, cos(−ωt) = cos ωt (and so for sinh, cosh): a numeric frequency is kept positive.
     private static TimeExprTerm Normalized(TimeExprTerm term)

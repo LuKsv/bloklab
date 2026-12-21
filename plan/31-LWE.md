@@ -11,7 +11,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: `TaskTokenizer`: liczby (całkowite, ułamki `1/2` jako dzielenie, dziesiętne z kropką i przecinkiem), zmienne `t`, `s`, nazwy funkcji niewiadomych (jedna litera, opcjonalnie z indeksem `x1`, `i_L`), funkcje (`e`, `exp`, `sin`, `cos`, `sinh`, `cosh`, `sqrt`), `1(t)`, `u(t)`, `δ(t)`/`delta(t)`, primy (`'`, `′`, `″`), `d/dt`, `dx/dt`, `d2x/dt2`, `d^2x/dt^2`, `0+`, `0⁺`, `0-`, potęgi `^`, `²`, `³`, nawiasy, `=`, `,`, `;`, nowa linia; każdy token z pozycją.
   Gotowe, gdy: testy każdego rodzaju tokenu i wszystkich zapisów z PDF użytkownika (pozycje w znakach).
 
-- [ ] **LWE-003** Wyrażenia funkcji czasu → `TimeExpr` — M14 — po: LWE-002, LTR-003
+- [x] **LWE-003** Wyrażenia funkcji czasu → `TimeExpr` — M14 — po: LWE-002, LTR-003
   Zrób: parser z pierwszeństwem działań i mnożeniem domyślnym (`2t`, `3te^(-2t)`, `t^2 e^(-t)`, `sin(3t)`, `e^(-2t)cos3t` — argument funkcji bez nawiasu do końca członu), `e^-t` jako `e^(-t)`; wynik w modelu `TimeExpr` z LTR-003; funkcje spoza modelu (np. `ln t`, `1/t`) dają komunikat „ta funkcja nie ma transformaty w tablicy”.
   Gotowe, gdy: testy (30 wyrażeń z oczekiwanym modelem, w tym niejednoznaczne: `e^-2t`, `sin 3t`, `2/3t`).
 
