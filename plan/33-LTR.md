@@ -19,7 +19,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: symboliczna pochodna i całka od 0 do t dla każdego kształtu (t^n e^(at) sin ωt itd.) w postaci kanonicznej, z uwzględnieniem skoku w t = τ (pochodna 1(t − τ) daje δ); potrzebne do sprawdzania równań (LRR-008).
   Gotowe, gdy: testy (pochodna całki = funkcja, pochodne z tablicy, porównanie numeryczne w 20 punktach).
 
-- [ ] **LTR-005** Wartości funkcji czasu — M14 — po: LTR-003
+- [x] **LTR-005** Wartości funkcji czasu — M14 — po: LTR-003
   Zrób: wartość dokładna w t = 0⁺ i granica t → ∞ (gdy istnieje), wartość numeryczna w dowolnym t (double, tylko w `Numeric`) i próbkowanie do wykresu.
   Gotowe, gdy: testy (f(0⁺) zadania 1 = 0, granica dla zanikających, brak granicy dla oscylacji nietłumionych).
 
