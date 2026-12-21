@@ -34,6 +34,12 @@ public abstract record TimeExprTerm
     /// <summary>The term without its sign (the magnitude of the coefficient is shown when it is not 1).</summary>
     public abstract MathNode Magnitude();
 
+    /// <summary>The derivative of the term (a jump at τ &gt; 0 gives an impulse there), as terms to be combined.</summary>
+    public abstract IEnumerable<TimeExprTerm> Differentiate();
+
+    /// <summary>The integral of the term from 0 to t, as terms to be combined.</summary>
+    public abstract IEnumerable<TimeExprTerm> Integrate();
+
     /// <summary>Where the term stands in the canonical order (impulses first, then the waves).</summary>
     internal abstract int KindOrder { get; }
 

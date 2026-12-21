@@ -59,6 +59,119 @@ public sealed record TimeWave : TimeExprTerm
     /// <inheritdoc/>
     public override TimeExprTerm WithCoefficient(RationalFunction coefficient) => new TimeWave(coefficient, Power, Rate, Shape, Frequency, Delay);
 
+    /// <summary>
+    /// d/dt of c·tⁿe^(at)f(ωt): n·c·tⁿ⁻¹e^(at)f + a·c·tⁿe^(at)f + ω·c·tⁿe^(at)f′ with sin′ = cos, cos′ = −sin, sinh′ = cosh,
+    /// cosh′ = sinh. With a delay τ &gt; 0 the value g(0) jumps in at τ: + g(0)·δ(t − τ).
+    /// </summary>
+    public override IEnumerable<TimeExprTerm> Differentiate()
+    {
+        var terms = new List<TimeExprTerm>();
+        if (Power > 0)
+        {
+            terms.Add(new TimeWave(Coefficient * ParamValue.Of(Power), Power - 1, Rate, Shape, Frequency, Delay));
+        }
+
+        if (!Rate.IsZero)
+        {
+            terms.Add(new TimeWave(Coefficient * Rate, Power, Rate, Shape, Frequency, Delay));
+        }
+
+        if (Shape != WaveShape.Plain)
+        {
+            (WaveShape shape, RationalFunction sign) = Shape switch
+            {
+                WaveShape.Sine => (WaveShape.Cosine, RationalFunction.One),
+                WaveShape.Cosine => (WaveShape.Sine, -RationalFunction.One),
+                WaveShape.HyperbolicSine => (WaveShape.HyperbolicCosine, RationalFunction.One),
+                _ => (WaveShape.HyperbolicSine, RationalFunction.One),
+            };
+            terms.Add(new TimeWave(sign * Coefficient * Frequency, Power, Rate, shape, Frequency, Delay));
+        }
+
+        if (!Delay.IsZero && ValueAtStart(this) is { IsZero: false } jump)
+        {
+            terms.Add(new TimeImpulse(jump, 0, Delay));
+        }
+
+        return terms;
+    }
+
+    /// <summary>
+    /// ∫₀ᵗ: the antiderivative G minus G(0). For tⁿe^(λt): G = e^(λt)·Σₖ (−1)ᵏ·n!/(n − k)!·tⁿ⁻ᵏ/λᵏ⁺¹ (tⁿ⁺¹/(n + 1) for λ = 0);
+    /// a sine or a cosine as the imaginary or real part with λ = a + jω, a hyperbolic function as two exponentials
+    /// e^((a ± b)t) = e^(at)(cosh bt ± sinh bt). With a delay τ the whole integral starts at τ.
+    /// </summary>
+    public override IEnumerable<TimeExprTerm> Integrate()
+    {
+        TimeWave undelayed = new(Coefficient, Power, Rate, Shape, Frequency);
+        List<TimeWave> antiderivative = [.. undelayed.Antiderivative()];
+        RationalFunction start = antiderivative.Aggregate(RationalFunction.Zero, (sum, term) => sum + ValueAtStart(term));
+        antiderivative.Add(new TimeWave(-start, 0, RationalFunction.Zero));
+        return antiderivative.Select(term => new TimeWave(term.Coefficient, term.Power, term.Rate, term.Shape, term.Frequency, Delay));
+    }
+
+    // g(0) for the term without its delay: the coefficient of a term with t⁰ and cos, cosh or nothing.
+    private static RationalFunction ValueAtStart(TimeWave term) =>
+        term.Power == 0 && term.Shape is WaveShape.Plain or WaveShape.Cosine or WaveShape.HyperbolicCosine ? term.Coefficient : RationalFunction.Zero;
+
+    private IEnumerable<TimeWave> Antiderivative()
+    {
+        switch (Shape)
+        {
+            case WaveShape.Plain:
+                foreach ((int power, ExactPair c) in PowerTimesExponential(new ExactPair(Rate, RationalFunction.Zero)))
+                {
+                    yield return new TimeWave(Coefficient * c.Re, power, Rate);
+                }
+
+                break;
+            case WaveShape.Cosine or WaveShape.Sine:
+                // Re or Im of e^(at)(cos ωt + j sin ωt)(X + jY): X cos − Y sin, or X sin + Y cos.
+                foreach ((int power, ExactPair c) in PowerTimesExponential(new ExactPair(Rate, Frequency)))
+                {
+                    bool cosine = Shape == WaveShape.Cosine;
+                    yield return new TimeWave(Coefficient * c.Re, power, Rate, cosine ? WaveShape.Cosine : WaveShape.Sine, Frequency);
+                    yield return new TimeWave(Coefficient * (cosine ? -c.Im : c.Im), power, Rate, cosine ? WaveShape.Sine : WaveShape.Cosine, Frequency);
+                }
+
+                break;
+            default:
+                RationalFunction half = ParamValue.Of(new BigRational(1, 2));
+                RationalFunction lower = Shape == WaveShape.HyperbolicCosine ? half : -half;
+                foreach ((RationalFunction weight, RationalFunction side) in new[] { (half, RationalFunction.One), (lower, -RationalFunction.One) })
+                {
+                    foreach ((int power, ExactPair c) in PowerTimesExponential(new ExactPair(Rate + (side * Frequency), RationalFunction.Zero)))
+                    {
+                        // P(t)·e^((a ± b)t) = P(t)·e^(at)(cosh bt ± sinh bt).
+                        yield return new TimeWave(Coefficient * weight * c.Re, power, Rate, WaveShape.HyperbolicCosine, Frequency);
+                        yield return new TimeWave(Coefficient * weight * c.Re * side, power, Rate, WaveShape.HyperbolicSine, Frequency);
+                    }
+                }
+
+                break;
+        }
+    }
+
+    // ∫ tⁿe^(λt) dt = e^(λt)·Σ cₖtⁿ⁻ᵏ: the powers with their (complex) coefficients.
+    private IEnumerable<(int Power, ExactPair Coefficient)> PowerTimesExponential(ExactPair lambda)
+    {
+        if (lambda.IsZero)
+        {
+            yield return (Power + 1, new ExactPair(ParamValue.Of(new BigRational(1, Power + 1)), RationalFunction.Zero));
+            yield break;
+        }
+
+        ExactPair inverse = lambda.Inverse();
+        ExactPair power = inverse;
+        BigRational falling = BigRational.One;
+        for (int k = 0; k <= Power; k++)
+        {
+            yield return (Power - k, power.Times(ParamValue.Of(k % 2 == 0 ? falling : -falling)));
+            falling *= Power - k;
+            power = power * inverse;
+        }
+    }
+
     /// <inheritdoc/>
     public override MathNode Magnitude()
     {

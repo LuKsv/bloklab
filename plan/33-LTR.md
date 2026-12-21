@@ -15,7 +15,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: rozszerz `TimeTerm`/`TimeFunction`: współczynniki `QuadraticSurd`, kształty: zwykły, sin, cos, sinh, cosh; opóźnienie τ (mnożnik 1(t − τ)); składniki δ(t − τ) i δ′; częstotliwość i wykładnik mogą być z √; postać kanoniczna (łączenie wyrazów podobnych, sortowanie po stabilnym kluczu); `ToMathNode` według D25.
   Gotowe, gdy: testy postaci kanonicznej (łączenie, kolejność, zero) i wyświetlania.
 
-- [ ] **LTR-004** Pochodna i całka funkcji czasu — M14 — po: LTR-003
+- [x] **LTR-004** Pochodna i całka funkcji czasu — M14 — po: LTR-003
   Zrób: symboliczna pochodna i całka od 0 do t dla każdego kształtu (t^n e^(at) sin ωt itd.) w postaci kanonicznej, z uwzględnieniem skoku w t = τ (pochodna 1(t − τ) daje δ); potrzebne do sprawdzania równań (LRR-008).
   Gotowe, gdy: testy (pochodna całki = funkcja, pochodne z tablicy, porównanie numeryczne w 20 punktach).
 

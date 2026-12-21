@@ -135,7 +135,7 @@ public sealed class TimeExprTests
     {
         Assert.Throws<ArgumentException>(() => new TimeWave(N(1), 0, N(0), WaveShape.Sine));
         Assert.Throws<ArgumentException>(() => new TimeWave(N(1), 0, N(0), WaveShape.Plain, N(2)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new TimeImpulse(N(1), order: 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new TimeImpulse(N(1), order: -1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new TimeImpulse(N(1), delay: new BigRational(-1)));
     }
 }

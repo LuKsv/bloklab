@@ -95,6 +95,25 @@ public sealed class TimeExpr : IEquatable<TimeExpr>
         return Of(Terms.Select(term => term.WithCoefficient(term.Coefficient * factor)));
     }
 
+    /// <summary>The derivative for t ≥ 0 (LTR-004): term by term, a jump of a delayed term at τ &gt; 0 gives c·δ(t − τ).</summary>
+    public TimeExpr Derivative() => Of(Terms.SelectMany(term => term.Differentiate()));
+
+    /// <summary>The derivative of the given order (0: the function itself).</summary>
+    public TimeExpr Derivative(int order)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(order);
+        TimeExpr result = this;
+        for (int i = 0; i < order; i++)
+        {
+            result = result.Derivative();
+        }
+
+        return result;
+    }
+
+    /// <summary>The integral from 0 to t (LTR-004, W6): ∫₀ᵗ f(s) ds, zero at t = 0 unless there is an impulse at 0.</summary>
+    public TimeExpr Integral() => Of(Terms.SelectMany(term => term.Integrate()));
+
     /// <summary>True when the function is a constant c (no t, no delay, no impulse); <paramref name="value"/> is c.</summary>
     public bool IsConstant(out RationalFunction value)
     {
