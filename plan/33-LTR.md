@@ -3,10 +3,9 @@
 Cel: silnik, który liczy transformaty dokładnie i pokazuje tok jak na tablicy: postać funkcji, rozkład mianownika, ułamki proste (residua, wzór z pochodną, porównanie współczynników, dopełnienie do kwadratu), dopasowanie do tablicy z numerem pozycji, wynik z 1(t). Każdy wynik sprawdzony drugą metodą.
 Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md §12 (źródło prawdy dla tej kategorii).
 
-- [!] **LTR-001** docs/MATH.md §12: tablica, własności, konwencje — M14
+- [x] **LTR-001** docs/MATH.md §12: tablica, własności, konwencje — M14
   Zrób: nowy rozdział „Transformata Laplace’a”: definicja (całka od 0⁻), tablica T1…T20 (δ, 1(t), t, tⁿ, e^(at), tⁿe^(at), sin, cos, e^(at)sin, e^(at)cos, sinh, cosh, t·sin, t·cos, opóźnione 1(t−τ)…), własności W1…W12 (liniowość, przesunięcie w s, w czasie, zmiana skali, pochodna oryginału z warunkami, całka, mnożenie przez t, dzielenie przez t, splot, wartość początkowa, wartość końcowa, okresowość), konwencje zapisu (0⁺, 1(t), kolejność składników wyniku, ułamki), strategia wyboru metody rozkładu (LTR-022) i typowe błędy (LRR-021).
   Gotowe, gdy: rozdział zatwierdzony przez użytkownika; test, że numery pozycji w kodzie (LTR-006) odpowiadają tabeli w dokumencie.
-  Blokada: rozdział §12 jest napisany w docs/MATH.md, czeka na zatwierdzenie przez użytkownika (potem zmienić na [x]); test zgodności z kodem w LTR-006
 
 - [ ] **LTR-002** Postać wyniku dla biegunów zespolonych (decyzja) — M14 — po: LTR-001
   Zrób: przedstaw warianty na zadaniu 6: A) e^(−2t)(cos 3t + ⅔ sin 3t) (jak w większości zbiorów, rekomendacja), B) (√13/3) e^(−2t) sin(3t + φ), φ = arctg(3/2), C) obie, B jako dopisek; oraz dla pierwiastków niewymiernych rzeczywistych: e^(at)(A cosh bt + B sinh bt) czy suma wykładniczych z √. Zapisz D25.
