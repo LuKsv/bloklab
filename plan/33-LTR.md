@@ -27,7 +27,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: każdy składnik dopasowany do pozycji T1…T20 (z numerem i parametrami: „T9: a = −2, ω = 3”), suma przez liniowość (W1); krok: wzór ogólny pozycji → podstawienie → wynik.
   Gotowe, gdy: testy każdej pozycji tablicy (transformata zgodna ze wzorem w dokumencie) i odwołań.
 
-- [ ] **LTR-007** Własności transformaty jako reguły kroków — M14 — po: LTR-006
+- [x] **LTR-007** Własności transformaty jako reguły kroków — M14 — po: LTR-006
   Zrób: reguły `ILaplaceRule` (interfejs, polimorfizm): przesunięcie w s (e^(at)·f), mnożenie przez t (−F′(s)), przesunięcie w czasie (opóźnienie), zmiana skali, całka oryginału; każda zwraca krok z wzorem ogólnym, podstawieniem i wynikiem; wybór reguły, gdy składnik nie pasuje wprost do tablicy (np. t²e^(−t)sin t).
   Gotowe, gdy: testy każdej reguły (wynik równy obliczeniu z definicji dla 10 funkcji, porównanie numeryczne całki).
 
