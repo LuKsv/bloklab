@@ -590,6 +590,8 @@ public static class OdeParser
                     return Exponential(token);
                 case TaskTokenKind.Function when token.Name is "sin" or "cos" or "sinh" or "cosh":
                     return Trigonometric(token);
+                case TaskTokenKind.Function when token.Name == "sqrt":
+                    throw new SyntaxException(token.Position, "Pierwiastek √ zwykle nie jest liczbą wymierną, a program liczy dokładnie na ułamkach. Wpisz liczbę wymierną albo oznacz stałą literą (parametrem), np. a.");
                 case TaskTokenKind.Function:
                     throw new SyntaxException(token.Position, $"Funkcji „{token.Text}” nie ma w tablicy transformat. Można użyć: e^(at), sin, cos, sinh, cosh, tⁿ i stałych.");
                 case TaskTokenKind.UnitStep:

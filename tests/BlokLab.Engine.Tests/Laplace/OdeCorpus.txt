@@ -103,6 +103,7 @@ err: x' + sin x = 0 => Argument funkcji wpisz w nawiasie
 no: x' + x = ln t => Funkcji „ln” nie ma w tablicy transformat
 no: x' + x = 1/t => Dzielić można tylko przez stałą (liczbę albo parametr)
 no: x' + x = tan t => Funkcji „tan” nie ma w tablicy transformat
+no: x' + x = sqrt(2) => Pierwiastek √ zwykle nie jest liczbą wymierną
 err: x' + x = √t => Nieoczekiwany znak „√”
 err: x' + |x| = 0 => Nieoczekiwany znak „|”
 no: x'' + x' x = 0 => Niewiadomą można mnożyć tylko przez stałą
