@@ -120,6 +120,19 @@ public static class ResidueInverse
         }
 
         steps.Add(SolutionBlocks.Result(steps.Count + 1, MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), original.ToMathNode())));
+        bool hyperbolicAgrees = true;
+        if (HyperbolicForm.HasIrrationalPair(original))
+        {
+            TimeExpr hyperbolic = HyperbolicForm.Of(original);
+            hyperbolicAgrees = PropertyTransform.TryTransform(hyperbolic, out DelayedImage? hyperbolicImage) && hyperbolicImage.Delay.IsZero
+                && Surds.Reduce(hyperbolicImage.Function - function).IsZero;
+            steps.Add(Step(steps.Count + 1, "Postać z funkcjami hiperbolicznymi", "laplace.residues.hyperbolic",
+                "Bieguny a ± b√d są niewymierne: wynik zostawiamy jako sumę wykładniczych (D28), a równoważnie c₁e^((a+b√d)t) + c₂e^((a−b√d)t) = e^(at)((c₁ + c₂)cosh(b√d·t) + (c₁ − c₂)sinh(b√d·t)).",
+                MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), hyperbolic.ToMathNode())));
+            steps.Add(SolutionBlocks.Check(steps.Count + 1, "postać z cosh i sinh", SolutionBlocks.Transform, hyperbolicAgrees,
+                "Transformata postaci z cosh i sinh (T12, T11, T19, T18) jest równa F(s), więc obie postaci to ta sama funkcja."));
+        }
+
         if (!poles.IsEmpty)
         {
             steps.Add(SolutionBlocks.Notes(steps.Count + 1, Notes(poles)));
@@ -147,7 +160,7 @@ public static class ResidueInverse
                 $"Z wyniku f(0⁺) = {Text(values.AtZero)}; lim sF(s) dla s → ∞ = {Text(values.Initial.Value!)}."));
         }
 
-        if (!transformAgrees || !values.Agrees || steps.Any(step => step.Verdict?.StartsWith("niezgodne", StringComparison.Ordinal) == true))
+        if (!transformAgrees || !hyperbolicAgrees || !values.Agrees || steps.Any(step => step.Verdict?.StartsWith("niezgodne", StringComparison.Ordinal) == true))
         {
             message = "Sprawdzenie wyniku nie przeszło: to błąd programu, wynik nie jest pokazywany.";
             return false;

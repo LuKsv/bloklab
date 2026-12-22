@@ -64,7 +64,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: alternatywny tok: residuum w biegunie σ + jω (`ExactComplex`), para sprzężona, złożenie 2·Re(Ke^(s₁t)) do postaci rzeczywistej; służy jako sprawdzenie LTR-014 i jako wybór użytkownika.
   Gotowe, gdy: testy (wynik identyczny z LTR-014 dla 15 funkcji).
 
-- [ ] **LTR-016** Pierwiastki rzeczywiste niewymierne — M14 — po: LTR-011, LTR-002
+- [x] **LTR-016** Pierwiastki rzeczywiste niewymierne — M14 — po: LTR-011, LTR-002
   Zrób: bieguny −1 ± √2 itp.: współczynniki w Q(√d), wynik jako suma wykładniczych z √ albo e^(at)(A cosh bt + B sinh bt) według D25; obie postaci równoważne (sprawdzenie transformatą).
   Gotowe, gdy: testy 8 funkcji z biegunami niewymiernymi.
 
