@@ -858,6 +858,11 @@ public static class OdeParser
 
             _index += 2;
             BigRational delay = BigRational.Zero;
+            if (Current is { Kind: TaskTokenKind.Minus } && Peek(1) is { Kind: TaskTokenKind.Pi } pi)
+            {
+                throw new SyntaxException(pi.Position, "Liczba π nie jest wymierna, a program liczy dokładnie na ułamkach. Wpisz liczbę wymierną.");
+            }
+
             if (Current is { Kind: TaskTokenKind.Minus } && Peek(1) is { Kind: TaskTokenKind.Number } number)
             {
                 delay = number.Number;

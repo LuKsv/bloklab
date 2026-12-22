@@ -328,8 +328,31 @@ public static class TaskTokenizer
     // Is there "(t" followed by ")", "-" or "−" right after the character at index + length - 1 (a step or impulse argument)?
     private static bool StepAt(string text, int index, int length)
     {
+        // 1(t), 1(t − 3), also with spaces: 1( t - 3 ) is the step, not 1·(t − 3).
         int j = index + length;
-        return j + 2 < text.Length && text[j] == '(' && text[j + 1] == 't' && text[j + 2] is ')' or '-' or '−';
+        if (j >= text.Length || text[j] != '(')
+        {
+            return false;
+        }
+
+        j = SkipSpaces(text, j + 1);
+        if (j >= text.Length || text[j] != 't')
+        {
+            return false;
+        }
+
+        j = SkipSpaces(text, j + 1);
+        return j < text.Length && text[j] is ')' or '-' or '−';
+    }
+
+    private static int SkipSpaces(string text, int index)
+    {
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        return index;
     }
 
     private static bool TryReadOperator(string text, ref int i, List<TaskToken> tokens)

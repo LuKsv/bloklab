@@ -33,6 +33,10 @@ public sealed class OdeSolverTests
     }
 
     [Fact]
+    public void AStepWithSpaces_IsTheSameAsWithout() =>
+        Assert.Equal(Result(Solve("x'' + x = 1(t-3)")), Result(Solve("x'' + x = 1(t - 3)")));
+
+    [Fact]
     public void Task3_WithASlash_IsTheSame() =>
         Assert.Equal(Result(Solve("½(z' + z) = e^(-t), z(0+) = 2")), Result(Solve("1/2(z'+z)=e^-t, z(0)=2")));
 
