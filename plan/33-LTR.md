@@ -48,7 +48,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: główna metoda programu, jak w rozwiązaniach użytkownika (docs/STYL.md): stała przed ℒ⁻¹ wyciągnięta („= 2·ℒ⁻¹[…] = ⅔·ℒ⁻¹[1/(s²(s+⅓))]”), lista biegunów z krotnościami („s₁ = 0, n₁ = 2; s₂ = −⅓, n₂ = 1”), wzór f(t) = Σₖ Res[F(s)e^(st)]ₛ₌ₛₖ, dla bieguna pojedynczego lim_(s→sₖ) (s − sₖ)F(s)e^(st) z przekreślonym skracanym czynnikiem (`MathNode.Cancel`), podstawienie i wynik; biegun z √ liczony w Q(√d).
   Gotowe, gdy: testy (wszystkie bieguny pojedyncze z zestawu i 10 innych, w tym niewymierne; kroki zadania 1 mają listę biegunów i przekreślenie).
 
-- [ ] **LTR-012** Bieguny wielokrotne: wzór z pochodną i e^(st) — M14 — po: LTR-011, LTR-026
+- [x] **LTR-012** Bieguny wielokrotne: wzór z pochodną i e^(st) — M14 — po: LTR-011, LTR-026
   Zrób: Res = 1/(n−1)! · lim_(s→sₖ) dⁿ⁻¹/dsⁿ⁻¹[(s − sₖ)ⁿF(s)e^(st)]: pochodna wyrażenia z e^(st) liczona symbolicznie i pokazana wzorem na pochodną iloczynu/ilorazu (np. [e^(st)·t·(s+⅓) − e^(st)]/(s+⅓)²), oznaczenie składników, które w granicy dają 0, podstawienie, wynik; „Uwagi” z komentarzem, kiedy 1/(n−1)! = 1 (1/1! = 1, 1/0! = 1); wariant „ułamki proste + tablica” jako druga droga.
   Gotowe, gdy: testy (zadanie 1: s² i 3s+1; zadanie 2: (s−3)² — wynik ⅖·…; biegun potrójny; dwa bieguny podwójne) i zgodność z rozwiązaniami użytkownika z LWZ-002.
 

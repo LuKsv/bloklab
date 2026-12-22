@@ -120,6 +120,17 @@ public static class ResidueInverse
         }
 
         steps.Add(SolutionBlocks.Result(steps.Count + 1, MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), original.ToMathNode())));
+        if (!poles.IsEmpty)
+        {
+            steps.Add(SolutionBlocks.Notes(steps.Count + 1, Notes(poles)));
+        }
+
+        if (TableInverse.TryOf(function, out TimeExpr? second))
+        {
+            steps.Add(SolutionBlocks.Check(steps.Count + 1, "druga droga: ułamki proste i tablica", "wynikiem metody residuów", second == original,
+                "Rozkładamy F(s) na ułamki proste, każdy z tablicy (T5, T6, T9, T10), i porównujemy z wynikiem residuów.",
+                MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), second.ToMathNode())));
+        }
         bool transformAgrees = PropertyTransform.TryTransform(original, out DelayedImage? image) && image.Delay.IsZero && Surds.Reduce(image.Function - function).IsZero;
         steps.Add(SolutionBlocks.Check(steps.Count + 1, "transformata wyniku", SolutionBlocks.Transform, transformAgrees,
             "Liczymy ℒ[f(t)] z tablicy i porównujemy z F(s).", MathNode.EquationOf(MathNode.RowOf(new MathNode.Text("ℒ"), new MathNode.Group(Name("f", new MathNode.Symbol("t")))), DisplayBuilder.FromRational(function))));
@@ -130,7 +141,7 @@ public static class ResidueInverse
                 $"Z wyniku f(0⁺) = {Text(values.AtZero)}; lim sF(s) dla s → ∞ = {Text(values.Initial.Value!)}."));
         }
 
-        if (!transformAgrees || !values.Agrees)
+        if (!transformAgrees || !values.Agrees || steps.Any(step => step.Verdict?.StartsWith("niezgodne", StringComparison.Ordinal) == true))
         {
             message = "Sprawdzenie wyniku nie przeszło: to błąd programu, wynik nie jest pokazywany.";
             return false;
@@ -139,6 +150,26 @@ public static class ResidueInverse
         solution = new Solution("Transformata odwrotna", "metoda residuów", steps, MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), original.ToMathNode()),
             verifiedBy: ["transformata wyniku", "twierdzenie o wartości początkowej"]);
         return true;
+    }
+
+    private static IEnumerable<string> Notes(ImmutableArray<ResiduePole> poles)
+    {
+        if (poles.Any(pole => pole.Multiplicity == 1))
+        {
+            yield return "Dla bieguna pojedynczego (n = 1) czynnik 1/(n−1)! = 1/0! = 1, więc wzór to sama granica bez pochodnej.";
+        }
+
+        if (poles.Any(pole => pole.Multiplicity == 2))
+        {
+            yield return "Dla bieguna podwójnego (n = 2) 1/(n−1)! = 1/1! = 1: wystarczy jedna pochodna.";
+        }
+
+        if (poles.Any(pole => pole.Multiplicity > 2))
+        {
+            yield return "Dla bieguna n-krotnego z n ≥ 3 pochodną rzędu n − 1 dzielimy przez (n − 1)!.";
+        }
+
+        yield return "Stałą sprzed ℒ⁻¹ mnożymy dopiero sumę residuów.";
     }
 
     private static SolutionStep PoleStep(int number, ResiduePole pole, PreparedInverse prepared)
@@ -158,12 +189,7 @@ public static class ResidueInverse
         }
         else
         {
-            MathNode power = new MathNode.Power(new MathNode.Group(linear), new MathNode.Number(pole.Multiplicity));
-            MathNode derivative = new MathNode.Text(pole.Multiplicity == 2 ? "d/ds" : $"d{Sup(pole.Multiplicity - 1)}/ds{Sup(pole.Multiplicity - 1)}");
-            limit = MathNode.ProductOf(
-                new MathNode.Fraction(new MathNode.Number(BigRational.One), new MathNode.Text($"{pole.Multiplicity - 1}!")),
-                new MathNode.Limit(MathNode.RowOf(derivative, new MathNode.Group(MathNode.ProductOf(power, Fraction(prepared.Numerator, prepared.Denominator.Factors), Exponential(S)))), S, value));
-            text = $"Biegun {pole.Multiplicity}-krotny {name} = {UnicodeFormatter.Format(value)}: wzór z pochodną rzędu {pole.Multiplicity - 1} (szczegóły pochodnej w następnych wersjach kroku).";
+            return MultipleStep(number, pole, prepared, residue, linear);
         }
 
         MathNode result = conjugate
@@ -179,6 +205,87 @@ public static class ResidueInverse
         return Step(number, $"Residuum w {name} = {UnicodeFormatter.Format(value)}", "laplace.residues.pole", text,
             MathNode.EquationOf(MathNode.RowOf(residue, new MathNode.Text($" dla s = {name}")), limit, result));
     }
+
+    // 1/(n−1)!·lim dⁿ⁻¹/dsⁿ⁻¹[(s − p)ⁿF(s)e^(st)]: the crossed-out factor, every derivative by the quotient rule and the product
+    // rule with d/ds e^(st) = t·e^(st), the terms that vanish at s = p and the substitution.
+    private static SolutionStep MultipleStep(int number, ResiduePole pole, PreparedInverse prepared, MathNode residue, MathNode linear)
+    {
+        string name = $"s{Sub(pole.Index)}";
+        MathNode value = Value(pole.Value);
+        int order = pole.Multiplicity - 1;
+        ExactFactor factor = prepared.Denominator.Factors.First(f => f.Roots.Contains(pole.Value));
+        UnivariatePolynomial others = prepared.Denominator.Factors.Where(other => !ReferenceEquals(other, factor))
+            .Aggregate(UnivariatePolynomial.FromCoefficients([BigRational.One]), (acc, other) => acc * other.Polynomial.Pow(other.Power));
+        var rest = new UnivariateRational(prepared.Numerator, others);
+        MathNode power = new MathNode.Power(new MathNode.Group(linear), new MathNode.Number(pole.Multiplicity));
+        MathNode crossed = MathNode.ProductOf(new MathNode.Cancel(power), new MathNode.Group(Fraction(prepared.Numerator, prepared.Denominator.Factors, pole.Value)), Exponential(S));
+        MathNode before = new MathNode.Fraction(new MathNode.Number(BigRational.One), new MathNode.Text($"{order}!"));
+        var formulas = new List<MathNode>
+        {
+            MathNode.EquationOf(MathNode.RowOf(residue, new MathNode.Text($" dla s = {name}")),
+                MathNode.ProductOf(before, new MathNode.Limit(MathNode.RowOf(Derivative(order), new MathNode.Group(crossed)), S, value)),
+                MathNode.ProductOf(before, new MathNode.Limit(MathNode.RowOf(Derivative(order), new MathNode.Group(ResidueExpression.Of(rest).ToMathNode())), S, value))),
+        };
+        ResidueExpression current = ResidueExpression.Of(rest);
+        for (int k = 1; k <= order; k++)
+        {
+            ResidueDerivativeStep step = current.DerivativeStep();
+            formulas.Add(MathNode.EquationOf(
+                MathNode.RowOf(Derivative(1), new MathNode.Group(current.ToMathNode())),
+                Written(step),
+                step.Result.ToMathNode()));
+            current = step.Result;
+        }
+
+        ImmutableArray<ExactComplex> limits = current.Limit(pole.Value);
+        int[] vanishing = [.. Enumerable.Range(0, limits.Length).Where(m => limits[m].IsZero)];
+        formulas.Add(MathNode.EquationOf(MathNode.RowOf(residue, new MathNode.Text($" dla s = {name}")), pole.Original.ToMathNode()));
+        string text = $"Biegun {pole.Multiplicity}-krotny {name} = {UnicodeFormatter.Format(value)}: Res = 1/(n−1)!·lim dⁿ⁻¹/dsⁿ⁻¹[(s − {name})ⁿF(s)e^(st)] z n = {pole.Multiplicity}. "
+            + $"Czynnik (s − {name}){Sup(pole.Multiplicity)} skracamy (przekreślony), potem różniczkujemy {(order == 1 ? "jeden raz" : $"{order} razy")} względem s: "
+            + "wzór na pochodną ilorazu (f/g)′ = (f′g − fg′)/g² i iloczynu, d/ds e^(st) = t·e^(st) (t jest tu stałą)."
+            + (vanishing.Length == 0 ? string.Empty : " W granicy s → " + name + " znikają składniki z " + string.Join(", ", vanishing.Select(m => m == 0 ? "t⁰" : m == 1 ? "t" : "t" + Sup(m))) + " (ich licznik jest równy 0).")
+            + (order == 1 ? " Tu 1/(n−1)! = 1/1! = 1." : $" Na końcu dzielimy przez {order}! = {Factorial(order)}.");
+        return Step(number, $"Residuum w {name} = {UnicodeFormatter.Format(value)}", "laplace.residues.multiple", text, [.. formulas]);
+    }
+
+    // [(f′g − fg′)/g² + (f/g)·t]e^(st) for every coefficient, with the parts of the quotient rule unexpanded.
+    private static MathNode Written(ResidueDerivativeStep step)
+    {
+        var terms = new List<MathNode.SumTerm>();
+        for (int k = 0; k < step.QuotientRules.Length; k++)
+        {
+            DerivativeStep rule = step.QuotientRules[k];
+            if (rule.Numerator.IsZero)
+            {
+                continue;
+            }
+
+            MathNode subtracted = MathNode.ProductOf(Grouped(rule.Numerator), Grouped(rule.DenominatorDerivative));
+            MathNode top = rule.DenominatorDerivative.IsZero
+                ? Poly(rule.NumeratorDerivative)
+                : rule.NumeratorDerivative.IsZero
+                    ? MathNode.SumOf(MathNode.Minus(subtracted))
+                    : MathNode.SumOf(MathNode.Plus(MathNode.ProductOf(Grouped(rule.NumeratorDerivative), Grouped(rule.Denominator))), MathNode.Minus(subtracted));
+            MathNode quotient = rule.DenominatorDerivative.IsZero
+                ? new MathNode.Fraction(top, Poly(rule.Denominator))
+                : new MathNode.Fraction(top, new MathNode.Power(Grouped(rule.Denominator), new MathNode.Number(2)));
+            terms.Add(MathNode.Plus(Times(quotient, k)));
+            terms.Add(MathNode.Plus(Times(new MathNode.Fraction(Poly(rule.Numerator), Poly(rule.Denominator)), k + 1)));
+        }
+
+        return MathNode.ProductOf(new MathNode.Group(new MathNode.Sum(new ValueList<MathNode.SumTerm>(terms))), Exponential(S));
+    }
+
+    private static MathNode Times(MathNode node, int power) => power == 0 ? node
+        : MathNode.ProductOf(node, power == 1 ? new MathNode.Symbol("t") : new MathNode.Power(new MathNode.Symbol("t"), new MathNode.Number(power)));
+
+    private static MathNode Poly(UnivariatePolynomial polynomial) => DisplayBuilder.FromPolynomial(polynomial.ToPolynomial(Symbol.S));
+
+    private static MathNode Grouped(UnivariatePolynomial polynomial) => polynomial.Degree >= 1 && polynomial.Coefficients.Skip(1).Any(c => !c.IsZero)
+        ? new MathNode.Group(Poly(polynomial))
+        : Poly(polynomial);
+
+    private static MathNode Derivative(int order) => new MathNode.Text(order == 1 ? "d/ds" : $"d{Sup(order)}/ds{Sup(order)}");
 
     // Σ cₘtᵐe^(pt) for a real pole; 2·Re[Σ cₘtᵐe^((σ+jω)t)] for σ + jω with ω > 0; nothing for σ − jω.
     private static TimeExpr TimeOf(ExactComplex pole, ImmutableArray<ExactComplex> coefficients)
