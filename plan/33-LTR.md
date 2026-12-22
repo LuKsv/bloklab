@@ -68,7 +68,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: bieguny −1 ± √2 itp.: współczynniki w Q(√d), wynik jako suma wykładniczych z √ albo e^(at)(A cosh bt + B sinh bt) według D25; obie postaci równoważne (sprawdzenie transformatą).
   Gotowe, gdy: testy 8 funkcji z biegunami niewymiernymi.
 
-- [ ] **LTR-017** Czynnik e^(−sτ): transformata odwrotna z opóźnieniem — M14 — po: LTR-012, LTR-008
+- [x] **LTR-017** Czynnik e^(−sτ): transformata odwrotna z opóźnieniem — M14 — po: LTR-012, LTR-008
   Zrób: F(s) = F₁(s) + F₂(s)e^(−sτ) + …: każda część osobno, oryginał części opóźnionej z przesunięciem t → t − τ i 1(t − τ), pokazane jako krok W3; wynik przedziałami do wykresu.
   Gotowe, gdy: testy 6 funkcji (impuls prostokątny, kilka opóźnień).
 
