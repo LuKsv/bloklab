@@ -35,9 +35,10 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: funkcja zapisana przez 1(t − τ) albo przedziałami („f(t) = 2 dla 0 ≤ t < 3, 0 dla t ≥ 3”) sprowadzona do sumy składników opóźnionych; przepisanie argumentu do postaci wymaganej przez twierdzenie o przesunięciu (t·1(t−2) = (t−2)·1(t−2) + 2·1(t−2)) pokazane jako krok.
   Gotowe, gdy: testy 10 funkcji (impuls prostokątny, trapez, piła jednego okresu).
 
-- [ ] **LTR-009** Explainer transformaty prostej — M14 — po: LTR-008
+- [!] **LTR-009** Explainer transformaty prostej — M14 — po: LTR-008
   Zrób: `ForwardLaplaceExplainer` → `Solution`: zapis funkcji, rozbicie na składniki, reguły i pozycje tablicy, suma, wynik F(s) uproszczony do jednego ułamka (opcjonalnie); sprawdzenie: transformata odwrotna wyniku równa funkcji (LTR-021) oraz numeryczna całka ∫f(t)e^(−st)dt w trzech punktach s.
   Gotowe, gdy: testy 10 zadań (wyniki z LWZ-005), oba sprawdzenia zgodne.
+  Blokada: kryteria wymagają LTR-021 (transformata odwrotna z weryfikacją) i wyników zadań z LWZ-005, których jeszcze nie ma. Potrzebna zgoda użytkownika na dopisanie LTR-021 i LWZ-005 do „po:” (wtedy krok wróci do kolejki po nich).
 
 - [ ] **LTR-010** Odwrotna: przygotowanie funkcji — M14 — po: LTR-003, LAL-004
   Zrób: kroki: sprawdzenie, czy ułamek jest właściwy (gdy nie — dzielenie wielomianów, część całkowita → δ, δ′ z komentarzem); skrócenie wspólnych czynników; wyciągnięcie stałej i współczynników wiodących (2/(s²(3s+1)) = (2/3)·1/(s²(s+1/3))); rozkład mianownika na czynniki z pokazaniem Δ (LAL-003); wybór metody (LTR-022).
