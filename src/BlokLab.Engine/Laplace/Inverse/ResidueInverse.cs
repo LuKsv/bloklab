@@ -131,6 +131,12 @@ public static class ResidueInverse
                 "Rozkładamy F(s) na ułamki proste, każdy z tablicy (T5, T6, T9, T10), i porównujemy z wynikiem residuów.",
                 MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), second.ToMathNode())));
         }
+        if (!prepared.Numerator.IsZero && CoefficientComparison.TrySolve(prepared.Numerator, prepared.Denominator, out ImmutableArray<FractionPart>? parts))
+        {
+            steps.Add(SolutionBlocks.Check(steps.Count + 1, "współczynniki metodą porównania", "residuami", CoefficientComparison.AgreesWithResidues(prepared, parts.Value),
+                "Współczynniki rozkładu na ułamki proste liczymy drugi raz, porównując współczynniki przy potęgach s, i porównujemy z residuami."));
+        }
+
         bool transformAgrees = PropertyTransform.TryTransform(original, out DelayedImage? image) && image.Delay.IsZero && Surds.Reduce(image.Function - function).IsZero;
         steps.Add(SolutionBlocks.Check(steps.Count + 1, "transformata wyniku", SolutionBlocks.Transform, transformAgrees,
             "Liczymy ℒ[f(t)] z tablicy i porównujemy z F(s).", MathNode.EquationOf(MathNode.RowOf(new MathNode.Text("ℒ"), new MathNode.Group(Name("f", new MathNode.Symbol("t")))), DisplayBuilder.FromRational(function))));

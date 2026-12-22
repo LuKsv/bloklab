@@ -52,7 +52,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: Res = 1/(n−1)! · lim_(s→sₖ) dⁿ⁻¹/dsⁿ⁻¹[(s − sₖ)ⁿF(s)e^(st)]: pochodna wyrażenia z e^(st) liczona symbolicznie i pokazana wzorem na pochodną iloczynu/ilorazu (np. [e^(st)·t·(s+⅓) − e^(st)]/(s+⅓)²), oznaczenie składników, które w granicy dają 0, podstawienie, wynik; „Uwagi” z komentarzem, kiedy 1/(n−1)! = 1 (1/1! = 1, 1/0! = 1); wariant „ułamki proste + tablica” jako druga droga.
   Gotowe, gdy: testy (zadanie 1: s² i 3s+1; zadanie 2: (s−3)² — wynik ⅖·…; biegun potrójny; dwa bieguny podwójne) i zgodność z rozwiązaniami użytkownika z LWZ-002.
 
-- [ ] **LTR-013** Porównanie współczynników — M14 — po: LTR-011
+- [x] **LTR-013** Porównanie współczynników — M14 — po: LTR-011
   Zrób: druga metoda wyznaczania współczynników: sprowadzenie do wspólnego mianownika, porównanie współczynników przy potęgach s, układ równań liniowych rozwiązany krok po kroku (podstawianie lub Cramer z `RationalMatrix`); używana jako metoda sprawdzająca każde residuum i jako wybór użytkownika („Rozłóż metodą współczynników”).
   Gotowe, gdy: testy (te same współczynniki co residua dla 30 funkcji z LWZ-003).
 
