@@ -76,7 +76,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: gdy czynnik stopnia ≥ 3 nie rozkłada się dokładnie: bieguny numerycznie (`RootFinder`), współczynniki numerycznie, wynik z wyraźnym oznaczeniem „wartości przybliżone (4 cyfry znaczące)” w każdym kroku; sprawdzenie numeryczne zamiast dokładnego.
   Gotowe, gdy: testy (s³ + s + 1, s³ + 2s² + 3s + 1) z różnicą od symulacji < 1e−8.
 
-- [ ] **LTR-019** Splot — M14 — po: LTR-006, LTR-004
+- [x] **LTR-019** Splot — M14 — po: LTR-006, LTR-004
   Zrób: zadanie „oblicz f * g”: całka splotowa krok po kroku (podstawienie, całkowanie po τ symbolicznie dla kształtów z modelu) oraz drugą drogą przez transformatę: ℒ{f*g} = F·G i odwrotna; oba wyniki zgodne; także odwrotna transformata iloczynu „przez splot” jako metoda do wyboru.
   Gotowe, gdy: testy 8 par funkcji (obie drogi dają ten sam wynik).
 

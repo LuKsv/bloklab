@@ -8,6 +8,10 @@ internal readonly record struct ExactPair(RationalFunction Re, RationalFunction 
 {
     public bool IsZero => Re.IsZero && Im.IsZero;
 
+    public static ExactPair operator +(ExactPair x, ExactPair y) => new(Surds.Reduce(x.Re + y.Re), Surds.Reduce(x.Im + y.Im));
+
+    public static ExactPair operator -(ExactPair x, ExactPair y) => new(Surds.Reduce(x.Re - y.Re), Surds.Reduce(x.Im - y.Im));
+
     public static ExactPair operator *(ExactPair x, ExactPair y) =>
         new(Surds.Reduce((x.Re * y.Re) - (x.Im * y.Im)), Surds.Reduce((x.Re * y.Im) + (x.Im * y.Re)));
 
