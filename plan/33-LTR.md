@@ -100,7 +100,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: stopień mianownika do 12, krotność do 6, liczba składników do 30: < 200 ms; powyżej — polski komunikat z powodem; brak operacji wykładniczych bez limitu.
   Gotowe, gdy: testy czasu i komunikatów.
 
-- [ ] **LTR-025** Model kroku w stylu zajęć: sekcje, uwagi, sprawdzenie — M14 — po: LTR-001
+- [x] **LTR-025** Model kroku w stylu zajęć: sekcje, uwagi, sprawdzenie — M14 — po: LTR-001
   Zrób: rozszerz `Solution`/`SolutionStep` o rodzaje bloków używane przez użytkownika: „Dane” (zadanie, f(t) = ?), kroki toku, „Wynik” (w ramce, postać rozwinięta i zwinięta), „Uwagi” (komentarze metody), „Sprawdzenie” (każde sprawdzenie z napisem „zgodne z warunkiem początkowym” albo „zgodne z twierdzeniem o wartości początkowej”); zapis w tekście, LaTeX i PDF.
   Gotowe, gdy: testy zapisu każdego rodzaju bloku we wszystkich formatach.
 

@@ -16,20 +16,28 @@ public static class SolutionTextWriter
         foreach (SolutionStep step in solution.Steps)
         {
             text.AppendLine();
-            text.Append(step.Number).Append(". ").AppendLine(step.Title);
+            text.AppendLine(SolutionBlocks.Heading(step));
             string body = step.Body.ToPlainText();
             if (body.Length > 0)
             {
                 text.AppendLine(body);
             }
 
-            foreach (MathNode formula in step.Formulas)
+            foreach (MathNode formula in SolutionBlocks.Shown(step))
             {
                 text.Append("  ").AppendLine(UnicodeFormatter.Format(formula));
             }
+
+            if (step.Verdict is { } verdict)
+            {
+                text.Append("→ ").AppendLine(verdict);
+            }
         }
 
-        text.AppendLine().Append("Wynik: ").AppendLine(UnicodeFormatter.Format(solution.Result));
+        if (!solution.Steps.Any(step => step.Kind == StepKind.Result))
+        {
+            text.AppendLine().Append("Wynik: ").AppendLine(UnicodeFormatter.Format(solution.Result));
+        }
 
         if (!solution.Warnings.IsEmpty)
         {

@@ -15,21 +15,29 @@ public static class SolutionMarkdownWriter
         text.Append("**Metoda:** ").AppendLine(solution.Method);
         foreach (SolutionStep step in solution.Steps)
         {
-            text.AppendLine().Append("## ").Append(step.Number).Append(". ").AppendLine(step.Title).AppendLine();
+            text.AppendLine().Append("## ").AppendLine(SolutionBlocks.Heading(step)).AppendLine();
             string body = Body(step.Body);
             if (body.Length > 0)
             {
                 text.AppendLine(body).AppendLine();
             }
 
-            foreach (MathNode formula in step.Formulas)
+            foreach (MathNode formula in SolutionBlocks.Shown(step))
             {
                 AppendBlock(text, formula);
             }
+
+            if (step.Verdict is { } verdict)
+            {
+                text.Append('*').Append(verdict).AppendLine("*").AppendLine();
+            }
         }
 
-        text.AppendLine().AppendLine("## Wynik").AppendLine();
-        AppendBlock(text, solution.Result);
+        if (!solution.Steps.Any(step => step.Kind == StepKind.Result))
+        {
+            text.AppendLine().AppendLine("## Wynik").AppendLine();
+            AppendBlock(text, solution.Result);
+        }
 
         if (!solution.Warnings.IsEmpty)
         {

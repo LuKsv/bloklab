@@ -19,18 +19,25 @@ public static class SolutionLatexWriter
         text.Append(@"\textbf{Metoda:} ").AppendLine(Escape(solution.Method));
         foreach (SolutionStep step in solution.Steps)
         {
-            text.AppendLine().Append(@"\subsection*{").Append(step.Number).Append(". ").Append(Escape(step.Title)).AppendLine("}");
+            text.AppendLine().Append(@"\subsection*{").Append(Escape(SolutionBlocks.Heading(step))).AppendLine("}");
             string body = Body(step.Body);
             if (body.Length > 0)
             {
                 text.AppendLine(body);
             }
 
-            AppendAlign(text, step.Formulas);
+            AppendAlign(text, SolutionBlocks.Shown(step));
+            if (step.Verdict is { } verdict)
+            {
+                text.Append(@"\textit{").Append(Escape(verdict)).AppendLine("}");
+            }
         }
 
-        text.AppendLine().AppendLine(@"\subsection*{Wynik}");
-        AppendAlign(text, [solution.Result]);
+        if (!solution.Steps.Any(step => step.Kind == StepKind.Result))
+        {
+            text.AppendLine().AppendLine(@"\subsection*{Wynik}");
+            AppendAlign(text, [solution.Result]);
+        }
 
         if (!solution.Warnings.IsEmpty)
         {

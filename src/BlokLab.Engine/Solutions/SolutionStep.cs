@@ -15,7 +15,9 @@ public sealed record SolutionStep
         IEnumerable<MathNode>? formulas = null,
         object? snapshot = null,
         ElementHighlights? highlights = null,
-        IEnumerable<MathNode>? legend = null)
+        IEnumerable<MathNode>? legend = null,
+        StepKind kind = StepKind.Step,
+        string? verdict = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(number);
         ArgumentNullException.ThrowIfNull(title);
@@ -34,6 +36,8 @@ public sealed record SolutionStep
         Legend = legend is null ? [] : [.. legend];
         Snapshot = snapshot;
         Highlights = highlights ?? ElementHighlights.Empty;
+        Kind = kind;
+        Verdict = verdict;
     }
 
     /// <summary>One-based position in the solution.</summary>
@@ -56,6 +60,12 @@ public sealed record SolutionStep
 
     /// <summary>Optional immutable state after the step, for example a <see cref="Diagrams.Diagram"/>.</summary>
     public object? Snapshot { get; }
+
+    /// <summary>The kind of the block: an ordinary step, the data, the result, the notes or a check (LTR-025).</summary>
+    public StepKind Kind { get; }
+
+    /// <summary>The verdict of a check („zgodne z warunkiem początkowym”), otherwise null.</summary>
+    public string? Verdict { get; }
 
     /// <summary>Diagram elements added, removed or changed by the step.</summary>
     public ElementHighlights Highlights { get; }
