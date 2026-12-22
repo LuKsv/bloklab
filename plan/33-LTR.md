@@ -60,7 +60,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: dla czynnika s² + ps + q z Δ < 0: (s + p/2)² + ω² z pokazaniem rachunku, rozdzielenie licznika As + B na A(s + σ) + (B − Aσ), dopasowanie do T9/T10 (e^(at)cos, e^(at)sin) z mnożnikiem ω/ω; wynik w postaci z D25; czynnik zespolony wielokrotny (s²+ω²)² przez T13/T14 (t·sin, t·cos).
   Gotowe, gdy: testy (zadanie 6: (s+4)/(s²+4s+13), czynnik z ω = √2, czynnik podwójny).
 
-- [ ] **LTR-015** Bieguny zespolone metodą residuów zespolonych — M14 — po: LTR-014, LAL-002
+- [x] **LTR-015** Bieguny zespolone metodą residuów zespolonych — M14 — po: LTR-014, LAL-002
   Zrób: alternatywny tok: residuum w biegunie σ + jω (`ExactComplex`), para sprzężona, złożenie 2·Re(Ke^(s₁t)) do postaci rzeczywistej; służy jako sprawdzenie LTR-014 i jako wybór użytkownika.
   Gotowe, gdy: testy (wynik identyczny z LTR-014 dla 15 funkcji).
 

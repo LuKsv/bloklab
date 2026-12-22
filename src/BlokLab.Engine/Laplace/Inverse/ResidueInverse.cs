@@ -198,18 +198,29 @@ public static class ResidueInverse
             return MultipleStep(number, pole, prepared, residue, linear);
         }
 
-        MathNode result = conjugate
-            ? new MathNode.Text("razem z biegunem sprzężonym (obok)")
-            : pole.Value.IsReal ? pole.Original.ToMathNode() : MathNode.RowOf(new MathNode.Text("2·Re[…] = "), pole.Original.ToMathNode());
-        if (!pole.Value.IsReal)
+        MathNode head = MathNode.RowOf(residue, new MathNode.Text($" dla s = {name}"));
+        if (pole.Value.IsReal)
         {
-            text += conjugate
-                ? " Residuum w biegunie sprzężonym jest sprzężone, więc liczymy je razem z poprzednim."
-                : " Bieguny zespolone są parą sprzężoną: ich residua razem dają 2·Re[Res], czyli e^(σt)(A cos ωt + B sin ωt).";
+            return Step(number, $"Residuum w {name} = {UnicodeFormatter.Format(value)}", "laplace.residues.pole", text,
+                MathNode.EquationOf(head, limit, pole.Original.ToMathNode()));
         }
 
-        return Step(number, $"Residuum w {name} = {UnicodeFormatter.Format(value)}", "laplace.residues.pole", text,
-            MathNode.EquationOf(MathNode.RowOf(residue, new MathNode.Text($" dla s = {name}")), limit, result));
+        // K·e^(s₁t) with a complex K; the pair gives K·e^(s₁t) + K̄·e^(s̄₁t) = 2·Re[K·e^(s₁t)].
+        ExactComplex k = pole.Coefficients[0];
+        MathNode exponential = new MathNode.Power(new MathNode.Symbol("e"), MathNode.ProductOf(new MathNode.Group(value), new MathNode.Symbol("t")));
+        MathNode residueValue = MathNode.ProductOf(new MathNode.Group(ExactDisplay.FromComplex(k)), exponential);
+        if (conjugate)
+        {
+            text += " Residuum w biegunie sprzężonym jest liczbą sprzężoną do poprzedniego, więc razem dają 2·Re[K·e^(s₁t)] (policzone wyżej).";
+            return Step(number, $"Residuum w {name} = {UnicodeFormatter.Format(value)}", "laplace.residues.conjugate", text, MathNode.EquationOf(head, limit, residueValue));
+        }
+
+        text += $" Residuum jest liczbą zespoloną K = {UnicodeFormatter.Format(ExactDisplay.FromComplex(k))}. Para sprzężona daje K·e^({name}t) + K̄·e^({name}̄t) = 2·Re[K·e^({name}t)]"
+            + " = e^(σt)(2·Re K·cos ωt − 2·Im K·sin ωt), czyli postać rzeczywistą (D28).";
+        MathNode twice = MathNode.RowOf(new MathNode.Text("2·Re"), new MathNode.Group(residueValue));
+        return Step(number, $"Residuum w {name} = {UnicodeFormatter.Format(value)}", "laplace.residues.complex", text,
+            MathNode.EquationOf(head, limit, residueValue),
+            MathNode.EquationOf(twice, pole.Original.ToMathNode()));
     }
 
     // 1/(n−1)!·lim dⁿ⁻¹/dsⁿ⁻¹[(s − p)ⁿF(s)e^(st)]: the crossed-out factor, every derivative by the quotient rule and the product
