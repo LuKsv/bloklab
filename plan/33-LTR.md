@@ -56,7 +56,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: druga metoda wyznaczania współczynników: sprowadzenie do wspólnego mianownika, porównanie współczynników przy potęgach s, układ równań liniowych rozwiązany krok po kroku (podstawianie lub Cramer z `RationalMatrix`); używana jako metoda sprawdzająca każde residuum i jako wybór użytkownika („Rozłóż metodą współczynników”).
   Gotowe, gdy: testy (te same współczynniki co residua dla 30 funkcji z LWZ-003).
 
-- [ ] **LTR-014** Bieguny zespolone: dopełnienie do kwadratu — M14 — po: LTR-011, LTR-002
+- [x] **LTR-014** Bieguny zespolone: dopełnienie do kwadratu — M14 — po: LTR-011, LTR-002
   Zrób: dla czynnika s² + ps + q z Δ < 0: (s + p/2)² + ω² z pokazaniem rachunku, rozdzielenie licznika As + B na A(s + σ) + (B − Aσ), dopasowanie do T9/T10 (e^(at)cos, e^(at)sin) z mnożnikiem ω/ω; wynik w postaci z D25; czynnik zespolony wielokrotny (s²+ω²)² przez T13/T14 (t·sin, t·cos).
   Gotowe, gdy: testy (zadanie 6: (s+4)/(s²+4s+13), czynnik z ω = √2, czynnik podwójny).
 
