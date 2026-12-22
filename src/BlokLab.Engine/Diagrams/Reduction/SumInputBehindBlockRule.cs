@@ -28,7 +28,8 @@ public sealed class SumInputBehindBlockRule : IReductionRule
         {
             Wire? leaving = diagram.Wires.FirstOrDefault(wire => wire.From == PortRef.Out(sum.Id));
             if (leaving is null || diagram.Elements.First(element => element.Id == leaving.To.ElementId) is not BlockElement block
-                || !diagram.Wires.Any(wire => wire.From == PortRef.Out(block.Id)))
+                || diagram.Wires.FirstOrDefault(wire => wire.From == PortRef.Out(block.Id)) is not Wire behind
+                || behind.To.ElementId == sum.Id)
             {
                 continue;
             }
@@ -93,9 +94,13 @@ public sealed class SumInputBehindBlockRule : IReductionRule
         int behindIndex;
         if (Find(diagram, behind.To.ElementId) is SumElement existing)
         {
+            // G enters the junction behind with its own sign s: s·G·(x ± z) = s·G·x + (s·(±1))·G·z, so a minus there flips the moved sign.
+            Sign sign = existing.Inputs[behind.To.Index].Sign == Sign.Minus
+                ? (movedInput.Sign == Sign.Minus ? Sign.Plus : Sign.Minus)
+                : movedInput.Sign;
             List<SumInput> grown = [.. existing.Inputs];
             behindIndex = grown.Count;
-            grown.Add(new SumInput(movedInput.Sign, SumMergeRule.FreeSide(grown, Side.Top)));
+            grown.Add(new SumInput(sign, SumMergeRule.FreeSide(grown, Side.Top)));
             work = work.ReplaceElement(existing with { Inputs = [.. grown] });
             behindId = existing.Id;
         }

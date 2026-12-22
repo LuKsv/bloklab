@@ -52,6 +52,42 @@ public class SumInputBehindBlockRuleTests
     }
 
     [Fact]
+    public void ABlockEnteringTheJunctionBehindWithAMinus_FlipsTheSignOfTheMovedInput()
+    {
+        // S2 = W − G1·(U − Z): Z arrives behind G1 as +G1·Z, not −G1·Z.
+        ReductionState state = Start("wejścia: U, Z, W\nwyjścia: Y\nU -> S1 -> G1 -> -S2 -> Y\nZ -> -S1\nW -> S2\n");
+
+        ReductionStep step = Apply(state, "Z");
+
+        SumElement behind = step.After.Diagram.Elements.OfType<SumElement>().Single(s => s.Name == "S2");
+        Assert.Equal([Sign.Minus, Sign.Plus, Sign.Plus], behind.Inputs.Select(i => i.Sign));
+        Assert.Equal(Atom("G1"), step.After.TransferFunction("Z", "Y"));
+        BranchBeforeBlockRuleTests.AssertSameTransfers(step);
+    }
+
+    [Fact]
+    public void TheEditedColloquiumDiagram_IsReducedWithEveryStepChecked()
+    {
+        // Found by editing example 22: H1 enters S1 with a minus, and the input of S2 before H1 moved behind it with the wrong sign.
+        Diagram diagram = AutoLayout.Arrange(BlokScriptParser.Parse("""
+            wejścia: U
+            wyjścia: Y
+            sumatory: S1, S2
+            węzły: P1, P2
+            bloki: G1, G2, H1, H2
+            U -> +S1 -> G1 -> P1 -> G2 -> P2 -> Y
+            P2 -> H2 -> +S2
+            P1 -> -S2 -> H1
+            P2 -> -S1
+            H1 -> -S1
+            """));
+
+        var solution = ReductionSolution.Build(diagram, "U", "Y", new ReductionOptions { ExactCheck = true });
+
+        Assert.NotEmpty(solution.Steps);
+    }
+
+    [Fact]
     public void FirstInputCanMoveToo()
     {
         ReductionState state = Start("wejścia: U, Z\nwyjścia: Y\nU -> S1 -> G1 -> Y\nZ -> -S1\n");
