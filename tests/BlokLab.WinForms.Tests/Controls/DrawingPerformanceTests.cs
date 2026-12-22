@@ -28,7 +28,7 @@ public class DrawingPerformanceTests
         string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json");
         Control[] controls =
         [
-            new SectionCard(), new CardPanel(), new EmptyStatePanel(), new AccentButton(), new BlokLab.WinForms.Toasts.ToastView(),
+            new SectionCard(), new CardPanel(), new AccentButton(), new BlokLab.WinForms.Toasts.ToastView(),
             new SplashForm(Theme.Light, () => false), new StartForm(Theme.Light), new LoginForm(new AccountStore(path), Theme.Light),
         ];
         foreach (Control control in controls)

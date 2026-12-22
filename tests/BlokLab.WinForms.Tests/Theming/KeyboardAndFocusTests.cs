@@ -96,12 +96,4 @@ public class KeyboardAndFocusTests
         Assert.False(string.IsNullOrWhiteSpace(toast.AccessibleName));
         Assert.False(string.IsNullOrWhiteSpace(header.AccessibleName));
     }
-
-    [Fact]
-    public void TheEmptyStateButtons_AreInTheOrderDrawPhotoExample()
-    {
-        using var panel = new EmptyStatePanel();
-        Button[] order = [.. panel.Controls.OfType<Button>().OrderBy(button => button.TabIndex)];
-        Assert.Equal([panel.DrawButton, panel.PhotoButton, panel.ExampleButton], order);
-    }
 }

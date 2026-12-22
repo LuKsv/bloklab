@@ -51,20 +51,6 @@ public class WindowSnapshotTests
 
     [Theory]
     [MemberData(nameof(Themes))]
-    public void EmptyState_LooksAsApproved(bool dark)
-    {
-        ThemePalette palette = dark ? Theme.Dark : Theme.Light;
-        using var form = new Form { BackColor = palette.Bg };
-        var panel = new EmptyStatePanel();
-        form.Controls.Add(panel);
-        Theme.Apply(form, palette);
-        panel.Location = new Point(40, 40);
-        using Bitmap picture = SnapshotAssert.Render(form, new Size(600, 300));
-        SnapshotAssert.Matches($"empty-state-{Suffix(dark)}", picture);
-    }
-
-    [Theory]
-    [MemberData(nameof(Themes))]
     public void FontSmoothing_DoesNotChangeTheVerdict(bool dark)
     {
         // The windows draw their texts with GDI (TextRenderer), which smooths them as the font quality says: the same text with

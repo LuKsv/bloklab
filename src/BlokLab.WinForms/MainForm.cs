@@ -77,17 +77,6 @@ public sealed partial class MainForm : SectionShell, Settings.ISettingsHost
         // The canvas, the properties bar and the solution panel need the editor state, so they are made here.
         Canvas = new DiagramCanvas(Editor) { Dock = DockStyle.Fill };
         canvasArea.Controls.Add(Canvas);
-        EmptyState = new EmptyStatePanel { Visible = false };
-        canvasArea.Controls.Add(EmptyState);
-        EmptyState.BringToFront();
-        canvasArea.Resize += (_, _) => EmptyState.CenterIn(canvasArea.ClientSize);
-        EmptyState.DrawRequested += (_, _) =>
-        {
-            Editor.SetTool(EditorTool.AddBlock);
-            Canvas.Focus();
-        };
-        EmptyState.PhotoRequested += (_, _) => ShowPhotoWindow();
-        EmptyState.ExampleRequested += (_, _) => ShowExampleChoice(EmptyState.ExampleButton);
         ScriptState = new ScriptViewState(Editor, Ui.EditorScriptHistoryDescription);
         ScriptView = new Scripting.ScriptPanel(ScriptState) { Dock = DockStyle.Bottom, Height = LogicalToDeviceUnits(200) };
         ScriptView.CloseRequested += (_, _) => ScriptVisible = false;
@@ -900,23 +889,6 @@ public sealed partial class MainForm : SectionShell, Settings.ISettingsHost
     }
 
 
-    /// <summary>The invitation shown over an empty drawing (UX-029).</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public EmptyStatePanel EmptyState { get; }
-
-    // „Otwórz przykład” of the empty state: the same examples as the File menu, in a small menu under the button.
-    private void ShowExampleChoice(Control anchor)
-    {
-        var menu = new ContextMenuStrip();
-        foreach (string file in ExampleFiles.FileNames)
-        {
-            menu.Items.Add(ExampleFiles.Title(file).Replace("&", "&&", StringComparison.Ordinal), image: null, (_, _) => OpenExample(file));
-        }
-
-        Theme.Apply(menu, Palette);
-        menu.Closed += (_, _) => menu.BeginInvoke(menu.Dispose);
-        menu.Show(anchor, new Point(0, anchor.Height));
-    }
     // Plik → Przykłady: the examples of the website; opening one fits it into the canvas.
     private void FillExamplesMenu()
     {
@@ -1151,13 +1123,6 @@ public sealed partial class MainForm : SectionShell, Settings.ISettingsHost
         foreach (PaletteTool tool in PaletteTools)
         {
             tool.Checked = tool.Tool == Editor.Tool;
-        }
-
-        bool empty = diagram.Elements.IsEmpty;
-        EmptyState.Visible = empty;
-        if (empty)
-        {
-            EmptyState.CenterIn(canvasArea.ClientSize);
         }
 
         undoButton.Enabled = undoMenuItem.Enabled = Editor.CanUndo;

@@ -887,14 +887,6 @@ public static class Ui
     public const string MenuOpen = "&Otwórz…";
     public const string MenuSave = "&Zapisz";
     public const string ToastsLabel = "Komunikaty";
-    public const string EmptyTitle = "Zacznij od schematu";
-    public const string EmptyDraw = "Narysuj";
-    public const string EmptyPhoto = "Wczytaj ze zdjęcia";
-    public const string EmptyExample = "Otwórz przykład";
-    public const string EmptyDrawTip = "Wybiera blok i pozwala go postawić na rysunku";
-    public const string EmptyPhotoTip = "Rozpoznaje schemat ze zdjęcia lub zrzutu ekranu";
-    public const string EmptyExampleTip = "Otwiera gotowy schemat z listy przykładów";
-    public const string EmptyHint = "Skróty: G – blok, S – sumator, U – wejście, Y – wyjście, Ctrl+Enter – rozwiąż, ? – wszystkie skróty.";
     public const string ToolNew = "Nowy";
     public const string ToolOpen = "Otwórz";
     public const string ToolSave = "Zapisz";
