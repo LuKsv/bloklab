@@ -159,11 +159,11 @@ Nowy wygląd (UX-003) ma kilka tokenów, których nie ma strona; są w `ThemeLoo
 
 | Token | Do czego | Jasny | Ciemny |
 |---|---|---|---|
-| `GradientFrom` → `GradientTo` | tło ekranów startowych (splash, logowanie, działy), z góry w dół | `#174a8b` → `#1f5fae` | `#0f1822` → `#1d3a63` |
+| `Backdrop` | jednolite tło ekranów startowych (splash, logowanie, działy), takie jak tło programu (D25) | `#f6f7f9` | `#15181d` |
 | `CardHover` | tło karty pod myszą | `#eef3fa` | `#242b34` |
 | `Shadow` | kolor cienia (kanał alfa 48 i 140) | `#101828` | `#000000` |
 
-Promień zaokrąglenia kart i dużych przycisków: 12 px (`RadiusLarge`; pola i chipy dalej 6 px). Poziomy cienia (przesunięcie w dół, rozmycie): 1 = 1 i 3 px (karta), 2 = 2 i 8 px (karta pod myszą), 3 = 4 i 16 px (okno nad ekranem). Skala pisma w punktach: 8,5 · 9,5 · 11 · 14 · 20 · 32. Tekst na gradiencie ma kontrast co najmniej 4,5:1.
+Promień zaokrąglenia kart i dużych przycisków: 12 px (`RadiusLarge`; pola i chipy dalej 6 px). Poziomy cienia (przesunięcie w dół, rozmycie): 1 = 1 i 3 px (karta), 2 = 2 i 8 px (karta pod myszą), 3 = 4 i 16 px (okno nad ekranem). Skala pisma w punktach: 8,5 · 9,5 · 11 · 14 · 20 · 32. Tekst, tekst wyciszony i linki na tle `Backdrop` mają kontrast co najmniej 4,5:1. Znak programu na ekranach startowych jest kolorowy (niebieski kwadrat z białymi blokami); pasek powitania ma tło `CardHover`.
 
 ### 9.2 Co ma być identyczne
 - Układ z §1: paleta po lewej, płótno pośrodku, rozwiązanie po prawej, pasek dolny. Te same proporcje i kolejność zakładek.
@@ -194,7 +194,7 @@ Promień zaokrąglenia kart i dużych przycisków: 12 px (`RadiusLarge`; pola i 
 5. Wszystko da się zrobić z klawiatury, fokus jest zawsze widoczny.
 
 ## 10. Ekran wyboru działu (Forms, D21)
-Okno po zalogowaniu (`StartForm`). Tło to gradient jak w logowaniu, na nim karty. Układ przy szerokości 900 px (100% DPI):
+Okno po zalogowaniu (`StartForm`). Tło jest jednolite jak w logowaniu (`Backdrop`, D25), na nim karty. Układ przy szerokości 900 px (100% DPI):
 
 ```
 ┌────────────────────────────────────────────────────────────┐
@@ -237,7 +237,7 @@ Okno po zalogowaniu (`StartForm`). Tło to gradient jak w logowaniu, na nim kart
 
 ## 11. Start, ekran działów, motyw (podsumowanie)
 
-Kolejność przy uruchomieniu: **ekran powitalny** (`SplashForm`: znak `BrandMark`, nazwa, wersja, pasek postępu etapów `StartupRunner`) → **logowanie** (`LoginForm`) → **ekran działów** (`StartForm`, §10) → okno wybranego działu.
+Kolejność przy uruchomieniu: **ekran powitalny** (`SplashForm`: znak `BrandMark`, nazwa, wersja, pasek postępu etapów `StartupRunner`) → **logowanie** (`LoginForm`: małe okno, sama karta z zakładkami „Zaloguj” i „Załóż konto”, bez znaku i napisów wokół) → **ekran działów** (`StartForm`, §10) → okno wybranego działu.
 
 ```
 ┌──────────────────────────┐   ┌──────────────────────────────────┐

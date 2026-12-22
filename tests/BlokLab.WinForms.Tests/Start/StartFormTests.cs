@@ -284,7 +284,7 @@ public sealed class StartFormTests : IDisposable
     }
 
     [Fact]
-    public void ATransparentAccentButton_ShowsTheGradientBehindIt_NotBlackCorners()
+    public void ATransparentAccentButton_ShowsTheBackdropBehindIt_NotBlackCorners()
     {
         using StartForm form = new(Theme.Light, Registry(), "Ola", [MakeFile("a.blok")]);
         form.Show();
@@ -295,6 +295,6 @@ public sealed class StartFormTests : IDisposable
         Color corner = bitmap.GetPixel(0, 0);
 
         Assert.NotEqual(Color.Black.ToArgb(), corner.ToArgb());
-        Assert.True(corner.B > corner.R, $"the corner shows the blue gradient, got {corner}");
+        Assert.True(Math.Abs(corner.R - ThemeLook.Light.Backdrop.R) < 12 && Math.Abs(corner.B - ThemeLook.Light.Backdrop.B) < 12, $"the corner shows the backdrop, got {corner}");
     }
 }

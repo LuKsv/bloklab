@@ -44,14 +44,11 @@ public partial class SplashForm : Form
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
         InitializeComponent();
         Icon = AppIcon.Load();
-        Color text = palette.IsDark ? palette.Text : palette.AccentText;
-        foreach (Label label in new[] { nameLabel, versionLabel, statusLabel })
-        {
-            label.ForeColor = text;
-        }
-
-        progressBar.FillColor = text;
-        progressBar.TrackColor = Color.FromArgb(70, text);
+        BackColor = ThemeLook.For(palette).Backdrop;
+        nameLabel.ForeColor = palette.Text;
+        versionLabel.ForeColor = statusLabel.ForeColor = palette.TextMuted;
+        progressBar.FillColor = palette.Accent;
+        progressBar.TrackColor = palette.Border;
         versionLabel.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.SplashVersion, VersionText());
         statusLabel.Text = Ui.SplashStarting;
         AccessibleName = Ui.AppName;
@@ -173,15 +170,14 @@ public partial class SplashForm : Form
     protected override void OnPaintBackground(PaintEventArgs e)
     {
         ThemeLook look = ThemeLook.For(_palette);
-        using var brush = new LinearGradientBrush(ClientRectangle, look.GradientFrom, look.GradientTo, LinearGradientMode.Vertical);
+        using var brush = new SolidBrush(look.Backdrop);
         e.Graphics.FillRectangle(brush, ClientRectangle);
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
-        Color glyph = _palette.IsDark ? _palette.Text : _palette.AccentText;
         int side = LogicalToDeviceUnits(96);
-        BrandMark.Draw(e.Graphics, new RectangleF((ClientSize.Width - side) / 2F, LogicalToDeviceUnits(40), side, side), BrandStyle.Mono, glyph);
+        BrandMark.Draw(e.Graphics, new RectangleF((ClientSize.Width - side) / 2F, LogicalToDeviceUnits(40), side, side), _palette.IsDark ? BrandStyle.Dark : BrandStyle.Light);
     }
 
     protected override void Dispose(bool disposing)

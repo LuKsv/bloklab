@@ -85,14 +85,14 @@ public sealed partial class WelcomeForm : Form
         base.OnPaintBackground(e);
         ThemeLook look = ThemeLook.For(_palette);
         Rectangle band = new(0, 0, ClientSize.Width, LogicalToDeviceUnits(196));
-        using var brush = new LinearGradientBrush(band, look.GradientFrom, look.GradientTo, LinearGradientMode.Vertical);
+        using var brush = new SolidBrush(look.CardHover);
         e.Graphics.FillRectangle(brush, band);
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        Color ink = _palette.IsDark ? _palette.Text : _palette.AccentText;
+        Color ink = _palette.Link;
         int pad = LogicalToDeviceUnits(36);
         int height = LogicalToDeviceUnits(196) - (2 * pad);
         WelcomeArtist.Draw(e.Graphics, new RectangleF(pad, pad, ClientSize.Width - (2 * pad), height), WelcomeSlide.All[_index].Art, ink);

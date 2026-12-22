@@ -149,7 +149,7 @@ public partial class StartForm : Form
     protected override void OnPaintBackground(PaintEventArgs e)
     {
         ThemeLook look = ThemeLook.For(_palette);
-        using var brush = new LinearGradientBrush(ClientRectangle, look.GradientFrom, look.GradientTo, LinearGradientMode.Vertical);
+        using var brush = new SolidBrush(look.Backdrop);
         e.Graphics.FillRectangle(brush, ClientRectangle);
     }
 
@@ -245,14 +245,14 @@ public partial class StartForm : Form
         _ => null,
     };
 
-    // The texts on the gradient are light (white in the light theme, the normal text colour in the dark one).
+    // The texts stand on the calm background of the theme: normal text, a muted lead and links in the link colour.
     private void ApplyColors()
     {
-        Color onGradient = _palette.IsDark ? _palette.Text : _palette.AccentText;
-        headingLabel.ForeColor = leadLabel.ForeColor = recentLabel.ForeColor = rememberCheckBox.ForeColor = onGradient;
+        headingLabel.ForeColor = recentLabel.ForeColor = rememberCheckBox.ForeColor = _palette.Text;
+        leadLabel.ForeColor = _palette.TextMuted;
         foreach (LinkLabel link in RecentLinks)
         {
-            link.LinkColor = link.ActiveLinkColor = link.VisitedLinkColor = link.ForeColor = onGradient;
+            link.LinkColor = link.ActiveLinkColor = link.VisitedLinkColor = link.ForeColor = _palette.Link;
         }
     }
 

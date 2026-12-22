@@ -1,11 +1,11 @@
 namespace BlokLab.WinForms.Theming;
 
 /// <summary>
-/// Tokens of the new look that exist only in the Windows Forms program (D21, docs/UX.md §9.4): the gradient behind the start screens,
+/// Tokens of the new look that exist only in the Windows Forms program (D21, D25, docs/UX.md §9.4): the calm background of the start screens,
 /// the hover colour of cards, the shadow colour, the larger corner radius, the elevation levels and the type scale.
 /// They are kept apart from <see cref="ThemePalette"/>, whose colours must equal the website's tokens.
 /// </summary>
-public sealed record ThemeLook(Color GradientFrom, Color GradientTo, Color CardHover, Color Shadow)
+public sealed record ThemeLook(Color Backdrop, Color CardHover, Color Shadow)
 {
     /// <summary>Corner radius of cards and big buttons in pixels at 96 DPI (<see cref="Theme.Radius"/> is for fields and chips).</summary>
     public const int RadiusLarge = 12;
@@ -18,15 +18,13 @@ public sealed record ThemeLook(Color GradientFrom, Color GradientTo, Color CardH
 
     /// <summary>The look of the light theme.</summary>
     public static ThemeLook Light { get; } = new(
-        GradientFrom: ColorTranslator.FromHtml("#174a8b"),
-        GradientTo: ColorTranslator.FromHtml("#1f5fae"),
+        Backdrop: ColorTranslator.FromHtml("#f6f7f9"),
         CardHover: ColorTranslator.FromHtml("#eef3fa"),
         Shadow: Color.FromArgb(48, 16, 24, 40));
 
     /// <summary>The look of the dark theme.</summary>
     public static ThemeLook Dark { get; } = new(
-        GradientFrom: ColorTranslator.FromHtml("#0f1822"),
-        GradientTo: ColorTranslator.FromHtml("#1d3a63"),
+        Backdrop: ColorTranslator.FromHtml("#15181d"),
         CardHover: ColorTranslator.FromHtml("#242b34"),
         Shadow: Color.FromArgb(140, 0, 0, 0));
 

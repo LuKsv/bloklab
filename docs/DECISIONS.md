@@ -121,6 +121,11 @@ Same przewody nie mogą leżeć na sobie (D20), ale ich krzyżowanie też utrudn
 - **Dlaczego:** decyzja użytkownika; student przepisuje zadanie z kartki bez uczenia się osobnego zapisu, a parser i tak zwraca jedno drzewo (`MathNode`), więc różne zapisy tego samego dają ten sam wynik.
 - **Konsekwencje:** tabela zapisu w docs/DSL.md §10 jest źródłem prawdy dla tokenizera i parsera (LWE-002 i dalsze). Zapis niejednoznaczny parser zgłasza komunikatem po polsku, bez zgadywania.
 
+## D25 (2026-12-17) Ekrany startowe bez niebieskiego tła
+- **Wybór:** splash, logowanie, wybór działu i powitanie mają jednolite, spokojne tło programu (`ThemeLook.Backdrop`, jasne `#f6f7f9`, ciemne `#15181d`) zamiast niebieskiego gradientu z D21. Tekst w zwykłym kolorze, znak programu kolorowy, linki w kolorze linków.
+- **Dlaczego:** decyzja użytkownika: niebieskie tło przy logowaniu i na ekranie działów się nie podoba.
+- **Konsekwencje:** akcent niebieski z D21 zostaje (przyciski, znak, zaznaczenia); znika tylko tło. Zatwierdzone zrzuty ekranów startowych trzeba odświeżyć.
+
 ## D26 (2026-12-18) Pierwiastki niewymierne w równaniach: dokładnie z √
 - **Wybór:** wariant „dokładnie z √”. Gdy bieguny X(s) są niewymierne (ω = √2, σ ± √5/2), wynik jest dokładny: liczby a + b√d (d bez kwadratów) liczone w `RationalFunction` z zarezerwowanym symbolem √d, z regułą (√d)² = d i usuwaniem pierwiastka z mianownika (`Surds`). Warianty „√ tylko w wyświetlaniu” i „przybliżenie dziesiętne” odrzucone.
 - **Dlaczego:** decyzja użytkownika; priorytet poprawności matematycznej: wynik nadal sprawdzają dokładnie warunki początkowe, podstawienie do równania i transformata wyniku.

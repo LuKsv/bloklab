@@ -72,7 +72,7 @@ public class SplashFormTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Background_IsTheGradientOfTheTheme(bool dark)
+    public void Background_IsTheCalmBackdropOfTheTheme(bool dark)
     {
         ThemePalette palette = dark ? Theme.Dark : Theme.Light;
         ThemeLook look = ThemeLook.For(palette);
@@ -83,8 +83,8 @@ public class SplashFormTests
 
         Color top = bitmap.GetPixel(4, 4);
         Color bottom = bitmap.GetPixel(4, bitmap.Height - 4);
-        Assert.True(Distance(top, look.GradientFrom) < 40);
-        Assert.True(Distance(bottom, look.GradientTo) < 40);
+        Assert.True(Distance(top, look.Backdrop) < 12);
+        Assert.True(Distance(bottom, look.Backdrop) < 12);
     }
 
     [Fact]
@@ -95,14 +95,23 @@ public class SplashFormTests
 
         splash.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
 
-        // Left block of the mark: white on the gradient.
-        int x = (bitmap.Width / 2) - splash.LogicalToDeviceUnits(30);
+        // The coloured mark (blue square, white blocks) stands in the middle above the name.
+        int x = bitmap.Width / 2;
         int y = splash.LogicalToDeviceUnits(40 + 48);
-        Assert.True(bitmap.GetPixel(x, y).R > 220);
+        int side = splash.LogicalToDeviceUnits(40);
+        bool blue = false, white = false;
+        for (int dx = -side; dx <= side; dx += 2)
+        {
+            Color pixel = bitmap.GetPixel(x + dx, y);
+            blue |= pixel.B > pixel.R + 60;
+            white |= pixel.R > 240 && pixel.G > 240 && pixel.B > 240;
+        }
+
+        Assert.True(blue && white);
     }
 
     [Fact]
-    public void Text_HasContrastAtLeast4_5_OnTheGradient()
+    public void Text_HasContrastAtLeast4_5_OnTheBackdrop()
     {
         foreach (ThemePalette palette in new[] { Theme.Light, Theme.Dark })
         {
@@ -111,8 +120,7 @@ public class SplashFormTests
 
             foreach (Label label in splash.Controls.OfType<Label>())
             {
-                Assert.True(Theming.CssTokens.Contrast(label.ForeColor, look.GradientFrom) >= 4.5);
-                Assert.True(Theming.CssTokens.Contrast(label.ForeColor, look.GradientTo) >= 4.5);
+                Assert.True(Theming.CssTokens.Contrast(label.ForeColor, look.Backdrop) >= 4.5);
             }
         }
     }

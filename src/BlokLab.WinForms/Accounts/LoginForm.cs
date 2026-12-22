@@ -41,8 +41,6 @@ public partial class LoginForm : Form
         rememberCheckBox.Checked = store.RememberLogin;
         Theme.Apply(this, palette);
         logInErrorLabel.ForeColor = createErrorLabel.ForeColor = palette.HlReplaced;
-        Color onGradient = palette.IsDark ? palette.Text : palette.AccentText;
-        titleLabel.ForeColor = noteLabel.ForeColor = onGradient;
         strengthBar.TrackColor = Color.FromArgb(70, palette.TextMuted);
         strengthLabel.ForeColor = palette.TextMuted;
         ShowStrength();
@@ -142,16 +140,8 @@ public partial class LoginForm : Form
     protected override void OnPaintBackground(PaintEventArgs e)
     {
         ThemeLook look = ThemeLook.For(_palette);
-        using var brush = new LinearGradientBrush(ClientRectangle, look.GradientFrom, look.GradientTo, LinearGradientMode.Vertical);
+        using var brush = new SolidBrush(look.Backdrop);
         e.Graphics.FillRectangle(brush, ClientRectangle);
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        base.OnPaint(e);
-        Color glyph = _palette.IsDark ? _palette.Text : _palette.AccentText;
-        int side = LogicalToDeviceUnits(64);
-        BrandMark.Draw(e.Graphics, new RectangleF((ClientSize.Width - side) / 2F, LogicalToDeviceUnits(22), side, side), BrandStyle.Mono, glyph);
     }
 
     // The bar and the word under the new password.

@@ -10,13 +10,13 @@ public class ThemeLookTests
 
     [Theory]
     [MemberData(nameof(Themes))]
-    public void TextOnTheGradient_HasContrastAtLeast4_5(bool dark)
+    public void TextOnTheBackdrop_HasContrastAtLeast4_5(bool dark)
     {
         (ThemePalette palette, ThemeLook look) = Of(dark);
-        Color text = dark ? palette.Text : palette.AccentText;
 
-        Assert.True(CssTokens.Contrast(text, look.GradientFrom) >= 4.5);
-        Assert.True(CssTokens.Contrast(text, look.GradientTo) >= 4.5);
+        Assert.True(CssTokens.Contrast(palette.Text, look.Backdrop) >= 4.5);
+        Assert.True(CssTokens.Contrast(palette.TextMuted, look.Backdrop) >= 4.5);
+        Assert.True(CssTokens.Contrast(palette.Link, look.Backdrop) >= 4.5);
     }
 
     [Theory]
@@ -75,9 +75,13 @@ public class ThemeLookTests
     }
 
     [Fact]
-    public void Gradient_GoesFromDarkerToTheAccentInTheLightTheme()
+    public void Backdrop_IsTheCalmBackgroundOfTheTheme_NotBlue()
     {
-        Assert.Equal(Theme.Light.Accent.ToArgb(), ThemeLook.Light.GradientTo.ToArgb());
-        Assert.True(ThemeLook.Light.GradientFrom.GetBrightness() < ThemeLook.Light.GradientTo.GetBrightness());
+        Assert.Equal(Theme.Light.Bg.ToArgb(), ThemeLook.Light.Backdrop.ToArgb());
+        Assert.Equal(Theme.Dark.Bg.ToArgb(), ThemeLook.Dark.Backdrop.ToArgb());
+        foreach (Color backdrop in new[] { ThemeLook.Light.Backdrop, ThemeLook.Dark.Backdrop })
+        {
+            Assert.InRange(backdrop.B - backdrop.R, -12, 12);
+        }
     }
 }

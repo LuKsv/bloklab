@@ -28,7 +28,6 @@ namespace BlokLab.WinForms.Accounts
         /// </summary>
         private void InitializeComponent()
         {
-            titleLabel = new System.Windows.Forms.Label();
             cardPanel = new BlokLab.WinForms.Controls.CardPanel();
             tabControl = new BlokLab.WinForms.Controls.ThemedTabControl();
             logInPage = new System.Windows.Forms.TabPage();
@@ -52,33 +51,22 @@ namespace BlokLab.WinForms.Accounts
             createPasswordLabel = new System.Windows.Forms.Label();
             createLoginTextBox = new System.Windows.Forms.TextBox();
             createLoginLabel = new System.Windows.Forms.Label();
-            noteLabel = new System.Windows.Forms.Label();
             cardPanel.SuspendLayout();
             tabControl.SuspendLayout();
             logInPage.SuspendLayout();
             createPage.SuspendLayout();
             SuspendLayout();
             //
-            // titleLabel
-            //
-            titleLabel.BackColor = System.Drawing.Color.Transparent;
-            titleLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 14F, System.Drawing.FontStyle.Bold);
-            titleLabel.Location = new System.Drawing.Point(20, 92);
-            titleLabel.Name = "titleLabel";
-            titleLabel.Size = new System.Drawing.Size(440, 32);
-            titleLabel.TabIndex = 0;
-            titleLabel.Text = Ui.AccountLoginHeading;
-            titleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
             // cardPanel
             //
             cardPanel.BackColor = System.Drawing.Color.Transparent;
             cardPanel.Controls.Add(tabControl);
-            cardPanel.Location = new System.Drawing.Point(20, 132);
+            cardPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            cardPanel.Location = new System.Drawing.Point(0, 0);
             cardPanel.Name = "cardPanel";
             cardPanel.Padding = new System.Windows.Forms.Padding(8);
             cardPanel.Size = new System.Drawing.Size(440, 392);
-            cardPanel.TabIndex = 1;
+            cardPanel.TabIndex = 0;
             //
             // tabControl
             //
@@ -306,25 +294,12 @@ namespace BlokLab.WinForms.Accounts
             createButton.UseVisualStyleBackColor = true;
             createButton.Click += createButton_Click;
             //
-            // noteLabel
-            //
-            noteLabel.BackColor = System.Drawing.Color.Transparent;
-            noteLabel.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            noteLabel.Location = new System.Drawing.Point(40, 536);
-            noteLabel.Name = "noteLabel";
-            noteLabel.Size = new System.Drawing.Size(400, 36);
-            noteLabel.TabIndex = 2;
-            noteLabel.Text = Ui.AccountLocalNote;
-            noteLabel.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            //
             // LoginForm
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            ClientSize = new System.Drawing.Size(480, 584);
-            Controls.Add(noteLabel);
+            ClientSize = new System.Drawing.Size(440, 392);
             Controls.Add(cardPanel);
-            Controls.Add(titleLabel);
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -342,7 +317,6 @@ namespace BlokLab.WinForms.Accounts
 
         #endregion
 
-        private System.Windows.Forms.Label titleLabel;
         private BlokLab.WinForms.Controls.CardPanel cardPanel;
         private BlokLab.WinForms.Controls.ThemedTabControl tabControl;
         private System.Windows.Forms.TabPage logInPage;
@@ -366,6 +340,5 @@ namespace BlokLab.WinForms.Accounts
         private System.Windows.Forms.CheckBox createShowCheckBox;
         private System.Windows.Forms.Button createButton;
         private System.Windows.Forms.Label createErrorLabel;
-        private System.Windows.Forms.Label noteLabel;
     }
 }
