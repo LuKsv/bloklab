@@ -282,8 +282,9 @@ public sealed class SolutionPanel : Panel, IThemed
 
     private void AddTabs(StackPanel content)
     {
-        // One row of compact tabs, as a segmented bar (NAP-056); in a very narrow panel the row scrolls instead of wrapping.
-        var bar = new FlowLayoutPanel { WrapContents = false, AutoScroll = true, AccessibleName = Ui.SolutionTabsLabel, AccessibleRole = AccessibleRole.PageTabList };
+        // One row of compact tabs, as a segmented bar (NAP-056); in a narrow panel or with a large text scale the tabs go on to a
+        // second row (a scroll bar inside the row would cover the tabs).
+        var bar = new FlowLayoutPanel { WrapContents = true, AutoScroll = false, AccessibleName = Ui.SolutionTabsLabel, AccessibleRole = AccessibleRole.PageTabList };
         var buttons = new List<Button>();
         foreach ((SolutionTab tab, string label) in Tabs)
         {
