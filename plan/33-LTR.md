@@ -80,7 +80,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: zadanie „oblicz f * g”: całka splotowa krok po kroku (podstawienie, całkowanie po τ symbolicznie dla kształtów z modelu) oraz drugą drogą przez transformatę: ℒ{f*g} = F·G i odwrotna; oba wyniki zgodne; także odwrotna transformata iloczynu „przez splot” jako metoda do wyboru.
   Gotowe, gdy: testy 8 par funkcji (obie drogi dają ten sam wynik).
 
-- [ ] **LTR-020** Wartość początkowa i końcowa w zadaniach — M14 — po: LTR-005
+- [x] **LTR-020** Wartość początkowa i końcowa w zadaniach — M14 — po: LTR-005
   Zrób: rodzaj zadania i krok sprawdzający w każdym rozwiązaniu: f(0⁺) = lim sF(s) dla s → ∞, f(∞) = lim sF(s) dla s → 0 z warunkiem stosowalności (bieguny sF(s) w lewej półpłaszczyźnie; inaczej komunikat, że twierdzenie nie działa, i dlaczego); porównanie z wartościami z wyniku (LTR-005); reużycie `ValueTheorems`.
   Gotowe, gdy: testy (zgodność dla wszystkich zadań wzorcowych, poprawny komunikat dla biegunów na osi j i w prawej półpłaszczyźnie).
 

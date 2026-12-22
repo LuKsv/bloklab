@@ -50,7 +50,7 @@ public static class Convolution
             return false;
         }
 
-        return TryInverse(Surds.Reduce(first.Function * second.Function), out result);
+        return TableInverse.TryOf(Surds.Reduce(first.Function * second.Function), out result);
     }
 
     /// <summary>ℒ⁻¹[F(s)·G(s)] „przez splot”: f = ℒ⁻¹[F], g = ℒ⁻¹[G], then f ∗ g by the integral.</summary>
@@ -59,7 +59,7 @@ public static class Convolution
         ArgumentNullException.ThrowIfNull(first);
         ArgumentNullException.ThrowIfNull(second);
         result = null;
-        if (!TryInverse(first, out TimeExpr? f) || !TryInverse(second, out TimeExpr? g))
+        if (!TableInverse.TryOf(first, out TimeExpr? f) || !TableInverse.TryOf(second, out TimeExpr? g))
         {
             return false;
         }
@@ -197,29 +197,6 @@ public static class Convolution
             WaveShape.HyperbolicCosine => [(new ExactPair(half, zero), wave.Power, realUp), (new ExactPair(half, zero), wave.Power, realDown)],
             _ => [(new ExactPair(half, zero), wave.Power, realUp), (new ExactPair(-half, zero), wave.Power, realDown)],
         };
-    }
-
-    private static bool TryInverse(RationalFunction function, [NotNullWhen(true)] out TimeExpr? result)
-    {
-        result = null;
-        if (function.Variables.Any(symbol => symbol != Symbol.S))
-        {
-            return false;
-        }
-
-        try
-        {
-            TimeFunction inverse = InverseLaplace.Of(function);
-            result = TimeExpr.Of(inverse.Terms.Select(term => new TimeWave(
-                ParamValue.Of(term.Coefficient), term.Power, ParamValue.Of(term.Rate),
-                term.Shape switch { TimeShape.Sine => WaveShape.Sine, TimeShape.Cosine => WaveShape.Cosine, _ => WaveShape.Plain },
-                ParamValue.Of(term.Frequency))));
-            return true;
-        }
-        catch (ArgumentException)
-        {
-            return false;
-        }
     }
 
     private static MathNode Replace(MathNode node, MathNode time) =>
