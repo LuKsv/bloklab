@@ -40,7 +40,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Gotowe, gdy: testy 10 zadań (wyniki z LWZ-005), oba sprawdzenia zgodne.
   Blokada: kryteria wymagają LTR-021 (transformata odwrotna z weryfikacją) i wyników zadań z LWZ-005, których jeszcze nie ma. Potrzebna zgoda użytkownika na dopisanie LTR-021 i LWZ-005 do „po:” (wtedy krok wróci do kolejki po nich).
 
-- [ ] **LTR-010** Odwrotna: przygotowanie funkcji — M14 — po: LTR-003, LAL-004
+- [x] **LTR-010** Odwrotna: przygotowanie funkcji — M14 — po: LTR-003, LAL-004
   Zrób: kroki: sprawdzenie, czy ułamek jest właściwy (gdy nie — dzielenie wielomianów, część całkowita → δ, δ′ z komentarzem); skrócenie wspólnych czynników; wyciągnięcie stałej i współczynników wiodących (2/(s²(3s+1)) = (2/3)·1/(s²(s+1/3))); rozkład mianownika na czynniki z pokazaniem Δ (LAL-003); wybór metody (LTR-022).
   Gotowe, gdy: testy (zadania 1–2, ułamek niewłaściwy, wspólny czynnik, mianownik z trójmianem).
 
