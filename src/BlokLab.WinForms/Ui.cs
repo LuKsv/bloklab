@@ -483,6 +483,9 @@ public static class Ui
     /// <summary>Shown instead of the steps for a singular system.</summary>
     public const string SolutionStepsSingular = "Dla tej pary nie ma kroków: układ jest osobliwy.";
 
+    /// <summary>Shown instead of the steps when a step of the reduction failed its check; the result comes from Mason and the equations.</summary>
+    public const string SolutionStepsCheckFailed = "Kroków przekształceń nie pokazujemy: jeden z nich nie przeszedł automatycznego sprawdzenia (to błąd programu, zgłoś schemat). Wynik jest poprawny: zgodnie dały go wzór Masona i równania.";
+
     /// <summary>Name of the list with the formulas of the substitute blocks.</summary>
     public const string SolutionLegendLabel = "Legenda: wzory bloków zastępczych";
 

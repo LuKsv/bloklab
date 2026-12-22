@@ -297,4 +297,18 @@ public class SolutionPanelTests
         string[] texts = [.. form.SolutionPanel.Texts];
         Assert.Contains(texts, t => t == Ui.SolutionResultVerified || t == Ui.SolutionResultVerifiedThree);
     }
+
+    [Fact]
+    public void AReductionThatFailedItsCheck_ShowsWhyThereAreNoSteps_AndKeepsTheResult()
+    {
+        var editor = new EditorState(Ui.EditorTexts);
+        editor.Load(ExampleFiles.Load(ExampleFiles.FileNames.Single(file => file.StartsWith("01", StringComparison.Ordinal))), "01");
+        var solutions = new SolutionState(editor, Ui.EditorTexts, diagram => [.. TransferSolutions.SolveAll(diagram).Select(t => t with { Reduction = null, ReductionFailed = true })]);
+        Assert.True(solutions.Solve());
+        solutions.Show(SolutionTab.Steps);
+        using var panel = new SolutionPanel(editor, solutions, _ => true) { Size = new Size(400, 700) };
+
+        Assert.Contains(Ui.SolutionStepsCheckFailed, panel.Texts);
+        Assert.DoesNotContain(Ui.SolutionStepsSingular, panel.Texts);
+    }
 }

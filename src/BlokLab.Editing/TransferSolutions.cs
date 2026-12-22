@@ -27,6 +27,12 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
     public Solution? Reduction { get; init; }
 
     /// <summary>
+    /// True when a step of the reduction failed its automatic check (a bug in a rule): no steps are shown, and the result rests on
+    /// Mason and the equations, which agree.
+    /// </summary>
+    public bool ReductionFailed { get; init; }
+
+    /// <summary>
     /// Names of the independent methods that gave this result: Mason and the equations, and the reduction of the diagram
     /// when it finished by itself (not by the Mason fallback).
     /// </summary>
@@ -68,7 +74,21 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
         {
             Solution mason = MasonExplainer.Explain(diagram, result);
             Solution equations = CramerExplainer.Explain(diagram, result.InputName, result.OutputName);
-            Solution? reduction = result.IsSingular ? null : ReductionSolution.Build(diagram, result.InputName, result.OutputName);
+            Solution? reduction = null;
+            bool reductionFailed = false;
+            if (!result.IsSingular)
+            {
+                try
+                {
+                    reduction = ReductionSolution.Build(diagram, result.InputName, result.OutputName);
+                }
+                catch (ReductionCheckException)
+                {
+                    // Correctness first: a step that changed the transfer is not shown; Mason and Cramer already agree on the result.
+                    reductionFailed = true;
+                }
+            }
+
             bool reductionAgrees = reduction is not null && reduction.Warnings.IsEmpty && reduction.VerifiedBy.Length > 0;
             if (reduction is not null && reduction.Warnings.IsEmpty && !reductionAgrees)
             {
@@ -88,6 +108,7 @@ public sealed record TransferSolutions(string InputName, string OutputName, Solu
             {
                 Analysis = result,
                 Reduction = reduction,
+                ReductionFailed = reductionFailed,
                 VerifiedMethods = [.. verifiedBy],
                 Substitution = result.IsSingular ? null : SubstitutionSolver.Solve(diagram, result.InputName, result.OutputName),
                 Equation = result.Result is null ? null : MathNode.EquationOf(transfer, DisplayBuilder.FromRational(result.Result)),

@@ -494,7 +494,7 @@ public sealed class SolutionPanel : Panel, IThemed
 
         if (transfer.Reduction is not Solution reduction)
         {
-            Add(content, new WrapLabel(Ui.SolutionStepsSingular) { Tag = Muted });
+            Add(content, new WrapLabel(transfer.ReductionFailed ? Ui.SolutionStepsCheckFailed : Ui.SolutionStepsSingular) { Tag = Muted });
             return;
         }
 
