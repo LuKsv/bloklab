@@ -133,9 +133,10 @@ public sealed class TimeExpr : IEquatable<TimeExpr>
     }
 
     /// <summary>
-    /// The product when it is again in the table: a constant times anything, and products of entries without delays
+    /// The product when it is again in the table: a constant times anything, products of entries without delays
     /// (<c>t·e^(−t)</c>, <c>t·sinh 2t</c>; two sines or cosines by the product-to-sum formulas, hyperbolic functions as
-    /// exponentials). Otherwise null (a delayed step or an impulse times a function of t: written differently in LTR-008).
+    /// exponentials) and a step 1(t − τ) times a polynomial or a term already switched on at τ (<see cref="ShiftRewriting"/>).
+    /// Otherwise null (e.g. 1(t − 2)·e^(−t): e^(−2) is not exact, or an impulse times a function of t).
     /// </summary>
     public TimeExpr? TryMultiply(TimeExpr other)
     {
@@ -155,12 +156,23 @@ public sealed class TimeExpr : IEquatable<TimeExpr>
         {
             foreach (TimeExprTerm b in other.Terms)
             {
-                if (a is not TimeWave x || b is not TimeWave y || !x.Delay.IsZero || !y.Delay.IsZero)
+                if (a is not TimeWave x || b is not TimeWave y)
                 {
                     return null;
                 }
 
-                product.AddRange(Multiply(x, y));
+                if (x.Delay.IsZero && y.Delay.IsZero)
+                {
+                    product.AddRange(Multiply(x, y));
+                }
+                else if (ShiftRewriting.TryMultiplyByStep(x, y, out IEnumerable<TimeWave>? shifted) || ShiftRewriting.TryMultiplyByStep(y, x, out shifted))
+                {
+                    product.AddRange(shifted);
+                }
+                else
+                {
+                    return null;
+                }
             }
         }
 

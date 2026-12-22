@@ -31,7 +31,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: reguły `ILaplaceRule` (interfejs, polimorfizm): przesunięcie w s (e^(at)·f), mnożenie przez t (−F′(s)), przesunięcie w czasie (opóźnienie), zmiana skali, całka oryginału; każda zwraca krok z wzorem ogólnym, podstawieniem i wynikiem; wybór reguły, gdy składnik nie pasuje wprost do tablicy (np. t²e^(−t)sin t).
   Gotowe, gdy: testy każdej reguły (wynik równy obliczeniu z definicji dla 10 funkcji, porównanie numeryczne całki).
 
-- [ ] **LTR-008** Funkcje przedziałami i opóźnione — M14 — po: LTR-007
+- [x] **LTR-008** Funkcje przedziałami i opóźnione — M14 — po: LTR-007
   Zrób: funkcja zapisana przez 1(t − τ) albo przedziałami („f(t) = 2 dla 0 ≤ t < 3, 0 dla t ≥ 3”) sprowadzona do sumy składników opóźnionych; przepisanie argumentu do postaci wymaganej przez twierdzenie o przesunięciu (t·1(t−2) = (t−2)·1(t−2) + 2·1(t−2)) pokazane jako krok.
   Gotowe, gdy: testy 10 funkcji (impuls prostokątny, trapez, piła jednego okresu).
 

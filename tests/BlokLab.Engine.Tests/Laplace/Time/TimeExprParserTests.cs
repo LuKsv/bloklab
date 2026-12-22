@@ -81,7 +81,7 @@ public sealed class TimeExprParserTests
     [InlineData("tan(t)", 0, "nie ma transformaty w tablicy")]
     [InlineData("e^(t^2)", 0, "Wykładnik e musi mieć postać a·t")]
     [InlineData("sin(t^2)", 0, "Argument sin musi mieć postać ω·t")]
-    [InlineData("t·1(t-2)", 1, "rozpisz osobno")]
+    [InlineData("e^(-t)·1(t-2)", 6, "nie da się zapisać dokładnie")]
     [InlineData("e", 0, "liczba niewymierna")]
     [InlineData("2s", 1, "zmienną jest t, a nie s")]
     [InlineData("x(t) + 1", 0, "niewiadoma funkcja")]

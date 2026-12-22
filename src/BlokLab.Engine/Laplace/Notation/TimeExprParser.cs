@@ -27,6 +27,11 @@ public static class TimeExprParser
         ArgumentNullException.ThrowIfNull(text);
         function = null;
         name = "f";
+        if (Pieces.IsPiecewise(text))
+        {
+            return Pieces.TryParse(text, out function, out name, out error);
+        }
+
         if (!TaskTokenizer.TryTokenize(text, out IReadOnlyList<TaskToken>? tokens, out error))
         {
             return false;
@@ -50,9 +55,35 @@ public static class TimeExprParser
     public static bool TryParse(string text, [NotNullWhen(true)] out TimeExpr? function, [NotNullWhen(false)] out ParseError? error) =>
         TryParse(text, out function, out _, out error);
 
+    /// <summary>Parses one piece of a function given by intervals: a term with an argument (t − τ) may stay without its step.</summary>
+    internal static bool TryParsePiece(string text, [NotNullWhen(true)] out TimeExpr? function, [NotNullWhen(false)] out ParseError? error)
+    {
+        function = null;
+        if (!TaskTokenizer.TryTokenize(text, out IReadOnlyList<TaskToken>? tokens, out error))
+        {
+            return false;
+        }
+
+        try
+        {
+            function = new Parser([.. tokens], text.Length) { AllowShifted = true }.ParseToEnd();
+            return true;
+        }
+        catch (SyntaxException e)
+        {
+            error = e.Error;
+            return false;
+        }
+    }
+
     private sealed class Parser(List<TaskToken> tokens, int textLength)
     {
+        private readonly List<(BigRational Delay, int Position)> _shifted = [];
+
         private int _index;
+
+        // In a piece of a function given by intervals the step comes from the interval.
+        public bool AllowShifted { get; init; }
 
         private TaskToken? Current => _index < tokens.Count ? tokens[_index] : null;
 
@@ -85,6 +116,12 @@ public static class TimeExprParser
             if (Current is { } extra)
             {
                 throw Unexpected(extra);
+            }
+
+            if (!AllowShifted && _shifted.Count > 0)
+            {
+                (BigRational delay, int position) = _shifted[0];
+                throw new SyntaxException(position, $"Funkcję z argumentem (t − {delay}) pomnóż przez 1(t − {delay}), np. e^(-2(t-{delay}))·1(t-{delay}); bez skoku nie ma jej w tablicy.");
             }
 
             return value;
@@ -304,8 +341,8 @@ public static class TimeExprParser
                 }
             }
 
-            RationalFunction rate = MultipleOfTime(exponent, token.Position, "Wykładnik e musi mieć postać a·t, np. e^(-2t), e^(-t/3) albo e^(-at); inny wykładnik nie ma transformaty w tablicy.");
-            return Of(new TimeWave(RationalFunction.One, 0, rate));
+            (RationalFunction rate, BigRational delay) = LinearOfTime(exponent, token.Position, "Wykładnik e musi mieć postać a·t albo a(t − τ), np. e^(-2t), e^(-t/3), e^(-at) albo e^(-2(t-1)); inny wykładnik nie ma transformaty w tablicy.");
+            return Shifted(new TimeWave(RationalFunction.One, 0, rate, delay: delay), token.Position);
         }
 
         // sin 3t, sin(3t), cos ωt, sinh(2t), cosh t.
@@ -324,7 +361,7 @@ public static class TimeExprParser
                 argument = ShortArgument();
             }
 
-            RationalFunction frequency = MultipleOfTime(argument, token.Position, $"Argument {token.Name} musi mieć postać ω·t, np. {token.Name}(3t) albo {token.Name}(ωt).");
+            (RationalFunction frequency, BigRational delay) = LinearOfTime(argument, token.Position, $"Argument {token.Name} musi mieć postać ω·t albo ω(t − τ), np. {token.Name}(3t), {token.Name}(ωt) albo {token.Name}(3(t-2)).");
             if (frequency.IsZero)
             {
                 return Constant(token.Name is "cos" or "cosh" ? RationalFunction.One : RationalFunction.Zero);
@@ -337,7 +374,7 @@ public static class TimeExprParser
                 "sinh" => WaveShape.HyperbolicSine,
                 _ => WaveShape.HyperbolicCosine,
             };
-            return Of(new TimeWave(RationalFunction.One, 0, RationalFunction.Zero, shape, frequency));
+            return Shifted(new TimeWave(RationalFunction.One, 0, RationalFunction.Zero, shape, frequency, delay), token.Position);
         }
 
         // sqrt(2), sqrt(3/4): an exact root of a non-negative number (D26).
@@ -391,19 +428,50 @@ public static class TimeExprParser
             return Multiply(factor, ApplyPower(Time()), time.Position);
         }
 
-        private static RationalFunction MultipleOfTime(TimeExpr argument, int position, string message)
+        // a·t, or a·t + b = a(t − τ) with τ = −b/a a number > 0 (the term then starts at τ).
+        private static (RationalFunction Factor, BigRational Delay) LinearOfTime(TimeExpr argument, int position, string message)
         {
-            if (argument.IsZero)
+            RationalFunction factor = RationalFunction.Zero;
+            RationalFunction constant = RationalFunction.Zero;
+            foreach (TimeExprTerm term in argument.Terms)
             {
-                return RationalFunction.Zero;
+                if (term is not TimeWave { Shape: WaveShape.Plain, Delay.IsZero: true, Power: 0 or 1 } wave || !wave.Rate.IsZero)
+                {
+                    throw new SyntaxException(position, message);
+                }
+
+                if (wave.Power == 1)
+                {
+                    factor = wave.Coefficient;
+                }
+                else
+                {
+                    constant = wave.Coefficient;
+                }
             }
 
-            if (argument.Terms is not [TimeWave { Power: 1, Shape: WaveShape.Plain, Delay.IsZero: true } wave] || !wave.Rate.IsZero)
+            if (constant.IsZero)
+            {
+                return (factor, BigRational.Zero);
+            }
+
+            if (factor.IsZero || ParamValue.AsNumber(Surds.Reduce(-constant / factor)) is not { Sign: > 0 } delay)
             {
                 throw new SyntaxException(position, message);
             }
 
-            return wave.Coefficient;
+            return (factor, delay);
+        }
+
+        // A term with the argument a(t − τ): it is in the table only together with 1(t − τ), which must follow (or come from the interval).
+        private TimeExpr Shifted(TimeWave wave, int position)
+        {
+            if (!wave.Delay.IsZero)
+            {
+                _shifted.Add((wave.Delay, position));
+            }
+
+            return Of(wave);
         }
 
         // (t) or (t − τ) with a number τ ≥ 0, after 1 or δ.
@@ -437,8 +505,23 @@ public static class TimeExprParser
             return delay;
         }
 
-        private static TimeExpr Multiply(TimeExpr left, TimeExpr right, int position) =>
-            left.TryMultiply(right) ?? throw new SyntaxException(position, "Iloczyn skoku 1(t − τ) albo impulsu δ(t − τ) z funkcją czasu rozpisz osobno; jako jeden składnik nie ma transformaty w tablicy.");
+        private TimeExpr Multiply(TimeExpr left, TimeExpr right, int position)
+        {
+            TimeExpr product = left.TryMultiply(right) ?? throw new SyntaxException(position, "Tego iloczynu nie da się zapisać dokładnie: skok 1(t − τ) przesuwa tylko wielomiany i funkcje z argumentem (t − τ), np. t·1(t-2) albo e^(-(t-2))·1(t-2); impuls mnoży się tylko przez stałą.");
+            foreach ((TimeExpr step, TimeExpr other) in new[] { (left, right), (right, left) })
+            {
+                if (step.Terms is [TimeWave { Power: 0, Shape: WaveShape.Plain, Delay.IsZero: false } s] && s.Rate.IsZero)
+                {
+                    int count = other.Terms.Count(t => t.Delay == s.Delay && t is TimeWave w && !(w is { Power: 0, Shape: WaveShape.Plain } && w.Rate.IsZero));
+                    for (int i = 0; i < count && _shifted.FindIndex(p => p.Delay == s.Delay) is var at && at >= 0; i++)
+                    {
+                        _shifted.RemoveAt(at);
+                    }
+                }
+            }
+
+            return product;
+        }
 
         private void ExpectRight()
         {
