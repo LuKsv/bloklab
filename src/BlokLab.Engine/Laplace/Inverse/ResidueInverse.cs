@@ -1,0 +1,265 @@
+using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
+using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
+using BlokLab.Algebra.Numeric;
+using BlokLab.Engine.Laplace.Equations;
+using BlokLab.Engine.Laplace.Residues;
+using BlokLab.Engine.Laplace.Time;
+using BlokLab.Engine.Solutions;
+
+namespace BlokLab.Engine.Laplace.Inverse;
+
+/// <summary>
+/// The inverse transform by residues with e^(st) (docs/MATH.md §12.4, docs/STYL.md §1, LTR-011), the main method of the program:
+/// the constant in front of ℒ⁻¹, the list of poles with multiplicities, f(t) = Σ Res[F(s)e^(st)], for a simple pole
+/// lim (s − sₖ)F(s)e^(st) with the cancelled factor crossed out, the substitution and the result. Poles p ± q√d are computed in
+/// Q(√d), a complex pair σ ± jω gives 2·Re of the residue at σ + jω. A multiple rational pole uses the derivative formula (shown in
+/// detail from LTR-012); a multiple irrational or complex pole is not done here.
+/// </summary>
+public static class ResidueInverse
+{
+    private static readonly MathNode S = new MathNode.Symbol("s");
+
+    /// <summary>The poles with their residues and f(t) = W-impulses + K·Σ residues; false with a Polish message when the method cannot be used.</summary>
+    public static bool TrySolve(RationalFunction function, [NotNullWhen(true)] out PreparedInverse? prepared, out ImmutableArray<ResiduePole> poles,
+        [NotNullWhen(true)] out TimeExpr? original, [NotNullWhen(false)] out string? message)
+    {
+        ArgumentNullException.ThrowIfNull(function);
+        poles = [];
+        original = null;
+        if (!InversePreparation.TryPrepare(function, out prepared, out message))
+        {
+            return false;
+        }
+
+        if (prepared.Numerator.IsZero)
+        {
+            original = prepared.Impulses;
+            return true;
+        }
+
+        ExactFactorization denominator = prepared.Denominator;
+        if (!denominator.IsExact)
+        {
+            message = "Mianownik nie rozkłada się dokładnie na czynniki stopnia co najwyżej 2, więc bieguny są tylko przybliżone; dokładna metoda residuów nie działa.";
+            prepared = null;
+            return false;
+        }
+
+        var list = new List<ResiduePole>();
+        int index = 1;
+        foreach (ExactFactor factor in denominator.Factors)
+        {
+            if (factor.Power > 1 && factor.Polynomial.Degree > 1)
+            {
+                message = "Biegun wielokrotny niewymierny lub zespolony: ta postać jest liczona przez tablicę (t·sin, t·cos), nie wzorem residuów.";
+                prepared = null;
+                return false;
+            }
+
+            UnivariatePolynomial others = denominator.Factors.Where(other => !ReferenceEquals(other, factor))
+                .Aggregate(UnivariatePolynomial.FromCoefficients([BigRational.One]), (acc, other) => acc * other.Polynomial.Pow(other.Power));
+            var rest = new UnivariateRational(prepared.Numerator, others);
+            for (int r = 0; r < factor.Roots.Length; r++)
+            {
+                ExactComplex pole = factor.Roots[r];
+                ImmutableArray<ExactComplex> coefficients;
+                if (factor.Polynomial.Degree == 1)
+                {
+                    BigRational order = Factorial(factor.Power - 1);
+                    coefficients = [.. ResidueExpression.Of(rest).Derivative(factor.Power - 1).Limit(pole).Select(c => c * (BigRational.One / order))];
+                }
+                else
+                {
+                    // (s − p)·N/(Q·(s − p)(s − q)) = N/(Q·(s − q)) at s = p.
+                    ExactComplex other = factor.Roots[1 - r];
+                    coefficients = [rest.Evaluate(pole) / (pole - other)];
+                }
+
+                list.Add(new ResiduePole(index++, pole, factor.Power, coefficients, TimeOf(pole, coefficients)));
+            }
+        }
+
+        poles = [.. list];
+        RationalFunction constant = ParamValue.Of(prepared.Constant);
+        original = prepared.Impulses + list.Aggregate(TimeExpr.Zero, (sum, pole) => sum + pole.Original).Times(constant);
+        return true;
+    }
+
+    /// <summary>The solution in the style of the classes; false with a Polish message when the method cannot be used or a check fails.</summary>
+    public static bool TryExplain(RationalFunction function, [NotNullWhen(true)] out Solution? solution, [NotNullWhen(false)] out string? message)
+    {
+        ArgumentNullException.ThrowIfNull(function);
+        solution = null;
+        if (!TrySolve(function, out PreparedInverse? prepared, out ImmutableArray<ResiduePole> poles, out TimeExpr? original, out message))
+        {
+            return false;
+        }
+
+        var steps = new List<SolutionStep> { SolutionBlocks.Data(1, "Szukamy oryginału: f(t) = ?", MathNode.EquationOf(Name("F", S), DisplayBuilder.FromRational(function))) };
+        steps.AddRange(prepared.Steps.Skip(1).Select(step => Renumber(step, steps.Count + 1)));
+        MathNode fraction = Fraction(prepared.Numerator, prepared.Denominator.Factors);
+        MathNode constant = MathNode.FromNumber(prepared.Constant);
+        if (!poles.IsEmpty)
+        {
+            steps.Add(Step(steps.Count + 1, "Metoda residuów: bieguny", "laplace.residues.poles",
+                "Zastosujemy metodę residuów: " + string.Join("; ", poles.Select(p => $"s{Sub(p.Index)} = {UnicodeFormatter.Format(Value(p.Value))}, n{Sub(p.Index)} = {p.Multiplicity}"))
+                + ". Oryginał to suma residuów funkcji F(s)·e^(st) we wszystkich biegunach; stała " + UnicodeFormatter.Format(constant) + " stoi przed ℒ⁻¹.",
+                MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), MathNode.ProductOf(constant, new MathNode.Text("ℒ⁻¹"), new MathNode.Group(fraction))),
+                MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), MathNode.RowOf(new MathNode.Text("Σₖ Res"), new MathNode.Group(MathNode.ProductOf(Name("F", S), Exponential(S))), new MathNode.Text(" dla s = sₖ")))));
+            foreach (ResiduePole pole in poles)
+            {
+                steps.Add(PoleStep(steps.Count + 1, pole, prepared));
+            }
+
+            steps.Add(Step(steps.Count + 1, "Suma residuów", "laplace.residues.sum",
+                "Dodajemy residua i mnożymy przez stałą sprzed ℒ⁻¹" + (prepared.Impulses.IsZero ? "." : "; dopisujemy impulsy z części całkowitej."),
+                MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), original.ToMathNode())));
+        }
+
+        steps.Add(SolutionBlocks.Result(steps.Count + 1, MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), original.ToMathNode())));
+        bool transformAgrees = PropertyTransform.TryTransform(original, out DelayedImage? image) && image.Delay.IsZero && Surds.Reduce(image.Function - function).IsZero;
+        steps.Add(SolutionBlocks.Check(steps.Count + 1, "transformata wyniku", SolutionBlocks.Transform, transformAgrees,
+            "Liczymy ℒ[f(t)] z tablicy i porównujemy z F(s).", MathNode.EquationOf(MathNode.RowOf(new MathNode.Text("ℒ"), new MathNode.Group(Name("f", new MathNode.Symbol("t")))), DisplayBuilder.FromRational(function))));
+        ValueCheck values = LimitValues.Check(function, original);
+        if (values.Initial.Applicable == true)
+        {
+            steps.Add(SolutionBlocks.Check(steps.Count + 1, "wartość początkowa", SolutionBlocks.InitialValueTheorem, values.Initial.Value == values.AtZero,
+                $"Z wyniku f(0⁺) = {Text(values.AtZero)}; lim sF(s) dla s → ∞ = {Text(values.Initial.Value!)}."));
+        }
+
+        if (!transformAgrees || !values.Agrees)
+        {
+            message = "Sprawdzenie wyniku nie przeszło: to błąd programu, wynik nie jest pokazywany.";
+            return false;
+        }
+
+        solution = new Solution("Transformata odwrotna", "metoda residuów", steps, MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), original.ToMathNode()),
+            verifiedBy: ["transformata wyniku", "twierdzenie o wartości początkowej"]);
+        return true;
+    }
+
+    private static SolutionStep PoleStep(int number, ResiduePole pole, PreparedInverse prepared)
+    {
+        string name = $"s{Sub(pole.Index)}";
+        MathNode value = Value(pole.Value);
+        MathNode residue = MathNode.RowOf(new MathNode.Text("Res"), new MathNode.Group(MathNode.ProductOf(Name("F", S), Exponential(S))));
+        MathNode linear = Linear(pole.Value);
+        bool conjugate = pole.Value.Imaginary.Sign < 0;
+        MathNode limit;
+        string text;
+        if (pole.Multiplicity == 1)
+        {
+            MathNode crossed = MathNode.ProductOf(new MathNode.Cancel(new MathNode.Group(linear)), new MathNode.Group(Fraction(prepared.Numerator, prepared.Denominator.Factors, pole.Value)));
+            limit = new MathNode.Limit(MathNode.ProductOf(crossed, Exponential(S)), S, value);
+            text = $"Biegun pojedynczy {name} = {UnicodeFormatter.Format(value)}: mnożymy F(s)·e^(st) przez (s − {name}), skracamy ten czynnik (przekreślony) i podstawiamy s = {name}.";
+        }
+        else
+        {
+            MathNode power = new MathNode.Power(new MathNode.Group(linear), new MathNode.Number(pole.Multiplicity));
+            MathNode derivative = new MathNode.Text(pole.Multiplicity == 2 ? "d/ds" : $"d{Sup(pole.Multiplicity - 1)}/ds{Sup(pole.Multiplicity - 1)}");
+            limit = MathNode.ProductOf(
+                new MathNode.Fraction(new MathNode.Number(BigRational.One), new MathNode.Text($"{pole.Multiplicity - 1}!")),
+                new MathNode.Limit(MathNode.RowOf(derivative, new MathNode.Group(MathNode.ProductOf(power, Fraction(prepared.Numerator, prepared.Denominator.Factors), Exponential(S)))), S, value));
+            text = $"Biegun {pole.Multiplicity}-krotny {name} = {UnicodeFormatter.Format(value)}: wzór z pochodną rzędu {pole.Multiplicity - 1} (szczegóły pochodnej w następnych wersjach kroku).";
+        }
+
+        MathNode result = conjugate
+            ? new MathNode.Text("razem z biegunem sprzężonym (obok)")
+            : pole.Value.IsReal ? pole.Original.ToMathNode() : MathNode.RowOf(new MathNode.Text("2·Re[…] = "), pole.Original.ToMathNode());
+        if (!pole.Value.IsReal)
+        {
+            text += conjugate
+                ? " Residuum w biegunie sprzężonym jest sprzężone, więc liczymy je razem z poprzednim."
+                : " Bieguny zespolone są parą sprzężoną: ich residua razem dają 2·Re[Res], czyli e^(σt)(A cos ωt + B sin ωt).";
+        }
+
+        return Step(number, $"Residuum w {name} = {UnicodeFormatter.Format(value)}", "laplace.residues.pole", text,
+            MathNode.EquationOf(MathNode.RowOf(residue, new MathNode.Text($" dla s = {name}")), limit, result));
+    }
+
+    // Σ cₘtᵐe^(pt) for a real pole; 2·Re[Σ cₘtᵐe^((σ+jω)t)] for σ + jω with ω > 0; nothing for σ − jω.
+    private static TimeExpr TimeOf(ExactComplex pole, ImmutableArray<ExactComplex> coefficients)
+    {
+        var terms = new List<TimeExprTerm>();
+        for (int m = 0; m < coefficients.Length; m++)
+        {
+            ExactComplex c = coefficients[m];
+            if (pole.IsReal)
+            {
+                terms.Add(new TimeWave(Number(c.Real), m, Number(pole.Real)));
+            }
+            else if (pole.Imaginary.Sign > 0)
+            {
+                RationalFunction two = ParamValue.Of(new BigRational(2));
+                terms.Add(new TimeWave(two * Number(c.Real), m, Number(pole.Real), WaveShape.Cosine, Number(pole.Imaginary)));
+                terms.Add(new TimeWave(-(two * Number(c.Imaginary)), m, Number(pole.Real), WaveShape.Sine, Number(pole.Imaginary)));
+            }
+        }
+
+        return TimeExpr.Of(terms);
+    }
+
+    private static RationalFunction Number(QuadraticSurd value) => Surds.Reduce(value.IsRational
+        ? ParamValue.Of(value.Rational)
+        : ParamValue.Of(value.Rational) + (ParamValue.Of(value.Irrational) * Surds.Sqrt(new BigRational(value.Radicand))));
+
+    private static BigRational Factorial(int n) => new(Enumerable.Range(2, Math.Max(0, n - 1)).Aggregate(BigInteger.One, (acc, i) => acc * i));
+
+    private static MathNode Value(ExactComplex value) => value.IsReal ? ExactDisplay.FromSurd(value.Real) : ExactDisplay.FromComplex(value);
+
+    // s − p: a polynomial for a rational p, s − (p) otherwise.
+    private static MathNode Linear(ExactComplex pole) => pole.IsReal && pole.Real.IsRational
+        ? DisplayBuilder.FromPolynomial(UnivariatePolynomial.FromCoefficients([BigRational.One, -pole.Real.Rational]).ToPolynomial(Symbol.S))
+        : MathNode.SumOf(MathNode.Plus(S), MathNode.Minus(new MathNode.Group(Value(pole))));
+
+    // N(s)/(factors); the factor of the pole (for a quadratic its part s − p) crossed out.
+    private static MathNode Fraction(UnivariatePolynomial numerator, ImmutableArray<ExactFactor> factors, ExactComplex? crossed = null)
+    {
+        var parts = new List<MathNode>();
+        foreach (ExactFactor factor in factors)
+        {
+            bool hasPole = crossed is { } p && factor.Roots.Contains(p);
+            MathNode node;
+            if (hasPole && factor.Polynomial.Degree == 2)
+            {
+                ExactComplex other = factor.Roots.First(root => root != crossed!.Value);
+                node = MathNode.ProductOf(new MathNode.Cancel(new MathNode.Group(Linear(crossed!.Value))), new MathNode.Group(Linear(other)));
+            }
+            else
+            {
+                MathNode inner = DisplayBuilder.FromPolynomial(factor.Polynomial.ToPolynomial(Symbol.S));
+                bool bare = factor.Polynomial.Degree == 1 && factor.Polynomial.Coefficients[1].IsZero;
+                node = bare ? inner : new MathNode.Group(inner);
+                node = factor.Power == 1 ? node : new MathNode.Power(node, new MathNode.Number(factor.Power));
+                if (hasPole)
+                {
+                    node = new MathNode.Cancel(node);
+                }
+            }
+
+            parts.Add(node);
+        }
+
+        MathNode bottom = parts.Count == 1 ? parts[0] : MathNode.ProductOf(parts);
+        return new MathNode.Fraction(DisplayBuilder.FromPolynomial(numerator.ToPolynomial(Symbol.S)), bottom);
+    }
+
+    private static MathNode Exponential(MathNode s) => new MathNode.Power(new MathNode.Symbol("e"), MathNode.ProductOf(s, new MathNode.Symbol("t")));
+
+    private static MathNode Name(string name, MathNode argument) => MathNode.RowOf(new MathNode.Symbol(name), new MathNode.Group(argument));
+
+    private static string Text(RationalFunction value) => TextFormatter.Format(Surds.Rewrite(DisplayBuilder.FromRational(value)));
+
+    private static string Sub(int n) => string.Concat(n.ToString(System.Globalization.CultureInfo.InvariantCulture).Select(c => (char)('₀' + (c - '0'))));
+
+    private static string Sup(int n) => string.Concat(n.ToString(System.Globalization.CultureInfo.InvariantCulture).Select(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c - '0']));
+
+    private static SolutionStep Renumber(SolutionStep step, int number) =>
+        new(number, step.Title, step.RuleId, step.Body, step.Formulas, step.Snapshot, step.Highlights, step.Legend, step.Kind, step.Verdict);
+
+    private static SolutionStep Step(int number, string title, string rule, string text, params MathNode[] formulas) =>
+        new(number, title, rule, new RichTextBuilder().AddText(text).Build(), formulas);
+}

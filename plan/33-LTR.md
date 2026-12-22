@@ -44,7 +44,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: kroki: sprawdzenie, czy ułamek jest właściwy (gdy nie — dzielenie wielomianów, część całkowita → δ, δ′ z komentarzem); skrócenie wspólnych czynników; wyciągnięcie stałej i współczynników wiodących (2/(s²(3s+1)) = (2/3)·1/(s²(s+1/3))); rozkład mianownika na czynniki z pokazaniem Δ (LAL-003); wybór metody (LTR-022).
   Gotowe, gdy: testy (zadania 1–2, ułamek niewłaściwy, wspólny czynnik, mianownik z trójmianem).
 
-- [ ] **LTR-011** Metoda residuów ze wzorem z e^(st): bieguny pojedyncze (styl zajęć) — M14 — po: LTR-010, LAL-005, LTR-025
+- [x] **LTR-011** Metoda residuów ze wzorem z e^(st): bieguny pojedyncze (styl zajęć) — M14 — po: LTR-010, LAL-005, LTR-025
   Zrób: główna metoda programu, jak w rozwiązaniach użytkownika (docs/STYL.md): stała przed ℒ⁻¹ wyciągnięta („= 2·ℒ⁻¹[…] = ⅔·ℒ⁻¹[1/(s²(s+⅓))]”), lista biegunów z krotnościami („s₁ = 0, n₁ = 2; s₂ = −⅓, n₂ = 1”), wzór f(t) = Σₖ Res[F(s)e^(st)]ₛ₌ₛₖ, dla bieguna pojedynczego lim_(s→sₖ) (s − sₖ)F(s)e^(st) z przekreślonym skracanym czynnikiem (`MathNode.Cancel`), podstawienie i wynik; biegun z √ liczony w Q(√d).
   Gotowe, gdy: testy (wszystkie bieguny pojedyncze z zestawu i 10 innych, w tym niewymierne; kroki zadania 1 mają listę biegunów i przekreślenie).
 
