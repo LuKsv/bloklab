@@ -269,9 +269,10 @@ public sealed class SolutionPanel : Panel, IThemed
 
     private void ArrangeContent()
     {
-        int width = Math.Max(1, _scroll.ClientSize.Width);
+        // The full width, also when a vertical scroll bar already takes part of the client area (else the column narrows twice).
+        int width = Math.Max(1, _scroll.ClientSize.Width + (_scroll.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0));
         _content.Arrange(width);
-        if (_content.Height > _scroll.ClientSize.Height && _content.Width <= width)
+        if (_content.Height > _scroll.ClientSize.Height)
         {
             // A vertical scroll bar appears: give the column the remaining width.
             _content.Arrange(Math.Max(1, width - SystemInformation.VerticalScrollBarWidth));
@@ -291,8 +292,7 @@ public sealed class SolutionPanel : Panel, IThemed
             var button = new Button
             {
                 Text = label,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                AutoSize = false,
                 MinimumSize = new Size(0, LogicalToDeviceUnits(28)),
                 Padding = new Padding(0),
                 Margin = new Padding(0),
@@ -307,7 +307,23 @@ public sealed class SolutionPanel : Panel, IThemed
         }
 
         TabButtons = buttons;
+        FitTabs(bar);
+        bar.Resize += (_, _) => FitTabs(bar);
         Add(content, bar);
+    }
+
+    // Each tab is its text plus a margin of 8 px; when the row is short of room the margin shrinks to 4 px before a tab goes on to the second row.
+    private void FitTabs(FlowLayoutPanel bar)
+    {
+        var buttons = bar.Controls.OfType<Button>().ToList();
+        int[] texts = [.. buttons.Select(button => TextRenderer.MeasureText(button.Text, button.Font).Width)];
+        int room = bar.ClientSize.Width - texts.Sum();
+        int extra = Math.Clamp(buttons.Count == 0 ? 0 : room / buttons.Count, LogicalToDeviceUnits(4), LogicalToDeviceUnits(8));
+        int height = LogicalToDeviceUnits(28);
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            buttons[i].Size = new Size(texts[i] + extra, height);
+        }
     }
 
     // The result on top (UX-026): the transfer function big, copy / PDF / print and the badge of the checks; the Wynik tab shows it itself.

@@ -51,4 +51,23 @@ public class SolutionTabsRowTests
             Assert.True(tab.Bottom <= bar.ClientSize.Height, $"{tab.Text}: {tab.Bottom} > {bar.ClientSize.Height}");
         });
     }
+
+    [Fact]
+    public void WithAVerticalScrollBar_TheTabsStayInOneRow_AndTheColumnFillsTheRestOfThePanel()
+    {
+        // The Krok po kroku tab is longer than the panel; the column used to lose the width of the scroll bar twice and Liczbowo went to a second row.
+        using var form = new MainForm(() => false) { Size = new Size(1400, 900) };
+        form.Show();
+        form.OpenExample("01-pojedyncza-petla.blok");
+        Assert.True(form.Solve());
+        form.SolutionPanel.TabButtons[1].PerformClick();
+        Application.DoEvents();
+
+        IReadOnlyList<Button> tabs = form.SolutionPanel.TabButtons;
+        var scroll = (ScrollableControl)form.SolutionPanel.Content.Parent!;
+        Assert.True(scroll.VerticalScroll.Visible);
+        Assert.All(tabs, tab => Assert.Equal(tabs[0].Top, tab.Top));
+        Assert.Equal(scroll.ClientSize.Width, form.SolutionPanel.Content.Width);
+        form.Close();
+    }
 }
