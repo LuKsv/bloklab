@@ -16,7 +16,7 @@ Każdy krok: `dotnet run tools/comments.cs -- check <ścieżki kroku>` bez brak�
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Algebra/Display/. Około 1020 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Algebra mówi „takie same”; build i testy zielone.
 
-- [ ] **KOM-004** Komentarze: Algebra: liczby przybliżone i czytanie tekstu — M15 — po: KOM-001
+- [x] **KOM-004** Komentarze: Algebra: liczby przybliżone i czytanie tekstu — M15 — po: KOM-001
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Algebra/Numeric/, src/BlokLab.Algebra/Parsing/. Około 880 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Algebra mówi „takie same”; build i testy zielone.
 
