@@ -84,9 +84,10 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: rodzaj zadania i krok sprawdzający w każdym rozwiązaniu: f(0⁺) = lim sF(s) dla s → ∞, f(∞) = lim sF(s) dla s → 0 z warunkiem stosowalności (bieguny sF(s) w lewej półpłaszczyźnie; inaczej komunikat, że twierdzenie nie działa, i dlaczego); porównanie z wartościami z wyniku (LTR-005); reużycie `ValueTheorems`.
   Gotowe, gdy: testy (zgodność dla wszystkich zadań wzorcowych, poprawny komunikat dla biegunów na osi j i w prawej półpłaszczyźnie).
 
-- [ ] **LTR-021** Explainer transformaty odwrotnej z weryfikacją — M14 — po: LTR-013, LTR-015, LTR-016, LTR-017, LTR-020
+- [!] **LTR-021** Explainer transformaty odwrotnej z weryfikacją — M14 — po: LTR-013, LTR-015, LTR-016, LTR-017, LTR-020
   Zrób: `InverseLaplaceExplainer` → `Solution`: przygotowanie, rozkład mianownika, postać rozkładu, współczynniki (metoda według strategii), dopasowanie do tablicy, wynik f(t)·1(t); sprawdzenia: (1) ℒ{f} = F dokładnie, (2) współczynniki drugą metodą (LTR-013/015), (3) wartość początkowa i końcowa; niezgodność = błąd programu, wynik nie jest pokazywany.
   Gotowe, gdy: testy (wszystkie zadania z LWZ-003 zgodne trzema metodami, zadania 1–2 z PDF dają wyniki z LWZ-002).
+  Blokada: zależność cykliczna: kryteria wymagają zadań z LWZ-003 i wzorców z LWZ-002, a oba kroki są po LWZ-001, który jest po LTR-021. Propozycja: kryteria na zadaniach 1–2 z docs/STYL.md §4 i na funkcjach z obecnych testów transformaty odwrotnej; zgodność 40 zadań z LWZ-003 i tak sprawdza LWZ-006. Potrzebna zgoda użytkownika na tę zmianę kryteriów.
 
 - [ ] **LTR-022** Strategia wyboru metody jak na zajęciach — M14 — po: LTR-014
   Zrób: `DecompositionStrategy` według docs/STYL.md: domyślnie metoda residuów z e^(st) (LTR-011/012) dla biegunów rzeczywistych; gdy składnik od razu pasuje do tablicy (1/(s+a), 1/(s+a)², (s+a)/((s+a)²+ω²)) — tablica bez rachunku; bieguny zespolone — dopełnienie do kwadratu i tablica (jak zadanie 6); w równaniach różniczkowych każdy składnik X(s) osobno (jak zadanie 4); ułamki proste z zasłanianiem i porównanie współczynników jako druga metoda i wybór użytkownika; opis w docs/MATH.md §12 zgodny z kodem.
