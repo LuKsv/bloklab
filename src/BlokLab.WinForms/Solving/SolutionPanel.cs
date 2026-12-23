@@ -709,10 +709,10 @@ public sealed class SolutionPanel : Panel, IThemed
 
     // SolutionView.razor: title, method, the agreeing methods, numbered steps, the result and warnings.
     private void AddSolution(StackPanel content, Solution solution) =>
-        SolutionContent.Add(content, solution, _copy, (_, e) => _editor.HighlightReference(e.ElementIds));
+        SolutionContent.Add(content, solution, _copy, (_, e) => _editor.HighlightReference(e.ElementIds), fitWidth: true);
 
     private MathView Formula(MathNode node, bool block) =>
-        new(_copy) { Node = node, Block = block, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
+        new(_copy) { Node = node, Block = block, FitWidth = true, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
 
     private static void Add(StackPanel content, Control control) => content.Controls.Add(control);
 

@@ -26,9 +26,10 @@ internal static class SolutionContent
     /// <summary>
     /// Adds the controls of <paramref name="solution"/> to <paramref name="content"/>; <paramref name="hover"/> hears the
     /// references of the step texts. Without <paramref name="resultAtTheEnd"/> the result is not repeated after the steps
-    /// (when a step already shows it framed and the window pins it above).
+    /// (when a step already shows it framed and the window pins it above). With <paramref name="fitWidth"/> a formula wider than
+    /// the column is drawn smaller to fit it (<see cref="MathView.FitWidth"/>).
     /// </summary>
-    public static void Add(StackPanel content, Solution solution, Func<string, bool> copy, EventHandler<ReferenceHoverEventArgs>? hover, bool resultAtTheEnd = true)
+    public static void Add(StackPanel content, Solution solution, Func<string, bool> copy, EventHandler<ReferenceHoverEventArgs>? hover, bool resultAtTheEnd = true, bool fitWidth = false)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(solution);
@@ -52,14 +53,14 @@ internal static class SolutionContent
             content.Controls.Add(body);
             foreach (MathNode formula in step.Formulas)
             {
-                content.Controls.Add(Formula(formula, copy));
+                content.Controls.Add(Formula(formula, copy, fitWidth));
             }
         }
 
         if (resultAtTheEnd)
         {
             content.Controls.Add(Heading(Ui.SolutionResultTitle));
-            content.Controls.Add(Formula(solution.Result, copy));
+            content.Controls.Add(Formula(solution.Result, copy, fitWidth));
         }
 
         if (!solution.Warnings.IsEmpty)
@@ -82,6 +83,6 @@ internal static class SolutionContent
         _ => "",
     };
 
-    private static MathView Formula(MathNode node, Func<string, bool> copy) =>
-        new(copy) { Node = node, Block = true, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
+    private static MathView Formula(MathNode node, Func<string, bool> copy, bool fitWidth) =>
+        new(copy) { Node = node, Block = true, FitWidth = fitWidth, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
 }

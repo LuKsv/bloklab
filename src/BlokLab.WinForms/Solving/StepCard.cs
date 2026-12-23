@@ -126,5 +126,5 @@ public sealed class StepCard : StackPanel, IThemed
     }
 
     private static MathView Formula(MathNode node, Func<string, bool> copy, bool block) =>
-        new(copy) { Node = node, Block = block, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
+        new(copy) { Node = node, Block = block, FitWidth = true, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
 }

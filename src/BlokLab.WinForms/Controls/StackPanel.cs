@@ -2,7 +2,8 @@ namespace BlokLab.WinForms.Controls;
 
 /// <summary>
 /// Puts its children one under another at its own width, each as tall as it needs (like a column of blocks on the
-/// website), and grows to fit them. A child wider than the column (a long formula) keeps its width, so a scrolling
+/// website), and grows to fit them. A long formula that may be drawn smaller (<see cref="Formulas.MathView.FitWidth"/>) gets the
+/// width of the column when it fits there at 60 % of its size or more; a child wider than that keeps its width, so a scrolling
 /// parent can show it.
 /// </summary>
 public class StackPanel : Panel
@@ -38,7 +39,7 @@ public class StackPanel : Panel
                 ResultCard card => (available, card.Arrange(available)),
                 StackPanel stack => (available, stack.Arrange(available)),
                 Canvas.DiagramCanvas { ReadOnly: true } thumbnail => (available, thumbnail.ThumbnailHeight(available)),
-                Formulas.MathView math => (Math.Max(1, math.GetPreferredSize(Size.Empty).Width), math.GetPreferredSize(Size.Empty).Height),
+                Formulas.MathView math => FormulaSize(math, available),
                 _ => (available, child.GetPreferredSize(new Size(available, 0)).Height),
             };
             child.SetBounds(Padding.Left + indent, y, childWidth, height);
@@ -49,5 +50,18 @@ public class StackPanel : Panel
         int total = Math.Max(0, y - gap) + Padding.Bottom;
         Size = new Size(widest, total);
         return total;
+    }
+
+    // The size of a formula in a column of available pixels: smaller when it may shrink and then fits, else its own size.
+    private static (int Width, int Height) FormulaSize(Formulas.MathView math, int available)
+    {
+        Size preferred = math.GetPreferredSize(Size.Empty);
+        int room = available - math.Padding.Horizontal;
+        if (preferred.Width > available && math.FitWidth && math.BoxFor(room) is { } box && box.Width <= room)
+        {
+            return (available, (int)MathF.Ceiling(box.Height) + math.Padding.Vertical);
+        }
+
+        return (Math.Max(1, preferred.Width), preferred.Height);
     }
 }
