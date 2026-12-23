@@ -26,8 +26,11 @@ public sealed class SolutionPanel : Panel, IThemed
     private const string Problem = "problem";
     private const string Selected = "selected";
 
-    // The tabs touch each other as one segmented bar, in a slightly smaller type, so all five fit in one row.
-    private static readonly Font TabFont = new(Theme.UiFontFamily, 8.5F);
+    // The tabs touch each other as one segmented bar, in a slightly smaller type, so all five fit in one row; in a narrower
+    // panel the type steps down by half a point (FitTabs). The fonts live as long as the program, like the rest of the UI fonts.
+    private static readonly Font[] TabFonts = [new(Theme.UiFontFamily, 8.5F), new(Theme.UiFontFamily, 8F), new(Theme.UiFontFamily, 7.5F), new(Theme.UiFontFamily, 7F)];
+
+    private static Font TabFont => TabFonts[0];
 
     private static readonly (SolutionTab Tab, string Label)[] Tabs =
     [
@@ -293,6 +296,9 @@ public sealed class SolutionPanel : Panel, IThemed
             {
                 Text = label,
                 AutoSize = false,
+
+                // GetPreferredSize then gives the width the text needs, not at least the present width (GrowOnly).
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 MinimumSize = new Size(0, LogicalToDeviceUnits(28)),
                 Padding = new Padding(0),
                 Margin = new Padding(0),
@@ -312,18 +318,41 @@ public sealed class SolutionPanel : Panel, IThemed
         Add(content, bar);
     }
 
-    // Each tab is its text plus a margin of 8 px; when the row is short of room the margin shrinks to 4 px before a tab goes on to the second row.
+    // Each tab shows its whole text: a flat button needs the text plus its frame and inner margin (8 px at 100 %), and a narrower
+    // one cuts the text („Wyni” instead of „Wynik”). When the five do not fit in one row (a scroll bar takes part of the panel),
+    // the type of the tabs gets half a point smaller, down to 7 pt, before a tab goes on to the second row.
     private void FitTabs(FlowLayoutPanel bar)
     {
         var buttons = bar.Controls.OfType<Button>().ToList();
-        int[] texts = [.. buttons.Select(button => TextRenderer.MeasureText(button.Text, button.Font).Width)];
-        int room = bar.ClientSize.Width - texts.Sum();
-        int extra = Math.Clamp(buttons.Count == 0 ? 0 : room / buttons.Count, LogicalToDeviceUnits(4), LogicalToDeviceUnits(8));
+        if (buttons.Count == 0)
+        {
+            return;
+        }
+
+        bar.SuspendLayout();
+        int[] widths = [];
+        foreach (Font font in TabFonts)
+        {
+            foreach (Button button in buttons)
+            {
+                button.Font = font;
+            }
+
+            // The inner margin is not the same in every size of type, so each tab is measured in the type it would get.
+            widths = [.. buttons.Select(button => button.GetPreferredSize(Size.Empty).Width)];
+            if (widths.Sum() <= bar.ClientSize.Width)
+            {
+                break;
+            }
+        }
+
         int height = LogicalToDeviceUnits(28);
         for (int i = 0; i < buttons.Count; i++)
         {
-            buttons[i].Size = new Size(texts[i] + extra, height);
+            buttons[i].Size = new Size(widths[i], height);
         }
+
+        bar.ResumeLayout();
     }
 
     // The result on top (UX-026): the transfer function big, copy / PDF / print and the badge of the checks; the Wynik tab shows it itself.

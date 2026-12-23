@@ -91,6 +91,8 @@ Zakładki:
 4. **Równania**: równania sygnałów, podstawianie krok po kroku; opcjonalnie macierz i Cramer.
 5. **Liczbowo** (M6): wartości, wynik po podstawieniu, bieguny i zera, wykresy.
 
+Każda zakładka pokazuje cały swój napis; gdy panel jest wąski (albo część zabiera mu pasek przewijania), napisy zakładek maleją o pół punktu, najwyżej do 7 pt, a dopiero potem zakładki przechodzą do drugiego rzędu.
+
 **Odtwarzanie**: „Pokaż duży” przełącza płótno w tryb kroków: ◀ ▶ (strzałki), przełącznik „przed/po”, animowane przejście (M7). `Esc` wraca do edycji.
 
 ## 5. Sprawdź mój krok (M5)
