@@ -45,5 +45,7 @@ Wymaga Windows i .NET 10 SDK. Uruchomienie: `dotnet run --project src/BlokLab.Wi
 | `dotnet run tools/plan.cs -- next --n 10` | kolejka 10 kroków |
 | `dotnet run tools/plan.cs -- status` | postęp |
 | `dotnet run tools/plan.cs -- check` | spójność planu |
+| `dotnet run tools/comments.cs -- check src/BlokLab.Algebra` | linie kodu bez komentarza po polsku (D29) |
+| `dotnet run tools/comments.cs -- same src/BlokLab.WinForms` | czy po dopisaniu komentarzy biblioteki są bajt w bajt takie jak w HEAD (kod się nie zmienił) |
 | `dotnet test --filter "Category!=Perf"` | testy bez wydajnościowych |
 | `dotnet format` | formatowanie kodu wg `.editorconfig` |

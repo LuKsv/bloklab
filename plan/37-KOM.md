@@ -4,7 +4,7 @@ Cel: na obronie trzeba wyjaśnić każdą linię kodu, a prowadzący zgodził si
 Zasady każdego kroku: **kod się nie zmienia**, dopisujemy tylko komentarze. Komentarz w linii nad kodem; instrukcja na kilka linii ma jeden komentarz nad sobą; nawiasy klamrowe, puste linie i same `}` komentarza nie potrzebują; grupa `using` ma jeden komentarz. Komentarz wyjaśnia sens (np. „sprawdzamy, czy mianownik nie jest zerem, bo wtedy ułamek nie istnieje”), a nie powtarza kodu słowami. Słowa zgodne z docs/GLOSSARY.md. Komentarze XML `///` zostają.
 Każdy krok: `dotnet run tools/comments.cs -- check <ścieżki kroku>` bez braków, `dotnet run tools/comments.cs -- same <projekt>` potwierdza bajt w bajt taką samą bibliotekę jak w HEAD, `dotnet build` (0 ostrzeżeń), `dotnet test`, `dotnet format --verify-no-changes`, commit, push.
 
-- [ ] **KOM-001** Narzędzie do sprawdzania komentarzy — M15
+- [x] **KOM-001** Narzędzie do sprawdzania komentarzy — M15
   Zrób: `tools/comments.cs` (aplikacja jednoplikowa jak `tools/plan.cs`). Polecenie `check <ścieżki…>` wypisuje linie kodu bez komentarza według zasad z nagłówka tego pliku (plik:linia, na końcu liczba braków; kod wyjścia 1, gdy są braki; `*.Designer.cs` sprawdzane łagodniej: komentarz na grupę). Polecenie `same <projekt>` buduje projekt z bieżących plików i z wersji HEAD (git worktree w katalogu tymczasowym) z `DebugType=none` i porównuje skróty bibliotek; różnica = błąd. Opis w docs/DEV.md.
   Gotowe, gdy: `check` na pliku bez komentarzy zgłasza każdą linię kodu, a na przykładzie z komentarzami nic; `same` dla niezmienionego projektu mówi „takie same”, a po zmianie jednej liczby w kodzie „różne”; oba polecenia działają w PowerShell.
 
