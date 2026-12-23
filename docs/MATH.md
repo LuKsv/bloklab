@@ -267,12 +267,14 @@ Druga ścieżka (dla równań różniczkowych i sprawdzenia metodą niezależną
 
 ### 12.8 Strategia wyboru metody (LTR-022)
 Program wybiera metodę tak, jak student, i zawsze pokazuje, dlaczego:
-1. **Tablica wprost** (po wyciągnięciu stałej i ewentualnym W2, W3), gdy F(s) jest pozycją tablicy: np. 1/(s + 3) → T5.
-2. **Dopełnienie do kwadratu**, gdy mianownik to trójmian z Δ < 0 (równania drugiego rzędu), także z licznikiem liniowym.
-3. **Residua z e^(st)**, gdy mianownik jest iloczynem czynników liniowych (pojedynczych i wielokrotnych): metoda z zadań 1–2.
-4. **Rozkład na ułamki proste**, gdy składniki wymagają osobnych odwróceń (zadanie 4) albo gdy wybrano „druga metoda” do sprawdzenia.
-5. Mianownik wyższego stopnia z parami zespolonymi: residua w biegunach zespolonych lub rozkład na trójmiany (LAL-004), zawsze z dokładnymi liczbami.
+1. **Tablica wprost** (po wyciągnięciu stałej; opóźnienie e^(−τs) wyłączone wcześniej, W3), gdy F(s) jest jedną pozycją tablicy: c/(s − a)ⁿ i c/sⁿ (T2…T6), c/(s² + ω²) i c·s/(s² + ω²) (T7, T8): np. 1/(s + 3) → T5. Wielomian daje same impulsy (T1).
+2. **Dopełnienie do kwadratu**, gdy mianownik to trójmian z Δ < 0 (równania drugiego rzędu), także z licznikiem liniowym; potem T9, T10 z W2.
+3. **Residua z e^(st)**, gdy mianownik jest iloczynem czynników liniowych (pojedynczych i wielokrotnych, także z pierwiastkami a ± b√d): metoda z zadań 1–2.
+4. **Rozkład na ułamki proste**, gdy składniki wymagają osobnych odwróceń (zadanie 4) albo gdy wybrano „druga metoda” do sprawdzenia. W równaniu różniczkowym tak rozkładamy X(s) i każdą jego część z przekształceń, gdy bieguny są rzeczywiste wymierne: licznik przepisany pod mianownik (zadanie 5) albo postać ogólna z literami (zadanie 4), każdy ułamek z tablicy. Tak samo funkcję z parametrami w mianowniku.
+5. Mianownik wyższego stopnia z parami zespolonymi: residua w biegunach zespolonych, gdy pary są pojedyncze, albo rozkład na trójmiany (LAL-004), gdy para jest wielokrotna (T13, T14) lub gdy to X(s) w równaniu różniczkowym; zawsze z dokładnymi liczbami.
 6. Gdy dokładny rozkład nie istnieje (np. s³ + s + 1): wynik oznaczony **„przybliżony”**, z pierwiastkami numerycznymi i komunikatem.
+
+W kodzie: `DecompositionStrategy` zwraca metodę, numer reguły, uzasadnienie do pokazania w rozwiązaniu i metody, które użytkownik może wybrać zamiast niej (pierwsza z nich służy jako druga metoda sprawdzenia).
 
 ### 12.9 Jak program sprawdza wynik Laplace’a
 Każdy wynik f(t) lub x(t) jest sprawdzany trzema metodami; niezgodność to błąd programu:

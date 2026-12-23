@@ -89,7 +89,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Gotowe, gdy: testy (wszystkie zadania z LWZ-003 zgodne trzema metodami, zadania 1–2 z PDF dają wyniki z LWZ-002).
   Blokada: zależność cykliczna: kryteria wymagają zadań z LWZ-003 i wzorców z LWZ-002, a oba kroki są po LWZ-001, który jest po LTR-021. Propozycja: kryteria na zadaniach 1–2 z docs/STYL.md §4 i na funkcjach z obecnych testów transformaty odwrotnej; zgodność 40 zadań z LWZ-003 i tak sprawdza LWZ-006. Potrzebna zgoda użytkownika na tę zmianę kryteriów.
 
-- [ ] **LTR-022** Strategia wyboru metody jak na zajęciach — M14 — po: LTR-014
+- [x] **LTR-022** Strategia wyboru metody jak na zajęciach — M14 — po: LTR-014
   Zrób: `DecompositionStrategy` według docs/STYL.md: domyślnie metoda residuów z e^(st) (LTR-011/012) dla biegunów rzeczywistych; gdy składnik od razu pasuje do tablicy (1/(s+a), 1/(s+a)², (s+a)/((s+a)²+ω²)) — tablica bez rachunku; bieguny zespolone — dopełnienie do kwadratu i tablica (jak zadanie 6); w równaniach różniczkowych każdy składnik X(s) osobno (jak zadanie 4); ułamki proste z zasłanianiem i porównanie współczynników jako druga metoda i wybór użytkownika; opis w docs/MATH.md §12 zgodny z kodem.
   Gotowe, gdy: testy wyboru metody dla 15 typowych mianowników i dla zadań 1–6 (wybór taki jak w rozwiązaniach użytkownika).
 
@@ -120,3 +120,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
 - [ ] **LTR-029** Wstęp teoretyczny dopasowany do zadania — M14 — po: LTR-028, LTR-025
   Zrób: `TheoryIntroBuilder`: z gotowego rozwiązania zbiera tylko to, czego użyto (definicja, użyte pozycje tablicy, użyte własności, wzór residuów dla biegunów pojedynczych i/lub wielokrotnych, transformata pochodnych do rzędu równania, dopełnienie do kwadratu, twierdzenie o wartości początkowej ze sprawdzenia) i składa blok „Wstęp teoretyczny” na początku `Solution`; trzy poziomy: „Same wzory”, „Wzory z wyjaśnieniem” (domyślnie), „Z wyprowadzeniami”; opcja „Pełny wstęp” bierze całe kompendium.
   Gotowe, gdy: testy (zadanie 1: wstęp ma wzór dla bieguna podwójnego i pojedynczego, nie ma dopełnienia do kwadratu; zadanie 6: ma ℒ[f″], dopełnienie i T9/T10; poziomy różnią się długością).
+
+- [ ] **LTR-030** Sprawdzenie transformatą dla impulsów δ′, δ″ — M14 — po: LTR-007, LTR-011
+  Zrób: `PropertyTransform` daje transformatę pochodnych impulsu (ℒ[δ⁽ⁿ⁾] = sⁿ, T1 z W5), żeby sprawdzenie „transformata wyniku” w `ResidueInverse` i `CompletingSquare` nie odrzucało poprawnego wyniku ułamka, w którym stopień licznika jest co najmniej o 1 większy od stopnia mianownika. Dziś (s³ + 2)/(s(s + 1)) daje poprawne δ′(t) − δ(t) + 2 − e^(−t), a explainer kończy się komunikatem „to błąd programu” (znalezione przy LTR-022).
+  Gotowe, gdy: testy ((s³ + 2)/(s(s + 1)), (s³ + 2)/(s + 1), s⁴/(s² + 1)) w obu explainerach, sprawdzenia zgodne; przykład dopisany do testu wyboru metody z LTR-022.
