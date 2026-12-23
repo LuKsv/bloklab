@@ -8,7 +8,7 @@ Każdy krok: `dotnet run tools/comments.cs -- check <ścieżki kroku>` bez brak�
   Zrób: `tools/comments.cs` (aplikacja jednoplikowa jak `tools/plan.cs`). Polecenie `check <ścieżki…>` wypisuje linie kodu bez komentarza według zasad z nagłówka tego pliku (plik:linia, na końcu liczba braków; kod wyjścia 1, gdy są braki; `*.Designer.cs` sprawdzane łagodniej: komentarz na grupę). Polecenie `same <projekt>` buduje projekt z bieżących plików i z wersji HEAD (git worktree w katalogu tymczasowym) z `DebugType=none` i porównuje skróty bibliotek; różnica = błąd. Opis w docs/DEV.md.
   Gotowe, gdy: `check` na pliku bez komentarzy zgłasza każdą linię kodu, a na przykładzie z komentarzami nic; `same` dla niezmienionego projektu mówi „takie same”, a po zmianie jednej liczby w kodzie „różne”; oba polecenia działają w PowerShell.
 
-- [ ] **KOM-002** Komentarze: Algebra: liczby, wielomiany, funkcje wymierne — M15 — po: KOM-001
+- [x] **KOM-002** Komentarze: Algebra: liczby, wielomiany, funkcje wymierne — M15 — po: KOM-001
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Algebra/*.cs (bez podfolderów). Około 1290 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Algebra mówi „takie same”; build i testy zielone.
 

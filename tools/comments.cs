@@ -171,6 +171,7 @@ static class Commands
             ("atrybut i metoda", "// test\n[Fact]\npublic void T()\n{\n    // nic\n    Run();\n}\n", [], false),
             ("if i else", "// warunek\nif (a)\n{\n    // tak\n    B();\n}\nelse\n{\n    // nie\n    C();\n}\n", [7], false),
             ("interpolacja", "// tekst\nstring a = $\"{b} // {c}\";\nstring d = $\"{(e ? \"x\" : \"y\")}\";\n", [3], false),
+            ("komentarz XML nie wystarcza", "/// <summary>Opis.</summary>\npublic int A() => 1;\n// po polsku\n/// <summary>Opis.</summary>\npublic int B() => 2;\n", [2], false),
             ("projektant", string.Join("\n", Enumerable.Range(0, 20).Select(i => $"x{i} = 1;")) + "\n", [16], true),
         };
 
@@ -279,6 +280,12 @@ static class CommentRules
         {
             LineInfo info = infos[i];
             string code = info.Code.Trim();
+            if (code.Length == 0 && info.IsDoc)
+            {
+                // XML documentation lines are transparent: a Polish comment above them still describes the declaration.
+                continue;
+            }
+
             if (code.Length == 0)
             {
                 if (info.HasComment)
@@ -339,7 +346,7 @@ static class CommentRules
     }
 }
 
-sealed record LineInfo(string Code, bool HasComment, int OpenDepth, bool InsideToken);
+sealed record LineInfo(string Code, bool HasComment, int OpenDepth, bool InsideToken, bool IsDoc);
 
 /// <summary>Splits C# text into code and comments line by line, with strings, raw strings, interpolations and block comments.</summary>
 static class Lexer
@@ -367,6 +374,7 @@ static class Lexer
             bool startedInside = stack.Peek().Mode is Mode.Raw or Mode.Verbatim or Mode.Block;
             var code = new StringBuilder();
             bool comment = stack.Peek().Mode == Mode.Block;
+            bool doc = false;
             int i = 0;
             while (i < line.Length)
             {
@@ -391,7 +399,9 @@ static class Lexer
                     case Mode.Code:
                         if (c == '/' && next == '/')
                         {
-                            comment = true;
+                            // An XML comment (///) is English API documentation, not the Polish comment of the line (D29).
+                            doc = i + 2 < line.Length && line[i + 2] == '/' && !(i + 3 < line.Length && line[i + 3] == '/');
+                            comment = !doc;
                             i = line.Length;
                             continue;
                         }
@@ -542,7 +552,7 @@ static class Lexer
                 stack.Pop();
             }
 
-            result.Add(new LineInfo(code.ToString(), comment, Math.Max(depth, 0), startedInside));
+            result.Add(new LineInfo(code.ToString(), comment, Math.Max(depth, 0), startedInside, doc && !comment));
         }
 
         return result;
