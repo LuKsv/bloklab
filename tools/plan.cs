@@ -535,7 +535,8 @@ sealed class Plan
         var simulatedDone = new HashSet<string>(Steps.Where(s => s.Status == 'x').Select(s => s.Id), StringComparer.Ordinal);
         var result = new List<Step>();
         var ordered = Steps
-            .OrderBy(s => s.Milestone)
+            .OrderBy(s => s.Category.Code == "KOM" ? 0 : 1) // D29: komentarze do obrony projektu mają pierwszeństwo
+            .ThenBy(s => s.Milestone)
             .ThenBy(s => s.Category.Code == "WIN" ? 0 : 1) // D16: wersja Windows Forms jest główna
             .ThenBy(s => s.Category.Order)
             .ThenBy(s => s.Index)

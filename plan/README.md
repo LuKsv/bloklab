@@ -32,6 +32,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | M12 | Równania stanu, obwody, generator | równania stanu, RLC, generator zadań |
 | M13 | Wygląd i start programu | ekran powitalny z ładowaniem, ekran wyboru działu, nowy wygląd, PDF z rozwiązaniami, szkielet pod dział elektryczny |
 | M14 | Dział „Transformata Laplace’a” | pierwszy dział na ekranie startowym: oryginał F(s) → f(t), transformata, równania różniczkowe i ich układy, splot; zapis zadań „jak na kartce”, kroki w stylu zajęć (docs/STYL.md), sprawdzenie trzema metodami, wykres, PDF, ćwiczenia, zdjęcie → zadanie |
+| M15 | Obrona projektu | każda linia programu (src, bez zamrożonej wersji webowej) ma komentarz po polsku, kod skompilowany bajt w bajt taki sam jak przed komentarzami (D29) |
 
 ## Kategorie
 
@@ -74,6 +75,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | 34-LRR.md | LRR | Laplace: równania różniczkowe | M14 | @LuKsv |
 | 35-LWZ.md | LWZ | Laplace: zadania wzorcowe, generator, jakość | M14 | @LuKsv |
 | 36-NAP.md | NAP | Naprawy po audycie (błędy i niedoróbki) | M14 | @LuKsv |
+| 37-KOM.md | KOM | Komentarze w kodzie do obrony projektu | M15 | @LuKsv |
 
 ## Format kroku
 
@@ -91,7 +93,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 
 ## Jak wybierany jest następny krok
 1. Bierzemy kroki `[ ]`, których wszystkie zależności „po:” są `[x]`.
-2. Spośród nich: najmniejszy kamień milowy, potem kategoria WIN (wersja Windows Forms jest jedyną rozwijaną, D16/D17), potem kolejność kategorii (numer pliku), potem kolejność w pliku.
+2. Spośród nich: najpierw kategoria KOM (komentarze do obrony, D29), potem najmniejszy kamień milowy, potem kategoria WIN (wersja Windows Forms jest jedyną rozwijaną, D16/D17), potem kolejność kategorii (numer pliku), potem kolejność w pliku.
 3. Kategorie WEB, EDI, SOL, DEP i IO (wersja webowa, zamrożona w D17 i D23) nie wchodzą do kolejki; zależność od ich kroków uznajemy za spełnioną. `GO EDI` zawęża wybór do kategorii EDI (i ją odmraża). `GO EDI-014` wybiera dokładnie ten krok (jeśli zależności są zrobione).
 
 ## Zmiany planu (skrót, pełne zasady: AGENTS.md §6)
