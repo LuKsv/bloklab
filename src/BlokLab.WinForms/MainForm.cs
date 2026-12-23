@@ -853,7 +853,11 @@ public sealed partial class MainForm : SectionShell, Settings.ISettingsHost
     /// <summary>The „Skróty klawiszowe” window while it is open, otherwise null.</summary>
     internal Help.ShortcutHelpForm? ShortcutHelpWindow => _shortcutHelp;
 
-    private void aboutMenuItem_Click(object? sender, EventArgs e) => MessageBox.Show(this, Ui.AboutLead, Ui.AboutHeading);
+    private void aboutMenuItem_Click(object? sender, EventArgs e)
+    {
+        using var window = new Help.AboutForm(Palette);
+        window.ShowDialog(this);
+    }
 
     private void reportProblemMenuItem_Click(object? sender, EventArgs e)
     {

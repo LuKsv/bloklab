@@ -23,6 +23,7 @@ namespace BlokLab.WinForms.Laplace
             solveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            projectMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             savePdfMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             printMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             copyResultMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -230,7 +231,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // helpMenu
             //
-            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, reportProblemMenuItem, helpSeparator, aboutMenuItem });
+            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, reportProblemMenuItem, helpSeparator, aboutMenuItem, projectMenuItem });
             helpMenu.Name = "helpMenu";
             helpMenu.Text = Ui.MenuHelpWindows;
             //
@@ -306,6 +307,12 @@ namespace BlokLab.WinForms.Laplace
             aboutMenuItem.Name = "aboutMenuItem";
             aboutMenuItem.Text = Ui.LaplaceMenuAbout;
             aboutMenuItem.Click += aboutMenuItem_Click;
+            //
+            // projectMenuItem
+            //
+            projectMenuItem.Name = "projectMenuItem";
+            projectMenuItem.Text = Ui.MenuAbout;
+            projectMenuItem.Click += projectMenuItem_Click;
             //
             // toolStrip
             //
@@ -860,6 +867,7 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem solveMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem projectMenuItem;
         private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
         private System.Windows.Forms.ToolStripMenuItem printMenuItem;
         private System.Windows.Forms.ToolStripMenuItem copyResultMenuItem;

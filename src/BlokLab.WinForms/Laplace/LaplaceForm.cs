@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Globalization;
-using Microsoft.Win32;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
@@ -10,6 +9,7 @@ using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Formulas;
 using BlokLab.WinForms.Solving;
 using BlokLab.WinForms.Theming;
+using Microsoft.Win32;
 
 namespace BlokLab.WinForms.Laplace;
 
@@ -786,6 +786,12 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     }
 
     private void aboutMenuItem_Click(object? sender, EventArgs e) => MessageBox.Show(this, Ui.LaplaceAboutText, Ui.SectionLaplace);
+
+    private void projectMenuItem_Click(object? sender, EventArgs e)
+    {
+        using var window = new Help.AboutForm(Palette);
+        window.ShowDialog(this);
+    }
 
     private void ShowPreview(MathNode node)
     {

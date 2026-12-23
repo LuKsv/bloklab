@@ -42,6 +42,7 @@
     <Compile Update="Pages\TextForm.cs" SubType="Form" />
     <Compile Update="Settings\SettingsForm.cs" SubType="Form" />
     <Compile Update="Help\ShortcutHelpForm.cs" SubType="Form" />
+    <Compile Update="Help\AboutForm.cs" SubType="Form" />
     <Compile Update="Formulas\FormulaPreviewForm.cs" SubType="Form" />
   </ItemGroup>
 

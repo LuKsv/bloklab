@@ -175,6 +175,7 @@ Promień zaokrąglenia kart i dużych przycisków: 12 px (`RadiusLarge`; pola i 
 ### 9.3 Co jest „po windowsowemu”
 - Pasek menu Plik/Edycja/Widok/Pomoc i standardowe okna dialogowe (Otwórz, Zapisz, Drukuj).
 - Menu Pomoc (w tej kolejności): Powitanie · Skróty klawiszowe · Zgłoś problem… · O projekcie.
+- „O projekcie” (`Ui.AboutWindowTitle`) to okno z projektanta (`Help/AboutForm`): znak programu, nazwa i wersja, jedno zdanie o programie, autor, uczelnia, wydział, kierunek, przedmiot, prowadzący, rok akademicki i link do repozytorium (`Ui.AboutRepositoryUrl`). Gdy przeglądarka się nie otworzy, okno pokazuje adres (`Ui.AboutLinkFailed`). Escape i Enter zamykają okno.
 - `Ctrl+S` zapisuje do pliku `.blok`/`.json` zamiast „Udostępnij”.
 - Okno pamięta rozmiar, położenie i szerokość paneli.
 
@@ -260,7 +261,7 @@ Zasady:
 Źródło prawdy dla kroków LDZ. Napisy w cudzysłowach to dokładne teksty z pliku Ui.cs (nazwa stałej w nawiasie); test `LaplaceUxSectionTests` sprawdza, że każda wymieniona stała istnieje i ma tu podany tekst.
 
 - Tytuł okna: „Transformata Laplace’a · BlokLab” (`Ui.LaplaceWindowTitle`).
-- Menu: Plik · Edycja · „Zadanie” (`Ui.LaplaceMenuTask`: „Rozwiąż” (`Ui.LaplaceSolve`), „Wyczyść zadanie” (`Ui.LaplaceMenuClear`)) · „Przykłady” (`Ui.LaplaceMenuExamples`) · Pomoc („Skróty klawiszowe” (`Ui.LaplaceMenuShortcuts`), Zgłoś problem…, „O dziale” (`Ui.LaplaceMenuAbout`)). W menu Plik jest „Kopiuj wynik” (`Ui.LaplaceMenuCopyResult`), który kopiuje wynik jako tekst.
+- Menu: Plik · Edycja · „Zadanie” (`Ui.LaplaceMenuTask`: „Rozwiąż” (`Ui.LaplaceSolve`), „Wyczyść zadanie” (`Ui.LaplaceMenuClear`)) · „Przykłady” (`Ui.LaplaceMenuExamples`) · Pomoc („Skróty klawiszowe” (`Ui.LaplaceMenuShortcuts`), Zgłoś problem…, „O dziale” (`Ui.LaplaceMenuAbout`), „O projekcie” (`Ui.MenuAbout`, to samo okno co w oknie schematów)). W menu Plik jest „Kopiuj wynik” (`Ui.LaplaceMenuCopyResult`), który kopiuje wynik jako tekst.
 - Menu Przykłady ma sześć równań z zajęć i, za kreską, trzy zadania z fizyki: `Ui.LaplaceExample3`, `Ui.LaplaceExample4`, `Ui.LaplaceExample5`, `Ui.LaplaceExample6`, `Ui.LaplaceExampleForced`, `Ui.LaplaceExampleThird` | `Ui.LaplaceExampleRl`, `Ui.LaplaceExampleOscillator`, `Ui.LaplaceExampleInertia`. Wybranie przykładu wpisuje równanie i warunki, nie rozwiązuje.
 
 ### Układ (od góry)
