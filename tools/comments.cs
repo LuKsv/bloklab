@@ -172,6 +172,8 @@ static class Commands
             ("if i else", "// warunek\nif (a)\n{\n    // tak\n    B();\n}\nelse\n{\n    // nie\n    C();\n}\n", [7], false),
             ("interpolacja", "// tekst\nstring a = $\"{b} // {c}\";\nstring d = $\"{(e ? \"x\" : \"y\")}\";\n", [3], false),
             ("komentarz XML nie wystarcza", "/// <summary>Opis.</summary>\npublic int A() => 1;\n// po polsku\n/// <summary>Opis.</summary>\npublic int B() => 2;\n", [2], false),
+            ("tablica danych", "// cyfry\nvar d = new Dictionary<char, char>\n{\n    ['0'] = '₀',\n    ['1'] = '₁',\n};\nvar e = 1;\n", [7], false),
+            ("operator na początku linii", "// wybór\nvar a = b is { C: 1 }\n    ? 2\n    : 3;\n// tablica\nvar d = new Dictionary<char, string>\n{\n    ['a'] = @\"\\x\",\n    ['b'] = \"y\",\n};\nint e = 1;\n", [11], false),
             ("projektant", string.Join("\n", Enumerable.Range(0, 20).Select(i => $"x{i} = 1;")) + "\n", [16], true),
         };
 
@@ -275,6 +277,8 @@ static class CommentRules
         bool commentAbove = false;
         bool continues = false;
         bool previousUsing = false;
+        bool previousData = false;
+        bool openerCovered = false;
         int sinceComment = 0;
         for (int i = 0; i < infos.Count; i++)
         {
@@ -307,12 +311,15 @@ static class CommentRules
                 continues = info.OpenDepth > 0;
                 commentAbove = commentAbove && continues;
                 previousUsing = false;
+                // The brace of an initializer (after a commented `… new …` or `… =`) lets the table entries share that comment.
+                previousData = code == "{" && openerCovered;
                 continue;
             }
 
             codeLines++;
             bool isUsing = code.StartsWith("using ", StringComparison.Ordinal) && code.EndsWith(';') && !code.Contains('(');
-            bool covered = info.HasComment || commentAbove || continues || (isUsing && previousUsing);
+            bool isData = IsData(code);
+            bool covered = info.HasComment || commentAbove || continues || (isUsing && previousUsing) || (isData && previousData) || StartsWithOperator(code);
             if (designer)
             {
                 sinceComment = info.HasComment ? 0 : sinceComment + 1;
@@ -331,10 +338,21 @@ static class CommentRules
             continues = info.OpenDepth > 0 || !EndsStatement(code);
             commentAbove = continues && (commentAbove || info.HasComment || covered);
             previousUsing = isUsing;
+            previousData = isData && covered;
+            openerCovered = covered && (code.Contains("new", StringComparison.Ordinal) || code.EndsWith('='));
         }
 
         return new CheckResult(codeLines, missing);
     }
+
+    // A data entry of a table: a literal or key = literal, e.g. ['0'] = '₀', or "sin", (strings and chars are empty here).
+    // A run of such lines needs one comment above the first.
+    private static bool IsData(string code) =>
+        System.Text.RegularExpressions.Regex.IsMatch(code, @"^(\[[^\]]*\]\s*=\s*)?(''|""""|-?[\w.]+)\s*,?$");
+
+    // A line that starts with an operator (? : . && || ??) continues the expression of the line above.
+    private static bool StartsWithOperator(string code) =>
+        code[0] is '?' or ':' or '.' || code.StartsWith("&&", StringComparison.Ordinal) || code.StartsWith("||", StringComparison.Ordinal);
 
     // Lines with only braces and closing punctuation need no comment of their own.
     private static bool IsTrivial(string code) => code.All(c => c is '{' or '}' or '(' or ')' or '[' or ']' or ';' or ',' or ' ');
