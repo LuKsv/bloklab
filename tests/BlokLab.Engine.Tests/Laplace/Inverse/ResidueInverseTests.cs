@@ -71,10 +71,13 @@ public sealed class ResidueInverseTests
     }
 
     [Fact]
-    public void AnInexactDenominator_IsRefused()
+    public void AnInexactDenominator_GetsApproximateValues()
     {
-        Assert.False(ResidueInverse.TryExplain(R("1/(s^3+s+1)"), out _, out string? message));
+        // The exact method refuses; the explanation switches to numeric poles (LTR-018).
+        Assert.False(ResidueInverse.TrySolve(R("1/(s^3+s+1)"), out _, out _, out _, out string? message));
         Assert.Contains("przybliżone", message, StringComparison.Ordinal);
+        Assert.True(ResidueInverse.TryExplain(R("1/(s^3+s+1)"), out Solution? solution, out message), message);
+        Assert.Contains("przybliżone", solution.Method, StringComparison.Ordinal);
     }
 
     private static string Unicode(SolutionStep step) => string.Join(" ", step.Formulas.Select(UnicodeFormatter.Format));

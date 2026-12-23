@@ -72,7 +72,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: F(s) = F₁(s) + F₂(s)e^(−sτ) + …: każda część osobno, oryginał części opóźnionej z przesunięciem t → t − τ i 1(t − τ), pokazane jako krok W3; wynik przedziałami do wykresu.
   Gotowe, gdy: testy 6 funkcji (impuls prostokątny, kilka opóźnień).
 
-- [ ] **LTR-018** Mianowniki bez rozkładu dokładnego — M14 — po: LTR-012, LAL-004
+- [x] **LTR-018** Mianowniki bez rozkładu dokładnego — M14 — po: LTR-012, LAL-004
   Zrób: gdy czynnik stopnia ≥ 3 nie rozkłada się dokładnie: bieguny numerycznie (`RootFinder`), współczynniki numerycznie, wynik z wyraźnym oznaczeniem „wartości przybliżone (4 cyfry znaczące)” w każdym kroku; sprawdzenie numeryczne zamiast dokładnego.
   Gotowe, gdy: testy (s³ + s + 1, s³ + 2s² + 3s + 1) z różnicą od symulacji < 1e−8.
 

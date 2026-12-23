@@ -7,6 +7,7 @@ using BlokLab.Algebra.Numeric;
 using BlokLab.Engine.Laplace.Equations;
 using BlokLab.Engine.Laplace.Residues;
 using BlokLab.Engine.Laplace.Time;
+using BlokLab.Engine.Numeric;
 using BlokLab.Engine.Solutions;
 
 namespace BlokLab.Engine.Laplace.Inverse;
@@ -88,11 +89,19 @@ public static class ResidueInverse
         return true;
     }
 
-    /// <summary>The solution in the style of the classes; false with a Polish message when the method cannot be used or a check fails.</summary>
+    /// <summary>
+    /// The solution in the style of the classes; false with a Polish message when the method cannot be used or a check fails.
+    /// A denominator that does not factor exactly (s³ + s + 1) gets the same method with numeric poles (<see cref="ApproximateInverse"/>).
+    /// </summary>
     public static bool TryExplain(RationalFunction function, [NotNullWhen(true)] out Solution? solution, [NotNullWhen(false)] out string? message)
     {
         ArgumentNullException.ThrowIfNull(function);
         solution = null;
+        if (InversePreparation.TryPrepare(function, out PreparedInverse? first, out _) && !first.Numerator.IsZero && !first.Denominator.IsExact)
+        {
+            return ApproximateInverse.TryExplain(function, out solution, out message);
+        }
+
         if (!TrySolve(function, out PreparedInverse? prepared, out ImmutableArray<ResiduePole> poles, out TimeExpr? original, out message))
         {
             return false;
