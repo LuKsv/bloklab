@@ -1,9 +1,11 @@
+// Przestrzenie nazw: wzory, rozwiązania, kontrolki, rysowanie wzorów, motywy.
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Solutions;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Formulas;
 using BlokLab.WinForms.Theming;
 
+// Przestrzeń nazw panelu rozwiązania.
 namespace BlokLab.WinForms.Solving;
 
 /// <summary>
@@ -11,12 +13,15 @@ namespace BlokLab.WinForms.Solving;
 /// the agreeing methods, the numbered steps with their formulas, the result and the warnings. Used by the solution panel
 /// and by the „Tekst” window.
 /// </summary>
+// Buduje treść rozwiązania z kontrolek (klasa statyczna).
 internal static class SolutionContent
 {
     /// <summary>The title of the solution: the title of the type scale, the largest text.</summary>
+    // Rozmiar tytułu.
     public static readonly float TitlePoints = ThemeLook.TypeScale[4];
 
     /// <summary>The heading of a step („1. Dane”): the heading of the type scale, larger than the text of the step.</summary>
+    // Rozmiar nagłówków.
     public static readonly float HeadingPoints = ThemeLook.TypeScale[3];
 
     // A step heading with some air above it, so the steps read as sections.
@@ -29,60 +34,90 @@ internal static class SolutionContent
     /// (when a step already shows it framed and the window pins it above). With <paramref name="fitWidth"/> a formula wider than
     /// the column is drawn smaller to fit it (<see cref="MathView.FitWidth"/>).
     /// </summary>
+    // Dodaje rozwiązanie do panelu.
     public static void Add(StackPanel content, Solution solution, Func<string, bool> copy, EventHandler<ReferenceHoverEventArgs>? hover, bool resultAtTheEnd = true, bool fitWidth = false)
     {
+        // Panel nie może być null.
         ArgumentNullException.ThrowIfNull(content);
+        // Rozwiązanie nie może być null.
         ArgumentNullException.ThrowIfNull(solution);
+        // Funkcja kopiowania nie może być null.
         ArgumentNullException.ThrowIfNull(copy);
+        // Tytuł.
         content.Controls.Add(new WrapLabel(solution.Title) { Tag = "strong", Font = new Font(Theme.UiFontFamily, TitlePoints, FontStyle.Bold) });
+        // Metoda.
         content.Controls.Add(new WrapLabel(solution.Method) { Tag = "muted" });
+        // Sprawdzono inną metodą…
         if (!solution.VerifiedBy.IsEmpty)
         {
+            // …linia „Sprawdzono”.
             content.Controls.Add(new WrapLabel(VerifiedText.Line(solution.VerifiedBy)) { Tag = "muted" });
         }
 
+        // Dla każdego kroku…
         foreach (SolutionStep step in solution.Steps)
         {
+            // …nagłówek…
             content.Controls.Add(Heading($"{step.Number}. {step.Title}"));
+            // …treść…
             var body = new RichTextView { Content = step.Body, AccessibleName = string.Concat(step.Body.Segments.Select(SegmentText)) };
+            // …najechanie na odwołania…
             if (hover is not null)
             {
+                // …podpinamy…
                 body.ReferenceHover += hover;
             }
 
+            // …dodajemy treść…
             content.Controls.Add(body);
+            // …dla każdego wzoru…
             foreach (MathNode formula in step.Formulas)
             {
+                // …wzór.
                 content.Controls.Add(Formula(formula, copy, fitWidth));
             }
         }
 
+        // Wynik na końcu…
         if (resultAtTheEnd)
         {
+            // …nagłówek…
             content.Controls.Add(Heading(Ui.SolutionResultTitle));
+            // …wzór.
             content.Controls.Add(Formula(solution.Result, copy, fitWidth));
         }
 
+        // Są ostrzeżenia…
         if (!solution.Warnings.IsEmpty)
         {
+            // …nagłówek…
             content.Controls.Add(Heading(Ui.SolutionWarningsTitle));
+            // …dla każdego…
             foreach (string warning in solution.Warnings)
             {
+                // …tekst.
                 content.Controls.Add(new WrapLabel(warning));
             }
         }
     }
 
     /// <summary>The plain text of a segment of rich text.</summary>
+    // Tekst kawałka (dla czytników ekranu).
     public static string SegmentText(RichText.Segment segment) => segment switch
     {
+        // Zwykły.
         RichText.TextSegment text => text.Text,
+        // Pogrubiony.
         RichText.StrongSegment strong => strong.Text,
+        // Odwołanie.
         RichText.ReferenceSegment reference => reference.Label,
+        // Wzór jako tekst.
         RichText.MathSegment math => TextFormatter.Format(math.Node),
+        // Inne: pusty.
         _ => "",
     };
 
+    // Kontrolka wzoru.
     private static MathView Formula(MathNode node, Func<string, bool> copy, bool fitWidth) =>
         new(copy) { Node = node, Block = true, FitWidth = fitWidth, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
 }
