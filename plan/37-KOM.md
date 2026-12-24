@@ -48,7 +48,7 @@ Każdy krok: `dotnet run tools/comments.cs -- check <ścieżki kroku>` bez brak�
   Zrób: komentarze po polsku (D29) w: src/BlokLab.WinForms/Solving/ (bez *.Designer.cs). Około 1140 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.WinForms mówi „takie same”; build i testy zielone.
 
-- [ ] **KOM-012** Komentarze: WinForms: okno Laplace’a i strony — M15 — po: KOM-001
+- [x] **KOM-012** Komentarze: WinForms: okno Laplace’a i strony — M15 — po: KOM-001
   Zrób: komentarze po polsku (D29) w: src/BlokLab.WinForms/Laplace/, src/BlokLab.WinForms/Pages/ (bez *.Designer.cs). Około 1140 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.WinForms mówi „takie same”; build i testy zielone.
 

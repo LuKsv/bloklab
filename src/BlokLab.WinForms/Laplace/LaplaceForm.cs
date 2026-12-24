@@ -1,3 +1,4 @@
+// Biblioteki: atrybuty projektanta, kultura; potem przestrzenie nazw projektu i zdarzenia systemu.
 using System.ComponentModel;
 using System.Globalization;
 using BlokLab.Algebra;
@@ -11,6 +12,7 @@ using BlokLab.WinForms.Solving;
 using BlokLab.WinForms.Theming;
 using Microsoft.Win32;
 
+// Przestrzeń nazw okna Laplace’a.
 namespace BlokLab.WinForms.Laplace;
 
 /// <summary>
@@ -21,62 +23,91 @@ namespace BlokLab.WinForms.Laplace;
 /// the equation and which letter is the unknown and which are parameters. The menu „Przykłady” holds the tasks of the set.
 /// Built in the Visual Studio form designer (<c>LaplaceForm.Designer.cs</c>); this file holds the behaviour.
 /// </summary>
+// Okno działu Laplace’a (równania różniczkowe); klasa częściowa, dziedziczy po SectionShell i realizuje ISettingsHost.
 public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
 {
+    // Pola warunków początkowych.
     private readonly List<EquationEditor> _conditionBoxes = [];
+    // Magazyn ustawień okna.
     private readonly Settings.LaplaceWindowSettingsStore? _settings;
 
     /// <summary>The narrowest the task part and the solution part may be (at 96 DPI).</summary>
+    // Najmniejsza szerokość każdej części.
     public const int MinimumPartWidth = 360;
+    // Panel kroków.
     private StackPanel _results = new();
+    // Bieżące zadanie.
     private OdeTask? _task;
+    // Niewiadoma, dla której są pola warunków.
     private string _conditionsUnknown = "";
+    // Niewiadoma.
     private string _unknown = "x";
+    // Wybrany tryb motywu.
     private ThemeMode? _themeChoice;
 
     /// <summary>The place for the cursor (and for the selected text) in a template of the toolbox.</summary>
+    // Znak pustego miejsca w szablonie.
     public const char Slot = '▯';
 
     /// <summary>A window in the colours of the system theme (also what the designer creates).</summary>
+    // Konstruktor bez parametrów (dla projektanta).
     public LaplaceForm()
         : this(Theme.SystemPrefersDark() ? Theme.Dark : Theme.Light)
     {
     }
 
     /// <summary>A window in <paramref name="palette"/>.</summary>
+    // Konstruktor z paletą.
     public LaplaceForm(ThemePalette palette)
         : this(palette, null)
     {
     }
 
     /// <summary>A window in <paramref name="palette"/> that remembers its place, size and parts in <paramref name="settings"/>.</summary>
+    // Główny konstruktor.
     public LaplaceForm(ThemePalette palette, Settings.LaplaceWindowSettingsStore? settings)
     {
+        // Paleta nie może być null.
         ArgumentNullException.ThrowIfNull(palette);
+        // Ustawienia.
         _settings = settings;
+        // Kontrolki z projektanta.
         InitializeComponent();
+        // Paleta.
         Palette = palette;
+        // Ikona.
         Icon = AppIcon.Load();
+        // Bez podglądu na starcie.
         previewView.Visible = previewLabel.Visible = false;
         // A formula view names itself after its formula; without one it keeps the name of the bar.
         resultView.AccessibleName = Ui.LaplaceResultBar;
+        // Menu liter greckich.
         GreekMenu = BuildGreekMenu();
+        // Motyw.
         ApplyTheme();
+        // Fokus w edytorze.
         ActiveControl = equationEditor;
+        // Zmiana ustawień systemu.
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        // Stan przycisku „Rozwiąż”.
         UpdateSolveState();
+        // Zmiana rozmiaru: dopasowanie tekstów.
         canvasArea.Resize += (_, _) => FitTexts();
+        // Dopasowanie.
         FitTexts();
     }
 
     /// <summary>The letters of the button „α β …”, in its list.</summary>
+    // Dodatkowe litery greckie.
     public static IReadOnlyList<char> MoreGreekLetters { get; } = ['ζ', 'β', 'γ', 'δ', 'λ', 'μ', 'φ', 'σ', 'ψ', 'Ω'];
 
     /// <summary>The list of the button „α β …”: one item for each of <see cref="MoreGreekLetters"/>.</summary>
+    // Atrybut: projektant tego nie pokazuje (menu liter).
     [Browsable(false)]
     public ContextMenuStrip GreekMenu { get; }
 
     /// <summary>The examples of the menu „Przykłady”: the item and the task it puts into the window.</summary>
+    // Atrybut: projektant tego nie pokazuje (przykłady: pozycja menu i zadanie).
     [Browsable(false)]
     public IReadOnlyList<(ToolStripMenuItem Item, string Task)> Examples =>
     [
@@ -92,6 +123,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     ];
 
     /// <summary>The buttons of the toolbox with what they insert (<see cref="Slot"/> marks the cursor; derivatives use the current unknown).</summary>
+    // Atrybut: projektant tego nie pokazuje (narzędzia: przycisk i szablon).
     [Browsable(false)]
     public IReadOnlyList<(Button Button, string Template)> Tools =>
     [
@@ -114,123 +146,170 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     ];
 
     /// <summary>The line under the preview: the unknown and the parameters (empty while the equation is not read).</summary>
+    // Atrybut: projektant tego nie pokazuje (zmienne).
     [Browsable(false)]
     public string Variables { get; private set; } = "";
 
     /// <summary>The colours of the window.</summary>
+    // Atrybuty: projektant nie pokazuje i nie zapisuje (paleta).
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ThemePalette Palette { get; private set; }
 
     /// <summary>The equation as typed.</summary>
+    // Atrybuty: projektant nie pokazuje i nie zapisuje (tekst równania).
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string EquationText
     {
+        // Odczyt.
         get => equationEditor.Text;
+        // Zapis…
         set
         {
+            // …tekst…
             equationEditor.Text = value;
+            // …warunki do pól.
             MoveConditionsToFields();
         }
     }
 
     /// <summary>The share of the task part in thousandths of the width of both parts.</summary>
+    // Atrybut: projektant tego nie pokazuje (udział lewej części).
     [Browsable(false)]
     public int LeftShare
     {
+        // Odczyt…
         get
         {
+            // …szerokość obu części…
             int both = workspace.Width - workspace.SplitterWidth;
+            // …udział w tysięcznych.
             return both <= 0 ? 0 : (int)Math.Round(workspace.SplitterDistance * 1000.0 / both);
         }
     }
 
     /// <summary>The width of the task part in pixels.</summary>
+    // Atrybut: projektant tego nie pokazuje (szerokość lewej).
     [Browsable(false)]
     public int LeftWidth => workspace.SplitterDistance;
 
     /// <summary>The width of the solution part in pixels.</summary>
+    // Atrybut: projektant tego nie pokazuje (szerokość prawej).
     [Browsable(false)]
     public int RightWidth => workspace.Width - workspace.SplitterDistance - workspace.SplitterWidth;
 
     /// <summary>Puts the splitter at <paramref name="share"/> thousandths of the width, keeping both parts at least <see cref="MinimumPartWidth"/> wide.</summary>
+    // Ustawia udział lewej części.
     public void SetLeftShare(int share)
     {
+        // Szerokość obu.
         int both = workspace.Width - workspace.SplitterWidth;
+        // Najmniejsza szerokość.
         int minimum = LogicalToDeviceUnits(MinimumPartWidth);
+        // Żądana.
         int wanted = (int)Math.Round(both * Math.Clamp(share, 0, 1000) / 1000.0);
+        // W granicach.
         workspace.SplitterDistance = Math.Max(minimum, Math.Min(wanted, both - minimum));
     }
 
     /// <summary>What the window would remember now.</summary>
+    // Bieżące ustawienia okna.
     public Settings.LaplaceWindowSettings CurrentSettings()
     {
+        // Położenie (przy maksymalizacji: zwykłe).
         Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+        // Rekord ustawień.
         return new Settings.LaplaceWindowSettings(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized, LeftShare);
     }
 
     /// <summary>Puts the window as <paramref name="saved"/> says; a position off every screen is ignored.</summary>
+    // Przywraca ustawienia.
     public void Restore(Settings.LaplaceWindowSettings saved)
     {
+        // Ustawienia nie mogą być null.
         ArgumentNullException.ThrowIfNull(saved);
+        // Położenie.
         var bounds = new Rectangle(saved.Left, saved.Top, saved.Width, saved.Height);
+        // Poprawny rozmiar i na ekranie…
         if (bounds.Width >= MinimumSize.Width && bounds.Height >= MinimumSize.Height
             && Screen.AllScreens.Any(screen => screen.WorkingArea.IntersectsWith(bounds)))
         {
+            // …ręczne położenie…
             StartPosition = FormStartPosition.Manual;
+            // …ustawiamy.
             Bounds = bounds;
         }
 
+        // Zmaksymalizowane…
         if (saved.Maximized)
         {
+            // …maksymalizujemy.
             WindowState = FormWindowState.Maximized;
         }
 
+        // Zapisany udział…
         if (saved.LeftShare > 0)
         {
+            // …ustawiamy.
             SetLeftShare(saved.LeftShare);
         }
     }
 
+    // Wczytanie okna.
     protected override void OnLoad(EventArgs e)
     {
+        // Metoda bazowa.
         base.OnLoad(e);
+        // Najmniejsza szerokość.
         int minimum = LogicalToDeviceUnits(MinimumPartWidth);
+        // Lewa część.
         workspace.Panel1MinSize = minimum;
+        // Prawa część.
         workspace.Panel2MinSize = minimum;
+        // Zapisane ustawienia…
         if (_settings?.Load() is { } saved)
         {
+            // …przywracamy.
             Restore(saved);
         }
     }
 
+    // Przed zamknięciem…
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        // …metoda bazowa…
         base.OnFormClosing(e);
+        // …nie anulowano…
         if (!e.Cancel)
         {
+            // …zapisujemy ustawienia.
             _settings?.Save(CurrentSettings());
         }
     }
 
     /// <summary>True when the heading „Podgląd …” is shown (only together with a preview).</summary>
+    // Atrybut: projektant tego nie pokazuje (nagłówek podglądu).
     [Browsable(false)]
     public bool PreviewHeadingShown => previewLabel.Visible;
 
     /// <summary>The headings and the descriptions of the left part that are shown (they start at one left edge).</summary>
+    // Atrybut: projektant tego nie pokazuje (teksty lewej części).
     [Browsable(false)]
     public IEnumerable<Control> LeftTexts => new Control[] { equationLabel, syntaxLabel, previewLabel, variablesLabel, problemLabel, conditionsLabel, conditionsEmptyLabel }.Where(control => control.Visible);
 
     /// <summary>The button „Rozwiąż (Enter)” at the bottom of the left part (it stays there while the part scrolls).</summary>
+    // Atrybut: projektant tego nie pokazuje (przycisk „Rozwiąż”).
     [Browsable(false)]
     public Button SolveButton => solveActionButton;
 
     /// <summary>The left part with the equation and the conditions; it scrolls when they do not fit.</summary>
+    // Atrybut: projektant tego nie pokazuje (obszar zadania).
     [Browsable(false)]
     public Panel TaskArea => canvasArea;
 
     /// <summary>The field of the equation (drawn like on paper, with fractions and exponents).</summary>
+    // Atrybut: projektant tego nie pokazuje (edytor równania).
     [Browsable(false)]
     public EquationEditor EquationBox => equationEditor;
 
@@ -238,26 +317,32 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     /// The fields of the initial conditions x(0⁺), x′(0⁺), … (as many as the order of the equation): small equation fields
     /// with fractions and parameters drawn as on paper.
     /// </summary>
+    // Atrybut: projektant tego nie pokazuje (pola warunków).
     [Browsable(false)]
     public IReadOnlyList<EquationEditor> ConditionBoxes => _conditionBoxes;
 
     /// <summary>The message about a mistake in the task (empty when there is none).</summary>
+    // Atrybut: projektant tego nie pokazuje (komunikat problemu).
     [Browsable(false)]
     public string Problem { get; private set; } = "";
 
     /// <summary>The text shown in the solution panel while there is no solution.</summary>
+    // Atrybut: projektant tego nie pokazuje (napis pustego rozwiązania).
     [Browsable(false)]
     public string SolutionPlaceholder => solutionEmptyLabel.Text;
 
     /// <summary>The last solution, or null.</summary>
+    // Atrybut: projektant tego nie pokazuje (ostatnie rozwiązanie).
     [Browsable(false)]
     public OdeSolution? LastSolution { get; private set; }
 
     /// <summary>Every text shown in the solution: the pinned result, then the steps (formulas as plain text), for tests and screen readers.</summary>
+    // Atrybut: projektant tego nie pokazuje (teksty rozwiązania).
     [Browsable(false)]
     public IEnumerable<string> SolutionTexts => (PinnedResult is { } pinned ? [TextFormatter.Format(pinned)] : Array.Empty<string>()).Concat(StepTexts);
 
     /// <summary>The texts of the steps alone (without the pinned result).</summary>
+    // Atrybut: projektant tego nie pokazuje (teksty kroków).
     [Browsable(false)]
     public IEnumerable<string> StepTexts => Descendants(_results).Select(control => control switch
     {
@@ -266,100 +351,150 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     }).Where(text => !string.IsNullOrEmpty(text));
 
     /// <summary>What a button of the toolbox does: a fraction with the bar, a raised exponent, or characters with the caret at <see cref="Slot"/>.</summary>
+    // Używa narzędzia (przycisku).
     public void UseTool(Button button)
     {
+        // Przycisk nie może być null.
         ArgumentNullException.ThrowIfNull(button);
+        // Ułamek…
         if (button == fractionButton)
         {
+            // …wstawiamy.
             equationEditor.InsertFraction();
         }
+        // Potęga…
         else if (button == powerButton)
         {
+            // …wstawiamy.
             equationEditor.InsertPower();
         }
+        // Exp…
         else if (button == expButton)
         {
+            // …litera e…
             equationEditor.InsertTemplate("e", Slot);
+            // …i potęga.
             equationEditor.InsertPower();
         }
+        // Inne z szablonem…
         else if (Tools.FirstOrDefault(tool => tool.Button == button).Template is { } template)
         {
+            // …wstawiamy.
             equationEditor.InsertTemplate(template, Slot);
         }
 
+        // Fokus w edytorze.
         equationEditor.Focus();
     }
 
     /// <summary>Puts <paramref name="task"/> (equation with conditions after commas) into the window and solves it.</summary>
     /// <returns>True when it was solved.</returns>
+    // Pokazuje przykład i go rozwiązuje.
     public bool ShowExample(string task)
     {
+        // Zadanie nie może być null.
         ArgumentNullException.ThrowIfNull(task);
+        // Tekst.
         EquationText = task;
+        // Rozwiązujemy.
         return Solve();
     }
 
     /// <summary>Reads the equation and the conditions, solves and shows the steps or what is wrong (what Enter does).</summary>
     /// <returns>True when the equation was solved.</returns>
+    // Rozwiązuje równanie.
     public bool Solve()
     {
+        // Puste miejsce w równaniu…
         if (equationEditor.Document.HasEmptyPlace)
         {
+            // …komunikat…
             ShowProblem(Ui.LaplaceEmptyPlace);
+            // …porażka.
             return false;
         }
 
+        // Warunki do pól.
         MoveConditionsToFields();
+        // Błąd zapisu…
         if (!OdeParser.TryParse(equationEditor.Text, out OdeTask? task, out ParseError? error))
         {
+            // …komunikat z miejscem…
             ShowProblem(error.Message, error.Position);
+            // …porażka.
             return false;
         }
 
+        // Pola warunków.
         UpdateConditions(task);
+        // Wartości warunków.
         var values = new List<RationalFunction>();
+        // Warunki niepodane.
         var notGiven = new List<int>();
+        // Dla każdego pola…
         for (int k = 0; k < _conditionBoxes.Count; k++)
         {
+            // …puste…
             if (string.IsNullOrWhiteSpace(_conditionBoxes[k].Text))
             {
+                // …niepodany…
                 notGiven.Add(k);
             }
 
+            // …zły zapis…
             if (!OdeParser.TryParseValue(_conditionBoxes[k].Text, out RationalFunction value, out ParseError? valueError))
             {
+                // …komunikat…
                 ShowProblem(string.Format(CultureInfo.CurrentCulture, Ui.LaplaceConditionErrorFormat, ConditionName(task.Equation, k), valueError.Message));
+                // …fokus…
                 _conditionBoxes[k].Focus();
+                // …porażka.
                 return false;
             }
 
+            // Wartość.
             values.Add(value);
         }
 
+        // Nie da się rozwiązać…
         if (!OdeSolver.TrySolve(task.Equation, values, notGiven, out OdeSolution? solution, out string? solveError))
         {
+            // …komunikat…
             ShowProblem(solveError);
+            // …porażka.
             return false;
         }
 
+        // Rozwiązanie z równaniem jak wpisano.
         solution = solution.WithTypedEquation(task.Typed);
 
+        // Bez komunikatu.
         HideProblem();
+        // Zapamiętujemy.
         LastSolution = solution;
+        // Treść.
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // The result is framed in its step and pinned above the steps, not repeated after them.
         SolutionContent.Add(content, solution.Solution, WindowsClipboard.SetText, null, resultAtTheEnd: false);
+        // Wynik na pasku.
         ShowResultBar(solution.Solution.Result);
+        // Kroki.
         ShowResults(content);
+        // Pasek stanu.
         statusLabel.Text = Ui.LaplaceStatusSolved;
+        // Sukces.
         return true;
     }
 
     /// <summary>Colours the window in <paramref name="palette"/>.</summary>
+    // Ustawia paletę.
     public void ApplyPalette(ThemePalette palette)
     {
+        // Paleta nie może być null.
         ArgumentNullException.ThrowIfNull(palette);
+        // Zapamiętujemy.
         Palette = palette;
+        // Motyw.
         ApplyTheme();
     }
 
@@ -367,104 +502,146 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     /// The chosen theme; null keeps the palette given to the window. Setting it recolours the window at once, and with
     /// „Systemowy” the window follows Windows when its theme (or high contrast) changes.
     /// </summary>
+    // Atrybut: projektant tego nie zapisuje.
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ThemeMode? ThemeChoice
     {
+        // Odczyt.
         get => _themeChoice;
+        // Zapis…
         set
         {
+            // …zapamiętujemy…
             _themeChoice = value;
+            // …jest tryb…
             if (value is { } mode)
             {
+                // …paleta.
                 ApplyPalette(Theme.Resolve(mode, SystemPrefersDark()));
             }
         }
     }
 
+    // Tryb motywu (jawna implementacja interfejsu).
     ThemeMode Settings.ISettingsHost.ThemeMode
     {
+        // Odczyt.
         get => _themeChoice ?? ThemeMode.System;
+        // Zapis.
         set => ThemeChoice = value;
     }
 
+    // Dział tego okna (jawna implementacja interfejsu).
     Start.StartSection Settings.ISettingsHost.Section => Start.StartSection.Laplace;
 
     /// <summary>The id of the section opened at the start without the choice screen (Ustawienia, the start screen's box), or null.</summary>
+    // Atrybut: projektant tego nie zapisuje.
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string? AlwaysSection { get; set; }
 
     /// <summary>Puts the settings of the window back to their defaults: the system theme, the choice screen at the start.</summary>
+    // Przywraca ustawienia domyślne.
     public void ResetSettings()
     {
+        // Motyw systemowy.
         ThemeChoice = ThemeMode.System;
+        // Bez stałego działu.
         AlwaysSection = null;
     }
 
     /// <summary>Opens the settings window (Plik → Ustawienia); the changes apply at once.</summary>
+    // Pokazuje okno ustawień.
     public void ShowSettings()
     {
+        // Okno.
         using var window = new Settings.SettingsForm(this);
+        // Modalnie.
         window.ShowDialog(this);
     }
 
+    // Menu „Ustawienia”.
     private void settingsMenuItem_Click(object? sender, EventArgs e) => ShowSettings();
 
     /// <summary>Whether Windows prefers dark apps now (replaced in tests).</summary>
+    // Atrybut: projektant tego nie zapisuje.
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Func<bool> SystemPrefersDark { get; set; } = Theme.SystemPrefersDark;
 
     /// <summary>The system theme has changed: a window that follows it takes the new palette.</summary>
+    // Podąża za motywem systemu.
     internal void FollowSystemTheme()
     {
+        // Tryb systemowy albo wysoki kontrast…
         if (!IsDisposed && _themeChoice is { } mode && (mode == ThemeMode.System || SystemInformation.HighContrast || Palette.HighContrast))
         {
+            // …paleta.
             ApplyPalette(Theme.Resolve(mode, SystemPrefersDark()));
         }
     }
 
+    // Zmiana ustawień systemu.
     private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
     {
+        // Zmiana wyglądu…
         if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Accessibility or UserPreferenceCategory.Color && IsHandleCreated && !IsDisposed)
         {
+            // …motyw (w wątku okna).
             BeginInvoke(FollowSystemTheme);
         }
     }
 
+    // Po utworzeniu uchwytu okna…
     protected override void OnHandleCreated(EventArgs e)
     {
+        // …metoda bazowa…
         base.OnHandleCreated(e);
+        // …motyw.
         ApplyTheme();
     }
 
     // The common colours, then the tagged labels (muted hints, the problem in red) of the three parts.
     private void ApplyTheme()
     {
+        // Motyw okna.
         Theme.Apply(this, Palette);
+        // Kolory obszaru zadania.
         SolutionPanel.Style(canvasArea, Palette);
+        // Tło paska.
         solveBar.BackColor = canvasArea.BackColor;
+        // Kolory prawej części.
         SolutionPanel.Style(workspace.Panel2, Palette);
         // The menu of more Greek letters is not a child of the window.
         Theme.Apply(GreekMenu, Palette);
     }
 
+    // Zwalnianie zasobów.
     protected override void Dispose(bool disposing)
     {
+        // Zwalnianie jawne…
         if (disposing)
         {
+            // …przestajemy słuchać systemu…
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            // …ikona…
             Icon?.Dispose();
+            // …podpowiedzi…
             toolTip.Dispose();
+            // …menu liter.
             GreekMenu.Dispose();
         }
 
+        // Metoda bazowa.
         base.Dispose(disposing);
     }
 
     // The preview and the fields of the conditions follow the equation as it is typed.
     private void equationEditor_TextChanged(object? sender, EventArgs e)
     {
+        // Stan równania.
         ShowEquationState();
+        // Kolejność części.
         KeepTaskOrder();
+        // Stan przycisku „Rozwiąż”.
         UpdateSolveState();
     }
 
@@ -472,38 +649,49 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // (the last docks at the top), so the heading „Podgląd” always stays above the preview.
     private void KeepTaskOrder()
     {
+        // Kolejność z projektanta.
         Control[] order = [conditionsPanel, conditionsLabel, problemLabel, variablesLabel, previewView, previewLabel, syntaxLabel, equationEditor, toolboxPanel, equationLabel];
+        // Dla każdej części…
         for (int i = 0; i < order.Length; i++)
         {
+            // …inne miejsce…
             if (canvasArea.Controls.GetChildIndex(order[i]) != i)
             {
+                // …przestawiamy.
                 canvasArea.Controls.SetChildIndex(order[i], i);
             }
         }
     }
 
     /// <summary>The parts of the task from the top down, as they are laid out (for tests).</summary>
+    // Atrybut: projektant tego nie pokazuje (części zadania od góry).
     [Browsable(false)]
     public IEnumerable<Control> TaskPartsFromTop => canvasArea.Controls.Cast<Control>().Where(control => control.Visible).OrderBy(control => control.Top);
 
     /// <summary>True when „Rozwiąż” can be pressed: the equation is typed, has no empty places and is read without a mistake.</summary>
+    // Atrybut: projektant tego nie pokazuje (czy można rozwiązać).
     [Browsable(false)]
     public bool CanSolve => solveActionButton.Enabled;
 
     /// <summary>Why „Rozwiąż” is grey, or what it does when it is not (its hint).</summary>
+    // Atrybut: projektant tego nie pokazuje (podpowiedź przycisku).
     [Browsable(false)]
     public string SolveHint => solveMenuItem.ToolTipText ?? "";
 
     // The descriptions of the left part are as high as their wrapped text, so no line is cut off.
     private void FitTexts()
     {
+        // Dla każdego opisu…
         foreach (Label label in new[] { syntaxLabel, conditionsEmptyLabel })
         {
+            // …dostępna szerokość…
             int width = Math.Max(1, canvasArea.ClientSize.Width - canvasArea.Padding.Horizontal - label.Padding.Horizontal - label.Margin.Horizontal);
             // The label measures itself as it draws (its own wrapping and padding).
             label.Height = label.GetPreferredSize(new Size(width + label.Padding.Horizontal, 0)).Height + LogicalToDeviceUnits(2);
+            // …napis pustych warunków…
             if (label == conditionsEmptyLabel)
             {
+                // …pełna szerokość.
                 label.Width = width;
             }
         }
@@ -512,49 +700,79 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // The button and the menu item follow the equation: grey with the reason in the hint.
     private void UpdateSolveState()
     {
+        // Powód blokady (albo brak).
         string? why = string.IsNullOrWhiteSpace(equationEditor.Text) ? Ui.LaplaceSolveWhyEmpty
             : equationEditor.Document.HasEmptyPlace ? Ui.LaplaceSolveWhyPlace
             : _task is null ? Ui.LaplaceSolveWhyError
             : null;
+        // Podpowiedź.
         string hint = why ?? Ui.LaplaceSolveReady;
+        // Włączone, gdy nie ma powodu.
         solveActionButton.Enabled = solveMenuItem.Enabled = why is null;
+        // Podpowiedź menu.
         solveMenuItem.ToolTipText = hint;
+        // Podpowiedź przycisku.
         toolTip.SetToolTip(solveActionButton, hint);
+        // Opis dla czytników ekranu.
         solveActionButton.AccessibleDescription = hint;
     }
 
+    // Pokazuje stan równania.
     private void ShowEquationState()
     {
+        // Puste równanie…
         if (string.IsNullOrWhiteSpace(equationEditor.Text))
         {
+            // …bez zadania…
             _task = null;
+            // …bez podglądu…
             previewView.Visible = previewLabel.Visible = false;
+            // …bez zmiennych…
             variablesLabel.Visible = false;
+            // …pusty napis…
             Variables = "";
+            // …bez problemu…
             HideProblem();
+            // …bez warunków…
             UpdateConditions(null);
+            // …pasek stanu…
             statusLabel.Text = Ui.LaplaceStatusReady;
+            // …koniec.
             return;
         }
 
+        // Puste miejsce…
         if (equationEditor.Document.HasEmptyPlace)
         {
+            // …bez zadania…
             _task = null;
+            // …bez podglądu…
             previewView.Visible = previewLabel.Visible = false;
+            // …bez zmiennych…
             variablesLabel.Visible = false;
+            // …komunikat.
             ShowProblem(Ui.LaplaceEmptyPlace);
         }
+        // Poprawny zapis…
         else if (OdeParser.TryParse(equationEditor.Text, out OdeTask? task, out ParseError? error))
         {
+            // …bez problemu…
             HideProblem();
+            // …podgląd…
             ShowPreview(task.Equation.ToMathNode());
+            // …zmienne…
             ShowVariables(task.Equation);
+            // …warunki…
             UpdateConditions(task);
+            // …rząd na pasku.
             statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceStatusOrderFormat, task.Equation.Order);
         }
+        // Błąd zapisu…
         else
         {
+            // …bez zadania…
             _task = null;
+            // …komunikat z miejscem.
             ShowProblem(error.Message, error.Position);
         }
     }
@@ -562,60 +780,88 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Enter in the equation or in a field solves; Escape goes back to the equation.
     private void field_KeyDown(object? sender, KeyEventArgs e)
     {
+        // Enter…
         if (e.KeyCode == Keys.Enter)
         {
+            // …obsłużony…
             e.Handled = true;
+            // …bez znaku…
             e.SuppressKeyPress = true;
+            // …rozwiązujemy.
             Solve();
         }
+        // Escape poza równaniem…
         else if (e.KeyCode == Keys.Escape && sender != equationEditor)
         {
+            // …obsłużony…
             e.Handled = true;
+            // …fokus w równaniu.
             equationEditor.Focus();
         }
     }
 
+    // Klik „Rozwiąż”.
     private void solve_Click(object? sender, EventArgs e) => Solve();
 
+    // Kopiowanie nieudane: komunikat.
     private void equationEditor_CopyFailed(object? sender, EventArgs e) => statusLabel.Text = Ui.CopyFailedWindows;
 
+    // Klik w komunikat: miejsce błędu.
     private void problemLabel_Click(object? sender, EventArgs e) => equationEditor.GoToError();
 
+    // Klik w przykład.
     private void exampleMenuItem_Click(object? sender, EventArgs e)
     {
+        // Dla każdego przykładu…
         foreach ((ToolStripMenuItem item, string task) in Examples)
         {
+            // …kliknięty…
             if (ReferenceEquals(item, sender))
             {
+                // …pokazujemy.
                 ShowExample(task);
             }
         }
     }
 
+    // Buduje menu liter greckich.
     private ContextMenuStrip BuildGreekMenu()
     {
+        // Menu.
         var menu = new ContextMenuStrip();
+        // Dla każdej litery…
         foreach (char letter in MoreGreekLetters)
         {
+            // …nazwa…
             string name = GreekLetters.All.First(entry => entry.Letter == letter).Name;
+            // …pozycja…
             var item = new ToolStripMenuItem(string.Format(CultureInfo.CurrentCulture, Ui.LaplaceToolGreekLetterFormat, letter, name)) { Tag = letter, AccessibleName = letter.ToString() };
+            // …klik…
             item.Click += (_, _) =>
             {
+                // …wstawia literę…
                 equationEditor.InsertTemplate(letter.ToString(), Slot);
+                // …fokus…
                 equationEditor.Focus();
             };
+            // …dodajemy.
             menu.Items.Add(item);
         }
 
+        // Menu.
         return menu;
     }
 
+    // Klik „Greckie”: menu pod przyciskiem.
     private void greekButton_Click(object? sender, EventArgs e) => GreekMenu.Show(greekButton, new Point(0, greekButton.Height));
 
+    // Klik narzędzia.
     private void toolButton_Click(object? sender, EventArgs e)
     {
+        // Przycisk…
         if (sender is Button button)
         {
+            // …używamy.
             UseTool(button);
         }
     }
@@ -623,42 +869,57 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // „Niewiadoma: i(t). Parametry (stałe): E, L, R.”
     private void ShowVariables(LinearOde equation)
     {
+        // Niewiadoma.
         _unknown = equation.Unknown;
+        // Napis: bez parametrów albo z nimi.
         variablesLabel.Text = equation.Parameters.IsEmpty
             ? string.Format(CultureInfo.CurrentCulture, Ui.LaplaceVariablesNoParametersFormat, equation.Unknown)
             : string.Format(CultureInfo.CurrentCulture, Ui.LaplaceVariablesFormat, equation.Unknown, string.Join(", ", equation.Parameters));
+        // Dla każdego parametru podobnego do funkcji…
         foreach (string name in equation.FunctionLikeParameters)
         {
             // „y traktuję jako stałą…”: a second small letter is more often a mistaken unknown than a parameter.
             variablesLabel.Text += " " + string.Format(CultureInfo.CurrentCulture, Ui.LaplaceFunctionLikeParameterFormat, name);
         }
 
+        // Widoczne.
         variablesLabel.Visible = true;
+        // Zapamiętujemy.
         Variables = variablesLabel.Text;
     }
 
+    // Zmiana rozmiaru wyników: układ.
     private void resultsPanel_Resize(object? sender, EventArgs e) => ArrangeResults();
 
+    // Menu „Zmień dział”.
     private void changeSectionMenuItem_Click(object? sender, EventArgs e) => ChangeSection();
 
+    // Menu „Zakończ”.
     private void exitMenuItem_Click(object? sender, EventArgs e) => Close();
 
     // Edycja → Cofnij/Ponów: in a field of a condition its own undo, otherwise the history of the equation.
     private void undoMenuItem_Click(object? sender, EventArgs e)
     {
+        // Pole warunku…
         if (ActiveControl is TextBoxBase box)
         {
+            // …cofamy…
             box.Undo();
+            // …koniec.
             return;
         }
 
+        // Cofamy w edytorze.
         (ActiveControl as EquationEditor ?? equationEditor).Undo();
     }
 
+    // Menu „Ponów”.
     private void redoMenuItem_Click(object? sender, EventArgs e)
     {
+        // Nie pole warunku…
         if (ActiveControl is not TextBoxBase)
         {
+            // …ponawiamy.
             (ActiveControl as EquationEditor ?? equationEditor).Redo();
         }
     }
@@ -666,66 +927,96 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // The equation field that has the caret: a field of a condition or the equation itself.
     private EquationEditor ActiveField => ActiveControlDeep() as EquationEditor ?? equationEditor;
 
+    // Najgłębsza aktywna kontrolka.
     private Control? ActiveControlDeep()
     {
+        // Aktywna.
         Control? active = ActiveControl;
+        // Kontener z aktywną…
         while (active is ContainerControl inner && inner.ActiveControl is { } deeper)
         {
+            // …schodzimy.
             active = deeper;
         }
 
+        // Wynik.
         return active;
     }
 
+    // Wytnij.
     private void cutMenuItem_Click(object? sender, EventArgs e) => ActiveField.Cut();
 
+    // Kopiuj.
     private void copyMenuItem_Click(object? sender, EventArgs e) => ActiveField.Copy();
 
+    // Wklej.
     private void pasteMenuItem_Click(object? sender, EventArgs e) => ActiveField.Paste();
 
+    // Zaznacz wszystko.
     private void selectAllMenuItem_Click(object? sender, EventArgs e)
     {
+        // Pole.
         EquationEditor field = ActiveField;
+        // Zaznaczamy.
         field.Document.SelectAll();
+        // Odświeżamy.
         field.Invalidate();
     }
 
+    // Kopiuj wynik.
     private void copyResultMenuItem_Click(object? sender, EventArgs e) => CopyResult();
 
     /// <summary>The result pinned above the steps (null while nothing is solved).</summary>
+    // Atrybut: projektant tego nie pokazuje (przypięty wynik).
     [Browsable(false)]
     public MathNode? PinnedResult { get; private set; }
 
+    // Pokazuje pasek wyniku.
     private void ShowResultBar(MathNode? result)
     {
+        // Zapamiętujemy.
         PinnedResult = result;
+        // Wzór.
         resultView.Node = result;
+        // Nazwa dla czytników ekranu.
         resultView.AccessibleName ??= Ui.LaplaceResultBar;
+        // Opis.
         resultView.AccessibleDescription = result is null ? null : TextFormatter.Format(result);
+        // Jest wynik…
         if (result is not null)
         {
+            // …wysokość paska.
             resultBar.Height = Math.Max(LogicalToDeviceUnits(48), resultView.GetPreferredSize(Size.Empty).Height + resultBar.Padding.Vertical);
         }
 
+        // Widoczny, gdy jest.
         resultBar.Visible = result is not null;
     }
 
     /// <summary>Copies the result „x(t) = …” as text (Plik → Kopiuj wynik); says so when nothing is solved.</summary>
     /// <returns>True when it was copied.</returns>
+    // Kopiuje wynik.
     public bool CopyResult()
     {
+        // Brak rozwiązania…
         if (LastSolution is null)
         {
+            // …komunikat…
             statusLabel.Text = Ui.LaplaceNothingToCopy;
+            // …fałsz.
             return false;
         }
 
+        // Kopiujemy tekst.
         bool copied = CopyToClipboard(TextFormatter.Format(LastSolution.Solution.Result));
+        // Komunikat.
         statusLabel.Text = copied ? Ui.Copied : Ui.CopyFailedWindows;
+        // Czy się udało.
         return copied;
     }
 
     /// <summary>Copies text to the clipboard (false when it is busy); tests replace the Windows clipboard.</summary>
+    // Atrybuty: projektant nie pokazuje i nie zapisuje (funkcja kopiowania).
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Func<string, bool> CopyToClipboard { get; set; } = WindowsClipboard.SetText;
@@ -734,147 +1025,231 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     /// The keys of the window for the window „Skróty klawiszowe” (Pomoc → Skróty klawiszowe, F1); the keys of the equation
     /// field are described there too.
     /// </summary>
+    // Atrybut: projektant tego nie pokazuje (skróty).
     [Browsable(false)]
     public BlokLab.Editing.ShortcutRegistry Shortcuts { get; } = LaplaceShortcuts.Create();
 
+    // Okno skrótów.
     private Help.ShortcutHelpForm? _shortcutHelp;
 
 
+    // Menu „Skróty”.
     private void shortcutsMenuItem_Click(object? sender, EventArgs e) => ShowShortcutHelp();
 
     /// <summary>Opens the window „Skróty klawiszowe” with <see cref="Shortcuts"/> (F1); a second F1 closes it.</summary>
     /// <returns>The window, or null when it was closed.</returns>
+    // Pokazuje albo zamyka okno skrótów.
     public Help.ShortcutHelpForm? ShowShortcutHelp()
     {
+        // Otwarte…
         if (_shortcutHelp is { IsDisposed: false } open)
         {
+            // …zamykamy…
             open.Close();
+            // …zapominamy…
             _shortcutHelp = null;
+            // …null.
             return null;
         }
 
+        // Okno.
         var window = new Help.ShortcutHelpForm(Shortcuts, Palette);
+        // Zapamiętujemy.
         _shortcutHelp = window;
+        // Pokazujemy.
         window.Show(this);
+        // Okno.
         return window;
     }
 
+    // Menu „Zgłoś problem”.
     private void reportProblemMenuItem_Click(object? sender, EventArgs e)
     {
+        // Okno zgłoszenia.
         using var form = new Diagnostics.ProblemReportForm(Palette);
+        // Anulowano…
         if (form.ShowDialog(this) != DialogResult.OK)
         {
+            // …koniec.
             return;
         }
 
+        // Okno zapisu.
         using var dialog = new SaveFileDialog { Filter = Ui.ReportFileFilter, FileName = Ui.ReportFileName };
+        // Anulowano…
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
+            // …koniec.
             return;
         }
 
         // The task goes with the report instead of a diagram, when the user agrees to send it.
         string? task = form.IncludeDiagram ? equationEditor.Text : null;
+        // Zapisujemy.
         bool saved = Diagnostics.ProblemReport.Save(dialog.FileName, form.Description, Diagnostics.ErrorLog.ForCurrentUser(), task);
+        // Komunikat.
         _ = MessageBox.Show(this, saved ? string.Format(CultureInfo.CurrentCulture, Ui.ReportSaved, dialog.FileName) : Ui.ReportFailed, Ui.ReportTitle);
     }
 
+    // Menu „Wyczyść”.
     private void clearMenuItem_Click(object? sender, EventArgs e)
     {
+        // Puste równanie.
         equationEditor.Text = "";
+        // Fokus.
         equationEditor.Focus();
     }
 
+    // Menu „O dziale”.
     private void aboutMenuItem_Click(object? sender, EventArgs e) => MessageBox.Show(this, Ui.LaplaceAboutText, Ui.SectionLaplace);
 
+    // Menu „O projekcie”.
     private void projectMenuItem_Click(object? sender, EventArgs e)
     {
+        // Okno.
         using var window = new Help.AboutForm(Palette);
+        // Modalnie.
         window.ShowDialog(this);
     }
 
+    // Pokazuje podgląd.
     private void ShowPreview(MathNode node)
     {
+        // Wzór.
         previewView.Node = node;
+        // Opis.
         previewView.AccessibleDescription = TextFormatter.Format(node);
+        // Wysokość.
         previewView.Height = Math.Max(LogicalToDeviceUnits(32), previewView.GetPreferredSize(Size.Empty).Height);
+        // Widoczny.
         previewView.Visible = previewLabel.Visible = true;
     }
 
     // A message about the equation itself marks its place there (position in the text), and a click on it goes there.
     private void ShowProblem(string message, int? position = null)
     {
+        // Miejsce błędu.
         equationEditor.ShowErrorAt(position);
+        // Kursor: ręka, gdy jest miejsce.
         problemLabel.Cursor = position is null ? Cursors.Default : Cursors.Hand;
+        // Zapamiętujemy.
         Problem = message;
+        // Tekst.
         problemLabel.Text = message;
+        // Wysokość.
         problemLabel.Height = problemLabel.GetPreferredSize(new Size(Math.Max(1, canvasArea.ClientSize.Width - canvasArea.Padding.Horizontal), 0)).Height + problemLabel.Padding.Vertical;
+        // Widoczny.
         problemLabel.Visible = true;
+        // Pasek stanu.
         statusLabel.Text = Ui.LaplaceStatusProblem;
     }
 
+    // Ukrywa komunikat.
     private void HideProblem()
     {
+        // Bez miejsca błędu.
         equationEditor.ShowErrorAt(null);
+        // Puste.
         Problem = "";
+        // Pusty tekst.
         problemLabel.Text = "";
+        // Niewidoczny.
         problemLabel.Visible = false;
     }
 
     // One field per order: x(0⁺), x′(0⁺), …; the values already typed stay, conditions typed after commas fill the fields.
     private void UpdateConditions(OdeTask? task)
     {
+        // Rząd.
         int order = task?.Equation.Order ?? 0;
+        // Niewiadoma.
         string unknown = task?.Equation.Unknown ?? "";
+        // Inny rząd albo niewiadoma…
         if (order != _conditionBoxes.Count || unknown != _conditionsUnknown)
         {
+            // …zachowane wartości…
             List<string> kept = [.. _conditionBoxes.Select(box => box.Text)];
+            // …wstrzymujemy układ…
             conditionsPanel.SuspendLayout();
+            // …dla każdego wiersza…
             foreach (Control row in conditionsPanel.Controls.Cast<Control>().Where(c => c != conditionsEmptyLabel).ToList())
             {
+                // …usuwamy…
                 conditionsPanel.Controls.Remove(row);
+                // …zwalniamy.
                 row.Dispose();
             }
 
+            // Czyścimy listę.
             _conditionBoxes.Clear();
+            // Dla każdego rzędu…
             for (int k = 0; k < order; k++)
             {
+                // …nazwa…
                 string name = ConditionName(task!.Equation, k);
+                // …etykieta…
                 var label = new Label
                 {
+                    // …tekst…
                     Text = name,
+                    // …nazwa dla czytników ekranu…
                     AccessibleName = name,
+                    // …rozmiar ręczny…
                     AutoSize = false,
+                    // …położenie…
                     Bounds = new Rectangle(0, 0, LogicalToDeviceUnits(100), LogicalToDeviceUnits(32)),
+                    // …wyrównanie…
                     TextAlign = ContentAlignment.MiddleRight,
+                    // …czcionka…
                     Font = new Font("Segoe UI", 12F),
                 };
+                // …pole…
                 var box = new EquationEditor
                 {
+                    // …nazwa dla czytników ekranu…
                     AccessibleName = name,
+                    // …opis…
                     AccessibleDescription = Ui.LaplaceConditionHint,
+                    // …podpowiedź…
                     Placeholder = Ui.LaplaceConditionDefault,
+                    // …położenie…
                     Location = new Point(LogicalToDeviceUnits(106), 0),
+                    // …szerokość…
                     Width = LogicalToDeviceUnits(160),
+                    // …czcionka…
                     Font = new Font("Segoe UI", 14F),
                 };
+                // …zachowana wartość…
                 box.Text = k < kept.Count ? kept[k] : "";
+                // …klawisze…
                 box.KeyDown += field_KeyDown;
+                // …kopiowanie nieudane…
                 box.CopyFailed += equationEditor_CopyFailed;
+                // …wysokość etykiety…
                 label.Height = box.Height;
+                // …wiersz…
                 var row = new Panel { AccessibleName = name, Size = new Size(LogicalToDeviceUnits(270), box.Height + LogicalToDeviceUnits(2)), Margin = new Padding(0, 2, 0, 2) };
+                // …etykieta…
                 row.Controls.Add(label);
+                // …pole…
                 row.Controls.Add(box);
+                // …do panelu…
                 conditionsPanel.Controls.Add(row);
+                // …zapamiętujemy.
                 _conditionBoxes.Add(box);
             }
 
+            // Napis pustych warunków.
             conditionsEmptyLabel.Visible = order == 0;
+            // Zapamiętujemy niewiadomą.
             _conditionsUnknown = unknown;
+            // Wznawiamy.
             conditionsPanel.ResumeLayout();
+            // Motyw.
             ApplyTheme();
         }
 
+        // Zadanie.
         _task = task;
     }
 
@@ -884,101 +1259,153 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     /// the equation field is left and before solving.
     /// </summary>
     /// <returns>True when something was moved.</returns>
+    // Przenosi warunki z równania do pól.
     public bool MoveConditionsToFields()
     {
+        // Brak warunków, puste miejsce albo błąd…
         if (equationEditor.Document.ConditionsStart() is not { } start
             || equationEditor.Document.HasEmptyPlace
             || !OdeParser.TryParse(equationEditor.Text, out OdeTask? task, out _)
             || task.Conditions.IsEmpty)
         {
+            // …fałsz.
             return false;
         }
 
+        // Pola.
         UpdateConditions(task);
+        // Przeniesione.
         var moved = new List<string>();
+        // Dla każdego warunku…
         foreach ((int k, RationalFunction value) in task.Conditions)
         {
+            // …tekst…
             string text = TextFormatter.Format(ParamValue.Signed(value));
+            // …do pola…
             _conditionBoxes[k].Text = text;
+            // …zapamiętujemy…
             moved.Add(ConditionName(task.Equation, k) + " " + text);
+            // …błysk.
             Flash(_conditionBoxes[k]);
         }
 
+        // Usuwamy z równania.
         equationEditor.Document.RemoveEndFrom(start);
+        // Pasek stanu.
         statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceStatusConditionsMovedFormat, string.Join("; ", moved));
+        // Sukces.
         return true;
     }
 
     // A filled field lights up in the accent colour for a moment, so the eye follows the value that moved.
     private static void Flash(EquationEditor box)
     {
+        // Zapalone.
         box.IsLit = true;
+        // Zegar.
         var timer = new System.Windows.Forms.Timer { Interval = 700 };
+        // Po czasie…
         timer.Tick += (_, _) =>
         {
+            // …zwalniamy…
             timer.Dispose();
+            // …pole istnieje…
             if (!box.IsDisposed)
             {
+                // …gasimy.
                 box.IsLit = false;
             }
         };
+        // Start.
         timer.Start();
     }
 
+    // Wyjście z równania: warunki do pól.
     private void equationEditor_Leave(object? sender, EventArgs e) => MoveConditionsToFields();
 
     // x(0⁺) =, x′(0⁺) =, x⁽⁴⁾(0⁺) =.
     private static string ConditionName(LinearOde equation, int order)
     {
+        // Kreski pochodnej.
         string marks = order switch
         {
+            // Bez.
             0 => "",
+            // Jedna.
             1 => "′",
+            // Dwie.
             2 => "″",
+            // Trzy.
             3 => "‴",
+            // Więcej: liczba w nawiasie.
             _ => "⁽" + string.Concat(order.ToString(CultureInfo.InvariantCulture).Select(d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d - '0'])) + "⁾",
         };
+        // Nazwa.
         return string.Format(CultureInfo.CurrentCulture, Ui.LaplaceConditionFormat, equation.Unknown + marks);
     }
 
+    // Pokazuje wyniki.
     private void ShowResults(StackPanel content)
     {
+        // Stare.
         StackPanel old = _results;
+        // Nowe.
         _results = content;
+        // Wstrzymujemy układ.
         resultsPanel.SuspendLayout();
+        // Czyścimy.
         resultsPanel.Controls.Clear();
+        // Dodajemy.
         resultsPanel.Controls.Add(content);
+        // Zwalniamy.
         old.Dispose();
+        // Motyw.
         ApplyTheme();
+        // Układ.
         ArrangeResults();
+        // Wznawiamy.
         resultsPanel.ResumeLayout();
+        // Na górę.
         resultsPanel.AutoScrollPosition = Point.Empty;
     }
 
+    // Układa wyniki.
     private void ArrangeResults()
     {
+        // Brak…
         if (!resultsPanel.Controls.Contains(_results))
         {
+            // …koniec.
             return;
         }
 
+        // Szerokość.
         int width = Math.Max(1, resultsPanel.ClientSize.Width);
+        // Układamy.
         _results.Arrange(width);
+        // Wyższe niż panel…
         if (_results.Height > resultsPanel.ClientSize.Height && _results.Width <= width)
         {
+            // …węższe o pasek.
             _results.Arrange(Math.Max(1, width - SystemInformation.VerticalScrollBarWidth));
         }
 
+        // Położenie z przewinięciem.
         _results.Location = new Point(resultsPanel.AutoScrollPosition.X, resultsPanel.AutoScrollPosition.Y);
     }
 
+    // Wszystkie kontrolki potomne.
     private static IEnumerable<Control> Descendants(Control root)
     {
+        // Dla każdego dziecka…
         foreach (Control child in root.Controls)
         {
+            // …zwracamy…
             yield return child;
+            // …dla każdego potomka…
             foreach (Control nested in Descendants(child))
             {
+                // …zwracamy.
                 yield return nested;
             }
         }

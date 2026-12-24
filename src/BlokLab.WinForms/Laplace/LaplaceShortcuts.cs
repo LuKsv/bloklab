@@ -1,5 +1,7 @@
+// Przestrzeń nazw edycji.
 using BlokLab.Editing;
 
+// Przestrzeń nazw okna Laplace’a.
 namespace BlokLab.WinForms.Laplace;
 
 /// <summary>
@@ -7,12 +9,16 @@ namespace BlokLab.WinForms.Laplace;
 /// field (<c>/</c>, <c>^</c>, arrows, selection, clipboard), the fields of the conditions and the menu of the window.
 /// The fields handle these keys themselves, so they are described, not dispatched.
 /// </summary>
+// Skróty klawiszowe okna Laplace’a (klasa statyczna).
 public static class LaplaceShortcuts
 {
     /// <summary>A new registry with every key of the section.</summary>
+    // Tworzy rejestr skrótów.
     public static ShortcutRegistry Create()
     {
+        // Nowy rejestr.
         var shortcuts = new ShortcutRegistry();
+        // Skróty: id, klawisze, opis, grupa.
         (string Id, string Keys, string Description, ShortcutGroup Group)[] lines =
         [
             ("laplace-fraction", "/", Ui.LaplaceKeyFraction, ShortcutGroup.Elements),
@@ -32,11 +38,14 @@ public static class LaplaceShortcuts
             ("laplace-solve", "Enter / F5", Ui.LaplaceSolve, ShortcutGroup.Solving),
             ("laplace-help", "F1", Ui.LaplaceMenuShortcuts, ShortcutGroup.Help),
         ];
+        // Dla każdego skrótu…
         foreach ((string id, string keys, string description, ShortcutGroup group) in lines)
         {
+            // …dodajemy opis.
             shortcuts.Describe(id, keys, description, group);
         }
 
+        // Rejestr.
         return shortcuts;
     }
 }
