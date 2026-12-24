@@ -24,7 +24,7 @@ Każdy krok: `dotnet run tools/comments.cs -- check <ścieżki kroku>` bez brak�
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Editing/*.cs (bez podfolderów). Około 1540 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Editing mówi „takie same”; build i testy zielone.
 
-- [ ] **KOM-006** Komentarze: Editing: edytor wzorów — M15 — po: KOM-001
+- [x] **KOM-006** Komentarze: Editing: edytor wzorów — M15 — po: KOM-001
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Editing/Equations/. Około 720 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Editing mówi „takie same”; build i testy zielone.
 
