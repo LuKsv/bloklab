@@ -1,3 +1,4 @@
+// Przestrzeń nazw edycji schematu.
 namespace BlokLab.Editing;
 
 /// <summary>Shortcut metadata used for matching keys and displaying the help list.</summary>
@@ -6,6 +7,7 @@ namespace BlokLab.Editing;
 /// <param name="Description">Polish description shown in shortcut help.</param>
 /// <param name="RequiresControlOrMeta">Whether Ctrl on Windows/Linux or Command on macOS is required.</param>
 /// <param name="RequiresShift">Whether Shift is required.</param>
+// Rekord: skrót klawiszowy (id, klawisz, opis, Ctrl, Shift).
 public sealed record ShortcutAction(
     string Id,
     string Key,
