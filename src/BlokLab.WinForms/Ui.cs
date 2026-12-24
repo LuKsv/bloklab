@@ -1,11 +1,14 @@
+// Biblioteka edycji (rekord EditorTexts).
 using BlokLab.Editing;
 
+// Przestrzeń nazw aplikacji Windows Forms.
 namespace BlokLab.WinForms;
 
 /// <summary>
 /// All user-facing texts of the Windows Forms app (Polish). Forms and controls never contain literal UI strings.
 /// Texts that also exist on the website have the same names and values as in <c>BlokLab.Web.Ui</c> (docs/UX.md §9.2).
 /// </summary>
+// Wszystkie napisy programu w jednym miejscu (okna nie mają napisów wpisanych na sztywno); grupy stałych opisane komentarzami.
 public static class Ui
 {
     // Application
@@ -44,6 +47,7 @@ public static class Ui
     public const string SplashProgress = "Postęp uruchamiania";
 
     /// <summary>Window title when the diagram has a title (as page titles on the website: „X · BlokLab”).</summary>
+    // Tytuł okna z tytułem schematu.
     public const string WindowTitleWithDiagram = "{0} · BlokLab";
 
     // Start screen: choice of a section (on the website: the start page "/")
@@ -237,6 +241,7 @@ public static class Ui
     public const string ExpressionDivideByZero = "Ten wzór dzieli przez zero: któryś mianownik jest równy 0. Popraw mianownik.";
 
     /// <summary>Formulas to try with one click (the same as on the website).</summary>
+    // Przykładowe wzory do wypróbowania jednym kliknięciem.
     public static readonly IReadOnlyList<string> ExpressionExamples =
         ["K/(Ts+1)", "1/(s+1) + 1/(s+2)", "G1G2/(1 + G1G2H1)", "ω_n^2/(s^2 + 2ζω_n s + ω_n^2)"];
 
@@ -255,6 +260,7 @@ public static class Ui
     public const string TasksSolve = "Rozwiąż";
     public const string TasksExample = "Wstaw przykład";
 
+    // Menu: ćwiczenia i obwody.
     public const string MenuPractice = "Ćwiczenia…";
     public const string MenuCircuits = "Obwody…";
 
@@ -369,6 +375,7 @@ public static class Ui
     public const string PreviewCardText = "Rysuj schemat i oglądaj rozwiązanie krok po kroku.";
 
     /// <summary>The diagram whose Cramer solution the test window shows (examples/07-ogata-zazebione.blok).</summary>
+    // Schemat, którego rozwiązanie Cramera pokazuje okno testowe wzorów.
     public const string FormulaPreviewScript =
         "wejścia: U\nwyjścia: Y\nU -> S1 -> S2 -> G1 -> S3 -> G2 -> P1 -> G3 -> P2 -> Y\nP1 -> H1 -> +S2\nP2 -> H2 -> -S3\nP2 -> -S1";
 
@@ -499,90 +506,120 @@ public static class Ui
     public const string SolutionStepCardTitle = "Krok {0} · {1}";
 
     /// <summary>Heading of the steps of one input and output, when there are several.</summary>
+    // Nagłówek kroków dla jednej pary wejście–wyjście.
     public const string SolutionStepsPair = "Kroki dla pary {0}";
 
     /// <summary>Shown instead of the steps for a singular system.</summary>
+    // Zamiast kroków: układ osobliwy.
     public const string SolutionStepsSingular = "Dla tej pary nie ma kroków: układ jest osobliwy.";
 
     /// <summary>Shown instead of the steps when a step of the reduction failed its check; the result comes from Mason and the equations.</summary>
+    // Zamiast kroków: krok przekształceń nie przeszedł sprawdzenia.
     public const string SolutionStepsCheckFailed = "Kroków przekształceń nie pokazujemy: jeden z nich nie przeszedł automatycznego sprawdzenia (to błąd programu, zgłoś schemat). Wynik jest poprawny: zgodnie dały go wzór Masona i równania.";
 
     /// <summary>Name of the list with the formulas of the substitute blocks.</summary>
+    // Nazwa listy wzorów bloków zastępczych.
     public const string SolutionLegendLabel = "Legenda: wzory bloków zastępczych";
 
     /// <summary>Name of the strip with the versions of the document above the canvas.</summary>
+    // Nazwa paska wersji dokumentu.
     public const string VersionBarLabel = "Wersje i sprawdzanie kroków";
 
     /// <summary>Name of the group of version tabs.</summary>
+    // Nazwa grupy zakładek wersji.
     public const string VersionTabsLabel = "Wersje dokumentu";
 
     /// <summary>Button that copies the current version into a new tab to transform by hand.</summary>
+    // Przycisk „Mój krok”.
     public const string VersionMyStep = "Mój krok";
 
     /// <summary>Tooltip of "Mój krok".</summary>
+    // Podpowiedź przycisku „Mój krok”.
     public const string VersionMyStepHint = "Skopiuj bieżącą wersję do nowej zakładki i przekształć ją samodzielnie";
 
     /// <summary>Button that checks the version against the previous one.</summary>
+    // Przycisk „Sprawdź”.
     public const string VersionCheck = "Sprawdź";
 
     /// <summary>Tooltip of "Sprawdź".</summary>
+    // Podpowiedź przycisku „Sprawdź”.
     public const string VersionCheckHint = "Porównaj tę wersję z poprzednią zakładką";
 
     /// <summary>Button that shows the next step level by level.</summary>
+    // Przycisk „Podpowiedź”.
     public const string HintButton = "Podpowiedź";
 
     /// <summary>Tooltip of "Podpowiedź".</summary>
+    // Podpowiedź przycisku „Podpowiedź”.
     public const string HintButtonHint = "Pokaż następny krok stopniowo: reguła, elementy, cały krok";
 
     /// <summary>Shown when no step is left.</summary>
+    // Brak kroku do wykonania.
     public const string HintNothingToDo = "Nie ma już kroku do wykonania: schemat jest sprowadzony do jednego bloku.";
 
     /// <summary>The rule of the hinted step.</summary>
+    // Reguła podpowiadanego kroku.
     public const string HintRule = "Reguła: {0}";
 
     /// <summary>The elements of the hinted step.</summary>
+    // Elementy podpowiadanego kroku.
     public const string HintElements = "Elementy: {0}";
 
     /// <summary>Verdict: the step is correct.</summary>
+    // Werdykt: krok poprawny.
     public const string StepCheckOk = "✓ {0}";
 
     /// <summary>Verdict: the step is wrong.</summary>
+    // Werdykt: krok błędny.
     public const string StepCheckBad = "✗ {0}";
 
     /// <summary>Label of the field with the student's final answer; {0} is the output and input pair.</summary>
+    // Pole odpowiedzi studenta.
     public const string AnswerLabel = "Moja odpowiedź";
 
     /// <summary>Button that checks the student's final answer.</summary>
+    // Przycisk sprawdzenia odpowiedzi i napisy badania stabilności.
     public const string AnswerCheck = "Sprawdź odpowiedź";
+    // Badanie stabilności.
     public const string StudyStability = "Zbadaj stabilność";
     public const string StudyStabilityHint = "Bierze mianownik wyniku (z wartościami bloków) i otwiera okno Zadania z kryterium Routha i Hurwitza. Parametr bez wartości zostaje literą, więc dostaniesz warunek na niego.";
 
     /// <summary>Name of the playback of the steps on the canvas.</summary>
+    // Nazwa odtwarzania kroków na płótnie.
     public const string StepPlayerLabel = "Odtwarzanie kroków";
 
     /// <summary>Accessible name of the button to the previous step.</summary>
+    // Przycisk: poprzedni krok (nazwa dla czytnika ekranu).
     public const string StepPlayerPrevious = "Poprzedni krok";
 
     /// <summary>Accessible name of the button to the next step.</summary>
+    // Przycisk: następny krok (nazwa dla czytnika ekranu).
     public const string StepPlayerNext = "Następny krok";
 
     /// <summary>Text of the button to the previous step.</summary>
+    // Tekst przycisku poprzedniego kroku.
     public const string StepPlayerPreviousText = "◀";
 
     /// <summary>Text of the button to the next step.</summary>
+    // Tekst przycisku następnego kroku.
     public const string StepPlayerNextText = "▶";
 
     /// <summary>Switch that shows the diagram before the step.</summary>
+    // Przełącznik: schemat przed krokiem.
     public const string StepPlayerBefore = "Przed krokiem";
 
     /// <summary>Button that leaves the playback.</summary>
+    // Przycisk wyjścia z odtwarzania.
     public const string StepPlayerClose = "Wróć do edycji";
 
     /// <summary>Position in the playback: step number, number of steps, title of the step.</summary>
+    // Pozycja w odtwarzaniu.
     public const string StepPlayerPositionTitle = "Krok {0} z {1}: {2}";
 
     /// <summary>Hint under the picture of the playback.</summary>
+    // Podpowiedź pod rysunkiem oraz przyciski odtwarzania i prędkości.
     public const string StepPlayerHint = "Strzałki ◀ ▶ zmieniają krok, Esc wraca do edycji.";
+    // Odtwarzanie automatyczne i prędkość.
     public const string StepPlayerPlay = "▶ Odtwarzaj";
     public const string StepPlayerPause = "⏸ Pauza";
     public const string StepPlayerPlayName = "Odtwarzaj kroki po kolei";
@@ -594,15 +631,20 @@ public static class Ui
     public const string StepSpeedFast = "szybko";
 
     /// <summary>Accessible name of the "Pokaż duży rysunek" button of step {0}.</summary>
+    // Nazwa przycisku dużego rysunku kroku.
     public const string StepShowLargeFor = "Pokaż duży rysunek kroku {0}";
 
     /// <summary>Button of a step card that plays the solution from that step.</summary>
+    // Przycisk dużego rysunku, wzory kroku, karty Masona i panel właściwości edytora.
     public const string StepShowLarge = "Pokaż duży rysunek";
+    // Wzór ogólny i podstawienie w karcie kroku.
     public const string StepFormulaGeneral = "Wzór ogólny";
     public const string StepFormulaHere = "Dla tego schematu";
 
     /// <summary>Name of the picture of the diagram in a step card.</summary>
+    // Nazwa miniatury schematu w karcie kroku i dalsze napisy rozwiązania, edytora i narzędzi.
     public const string MiniDiagramLabel = "Miniatura schematu";
+    // Rozwiązanie z równań i ostrzeżenia.
     public const string SolutionEquationsPair = "Równania dla pary {0}";
     public const string SolutionCramerSummary = "Wzory Cramera (macierz układu równań)";
     public const string EditorSolutionOutdated = "Schemat się zmienił: rozwiąż ponownie.";
@@ -610,6 +652,7 @@ public static class Ui
     public const string EditorSolutionTransfer = "Transmitancja";
     public const string SolutionPairName = "{0}/{1}";
     public const string SolutionTransferName = "{0} {1}";
+    // Karta wzoru Masona: ścieżki, pętle, wyznacznik.
     public const string MasonHoverHint = "Najedź na ścieżkę albo pętlę (albo przejdź do niej klawiszem Tab), żeby zobaczyć ją na schemacie.";
     public const string MasonGeneralFormula = "Wzór Masona: T = (P₁Δ₁ + P₂Δ₂ + …) / Δ";
     public const string MasonPathsTitle = "Ścieżki w przód";
@@ -624,11 +667,13 @@ public static class Ui
     public const string MasonDeltaSymbol = "Δ";
     public const string MasonPathPrefix = "P";
     public const string MasonLoopPrefix = "L";
+    // Panel właściwości edytora.
     public const string EditorIssueSelect = "Zaznacz element, którego dotyczy problem: {0}";
     public const string EditorPropertiesLabel = "Właściwości";
     public const string EditorNothingSelected = "Nie zaznaczono elementu";
     public const string EditorBlockEditLabel = "Nazwa i wartość bloku";
     public const string EditorBlockEditPreview = "Podgląd wzoru";
+    // Sumator: liczba i strony wejść, znaki.
     public const string EditorSumInputCountLabel = "Liczba wejść";
     public const string EditorSumInputSideLabel = "Strona wejścia {0}";
     public const string EditorSumSideLeft = "Lewo";
@@ -639,6 +684,7 @@ public static class Ui
     public const string EditorConfirm = "Potwierdź";
     public const string EditorCancel = "Anuluj";
     public const string EditorSumToggleSign = "Zmień znak wejścia {0} z {1}";
+    // Nazwa, wartość i kierunek elementu.
     public const string EditorElementNameLabel = "Nazwa";
     public const string EditorBlockValueLabel = "Wartość";
     public const string EditorElementOrientationLabel = "Kierunek";
@@ -646,24 +692,29 @@ public static class Ui
     public const string EditorOrientationLeft = "W lewo";
     public const string EditorOrientationUp = "W górę";
     public const string EditorOrientationDown = "W dół";
+    // Menu kontekstowe: odwróć, rozmiar.
     public const string EditorContextFlip = "Odwróć";
     public const string EditorContextSizeSmall = "Rozmiar: mały";
     public const string EditorContextSizeNormal = "Rozmiar: normalny";
     public const string EditorContextSizeLarge = "Rozmiar: duży";
+    // Pasek stanu schematu.
     public const string EditorStatusLabel = "Stan";
     public const string EditorStatusEmpty = "Dodaj element do schematu";
     public const string EditorStatusOk = "Schemat jest kompletny";
     public const string EditorIssuesCount = "Problemy: {0}";
+    // Nazwy narzędzi.
     public const string EditorToolInput = "Wejście";
     public const string EditorToolOutput = "Wyjście";
     public const string EditorToolBlock = "Blok";
     public const string EditorToolSum = "Sumator";
     public const string EditorToolBranch = "Rozgałęzienie";
+    // Skróty klawiszowe narzędzi.
     public const string EditorToolInputShortcut = "U";
     public const string EditorToolOutputShortcut = "Y";
     public const string EditorToolBlockShortcut = "G";
     public const string EditorToolSumShortcut = "S";
     public const string EditorToolBranchShortcut = "H";
+    // Podpowiedzi narzędzi.
     public const string EditorToolInputHint = "Dodaj wejście (U)";
     public const string EditorToolOutputHint = "Dodaj wyjście (Y)";
     public const string EditorToolBlockHint = "Dodaj blok (G)";
@@ -687,7 +738,9 @@ public static class Ui
     public const string StatusLine = "{0}: {1}";
 
     /// <summary>Joins the last two items of a list: „warunki początkowe i podstawienie do równania”.</summary>
+    // Spójnik ostatnich dwóch elementów listy („i”) i opisy historii.
     public const string ListLastSeparator = " i ";
+    // Opisy zmian w historii.
     public const string EditorHistoryNewDescription = "Nowy schemat";
     public const string EditorHistoryOpenExample = "Otwórz przykład: {0}";
     // Editor (shared core BlokLab.Editing; the same texts as on the website)
@@ -723,6 +776,7 @@ public static class Ui
     public const string EditorQuickMenuOutputUnavailable = "Wyjście nie może połączyć się z tym wejściem.";
 
     /// <summary>Texts the shared editor core uses for history descriptions and messages.</summary>
+    // Napisy dla wspólnej logiki edytora (rekord z projektu Editing), przepisane ze stałych powyżej.
     public static readonly EditorTexts EditorTexts = new()
     {
         EditorClipboardEmpty = EditorClipboardEmpty,

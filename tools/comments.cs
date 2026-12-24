@@ -174,6 +174,7 @@ static class Commands
             ("komentarz XML nie wystarcza", "/// <summary>Opis.</summary>\npublic int A() => 1;\n// po polsku\n/// <summary>Opis.</summary>\npublic int B() => 2;\n", [2], false),
             ("tablica danych", "// cyfry\nvar d = new Dictionary<char, char>\n{\n    ['0'] = '₀',\n    ['1'] = '₁',\n};\nvar e = 1;\n", [7], false),
             ("operator na początku linii", "// wybór\nvar a = b is { C: 1 }\n    ? 2\n    : 3;\n// tablica\nvar d = new Dictionary<char, string>\n{\n    ['a'] = @\"\\x\",\n    ['b'] = \"y\",\n};\nint e = 1;\n", [11], false),
+            ("grupa stałych", "// napisy\npublic const string A = \"a\";\npublic const string B = \"b\";\n\npublic const string C = \"c\";\n", [5], false),
             ("projektant", string.Join("\n", Enumerable.Range(0, 20).Select(i => $"x{i} = 1;")) + "\n", [16], true),
         };
 
@@ -278,6 +279,7 @@ static class CommentRules
         bool continues = false;
         bool previousUsing = false;
         bool previousData = false;
+        bool previousConstant = false;
         bool openerCovered = false;
         int sinceComment = 0;
         for (int i = 0; i < infos.Count; i++)
@@ -301,6 +303,8 @@ static class CommentRules
                 {
                     // An empty line ends what a comment above described, unless the line is inside a multi-line string.
                     commentAbove = commentAbove && continues;
+                    // An empty line also ends a group of constants: the next group needs its own comment.
+                    previousConstant = false;
                 }
 
                 continue;
@@ -319,7 +323,8 @@ static class CommentRules
             codeLines++;
             bool isUsing = code.StartsWith("using ", StringComparison.Ordinal) && code.EndsWith(';') && !code.Contains('(');
             bool isData = IsData(code);
-            bool covered = info.HasComment || commentAbove || continues || (isUsing && previousUsing) || (isData && previousData) || StartsWithOperator(code);
+            bool isConstant = IsConstant(code);
+            bool covered = info.HasComment || commentAbove || continues || (isUsing && previousUsing) || (isData && previousData) || (isConstant && previousConstant) || StartsWithOperator(code);
             if (designer)
             {
                 sinceComment = info.HasComment ? 0 : sinceComment + 1;
@@ -339,6 +344,7 @@ static class CommentRules
             commentAbove = continues && (commentAbove || info.HasComment || covered);
             previousUsing = isUsing;
             previousData = isData && covered;
+            previousConstant = isConstant && covered;
             openerCovered = covered && (code.Contains("new", StringComparison.Ordinal) || code.EndsWith('='));
         }
 
@@ -348,7 +354,12 @@ static class CommentRules
     // A data entry of a table: a literal or key = literal, e.g. ['0'] = '₀', or "sin", (strings and chars are empty here).
     // A run of such lines needs one comment above the first.
     private static bool IsData(string code) =>
-        System.Text.RegularExpressions.Regex.IsMatch(code, @"^(\[[^\]]*\]\s*=\s*)?(''|""""|-?[\w.]+)\s*,?$");
+        System.Text.RegularExpressions.Regex.IsMatch(code, @"^(\[[^\]]*\]\s*=\s*|\w+\s*=\s*)?(''|""""|-?[\w.]+)\s*,?$");
+
+    // A constant of a table of texts, e.g. public const string SplashReady = "Gotowe"; (strings are empty here).
+    // A group of such lines without an empty line between them needs one comment above the first.
+    private static bool IsConstant(string code) =>
+        System.Text.RegularExpressions.Regex.IsMatch(code, @"^((public|internal|private)\s+)?const\s+[\w.?]+\s+\w+\s*=\s*(''|""""|-?[\w.]+)\s*;$");
 
     // A line that starts with an operator (? : . && || ??) continues the expression of the line above.
     private static bool StartsWithOperator(string code) =>
