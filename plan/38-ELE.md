@@ -59,7 +59,19 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: menu elementu: „Napięcie wyjściowe” (strzałka u(t) przy elemencie), „Prąd wyjściowy”, „Wartość…” (okno właściwości: liczba z jednostką Ω, H, F albo symbol), „Wymuszenie e(t)…” dla źródła (pole wzoru z podglądem jak w dziale Laplace’a), warunki początkowe kondensatorów i cewek; podgląd równań elementów po najechaniu.
   Gotowe, gdy: testy (wybór wyjścia zmienia zapis „wyjście:”, wartość z jednostką daje liczbę, błędny wzór daje komunikat). Sprawdź: ustaw w zadaniu 3 wymuszenie u0·e^(−t/RC) i wyjście u_R.
 
-- [ ] **ELE-013** Rozwiązanie z rysunkami i PDF — M16 — po: ELE-012
+- [ ] **ELE-018** Rysunek obwodu w krokach rozwiązania — M16 — po: ELE-012
+  Zrób: karta kroku pokazuje rysunek z kroku (`CircuitSnapshot`): obwód zwykły albo operatorowy (podpisy impedancji R, sL, 1/(sC) i transformat źródeł E(s), J(s)), elementy, o których mówi krok, w kolorze akcentu; ten sam rysunek jako obraz (do PDF).
+  Gotowe, gdy: testy (krok transmitancji ma rysunek operatorowy z podpisami impedancji, krok zmiennych stanu podświetla kondensatory i cewki, rysunek bez nakładających się przewodów).
+
+- [ ] **ELE-019** Wykres odpowiedzi obwodu dla wartości liczbowych — M16 — po: ELE-018
+  Zrób: pod rozwiązaniem z odpowiedzią pola wartości parametrów (R, L, C, u0…), wykres odpowiedzi y(t) policzony z wyniku dokładnego po podstawieniu (istniejące wykresy), odświeżany po zmianie wartości; błędna wartość daje polski komunikat.
+  Gotowe, gdy: testy (wykres zadania 2 dla R = 1, C = 1, u0 = 1 zgadza się z u0(1 − e^(−t)) − … w kilku punktach, zmiana pola odświeża wykres, zła wartość daje komunikat).
+
+- [ ] **ELE-020** PDF rozwiązania obwodu z rysunkiem — M16 — po: ELE-018
+  Zrób: menu „Plik → Zapisz rozwiązanie jako PDF…” w dziale obwodów: istniejący eksport PDF z rysunkiem obwodu na początku i rysunkami kroków, wzorami i macierzami.
+  Gotowe, gdy: testy (PDF zadania 2 powstaje, ma obrazy i tekst kroków).
+
+- [ ] **ELE-013** Rozwiązanie z rysunkami i PDF — M16 — po: ELE-012, ELE-018, ELE-019, ELE-020
   Zrób: kroki w panelu z rysunkiem obwodu (oryginalnego i operatorowego: impedancje sL, 1/(sC), transformaty źródeł), podświetlenie elementów, o których mówi krok (oczko, węzeł), wykres odpowiedzi dla wartości liczbowych (parametry z suwakami albo pola wartości), zapis całego rozwiązania do PDF z rysunkiem obwodu (istniejący eksport PDF).
   Gotowe, gdy: testy (krok ma rysunek, podświetlenie wskazuje właściwe elementy, PDF zadania 5 ma rysunek i macierze). Sprawdź: PDF zadań 2–5.
 
