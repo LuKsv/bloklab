@@ -113,7 +113,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: obok postaci rozwiniętej postać „jak w ramce u użytkownika”: wspólny czynnik wykładniczy i stała przed nawias (2e^(−t)·t + 2e^(−t) = 2e^(−t)(t + 1); 2t − 6 + 6e^(−t/3) = 6(⅓t − 1 + e^(−t/3)); ⅖te^(3t) − (2/25)e^(3t) + (2/25)e^(−2t) = (2/25)[e^(−2t) + e^(3t)(5t − 1)]); wybór najkrótszej postaci, obie równoważne.
   Gotowe, gdy: testy (wyniki zadań 1, 2, 3, 5, 6 w postaci zwiniętej jak w rozwiązaniach użytkownika; równoważność sprawdzana transformatą).
 
-- [ ] **LTR-028** Kompendium teorii transformaty Laplace’a — M14 — po: LTR-001, LAL-007
+- [x] **LTR-028** Kompendium teorii transformaty Laplace’a — M14 — po: LTR-001, LAL-007
   Zrób: `LaplaceTheory` w silniku: rozdziały jako dane (`TheorySection`: tytuł, krótkie wyjaśnienie, wzory jako `MathNode`, opcjonalne wyprowadzenie krok po kroku, przykład): definicja i warunki istnienia (rząd wykładniczy), oryginał i transformata, 1(t) i δ(t), tablica T1…T20, własności W1…W12 z wyprowadzeniami (np. ℒ[f′] = sF(s) − f(0⁺) przez całkowanie przez części, ℒ[f″] z dwukrotnego użycia), twierdzenia o wartości początkowej i końcowej z warunkami, splot (Borel), wzór na transformatę odwrotną przez residua (Res[F(s)e^(st)], wzór dla bieguna n-krotnego), ułamki proste i ich związek z residuami, dopełnienie do kwadratu, metoda operatorowa rozwiązywania równań (schemat kroków z docs/STYL.md); treść zgodna z docs/MATH.md §12.
   Gotowe, gdy: testy (każdy rozdział ma wzory; numery T i W zgodne z tablicą silnika; wyprowadzenia kończą się wzorem z tablicy).
 
