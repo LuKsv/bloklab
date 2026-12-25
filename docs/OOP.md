@@ -118,3 +118,11 @@ Dobry przykład na zajęcia: model drzewa z dziedziczeniem, osobno od kontrolki,
 - **Interfejs jako zależność.** Układ wzoru `MathLayout` ([MathLayout.cs](../src/BlokLab.WinForms/Formulas/MathLayout.cs)) mierzy tekst przez interfejs `IMathFont` ([IMathFont.cs](../src/BlokLab.WinForms/Formulas/IMathFont.cs)). W programie to `GdiMathFont` ([GdiMathFont.cs](../src/BlokLab.WinForms/Formulas/GdiMathFont.cs)), a w testach udawana czcionka o stałych szerokościach (`FakeMathFont`).
 - **Okno działu.** `LaplaceForm` ([LaplaceForm.cs](../src/BlokLab.WinForms/Laplace/LaplaceForm.cs)) dziedziczy po `SectionShell` ([SectionShell.cs](../src/BlokLab.WinForms/SectionShell.cs)), wspólnym oknie działów z menu i paskiem stanu, oraz implementuje `ISettingsHost`. Okno powstaje w projektancie (`LaplaceForm.Designer.cs`).
 - **Silnik.** Równanie czyta `OdeParser` ([OdeParser.cs](../src/BlokLab.Engine/Laplace/Equations/OdeParser.cs)), a rozwiązuje `OdeSolver` ([OdeSolver.cs](../src/BlokLab.Engine/Laplace/Equations/OdeSolver.cs)), krok po kroku, dokładnie, na ułamkach.
+
+## 12. Komentarze przy każdej linii
+
+Każda linia kodu w `src/` (bez wersji webowej) ma nad sobą komentarz `//` po polsku (decyzja D29), więc na obronie każdą linię da się wyjaśnić bez szukania w dokumentacji. Komentarze XML `///` nad typami i metodami zostały po angielsku. W plikach `*.Designer.cs` komentarz opisuje kontrolkę albo grupę jej ustawień.
+
+Sprawdza to narzędzie `tools/comments.cs`: `dotnet run tools/comments.cs -- check src/BlokLab.Algebra src/BlokLab.Editing src/BlokLab.Engine src/BlokLab.WinForms src/BlokLab.Cli` wypisuje linie bez komentarza (powinno być 0), a `dotnet run tools/comments.cs -- same src/BlokLab.Engine` sprawdza, że dopisanie komentarzy nie zmieniło skompilowanego programu.
+
+Uwaga: projektant Visual Studio przy zapisie okna pisze `InitializeComponent` od nowa i usuwa z niego komentarze. Po zmianie okna w projektancie trzeba je dopisać ponownie (`check` pokaże, gdzie).

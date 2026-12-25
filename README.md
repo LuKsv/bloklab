@@ -88,6 +88,15 @@ dotnet watch --project src/BlokLab.Web                         # aplikacja w prz
 dotnet run --project src/BlokLab.Cli -- solve examples/07-ogata-zazebione.blok
 ```
 
+## Komentarze w kodzie
+
+Każda linia kodu w `src/` (Algebra, Editing, Engine, WinForms, Cli; bez zamrożonej wersji webowej) ma komentarz po polsku, który mówi, co ta linia robi (decyzja D29). Komentarze są w kodzie na GitHubie, więc widać je od razu po otwarciu pliku.
+
+```
+dotnet run tools/comments.cs -- check src/BlokLab.Algebra src/BlokLab.Editing src/BlokLab.Engine src/BlokLab.WinForms src/BlokLab.Cli   # linie bez komentarza
+dotnet run tools/comments.cs -- same src/BlokLab.Engine   # czy komentarze nie zmieniły kodu (biblioteka taka sama jak w HEAD)
+```
+
 ## Dokumentacja
 - [docs/SPEC.md](docs/SPEC.md): co budujemy i dlaczego
 - [docs/UX.md](docs/UX.md): ekran, interakcje, skróty

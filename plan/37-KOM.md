@@ -136,6 +136,6 @@ Każdy krok: `dotnet run tools/comments.cs -- check <ścieżki kroku>` bez brak�
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Engine/StateSpace/, src/BlokLab.Cli/. Około 750 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Engine i BlokLab.Cli mówi „takie same”; build i testy zielone.
 
-- [ ] **KOM-034** Całość: sprawdzenie i opis w dokumentach — M15 — po: KOM-002, KOM-003, KOM-004, KOM-005, KOM-006, KOM-007, KOM-008, KOM-009, KOM-010, KOM-011, KOM-012, KOM-013, KOM-014, KOM-015, KOM-016, KOM-017, KOM-018, KOM-019, KOM-020, KOM-021, KOM-022, KOM-023, KOM-024, KOM-025, KOM-026, KOM-027, KOM-028, KOM-029, KOM-030, KOM-031, KOM-032, KOM-033
+- [x] **KOM-034** Całość: sprawdzenie i opis w dokumentach — M15 — po: KOM-002, KOM-003, KOM-004, KOM-005, KOM-006, KOM-007, KOM-008, KOM-009, KOM-010, KOM-011, KOM-012, KOM-013, KOM-014, KOM-015, KOM-016, KOM-017, KOM-018, KOM-019, KOM-020, KOM-021, KOM-022, KOM-023, KOM-024, KOM-025, KOM-026, KOM-027, KOM-028, KOM-029, KOM-030, KOM-031, KOM-032, KOM-033
   Zrób: `comments.cs check src/BlokLab.Algebra src/BlokLab.Editing src/BlokLab.Engine src/BlokLab.WinForms src/BlokLab.Cli` dla całego programu; uzupełnij braki (także w plikach dodanych w międzyczasie). Dopisz w README.md i docs/OOP.md krótką informację, że kod ma komentarze po polsku przy każdej linii (D29), i jak je sprawdzić.
   Gotowe, gdy: `check` dla całego `src/` (bez Web) nie ma braków; README i docs/OOP.md wspominają komentarze; build i testy zielone; wszystko wypchnięte na GitHuba.
