@@ -60,7 +60,7 @@ Każdy krok: `dotnet run tools/comments.cs -- check <ścieżki kroku>` bez brak�
   Zrób: komentarze po polsku (D29) w: src/BlokLab.WinForms/Theming/, Start/, Toasts/ (bez *.Designer.cs). Około 980 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.WinForms mówi „takie same”; build i testy zielone.
 
-- [ ] **KOM-015** Komentarze: WinForms: konta, animacje, pomoc, ikony i pliki — M15 — po: KOM-001
+- [x] **KOM-015** Komentarze: WinForms: konta, animacje, pomoc, ikony i pliki — M15 — po: KOM-001
   Zrób: komentarze po polsku (D29) w: src/BlokLab.WinForms/Accounts/, Animation/, Checking/, Diagnostics/, Examples/, Export/, Files/, Help/, Icons/ (bez *.Designer.cs). Około 1320 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.WinForms mówi „takie same”; build i testy zielone.
 
