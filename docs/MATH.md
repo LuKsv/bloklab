@@ -298,3 +298,51 @@ Dodatkowo: warunki początkowe (x(0⁺), x′(0⁺), …) i twierdzenie o warto�
 
 ### 12.11 Zgodność dokumentu z kodem
 Numery T1…T20 i W1…W12 z §12.2 i §12.3 są jedynym źródłem numeracji. Test (LTR-006) czyta tabele z tego dokumentu i sprawdza, że `LaplaceTable` ma te same numery, oryginały i transformaty. Zmiana tabeli wymaga zmiany obu naraz.
+
+## 13. Obwody elektryczne: równanie wejścia-wyjścia, transmitancja, odpowiedź, równania stanu
+
+Rozdział dotyczy działu „Układy elektryczne” (M16, D30). Układ rozwiązań jest w docs/STYL.md §5. Obwody są liniowe, o stałych parametrach R, L, C (liczby albo symbole); wejściem jest źródło napięcia e(t) albo prądu j(t), wyjściem napięcie na elemencie (albo między dwoma węzłami) lub prąd elementu.
+
+### 13.1 Elementy i ich równania
+| Element | Równanie w czasie | Impedancja operatorowa (warunki zerowe) |
+|---|---|---|
+| rezystor R | u_R = R·i_R | Z = R |
+| cewka L | u_L = L·di_L/dt | Z = sL |
+| kondensator C | i_C = C·du_C/dt | Z = 1/(sC) |
+| źródło napięcia e(t) | napięcie zadane, prąd dowolny | E(s) = ℒ[e(t)] |
+| źródło prądu j(t) | prąd zadany, napięcie dowolne | J(s) = ℒ[j(t)] |
+
+- **Strzałki.** Napięcie na elemencie biernym ma strzałkę przeciwną do umownego kierunku prądu (odbiornik): u = R·i przy zgodnych zwrotach według konwencji z rysunku zadania. Napięcie źródła ma strzałkę w stronę wyższego potencjału. Napięcie wyjściowe to strzałka narysowana przy elemencie w zadaniu.
+- **Prawa Kirchhoffa.** Prądowe: suma prądów wpływających do węzła jest równa sumie wypływających. Napięciowe: suma napięć w oczku (ze znakami zgodnymi z obiegiem) jest równa zeru.
+
+### 13.2 Transmitancja operatorowa
+- G(s) = U_wy(s)/E(s) przy **zerowych warunkach początkowych** (napięcia kondensatorów i prądy cewek równe 0 w t = 0⁻).
+- Obwód operatorowy: każdy element zastępujemy impedancją z §13.1, źródło transformatą. Dla obwodu szeregowo-równoległego: dzielnik napięcia G(s) = Z_wy/(Z₁ + Z_wy) (impedancje połączeń szeregowych dodajemy, równoległych łączymy wzorem Z₁Z₂/(Z₁ + Z₂)). Dla pozostałych: metoda potencjałów węzłowych (jak w RLC-003: równania węzłowe z admitancjami) i Cramer.
+- **Postać wyniku:** licznik i mianownik bez ułamków piętrowych, mianownik z dodatnim współczynnikiem przy najwyższej potędze s i bez wspólnych czynników z licznikiem: RCs/(LCs² + RCs + 1), R/(Ls + R).
+- **Sprawdzenie:** G(s) policzona drugą metodą (dzielnik ↔ potencjały węzłowe ↔ równania stanu C(sI − A)⁻¹B + D).
+
+### 13.3 Równanie różniczkowe wejścia-wyjścia
+- Z praw Kirchhoffa i równań elementów eliminujemy wielkości pośrednie (najczęściej prąd oczka) i zostaje równanie z samym y i e.
+- Równoważnie z transmitancji G(s) = L(s)/M(s): M(s)·Y(s) = L(s)·E(s), czyli M(d/dt)y = L(d/dt)e (s zastępujemy pochodną). Dla obwodu RC z wyjściem na C: RC·u_C′ + u_C = e; T = RC to stała czasowa.
+- Postać zapisu: współczynnik przy y równy 1, gdy to możliwe (T·y′ + y = k·e); pochodne wymuszenia po prawej stronie zostają (RC·u_R′ + u_R = RC·e′).
+- **Sprawdzenie:** transmitancja odczytana z równania jest równa G(s) z §13.2.
+
+### 13.4 Odpowiedź na zadane wymuszenie
+- Rozwiązujemy równanie z §13.3 metodą operatorową z §12.6 (docs/STYL.md §2): transformata wymuszenia z tablicy, Y(s) = G(s)·E(s) przy warunkach zerowych, transformata odwrotna (residua, ułamki proste), wynik w ramce w postaci zwiniętej.
+- **Warunek zerowy dotyczy zmiennych stanu** (u_C(0⁻) = 0, i_L(0⁻) = 0), a nie samego wyjścia: w zadaniu 3 u_R(0⁺) = e(0⁺) = u₀, bo kondensator nienaładowany nie ma napięcia. Gdy równanie zawiera pochodną wymuszenia, warunek dla y w 0⁺ wynika z obwodu, nie z zadania.
+- Napięcia na pozostałych elementach: z prawa napięciowego Kirchhoffa (u_L = e − u_R w obwodzie jednooczkowym) albo z ich równań; każde sprawdzone podstawieniem.
+- Parametry symboliczne zostają w wyniku (u₀, R, C); skrót a = 1/(RC) wolno wprowadzić z uwagą w rozwiązaniu.
+- **Sprawdzenie:** podstawienie wyniku do równania (dla każdego t), warunki początkowe zmiennych stanu, dla wartości liczbowych symulacja.
+
+### 13.5 Równania stanu i równanie wyjścia
+- Zmienne stanu: napięcia kondensatorów i prądy cewek, w kolejności: najpierw kondensatory, potem cewki (x₁ = u_C, x₂ = i_L, jak w zadaniu 5).
+- Z równań elementów: C·dx/dt = i_C, L·di_L/dt = u_L, a i_C i u_L wyrażamy przez zmienne stanu i wejście z praw Kirchhoffa. Postać macierzowa: ẋ = A·x + B·u, y = C·x + D·u.
+- Obwody z pętlą samych kondensatorów (i źródeł napięcia) albo z przekrojem samych cewek (i źródeł prądu) mają zmienne stanu zależne: program mówi o tym po polsku i proponuje usunięcie zależnej zmiennej.
+- **Sprawdzenie:** C(sI − A)⁻¹B + D = G(s) z §13.2 (wzór z rozdziału o równaniach stanu).
+
+### 13.6 Typowe błędy
+1. Warunek zerowy postawiony na wyjściu zamiast na napięciu kondensatora (zadanie 3).
+2. Zły znak napięcia w prawie Kirchhoffa (strzałki przeciwne do obiegu oczka).
+3. Pominięcie pochodnej wymuszenia po prawej stronie (RC·u_R′ + u_R = RC·e′, nie = e).
+4. Impedancja kondensatora sC zamiast 1/(sC).
+5. Zmienne stanu inne niż napięcia kondensatorów i prądy cewek (np. napięcie rezystora) bez uzasadnienia.

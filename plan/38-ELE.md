@@ -3,7 +3,7 @@
 Cel: drugi dział programu (D23, D30). Student rysuje obwód tak jak na kartce (źródło e(t), R, L, C, przewody, napięcie wyjściowe zaznaczone strzałką) albo wpisuje go tekstem, wybiera, co policzyć, a program rozwiązuje zadanie w toku z zajęć: prawa Kirchhoffa i równania elementów → równanie różniczkowe wejścia-wyjścia → transmitancja operatorowa → odpowiedź na zadane wymuszenie metodą Laplace’a (jak w dziale M14) → napięcia na pozostałych elementach → równania stanu i równanie wyjścia w postaci macierzowej. Każdy wynik sprawdzony drugą metodą. Wzorcem są zadania 2–5 z zestawu „Zadania do samodzielnego rozwiązania” (docs/STYL.md §5).
 Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z `BlokLab.Engine.Circuits` zostaje), okno i płótno w `BlokLab.WinForms/Electrical`. Dokumenty: docs/MATH.md §13, docs/STYL.md §5, docs/UX.md.
 
-- [ ] **ELE-001** Matematyka i styl działu w dokumentach — M16
+- [x] **ELE-001** Matematyka i styl działu w dokumentach — M16
   Zrób: docs/MATH.md §13 „Obwody elektryczne”: elementy i ich równania (u_R = R·i, i_C = C·du_C/dt, u_L = L·di_L/dt), impedancje operatorowe przy zerowych warunkach (R, sL, 1/(sC)), prawa Kirchhoffa (napięciowe, prądowe), równanie wejścia-wyjścia z transmitancji (M(d/dt)y = L(d/dt)e), zmienne stanu (napięcia kondensatorów i prądy cewek) i wyprowadzenie A, B, C, D, konwencje strzałek (napięcie źródła, napięcie na elemencie), sprawdzenia (G(s) z równań stanu = G(s) z impedancji, równanie ↔ transmitancja, wynik z Laplace’a ↔ podstawienie do równania); docs/STYL.md §5: tok rozwiązania zadań 2–5 i tabela wyników zestawu policzonych dwiema metodami.
   Gotowe, gdy: rozdziały są w dokumentach; test, że wyniki z tabeli docs/STYL.md §5 są zapisane w testach ELE-014.
 

@@ -52,3 +52,24 @@
 | 4. 3x′ + e^(−t) + x = 4, x(0⁺) = 1 | x(t) = 4 − (7/2)e^(−t/3) + ½e^(−t) |
 | 5. v″ + 4v′ + 4v = 0, v(0⁺) = 2, v′(0⁺) = 4 | v(t) = 2e^(−2t)(1 + 4t) |
 | 6. y″ + 4y′ + 13y = 0, y(0⁺) = 1, y′(0⁺) = 0 | y(t) = e^(−2t)(cos 3t + ⅔ sin 3t) |
+
+## 5. Układy elektryczne (zestaw „Zadania do samodzielnego rozwiązania”, zadania 2–5)
+
+Tok rozwiązania obwodu (reguły w docs/MATH.md §13):
+1. **Dane:** rysunek obwodu, wejście (źródło e(t)), wyjście (strzałka napięcia), wymuszenie i warunki początkowe; pytania zadania („równanie wejścia-wyjścia”, „transmitancja”, „napięcie u_C(t)”, „równania stanu”).
+2. **Równania elementów i prawa Kirchhoffa:** dla obwodu jednooczkowego „prąd i płynie przez wszystkie elementy”, prawo napięciowe e = u_R + u_C, równania elementów (u_R = R·i, i = C·du_C/dt).
+3. **Eliminacja** wielkości pośrednich i **równanie wejścia-wyjścia** z jedynką przy wyjściu: RC·du_C/dt + u_C = e; stała czasowa T = RC.
+4. **Transmitancja:** z równania (s zamiast d/dt przy warunkach zerowych) albo z obwodu operatorowego (dzielnik impedancji): G(s) = U_C(s)/E(s) = 1/(RCs + 1); obie drogi dają to samo.
+5. **Odpowiedź na wymuszenie:** E(s) z tablicy, U(s) = G(s)·E(s), transformata odwrotna jak w §1–§2 (residua z e^(st)), wynik w ramce.
+6. **Napięcia na pozostałych elementach** z prawa Kirchhoffa (u_L = e − u_R).
+7. **Równania stanu:** zmienne stanu (u_C, i_L), równania z praw Kirchhoffa, postać macierzowa A, B, C, D.
+8. **Sprawdzenie:** podstawienie wyniku do równania, warunki początkowe zmiennych stanu, transmitancja z równań stanu równa transmitancji z obwodu.
+
+| Zadanie | Równanie wejścia-wyjścia | Transmitancja | Wynik |
+|---|---|---|---|
+| 2. R szeregowo, wyjście u_C; e(t) = u₀(1 − e^(−t/(RC))), u_C(0) = 0 | RC·u_C′ + u_C = e | 1/(RCs + 1) | u_C(t) = u₀[1 − (1 + t/(RC))·e^(−t/(RC))] |
+| 3. C szeregowo, wyjście u_R; e(t) = u₀e^(−t/(RC)), u_C(0) = 0 | RC·u_R′ + u_R = RC·e′ | RCs/(RCs + 1) | u_R(t) = u₀(1 − t/(RC))·e^(−t/(RC)) |
+| 4. L szeregowo, wyjście u_R; e(t) = 5 V, i_L(0) = 0 | (L/R)·u_R′ + u_R = e | R/(Ls + R) | u_R(t) = 5(1 − e^(−Rt/L)), u_L(t) = 5e^(−Rt/L) |
+| 5. szeregowy RLC, wyjście u_R | LC·u_R″ + RC·u_R′ + u_R = RC·e′ | RCs/(LCs² + RCs + 1) | x₁ = u_C, x₂ = i: A = [0 1/C; −1/L −R/L], B = [0; 1/L], C = [0 R], D = 0 |
+
+Wyniki policzone dwiema metodami: równanie różniczkowe metodą operatorową i podstawienie wyniku do równania (zadania 2–4), transmitancja z dzielnika impedancji i z równań stanu C(sI − A)⁻¹B + D (zadanie 5).
