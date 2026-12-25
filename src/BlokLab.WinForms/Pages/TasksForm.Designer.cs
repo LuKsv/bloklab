@@ -8,8 +8,10 @@ namespace BlokLab.WinForms.Pages
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        // Tworzy kontrolki okna i ustawia ich właściwości (kod w kształcie projektanta Visual Studio).
         private void InitializeComponent()
         {
+            // Tworzymy kontrolki okna.
             headingLabel = new System.Windows.Forms.Label();
             leadLabel = new System.Windows.Forms.Label();
             tilesPanel = new System.Windows.Forms.FlowLayoutPanel();
@@ -20,10 +22,11 @@ namespace BlokLab.WinForms.Pages
             solveButton = new System.Windows.Forms.Button();
             exampleButton = new System.Windows.Forms.Button();
             resultsPanel = new System.Windows.Forms.Panel();
+            // Wstrzymujemy układ kontrolek na czas ustawiania (szybciej i bez migotania).
             buttonsPanel.SuspendLayout();
             SuspendLayout();
             //
-            // headingLabel
+            // headingLabel: etykieta „Wybierz typ zadania”
             //
             headingLabel.AccessibleName = Ui.TasksHeading;
             headingLabel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -34,7 +37,7 @@ namespace BlokLab.WinForms.Pages
             headingLabel.TabIndex = 0;
             headingLabel.Text = Ui.TasksHeading;
             //
-            // leadLabel
+            // leadLabel: etykieta „Stabilność, uchyb ustalony, odpowiedź czasowa i ułamki proste: wpisz…”
             //
             leadLabel.AccessibleName = Ui.TasksLead;
             leadLabel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -45,7 +48,7 @@ namespace BlokLab.WinForms.Pages
             leadLabel.TabIndex = 1;
             leadLabel.Text = Ui.TasksLead;
             //
-            // tilesPanel
+            // tilesPanel: panel z kafelkami (układa je w rzędach)
             //
             tilesPanel.Dock = System.Windows.Forms.DockStyle.Top;
             tilesPanel.Location = new System.Drawing.Point(0, 88);
@@ -54,7 +57,7 @@ namespace BlokLab.WinForms.Pages
             tilesPanel.Size = new System.Drawing.Size(800, 124);
             tilesPanel.TabIndex = 2;
             //
-            // descriptionLabel
+            // descriptionLabel: etykieta z opisem wybranego zadania
             //
             descriptionLabel.Dock = System.Windows.Forms.DockStyle.Top;
             descriptionLabel.Location = new System.Drawing.Point(0, 212);
@@ -63,7 +66,7 @@ namespace BlokLab.WinForms.Pages
             descriptionLabel.Size = new System.Drawing.Size(800, 44);
             descriptionLabel.TabIndex = 3;
             //
-            // inputLabel
+            // inputLabel: etykieta „Dane zadania”
             //
             inputLabel.AccessibleName = Ui.TasksInputLabel;
             inputLabel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -74,7 +77,7 @@ namespace BlokLab.WinForms.Pages
             inputLabel.TabIndex = 4;
             inputLabel.Text = Ui.TasksInputLabel;
             //
-            // inputTextBox
+            // inputTextBox: pole tekstowe „Dane zadania”
             //
             inputTextBox.AcceptsReturn = true;
             inputTextBox.AccessibleName = Ui.TasksInputLabel;
@@ -87,10 +90,12 @@ namespace BlokLab.WinForms.Pages
             inputTextBox.TabIndex = 5;
             inputTextBox.WordWrap = false;
             //
-            // buttonsPanel
+            // buttonsPanel: panel układający kontrolki w rzędzie
             //
+            // Kontrolki umieszczone w buttonsPanel.
             buttonsPanel.Controls.Add(solveButton);
             buttonsPanel.Controls.Add(exampleButton);
+            // Dalsze ustawienia buttonsPanel: położenie, rozmiar, napisy.
             buttonsPanel.Dock = System.Windows.Forms.DockStyle.Top;
             buttonsPanel.Location = new System.Drawing.Point(0, 394);
             buttonsPanel.Name = "buttonsPanel";
@@ -98,7 +103,7 @@ namespace BlokLab.WinForms.Pages
             buttonsPanel.Size = new System.Drawing.Size(800, 48);
             buttonsPanel.TabIndex = 6;
             //
-            // solveButton
+            // solveButton: przycisk „Rozwiąż”
             //
             solveButton.AccessibleName = Ui.TasksSolve;
             solveButton.Location = new System.Drawing.Point(15, 7);
@@ -109,7 +114,7 @@ namespace BlokLab.WinForms.Pages
             solveButton.UseVisualStyleBackColor = true;
             solveButton.Click += solveButton_Click;
             //
-            // exampleButton
+            // exampleButton: przycisk „Wstaw przykład”
             //
             exampleButton.AccessibleName = Ui.TasksExample;
             exampleButton.Location = new System.Drawing.Point(161, 7);
@@ -120,7 +125,7 @@ namespace BlokLab.WinForms.Pages
             exampleButton.UseVisualStyleBackColor = true;
             exampleButton.Click += exampleButton_Click;
             //
-            // resultsPanel
+            // resultsPanel: panel „Wybierz typ zadania”
             //
             resultsPanel.AccessibleName = Ui.TasksHeading;
             resultsPanel.AutoScroll = true;
@@ -130,12 +135,14 @@ namespace BlokLab.WinForms.Pages
             resultsPanel.Size = new System.Drawing.Size(800, 258);
             resultsPanel.TabIndex = 7;
             //
-            // TasksForm
+            // TasksForm: całe okno, tytuł „Zadania · BlokLab”
             //
+            // Skalowanie okna według rozdzielczości ekranu.
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
             ClientSize = new System.Drawing.Size(800, 700);
+            // Kontrolki umieszczone bezpośrednio w oknie.
             Controls.Add(resultsPanel);
             Controls.Add(buttonsPanel);
             Controls.Add(inputTextBox);
@@ -144,17 +151,21 @@ namespace BlokLab.WinForms.Pages
             Controls.Add(tilesPanel);
             Controls.Add(leadLabel);
             Controls.Add(headingLabel);
+            // Dalsze ustawienia okna.
             MinimumSize = new System.Drawing.Size(560, 520);
             Name = "TasksForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             Text = Ui.TasksPageTitle;
+            // Wznawiamy układ kontrolek: teraz okno się ułoży.
             buttonsPanel.ResumeLayout(false);
+            // Na końcu układ całego okna.
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
 
+        // Pola kontrolek okna (tworzy je InitializeComponent).
         private System.Windows.Forms.Label headingLabel;
         private System.Windows.Forms.Label leadLabel;
         private System.Windows.Forms.FlowLayoutPanel tilesPanel;

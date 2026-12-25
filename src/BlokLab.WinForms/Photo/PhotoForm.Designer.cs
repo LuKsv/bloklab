@@ -8,8 +8,10 @@ namespace BlokLab.WinForms.Photo
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        // Tworzy kontrolki okna i ustawia ich właściwości (kod w kształcie projektanta Visual Studio).
         private void InitializeComponent()
         {
+            // Tworzymy kontrolki okna.
             headingLabel = new System.Windows.Forms.Label();
             fileRow = new System.Windows.Forms.FlowLayoutPanel();
             optionsRow = new System.Windows.Forms.FlowLayoutPanel();
@@ -24,6 +26,7 @@ namespace BlokLab.WinForms.Photo
             uncertainLabel = new System.Windows.Forms.Label();
             uncertainList = new System.Windows.Forms.ListBox();
             consentCheckBox = new System.Windows.Forms.CheckBox();
+            // Dalsze kontrolki okna.
             keyLabel = new System.Windows.Forms.Label();
             keyTextBox = new System.Windows.Forms.TextBox();
             buttonsRow = new System.Windows.Forms.FlowLayoutPanel();
@@ -32,11 +35,12 @@ namespace BlokLab.WinForms.Photo
             openButton = new System.Windows.Forms.Button();
             confirmButton = new System.Windows.Forms.Button();
             statusLabel = new System.Windows.Forms.Label();
+            // Wstrzymujemy układ kontrolek na czas ustawiania (szybciej i bez migotania).
             fileRow.SuspendLayout();
             buttonsRow.SuspendLayout();
             SuspendLayout();
             //
-            // headingLabel
+            // headingLabel: etykieta „Wczytaj schemat ze zdjęcia”
             //
             headingLabel.AccessibleName = Ui.PhotoHeading;
             headingLabel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -47,12 +51,14 @@ namespace BlokLab.WinForms.Photo
             headingLabel.TabIndex = 0;
             headingLabel.Text = Ui.PhotoHeading;
             //
-            // fileRow
+            // fileRow: rząd z wyborem pliku
             //
+            // Kontrolki umieszczone w fileRow.
             fileRow.Controls.Add(chooseButton);
             fileRow.Controls.Add(rotateLeftButton);
             fileRow.Controls.Add(rotateRightButton);
             fileRow.Controls.Add(pathLabel);
+            // Dalsze ustawienia fileRow: położenie, rozmiar, napisy.
             fileRow.Dock = System.Windows.Forms.DockStyle.Top;
             fileRow.Location = new System.Drawing.Point(0, 48);
             fileRow.Name = "fileRow";
@@ -60,12 +66,14 @@ namespace BlokLab.WinForms.Photo
             fileRow.Size = new System.Drawing.Size(760, 48);
             fileRow.TabIndex = 1;
             //
-            // optionsRow
+            // optionsRow: rząd z opcjami poprawiania zdjęcia
             //
             optionsRow.AutoSize = true;
+            // Kontrolki umieszczone w optionsRow.
             optionsRow.Controls.Add(improveCheckBox);
             optionsRow.Controls.Add(straightenCheckBox);
             optionsRow.Controls.Add(previewCheckBox);
+            // Dalsze ustawienia optionsRow: położenie, rozmiar, napisy.
             optionsRow.Dock = System.Windows.Forms.DockStyle.Top;
             optionsRow.Location = new System.Drawing.Point(0, 96);
             optionsRow.Name = "optionsRow";
@@ -73,7 +81,7 @@ namespace BlokLab.WinForms.Photo
             optionsRow.Size = new System.Drawing.Size(760, 32);
             optionsRow.TabIndex = 8;
             //
-            // improveCheckBox
+            // improveCheckBox: pole wyboru „Popraw kontrast i tło”
             //
             improveCheckBox.AccessibleName = Ui.PhotoImprove;
             improveCheckBox.AutoSize = true;
@@ -82,7 +90,7 @@ namespace BlokLab.WinForms.Photo
             improveCheckBox.UseVisualStyleBackColor = true;
             improveCheckBox.CheckedChanged += optionChanged;
             //
-            // straightenCheckBox
+            // straightenCheckBox: pole wyboru „Wyprostuj zdjęcie”
             //
             straightenCheckBox.AccessibleName = Ui.PhotoStraighten;
             straightenCheckBox.AutoSize = true;
@@ -91,7 +99,7 @@ namespace BlokLab.WinForms.Photo
             straightenCheckBox.UseVisualStyleBackColor = true;
             straightenCheckBox.CheckedChanged += optionChanged;
             //
-            // previewCheckBox
+            // previewCheckBox: pole wyboru „Pokaż, co zostanie wysłane”
             //
             previewCheckBox.AccessibleName = Ui.PhotoPreview;
             previewCheckBox.AutoSize = true;
@@ -100,7 +108,7 @@ namespace BlokLab.WinForms.Photo
             previewCheckBox.UseVisualStyleBackColor = true;
             previewCheckBox.CheckedChanged += optionChanged;
             //
-            // chooseButton
+            // chooseButton: przycisk „Wybierz zdjęcie…”
             //
             chooseButton.AccessibleName = Ui.PhotoChoose;
             chooseButton.Location = new System.Drawing.Point(15, 7);
@@ -111,7 +119,7 @@ namespace BlokLab.WinForms.Photo
             chooseButton.UseVisualStyleBackColor = true;
             chooseButton.Click += chooseButton_Click;
             //
-            // rotateLeftButton
+            // rotateLeftButton: przycisk „↶ Obróć w lewo”
             //
             rotateLeftButton.AccessibleName = Ui.PhotoRotateLeft;
             rotateLeftButton.Enabled = false;
@@ -123,7 +131,7 @@ namespace BlokLab.WinForms.Photo
             rotateLeftButton.UseVisualStyleBackColor = true;
             rotateLeftButton.Click += rotateLeftButton_Click;
             //
-            // rotateRightButton
+            // rotateRightButton: przycisk „↷ Obróć w prawo”
             //
             rotateRightButton.AccessibleName = Ui.PhotoRotateRight;
             rotateRightButton.Enabled = false;
@@ -135,7 +143,7 @@ namespace BlokLab.WinForms.Photo
             rotateRightButton.UseVisualStyleBackColor = true;
             rotateRightButton.Click += rotateRightButton_Click;
             //
-            // pathLabel
+            // pathLabel: etykieta z nazwą pliku zdjęcia
             //
             pathLabel.AutoSize = true;
             pathLabel.Location = new System.Drawing.Point(443, 14);
@@ -144,7 +152,7 @@ namespace BlokLab.WinForms.Photo
             pathLabel.Size = new System.Drawing.Size(0, 20);
             pathLabel.TabIndex = 3;
             //
-            // pictureBox
+            // pictureBox: zdjęcie z przycinaniem (zaznacz część do wysłania)
             //
             pictureBox.AccessibleName = Ui.PhotoHeading;
             pictureBox.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -155,7 +163,7 @@ namespace BlokLab.WinForms.Photo
             pictureBox.TabIndex = 2;
             pictureBox.TabStop = false;
             //
-            // uncertainLabel
+            // uncertainLabel: etykieta „Miejsca, których program nie był pewien (kliknij, żeby zaznaczyć…”
             //
             uncertainLabel.AccessibleName = Ui.PhotoUncertainLabel;
             uncertainLabel.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -166,7 +174,7 @@ namespace BlokLab.WinForms.Photo
             uncertainLabel.TabIndex = 3;
             uncertainLabel.Text = Ui.PhotoUncertainLabel;
             //
-            // uncertainList
+            // uncertainList: lista „Miejsca, których program nie był pewien (kliknij, żeby zaznaczyć…”
             //
             uncertainList.AccessibleName = Ui.PhotoUncertainLabel;
             uncertainList.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -178,7 +186,7 @@ namespace BlokLab.WinForms.Photo
             uncertainList.TabIndex = 4;
             uncertainList.SelectedIndexChanged += uncertainList_SelectedIndexChanged;
             //
-            // consentCheckBox
+            // consentCheckBox: pole wyboru „Zgadzam się wysłać to zdjęcie do usługi rozpoznawania (API dostawcy…”
             //
             consentCheckBox.AccessibleName = Ui.PhotoConsent;
             consentCheckBox.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -190,7 +198,7 @@ namespace BlokLab.WinForms.Photo
             consentCheckBox.Text = Ui.PhotoConsent;
             consentCheckBox.UseVisualStyleBackColor = true;
             //
-            // keyLabel
+            // keyLabel: etykieta „Klucz API (zapisany tylko na tym koncie Windows, zaszyfrowany):”
             //
             keyLabel.AccessibleName = Ui.PhotoKeyLabel;
             keyLabel.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -201,7 +209,7 @@ namespace BlokLab.WinForms.Photo
             keyLabel.TabIndex = 6;
             keyLabel.Text = Ui.PhotoKeyLabel;
             //
-            // keyTextBox
+            // keyTextBox: pole tekstowe „Klucz API (zapisany tylko na tym koncie Windows, zaszyfrowany):”
             //
             keyTextBox.AccessibleName = Ui.PhotoKeyLabel;
             keyTextBox.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -211,12 +219,14 @@ namespace BlokLab.WinForms.Photo
             keyTextBox.TabIndex = 7;
             keyTextBox.UseSystemPasswordChar = true;
             //
-            // buttonsRow
+            // buttonsRow: rząd przycisków
             //
+            // Kontrolki umieszczone w buttonsRow.
             buttonsRow.Controls.Add(recognizeButton);
             buttonsRow.Controls.Add(cancelButton);
             buttonsRow.Controls.Add(openButton);
             buttonsRow.Controls.Add(confirmButton);
+            // Dalsze ustawienia buttonsRow: położenie, rozmiar, napisy.
             buttonsRow.Dock = System.Windows.Forms.DockStyle.Bottom;
             buttonsRow.Location = new System.Drawing.Point(0, 515);
             buttonsRow.Name = "buttonsRow";
@@ -224,7 +234,7 @@ namespace BlokLab.WinForms.Photo
             buttonsRow.Size = new System.Drawing.Size(760, 48);
             buttonsRow.TabIndex = 8;
             //
-            // recognizeButton
+            // recognizeButton: przycisk „Rozpoznaj schemat”
             //
             recognizeButton.AccessibleName = Ui.PhotoRecognize;
             recognizeButton.Enabled = false;
@@ -236,7 +246,7 @@ namespace BlokLab.WinForms.Photo
             recognizeButton.UseVisualStyleBackColor = true;
             recognizeButton.Click += recognizeButton_Click;
             //
-            // cancelButton
+            // cancelButton: przycisk „Anuluj”
             //
             cancelButton.AccessibleName = Ui.PhotoCancel;
             cancelButton.Enabled = false;
@@ -248,7 +258,7 @@ namespace BlokLab.WinForms.Photo
             cancelButton.UseVisualStyleBackColor = true;
             cancelButton.Click += cancelButton_Click;
             //
-            // confirmButton
+            // confirmButton: przycisk „Zatwierdź zaznaczone”
             //
             confirmButton.AccessibleName = Ui.PhotoConfirm;
             confirmButton.AutoSize = true;
@@ -263,7 +273,7 @@ namespace BlokLab.WinForms.Photo
             confirmButton.UseVisualStyleBackColor = true;
             confirmButton.Click += confirmButton_Click;
             //
-            // openButton
+            // openButton: przycisk „Otwórz w edytorze”
             //
             openButton.AccessibleName = Ui.PhotoOpenInEditor;
             openButton.Enabled = false;
@@ -275,7 +285,7 @@ namespace BlokLab.WinForms.Photo
             openButton.UseVisualStyleBackColor = true;
             openButton.Click += openButton_Click;
             //
-            // statusLabel
+            // statusLabel: etykieta ze stanem rozpoznawania
             //
             statusLabel.AccessibleRole = System.Windows.Forms.AccessibleRole.Alert;
             statusLabel.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -286,12 +296,14 @@ namespace BlokLab.WinForms.Photo
             statusLabel.TabIndex = 9;
             statusLabel.Text = Ui.PhotoStatusReady;
             //
-            // PhotoForm
+            // PhotoForm: całe okno, tytuł „Schemat ze zdjęcia · BlokLab”
             //
+            // Skalowanie okna według rozdzielczości ekranu.
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
             ClientSize = new System.Drawing.Size(760, 700);
+            // Kontrolki umieszczone bezpośrednio w oknie.
             Controls.Add(pictureBox);
             Controls.Add(uncertainLabel);
             Controls.Add(uncertainList);
@@ -303,21 +315,25 @@ namespace BlokLab.WinForms.Photo
             Controls.Add(optionsRow);
             Controls.Add(fileRow);
             Controls.Add(headingLabel);
+            // Dalsze ustawienia okna.
             MinimumSize = new System.Drawing.Size(600, 620);
             Name = "PhotoForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             Text = Ui.PhotoPageTitle;
+            // Wznawiamy układ kontrolek: teraz okno się ułoży.
             optionsRow.ResumeLayout(false);
             optionsRow.PerformLayout();
             fileRow.ResumeLayout(false);
             fileRow.PerformLayout();
             buttonsRow.ResumeLayout(false);
+            // Na końcu układ całego okna.
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
 
+        // Pola kontrolek okna (tworzy je InitializeComponent).
         private System.Windows.Forms.Label headingLabel;
         private System.Windows.Forms.FlowLayoutPanel fileRow;
         private System.Windows.Forms.FlowLayoutPanel optionsRow;
@@ -332,6 +348,7 @@ namespace BlokLab.WinForms.Photo
         private System.Windows.Forms.Label uncertainLabel;
         private System.Windows.Forms.ListBox uncertainList;
         private System.Windows.Forms.CheckBox consentCheckBox;
+        // Dalsze pola kontrolek.
         private System.Windows.Forms.Label keyLabel;
         private System.Windows.Forms.TextBox keyTextBox;
         private System.Windows.Forms.FlowLayoutPanel buttonsRow;
