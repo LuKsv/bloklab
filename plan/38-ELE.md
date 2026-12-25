@@ -71,7 +71,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: menu „Plik → Zapisz rozwiązanie jako PDF…” w dziale obwodów: istniejący eksport PDF z rysunkiem obwodu na początku i rysunkami kroków, wzorami i macierzami.
   Gotowe, gdy: testy (PDF zadania 2 powstaje, ma obrazy i tekst kroków).
 
-- [ ] **ELE-013** Rozwiązanie z rysunkami i PDF — M16 — po: ELE-012, ELE-018, ELE-019, ELE-020
+- [x] **ELE-013** Rozwiązanie z rysunkami i PDF — M16 — po: ELE-012, ELE-018, ELE-019, ELE-020
   Zrób: kroki w panelu z rysunkiem obwodu (oryginalnego i operatorowego: impedancje sL, 1/(sC), transformaty źródeł), podświetlenie elementów, o których mówi krok (oczko, węzeł), wykres odpowiedzi dla wartości liczbowych (parametry z suwakami albo pola wartości), zapis całego rozwiązania do PDF z rysunkiem obwodu (istniejący eksport PDF).
   Gotowe, gdy: testy (krok ma rysunek, podświetlenie wskazuje właściwe elementy, PDF zadania 5 ma rysunek i macierze). Sprawdź: PDF zadań 2–5.
 

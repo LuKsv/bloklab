@@ -14,6 +14,27 @@ namespace BlokLab.WinForms.Printing;
 // Eksport rozwiązania obwodu do PDF.
 public static class CircuitPdfExporter
 {
+    /// <summary>The blocks of the PDF: the title, the drawing of the circuit, then the solutions with the drawings of their steps.</summary>
+    // Bloki PDF: tytuł, rysunek obwodu, rozwiązania z rysunkami kroków.
+    public static IReadOnlyList<PdfBlock> Blocks(CircuitTask task, IEnumerable<Solution> solutions, string title)
+    {
+        // Zadanie musi być podane.
+        ArgumentNullException.ThrowIfNull(task);
+        // Rozwiązania muszą być podane.
+        ArgumentNullException.ThrowIfNull(solutions);
+        // Tytuł i rysunek obwodu.
+        List<PdfBlock> blocks = [new PdfBlock.Heading(title, 1), CircuitPdfPainter.Of(CircuitLayout.Of(task.Circuit), new HashSet<string>(StringComparer.Ordinal))];
+        // Każde rozwiązanie z rysunkami kroków.
+        foreach (Solution solution in solutions)
+        {
+            // Bloki rozwiązania.
+            blocks.AddRange(SolutionPdfBlocks.Of(solution, CircuitPdfPainter.PictureOf));
+        }
+
+        // Bloki.
+        return blocks;
+    }
+
     /// <summary>The PDF file of the task and its solutions, or null when the fonts of the system are missing.</summary>
     // Plik PDF zadania i rozwiązań albo null bez czcionek.
     public static byte[]? Render(CircuitTask task, IEnumerable<Solution> solutions, string title)
@@ -41,17 +62,8 @@ public static class CircuitPdfExporter
         PdfFont regular = document.AddFont(new TrueTypeFont(File.ReadAllBytes(regularFile)), "Arial");
         // Czcionka pogrubiona.
         PdfFont bold = document.AddFont(new TrueTypeFont(File.ReadAllBytes(boldFile)), "ArialBold");
-        // Tytuł i rysunek obwodu.
-        List<PdfBlock> blocks = [new PdfBlock.Heading(title, 1), CircuitPdfPainter.Of(CircuitLayout.Of(task.Circuit), new HashSet<string>(StringComparer.Ordinal))];
-        // Każde rozwiązanie z rysunkami kroków.
-        foreach (Solution solution in solutions)
-        {
-            // Bloki rozwiązania.
-            blocks.AddRange(SolutionPdfBlocks.Of(solution, CircuitPdfPainter.PictureOf));
-        }
-
         // Strony.
-        new PdfFlowComposer(regular, bold, Ui.PrintPageNumber).Compose(document, blocks);
+        new PdfFlowComposer(regular, bold, Ui.PrintPageNumber).Compose(document, Blocks(task, solutions, title));
         // Bajty pliku.
         return document.ToBytes();
     }
