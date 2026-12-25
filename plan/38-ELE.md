@@ -43,7 +43,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: kontrolka `CircuitCanvas` (rysowana w `OnPaint`): symbole jak w zestawie z zajęć (rezystor prostokąt, cewka łuki, kondensator dwie kreski, źródło napięcia koło ze strzałką, źródło prądu, masa), podpisy (R, L, C, e(t)) i wartości, węzły jako kropki, przewody pod kątem prostym, strzałka napięcia wyjściowego z nazwą (u_C(t)); model rysunku `CircuitLayout` (położenia, obroty, przewody) w projekcie Editing, bez WinForms; jasny i ciemny motyw.
   Gotowe, gdy: testy modelu rysunku i testy rysowania (obraz zadań 2–5 bez nakładających się przewodów, D20). Sprawdź: zadanie 5 wygląda jak na kartce.
 
-- [ ] **ELE-016** Model szkicu obwodu i edytor (bez okna) — M16 — po: ELE-010
+- [x] **ELE-016** Model szkicu obwodu i edytor (bez okna) — M16 — po: ELE-010
   Zrób: w Editing szkic obwodu `CircuitSketch` (elementy z położeniem na siatce i obrotem, przewody od końcówki do końcówki, symbole masy), węzły wyznaczane z połączeń (masa = węzeł 0), szkic z obwodu (położenia z `CircuitLayout`) i obwód ze szkicu; edytor `CircuitEditor`: wstawianie (kolejne nazwy R1, R2…), przesuwanie, obrót, łączenie końcówek, usuwanie, zaznaczanie prostokątem, cofanie i ponawianie; zapis tekstowy po każdej zmianie, a zmiana tekstu daje nowy szkic.
   Gotowe, gdy: testy edytora na modelu (wstawianie, łączenie, obrót, cofanie, synchronizacja z tekstem w obie strony, zadanie 2 narysowane operacjami daje ten sam zapis co tekst).
 
