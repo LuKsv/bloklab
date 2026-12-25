@@ -1,0 +1,8 @@
+# tytuł: Dzielnik rezystorów z kondensatorem
+# oczekiwane G(s) = R2/(R1*R2*C*s + R1 + R2)
+e 1 0
+R1 1 2
+R2 2 0
+C 2 0
+wyjście: uC
+policz: równanie, transmitancja

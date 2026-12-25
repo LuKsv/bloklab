@@ -38,6 +38,28 @@ namespace BlokLab.WinForms.Electrical
             example4MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Zadanie 5.
             example5MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Kreska oddzielająca zadania zestawu od innych obwodów.
+            examplesSeparator = new System.Windows.Forms.ToolStripSeparator();
+            // Obwód: RL: napięcie cewki.
+            example6MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Obwód: RL: prąd w obwodzie.
+            example7MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Obwód: RLC szeregowy: napięcie kondensatora.
+            example8MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Obwód: RLC szeregowy: napięcie cewki.
+            example9MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Obwód: RLC równoległy za rezystorem.
+            example10MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Obwód: Źródło prądu i równoległe RC.
+            example11MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Obwód: Dzielnik rezystorów z kondensatorem.
+            example12MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Obwód: Drabinka RC dwóch ogniw.
+            example13MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Obwód: Mostek RC: napięcie przekątnej.
+            example14MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Obwód: RC z liczbami: skok jednostkowy.
+            example15MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Napis paska stanu.
             statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
             // Etykieta pola zapisu.
@@ -209,7 +231,7 @@ namespace BlokLab.WinForms.Electrical
             //
             // examplesMenu: menu „Przykłady”
             //
-            examplesMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { example2MenuItem, example3MenuItem, example4MenuItem, example5MenuItem });
+            examplesMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { example2MenuItem, example3MenuItem, example4MenuItem, example5MenuItem, examplesSeparator, example6MenuItem, example7MenuItem, example8MenuItem, example9MenuItem, example10MenuItem, example11MenuItem, example12MenuItem, example13MenuItem, example14MenuItem, example15MenuItem });
             // Nazwa.
             examplesMenu.Name = "examplesMenu";
             // Napis.
@@ -246,6 +268,70 @@ namespace BlokLab.WinForms.Electrical
             example5MenuItem.Text = Ui.ElectricalExample5;
             // Zdarzenie.
             example5MenuItem.Click += exampleMenuItem_Click;
+            // 
+            // examplesSeparator: kreska
+            // 
+            examplesSeparator.Name = "examplesSeparator";
+            // 
+            // example6MenuItem: RL: napięcie cewki
+            // 
+            example6MenuItem.Name = "example6MenuItem";
+            example6MenuItem.Text = Ui.ElectricalExample6;
+            example6MenuItem.Click += exampleMenuItem_Click;
+            // 
+            // example7MenuItem: RL: prąd w obwodzie
+            // 
+            example7MenuItem.Name = "example7MenuItem";
+            example7MenuItem.Text = Ui.ElectricalExample7;
+            example7MenuItem.Click += exampleMenuItem_Click;
+            // 
+            // example8MenuItem: RLC szeregowy: napięcie kondensatora
+            // 
+            example8MenuItem.Name = "example8MenuItem";
+            example8MenuItem.Text = Ui.ElectricalExample8;
+            example8MenuItem.Click += exampleMenuItem_Click;
+            // 
+            // example9MenuItem: RLC szeregowy: napięcie cewki
+            // 
+            example9MenuItem.Name = "example9MenuItem";
+            example9MenuItem.Text = Ui.ElectricalExample9;
+            example9MenuItem.Click += exampleMenuItem_Click;
+            // 
+            // example10MenuItem: RLC równoległy za rezystorem
+            // 
+            example10MenuItem.Name = "example10MenuItem";
+            example10MenuItem.Text = Ui.ElectricalExample10;
+            example10MenuItem.Click += exampleMenuItem_Click;
+            // 
+            // example11MenuItem: Źródło prądu i równoległe RC
+            // 
+            example11MenuItem.Name = "example11MenuItem";
+            example11MenuItem.Text = Ui.ElectricalExample11;
+            example11MenuItem.Click += exampleMenuItem_Click;
+            // 
+            // example12MenuItem: Dzielnik rezystorów z kondensatorem
+            // 
+            example12MenuItem.Name = "example12MenuItem";
+            example12MenuItem.Text = Ui.ElectricalExample12;
+            example12MenuItem.Click += exampleMenuItem_Click;
+            // 
+            // example13MenuItem: Drabinka RC dwóch ogniw
+            // 
+            example13MenuItem.Name = "example13MenuItem";
+            example13MenuItem.Text = Ui.ElectricalExample13;
+            example13MenuItem.Click += exampleMenuItem_Click;
+            // 
+            // example14MenuItem: Mostek RC: napięcie przekątnej
+            // 
+            example14MenuItem.Name = "example14MenuItem";
+            example14MenuItem.Text = Ui.ElectricalExample14;
+            example14MenuItem.Click += exampleMenuItem_Click;
+            // 
+            // example15MenuItem: RC z liczbami: skok jednostkowy
+            // 
+            example15MenuItem.Name = "example15MenuItem";
+            example15MenuItem.Text = Ui.ElectricalExample15;
+            example15MenuItem.Click += exampleMenuItem_Click;
             //
             // statusStrip: pasek stanu
             //
@@ -726,6 +812,28 @@ namespace BlokLab.WinForms.Electrical
         private System.Windows.Forms.ToolStripMenuItem example4MenuItem;
         // Zadanie 5.
         private System.Windows.Forms.ToolStripMenuItem example5MenuItem;
+        // Kreska w menu przykładów.
+        private System.Windows.Forms.ToolStripSeparator examplesSeparator;
+        // Obwód: RL: napięcie cewki.
+        private System.Windows.Forms.ToolStripMenuItem example6MenuItem;
+        // Obwód: RL: prąd w obwodzie.
+        private System.Windows.Forms.ToolStripMenuItem example7MenuItem;
+        // Obwód: RLC szeregowy: napięcie kondensatora.
+        private System.Windows.Forms.ToolStripMenuItem example8MenuItem;
+        // Obwód: RLC szeregowy: napięcie cewki.
+        private System.Windows.Forms.ToolStripMenuItem example9MenuItem;
+        // Obwód: RLC równoległy za rezystorem.
+        private System.Windows.Forms.ToolStripMenuItem example10MenuItem;
+        // Obwód: Źródło prądu i równoległe RC.
+        private System.Windows.Forms.ToolStripMenuItem example11MenuItem;
+        // Obwód: Dzielnik rezystorów z kondensatorem.
+        private System.Windows.Forms.ToolStripMenuItem example12MenuItem;
+        // Obwód: Drabinka RC dwóch ogniw.
+        private System.Windows.Forms.ToolStripMenuItem example13MenuItem;
+        // Obwód: Mostek RC: napięcie przekątnej.
+        private System.Windows.Forms.ToolStripMenuItem example14MenuItem;
+        // Obwód: RC z liczbami: skok jednostkowy.
+        private System.Windows.Forms.ToolStripMenuItem example15MenuItem;
         // Napis stanu.
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;
         // Etykieta pola.

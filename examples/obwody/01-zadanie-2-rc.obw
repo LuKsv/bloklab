@@ -1,0 +1,10 @@
+# tytuł: Zadanie 2: RC, napięcie kondensatora
+# oczekiwane G(s) = 1/(R*C*s + 1)
+# oczekiwane y(t) = u0*(1 - (1 + t/(R*C))*e^(-t/(R*C)))
+e 1 0
+R 1 2
+C 2 0
+e(t) = u0*(1 - e^(-t/(R*C)))
+wyjście: uC
+uC(0) = 0
+policz: równanie, transmitancja, odpowiedź

@@ -157,6 +157,16 @@ public partial class ElectricalForm : SectionShell
         (example3MenuItem, Ui.ElectricalExample3Task),
         (example4MenuItem, Ui.ElectricalExample4Task),
         (example5MenuItem, Ui.ElectricalExample5Task),
+        (example6MenuItem, Ui.ElectricalExample6Task),
+        (example7MenuItem, Ui.ElectricalExample7Task),
+        (example8MenuItem, Ui.ElectricalExample8Task),
+        (example9MenuItem, Ui.ElectricalExample9Task),
+        (example10MenuItem, Ui.ElectricalExample10Task),
+        (example11MenuItem, Ui.ElectricalExample11Task),
+        (example12MenuItem, Ui.ElectricalExample12Task),
+        (example13MenuItem, Ui.ElectricalExample13Task),
+        (example14MenuItem, Ui.ElectricalExample14Task),
+        (example15MenuItem, Ui.ElectricalExample15Task),
     ];
 
     /// <summary>The result of the last „Rozwiąż”, or null.</summary>

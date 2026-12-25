@@ -1,0 +1,10 @@
+# tytuł: RL: napięcie cewki
+# oczekiwane G(s) = L*s/(L*s + R)
+# oczekiwane y(t) = 5*e^(-R*t/L)
+e 1 0
+R 1 2
+L 2 0
+e(t) = 5
+wyjście: uL
+iL(0) = 0
+policz: równanie, transmitancja, odpowiedź

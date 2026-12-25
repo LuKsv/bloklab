@@ -1050,6 +1050,46 @@ public static class Ui
     public const string ElectricalExample4Task = "e 1 0\r\nL 1 2\r\nR 2 0\r\ne(t) = 5\r\nwyjście: uR\r\niL(0) = 0\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
     // Zapis zadania 5.
     public const string ElectricalExample5Task = "e 1 0\r\nC 1 2\r\nR 2 3\r\nL 3 0\r\nwyjście: uR\r\npolicz: transmitancja, stan\r\n";
+    // Przykład dodatkowy 1: RL: napięcie cewki.
+    public const string ElectricalExample6 = "RL: napięcie cewki";
+    // Zapis przykładu dodatkowego 1.
+    public const string ElectricalExample6Task = "e 1 0\r\nR 1 2\r\nL 2 0\r\ne(t) = 5\r\nwyjście: uL\r\niL(0) = 0\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
+    // Przykład dodatkowy 2: RL: prąd w obwodzie.
+    public const string ElectricalExample7 = "RL: prąd w obwodzie";
+    // Zapis przykładu dodatkowego 2.
+    public const string ElectricalExample7Task = "e 1 0\r\nR 1 2\r\nL 2 0\r\nwyjście: i(L)\r\npolicz: równanie, transmitancja\r\n";
+    // Przykład dodatkowy 3: RLC szeregowy: napięcie kondensatora.
+    public const string ElectricalExample8 = "RLC szeregowy: napięcie kondensatora";
+    // Zapis przykładu dodatkowego 3.
+    public const string ElectricalExample8Task = "e 1 0\r\nR 1 2 3\r\nL 2 3 1\r\nC 3 0 1/2\r\ne(t) = 1\r\nwyjście: uC\r\nuC(0) = 0\r\niL(0) = 0\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
+    // Przykład dodatkowy 4: RLC szeregowy: napięcie cewki.
+    public const string ElectricalExample9 = "RLC szeregowy: napięcie cewki";
+    // Zapis przykładu dodatkowego 4.
+    public const string ElectricalExample9Task = "e 1 0\r\nR 1 2\r\nC 2 3\r\nL 3 0\r\nwyjście: uL\r\npolicz: równanie, transmitancja, stan\r\n";
+    // Przykład dodatkowy 5: RLC równoległy za rezystorem.
+    public const string ElectricalExample10 = "RLC równoległy za rezystorem";
+    // Zapis przykładu dodatkowego 5.
+    public const string ElectricalExample10Task = "e 1 0\r\nR 1 2\r\nL 2 0\r\nC 2 0\r\nwyjście: uC\r\npolicz: równanie, transmitancja, stan\r\n";
+    // Przykład dodatkowy 6: Źródło prądu i równoległe RC.
+    public const string ElectricalExample11 = "Źródło prądu i równoległe RC";
+    // Zapis przykładu dodatkowego 6.
+    public const string ElectricalExample11Task = "j 1 0\r\nR 1 0\r\nC 1 0\r\nwyjście: uC\r\npolicz: równanie, transmitancja\r\n";
+    // Przykład dodatkowy 7: Dzielnik rezystorów z kondensatorem.
+    public const string ElectricalExample12 = "Dzielnik rezystorów z kondensatorem";
+    // Zapis przykładu dodatkowego 7.
+    public const string ElectricalExample12Task = "e 1 0\r\nR1 1 2\r\nR2 2 0\r\nC 2 0\r\nwyjście: uC\r\npolicz: równanie, transmitancja\r\n";
+    // Przykład dodatkowy 8: Drabinka RC dwóch ogniw.
+    public const string ElectricalExample13 = "Drabinka RC dwóch ogniw";
+    // Zapis przykładu dodatkowego 8.
+    public const string ElectricalExample13Task = "e 1 0\r\nR1 1 2\r\nC1 2 0\r\nR2 2 3\r\nC2 3 0\r\nwyjście: uC2\r\npolicz: równanie, transmitancja, stan\r\n";
+    // Przykład dodatkowy 9: Mostek RC: napięcie przekątnej.
+    public const string ElectricalExample14 = "Mostek RC: napięcie przekątnej";
+    // Zapis przykładu dodatkowego 9.
+    public const string ElectricalExample14Task = "e 1 0\r\nR1 1 2\r\nR2 1 3\r\nC1 2 0\r\nC2 3 0\r\nwyjście: u(2,3)\r\npolicz: transmitancja\r\n";
+    // Przykład dodatkowy 10: RC z liczbami: skok jednostkowy.
+    public const string ElectricalExample15 = "RC z liczbami: skok jednostkowy";
+    // Zapis przykładu dodatkowego 10.
+    public const string ElectricalExample15Task = "e 1 0\r\nR 1 2 2\r\nC 2 0 1/2\r\ne(t) = 1\r\nwyjście: uC\r\nuC(0) = 0\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
     // Pasek elementów obwodu.
     public const string ElectricalToolbar = "Elementy obwodu";
     // Narzędzie zaznaczania.

@@ -1,0 +1,7 @@
+# tytuł: RL: prąd w obwodzie
+# oczekiwane G(s) = 1/(L*s + R)
+e 1 0
+R 1 2
+L 2 0
+wyjście: i(L)
+policz: równanie, transmitancja

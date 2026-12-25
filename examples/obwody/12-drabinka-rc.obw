@@ -1,0 +1,9 @@
+# tytuł: Drabinka RC dwóch ogniw
+# oczekiwane G(s) = 1/(R1*C1*R2*C2*s^2 + (R1*C1 + R2*C2 + R1*C2)*s + 1)
+e 1 0
+R1 1 2
+C1 2 0
+R2 2 3
+C2 3 0
+wyjście: uC2
+policz: równanie, transmitancja, stan

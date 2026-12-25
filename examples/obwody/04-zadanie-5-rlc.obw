@@ -1,0 +1,8 @@
+# tytuł: Zadanie 5: RLC, transmitancja i równania stanu
+# oczekiwane G(s) = R*C*s/(L*C*s^2 + R*C*s + 1)
+e 1 0
+C 1 2
+R 2 3
+L 3 0
+wyjście: uR
+policz: transmitancja, stan

@@ -1,0 +1,10 @@
+# tytuł: RC z liczbami: skok jednostkowy
+# oczekiwane G(s) = 1/(s + 1)
+# oczekiwane y(t) = 1 - e^(-t)
+e 1 0
+R 1 2 2
+C 2 0 1/2
+e(t) = 1
+wyjście: uC
+uC(0) = 0
+policz: równanie, transmitancja, odpowiedź

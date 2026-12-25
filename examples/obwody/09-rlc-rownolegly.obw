@@ -1,0 +1,8 @@
+# tytuł: RLC równoległy za rezystorem
+# oczekiwane G(s) = L*s/(R*L*C*s^2 + L*s + R)
+e 1 0
+R 1 2
+L 2 0
+C 2 0
+wyjście: uC
+policz: równanie, transmitancja, stan

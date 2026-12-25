@@ -1,0 +1,7 @@
+# tytuł: Źródło prądu i równoległe RC
+# oczekiwane G(s) = R/(R*C*s + 1)
+j 1 0
+R 1 0
+C 1 0
+wyjście: uC
+policz: równanie, transmitancja

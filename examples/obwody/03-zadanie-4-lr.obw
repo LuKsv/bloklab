@@ -1,0 +1,11 @@
+# tytuł: Zadanie 4: LR, napięcia rezystora i cewki
+# oczekiwane G(s) = R/(L*s + R)
+# oczekiwane y(t) = 5*(1 - e^(-R*t/L))
+# oczekiwane u_L(t) = 5*e^(-R*t/L)
+e 1 0
+L 1 2
+R 2 0
+e(t) = 5
+wyjście: uR
+iL(0) = 0
+policz: równanie, transmitancja, odpowiedź
