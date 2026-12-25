@@ -1,7 +1,9 @@
+// Kolekcje niezmienne; potem przestrzenie nazw wzorów i rozwiązań.
 using System.Collections.Immutable;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Solutions;
 
+// Przestrzeń nazw przekształceń schematu.
 namespace BlokLab.Engine.Diagrams.Reduction;
 
 /// <summary>One step of a reduction: which rule, on which elements, the states before and after, formulas and description.</summary>
@@ -13,6 +15,7 @@ namespace BlokLab.Engine.Diagrams.Reduction;
 /// <param name="Formulas">General formula, substitution and simplified result, in this order.</param>
 /// <param name="Description">Explanation of the step.</param>
 /// <param name="Highlights">Elements added, removed or changed (added and changed ids refer to <paramref name="After"/>).</param>
+// Krok przekształcenia: reguła, tytuł, elementy, stan przed i po, wzory, opis, wyróżnienia.
 public sealed record ReductionStep(
     string RuleId,
     string Title,
