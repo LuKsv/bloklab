@@ -23,7 +23,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: `CircuitEquation`: tok z zajęć dla obwodów jednooczkowych (prawo napięciowe Kirchhoffa, prąd wspólny, równania elementów, eliminacja prądu → równanie w napięciu wyjściowym), dla pozostałych z transmitancji (M(s)Y(s) = L(s)E(s) → M(d/dt)y = L(d/dt)e, przy zerowych warunkach); postać z jedynką przy y (RC·u_C′ + u_C = e) i opis stałej czasowej T; wynik jako `LinearOde` gotowy dla `OdeSolver`.
   Gotowe, gdy: testy zadań 2–5 (równanie jak w docs/STYL.md §5), zgodność równania z transmitancją dla 10 obwodów.
 
-- [ ] **ELE-006** Odpowiedź obwodu na zadane wymuszenie — M16 — po: ELE-005
+- [x] **ELE-006** Odpowiedź obwodu na zadane wymuszenie — M16 — po: ELE-005
   Zrób: `CircuitResponse`: wymuszenie e(t) z zapisu (`TimeExpr`, z parametrami u0, R, C), warunki początkowe (zerowe albo z zadania) → istniejący `OdeSolver` (tok „rozpiszemy każdy element po kolei”, residua, wynik w ramce w postaci zwiniętej); napięcia na pozostałych elementach z praw Kirchhoffa (u_L = e − u_R) z krokiem i sprawdzeniem; uwaga przy parametrach (np. a = 1/(RC)).
   Gotowe, gdy: testy zadań 2, 3, 4 (u_C, u_R, u_R i u_L jak w docs/STYL.md §5), sprawdzenie podstawieniem do równania i symulacją dla wartości liczbowych.
 

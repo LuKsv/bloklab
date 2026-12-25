@@ -301,9 +301,12 @@ public sealed class CircuitEquation
     // Znak elementu w oczku.
     private static int Sign(IReadOnlyList<(PassivePart Part, int Sign)> parts, PassivePart part) => parts.First(item => item.Part.Name == part.Name).Sign;
 
+    /// <summary>The passive parts of a single loop with one voltage source, from its plus terminal, with +1 when the loop enters the part at its plus terminal; null for other circuits.</summary>
     // Elementy jednego oczka ze znakiem (+1, gdy obieg zgodny z prądem idzie od plusa do minusa); null, gdy obwód nie jest jednym oczkiem ze źródłem napięcia.
-    private static List<(PassivePart Part, int Sign)>? LoopOf(Circuit circuit)
+    public static IReadOnlyList<(PassivePart Part, int Sign)>? LoopOf(Circuit circuit)
     {
+        // Obwód musi być podany.
+        ArgumentNullException.ThrowIfNull(circuit);
         // Wejście musi być źródłem napięcia i jedynym źródłem.
         if (circuit.InputSource is not VoltageSourcePart source || circuit.Sources.Length != 1)
         {
