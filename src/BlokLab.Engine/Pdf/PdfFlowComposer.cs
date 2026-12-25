@@ -279,9 +279,16 @@ public sealed class PdfFlowComposer
         PdfBlock.Formula formula => FormulaBox(formula).Height + (2 * Gap),
         // Rysunek.
         PdfBlock.Picture picture => PictureHeight(picture) + Gap,
+        // Rysunek wektorowy.
+        PdfBlock.Drawing drawing => (drawing.Height * DrawingScale(drawing)) + Gap,
         // Nieznany element to błąd programu.
         _ => throw new InvalidOperationException($"Nieznany element {block.GetType().Name}."),
     };
+
+    // Skala rysunku wektorowego: mieści się w kolumnie i w największej wysokości rysunku.
+    private static double DrawingScale(PdfBlock.Drawing drawing) =>
+        // Najmniejsza z trzech granic.
+        drawing.Width <= 0 || drawing.Height <= 0 ? 0 : Math.Min(0.8, Math.Min(ContentWidth / drawing.Width, MaxPictureHeight / drawing.Height));
 
     // Rysuje jeden element.
     private void Draw(PdfPage page, PdfBlock block, double y, double height)
@@ -364,6 +371,20 @@ public sealed class PdfFlowComposer
                 _painter.Draw(page, picture.Diagram, Margin, y, ContentWidth, PictureBoxHeight(picture), picture.Highlighted);
                 // Koniec przypadku.
                 break;
+            // Rysunek wektorowy: na środku kolumny, w skali.
+            case PdfBlock.Drawing drawing:
+                {
+                    // Skala.
+                    double scale = DrawingScale(drawing);
+                    // Rysowanie od lewego górnego rogu.
+                    page.Save();
+                    // Rysunek.
+                    drawing.Paint(page, _regular, Margin + Math.Max(0, (ContentWidth - (drawing.Width * scale)) / 2), y, scale);
+                    // Przywrócenie stanu.
+                    page.Restore();
+                    // Koniec przypadku.
+                    break;
+                }
         }
     }
 

@@ -14,7 +14,11 @@ public static class SolutionPdfBlocks
 {
     /// <summary>The blocks of the whole solution, in order.</summary>
     // Elementy PDF jednego rozwiązania.
-    public static IReadOnlyList<PdfBlock> Of(Solution solution)
+    public static IReadOnlyList<PdfBlock> Of(Solution solution) => Of(solution, null);
+
+    /// <summary>The blocks of a solution with the pictures of the steps made by <paramref name="picture"/> (null: none).</summary>
+    // Bloki rozwiązania z rysunkami kroków.
+    public static IReadOnlyList<PdfBlock> Of(Solution solution, Func<object, PdfBlock?>? picture)
     {
         // Rozwiązanie musi być podane.
         ArgumentNullException.ThrowIfNull(solution);
@@ -38,6 +42,13 @@ public static class SolutionPdfBlocks
             {
                 // Akapit.
                 blocks.Add(new PdfBlock.Prose(step.Body));
+            }
+
+            // Rysunek kroku, gdy umiemy go narysować.
+            if (step.Snapshot is { } snapshot && picture?.Invoke(snapshot) is { } drawing)
+            {
+                // Rysunek.
+                blocks.Add(drawing);
             }
 
             // Wzory kroku.

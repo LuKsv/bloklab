@@ -34,4 +34,11 @@ public abstract record PdfBlock
     /// <summary>A diagram; the elements and wires with the given ids are drawn in red.</summary>
     // Rysunek schematu z zaznaczonymi elementami.
     public sealed record Picture(Diagram Diagram, IReadOnlySet<string> Highlighted) : PdfBlock;
+
+    /// <summary>
+    /// A vector drawing of another kind (a circuit, ELE-020): its size in units and a painter that gets the page, the regular
+    /// font, the left and top corner and the scale (points per unit).
+    /// </summary>
+    // Rysunek wektorowy innego rodzaju: rozmiar i funkcja rysująca.
+    public sealed record Drawing(double Width, double Height, Action<PdfPage, PdfFont, double, double, double> Paint) : PdfBlock;
 }

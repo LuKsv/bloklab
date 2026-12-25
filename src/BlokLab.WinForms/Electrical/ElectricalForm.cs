@@ -272,6 +272,53 @@ public partial class ElectricalForm : SectionShell
         }
     }
 
+    /// <summary>Writes the PDF of the last solution to the file; false (with a message in the status bar) when it can't.</summary>
+    // Zapisuje PDF ostatniego rozwiązania.
+    public bool SaveSolutionPdf(string path)
+    {
+        // Ścieżka musi być podana.
+        ArgumentNullException.ThrowIfNull(path);
+        // Bez rozwiązania albo bez poprawnego zapisu nic.
+        if (LastResult is not { Succeeded: true } result || CircuitScript.Parse(TaskText(), out _) is not { } task)
+        {
+            // Komunikat.
+            statusLabel.Text = Ui.ElectricalPdfNothing;
+            // Nie zapisano.
+            return false;
+        }
+
+        // Plik PDF.
+        byte[]? bytes = Printing.CircuitPdfExporter.Render(task, result.Solutions, Ui.ElectricalPdfTitle);
+        // Zapis może się nie udać.
+        try
+        {
+            // Brak czcionek.
+            if (bytes is null)
+            {
+                // Komunikat.
+                statusLabel.Text = Ui.PdfFailed;
+                // Nie zapisano.
+                return false;
+            }
+
+            // Zapis.
+            File.WriteAllBytes(path, bytes);
+        }
+        // Plik zajęty albo brak prawa zapisu.
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Komunikat.
+            statusLabel.Text = Ui.PdfFailed;
+            // Nie zapisano.
+            return false;
+        }
+
+        // Komunikat.
+        statusLabel.Text = Ui.PdfSaved;
+        // Zapisano.
+        return true;
+    }
+
     /// <summary>Loads an example of the menu.</summary>
     // Wczytuje przykład.
     public void LoadExample(string task)
@@ -684,6 +731,28 @@ public partial class ElectricalForm : SectionShell
 
     // Menu elementu: usunięcie.
     private void partDeleteMenuItem_Click(object? sender, EventArgs e) => _editor.DeleteSelection();
+
+    // Menu „Zapisz rozwiązanie jako PDF…”.
+    private void savePdfMenuItem_Click(object? sender, EventArgs e)
+    {
+        // Bez rozwiązania: komunikat.
+        if (LastResult is not { Succeeded: true })
+        {
+            // Komunikat.
+            statusLabel.Text = Ui.ElectricalPdfNothing;
+            // Koniec.
+            return;
+        }
+
+        // Okno zapisu.
+        using SaveFileDialog dialog = new() { Title = Ui.PdfTitle, Filter = Ui.PdfFilter, DefaultExt = "pdf", AddExtension = true, OverwritePrompt = true };
+        // Wybrany plik.
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            // Zapis.
+            _ = SaveSolutionPdf(dialog.FileName);
+        }
+    }
 
     // Menu „Zakończ”.
     private void exitMenuItem_Click(object? sender, EventArgs e) => Close();

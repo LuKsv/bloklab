@@ -14,6 +14,8 @@ namespace BlokLab.WinForms.Electrical
             fileMenu = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Zmień dział…”.
             changeSectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „Zapisz rozwiązanie jako PDF…”.
+            savePdfMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Zakończ”.
             exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Menu „Edycja”.
@@ -123,7 +125,7 @@ namespace BlokLab.WinForms.Electrical
             //
             // fileMenu: menu „Plik”
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { changeSectionMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { changeSectionMenuItem, savePdfMenuItem, exitMenuItem });
             // Nazwa.
             fileMenu.Name = "fileMenu";
             // Napis.
@@ -194,6 +196,16 @@ namespace BlokLab.WinForms.Electrical
             deleteMenuItem.Text = Ui.ElectricalDelete;
             // Zdarzenie.
             deleteMenuItem.Click += deleteMenuItem_Click;
+            //
+            // savePdfMenuItem: zapis rozwiązania do PDF
+            //
+            savePdfMenuItem.Name = "savePdfMenuItem";
+            // Skrót.
+            savePdfMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.P;
+            // Napis.
+            savePdfMenuItem.Text = Ui.MenuSavePdf;
+            // Zdarzenie.
+            savePdfMenuItem.Click += savePdfMenuItem_Click;
             //
             // examplesMenu: menu „Przykłady”
             //
@@ -692,6 +704,8 @@ namespace BlokLab.WinForms.Electrical
         private System.Windows.Forms.ToolStripMenuItem changeSectionMenuItem;
         // „Zakończ”.
         private System.Windows.Forms.ToolStripMenuItem exitMenuItem;
+        // „Zapisz rozwiązanie jako PDF…”.
+        private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
         // Menu „Edycja”.
         private System.Windows.Forms.ToolStripMenuItem editMenu;
         // „cofnij”.

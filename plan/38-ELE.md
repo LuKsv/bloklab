@@ -67,7 +67,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: pod rozwiązaniem z odpowiedzią pola wartości parametrów (R, L, C, u0…), wykres odpowiedzi y(t) policzony z wyniku dokładnego po podstawieniu (istniejące wykresy), odświeżany po zmianie wartości; błędna wartość daje polski komunikat.
   Gotowe, gdy: testy (wykres zadania 2 dla R = 1, C = 1, u0 = 1 zgadza się z u0(1 − e^(−t)) − … w kilku punktach, zmiana pola odświeża wykres, zła wartość daje komunikat).
 
-- [ ] **ELE-020** PDF rozwiązania obwodu z rysunkiem — M16 — po: ELE-018
+- [x] **ELE-020** PDF rozwiązania obwodu z rysunkiem — M16 — po: ELE-018
   Zrób: menu „Plik → Zapisz rozwiązanie jako PDF…” w dziale obwodów: istniejący eksport PDF z rysunkiem obwodu na początku i rysunkami kroków, wzorami i macierzami.
   Gotowe, gdy: testy (PDF zadania 2 powstaje, ma obrazy i tekst kroków).
 

@@ -1130,4 +1130,8 @@ public static class Ui
     public const string ElectricalPlotFieldFormat = "Wartość {0}";
     // Wykres odpowiedzi obwodu: nazwa opisu błędu.
     public const string ElectricalPlotErrorName = "Błąd wartości parametru";
+    // PDF obwodu: tytuł dokumentu.
+    public const string ElectricalPdfTitle = "Obwód elektryczny: rozwiązanie";
+    // PDF obwodu: brak rozwiązania.
+    public const string ElectricalPdfNothing = "Najpierw rozwiąż zadanie (Ctrl+Enter), potem zapisz PDF.";
 }
