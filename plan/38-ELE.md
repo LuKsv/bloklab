@@ -27,7 +27,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: `CircuitResponse`: wymuszenie e(t) z zapisu (`TimeExpr`, z parametrami u0, R, C), warunki początkowe (zerowe albo z zadania) → istniejący `OdeSolver` (tok „rozpiszemy każdy element po kolei”, residua, wynik w ramce w postaci zwiniętej); napięcia na pozostałych elementach z praw Kirchhoffa (u_L = e − u_R) z krokiem i sprawdzeniem; uwaga przy parametrach (np. a = 1/(RC)).
   Gotowe, gdy: testy zadań 2, 3, 4 (u_C, u_R, u_R i u_L jak w docs/STYL.md §5), sprawdzenie podstawieniem do równania i symulacją dla wartości liczbowych.
 
-- [ ] **ELE-007** Równania stanu i równanie wyjścia obwodu — M16 — po: ELE-004
+- [x] **ELE-007** Równania stanu i równanie wyjścia obwodu — M16 — po: ELE-004
   Zrób: `CircuitStateSpace`: zmienne stanu x₁…xₙ to napięcia kondensatorów i prądy cewek (kolejność: C, potem L, jak w zadaniu 5), równania z praw Kirchhoffa krok po kroku (C·du_C/dt = i_C, L·di_L/dt = u_L), postać macierzowa ẋ = Ax + Bu, y = Cx + Du; komunikat dla obwodów z pętlą kondensatorów i źródła albo przekrojem cewek (stany zależne); sprawdzenie: C(sI − A)⁻¹B + D = G(s) z ELE-004 (istniejący `StateSpaceExplainer`).
   Gotowe, gdy: test zadania 5 (A = [0 1/C; −1/L −R/L], B = [0; 1/L], C = [0 R], D = 0) i zgodność z transmitancją dla 8 obwodów.
 
