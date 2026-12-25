@@ -19,7 +19,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: `CircuitTransfer`: obwód operatorowy (każdy element zastąpiony impedancją), dla obwodów szeregowo-równoległych dzielnik napięcia/prądu z nazwanymi impedancjami (jak na zajęciach: G(s) = Z_wy/(Z₁ + Z_wy)), dla pozostałych metoda potencjałów węzłowych z Cramerem; wynik G(s) = U_wy(s)/E(s) w postaci z dodatnim współczynnikiem przy najwyższej potędze (RCs/(LCs² + RCs + 1)); kroki z rysunkiem obwodu operatorowego (`Snapshot`); sprawdzenie drugą metodą (węzły ↔ dzielnik).
   Gotowe, gdy: testy zadań 2–5 (G(s) jak w docs/STYL.md §5) i 8 obwodów drabinkowych z wynikiem z obu metod.
 
-- [ ] **ELE-005** Równanie różniczkowe wejścia-wyjścia — M16 — po: ELE-004
+- [x] **ELE-005** Równanie różniczkowe wejścia-wyjścia — M16 — po: ELE-004
   Zrób: `CircuitEquation`: tok z zajęć dla obwodów jednooczkowych (prawo napięciowe Kirchhoffa, prąd wspólny, równania elementów, eliminacja prądu → równanie w napięciu wyjściowym), dla pozostałych z transmitancji (M(s)Y(s) = L(s)E(s) → M(d/dt)y = L(d/dt)e, przy zerowych warunkach); postać z jedynką przy y (RC·u_C′ + u_C = e) i opis stałej czasowej T; wynik jako `LinearOde` gotowy dla `OdeSolver`.
   Gotowe, gdy: testy zadań 2–5 (równanie jak w docs/STYL.md §5), zgodność równania z transmitancją dla 10 obwodów.
 

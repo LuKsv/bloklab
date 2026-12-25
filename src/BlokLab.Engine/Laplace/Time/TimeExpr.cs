@@ -90,6 +90,21 @@ public sealed class TimeExpr : IEquatable<TimeExpr>
         return Of(terms.Select(TimeWave.From));
     }
 
+    /// <summary>The terms in the form of the equations (sinh and cosh as exponentials); null when the function has impulses or delays.</summary>
+    // Wyrazy w postaci równań (null, gdy są impulsy albo opóźnienia).
+    public ImmutableArray<ParamTimeTerm>? ToTerms()
+    {
+        // Same fale bez opóźnienia.
+        if (Terms.Any(term => term is not TimeWave { Delay.IsZero: true }))
+        {
+            // Nie da się.
+            return null;
+        }
+
+        // Każda fala (hiperboliczne przez wykładnicze, zwykłe bez sinusa) w postaci równań.
+        return [.. Terms.Cast<TimeWave>().SelectMany(Exponentials).Select(wave => wave.Shape == WaveShape.Plain ? new ParamTimeTerm(wave.Coefficient, wave.Power, wave.Rate) : ToTableTerm(wave))];
+    }
+
     /// <summary>The sum.</summary>
     // Suma.
     public static TimeExpr operator +(TimeExpr left, TimeExpr right)
