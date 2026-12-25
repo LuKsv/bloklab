@@ -1,6 +1,8 @@
+// Kolekcje niezmienne; potem przestrzeń nazw algebry.
 using System.Collections.Immutable;
 using BlokLab.Algebra;
 
+// Przestrzeń nazw grafu przepływu sygnałów (wzór Masona).
 namespace BlokLab.Engine.Diagrams.SignalFlow;
 
 /// <summary>Exact symbolic results and intermediate terms from Mason's formula.</summary>
@@ -13,6 +15,7 @@ namespace BlokLab.Engine.Diagrams.SignalFlow;
 /// <param name="DeltaK">One path cofactor Δk for each entry in <paramref name="Paths"/>.</param>
 /// <param name="Result">Reduced transfer, zero when no path exists, or <see langword="null"/> for a singular system.</param>
 /// <param name="Message">Explanation for a missing path or singular system; otherwise <see langword="null"/>.</param>
+// Wynik wzoru Masona: ścieżki, pętle, pętle nie stykające się, Δ, Δk, transmitancja, komunikat.
 public sealed record MasonResult(
     string InputName,
     string OutputName,
@@ -25,14 +28,18 @@ public sealed record MasonResult(
     string? Message)
 {
     /// <summary>The graph and diagram references used to produce this result.</summary>
+    // Graf.
     public SignalFlowGraph? Graph { get; init; }
 
     /// <summary>True when the graph determinant is identically zero.</summary>
+    // Czy układ osobliwy.
     public bool IsSingular => Result is null;
 
     /// <summary>Transfer after substituting assigned block and parameter values; unassigned symbols remain.</summary>
+    // Wynik po podstawieniu wartości bloków.
     public RationalFunction? ValueSubstitutedResult { get; init; }
 
     /// <summary>Whether the symbolic result exists but Δ becomes zero after substituting the block values.</summary>
+    // Czy osobliwy po podstawieniu.
     public bool IsSingularAfterSubstitution { get; init; }
 }

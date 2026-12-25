@@ -92,7 +92,7 @@ Każdy krok: `dotnet run tools/comments.cs -- check <ścieżki kroku>` bez brak�
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Engine/Diagrams/Script/, Generator/, Checking/. Około 1160 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Engine mówi „takie same”; build i testy zielone.
 
-- [ ] **KOM-023** Komentarze: Engine: graf sygnałów (Mason) i metoda równań — M15 — po: KOM-001
+- [x] **KOM-023** Komentarze: Engine: graf sygnałów (Mason) i metoda równań — M15 — po: KOM-001
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Engine/Diagrams/SignalFlow/, src/BlokLab.Engine/Diagrams/Equations/. Około 1190 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Engine mówi „takie same”; build i testy zielone.
 
