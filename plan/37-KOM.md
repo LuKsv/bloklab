@@ -112,7 +112,7 @@ Każdy krok: `dotnet run tools/comments.cs -- check <ścieżki kroku>` bez brak�
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Engine/Laplace/Time/. Około 1040 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Engine mówi „takie same”; build i testy zielone.
 
-- [ ] **KOM-028** Komentarze: Engine: transformata odwrotna i residua — M15 — po: KOM-001
+- [x] **KOM-028** Komentarze: Engine: transformata odwrotna i residua — M15 — po: KOM-001
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Engine/Laplace/*.cs (bez podfolderów), Laplace/Inverse/, Laplace/Residues/. Około 1080 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Engine mówi „takie same”; build i testy zielone.
 

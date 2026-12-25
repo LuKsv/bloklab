@@ -1,9 +1,11 @@
+// Kolekcje niezmienne; potem przestrzenie nazw projektu.
 using System.Collections.Immutable;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Numeric;
 using BlokLab.Engine.Laplace.Time;
 using BlokLab.Engine.Solutions;
 
+// Przestrzeń nazw transformaty odwrotnej.
 namespace BlokLab.Engine.Laplace.Inverse;
 
 /// <summary>
@@ -18,6 +20,7 @@ namespace BlokLab.Engine.Laplace.Inverse;
 /// <param name="Numerator">N(s), monic (zero when the fraction part is zero).</param>
 /// <param name="Denominator">D(s), monic, factored.</param>
 /// <param name="Steps">The steps of the preparation, numbered from 1.</param>
+// Funkcja przygotowana do odwrócenia: części, stała, rozkład mianownika, kroki.
 public sealed record PreparedInverse(
     RationalFunction Original,
     UnivariatePolynomial CommonFactor,
