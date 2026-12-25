@@ -96,7 +96,7 @@ Każdy krok: `dotnet run tools/comments.cs -- check <ścieżki kroku>` bez brak�
   Zrób: komentarze po polsku (D29) w: src/BlokLab.Engine/Diagrams/SignalFlow/, src/BlokLab.Engine/Diagrams/Equations/. Około 1190 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Engine mówi „takie same”; build i testy zielone.
 
-- [ ] **KOM-024** Komentarze: Engine: równania różniczkowe Laplace’a, część 1 — M15 — po: KOM-001
+- [x] **KOM-024** Komentarze: Engine: równania różniczkowe Laplace’a, część 1 — M15 — po: KOM-001
   Zrób: komentarze po polsku (D29) w: pierwsza połowa plików src/BlokLab.Engine/Laplace/Equations/ w kolejności nazw. Około 1150 linii kodu.
   Gotowe, gdy: `comments.cs check` dla tych ścieżek nie ma braków; `comments.cs same` dla BlokLab.Engine mówi „takie same”; build i testy zielone.
 

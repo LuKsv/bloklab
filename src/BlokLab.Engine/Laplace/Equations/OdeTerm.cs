@@ -1,5 +1,7 @@
+// Przestrzeń nazw algebry.
 using BlokLab.Algebra;
 
+// Przestrzeń nazw równań różniczkowych.
 namespace BlokLab.Engine.Laplace.Equations;
 
 /// <summary>
@@ -10,23 +12,30 @@ namespace BlokLab.Engine.Laplace.Equations;
 /// <param name="Coefficient">The factor in front (never zero).</param>
 /// <param name="Order">The order of the derivative of the unknown (0 for the unknown itself); 0 for a known function.</param>
 /// <param name="Known">The known function of time with the coefficient 1, or null for the unknown.</param>
+// Wyraz równania: współczynnik razy pochodna niewiadomej albo znany sygnał.
 public sealed record OdeTerm(RationalFunction Coefficient, int Order, ParamTimeTerm? Known)
 {
     /// <summary>True for a derivative of the unknown (or the unknown itself).</summary>
+    // Czy to pochodna niewiadomej.
     public bool IsUnknown => Known is null;
 
     /// <summary>τ of a delayed step <c>1(t − τ)</c> or of an impulse <c>δ(t − τ)</c>; null for an ordinary term.</summary>
+    // Opóźnienie (dla skoku lub impulsu przesuniętego).
     public BigRational? Delay { get; init; }
 
     /// <summary>True for an impulse <c>δ(t − τ)</c> (<see cref="Delay"/> holds τ, possibly 0).</summary>
+    // Czy impuls.
     public bool Impulse { get; init; }
 
     /// <summary>True for a delayed step or an impulse: solved by the shift theorem, not by the table of the forcing.</summary>
+    // Czy przesunięty.
     public bool IsShifted => Delay is not null;
 
     /// <summary>The known function with its coefficient; null for the unknown.</summary>
+    // Znany sygnał razy współczynnik.
     public ParamTimeTerm? KnownWithCoefficient => Known?.WithCoefficient(Coefficient * Known.Coefficient);
 
     /// <summary>The same term with the opposite sign.</summary>
+    // Wyraz z przeciwnym znakiem.
     public OdeTerm Negated() => this with { Coefficient = -Coefficient };
 }

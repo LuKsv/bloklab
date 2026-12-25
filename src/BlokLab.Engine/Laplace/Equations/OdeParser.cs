@@ -1,3 +1,4 @@
+// Kolekcje niezmienne, atrybuty null, BigInteger; potem przestrzenie nazw projektu.
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -6,6 +7,7 @@ using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
 using BlokLab.Engine.Laplace.Notation;
 
+// Przestrzeń nazw równań różniczkowych.
 namespace BlokLab.Engine.Laplace.Equations;
 
 /// <summary>
@@ -20,95 +22,142 @@ namespace BlokLab.Engine.Laplace.Equations;
 /// Multiplication without a sign has the same precedence as <c>*</c> and <c>/</c> and goes from the left, so
 /// <c>1/2(z' + z)</c> is <c>½(z′ + z)</c>, as on paper.
 /// </remarks>
+// Odczyt zadania z równaniem różniczkowym i warunkami początkowymi; klasa statyczna.
 public static class OdeParser
 {
+    // Największy wykładnik potęgi.
     private const int MaxExponent = 20;
 
     /// <summary>The highest order of an equation the program solves (docs/DSL.md §10).</summary>
+    // Największy rząd równania.
     public const int MaxOrder = 8;
 
+    // Stała −1.
     private static readonly RationalFunction MinusOne = ParamValue.Of(new BigRational(-1));
 
     /// <summary>Parses an equation with optional conditions; on failure returns the first error (Polish message with a hint).</summary>
+    // Czyta tekst zadania; przy błędzie zwraca opis z pozycją.
     public static bool TryParse(string text, [NotNullWhen(true)] out OdeTask? task, [NotNullWhen(false)] out ParseError? error)
     {
+        // Tekst nie może być null.
         ArgumentNullException.ThrowIfNull(text);
+        // Na razie brak zadania.
         task = null;
+        // Dzielimy tekst na tokeny; błąd…
         if (!TaskTokenizer.TryTokenize(text, out IReadOnlyList<TaskToken>? tokens, out error))
         {
+            // …porażka.
             return false;
         }
 
+        // Części rozdzielone przecinkami.
         List<List<TaskToken>> segments = Split(tokens);
+        // Pusto…
         if (segments.Count == 0)
         {
+            // …podpowiedź…
             error = new ParseError(0, "Wpisz równanie, np. x'' + 4x' + 13x = 0.");
+            // …porażka.
             return false;
         }
 
+        // Próbujemy czytać…
         try
         {
+            // …pierwsza część, która nie jest warunkiem, to równanie…
             int equationIndex = segments.FindIndex(s => !LooksLikeCondition(s));
+            // …brak…
             if (equationIndex < 0)
             {
+                // …błąd.
                 throw new SyntaxException(segments[0][0].Position, "Brakuje równania: wpisane są same warunki początkowe. Wpisz np. x' + 2x = 0.");
             }
 
+            // Stan z niewiadomą.
             var state = new State { Unknown = FindUnknown(segments[equationIndex]) };
+            // Czytamy równanie.
             LinearOde equation = new Parser(segments[equationIndex], state, text.Length).ParseEquation();
+            // Warunki.
             var conditions = ImmutableSortedDictionary.CreateBuilder<int, RationalFunction>();
+            // Dla każdej części…
             for (int i = 0; i < segments.Count; i++)
             {
+                // …poza równaniem…
                 if (i != equationIndex)
                 {
+                    // …czytamy warunek…
                     (int order, RationalFunction value, int position) = new Parser(segments[i], state, text.Length).ParseCondition();
+                    // …rząd za wysoki…
                     if (order >= equation.Order)
                     {
+                        // …błąd…
                         throw new SyntaxException(position, $"Równanie jest rzędu {equation.Order}, więc potrzebne są warunki do pochodnej rzędu {equation.Order - 1}. Usuń ten warunek.");
                     }
 
+                    // …powtórzony…
                     if (!conditions.TryAdd(order, value))
                     {
+                        // …błąd.
                         throw new SyntaxException(position, "Ten warunek początkowy jest wpisany dwa razy. Zostaw jeden.");
                     }
                 }
             }
 
+            // Zadanie.
             task = new OdeTask(equation, conditions.ToImmutable()) { Typed = TypedEquation.Show(segments[equationIndex]) };
+            // Bez błędu.
             error = null;
+            // Sukces.
             return true;
         }
+        // Błąd składni…
         catch (SyntaxException e)
         {
+            // …opis…
             error = e.Error;
+            // …porażka.
             return false;
         }
     }
 
     /// <summary>Parses a value typed into a field of an initial condition: <c>2</c>, <c>-1/2</c>, <c>0,5</c>, <c>⅔</c>, <c>A</c>, <c>U/R</c>; empty means 0.</summary>
+    // Czyta samą wartość (stałą).
     public static bool TryParseValue(string text, out RationalFunction value, [NotNullWhen(false)] out ParseError? error)
     {
+        // Tekst nie może być null.
         ArgumentNullException.ThrowIfNull(text);
+        // Domyślnie 0.
         value = RationalFunction.Zero;
+        // Tokeny; błąd…
         if (!TaskTokenizer.TryTokenize(text, out IReadOnlyList<TaskToken>? tokens, out error))
         {
+            // …porażka.
             return false;
         }
 
+        // Pusto…
         if (tokens.Count == 0)
         {
+            // …zero.
             return true;
         }
 
+        // Próbujemy…
         try
         {
+            // …parser…
             var parser = new Parser([.. tokens], new State(), text.Length);
+            // …wartość…
             value = parser.ParseConstantToEnd();
+            // …sukces.
             return true;
         }
+        // Błąd składni…
         catch (SyntaxException e)
         {
+            // …opis…
             error = e.Error;
+            // …porażka.
             return false;
         }
     }
@@ -116,496 +165,740 @@ public static class OdeParser
     // Splits at commas, semicolons and line breaks outside parentheses.
     private static List<List<TaskToken>> Split(IReadOnlyList<TaskToken> tokens)
     {
+        // Części.
         var segments = new List<List<TaskToken>>();
+        // Bieżąca część.
         var current = new List<TaskToken>();
+        // Głębokość nawiasów.
         int depth = 0;
+        // Dla każdego tokenu…
         foreach (TaskToken token in tokens)
         {
+            // …nawias otwierający…
             if (token.Kind is TaskTokenKind.LeftParenthesis or TaskTokenKind.LeftBracket)
             {
+                // …głębiej…
                 depth++;
             }
+            // …zamykający…
             else if (token.Kind is TaskTokenKind.RightParenthesis or TaskTokenKind.RightBracket)
             {
+                // …płycej.
                 depth = Math.Max(0, depth - 1);
             }
 
+            // …separator poza nawiasem…
             if (depth == 0 && token.Kind is TaskTokenKind.Comma or TaskTokenKind.Semicolon or TaskTokenKind.NewLine)
             {
+                // …część niepusta…
                 if (current.Count > 0)
                 {
+                    // …zapisujemy…
                     segments.Add(current);
                 }
 
+                // …nowa część.
                 current = [];
             }
+            // …inny token…
             else
             {
+                // …do części.
                 current.Add(token);
             }
         }
 
+        // Ostatnia część…
         if (current.Count > 0)
         {
+            // …zapisujemy.
             segments.Add(current);
         }
 
+        // Wynik.
         return segments;
     }
 
     // The unknown: the one name written as a function (x', x(t), dx/dt); null when there is none.
     private static string? FindUnknown(List<TaskToken> tokens)
     {
+        // Na razie brak.
         string? unknown = null;
+        // Dla każdego tokenu…
         for (int i = 0; i < tokens.Count; i++)
         {
+            // …token…
             TaskToken token = tokens[i];
+            // …czy oznaczony jako funkcja…
             bool marked = token switch
             {
+                // …dx/dt…
                 { Kind: TaskTokenKind.Derivative, Name.Length: > 0 } => true,
+                // …nazwa po d/dt…
                 { Kind: TaskTokenKind.Name } when i > 0 && (tokens[i - 1] is { Kind: TaskTokenKind.Derivative, Name.Length: 0 }
                     || (i > 1 && tokens[i - 1].Kind == TaskTokenKind.LeftParenthesis && tokens[i - 2] is { Kind: TaskTokenKind.Derivative, Name.Length: 0 })) => true,
+                // …nazwa z primem albo (t)…
                 { Kind: TaskTokenKind.Name } => (i + 1 < tokens.Count && tokens[i + 1].Kind == TaskTokenKind.Prime)
                     || (i + 3 < tokens.Count && tokens[i + 1].Kind == TaskTokenKind.LeftParenthesis && tokens[i + 2] is { Kind: TaskTokenKind.Variable, Name: "t" } && tokens[i + 3].Kind == TaskTokenKind.RightParenthesis),
+                // …inne nie.
                 _ => false,
             };
+            // …nieoznaczony…
             if (!marked)
             {
+                // …pomijamy.
                 continue;
             }
 
+            // …pierwszy…
             if (unknown is null)
             {
+                // …zapamiętujemy…
                 unknown = token.Name;
             }
+            // …inna nazwa…
             else if (unknown != token.Name)
             {
+                // …błąd: jedna niewiadoma.
                 throw new SyntaxException(token.Position, $"W równaniu może być jedna niewiadoma funkcja: jest „{unknown}”, a tu „{token.Name}”. Litery bez (t) i bez ′ są stałymi parametrami.");
             }
         }
 
+        // Wynik.
         return unknown;
     }
 
     // x(0) = …, x'(0+) = …, dx/dt(0) = …
     private static bool LooksLikeCondition(List<TaskToken> segment)
     {
+        // Pozycja.
         int i = 0;
+        // Nazwa…
         if (i < segment.Count && segment[i].Kind == TaskTokenKind.Name)
         {
+            // …dalej…
             i++;
+            // …prim…
             if (i < segment.Count && segment[i].Kind == TaskTokenKind.Prime)
             {
+                // …dalej.
                 i++;
             }
         }
+        // Pochodna dx/dt…
         else if (i < segment.Count && segment[i] is { Kind: TaskTokenKind.Derivative, Name.Length: > 0 })
         {
+            // …dalej.
             i++;
         }
+        // Inaczej…
         else
         {
+            // …nie warunek.
             return false;
         }
 
+        // Dalej (0), (0+) albo (0−).
         return i + 2 < segment.Count
             && segment[i].Kind == TaskTokenKind.LeftParenthesis
             && (segment[i + 1] is { Kind: TaskTokenKind.ZeroPlus or TaskTokenKind.ZeroMinus } || segment[i + 1] is { Kind: TaskTokenKind.Number } n && n.Number.IsZero)
             && segment[i + 2].Kind == TaskTokenKind.RightParenthesis;
     }
 
+    // Wspólny stan parsera.
     private sealed class State
     {
+        // Niewiadoma.
         public string? Unknown { get; set; }
 
+        // Tożsamości do pokazania.
         public List<MathNode> Identities { get; } = [];
 
+        // Czy zapis Leibniza.
         public bool Leibniz { get; set; }
     }
 
     // A linear combination of the derivatives of the unknown and of known functions of time.
     private readonly record struct Form(ImmutableArray<OdeTerm> Terms)
     {
+        // Stała jako wyraz.
         public static Form Constant(RationalFunction value) =>
             new(value.IsZero ? [] : [new OdeTerm(value, 0, new ParamTimeTerm(RationalFunction.One, 0, RationalFunction.Zero))]);
 
+        // Znany sygnał jako wyraz.
         public static Form Known(ParamTimeTerm term) =>
             new(term.Coefficient.IsZero ? [] : [new OdeTerm(term.Coefficient, 0, term.WithCoefficient(RationalFunction.One))]);
 
+        // Czy stała.
         public bool IsConstant => Terms.All(t => !t.IsShifted && t.Known is { Power: 0, Shape: TimeShape.Plain } k && k.Rate.IsZero);
 
+        // Czy ma sygnał przesunięty.
         public bool HasShifted => Terms.Any(t => t.IsShifted);
 
+        // Skok albo impuls przesunięty.
         public static Form Shifted(BigRational delay, bool impulse) =>
             new([new OdeTerm(RationalFunction.One, 0, new ParamTimeTerm(RationalFunction.One, 0, RationalFunction.Zero)) { Delay = delay, Impulse = impulse }]);
 
+        // Czy ma niewiadomą.
         public bool HasUnknown => Terms.Any(t => t.IsUnknown);
 
+        // Wartość stałej.
         public RationalFunction ConstantValue => Terms.Aggregate(RationalFunction.Zero, (sum, t) => sum + t.Coefficient);
 
+        // Przemnożenie.
         public Form Scaled(RationalFunction factor) =>
             factor.IsZero ? new Form([]) : new Form([.. Terms.Select(t => t with { Coefficient = t.Coefficient * factor })]);
 
+        // Suma.
         public Form Plus(Form other) => new(Terms.AddRange(other.Terms));
     }
 
+    // Parser zstępujący tokenów.
     private sealed class Parser(List<TaskToken> tokens, State state, int textLength)
     {
+        // Pozycja.
         private int _index;
 
+        // Bieżący token.
         private TaskToken? Current => _index < tokens.Count ? tokens[_index] : null;
 
+        // Token dalej.
         private TaskToken? Peek(int offset) => _index + offset < tokens.Count ? tokens[_index + offset] : null;
 
+        // Pozycja w tekście.
         private int Position => Current?.Position ?? textLength;
 
+        // Czyta równanie „lewa = prawa”.
         public LinearOde ParseEquation()
         {
+            // Lewa strona.
             Form left = ParseSum();
+            // Brak „=”…
             if (Current is not { Kind: TaskTokenKind.Equals })
             {
+                // …błąd.
                 throw Current is { } token
                     ? Unexpected(token)
                     : new SyntaxException(textLength, "Brakuje znaku „=” i prawej strony równania. Dopisz np. „= 0”.");
             }
 
+            // Pozycja „=”.
             int equalsPosition = Current.Position;
+            // Za „=”.
             _index++;
+            // Podwójne „==”…
             if (Current is { Kind: TaskTokenKind.Equals } doubled)
             {
+                // …błąd.
                 throw new SyntaxException(doubled.Position, "Wpisz jeden znak „=”, a nie „==”.");
             }
 
+            // Koniec tekstu…
             if (Current is null)
             {
+                // …błąd.
                 throw new SyntaxException(textLength, "Po znaku „=” brakuje prawej strony. Dopisz np. 0.");
             }
 
+            // Prawa strona.
             Form right = ParseSum();
+            // Coś zostało…
             if (Current is { } extra)
             {
+                // …błąd.
                 throw extra.Kind == TaskTokenKind.Equals
                     ? new SyntaxException(extra.Position, "W równaniu może być tylko jeden znak „=”. Warunki początkowe oddziel przecinkiem.")
                     : Unexpected(extra);
             }
 
+            // Brak niewiadomej…
             if (state.Unknown is null)
             {
+                // …błąd.
                 throw new SyntaxException(0, "W równaniu nie ma niewiadomej funkcji. Oznacz ją pochodną albo (t), np. x' + 2x = 1 albo x'(t) + 2x(t) = 1; same litery (A, R, ω) to stałe parametry.");
             }
 
+            // Próbujemy…
             try
             {
+                // …zbudować równanie…
                 return new LinearOde(state.Unknown, left.Terms, right.Terms, state.Leibniz ? DerivativeNotation.Leibniz : DerivativeNotation.Prime)
                 {
+                    // …z tożsamościami.
                     Identities = [.. state.Identities.Distinct()],
                 };
             }
+            // Brak pochodnej…
             catch (ArgumentException)
             {
+                // …błąd.
                 throw new SyntaxException(equalsPosition, $"W równaniu nie ma pochodnej {state.Unknown}′ (albo pochodne się skracają), więc to nie jest równanie różniczkowe.");
             }
         }
 
+        // Czyta warunek x'(0) = wartość.
         public (int Order, RationalFunction Value, int Position) ParseCondition()
         {
+            // Pierwszy token.
             TaskToken first = Current!;
+            // Rząd.
             int order = 0;
+            // Nazwa.
             string name;
+            // dx/dt…
             if (first.Kind == TaskTokenKind.Derivative)
             {
+                // …nazwa…
                 name = first.Name;
+                // …rząd…
                 order = first.Order;
+                // …dalej.
                 _index++;
             }
+            // Inaczej…
             else
             {
+                // …nazwa…
                 name = first.Name;
+                // …dalej…
                 _index++;
+                // …prim…
                 if (Current is { Kind: TaskTokenKind.Prime } prime)
                 {
+                    // …rząd…
                     order = prime.Order;
+                    // …dalej.
                     _index++;
                 }
             }
 
+            // Inna funkcja niż niewiadoma…
             if (state.Unknown is not null && name != state.Unknown)
             {
+                // …błąd.
                 throw new SyntaxException(first.Position, $"Warunek dotyczy „{name}”, a niewiadomą w równaniu jest „{state.Unknown}”.");
             }
 
+            // Punkt (0).
             ExpectInitialPoint();
+            // Brak „=”…
             if (Current is not { Kind: TaskTokenKind.Equals })
             {
+                // …błąd.
                 throw new SyntaxException(Position, "Po warunku x(0) wpisz „=” i wartość, np. x(0) = 1.");
             }
 
+            // Za „=”.
             _index++;
+            // Wartość.
             RationalFunction value = ParseConstantToEnd();
+            // Wynik.
             return (order, value, first.Position);
         }
 
         // „(0)”, „(0+)”, „(0⁺)”, „(0-)” after the name of a condition; any other point is an error, never silently t = 0.
         private void ExpectInitialPoint()
         {
+            // Brak nawiasu…
             if (Current is not { Kind: TaskTokenKind.LeftParenthesis } open)
             {
+                // …błąd.
                 throw new SyntaxException(Position, "Warunek początkowy zapisz z punktem w nawiasie, np. x(0) = 1.");
             }
 
+            // Punkt.
             TaskToken? point = _index + 1 < tokens.Count ? tokens[_index + 1] : null;
+            // Czy zero.
             bool zero = point is { Kind: TaskTokenKind.ZeroPlus or TaskTokenKind.ZeroMinus } || point is { Kind: TaskTokenKind.Number } n && n.Number.IsZero;
+            // Nie zero albo brak nawiasu…
             if (!zero || _index + 2 >= tokens.Count || tokens[_index + 2].Kind != TaskTokenKind.RightParenthesis)
             {
+                // …błąd.
                 throw new SyntaxException(point?.Position ?? open.Position, "Program rozwiązuje zagadnienie początkowe: warunki podaj w t = 0, np. x(0) = 2.");
             }
 
+            // Za nawias.
             _index += 3;
         }
 
+        // Czyta stałą do końca.
         public RationalFunction ParseConstantToEnd()
         {
+            // Początek.
             int start = Position;
+            // Koniec tekstu…
             if (Current is null)
             {
+                // …błąd.
                 throw new SyntaxException(textLength, "Brakuje wartości. Wpisz liczbę, np. 1 albo -1/2.");
             }
 
+            // Wyrażenie.
             Form value = ParseSum();
+            // Coś zostało…
             if (Current is { } extra)
             {
+                // …błąd.
                 throw Unexpected(extra);
             }
 
+            // Nie stała…
             if (!value.IsConstant)
             {
+                // …błąd.
                 throw new SyntaxException(start, "Wartość warunku początkowego musi być stałą: liczbą albo parametrem, np. 2, -1/2 albo A.");
             }
 
+            // Wartość.
             return value.ConstantValue;
         }
 
+        // Suma wyrazów.
         private Form ParseSum()
         {
+            // Pierwszy.
             Form left = ParseProduct();
+            // Dopóki + albo −…
             while (Current is { Kind: TaskTokenKind.Plus or TaskTokenKind.Minus } op)
             {
+                // …dalej…
                 _index++;
+                // …wyraz…
                 Form right = ParseProduct();
+                // …dodajemy ze znakiem.
                 left = left.Plus(op.Kind == TaskTokenKind.Plus ? right : right.Scaled(MinusOne));
             }
 
+            // Wynik.
             return left;
         }
 
+        // Iloczyn czynników.
         private Form ParseProduct()
         {
+            // Pierwszy.
             Form left = ParseUnary();
+            // Dopóki są tokeny…
             while (Current is { } next)
             {
+                // …razy…
                 if (next.Kind == TaskTokenKind.Times)
                 {
+                    // …dalej…
                     _index++;
+                    // …mnożymy.
                     left = Multiply(left, ParseUnary(), next.Position);
                 }
+                // …dzielenie…
                 else if (next.Kind == TaskTokenKind.Divide)
                 {
+                    // …dalej…
                     _index++;
+                    // …dzielnik…
                     Form divisor = ParseUnary();
+                    // …nie stały…
                     if (!divisor.IsConstant)
                     {
+                        // …błąd…
                         throw new SyntaxException(next.Position, "Dzielić można tylko przez stałą (liczbę albo parametr). Zapisz np. x/2 albo x/R.");
                     }
 
+                    // …zero…
                     if (divisor.ConstantValue.IsZero)
                     {
+                        // …błąd…
                         throw new SyntaxException(next.Position, "Dzielenie przez zero. Popraw mianownik.");
                     }
 
+                    // …mnożymy przez odwrotność.
                     left = left.Scaled(divisor.ConstantValue.Inverse());
                 }
+                // …czynnik bez znaku…
                 else if (StartsFactor(next))
                 {
+                    // …mnożymy.
                     left = Multiply(left, ParsePower(), next.Position);
                 }
+                // …inne…
                 else
                 {
+                    // …koniec.
                     break;
                 }
             }
 
+            // Wynik.
             return left;
         }
 
+        // Czy token zaczyna czynnik.
         private static bool StartsFactor(TaskToken token) => token.Kind is TaskTokenKind.LeftParenthesis or TaskTokenKind.Variable
             or TaskTokenKind.Name or TaskTokenKind.Function or TaskTokenKind.Derivative or TaskTokenKind.UnitStep or TaskTokenKind.Delta or TaskTokenKind.Pi;
 
+        // Znak przed czynnikiem.
         private Form ParseUnary()
         {
+            // + albo −…
             if (Current is { Kind: TaskTokenKind.Plus or TaskTokenKind.Minus } sign)
             {
+                // …dalej…
                 _index++;
+                // …czynnik…
                 Form operand = ParseUnary();
+                // …ze znakiem.
                 return sign.Kind == TaskTokenKind.Minus ? operand.Scaled(MinusOne) : operand;
             }
 
+            // Inaczej potęga.
             return ParsePower();
         }
 
+        // Potęga.
         private Form ParsePower() => ApplyPower(ParseAtom());
 
         // value^n (and value^a^b = value^(a^b): a tower of exponents is read from the right, as on paper).
         private Form ApplyPower(Form value)
         {
+            // Brak „^”…
             if (Current is not { Kind: TaskTokenKind.Caret } caret)
             {
+                // …bez zmian.
                 return value;
             }
 
+            // Za „^”.
             _index++;
+            // Wykładnik.
             int exponent = ReadInteger(caret.Position);
+            // Niewiadoma w potędze…
             if (value.HasUnknown)
             {
+                // …błąd (równanie liniowe).
                 throw new SyntaxException(caret.Position, "Niewiadoma nie może być w potędze: równanie ma być liniowe.");
             }
 
+            // Stała…
             if (value.IsConstant)
             {
+                // …wartość…
                 RationalFunction constant = value.ConstantValue;
+                // …0 w ujemnej potędze…
                 if (exponent < 0 && constant.IsZero)
                 {
+                    // …błąd…
                     throw new SyntaxException(caret.Position, "Dzielenie przez zero: 0 w ujemnej potędze.");
                 }
 
+                // …potęga stałej.
                 return Form.Constant(exponent < 0 ? constant.Inverse().Pow(-exponent) : constant.Pow(exponent));
             }
 
+            // Ujemny wykładnik funkcji czasu…
             if (exponent < 0)
             {
+                // …błąd.
                 throw new SyntaxException(caret.Position, "Funkcji czasu w ujemnej potędze (np. 1/t) nie ma w tablicy transformat.");
             }
 
+            // Wynik.
             Form result = Form.Constant(RationalFunction.One);
+            // Mnożymy tyle razy…
             for (int i = 0; i < exponent; i++)
             {
+                // …ile wykładnik.
                 result = Multiply(result, value, caret.Position);
             }
 
+            // Wynik.
             return result;
         }
 
+        // Czyta wykładnik całkowity (może być w nawiasie).
         private int ReadInteger(int caretPosition)
         {
+            // Nawias…
             bool parenthesis = Current is { Kind: TaskTokenKind.LeftParenthesis };
+            // …jest…
             if (parenthesis)
             {
+                // …pomijamy.
                 _index++;
             }
 
+            // Znak.
             int sign = 1;
+            // Jest znak…
             if (Current is { Kind: TaskTokenKind.Plus or TaskTokenKind.Minus } signToken)
             {
+                // …minus albo plus…
                 sign = signToken.Kind == TaskTokenKind.Minus ? -1 : 1;
+                // …dalej.
                 _index++;
             }
 
+            // Nie liczba całkowita w zakresie…
             if (Current is not { Kind: TaskTokenKind.Number } number || !number.Number.IsInteger || number.Number > MaxExponent)
             {
+                // …błąd.
                 throw new SyntaxException(Current?.Position ?? caretPosition, $"Wykładnik potęgi musi być liczbą całkowitą do {MaxExponent}, np. t^2.");
             }
 
+            // Za liczbą.
             _index++;
+            // Wieża wykładników.
             int value = RaiseByTower((int)number.Number.Numerator);
+            // Był nawias…
             if (parenthesis)
             {
+                // …coś innego niż „)”…
                 if (Current is not null and not { Kind: TaskTokenKind.RightParenthesis })
                 {
                     // t^(1/2), t^(2t): more than one integer in the parentheses, so the exponent itself is wrong.
                     throw new SyntaxException(number.Position, $"Wykładnik potęgi musi być liczbą całkowitą do {MaxExponent}, np. t^2.");
                 }
 
+                // …zamknięcie…
                 ExpectRight();
+                // …wieża za nawiasem.
                 value = RaiseByTower(value);
             }
 
+            // Wynik ze znakiem.
             return sign * value;
         }
 
         // 2^3^2 = 2^(3^2): an exponent written over the exponent belongs to it (read from the right).
         private int RaiseByTower(int value)
         {
+            // Brak wyższego „^”…
             if (Current is not { Kind: TaskTokenKind.Caret } tower)
             {
+                // …bez zmian.
                 return value;
             }
 
+            // Za „^”.
             _index++;
+            // Wyższy wykładnik.
             int upper = ReadInteger(tower.Position);
+            // Potęga.
             BigInteger raised = upper < 0 ? BigInteger.MinusOne : BigInteger.Pow(value, upper);
+            // Ujemny albo za duży…
             if (upper < 0 || raised > MaxExponent)
             {
+                // …błąd.
                 throw new SyntaxException(tower.Position, $"Wykładnik potęgi musi być liczbą całkowitą do {MaxExponent}, np. t^2.");
             }
 
+            // Wynik.
             return (int)raised;
         }
 
+        // Czyta podstawowy element wyrażenia.
         private Form ParseAtom()
         {
+            // Koniec tekstu…
             if (Current is not { } token)
             {
+                // …błąd.
                 throw new SyntaxException(textLength, "Wyrażenie kończy się za wcześnie. Dopisz brakujący składnik.");
             }
 
+            // Według rodzaju tokenu…
             switch (token.Kind)
             {
+                // …liczba…
                 case TaskTokenKind.Number:
+                    // …zapis 1e5…
                     if (ScientificNotation(token) is { } written)
                     {
+                        // …błąd z podpowiedzią…
                         throw new SyntaxException(token.Position, $"Zapis {written.Text} nie jest obsługiwany: wpisz {written.Value}.");
                     }
 
+                    // …dalej…
                     _index++;
+                    // …stała.
                     return Form.Constant(ParamValue.Of(token.Number));
+                // …czas t…
                 case TaskTokenKind.Variable when token.Name == "t":
+                    // …dalej…
                     _index++;
+                    // …t jako funkcja czasu.
                     return Form.Known(new ParamTimeTerm(RationalFunction.One, 1, RationalFunction.Zero));
+                // …inna zmienna (s)…
                 case TaskTokenKind.Variable:
+                    // …błąd.
                     throw new SyntaxException(token.Position, "W równaniu różniczkowym zmienną jest czas t, a nie s. Transformatę program policzy sam.");
+                // …niewiadoma…
                 case TaskTokenKind.Name when token.Name == state.Unknown:
+                    // …wyraz z niewiadomą.
                     return Unknown(token, token.Name, 0, primesAllowed: true);
+                // …inna nazwa…
                 case TaskTokenKind.Name:
+                    // …parametr.
                     return Parameter(token);
+                // …dx/dt…
                 case TaskTokenKind.Derivative when token.Name.Length > 0:
+                    // …zapis Leibniza…
                     state.Leibniz = true;
+                    // …wyraz z niewiadomą.
                     return Unknown(token, token.Name, token.Order, primesAllowed: false);
+                // …samo d/dt…
                 case TaskTokenKind.Derivative:
+                    // …operator.
                     return Operator(token);
+                // …nawias…
                 case TaskTokenKind.LeftParenthesis:
+                    // …dalej…
                     _index++;
+                    // …wnętrze…
                     Form inner = ParseSum();
+                    // …zamknięcie…
                     ExpectRight();
+                    // …wynik.
                     return inner;
+                // …e albo exp…
                 case TaskTokenKind.Function when token.Name is "e" or "exp":
+                    // …wykładnicza.
                     return Exponential(token);
+                // …sin, cos, sinh, cosh…
                 case TaskTokenKind.Function when token.Name is "sin" or "cos" or "sinh" or "cosh":
+                    // …trygonometryczna.
                     return Trigonometric(token);
+                // …pierwiastek…
                 case TaskTokenKind.Function when token.Name == "sqrt":
+                    // …błąd.
                     throw new SyntaxException(token.Position, "Pierwiastek √ zwykle nie jest liczbą wymierną, a program liczy dokładnie na ułamkach. Wpisz liczbę wymierną albo oznacz stałą literą (parametrem), np. a.");
+                // …inna funkcja…
                 case TaskTokenKind.Function:
+                    // …błąd.
                     throw new SyntaxException(token.Position, $"Funkcji „{token.Text}” nie ma w tablicy transformat. Można użyć: e^(at), sin, cos, sinh, cosh, tⁿ i stałych.");
+                // …skok…
                 case TaskTokenKind.UnitStep:
+                    // …skok.
                     return UnitStep(token);
+                // …impuls…
                 case TaskTokenKind.Delta:
+                    // …dalej…
                     _index++;
+                    // …impuls przesunięty.
                     return Form.Shifted(ShiftArgument(token, "δ"), impulse: true);
+                // …π…
                 case TaskTokenKind.Pi:
+                    // …błąd.
                     throw new SyntaxException(token.Position, "Liczba π nie jest wymierna, a program liczy dokładnie na ułamkach. Wpisz liczbę wymierną.");
+                // …nawias kwadratowy…
                 case TaskTokenKind.LeftBracket or TaskTokenKind.RightBracket:
+                    // …błąd.
                     throw new SyntaxException(token.Position, "Użyj zwykłych nawiasów ( ).");
+                // …0⁺ poza warunkiem…
                 case TaskTokenKind.ZeroPlus or TaskTokenKind.ZeroMinus:
+                    // …błąd.
                     throw new SyntaxException(token.Position, "Zapis 0⁺ pasuje tylko do warunku początkowego, np. x(0+) = 1, oddzielonego przecinkiem.");
+                // …inne…
                 default:
+                    // …błąd.
                     throw Unexpected(token);
             }
         }
@@ -613,189 +906,281 @@ public static class OdeParser
         // d/dt x, d/dt(x), d^2/dt^2 x: the operator before the unknown, the same as dx/dt.
         private Form Operator(TaskToken token)
         {
+            // Podpowiedź.
             const string Hint = "Po d/dt wpisz niewiadomą funkcję, np. d/dt x, albo zapisz pochodną jako dx/dt lub x'.";
+            // Czy nawias po d/dt.
             bool parenthesis = Peek(1) is { Kind: TaskTokenKind.LeftParenthesis } && Peek(2) is { Kind: TaskTokenKind.Name };
+            // Nazwa po operatorze.
             TaskToken? name = parenthesis ? Peek(2) : Peek(1);
+            // Nie niewiadoma…
             if (name is not { Kind: TaskTokenKind.Name } || name.Name != state.Unknown)
             {
+                // …błąd.
                 throw new SyntaxException(token.Position, Hint);
             }
 
+            // Za operator.
             _index += parenthesis ? 2 : 1;
+            // Zapis Leibniza.
             state.Leibniz = true;
+            // Wyraz.
             Form form = Unknown(token, name.Name, token.Order, primesAllowed: false);
+            // Był nawias…
             if (parenthesis)
             {
+                // …zamknięcie.
                 ExpectRight();
             }
 
+            // Wynik.
             return form;
         }
 
         // A constant such as A, R_1, ω.
         private Form Parameter(TaskToken token)
         {
+            // Zła nazwa…
             if (!Symbol.TryCreate(token.Name, out Symbol? symbol, out string? message))
             {
+                // …błąd.
                 throw new SyntaxException(token.Position, message);
             }
 
+            // Dalej.
             _index++;
+            // Stała.
             return Form.Constant(RationalFunction.Of(symbol));
         }
 
+        // Wyraz z niewiadomą i jej pochodną.
         private Form Unknown(TaskToken token, string name, int order, bool primesAllowed)
         {
+            // Inna nazwa…
             if (state.Unknown != name)
             {
+                // …błąd.
                 throw new SyntaxException(token.Position, $"W równaniu może być jedna niewiadoma funkcja: jest „{state.Unknown}”, a tu „{name}”. Litery bez (t) i bez ′ są stałymi parametrami.");
             }
 
+            // Dalej.
             _index++;
+            // Prim…
             if (primesAllowed && Current is { Kind: TaskTokenKind.Prime } prime)
             {
+                // …rząd…
                 order = prime.Order;
+                // …dalej.
                 _index++;
             }
 
+            // Za wysoki rząd…
             if (order > MaxOrder)
             {
+                // …błąd.
                 throw new SyntaxException(token.Position, $"Program rozwiązuje równania do rzędu {MaxOrder}, a tu jest pochodna rzędu {order}. Sprawdź liczbę primów.");
             }
 
+            // Nawias po nazwie…
             if (Current is { Kind: TaskTokenKind.LeftParenthesis })
             {
+                // …(t)…
                 if (Peek(1) is { Kind: TaskTokenKind.Variable, Name: "t" } && Peek(2) is { Kind: TaskTokenKind.RightParenthesis })
                 {
+                    // …pomijamy…
                     _index += 3;
+                    // …prim po (t)…
                     if (Current is { Kind: TaskTokenKind.Prime } late)
                     {
+                        // …błąd.
                         throw new SyntaxException(late.Position, $"Zapisz pochodną jako {name}'(t) albo {name}'.");
                     }
                 }
+                // …liczba w nawiasie…
                 else if (Peek(1) is { Kind: TaskTokenKind.Number or TaskTokenKind.ZeroPlus or TaskTokenKind.ZeroMinus })
                 {
+                    // …błąd: warunek osobno.
                     throw new SyntaxException(Current.Position, "Warunek początkowy oddziel od równania przecinkiem, np. x' + x = 0, x(0) = 1.");
                 }
             }
 
+            // Wyraz.
             return new Form([new OdeTerm(RationalFunction.One, order, null)]);
         }
 
         // 1e5, 2.5e-3 written without spaces: the number, the letter e and an exponent right after it.
         private (string Text, string Value)? ScientificNotation(TaskToken number)
         {
+            // Koniec liczby.
             int end = number.Position + number.Text.Length;
+            // Brak e tuż za nią…
             if (Peek(1) is not { Kind: TaskTokenKind.Function, Name: "e" } letter || letter.Position != end)
             {
+                // …nie.
                 return null;
             }
 
+            // Następny token.
             int next = 2;
+            // Ujemny wykładnik.
             bool negative = false;
+            // Minus tuż za e…
             if (Peek(next) is { Kind: TaskTokenKind.Minus } minus && minus.Position == letter.Position + 1)
             {
+                // …ujemny…
                 negative = true;
+                // …dalej.
                 next++;
             }
 
+            // Brak liczby tuż za…
             if (Peek(next) is not { Kind: TaskTokenKind.Number } power || power.Position != Peek(next - 1)!.Position + Peek(next - 1)!.Text.Length || !power.Number.IsInteger || power.Number > 30)
             {
+                // …nie.
                 return null;
             }
 
+            // Zapis.
             string text = number.Text + "e" + (negative ? "-" : "") + power.Text;
+            // Zapis i wartość.
             return (text, ShiftPoint(number.Text, negative ? -(int)power.Number.Numerator : (int)power.Number.Numerator));
         }
 
         // The decimal point of a number moved by k places (k < 0: to the left), written plainly: 2.5, −3 → 0.0025.
         private static string ShiftPoint(string number, int k)
         {
+            // Separator.
             char separator = number.Contains(',', StringComparison.Ordinal) ? ',' : '.';
+            // Pozycja przecinka.
             int point = number.IndexOfAny(['.', ',']);
+            // Same cyfry.
             string digits = point < 0 ? number : number.Remove(point, 1);
+            // Nowa pozycja.
             int position = (point < 0 ? number.Length : point) + k;
+            // Wynik z przecinkiem.
             string result = position <= 0
                 ? "0" + separator + new string('0', -position) + digits
                 : position >= digits.Length
                     ? digits + new string('0', position - digits.Length)
                     : digits[..position] + separator + digits[position..];
+            // Część całkowita.
             string whole = result.Split(separator)[0].TrimStart('0');
+            // Część ułamkowa.
             string fraction = result.Contains(separator, StringComparison.Ordinal) ? result.Split(separator)[1].TrimEnd('0') : "";
+            // Wynik.
             return (whole.Length == 0 ? "0" : whole) + (fraction.Length == 0 ? "" : separator + fraction);
         }
 
         // e^(at), e^-at, exp(at).
         private Form Exponential(TaskToken token)
         {
+            // Dalej.
             _index++;
+            // Wykładnik.
             Form exponent;
+            // exp…
             if (token.Name == "exp")
             {
+                // …brak nawiasu…
                 if (Current is not { Kind: TaskTokenKind.LeftParenthesis })
                 {
+                    // …błąd…
                     throw new SyntaxException(Position, "Po „exp” wpisz wykładnik w nawiasie, np. exp(-2t).");
                 }
 
+                // …dalej…
                 _index++;
+                // …wnętrze…
                 exponent = ParseSum();
+                // …zamknięcie.
                 ExpectRight();
             }
+            // e…
             else
             {
+                // …brak „^”…
                 if (Current is not { Kind: TaskTokenKind.Caret })
                 {
+                    // …błąd…
                     throw new SyntaxException(token.Position, "„e” to liczba niewymierna, jak π, a program liczy dokładnie na ułamkach. Funkcję wykładniczą wpisz z wykładnikiem, np. e^(-2t).");
                 }
 
+                // …dalej…
                 _index++;
+                // …nawias…
                 if (Current is { Kind: TaskTokenKind.LeftParenthesis })
                 {
+                    // …dalej…
                     _index++;
+                    // …wnętrze…
                     exponent = ParseSum();
+                    // …zamknięcie…
                     ExpectRight();
+                    // …potęga.
                     exponent = ApplyPower(exponent);
                 }
+                // …bez nawiasu…
                 else
                 {
+                    // …krótki argument.
                     exponent = ShortArgument();
                 }
             }
 
+            // Współczynnik przy t.
             RationalFunction rate = MultipleOfTime(exponent, token.Position, "Wykładnik e musi mieć postać a·t, np. e^(-2t), e^(-t/3) albo e^(-at).");
+            // Funkcja wykładnicza.
             return Form.Known(new ParamTimeTerm(RationalFunction.One, 0, rate));
         }
 
         // sin 3t, sin(3t), cos t; sinh and cosh as sums of exponentials.
         private Form Trigonometric(TaskToken token)
         {
+            // Dalej.
             _index++;
+            // Argument.
             Form argument;
+            // Nawias…
             if (Current is { Kind: TaskTokenKind.LeftParenthesis })
             {
+                // …dalej…
                 _index++;
+                // …wnętrze…
                 argument = ParseSum();
+                // …zamknięcie.
                 ExpectRight();
             }
+            // Bez nawiasu…
             else
             {
+                // …krótki argument.
                 argument = ShortArgument();
             }
 
+            // ω.
             RationalFunction omega = MultipleOfTime(argument, token.Position, $"Argument {token.Name} musi mieć postać ω·t, np. {token.Name}(3t) albo {token.Name}(ωt).");
+            // Zero…
             if (omega.IsZero)
             {
+                // …stała 1 albo 0.
                 return Form.Constant(token.Name is "cos" or "cosh" ? RationalFunction.One : RationalFunction.Zero);
             }
 
+            // 1/2.
             RationalFunction half = ParamValue.Of(new BigRational(1, 2));
+            // Znak ω.
             RationalFunction sign = ParamValue.IsNegative(omega) ? MinusOne : RationalFunction.One;
+            // Zero.
             RationalFunction zero = RationalFunction.Zero;
+            // Według funkcji…
             return token.Name switch
             {
+                // …sinus…
                 "sin" => Form.Known(new ParamTimeTerm(sign, 0, zero, TimeShape.Sine, ParamValue.Abs(omega))),
+                // …cosinus…
                 "cos" => Form.Known(new ParamTimeTerm(RationalFunction.One, 0, zero, TimeShape.Cosine, ParamValue.Abs(omega))),
+                // …sinh jako wykładnicze…
                 "sinh" => Form.Known(new ParamTimeTerm(half, 0, omega)).Plus(Form.Known(new ParamTimeTerm(-half, 0, -omega))),
+                // …cosh jako wykładnicze.
                 _ => Form.Known(new ParamTimeTerm(half, 0, omega)).Plus(Form.Known(new ParamTimeTerm(half, 0, -omega))),
             };
         }
@@ -803,152 +1188,220 @@ public static class OdeParser
         // Without parentheses: [sign] [number] t, e.g. e^-2t, sin 3t.
         private Form ShortArgument()
         {
+            // Współczynnik.
             RationalFunction factor = RationalFunction.One;
+            // Znak…
             if (Current is { Kind: TaskTokenKind.Plus or TaskTokenKind.Minus } sign)
             {
+                // …minus…
                 factor = sign.Kind == TaskTokenKind.Minus ? MinusOne : RationalFunction.One;
+                // …dalej.
                 _index++;
             }
 
+            // Liczba…
             if (Current is { Kind: TaskTokenKind.Number } number)
             {
+                // …mnożymy…
                 factor *= ParamValue.Of(number.Number);
+                // …dalej.
                 _index++;
             }
 
+            // Brak t…
             if (Current is not { Kind: TaskTokenKind.Variable, Name: "t" })
             {
+                // …błąd.
                 throw new SyntaxException(Position, "Argument funkcji wpisz w nawiasie, np. e^(-2t) albo sin(3t).");
             }
 
+            // Token t.
             TaskToken time = Current;
+            // Dalej.
             _index++;
+            // t z ewentualną potęgą.
             Form raised = ApplyPower(Form.Known(new ParamTimeTerm(RationalFunction.One, 1, RationalFunction.Zero)));
+            // Współczynnik razy t.
             return Multiply(Form.Constant(factor), raised, time.Position);
         }
 
+        // Współczynnik a z wyrażenia a·t.
         private static RationalFunction MultipleOfTime(Form form, int position, string message)
         {
+            // Puste…
             if (form.Terms.IsEmpty)
             {
+                // …zero.
                 return RationalFunction.Zero;
             }
 
+            // Nie postać a·t…
             if (form.HasUnknown || form.Terms.Any(t => t.Known is not { Power: 1, Shape: TimeShape.Plain } k || !k.Rate.IsZero))
             {
+                // …błąd.
                 throw new SyntaxException(position, message);
             }
 
+            // a.
             return form.ConstantValue;
         }
 
+        // Skok jednostkowy 1(t − τ).
         private Form UnitStep(TaskToken token)
         {
+            // Dalej.
             _index++;
+            // Opóźnienie.
             BigRational delay = ShiftArgument(token, "1");
+            // Bez opóźnienia to stała 1.
             return delay.IsZero ? Form.Constant(RationalFunction.One) : Form.Shifted(delay, impulse: false);
         }
 
         // (t) or (t − τ) with a number τ ≥ 0, after 1 or δ.
         private BigRational ShiftArgument(TaskToken token, string name)
         {
+            // Komunikat.
             string message = $"Po {name} wpisz argument (t) albo (t − τ) z liczbą τ ≥ 0, np. {name}(t-2).";
+            // Brak „(t”…
             if (Current is not { Kind: TaskTokenKind.LeftParenthesis } || Peek(1) is not { Kind: TaskTokenKind.Variable, Name: "t" })
             {
+                // …błąd.
                 throw new SyntaxException(token.Position, message);
             }
 
+            // Za „(t”.
             _index += 2;
+            // Opóźnienie.
             BigRational delay = BigRational.Zero;
+            // „− π”…
             if (Current is { Kind: TaskTokenKind.Minus } && Peek(1) is { Kind: TaskTokenKind.Pi } pi)
             {
+                // …błąd.
                 throw new SyntaxException(pi.Position, "Liczba π nie jest wymierna, a program liczy dokładnie na ułamkach. Wpisz liczbę wymierną.");
             }
 
+            // „− liczba”…
             if (Current is { Kind: TaskTokenKind.Minus } && Peek(1) is { Kind: TaskTokenKind.Number } number)
             {
+                // …opóźnienie…
                 delay = number.Number;
+                // …dalej…
                 _index += 2;
+                // …ułamek…
                 if (Current is { Kind: TaskTokenKind.Divide } && Peek(1) is { Kind: TaskTokenKind.Number } below && !below.Number.IsZero)
                 {
+                    // …dzielimy…
                     delay /= below.Number;
+                    // …dalej.
                     _index += 2;
                 }
             }
 
+            // Brak „)”…
             if (Current is not { Kind: TaskTokenKind.RightParenthesis })
             {
+                // …błąd.
                 throw new SyntaxException(Current?.Position ?? token.Position, message);
             }
 
+            // Za „)”.
             _index++;
+            // Wynik.
             return delay;
         }
 
+        // Iloczyn dwóch wyrażeń.
         private Form Multiply(Form left, Form right, int position)
         {
+            // Lewe stałe…
             if (left.IsConstant)
             {
+                // …skalujemy prawe.
                 return right.Scaled(left.ConstantValue);
             }
 
+            // Prawe stałe…
             if (right.IsConstant)
             {
+                // …skalujemy lewe.
                 return left.Scaled(right.ConstantValue);
             }
 
+            // Niewiadoma razy nie-stała…
             if (left.HasUnknown || right.HasUnknown)
             {
+                // …błąd.
                 throw new SyntaxException(position, "Niewiadomą można mnożyć tylko przez stałą: liczbę albo parametr (równanie liniowe o stałych współczynnikach).");
             }
 
+            // Przesunięty razy nie-stała…
             if (left.HasShifted || right.HasShifted)
             {
+                // …błąd.
                 throw new SyntaxException(position, "Skok 1(t − τ) i impuls δ(t − τ) można mnożyć tylko przez stałą. Iloczyn z inną funkcją rozpisz osobno.");
             }
 
+            // Wyrazy wyniku.
             var terms = new List<ParamTimeTerm>();
+            // Każdy z każdym…
             foreach (OdeTerm a in left.Terms)
             {
+                // …wyrazem…
                 foreach (OdeTerm b in right.Terms)
                 {
+                    // …iloczyn funkcji czasu…
                     terms.AddRange(TimeCalculus.Product(a.KnownWithCoefficient!, b.KnownWithCoefficient!));
+                    // …dwie trygonometryczne…
                     if (a.Known!.Shape != TimeShape.Plain && b.Known!.Shape != TimeShape.Plain)
                     {
                         // sin·cos, sin²: the product-to-sum formula is shown in the solution.
                         MathNode first = TimeDisplay.Magnitude(a.Known!);
+                        // …iloczyn albo kwadrat…
                         MathNode product = a.Known == b.Known
                             ? new MathNode.Power(first, new MathNode.Number(2))
                             : MathNode.ProductOf(first, TimeDisplay.Magnitude(b.Known!));
+                        // …zapamiętujemy tożsamość.
                         state.Identities.Add(MathNode.EquationOf(product, TimeDisplay.Sum(TimeCalculus.Product(a.Known!, b.Known!))));
                     }
                 }
             }
 
+            // Wynik uproszczony.
             return new Form([.. TimeCalculus.Combine(terms).SelectMany(t => Form.Known(t).Terms)]);
         }
 
+        // Wymaga „)”.
         private void ExpectRight()
         {
+            // Brak…
             if (Current is not { Kind: TaskTokenKind.RightParenthesis })
             {
+                // …błąd.
                 throw new SyntaxException(Position, "Brakuje nawiasu zamykającego „)”.");
             }
 
+            // Dalej.
             _index++;
         }
 
+        // Błąd dla niespodziewanego tokenu…
         private static SyntaxException Unexpected(TaskToken token) => token.Kind switch
         {
+            // …„)” bez pary…
             TaskTokenKind.RightParenthesis => new SyntaxException(token.Position, "Nawias zamykający „)” nie ma pary. Dopisz „(” albo usuń „)”."),
+            // …„=” bez lewej strony…
             TaskTokenKind.Equals => new SyntaxException(token.Position, "Po lewej stronie „=” czegoś brakuje. Wpisz np. x' + x = 1."),
+            // …liczba bez działania…
             TaskTokenKind.Number => new SyntaxException(token.Position, $"Brakuje działania przed „{token.Text}”. Wpisz +, −, * albo /."),
+            // …inne.
             _ => new SyntaxException(token.Position, $"Nie rozumiem „{token.Text}” w tym miejscu."),
         };
     }
 
+    // Wewnętrzny wyjątek z pozycją błędu.
     private sealed class SyntaxException(int position, string message) : Exception(message)
     {
+        // Opis błędu.
         public ParseError Error { get; } = new(position, message);
     }
 }
