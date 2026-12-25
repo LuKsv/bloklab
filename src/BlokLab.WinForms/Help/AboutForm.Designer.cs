@@ -8,8 +8,10 @@ namespace BlokLab.WinForms.Help
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        // Tworzy kontrolki okna i ustawia ich właściwości (kod w kształcie projektanta Visual Studio).
         private void InitializeComponent()
         {
+            // Tworzymy kontrolki okna.
             markPanel = new System.Windows.Forms.Panel();
             nameLabel = new System.Windows.Forms.Label();
             versionLabel = new System.Windows.Forms.Label();
@@ -24,6 +26,7 @@ namespace BlokLab.WinForms.Help
             fieldValue = new System.Windows.Forms.Label();
             courseCaption = new System.Windows.Forms.Label();
             courseValue = new System.Windows.Forms.Label();
+            // Dalsze kontrolki okna.
             teacherCaption = new System.Windows.Forms.Label();
             teacherValue = new System.Windows.Forms.Label();
             yearCaption = new System.Windows.Forms.Label();
@@ -32,9 +35,10 @@ namespace BlokLab.WinForms.Help
             repositoryLink = new System.Windows.Forms.LinkLabel();
             technologyLabel = new System.Windows.Forms.Label();
             closeButton = new System.Windows.Forms.Button();
+            // Wstrzymujemy układ kontrolek na czas ustawiania (szybciej i bez migotania).
             SuspendLayout();
             //
-            // markPanel
+            // markPanel: panel, na którym rysuje się znak programu
             //
             markPanel.Location = new System.Drawing.Point(24, 24);
             markPanel.Name = "markPanel";
@@ -42,7 +46,7 @@ namespace BlokLab.WinForms.Help
             markPanel.TabIndex = 0;
             markPanel.Paint += markPanel_Paint;
             //
-            // nameLabel
+            // nameLabel: etykieta „BlokLab”
             //
             nameLabel.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
             nameLabel.Location = new System.Drawing.Point(94, 22);
@@ -51,14 +55,14 @@ namespace BlokLab.WinForms.Help
             nameLabel.TabIndex = 1;
             nameLabel.Text = Ui.AppName;
             //
-            // versionLabel
+            // versionLabel: etykieta z numerem wersji
             //
             versionLabel.Location = new System.Drawing.Point(97, 56);
             versionLabel.Name = "versionLabel";
             versionLabel.Size = new System.Drawing.Size(399, 22);
             versionLabel.TabIndex = 2;
             //
-            // leadLabel
+            // leadLabel: etykieta „BlokLab pomaga rozwiązywać schematy blokowe z automatyki dokładnie i…”
             //
             leadLabel.Location = new System.Drawing.Point(24, 96);
             leadLabel.Name = "leadLabel";
@@ -66,7 +70,7 @@ namespace BlokLab.WinForms.Help
             leadLabel.TabIndex = 3;
             leadLabel.Text = Ui.AboutLead;
             //
-            // authorCaption
+            // authorCaption: etykieta „Autor”
             //
             authorCaption.Location = new System.Drawing.Point(24, 148);
             authorCaption.Name = "authorCaption";
@@ -74,7 +78,7 @@ namespace BlokLab.WinForms.Help
             authorCaption.TabIndex = 4;
             authorCaption.Text = Ui.AboutAuthorLabel;
             //
-            // authorValue
+            // authorValue: etykieta „Łukasz Wilk”
             //
             authorValue.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             authorValue.Location = new System.Drawing.Point(160, 148);
@@ -83,7 +87,7 @@ namespace BlokLab.WinForms.Help
             authorValue.TabIndex = 5;
             authorValue.Text = Ui.AboutAuthor;
             //
-            // schoolCaption
+            // schoolCaption: etykieta „Uczelnia”
             //
             schoolCaption.Location = new System.Drawing.Point(24, 174);
             schoolCaption.Name = "schoolCaption";
@@ -91,7 +95,7 @@ namespace BlokLab.WinForms.Help
             schoolCaption.TabIndex = 6;
             schoolCaption.Text = Ui.AboutSchoolLabel;
             //
-            // schoolValue
+            // schoolValue: etykieta „AGH w Krakowie”
             //
             schoolValue.Location = new System.Drawing.Point(160, 174);
             schoolValue.Name = "schoolValue";
@@ -99,7 +103,7 @@ namespace BlokLab.WinForms.Help
             schoolValue.TabIndex = 7;
             schoolValue.Text = Ui.AboutSchool;
             //
-            // facultyCaption
+            // facultyCaption: etykieta „Wydział”
             //
             facultyCaption.Location = new System.Drawing.Point(24, 200);
             facultyCaption.Name = "facultyCaption";
@@ -107,7 +111,7 @@ namespace BlokLab.WinForms.Help
             facultyCaption.TabIndex = 8;
             facultyCaption.Text = Ui.AboutFacultyLabel;
             //
-            // facultyValue
+            // facultyValue: etykieta „Inżynierii Mechanicznej i Robotyki”
             //
             facultyValue.Location = new System.Drawing.Point(160, 200);
             facultyValue.Name = "facultyValue";
@@ -115,7 +119,7 @@ namespace BlokLab.WinForms.Help
             facultyValue.TabIndex = 9;
             facultyValue.Text = Ui.AboutFaculty;
             //
-            // fieldCaption
+            // fieldCaption: etykieta „Kierunek”
             //
             fieldCaption.Location = new System.Drawing.Point(24, 226);
             fieldCaption.Name = "fieldCaption";
@@ -123,7 +127,7 @@ namespace BlokLab.WinForms.Help
             fieldCaption.TabIndex = 10;
             fieldCaption.Text = Ui.AboutFieldLabel;
             //
-            // fieldValue
+            // fieldValue: etykieta „Automatyka Przemysłowa i Robotyka”
             //
             fieldValue.Location = new System.Drawing.Point(160, 226);
             fieldValue.Name = "fieldValue";
@@ -131,7 +135,7 @@ namespace BlokLab.WinForms.Help
             fieldValue.TabIndex = 11;
             fieldValue.Text = Ui.AboutField;
             //
-            // courseCaption
+            // courseCaption: etykieta „Przedmiot”
             //
             courseCaption.Location = new System.Drawing.Point(24, 252);
             courseCaption.Name = "courseCaption";
@@ -139,7 +143,7 @@ namespace BlokLab.WinForms.Help
             courseCaption.TabIndex = 12;
             courseCaption.Text = Ui.AboutCourseLabel;
             //
-            // courseValue
+            // courseValue: etykieta „Programowanie obiektowe w C#”
             //
             courseValue.Location = new System.Drawing.Point(160, 252);
             courseValue.Name = "courseValue";
@@ -147,7 +151,7 @@ namespace BlokLab.WinForms.Help
             courseValue.TabIndex = 13;
             courseValue.Text = Ui.AboutCourse;
             //
-            // teacherCaption
+            // teacherCaption: etykieta „Prowadzący”
             //
             teacherCaption.Location = new System.Drawing.Point(24, 278);
             teacherCaption.Name = "teacherCaption";
@@ -155,7 +159,7 @@ namespace BlokLab.WinForms.Help
             teacherCaption.TabIndex = 14;
             teacherCaption.Text = Ui.AboutTeacherLabel;
             //
-            // teacherValue
+            // teacherValue: etykieta „dr inż. Tymoteusz Turlej”
             //
             teacherValue.Location = new System.Drawing.Point(160, 278);
             teacherValue.Name = "teacherValue";
@@ -163,7 +167,7 @@ namespace BlokLab.WinForms.Help
             teacherValue.TabIndex = 15;
             teacherValue.Text = Ui.AboutTeacher;
             //
-            // yearCaption
+            // yearCaption: etykieta „Rok akademicki”
             //
             yearCaption.Location = new System.Drawing.Point(24, 304);
             yearCaption.Name = "yearCaption";
@@ -171,7 +175,7 @@ namespace BlokLab.WinForms.Help
             yearCaption.TabIndex = 16;
             yearCaption.Text = Ui.AboutYearLabel;
             //
-            // yearValue
+            // yearValue: etykieta „2026/2027, semestr zimowy”
             //
             yearValue.Location = new System.Drawing.Point(160, 304);
             yearValue.Name = "yearValue";
@@ -179,7 +183,7 @@ namespace BlokLab.WinForms.Help
             yearValue.TabIndex = 17;
             yearValue.Text = Ui.AboutYear;
             //
-            // repositoryCaption
+            // repositoryCaption: etykieta „Repozytorium”
             //
             repositoryCaption.Location = new System.Drawing.Point(24, 330);
             repositoryCaption.Name = "repositoryCaption";
@@ -187,7 +191,7 @@ namespace BlokLab.WinForms.Help
             repositoryCaption.TabIndex = 18;
             repositoryCaption.Text = Ui.AboutRepositoryLabel;
             //
-            // repositoryLink
+            // repositoryLink: odnośnik „github.com/LuKsv/bloklab”
             //
             repositoryLink.AccessibleName = Ui.AboutRepositoryLabel;
             repositoryLink.Location = new System.Drawing.Point(160, 330);
@@ -198,7 +202,7 @@ namespace BlokLab.WinForms.Help
             repositoryLink.Text = Ui.AboutRepository;
             repositoryLink.LinkClicked += repositoryLink_LinkClicked;
             //
-            // technologyLabel
+            // technologyLabel: etykieta „Napisany w C# 14 na .NET 10 i Windows Forms, bez bibliotek spoza .NET.”
             //
             technologyLabel.Location = new System.Drawing.Point(24, 366);
             technologyLabel.Name = "technologyLabel";
@@ -206,7 +210,7 @@ namespace BlokLab.WinForms.Help
             technologyLabel.TabIndex = 20;
             technologyLabel.Text = Ui.AboutTechnology;
             //
-            // closeButton
+            // closeButton: przycisk „Zamknij”
             //
             closeButton.AccessibleName = Ui.AboutClose;
             closeButton.DialogResult = System.Windows.Forms.DialogResult.OK;
@@ -217,13 +221,15 @@ namespace BlokLab.WinForms.Help
             closeButton.Text = Ui.AboutClose;
             closeButton.UseVisualStyleBackColor = true;
             //
-            // AboutForm
+            // AboutForm: całe okno, tytuł „O projekcie”
             //
             AcceptButton = closeButton;
+            // Skalowanie okna według rozdzielczości ekranu.
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             CancelButton = closeButton;
             ClientSize = new System.Drawing.Size(520, 470);
+            // Kontrolki umieszczone bezpośrednio w oknie.
             Controls.Add(closeButton);
             Controls.Add(technologyLabel);
             Controls.Add(repositoryLink);
@@ -236,6 +242,7 @@ namespace BlokLab.WinForms.Help
             Controls.Add(courseCaption);
             Controls.Add(fieldValue);
             Controls.Add(fieldCaption);
+            // Dalsze kontrolki w tym samym miejscu.
             Controls.Add(facultyValue);
             Controls.Add(facultyCaption);
             Controls.Add(schoolValue);
@@ -246,6 +253,7 @@ namespace BlokLab.WinForms.Help
             Controls.Add(versionLabel);
             Controls.Add(nameLabel);
             Controls.Add(markPanel);
+            // Ramka, położenie i przyciski okna.
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -253,11 +261,13 @@ namespace BlokLab.WinForms.Help
             ShowInTaskbar = false;
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             Text = Ui.AboutWindowTitle;
+            // Wznawiamy układ kontrolek: teraz okno się ułoży.
             ResumeLayout(false);
         }
 
         #endregion
 
+        // Pola kontrolek okna (tworzy je InitializeComponent).
         private System.Windows.Forms.Panel markPanel;
         private System.Windows.Forms.Label nameLabel;
         private System.Windows.Forms.Label versionLabel;
@@ -272,6 +282,7 @@ namespace BlokLab.WinForms.Help
         private System.Windows.Forms.Label fieldValue;
         private System.Windows.Forms.Label courseCaption;
         private System.Windows.Forms.Label courseValue;
+        // Dalsze pola kontrolek.
         private System.Windows.Forms.Label teacherCaption;
         private System.Windows.Forms.Label teacherValue;
         private System.Windows.Forms.Label yearCaption;

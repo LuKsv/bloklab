@@ -8,16 +8,19 @@ namespace BlokLab.WinForms.Diagnostics
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        // Tworzy kontrolki okna i ustawia ich właściwości (kod w kształcie projektanta Visual Studio).
         private void InitializeComponent()
         {
+            // Tworzymy kontrolki okna.
             leadLabel = new System.Windows.Forms.Label();
             descriptionBox = new System.Windows.Forms.TextBox();
             diagramCheckBox = new System.Windows.Forms.CheckBox();
             saveButton = new System.Windows.Forms.Button();
             cancelButton = new System.Windows.Forms.Button();
+            // Wstrzymujemy układ kontrolek na czas ustawiania (szybciej i bez migotania).
             SuspendLayout();
             //
-            // leadLabel
+            // leadLabel: etykieta „Opisz, co się stało. Plik będzie miał opis, wersję programu i…”
             //
             leadLabel.Location = new System.Drawing.Point(20, 16);
             leadLabel.Name = "leadLabel";
@@ -25,7 +28,7 @@ namespace BlokLab.WinForms.Diagnostics
             leadLabel.TabIndex = 0;
             leadLabel.Text = Ui.ReportLead;
             //
-            // descriptionBox
+            // descriptionBox: pole tekstowe „Opis problemu”
             //
             descriptionBox.AccessibleName = Ui.ReportDescription;
             descriptionBox.Location = new System.Drawing.Point(20, 66);
@@ -35,7 +38,7 @@ namespace BlokLab.WinForms.Diagnostics
             descriptionBox.Size = new System.Drawing.Size(480, 120);
             descriptionBox.TabIndex = 1;
             //
-            // diagramCheckBox
+            // diagramCheckBox: pole wyboru „Dołącz schemat”
             //
             diagramCheckBox.AccessibleName = Ui.ReportIncludeDiagram;
             diagramCheckBox.AutoSize = true;
@@ -46,7 +49,7 @@ namespace BlokLab.WinForms.Diagnostics
             diagramCheckBox.Text = Ui.ReportIncludeDiagram;
             diagramCheckBox.UseVisualStyleBackColor = true;
             //
-            // saveButton
+            // saveButton: przycisk „Zapisz plik…”
             //
             saveButton.AccessibleName = Ui.ReportSave;
             saveButton.DialogResult = System.Windows.Forms.DialogResult.OK;
@@ -57,7 +60,7 @@ namespace BlokLab.WinForms.Diagnostics
             saveButton.Text = Ui.ReportSave;
             saveButton.UseVisualStyleBackColor = true;
             //
-            // cancelButton
+            // cancelButton: przycisk „Anuluj”
             //
             cancelButton.AccessibleName = Ui.ReportCancel;
             cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
@@ -68,30 +71,35 @@ namespace BlokLab.WinForms.Diagnostics
             cancelButton.Text = Ui.ReportCancel;
             cancelButton.UseVisualStyleBackColor = true;
             //
-            // ProblemReportForm
+            // ProblemReportForm: całe okno, tytuł „Zgłoś problem”
             //
             AcceptButton = saveButton;
+            // Skalowanie okna według rozdzielczości ekranu.
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             CancelButton = cancelButton;
             ClientSize = new System.Drawing.Size(520, 286);
+            // Kontrolki umieszczone bezpośrednio w oknie.
             Controls.Add(cancelButton);
             Controls.Add(saveButton);
             Controls.Add(diagramCheckBox);
             Controls.Add(descriptionBox);
             Controls.Add(leadLabel);
+            // Ramka, położenie i przyciski okna.
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "ProblemReportForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             Text = Ui.ReportTitle;
+            // Wznawiamy układ kontrolek: teraz okno się ułoży.
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
 
+        // Pola kontrolek okna (tworzy je InitializeComponent).
         private System.Windows.Forms.Label leadLabel;
         private System.Windows.Forms.TextBox descriptionBox;
         private System.Windows.Forms.CheckBox diagramCheckBox;

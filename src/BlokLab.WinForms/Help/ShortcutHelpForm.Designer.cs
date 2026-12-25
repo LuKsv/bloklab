@@ -8,8 +8,10 @@ namespace BlokLab.WinForms.Help
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        // Tworzy kontrolki okna i ustawia ich właściwości (kod w kształcie projektanta Visual Studio).
         private void InitializeComponent()
         {
+            // Tworzymy kontrolki okna.
             searchBox = new System.Windows.Forms.TextBox();
             shortcutList = new System.Windows.Forms.ListView();
             keysColumn = new System.Windows.Forms.ColumnHeader();
@@ -17,10 +19,11 @@ namespace BlokLab.WinForms.Help
             bottomPanel = new System.Windows.Forms.Panel();
             noteLabel = new System.Windows.Forms.Label();
             closeButton = new System.Windows.Forms.Button();
+            // Wstrzymujemy układ kontrolek na czas ustawiania (szybciej i bez migotania).
             bottomPanel.SuspendLayout();
             SuspendLayout();
             //
-            // searchBox
+            // searchBox: pole tekstowe „Szukaj skrótu”
             //
             searchBox.AccessibleName = Ui.ShortcutHelpSearch;
             searchBox.Dock = System.Windows.Forms.DockStyle.Top;
@@ -31,7 +34,7 @@ namespace BlokLab.WinForms.Help
             searchBox.TabIndex = 0;
             searchBox.TextChanged += searchBox_TextChanged;
             //
-            // shortcutList
+            // shortcutList: lista „Skróty klawiszowe”
             //
             shortcutList.AccessibleName = Ui.ShortcutHelpTitle;
             shortcutList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { keysColumn, actionColumn });
@@ -46,20 +49,22 @@ namespace BlokLab.WinForms.Help
             shortcutList.UseCompatibleStateImageBehavior = false;
             shortcutList.View = System.Windows.Forms.View.Details;
             //
-            // keysColumn
+            // keysColumn: kolumna listy „Klawisze”
             //
             keysColumn.Text = Ui.ShortcutHelpKeysColumn;
             keysColumn.Width = 190;
             //
-            // actionColumn
+            // actionColumn: kolumna listy „Czynność”
             //
             actionColumn.Text = Ui.ShortcutHelpActionColumn;
             actionColumn.Width = 340;
             //
-            // bottomPanel
+            // bottomPanel: dolny panel z przyciskiem
             //
+            // Kontrolki umieszczone w bottomPanel.
             bottomPanel.Controls.Add(noteLabel);
             bottomPanel.Controls.Add(closeButton);
+            // Dalsze ustawienia bottomPanel: położenie, rozmiar, napisy.
             bottomPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
             bottomPanel.Location = new System.Drawing.Point(0, 380);
             bottomPanel.Name = "bottomPanel";
@@ -67,7 +72,7 @@ namespace BlokLab.WinForms.Help
             bottomPanel.Size = new System.Drawing.Size(560, 70);
             bottomPanel.TabIndex = 2;
             //
-            // noteLabel
+            // noteLabel: etykieta „Skróty nie działają, gdy kursor jest w polu tekstowym. Skróty płótna…”
             //
             noteLabel.AccessibleName = Ui.ShortcutHelpNote;
             noteLabel.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
@@ -77,7 +82,7 @@ namespace BlokLab.WinForms.Help
             noteLabel.TabIndex = 0;
             noteLabel.Text = Ui.ShortcutHelpNote;
             //
-            // closeButton
+            // closeButton: przycisk „Zamknij”
             //
             closeButton.AccessibleName = Ui.ShortcutHelpClose;
             closeButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
@@ -89,16 +94,19 @@ namespace BlokLab.WinForms.Help
             closeButton.Text = Ui.ShortcutHelpClose;
             closeButton.UseVisualStyleBackColor = true;
             //
-            // ShortcutHelpForm
+            // ShortcutHelpForm: całe okno, tytuł „Skróty klawiszowe”
             //
             AcceptButton = closeButton;
+            // Skalowanie okna według rozdzielczości ekranu.
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             CancelButton = closeButton;
             ClientSize = new System.Drawing.Size(560, 450);
+            // Kontrolki umieszczone bezpośrednio w oknie.
             Controls.Add(shortcutList);
             Controls.Add(searchBox);
             Controls.Add(bottomPanel);
+            // Ramka, położenie i przyciski okna.
             KeyPreview = true;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -107,13 +115,16 @@ namespace BlokLab.WinForms.Help
             ShowInTaskbar = false;
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             Text = Ui.ShortcutHelpTitle;
+            // Wznawiamy układ kontrolek: teraz okno się ułoży.
             bottomPanel.ResumeLayout(false);
+            // Na końcu układ całego okna.
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
 
+        // Pola kontrolek okna (tworzy je InitializeComponent).
         private System.Windows.Forms.TextBox searchBox;
         private System.Windows.Forms.ListView shortcutList;
         private System.Windows.Forms.ColumnHeader keysColumn;

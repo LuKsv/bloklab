@@ -8,8 +8,10 @@ namespace BlokLab.WinForms.Laplace
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        // Tworzy kontrolki okna i ustawia ich właściwości (kod w kształcie projektanta Visual Studio).
         private void InitializeComponent()
         {
+            // Tworzymy kontrolki okna.
             fileMenu = new System.Windows.Forms.ToolStripMenuItem();
             changeSectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             settingsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -24,6 +26,7 @@ namespace BlokLab.WinForms.Laplace
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             projectMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Dalsze kontrolki okna.
             savePdfMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             printMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             copyResultMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -38,6 +41,7 @@ namespace BlokLab.WinForms.Laplace
             statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
             example3MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             example4MenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Dalsze kontrolki okna.
             example5MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             example6MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             exampleForcedMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -52,6 +56,7 @@ namespace BlokLab.WinForms.Laplace
             fractionButton = new System.Windows.Forms.Button();
             powerButton = new System.Windows.Forms.Button();
             expButton = new System.Windows.Forms.Button();
+            // Dalsze kontrolki okna.
             sinButton = new System.Windows.Forms.Button();
             cosButton = new System.Windows.Forms.Button();
             sinhButton = new System.Windows.Forms.Button();
@@ -66,6 +71,7 @@ namespace BlokLab.WinForms.Laplace
             alphaButton = new System.Windows.Forms.Button();
             tauButton = new System.Windows.Forms.Button();
             greekButton = new System.Windows.Forms.Button();
+            // Dalsze kontrolki okna.
             variablesLabel = new System.Windows.Forms.Label();
             equationLabel = new System.Windows.Forms.Label();
             equationEditor = new BlokLab.WinForms.Formulas.EquationEditor();
@@ -80,10 +86,12 @@ namespace BlokLab.WinForms.Laplace
             conditionsPanel = new System.Windows.Forms.FlowLayoutPanel();
             conditionsEmptyLabel = new System.Windows.Forms.Label();
             solveActionButton = new System.Windows.Forms.Button();
+            // Dalsze kontrolki okna.
             solveBar = new System.Windows.Forms.Panel();
             solutionLabel = new System.Windows.Forms.Label();
             resultsPanel = new System.Windows.Forms.Panel();
             solutionEmptyLabel = new System.Windows.Forms.Label();
+            // Wstrzymujemy układ kontrolek na czas ustawiania (szybciej i bez migotania).
             menuStrip.SuspendLayout();
             toolStrip.SuspendLayout();
             statusStrip.SuspendLayout();
@@ -93,135 +101,135 @@ namespace BlokLab.WinForms.Laplace
             resultsPanel.SuspendLayout();
             SuspendLayout();
             //
-            // menuStrip
+            // menuStrip: menu okna (pole z okna bazowego SectionShell)
             //
             menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, examplesMenu, taskMenu, helpMenu });
             //
-            // fileMenu
+            // fileMenu: pozycja menu „Plik”
             //
             fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { savePdfMenuItem, printMenuItem, copyResultMenuItem, fileSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
-            // settingsMenuItem
+            // settingsMenuItem: pozycja menu „Ustawienia”
             //
             settingsMenuItem.Name = "settingsMenuItem";
             settingsMenuItem.Text = Ui.MenuSettings;
             settingsMenuItem.Click += settingsMenuItem_Click;
             //
-            // changeSectionMenuItem
+            // changeSectionMenuItem: pozycja menu „Zmień dział…”
             //
             changeSectionMenuItem.Name = "changeSectionMenuItem";
             changeSectionMenuItem.Text = Ui.MenuChangeSection;
             changeSectionMenuItem.Click += changeSectionMenuItem_Click;
             //
-            // exitMenuItem
+            // exitMenuItem: pozycja menu „Zakończ”
             //
             exitMenuItem.Name = "exitMenuItem";
             exitMenuItem.Text = Ui.MenuExit;
             exitMenuItem.Click += exitMenuItem_Click;
             //
-            // editMenu
+            // editMenu: pozycja menu „Edycja”
             //
             editMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { undoMenuItem, redoMenuItem, editSeparator, cutMenuItem, copyMenuItem, pasteMenuItem, selectAllMenuItem });
             editMenu.Name = "editMenu";
             editMenu.Text = Ui.MenuEdit;
             //
-            // undoMenuItem
+            // undoMenuItem: pozycja menu „Cofnij”
             //
             undoMenuItem.Name = "undoMenuItem";
             undoMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Z;
             undoMenuItem.Text = Ui.ShortcutUndo;
             undoMenuItem.Click += undoMenuItem_Click;
             //
-            // redoMenuItem
+            // redoMenuItem: pozycja menu „Ponów”
             //
             redoMenuItem.Name = "redoMenuItem";
             redoMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Y;
             redoMenuItem.Text = Ui.ShortcutRedo;
             redoMenuItem.Click += redoMenuItem_Click;
             //
-            // editSeparator
+            // editSeparator: kreska oddzielająca
             //
             editSeparator.Name = "editSeparator";
             //
-            // clearMenuItem
+            // clearMenuItem: pozycja menu „Wyczyść zadanie”
             //
             clearMenuItem.Name = "clearMenuItem";
             clearMenuItem.Text = Ui.LaplaceMenuClear;
             clearMenuItem.Click += clearMenuItem_Click;
             //
-            // examplesMenu
+            // examplesMenu: pozycja menu „Przykłady”
             //
             examplesMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { example3MenuItem, example4MenuItem, example5MenuItem, example6MenuItem, exampleForcedMenuItem, exampleThirdMenuItem, examplesSeparator, exampleRlMenuItem, exampleOscillatorMenuItem, exampleInertiaMenuItem });
             examplesMenu.Name = "examplesMenu";
             examplesMenu.Text = Ui.LaplaceMenuExamples;
             //
-            // example3MenuItem
+            // example3MenuItem: pozycja menu „Zad. 3:  ½(z′ + z) = e^(−t)”
             //
             example3MenuItem.Name = "example3MenuItem";
             example3MenuItem.Text = Ui.LaplaceExample3;
             example3MenuItem.Click += exampleMenuItem_Click;
             //
-            // example4MenuItem
+            // example4MenuItem: pozycja menu „Zad. 4:  3x′ + e^(−t) + x = 4”
             //
             example4MenuItem.Name = "example4MenuItem";
             example4MenuItem.Text = Ui.LaplaceExample4;
             example4MenuItem.Click += exampleMenuItem_Click;
             //
-            // example5MenuItem
+            // example5MenuItem: pozycja menu „Zad. 5:  v″ + 4v′ + 4v = 0”
             //
             example5MenuItem.Name = "example5MenuItem";
             example5MenuItem.Text = Ui.LaplaceExample5;
             example5MenuItem.Click += exampleMenuItem_Click;
             //
-            // example6MenuItem
+            // example6MenuItem: pozycja menu „Zad. 6:  y″ + 4y′ + 13y = 0”
             //
             example6MenuItem.Name = "example6MenuItem";
             example6MenuItem.Text = Ui.LaplaceExample6;
             example6MenuItem.Click += exampleMenuItem_Click;
             //
-            // exampleForcedMenuItem
+            // exampleForcedMenuItem: pozycja menu „Ze skokiem:  x″ + 3x′ + 2x = 1(t)”
             //
             exampleForcedMenuItem.Name = "exampleForcedMenuItem";
             exampleForcedMenuItem.Text = Ui.LaplaceExampleForced;
             exampleForcedMenuItem.Click += exampleMenuItem_Click;
             //
-            // exampleThirdMenuItem
+            // exampleThirdMenuItem: pozycja menu „Rzędu 3:  x‴ + 6x″ + 11x′ + 6x = 6”
             //
             exampleThirdMenuItem.Name = "exampleThirdMenuItem";
             exampleThirdMenuItem.Text = Ui.LaplaceExampleThird;
             exampleThirdMenuItem.Click += exampleMenuItem_Click;
             //
-            // exampleRlMenuItem
+            // exampleRlMenuItem: pozycja menu „Obwód RL:  L i′ + R i = E”
             //
             exampleRlMenuItem.Name = "exampleRlMenuItem";
             exampleRlMenuItem.Text = Ui.LaplaceExampleRl;
             exampleRlMenuItem.Click += exampleMenuItem_Click;
             //
-            // exampleOscillatorMenuItem
+            // exampleOscillatorMenuItem: pozycja menu „Oscylator:  x″ + ω²x = 0”
             //
             exampleOscillatorMenuItem.Name = "exampleOscillatorMenuItem";
             exampleOscillatorMenuItem.Text = Ui.LaplaceExampleOscillator;
             exampleOscillatorMenuItem.Click += exampleMenuItem_Click;
             //
-            // exampleInertiaMenuItem
+            // exampleInertiaMenuItem: pozycja menu „Człon inercyjny:  T y′ + y = K·1(t)”
             //
             exampleInertiaMenuItem.Name = "exampleInertiaMenuItem";
             exampleInertiaMenuItem.Text = Ui.LaplaceExampleInertia;
             exampleInertiaMenuItem.Click += exampleMenuItem_Click;
             //
-            // examplesSeparator
+            // examplesSeparator: kreska oddzielająca
             //
             examplesSeparator.Name = "examplesSeparator";
             //
-            // taskMenu
+            // taskMenu: pozycja menu „Zadanie”
             //
             taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem, clearMenuItem });
             taskMenu.Name = "taskMenu";
             taskMenu.Text = Ui.LaplaceMenuTask;
             //
-            // solveMenuItem
+            // solveMenuItem: pozycja menu „Rozwiąż”
             //
             solveMenuItem.Name = "solveMenuItem";
             solveMenuItem.ShortcutKeyDisplayString = "Enter, F5";
@@ -229,117 +237,118 @@ namespace BlokLab.WinForms.Laplace
             solveMenuItem.Text = Ui.LaplaceSolve;
             solveMenuItem.Click += solve_Click;
             //
-            // helpMenu
+            // helpMenu: pozycja menu „Pomoc”
             //
             helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, reportProblemMenuItem, helpSeparator, aboutMenuItem, projectMenuItem });
             helpMenu.Name = "helpMenu";
             helpMenu.Text = Ui.MenuHelpWindows;
             //
-            // savePdfMenuItem
+            // savePdfMenuItem: pozycja menu „Zapisz rozwiązanie jako PDF…”
             //
             savePdfMenuItem.Available = false;
             savePdfMenuItem.Name = "savePdfMenuItem";
             savePdfMenuItem.Text = Ui.MenuSavePdf;
             //
-            // printMenuItem
+            // printMenuItem: pozycja menu „Drukuj…”
             //
             printMenuItem.Available = false;
             printMenuItem.Name = "printMenuItem";
             printMenuItem.Text = Ui.MenuPrint;
             //
-            // copyResultMenuItem
+            // copyResultMenuItem: pozycja menu „Kopiuj wynik”
             //
             copyResultMenuItem.Name = "copyResultMenuItem";
             copyResultMenuItem.Text = Ui.LaplaceMenuCopyResult;
             copyResultMenuItem.Click += copyResultMenuItem_Click;
             //
-            // fileSeparator
+            // fileSeparator: kreska oddzielająca
             //
             fileSeparator.Name = "fileSeparator";
             //
-            // cutMenuItem
+            // cutMenuItem: pozycja menu „Wytnij”
             //
             cutMenuItem.ShortcutKeyDisplayString = "Ctrl+X";
             cutMenuItem.Name = "cutMenuItem";
             cutMenuItem.Text = Ui.EquationMenuCut;
             cutMenuItem.Click += cutMenuItem_Click;
             //
-            // copyMenuItem
+            // copyMenuItem: pozycja menu „Kopiuj”
             //
             copyMenuItem.ShortcutKeyDisplayString = "Ctrl+C";
             copyMenuItem.Name = "copyMenuItem";
             copyMenuItem.Text = Ui.ShortcutCopy;
             copyMenuItem.Click += copyMenuItem_Click;
             //
-            // pasteMenuItem
+            // pasteMenuItem: pozycja menu „Wklej”
             //
             pasteMenuItem.ShortcutKeyDisplayString = "Ctrl+V";
             pasteMenuItem.Name = "pasteMenuItem";
             pasteMenuItem.Text = Ui.ShortcutPaste;
             pasteMenuItem.Click += pasteMenuItem_Click;
             //
-            // selectAllMenuItem
+            // selectAllMenuItem: pozycja menu „Zaznacz wszystko”
             //
             selectAllMenuItem.ShortcutKeyDisplayString = "Ctrl+A";
             selectAllMenuItem.Name = "selectAllMenuItem";
             selectAllMenuItem.Text = Ui.EquationMenuSelectAll;
             selectAllMenuItem.Click += selectAllMenuItem_Click;
             //
-            // shortcutsMenuItem
+            // shortcutsMenuItem: pozycja menu „Skróty klawiszowe”
             //
             shortcutsMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F1;
             shortcutsMenuItem.Name = "shortcutsMenuItem";
             shortcutsMenuItem.Text = Ui.LaplaceMenuShortcuts;
             shortcutsMenuItem.Click += shortcutsMenuItem_Click;
             //
-            // reportProblemMenuItem
+            // reportProblemMenuItem: pozycja menu „Zgłoś problem…”
             //
             reportProblemMenuItem.Name = "reportProblemMenuItem";
             reportProblemMenuItem.Text = Ui.MenuReportProblem;
             reportProblemMenuItem.Click += reportProblemMenuItem_Click;
             //
-            // helpSeparator
+            // helpSeparator: kreska oddzielająca
             //
             helpSeparator.Name = "helpSeparator";
             //
-            // aboutMenuItem
+            // aboutMenuItem: pozycja menu „O dziale”
             //
             aboutMenuItem.Name = "aboutMenuItem";
             aboutMenuItem.Text = Ui.LaplaceMenuAbout;
             aboutMenuItem.Click += aboutMenuItem_Click;
             //
-            // projectMenuItem
+            // projectMenuItem: pozycja menu „O projekcie”
             //
             projectMenuItem.Name = "projectMenuItem";
             projectMenuItem.Text = Ui.MenuAbout;
             projectMenuItem.Click += projectMenuItem_Click;
             //
-            // toolStrip
+            // toolStrip: pasek narzędzi (pole z okna bazowego SectionShell)
             //
             toolStrip.Visible = false;
             //
-            // statusStrip
+            // statusStrip: pasek stanu (pole z okna bazowego SectionShell)
             //
             statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { statusLabel });
             //
-            // statusLabel
+            // statusLabel: napis paska stanu „Wpisz równanie i warunki początkowe, potem Enter.”
             //
             statusLabel.Name = "statusLabel";
             statusLabel.Text = Ui.LaplaceStatusReady;
             //
-            // body
+            // body: podział okna na część lewą i prawą (pole z okna bazowego SectionShell)
             //
             body.Panel1Collapsed = true;
             body.SplitterDistance = 210;
             //
-            // workspace
+            // workspace: lewa część okna (pole z okna bazowego SectionShell)
             //
             workspace.FixedPanel = System.Windows.Forms.FixedPanel.None;
             workspace.SplitterDistance = 480;
             //
-            // canvasArea
+            // canvasArea: obszar zadania (pole z okna bazowego SectionShell)
             //
             canvasArea.AutoScroll = true;
+            // Kontrolki umieszczone w canvasArea.
             canvasArea.Controls.Add(conditionsPanel);
             canvasArea.Controls.Add(conditionsLabel);
             canvasArea.Controls.Add(problemLabel);
@@ -350,9 +359,10 @@ namespace BlokLab.WinForms.Laplace
             canvasArea.Controls.Add(equationEditor);
             canvasArea.Controls.Add(toolboxPanel);
             canvasArea.Controls.Add(equationLabel);
+            // Dalsze ustawienia canvasArea: położenie, rozmiar, napisy.
             canvasArea.Padding = new System.Windows.Forms.Padding(12);
             //
-            // equationLabel
+            // equationLabel: etykieta „Równanie różniczkowe”
             //
             equationLabel.AccessibleName = Ui.LaplaceEquationLabel;
             equationLabel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -362,11 +372,12 @@ namespace BlokLab.WinForms.Laplace
             equationLabel.TabIndex = 0;
             equationLabel.Text = Ui.LaplaceEquationLabel;
             //
-            // toolboxPanel
+            // toolboxPanel: panel układający kontrolki w rzędzie „Przybornik”
             //
             toolboxPanel.AccessibleName = Ui.LaplaceToolboxLabel;
             toolboxPanel.AccessibleRole = System.Windows.Forms.AccessibleRole.ToolBar;
             toolboxPanel.AutoSize = true;
+            // Kontrolki umieszczone w toolboxPanel.
             toolboxPanel.Controls.Add(fractionButton);
             toolboxPanel.Controls.Add(powerButton);
             toolboxPanel.Controls.Add(expButton);
@@ -379,18 +390,20 @@ namespace BlokLab.WinForms.Laplace
             toolboxPanel.Controls.Add(firstButton);
             toolboxPanel.Controls.Add(secondButton);
             toolboxPanel.Controls.Add(thirdButton);
+            // Dalsze kontrolki w tym samym miejscu.
             toolboxPanel.Controls.Add(functionButton);
             toolboxPanel.Controls.Add(omegaButton);
             toolboxPanel.Controls.Add(alphaButton);
             toolboxPanel.Controls.Add(tauButton);
             toolboxPanel.Controls.Add(greekButton);
+            // Dalsze ustawienia toolboxPanel: położenie, rozmiar, napisy.
             toolboxPanel.Dock = System.Windows.Forms.DockStyle.Top;
             toolboxPanel.Name = "toolboxPanel";
             toolboxPanel.Padding = new System.Windows.Forms.Padding(0, 2, 0, 4);
             toolboxPanel.Size = new System.Drawing.Size(400, 40);
             toolboxPanel.TabIndex = 1;
             //
-            // fractionButton
+            // fractionButton: przycisk „a/b”
             //
             fractionButton.AccessibleDescription = Ui.LaplaceToolFractionHint;
             fractionButton.AccessibleName = Ui.LaplaceToolFraction;
@@ -404,7 +417,7 @@ namespace BlokLab.WinForms.Laplace
             fractionButton.UseVisualStyleBackColor = true;
             fractionButton.Click += toolButton_Click;
             //
-            // powerButton
+            // powerButton: przycisk „xⁿ”
             //
             powerButton.AccessibleDescription = Ui.LaplaceToolPowerHint;
             powerButton.AccessibleName = Ui.LaplaceToolPower;
@@ -418,7 +431,7 @@ namespace BlokLab.WinForms.Laplace
             powerButton.UseVisualStyleBackColor = true;
             powerButton.Click += toolButton_Click;
             //
-            // expButton
+            // expButton: przycisk „eˣ”
             //
             expButton.AccessibleDescription = Ui.LaplaceToolExpHint;
             expButton.AccessibleName = Ui.LaplaceToolExp;
@@ -432,7 +445,7 @@ namespace BlokLab.WinForms.Laplace
             expButton.UseVisualStyleBackColor = true;
             expButton.Click += toolButton_Click;
             //
-            // sinButton
+            // sinButton: przycisk „sin”
             //
             sinButton.AccessibleDescription = Ui.LaplaceToolSinHint;
             sinButton.AccessibleName = Ui.LaplaceToolSin;
@@ -446,7 +459,7 @@ namespace BlokLab.WinForms.Laplace
             sinButton.UseVisualStyleBackColor = true;
             sinButton.Click += toolButton_Click;
             //
-            // cosButton
+            // cosButton: przycisk „cos”
             //
             cosButton.AccessibleDescription = Ui.LaplaceToolCosHint;
             cosButton.AccessibleName = Ui.LaplaceToolCos;
@@ -460,7 +473,7 @@ namespace BlokLab.WinForms.Laplace
             cosButton.UseVisualStyleBackColor = true;
             cosButton.Click += toolButton_Click;
             //
-            // sinhButton
+            // sinhButton: przycisk „sinh”
             //
             sinhButton.AccessibleDescription = Ui.LaplaceToolSinhHint;
             sinhButton.AccessibleName = Ui.LaplaceToolSinh;
@@ -474,7 +487,7 @@ namespace BlokLab.WinForms.Laplace
             sinhButton.UseVisualStyleBackColor = true;
             sinhButton.Click += toolButton_Click;
             //
-            // coshButton
+            // coshButton: przycisk „cosh”
             //
             coshButton.AccessibleDescription = Ui.LaplaceToolCoshHint;
             coshButton.AccessibleName = Ui.LaplaceToolCosh;
@@ -488,7 +501,7 @@ namespace BlokLab.WinForms.Laplace
             coshButton.UseVisualStyleBackColor = true;
             coshButton.Click += toolButton_Click;
             //
-            // parenthesesButton
+            // parenthesesButton: przycisk „( )”
             //
             parenthesesButton.AccessibleDescription = Ui.LaplaceToolParenthesesHint;
             parenthesesButton.AccessibleName = Ui.LaplaceToolParentheses;
@@ -502,7 +515,7 @@ namespace BlokLab.WinForms.Laplace
             parenthesesButton.UseVisualStyleBackColor = true;
             parenthesesButton.Click += toolButton_Click;
             //
-            // stepButton
+            // stepButton: przycisk „1(t)”
             //
             stepButton.AccessibleDescription = Ui.LaplaceToolStepHint;
             stepButton.AccessibleName = Ui.LaplaceToolStep;
@@ -516,7 +529,7 @@ namespace BlokLab.WinForms.Laplace
             stepButton.UseVisualStyleBackColor = true;
             stepButton.Click += toolButton_Click;
             //
-            // firstButton
+            // firstButton: przycisk „x′”
             //
             firstButton.AccessibleDescription = Ui.LaplaceToolFirstHint;
             firstButton.AccessibleName = Ui.LaplaceToolFirst;
@@ -530,7 +543,7 @@ namespace BlokLab.WinForms.Laplace
             firstButton.UseVisualStyleBackColor = true;
             firstButton.Click += toolButton_Click;
             //
-            // secondButton
+            // secondButton: przycisk „x″”
             //
             secondButton.AccessibleDescription = Ui.LaplaceToolSecondHint;
             secondButton.AccessibleName = Ui.LaplaceToolSecond;
@@ -544,7 +557,7 @@ namespace BlokLab.WinForms.Laplace
             secondButton.UseVisualStyleBackColor = true;
             secondButton.Click += toolButton_Click;
             //
-            // thirdButton
+            // thirdButton: przycisk „x‴”
             //
             thirdButton.AccessibleDescription = Ui.LaplaceToolThirdHint;
             thirdButton.AccessibleName = Ui.LaplaceToolThird;
@@ -558,7 +571,7 @@ namespace BlokLab.WinForms.Laplace
             thirdButton.UseVisualStyleBackColor = true;
             thirdButton.Click += toolButton_Click;
             //
-            // functionButton
+            // functionButton: przycisk „x(t)”
             //
             functionButton.AccessibleDescription = Ui.LaplaceToolFunctionHint;
             functionButton.AccessibleName = Ui.LaplaceToolFunction;
@@ -572,7 +585,7 @@ namespace BlokLab.WinForms.Laplace
             functionButton.UseVisualStyleBackColor = true;
             functionButton.Click += toolButton_Click;
             //
-            // omegaButton
+            // omegaButton: przycisk „ω”
             //
             omegaButton.AccessibleDescription = Ui.LaplaceToolGreekHint;
             omegaButton.AccessibleName = Ui.LaplaceToolOmega;
@@ -586,7 +599,7 @@ namespace BlokLab.WinForms.Laplace
             omegaButton.UseVisualStyleBackColor = true;
             omegaButton.Click += toolButton_Click;
             //
-            // alphaButton
+            // alphaButton: przycisk „α”
             //
             alphaButton.AccessibleDescription = Ui.LaplaceToolGreekHint;
             alphaButton.AccessibleName = Ui.LaplaceToolAlpha;
@@ -600,7 +613,7 @@ namespace BlokLab.WinForms.Laplace
             alphaButton.UseVisualStyleBackColor = true;
             alphaButton.Click += toolButton_Click;
             //
-            // tauButton
+            // tauButton: przycisk „τ”
             //
             tauButton.AccessibleDescription = Ui.LaplaceToolGreekHint;
             tauButton.AccessibleName = Ui.LaplaceToolTau;
@@ -614,7 +627,7 @@ namespace BlokLab.WinForms.Laplace
             tauButton.UseVisualStyleBackColor = true;
             tauButton.Click += toolButton_Click;
             //
-            // greekButton
+            // greekButton: przycisk „α β …”
             //
             greekButton.AccessibleDescription = Ui.LaplaceToolGreekMoreHint;
             greekButton.AccessibleName = Ui.LaplaceToolGreekMore;
@@ -628,7 +641,7 @@ namespace BlokLab.WinForms.Laplace
             greekButton.UseVisualStyleBackColor = true;
             greekButton.Click += greekButton_Click;
             //
-            // equationEditor
+            // equationEditor: edytor równania „Równanie różniczkowe”
             //
             equationEditor.AccessibleDescription = Ui.LaplaceSyntaxHint;
             equationEditor.AccessibleName = Ui.LaplaceEquationLabel;
@@ -644,7 +657,7 @@ namespace BlokLab.WinForms.Laplace
             equationEditor.CopyFailed += equationEditor_CopyFailed;
             equationEditor.KeyDown += field_KeyDown;
             //
-            // syntaxLabel
+            // syntaxLabel: etykieta „/ robi ułamek z kreską, ^ wykładnik; +, −, =, przecinek i spacja na…”
             //
             syntaxLabel.AccessibleName = Ui.LaplaceSyntaxHint;
             syntaxLabel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -655,7 +668,7 @@ namespace BlokLab.WinForms.Laplace
             syntaxLabel.Tag = "muted";
             syntaxLabel.Text = Ui.LaplaceSyntaxHint;
             //
-            // previewLabel
+            // previewLabel: etykieta „Podgląd (tak program rozumie równanie)”
             //
             previewLabel.AccessibleName = Ui.LaplacePreviewLabel;
             previewLabel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -666,7 +679,7 @@ namespace BlokLab.WinForms.Laplace
             previewLabel.TabIndex = 3;
             previewLabel.Text = Ui.LaplacePreviewLabel;
             //
-            // previewView
+            // previewView: wzór „Podgląd (tak program rozumie równanie)”
             //
             previewView.AccessibleName = Ui.LaplacePreviewLabel;
             previewView.AccessibleRole = System.Windows.Forms.AccessibleRole.Graphic;
@@ -676,7 +689,7 @@ namespace BlokLab.WinForms.Laplace
             previewView.Size = new System.Drawing.Size(400, 56);
             previewView.TabIndex = 4;
             //
-            // variablesLabel
+            // variablesLabel: etykieta z niewiadomą i parametrami równania
             //
             variablesLabel.AccessibleName = Ui.LaplacePreviewLabel;
             variablesLabel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -687,7 +700,7 @@ namespace BlokLab.WinForms.Laplace
             variablesLabel.Tag = "muted";
             variablesLabel.Visible = false;
             //
-            // problemLabel
+            // problemLabel: etykieta „Nie da się rozwiązać”
             //
             problemLabel.AccessibleName = Ui.LaplaceErrorTitle;
             problemLabel.AccessibleRole = System.Windows.Forms.AccessibleRole.Alert;
@@ -700,7 +713,7 @@ namespace BlokLab.WinForms.Laplace
             problemLabel.Visible = false;
             problemLabel.Click += problemLabel_Click;
             //
-            // conditionsLabel
+            // conditionsLabel: etykieta „Warunki początkowe”
             //
             conditionsLabel.AccessibleName = Ui.LaplaceConditionsLabel;
             conditionsLabel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -711,11 +724,13 @@ namespace BlokLab.WinForms.Laplace
             conditionsLabel.TabIndex = 6;
             conditionsLabel.Text = Ui.LaplaceConditionsLabel;
             //
-            // conditionsPanel
+            // conditionsPanel: panel układający kontrolki w rzędzie „Warunki początkowe”
             //
             conditionsPanel.AccessibleName = Ui.LaplaceConditionsLabel;
             conditionsPanel.AutoSize = true;
+            // Kontrolki umieszczone w conditionsPanel.
             conditionsPanel.Controls.Add(conditionsEmptyLabel);
+            // Dalsze ustawienia conditionsPanel: położenie, rozmiar, napisy.
             conditionsPanel.Dock = System.Windows.Forms.DockStyle.Top;
             conditionsPanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
             conditionsPanel.Name = "conditionsPanel";
@@ -723,7 +738,7 @@ namespace BlokLab.WinForms.Laplace
             conditionsPanel.TabIndex = 7;
             conditionsPanel.WrapContents = false;
             //
-            // conditionsEmptyLabel
+            // conditionsEmptyLabel: etykieta „Pola warunków pojawią się po wpisaniu równania (tyle, ile wynosi jego…”
             //
             conditionsEmptyLabel.AccessibleName = Ui.LaplaceConditionsEmpty;
             conditionsEmptyLabel.Margin = new System.Windows.Forms.Padding(0);
@@ -733,7 +748,7 @@ namespace BlokLab.WinForms.Laplace
             conditionsEmptyLabel.Tag = "muted";
             conditionsEmptyLabel.Text = Ui.LaplaceConditionsEmpty;
             //
-            // solveActionButton
+            // solveActionButton: przycisk „Rozwiąż (Enter)”
             //
             solveActionButton.AccessibleName = Ui.LaplaceSolveButton;
             solveActionButton.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -745,10 +760,12 @@ namespace BlokLab.WinForms.Laplace
             solveActionButton.UseVisualStyleBackColor = true;
             solveActionButton.Click += solve_Click;
             //
-            // solveBar
+            // solveBar: panel „Rozwiąż (Enter)”
             //
             solveBar.AccessibleName = Ui.LaplaceSolveButton;
+            // Kontrolki umieszczone w solveBar.
             solveBar.Controls.Add(solveActionButton);
+            // Dalsze ustawienia solveBar: położenie, rozmiar, napisy.
             solveBar.Dock = System.Windows.Forms.DockStyle.Bottom;
             solveBar.Name = "solveBar";
             solveBar.Padding = new System.Windows.Forms.Padding(12, 8, 12, 12);
@@ -765,11 +782,13 @@ namespace BlokLab.WinForms.Laplace
             workspace.Panel2.Controls.Add(resultBar);
             workspace.Panel2.Controls.Add(solutionLabel);
             //
-            // resultBar
+            // resultBar: panel „Wynik”
             //
             resultBar.AccessibleName = Ui.LaplaceResultBar;
+            // Kontrolki umieszczone w resultBar.
             resultBar.Controls.Add(resultView);
             resultBar.Controls.Add(copyResultButton);
+            // Dalsze ustawienia resultBar: położenie, rozmiar, napisy.
             resultBar.Dock = System.Windows.Forms.DockStyle.Top;
             resultBar.Name = "resultBar";
             resultBar.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
@@ -777,7 +796,7 @@ namespace BlokLab.WinForms.Laplace
             resultBar.TabIndex = 2;
             resultBar.Visible = false;
             //
-            // resultView
+            // resultView: wzór „Wynik”
             //
             resultView.AccessibleName = Ui.LaplaceResultBar;
             resultView.AccessibleRole = System.Windows.Forms.AccessibleRole.Graphic;
@@ -786,7 +805,7 @@ namespace BlokLab.WinForms.Laplace
             resultView.Name = "resultView";
             resultView.TabIndex = 0;
             //
-            // copyResultButton
+            // copyResultButton: przycisk „Kopiuj”
             //
             copyResultButton.AccessibleName = Ui.LaplaceMenuCopyResult;
             copyResultButton.AutoSize = true;
@@ -798,7 +817,7 @@ namespace BlokLab.WinForms.Laplace
             copyResultButton.UseVisualStyleBackColor = true;
             copyResultButton.Click += copyResultMenuItem_Click;
             //
-            // solutionLabel
+            // solutionLabel: etykieta „Rozwiązanie”
             //
             solutionLabel.AccessibleName = Ui.LaplaceSolutionLabel;
             solutionLabel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -809,17 +828,19 @@ namespace BlokLab.WinForms.Laplace
             solutionLabel.TabIndex = 0;
             solutionLabel.Text = Ui.LaplaceSolutionLabel;
             //
-            // resultsPanel
+            // resultsPanel: panel „Rozwiązanie”
             //
             resultsPanel.AccessibleName = Ui.LaplaceSolutionLabel;
             resultsPanel.AutoScroll = true;
+            // Kontrolki umieszczone w resultsPanel.
             resultsPanel.Controls.Add(solutionEmptyLabel);
+            // Dalsze ustawienia resultsPanel: położenie, rozmiar, napisy.
             resultsPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             resultsPanel.Name = "resultsPanel";
             resultsPanel.TabIndex = 1;
             resultsPanel.Resize += resultsPanel_Resize;
             //
-            // solutionEmptyLabel
+            // solutionEmptyLabel: etykieta „Tu pojawi się rozwiązanie krok po kroku. Wpisz równanie i naciśnij…”
             //
             solutionEmptyLabel.AccessibleName = Ui.LaplaceSolutionEmpty;
             solutionEmptyLabel.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -829,14 +850,16 @@ namespace BlokLab.WinForms.Laplace
             solutionEmptyLabel.Tag = "muted";
             solutionEmptyLabel.Text = Ui.LaplaceSolutionEmpty;
             //
-            // LaplaceForm
+            // LaplaceForm: całe okno, tytuł „Transformata Laplace’a · BlokLab”
             //
+            // Skalowanie okna według rozdzielczości ekranu.
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             ClientSize = new System.Drawing.Size(1280, 800);
             MinimumSize = new System.Drawing.Size(900, 560);
             Name = "LaplaceForm";
             Text = Ui.LaplaceWindowTitle;
+            // Wznawiamy układ kontrolek: teraz okno się ułoży.
             menuStrip.ResumeLayout(false);
             menuStrip.PerformLayout();
             toolStrip.ResumeLayout(false);
@@ -848,12 +871,14 @@ namespace BlokLab.WinForms.Laplace
             resultsPanel.ResumeLayout(false);
             canvasArea.ResumeLayout(false);
             canvasArea.PerformLayout();
+            // Na końcu układ całego okna.
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
 
+        // Pola kontrolek okna (tworzy je InitializeComponent).
         private System.Windows.Forms.ToolStripMenuItem fileMenu;
         private System.Windows.Forms.ToolStripMenuItem changeSectionMenuItem;
         private System.Windows.Forms.ToolStripMenuItem settingsMenuItem;
@@ -868,6 +893,7 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem helpMenu;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
         private System.Windows.Forms.ToolStripMenuItem projectMenuItem;
+        // Dalsze pola kontrolek.
         private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
         private System.Windows.Forms.ToolStripMenuItem printMenuItem;
         private System.Windows.Forms.ToolStripMenuItem copyResultMenuItem;
@@ -882,6 +908,7 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;
         private System.Windows.Forms.ToolStripMenuItem example3MenuItem;
         private System.Windows.Forms.ToolStripMenuItem example4MenuItem;
+        // Dalsze pola kontrolek.
         private System.Windows.Forms.ToolStripMenuItem example5MenuItem;
         private System.Windows.Forms.ToolStripMenuItem example6MenuItem;
         private System.Windows.Forms.ToolStripMenuItem exampleForcedMenuItem;
@@ -896,6 +923,7 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.Button fractionButton;
         private System.Windows.Forms.Button powerButton;
         private System.Windows.Forms.Button expButton;
+        // Dalsze pola kontrolek.
         private System.Windows.Forms.Button sinButton;
         private System.Windows.Forms.Button cosButton;
         private System.Windows.Forms.Button sinhButton;
@@ -910,6 +938,7 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.Button alphaButton;
         private System.Windows.Forms.Button tauButton;
         private System.Windows.Forms.Button greekButton;
+        // Dalsze pola kontrolek.
         private System.Windows.Forms.Label variablesLabel;
         private System.Windows.Forms.Label equationLabel;
         private BlokLab.WinForms.Formulas.EquationEditor equationEditor;
@@ -924,6 +953,7 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.Panel solveBar;
         private System.Windows.Forms.Panel resultBar;
         private BlokLab.WinForms.Formulas.MathView resultView;
+        // Dalsze pola kontrolek.
         private System.Windows.Forms.Button copyResultButton;
         private System.Windows.Forms.Label solutionLabel;
         private System.Windows.Forms.Panel resultsPanel;

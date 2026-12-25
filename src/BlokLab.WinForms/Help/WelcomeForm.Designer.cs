@@ -5,12 +5,14 @@ namespace BlokLab.WinForms.Help
         /// <summary>
         /// Required designer variable.
         /// </summary>
+        // Pojemnik komponentów okna (np. podpowiedzi); zwalniany razem z oknem.
         private System.ComponentModel.IContainer components = null;
 
         /// <summary>
         /// Clean up any resources being used.
         /// </summary>
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        // Zwalnianie zasobów: najpierw komponenty okna, potem metoda bazowa.
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -26,17 +28,20 @@ namespace BlokLab.WinForms.Help
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        // Tworzy kontrolki okna i ustawia ich właściwości (kod w kształcie projektanta Visual Studio).
         private void InitializeComponent()
         {
+            // Tworzymy kontrolki okna.
             titleLabel = new System.Windows.Forms.Label();
             textLabel = new System.Windows.Forms.Label();
             stepLabel = new System.Windows.Forms.Label();
             backButton = new System.Windows.Forms.Button();
             nextButton = new System.Windows.Forms.Button();
             skipButton = new System.Windows.Forms.Button();
+            // Wstrzymujemy układ kontrolek na czas ustawiania (szybciej i bez migotania).
             SuspendLayout();
             //
-            // titleLabel
+            // titleLabel: etykieta z tytułem slajdu
             //
             titleLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 14F, System.Drawing.FontStyle.Bold);
             titleLabel.Location = new System.Drawing.Point(32, 216);
@@ -45,7 +50,7 @@ namespace BlokLab.WinForms.Help
             titleLabel.TabIndex = 0;
             titleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
-            // textLabel
+            // textLabel: etykieta z treścią slajdu
             //
             textLabel.Font = new System.Drawing.Font("Segoe UI", 10F);
             textLabel.Location = new System.Drawing.Point(48, 256);
@@ -54,7 +59,7 @@ namespace BlokLab.WinForms.Help
             textLabel.TabIndex = 1;
             textLabel.TextAlign = System.Drawing.ContentAlignment.TopCenter;
             //
-            // stepLabel
+            // stepLabel: etykieta z numerem slajdu
             //
             stepLabel.Location = new System.Drawing.Point(32, 328);
             stepLabel.Name = "stepLabel";
@@ -62,7 +67,7 @@ namespace BlokLab.WinForms.Help
             stepLabel.TabIndex = 2;
             stepLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
-            // skipButton
+            // skipButton: przycisk „Pomiń”
             //
             skipButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             skipButton.Location = new System.Drawing.Point(32, 364);
@@ -72,7 +77,7 @@ namespace BlokLab.WinForms.Help
             skipButton.Text = Ui.WelcomeSkip;
             skipButton.UseVisualStyleBackColor = true;
             //
-            // backButton
+            // backButton: przycisk „Wstecz”
             //
             backButton.Location = new System.Drawing.Point(280, 364);
             backButton.Name = "backButton";
@@ -82,7 +87,7 @@ namespace BlokLab.WinForms.Help
             backButton.UseVisualStyleBackColor = true;
             backButton.Click += backButton_Click;
             //
-            // nextButton
+            // nextButton: przycisk „Dalej”
             //
             nextButton.Location = new System.Drawing.Point(392, 364);
             nextButton.Name = "nextButton";
@@ -92,18 +97,21 @@ namespace BlokLab.WinForms.Help
             nextButton.UseVisualStyleBackColor = true;
             nextButton.Click += nextButton_Click;
             //
-            // WelcomeForm
+            // WelcomeForm: całe okno, tytuł „Witaj w BlokLab”
             //
+            // Skalowanie okna według rozdzielczości ekranu.
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             CancelButton = skipButton;
             ClientSize = new System.Drawing.Size(520, 420);
+            // Kontrolki umieszczone bezpośrednio w oknie.
             Controls.Add(nextButton);
             Controls.Add(backButton);
             Controls.Add(skipButton);
             Controls.Add(stepLabel);
             Controls.Add(textLabel);
             Controls.Add(titleLabel);
+            // Ramka, położenie i przyciski okna.
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -111,11 +119,13 @@ namespace BlokLab.WinForms.Help
             ShowInTaskbar = false;
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             Text = Ui.WelcomeWindowTitle;
+            // Wznawiamy układ kontrolek: teraz okno się ułoży.
             ResumeLayout(false);
         }
 
         #endregion
 
+        // Pola kontrolek okna (tworzy je InitializeComponent).
         private System.Windows.Forms.Label titleLabel;
         private System.Windows.Forms.Label textLabel;
         private System.Windows.Forms.Label stepLabel;

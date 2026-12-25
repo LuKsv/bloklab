@@ -8,8 +8,10 @@ namespace BlokLab.WinForms
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        // Tworzy kontrolki okna i ustawia ich właściwości (kod w kształcie projektanta Visual Studio).
         private void InitializeComponent()
         {
+            // Tworzymy kontrolki okna.
             fileMenu = new System.Windows.Forms.ToolStripMenuItem();
             newMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             examplesMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -24,6 +26,7 @@ namespace BlokLab.WinForms
             printPreviewMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             printMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             savePdfMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Dalsze kontrolki okna.
             settingsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             printSeparator = new System.Windows.Forms.ToolStripSeparator();
             changeSectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -38,6 +41,7 @@ namespace BlokLab.WinForms
             solutionFullScreenMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             viewSeparator = new System.Windows.Forms.ToolStripSeparator();
             expressionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Dalsze kontrolki okna.
             scriptMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             photoCompareMenu = new System.Windows.Forms.ToolStripMenuItem();
             learningMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -52,6 +56,7 @@ namespace BlokLab.WinForms
             reportProblemMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             newButton = new System.Windows.Forms.ToolStripButton();
+            // Dalsze kontrolki okna.
             openButton = new System.Windows.Forms.ToolStripButton();
             saveButton = new System.Windows.Forms.ToolStripButton();
             toolFileSeparator = new System.Windows.Forms.ToolStripSeparator();
@@ -65,6 +70,7 @@ namespace BlokLab.WinForms
             statusSeparator = new System.Windows.Forms.ToolStripSeparator();
             stateStatus = new System.Windows.Forms.ToolStripStatusLabel();
             userStatus = new System.Windows.Forms.ToolStripStatusLabel();
+            // Wstrzymujemy układ kontrolek na czas ustawiania (szybciej i bez migotania).
             menuStrip.SuspendLayout();
             toolStrip.SuspendLayout();
             statusStrip.SuspendLayout();
@@ -77,7 +83,7 @@ namespace BlokLab.WinForms
             workspace.SuspendLayout();
             SuspendLayout();
             //
-            // menuStrip
+            // menuStrip: menu okna (pole z okna bazowego SectionShell)
             //
             menuStrip.AccessibleName = Ui.MenuBarLabel;
             menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, viewMenu, helpMenu });
@@ -86,58 +92,58 @@ namespace BlokLab.WinForms
             menuStrip.Size = new System.Drawing.Size(1024, 24);
             menuStrip.TabIndex = 0;
             //
-            // fileMenu
+            // fileMenu: pozycja menu „Plik”
             //
             fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newMenuItem, openMenuItem, recentMenu, saveMenuItem, saveAsMenuItem, examplesMenu, photoMenuItem, fileSeparator, exportMenuItem, copyPictureMenuItem, copySolutionMenuItem, printPreviewMenuItem, printMenuItem, savePdfMenuItem, printSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
-            // newMenuItem
+            // newMenuItem: pozycja menu „Nowy schemat”
             //
             newMenuItem.Name = "newMenuItem";
             newMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.N;
             newMenuItem.Text = Ui.MenuNew;
             newMenuItem.Click += newMenuItem_Click;
             //
-            // openMenuItem
+            // openMenuItem: pozycja menu „Otwórz…”
             //
             openMenuItem.Name = "openMenuItem";
             openMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O;
             openMenuItem.Text = Ui.MenuOpen;
             openMenuItem.Click += openMenuItem_Click;
             //
-            // recentMenu
+            // recentMenu: pozycja menu „Ostatnio otwierane”
             //
             recentMenu.Name = "recentMenu";
             recentMenu.Text = Ui.MenuRecent;
             //
-            // saveMenuItem
+            // saveMenuItem: pozycja menu „Zapisz”
             //
             saveMenuItem.Name = "saveMenuItem";
             saveMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S;
             saveMenuItem.Text = Ui.MenuSave;
             saveMenuItem.Click += saveMenuItem_Click;
             //
-            // saveAsMenuItem
+            // saveAsMenuItem: pozycja menu „Zapisz jako…”
             //
             saveAsMenuItem.Name = "saveAsMenuItem";
             saveAsMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.S;
             saveAsMenuItem.Text = Ui.MenuSaveAs;
             saveAsMenuItem.Click += saveAsMenuItem_Click;
             //
-            // exportMenuItem
+            // exportMenuItem: pozycja menu „Eksportuj rysunek…”
             //
             exportMenuItem.Name = "exportMenuItem";
             exportMenuItem.Text = Ui.MenuExport;
             exportMenuItem.Click += exportMenuItem_Click;
             //
-            // copyPictureMenuItem
+            // copyPictureMenuItem: pozycja menu „Kopiuj rysunek”
             //
             copyPictureMenuItem.Name = "copyPictureMenuItem";
             copyPictureMenuItem.Text = Ui.MenuCopyPicture;
             copyPictureMenuItem.Click += copyPictureMenuItem_Click;
             //
-            // copySolutionMenuItem
+            // copySolutionMenuItem: pozycja menu „Kopiuj rozwiązanie”
             //
             copySolutionMenuItem.Name = "copySolutionMenuItem";
             copySolutionMenuItem.Text = Ui.MenuCopySolution;
@@ -148,88 +154,88 @@ namespace BlokLab.WinForms
             examplesMenu.Name = "examplesMenu";
             examplesMenu.Text = Ui.MenuExamples;
             //
-            // fileSeparator
+            // fileSeparator: kreska oddzielająca
             //
             fileSeparator.Name = "fileSeparator";
             //
-            // printPreviewMenuItem
+            // printPreviewMenuItem: pozycja menu „Podgląd wydruku…”
             //
             printPreviewMenuItem.Name = "printPreviewMenuItem";
             printPreviewMenuItem.Text = Ui.MenuPrintPreview;
             printPreviewMenuItem.Click += printPreviewMenuItem_Click;
             //
-            // printMenuItem
+            // printMenuItem: pozycja menu „Drukuj…”
             //
             printMenuItem.Name = "printMenuItem";
             printMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.P;
             printMenuItem.Text = Ui.MenuPrint;
             printMenuItem.Click += printMenuItem_Click;
             //
-            // savePdfMenuItem
+            // savePdfMenuItem: pozycja menu „Zapisz rozwiązanie jako PDF…”
             //
             savePdfMenuItem.Name = "savePdfMenuItem";
             savePdfMenuItem.Text = Ui.MenuSavePdf;
             savePdfMenuItem.Click += savePdfMenuItem_Click;
             //
-            // printSeparator
+            // printSeparator: kreska oddzielająca
             //
             printSeparator.Name = "printSeparator";
             //
-            // settingsMenuItem
+            // settingsMenuItem: pozycja menu „Ustawienia”
             //
             settingsMenuItem.Name = "settingsMenuItem";
             settingsMenuItem.Text = Ui.MenuSettings;
             settingsMenuItem.Click += settingsMenuItem_Click;
             //
-            // changeSectionMenuItem
+            // changeSectionMenuItem: pozycja menu „Zmień dział…”
             //
             changeSectionMenuItem.Name = "changeSectionMenuItem";
             changeSectionMenuItem.Text = Ui.MenuChangeSection;
             changeSectionMenuItem.Click += changeSectionMenuItem_Click;
             //
-            // exitMenuItem
+            // exitMenuItem: pozycja menu „Zakończ”
             //
             exitMenuItem.Name = "exitMenuItem";
             exitMenuItem.Text = Ui.MenuExit;
             exitMenuItem.Click += exitMenuItem_Click;
             //
-            // editMenu
+            // editMenu: pozycja menu „Edycja”
             //
             editMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { undoMenuItem, redoMenuItem });
             editMenu.Name = "editMenu";
             editMenu.Text = Ui.MenuEdit;
             //
-            // undoMenuItem
+            // undoMenuItem: pozycja menu „Cofnij”
             //
             undoMenuItem.Name = "undoMenuItem";
             undoMenuItem.ShortcutKeyDisplayString = Ui.EditorUndoShortcut;
             undoMenuItem.Text = Ui.ShortcutUndo;
             undoMenuItem.Click += undo_Click;
             //
-            // redoMenuItem
+            // redoMenuItem: pozycja menu „Ponów”
             //
             redoMenuItem.Name = "redoMenuItem";
             redoMenuItem.ShortcutKeyDisplayString = Ui.EditorRedoShortcut;
             redoMenuItem.Text = Ui.ShortcutRedo;
             redoMenuItem.Click += redo_Click;
             //
-            // viewMenu
+            // viewMenu: pozycja menu „Widok”
             //
             viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { themeMenu, sumStyleMenu, solutionPanelMenuItem, solutionFullScreenMenuItem, scriptMenuItem, photoCompareMenu, learningMenuItem, viewSeparator, expressionMenuItem, textMenuItem, tasksMenuItem, practiceMenuItem, circuitsMenuItem });
             viewMenu.Name = "viewMenu";
             viewMenu.Text = Ui.MenuView;
             //
-            // themeMenu
+            // themeMenu: pozycja menu „Motyw”
             //
             themeMenu.Name = "themeMenu";
             themeMenu.Text = Ui.ThemeLabel;
             //
-            // sumStyleMenu
+            // sumStyleMenu: pozycja menu „Styl sumatora”
             //
             sumStyleMenu.Name = "sumStyleMenu";
             sumStyleMenu.Text = Ui.SettingsSumStyle;
             //
-            // solutionPanelMenuItem
+            // solutionPanelMenuItem: pozycja menu „Panel rozwiązania”
             //
             solutionPanelMenuItem.Checked = true;
             solutionPanelMenuItem.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -237,23 +243,23 @@ namespace BlokLab.WinForms
             solutionPanelMenuItem.Text = Ui.MenuSolutionPanel;
             solutionPanelMenuItem.Click += solutionPanelMenuItem_Click;
             //
-            // solutionFullScreenMenuItem
+            // solutionFullScreenMenuItem: pozycja menu „Rozwiązanie na pełnym ekranie”
             //
             solutionFullScreenMenuItem.Name = "solutionFullScreenMenuItem";
             solutionFullScreenMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F11;
             solutionFullScreenMenuItem.Text = Ui.MenuSolutionFullScreen;
             solutionFullScreenMenuItem.Click += solutionFullScreenMenuItem_Click;
             //
-            // viewSeparator
+            // viewSeparator: kreska oddzielająca
             //
             viewSeparator.Name = "viewSeparator";
             //
-            // photoCompareMenu
+            // photoCompareMenu: pozycja menu „Zdjęcie przy schemacie”
             //
             photoCompareMenu.Name = "photoCompareMenu";
             photoCompareMenu.Text = Ui.MenuPhotoCompare;
             //
-            // scriptMenuItem
+            // scriptMenuItem: pozycja menu „Widok tekstowy (BlokScript)”
             //
             scriptMenuItem.CheckOnClick = false;
             scriptMenuItem.Name = "scriptMenuItem";
@@ -261,80 +267,80 @@ namespace BlokLab.WinForms
             scriptMenuItem.Text = Ui.MenuScriptView;
             scriptMenuItem.Click += scriptMenuItem_Click;
             //
-            // learningMenuItem
+            // learningMenuItem: pozycja menu „Tryb nauki (odsłaniaj kroki po jednym)”
             //
             learningMenuItem.Name = "learningMenuItem";
             learningMenuItem.Text = Ui.SolutionLearningMode;
             learningMenuItem.Click += learningMenuItem_Click;
             //
-            // textMenuItem
+            // textMenuItem: pozycja menu „Tekst”
             //
             textMenuItem.Name = "textMenuItem";
             textMenuItem.Text = Ui.MenuText;
             textMenuItem.Click += textMenuItem_Click;
             //
-            // tasksMenuItem
+            // tasksMenuItem: pozycja menu „Zadania…”
             //
             tasksMenuItem.Name = "tasksMenuItem";
             tasksMenuItem.Text = Ui.MenuTasks;
             tasksMenuItem.Click += tasksMenuItem_Click;
             //
-            // practiceMenuItem
+            // practiceMenuItem: pozycja menu „Ćwiczenia…”
             //
             practiceMenuItem.Name = "practiceMenuItem";
             practiceMenuItem.Text = Ui.MenuPractice;
             practiceMenuItem.Click += practiceMenuItem_Click;
             //
-            // circuitsMenuItem
+            // circuitsMenuItem: pozycja menu „Obwody…”
             //
             circuitsMenuItem.Name = "circuitsMenuItem";
             circuitsMenuItem.Text = Ui.MenuCircuits;
             circuitsMenuItem.Click += circuitsMenuItem_Click;
             //
-            // photoMenuItem
+            // photoMenuItem: pozycja menu „Wczytaj ze zdjęcia…”
             //
             photoMenuItem.Name = "photoMenuItem";
             photoMenuItem.Text = Ui.MenuPhoto;
             photoMenuItem.Click += photoMenuItem_Click;
             //
-            // expressionMenuItem
+            // expressionMenuItem: pozycja menu „Wyrażenie”
             //
             expressionMenuItem.Name = "expressionMenuItem";
             expressionMenuItem.Text = Ui.MenuExpression;
             expressionMenuItem.Click += expressionMenuItem_Click;
             //
-            // helpMenu
+            // helpMenu: pozycja menu „Pomoc”
             //
             helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { welcomeMenuItem, shortcutsMenuItem, reportProblemMenuItem, aboutMenuItem });
             helpMenu.Name = "helpMenu";
             helpMenu.Text = Ui.MenuHelpWindows;
             //
-            // welcomeMenuItem
+            // welcomeMenuItem: pozycja menu „Powitanie”
             //
             welcomeMenuItem.Name = "welcomeMenuItem";
             welcomeMenuItem.Text = Ui.MenuWelcome;
             welcomeMenuItem.Click += welcomeMenuItem_Click;
             //
-            // shortcutsMenuItem
+            // shortcutsMenuItem: pozycja menu „Skróty klawiszowe”
             //
             shortcutsMenuItem.Name = "shortcutsMenuItem";
             shortcutsMenuItem.ShortcutKeyDisplayString = Ui.ShortcutHelpKey;
             shortcutsMenuItem.Text = Ui.ShortcutHelpTitle;
             shortcutsMenuItem.Click += shortcutsMenuItem_Click;
             //
-            // reportProblemMenuItem
+            // reportProblemMenuItem: pozycja menu „Zgłoś problem…”
             //
             reportProblemMenuItem.Name = "reportProblemMenuItem";
             reportProblemMenuItem.Text = Ui.MenuReportProblem;
             reportProblemMenuItem.Click += reportProblemMenuItem_Click;
             //
-            // aboutMenuItem
+            // aboutMenuItem: pozycja menu „O projekcie”
             //
             aboutMenuItem.Name = "aboutMenuItem";
             aboutMenuItem.Text = Ui.MenuAbout;
             aboutMenuItem.Click += aboutMenuItem_Click;
             //
-            // toolStrip
+            // toolStrip: pasek narzędzi (pole z okna bazowego SectionShell)
             //
             toolStrip.AccessibleName = Ui.ToolbarLabel;
             toolStrip.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
@@ -344,7 +350,7 @@ namespace BlokLab.WinForms
             toolStrip.Size = new System.Drawing.Size(1024, 25);
             toolStrip.TabIndex = 1;
             //
-            // newButton
+            // newButton: przycisk paska narzędzi „Nowy”
             //
             newButton.AccessibleName = Ui.ToolNew;
             newButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
@@ -353,7 +359,7 @@ namespace BlokLab.WinForms
             newButton.ToolTipText = Ui.ToolNewTip;
             newButton.Click += newMenuItem_Click;
             //
-            // openButton
+            // openButton: przycisk paska narzędzi „Otwórz”
             //
             openButton.AccessibleName = Ui.ToolOpen;
             openButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
@@ -362,7 +368,7 @@ namespace BlokLab.WinForms
             openButton.ToolTipText = Ui.ToolOpenTip;
             openButton.Click += openMenuItem_Click;
             //
-            // saveButton
+            // saveButton: przycisk paska narzędzi „Zapisz”
             //
             saveButton.AccessibleName = Ui.ToolSave;
             saveButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
@@ -371,15 +377,15 @@ namespace BlokLab.WinForms
             saveButton.ToolTipText = Ui.ToolSaveTip;
             saveButton.Click += saveMenuItem_Click;
             //
-            // toolFileSeparator
+            // toolFileSeparator: kreska oddzielająca
             //
             toolFileSeparator.Name = "toolFileSeparator";
             //
-            // solveSeparator
+            // solveSeparator: kreska oddzielająca
             //
             solveSeparator.Name = "solveSeparator";
             //
-            // undoButton
+            // undoButton: przycisk paska narzędzi „Cofnij”
             //
             undoButton.AccessibleName = Ui.ShortcutUndo;
             undoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
@@ -387,7 +393,7 @@ namespace BlokLab.WinForms
             undoButton.Text = Ui.ShortcutUndo;
             undoButton.Click += undo_Click;
             //
-            // redoButton
+            // redoButton: przycisk paska narzędzi „Ponów”
             //
             redoButton.AccessibleName = Ui.ShortcutRedo;
             redoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
@@ -395,11 +401,11 @@ namespace BlokLab.WinForms
             redoButton.Text = Ui.ShortcutRedo;
             redoButton.Click += redo_Click;
             //
-            // toolSeparator
+            // toolSeparator: kreska oddzielająca
             //
             toolSeparator.Name = "toolSeparator";
             //
-            // photoButton
+            // photoButton: przycisk paska narzędzi „Ze zdjęcia”
             //
             photoButton.AccessibleName = Ui.PhotoButton;
             photoButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
@@ -408,7 +414,7 @@ namespace BlokLab.WinForms
             photoButton.ToolTipText = Ui.PhotoButtonTip;
             photoButton.Click += photoMenuItem_Click;
             //
-            // solveButton
+            // solveButton: przycisk paska narzędzi „Rozwiąż”
             //
             solveButton.AccessibleName = Ui.EditorSolve;
             solveButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
@@ -416,7 +422,7 @@ namespace BlokLab.WinForms
             solveButton.Text = Ui.EditorSolve;
             solveButton.Click += solveButton_Click;
             //
-            // statusStrip
+            // statusStrip: pasek stanu (pole z okna bazowego SectionShell)
             //
             statusStrip.AccessibleName = Ui.StatusBarLabel;
             statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { propertiesStatus, statusSeparator, stateStatus, userStatus });
@@ -426,28 +432,28 @@ namespace BlokLab.WinForms
             statusStrip.Size = new System.Drawing.Size(1024, 22);
             statusStrip.TabIndex = 2;
             //
-            // propertiesStatus
+            // propertiesStatus: napis paska stanu o zaznaczonym elemencie
             //
             propertiesStatus.Name = "propertiesStatus";
             propertiesStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
-            // statusSeparator
+            // statusSeparator: kreska oddzielająca
             //
             statusSeparator.Name = "statusSeparator";
             //
-            // stateStatus
+            // stateStatus: napis paska stanu o stanie schematu
             //
             stateStatus.Name = "stateStatus";
             stateStatus.Spring = true;
             stateStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
-            // userStatus
+            // userStatus: napis paska stanu z zalogowanym użytkownikiem
             //
             userStatus.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
             userStatus.Name = "userStatus";
             userStatus.Visible = false;
             //
-            // body
+            // body: podział okna na część lewą i prawą (pole z okna bazowego SectionShell)
             //
             body.AccessibleName = Ui.WindowLayoutLabel;
             body.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -470,7 +476,7 @@ namespace BlokLab.WinForms
             body.SplitterDistance = 104;
             body.TabIndex = 3;
             //
-            // palettePanel
+            // palettePanel: paleta elementów schematu (blok, sumator, wejście…)
             //
             palettePanel.AccessibleName = Ui.EditorPaletteLabel;
             palettePanel.AccessibleRole = System.Windows.Forms.AccessibleRole.ToolBar;
@@ -483,7 +489,7 @@ namespace BlokLab.WinForms
             palettePanel.TabIndex = 0;
             palettePanel.WrapContents = false;
             //
-            // workspace
+            // workspace: lewa część okna (pole z okna bazowego SectionShell)
             //
             workspace.AccessibleName = Ui.WindowLayoutLabel;
             workspace.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -505,7 +511,7 @@ namespace BlokLab.WinForms
             workspace.SplitterDistance = 552;
             workspace.TabIndex = 0;
             //
-            // canvasArea
+            // canvasArea: obszar zadania (pole z okna bazowego SectionShell)
             //
             canvasArea.AccessibleName = Ui.EditorCanvasLabel;
             canvasArea.AccessibleRole = System.Windows.Forms.AccessibleRole.Pane;
@@ -515,8 +521,9 @@ namespace BlokLab.WinForms
             canvasArea.Size = new System.Drawing.Size(552, 629);
             canvasArea.TabIndex = 0;
             //
-            // MainForm
+            // MainForm: całe okno, tytuł „BlokLab”
             //
+            // Skalowanie okna według rozdzielczości ekranu.
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             ClientSize = new System.Drawing.Size(1024, 700);
@@ -524,6 +531,7 @@ namespace BlokLab.WinForms
             Name = "MainForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             Text = Ui.AppName;
+            // Wznawiamy układ kontrolek: teraz okno się ułoży.
             menuStrip.ResumeLayout(false);
             menuStrip.PerformLayout();
             toolStrip.ResumeLayout(false);
@@ -537,12 +545,14 @@ namespace BlokLab.WinForms
             workspace.Panel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)workspace).EndInit();
             workspace.ResumeLayout(false);
+            // Na końcu układ całego okna.
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
 
+        // Pola kontrolek okna (tworzy je InitializeComponent).
         private System.Windows.Forms.ToolStripMenuItem fileMenu;
         private System.Windows.Forms.ToolStripMenuItem newMenuItem;
         private System.Windows.Forms.ToolStripMenuItem openMenuItem;
@@ -557,6 +567,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem printPreviewMenuItem;
         private System.Windows.Forms.ToolStripMenuItem printMenuItem;
         private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
+        // Dalsze pola kontrolek.
         private System.Windows.Forms.ToolStripSeparator printSeparator;
         private System.Windows.Forms.ToolStripMenuItem settingsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem changeSectionMenuItem;
@@ -571,6 +582,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem solutionPanelMenuItem;
         private System.Windows.Forms.ToolStripMenuItem solutionFullScreenMenuItem;
         private System.Windows.Forms.ToolStripSeparator viewSeparator;
+        // Dalsze pola kontrolek.
         private System.Windows.Forms.ToolStripMenuItem expressionMenuItem;
         private System.Windows.Forms.ToolStripMenuItem scriptMenuItem;
         private System.Windows.Forms.ToolStripMenuItem learningMenuItem;
@@ -585,6 +597,7 @@ namespace BlokLab.WinForms
         private System.Windows.Forms.ToolStripMenuItem reportProblemMenuItem;
         private System.Windows.Forms.ToolStripMenuItem aboutMenuItem;
         private System.Windows.Forms.ToolStripButton newButton;
+        // Dalsze pola kontrolek.
         private System.Windows.Forms.ToolStripButton openButton;
         private System.Windows.Forms.ToolStripButton saveButton;
         private System.Windows.Forms.ToolStripSeparator toolFileSeparator;
