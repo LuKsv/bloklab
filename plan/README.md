@@ -33,6 +33,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | M13 | Wygląd i start programu | ekran powitalny z ładowaniem, ekran wyboru działu, nowy wygląd, PDF z rozwiązaniami, szkielet pod dział elektryczny |
 | M14 | Dział „Transformata Laplace’a” | pierwszy dział na ekranie startowym: oryginał F(s) → f(t), transformata, równania różniczkowe i ich układy, splot; zapis zadań „jak na kartce”, kroki w stylu zajęć (docs/STYL.md), sprawdzenie trzema metodami, wykres, PDF, ćwiczenia, zdjęcie → zadanie |
 | M15 | Obrona projektu | każda linia programu (src, bez zamrożonej wersji webowej) ma komentarz po polsku, kod skompilowany bajt w bajt taki sam jak przed komentarzami (D29) |
+| M16 | Dział „Układy elektryczne” | obwód rysowany na płótnie albo wpisany tekstem; równanie różniczkowe wejścia-wyjścia, transmitancja operatorowa, odpowiedź na wymuszenie metodą Laplace’a, napięcia na elementach, równania stanu; zadania z zestawu użytkownika rozwiązane i sprawdzone; PDF i zdjęcie (D30) |
 
 ## Kategorie
 
@@ -76,6 +77,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | 35-LWZ.md | LWZ | Laplace: zadania wzorcowe, generator, jakość | M14 | @LuKsv |
 | 36-NAP.md | NAP | Naprawy po audycie (błędy i niedoróbki) | M14 | @LuKsv |
 | 37-KOM.md | KOM | Komentarze w kodzie do obrony projektu | M15 | @LuKsv |
+| 38-ELE.md | ELE | Dział „Układy elektryczne” (Forms) | M16 | @LuKsv |
 
 ## Format kroku
 
