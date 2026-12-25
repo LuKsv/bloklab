@@ -31,6 +31,7 @@ public sealed class DecompositionStrategyTests
         { "1/(s^2*(s+1)^3)", InverseMethod.Residues, 3, null },
         { "1/(s^2-2)", InverseMethod.Residues, 3, null },
         { "(s^2+2)/(s*(s+1))", InverseMethod.Residues, 3, null },
+        { "(s^3+2)/(s*(s+1))", InverseMethod.Residues, 3, null },
         { "1/(s*(s^2+4*s+13))", InverseMethod.Residues, 5, null },
         { "1/((s+1)*(s^2+1))", InverseMethod.Residues, 5, null },
         { "1/(s^2+1)^2", InverseMethod.CompletingSquare, 5, null },

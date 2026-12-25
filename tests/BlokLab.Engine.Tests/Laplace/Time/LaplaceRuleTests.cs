@@ -96,7 +96,8 @@ public sealed class LaplaceRuleTests
         Assert.False(PropertyTransform.Rules.Single(r => r.Label == "W6").IsAutomatic);
         Assert.Null(PropertyTransform.Apply(PropertyTransform.Rules.Single(r => r.Label == "W6"), F("cos t")));
         Assert.Null(PropertyTransform.Apply(PropertyTransform.Rules.Single(r => r.Label == "W4"), F("sin t")));
-        Assert.False(PropertyTransform.TryTransform(new TimeImpulse(RationalFunction.One, 1), out TermTransform? _));
+        Assert.True(PropertyTransform.TryTransform(new TimeImpulse(RationalFunction.One, 1), out TermTransform? derivative));
+        Assert.Equal(RationalFunction.Of(Symbol.S), derivative.Image.Function);
     }
 
     [Fact]

@@ -121,6 +121,6 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: `TheoryIntroBuilder`: z gotowego rozwiązania zbiera tylko to, czego użyto (definicja, użyte pozycje tablicy, użyte własności, wzór residuów dla biegunów pojedynczych i/lub wielokrotnych, transformata pochodnych do rzędu równania, dopełnienie do kwadratu, twierdzenie o wartości początkowej ze sprawdzenia) i składa blok „Wstęp teoretyczny” na początku `Solution`; trzy poziomy: „Same wzory”, „Wzory z wyjaśnieniem” (domyślnie), „Z wyprowadzeniami”; opcja „Pełny wstęp” bierze całe kompendium.
   Gotowe, gdy: testy (zadanie 1: wstęp ma wzór dla bieguna podwójnego i pojedynczego, nie ma dopełnienia do kwadratu; zadanie 6: ma ℒ[f″], dopełnienie i T9/T10; poziomy różnią się długością).
 
-- [ ] **LTR-030** Sprawdzenie transformatą dla impulsów δ′, δ″ — M14 — po: LTR-007, LTR-011
+- [x] **LTR-030** Sprawdzenie transformatą dla impulsów δ′, δ″ — M14 — po: LTR-007, LTR-011
   Zrób: `PropertyTransform` daje transformatę pochodnych impulsu (ℒ[δ⁽ⁿ⁾] = sⁿ, T1 z W5), żeby sprawdzenie „transformata wyniku” w `ResidueInverse` i `CompletingSquare` nie odrzucało poprawnego wyniku ułamka, w którym stopień licznika jest co najmniej o 1 większy od stopnia mianownika. Dziś (s³ + 2)/(s(s + 1)) daje poprawne δ′(t) − δ(t) + 2 − e^(−t), a explainer kończy się komunikatem „to błąd programu” (znalezione przy LTR-022).
   Gotowe, gdy: testy ((s³ + 2)/(s(s + 1)), (s³ + 2)/(s + 1), s⁴/(s² + 1)) w obu explainerach, sprawdzenia zgodne; przykład dopisany do testu wyboru metody z LTR-022.

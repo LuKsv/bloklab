@@ -23,7 +23,7 @@ public static class PropertyTransform
     // The order of the program's own choice.
     private static readonly ImmutableArray<ILaplaceRule> Automatic = [.. new[] { "W3", "W2", "W7" }.Select(label => Rules.Single(rule => rule.Label == label))];
 
-    /// <summary>The transform of a term from the table, with properties when needed; false when no rule leads to the table (e.g. δ′).</summary>
+    /// <summary>The transform of a term from the table, with properties when needed (δ⁽ⁿ⁾ by W5: sⁿ); false when no rule leads to the table.</summary>
     // Transformata wyrazu: z tablicy albo przez reguły.
     public static bool TryTransform(TimeExprTerm term, [NotNullWhen(true)] out TermTransform? result)
     {
@@ -36,6 +36,17 @@ public static class PropertyTransform
         {
             // …dopasowanie…
             result = new TermTransform(term, match, [], match.Image);
+            // …sukces.
+            return true;
+        }
+
+        // Pochodna impulsu δ⁽ⁿ⁾ (n ≥ 1): T1 (albo T16 z opóźnieniem) i twierdzenie o pochodnej W5, ℒ[δ⁽ⁿ⁾] = sⁿ (δ i jego pochodne są zerowe w 0⁻)…
+        if (term is TimeImpulse { Order: > 0 } impulse && LaplaceTable.Match(new TimeImpulse(impulse.Coefficient, 0, impulse.Delay)) is { } impulseMatch)
+        {
+            // …sⁿ razy transformata impulsu…
+            DelayedImage derived = new(Surds.Reduce(impulseMatch.Image.Function * RationalFunction.Of(Symbol.S).Pow(impulse.Order)), impulse.Delay);
+            // …wynik…
+            result = new TermTransform(term, impulseMatch, [], derived);
             // …sukces.
             return true;
         }
