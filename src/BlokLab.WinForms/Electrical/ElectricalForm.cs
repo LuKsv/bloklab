@@ -125,6 +125,11 @@ public partial class ElectricalForm : SectionShell
         (wireToolButton, CircuitTool.Wire),
     ];
 
+    /// <summary>The items of the menu „Edycja”: undo, redo, turn, delete.</summary>
+    // Pozycje menu „Edycja”.
+    [Browsable(false)]
+    public IReadOnlyList<ToolStripMenuItem> EditItems => [undoMenuItem, redoMenuItem, rotateMenuItem, deleteMenuItem];
+
     /// <summary>The choice „co policzyć”: equation, transfer function, response, state equations.</summary>
     // Pola wyboru w kolejności.
     [Browsable(false)]
@@ -241,10 +246,43 @@ public partial class ElectricalForm : SectionShell
         scriptTextBox.Focus();
     }
 
+    /// <summary>The keys of the history of the drawing: Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z redo; true when handled.</summary>
+    // Skróty historii rysunku.
+    public bool HandleDrawingKey(Keys keyData)
+    {
+        // Cofnij.
+        if (keyData == (Keys.Control | Keys.Z))
+        {
+            // Cofamy.
+            _editor.Undo();
+            // Obsłużony.
+            return true;
+        }
+
+        // Ponów (dwa skróty).
+        if (keyData is (Keys.Control | Keys.Y) or (Keys.Control | Keys.Shift | Keys.Z))
+        {
+            // Ponawiamy.
+            _editor.Redo();
+            // Obsłużony.
+            return true;
+        }
+
+        // Inny klawisz.
+        return false;
+    }
+
     /// <inheritdoc/>
     // Ctrl+Enter rozwiązuje.
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        // Na płótnie: historia rysunku (w polu tekstowym zostaje jego Ctrl+Z).
+        if (circuitCanvas.Focused && HandleDrawingKey(keyData))
+        {
+            // Obsłużony.
+            return true;
+        }
+
         // Skrót.
         if (keyData == (Keys.Control | Keys.Enter))
         {
@@ -426,6 +464,31 @@ public partial class ElectricalForm : SectionShell
 
     // Menu „Zmień dział”.
     private void changeSectionMenuItem_Click(object? sender, EventArgs e) => ChangeSection();
+
+    // Menu „Edycja”: dostępność pozycji.
+    private void editMenu_DropDownOpening(object? sender, EventArgs e)
+    {
+        // Cofnij.
+        undoMenuItem.Enabled = _editor.CanUndo;
+        // Ponów.
+        redoMenuItem.Enabled = _editor.CanRedo;
+        // Obróć.
+        rotateMenuItem.Enabled = !_editor.SelectedElements.IsEmpty;
+        // Usuń.
+        deleteMenuItem.Enabled = !_editor.SelectedElements.IsEmpty || !_editor.SelectedWires.IsEmpty;
+    }
+
+    // Menu „Cofnij”.
+    private void undoMenuItem_Click(object? sender, EventArgs e) => _editor.Undo();
+
+    // Menu „Ponów”.
+    private void redoMenuItem_Click(object? sender, EventArgs e) => _editor.Redo();
+
+    // Menu „Obróć zaznaczone”.
+    private void rotateMenuItem_Click(object? sender, EventArgs e) => _editor.RotateSelection();
+
+    // Menu „Usuń zaznaczone”.
+    private void deleteMenuItem_Click(object? sender, EventArgs e) => _editor.DeleteSelection();
 
     // Menu „Zakończ”.
     private void exitMenuItem_Click(object? sender, EventArgs e) => Close();

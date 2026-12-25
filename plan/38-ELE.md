@@ -51,7 +51,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: pasek elementów z podpisanymi ikonami i skrótami (R, L, C, E, J, G, W), wstawianie kliknięciem, przeciąganie, obrót (Spacja), przewód od końcówki do końcówki prowadzony pod kątem prostym, Delete, zaznaczanie prostokątem; płótno rysuje szkic z edytora, a okno odświeża zapis tekstowy.
   Gotowe, gdy: testy okna (kliknięcia i klawisze wstawiają, łączą, obracają i usuwają; zapis w polu tekstowym się zmienia).
 
-- [ ] **ELE-011** Rysowanie obwodu myszą i klawiaturą — M16 — po: ELE-010, ELE-016, ELE-017
+- [x] **ELE-011** Rysowanie obwodu myszą i klawiaturą — M16 — po: ELE-010, ELE-016, ELE-017
   Zrób: pasek elementów z podpisanymi ikonami i skrótami (R, L, C, E – źródło napięcia, J – źródło prądu, G – masa, W – przewód), wstawianie kliknięciem, przeciąganie, obrót (Spacja), łączenie przewodem od końcówki do końcówki (prowadzony sam pod kątem prostym), usuwanie (Delete), cofanie i ponawianie, zaznaczanie prostokątem; po każdej zmianie zapis tekstowy (ELE-003) odświeżony, a zmiana tekstu odświeża rysunek.
   Gotowe, gdy: testy edytora na modelu (wstawianie, łączenie, obrót, cofanie, synchronizacja z tekstem w obie strony). Sprawdź: narysuj zadanie 2 w mniej niż minutę.
 

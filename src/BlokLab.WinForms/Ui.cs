@@ -1072,4 +1072,12 @@ public static class Ui
     public const string ElectricalToolTipFormat = "{0} (klawisz {1})";
     // Pomoc płótna obwodu.
     public const string ElectricalCanvasHelp = "Wybierz element na pasku (R, L, C, E, J, G) i kliknij płótno. Przeciągnij od końcówki do końcówki, żeby poprowadzić przewód. Spacja obraca, Delete usuwa, przeciągnięcie po pustym miejscu zaznacza.";
+    // Menu: obrót zaznaczonych elementów obwodu.
+    public const string ElectricalRotate = "Obróć zaznaczone";
+    // Klawisz obrotu.
+    public const string ElectricalRotateKeys = "Spacja";
+    // Menu: usunięcie zaznaczenia na rysunku obwodu.
+    public const string ElectricalDelete = "Usuń zaznaczone";
+    // Klawisz usunięcia.
+    public const string ElectricalDeleteKeys = "Delete";
 }

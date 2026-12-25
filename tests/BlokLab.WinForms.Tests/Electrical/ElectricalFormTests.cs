@@ -41,7 +41,7 @@ public class ElectricalFormTests
         using ElectricalForm form = new(Theme.Light);
 
         Assert.IsAssignableFrom<SectionShell>(form);
-        Assert.Equal([Ui.MenuFile, Ui.MenuExamples], form.MenuBar.Items.Cast<ToolStripItem>().Select(item => item.Text));
+        Assert.Equal([Ui.MenuFile, Ui.MenuEdit, Ui.MenuExamples], form.MenuBar.Items.Cast<ToolStripItem>().Select(item => item.Text));
         Assert.Same(form.ScriptBox.Parent, form.ContentArea);
         Assert.True(form.ToolSplit.Panel1Collapsed);
         Assert.Contains(Descendants(form.SidePanelHost), control => control.Text == Ui.ElectricalEmpty);

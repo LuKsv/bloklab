@@ -16,6 +16,16 @@ namespace BlokLab.WinForms.Electrical
             changeSectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Zakończ”.
             exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Menu „Edycja”.
+            editMenu = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „cofnij”.
+            undoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „ponów”.
+            redoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „obróć”.
+            rotateMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „usuń”.
+            deleteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Menu „Przykłady”.
             examplesMenu = new System.Windows.Forms.ToolStripMenuItem();
             // Zadanie 2.
@@ -91,7 +101,7 @@ namespace BlokLab.WinForms.Electrical
             //
             // menuStrip: menu okna
             //
-            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, examplesMenu });
+            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, examplesMenu });
             //
             // fileMenu: menu „Plik”
             //
@@ -116,6 +126,56 @@ namespace BlokLab.WinForms.Electrical
             exitMenuItem.Text = Ui.MenuExit;
             // Zdarzenie.
             exitMenuItem.Click += exitMenuItem_Click;
+            //
+            // editMenu: menu „Edycja” rysunku obwodu
+            //
+            editMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { undoMenuItem, redoMenuItem, rotateMenuItem, deleteMenuItem });
+            // Nazwa.
+            editMenu.Name = "editMenu";
+            // Napis.
+            editMenu.Text = Ui.MenuEdit;
+            // Przed otwarciem: dostępność pozycji.
+            editMenu.DropDownOpening += editMenu_DropDownOpening;
+            //
+            // undoMenuItem: cofnij
+            //
+            undoMenuItem.Name = "undoMenuItem";
+            // Skrót (obsługiwany na płótnie, żeby pole tekstowe miało swoje Ctrl+Z).
+            undoMenuItem.ShortcutKeyDisplayString = Ui.EditorUndoShortcut;
+            // Napis.
+            undoMenuItem.Text = Ui.ShortcutUndo;
+            // Zdarzenie.
+            undoMenuItem.Click += undoMenuItem_Click;
+            //
+            // redoMenuItem: ponów
+            //
+            redoMenuItem.Name = "redoMenuItem";
+            // Skrót (obsługiwany na płótnie, żeby pole tekstowe miało swoje Ctrl+Z).
+            redoMenuItem.ShortcutKeyDisplayString = Ui.EditorRedoShortcut;
+            // Napis.
+            redoMenuItem.Text = Ui.ShortcutRedo;
+            // Zdarzenie.
+            redoMenuItem.Click += redoMenuItem_Click;
+            //
+            // rotateMenuItem: obróć
+            //
+            rotateMenuItem.Name = "rotateMenuItem";
+            // Skrót (obsługiwany na płótnie, żeby pole tekstowe miało swoje Ctrl+Z).
+            rotateMenuItem.ShortcutKeyDisplayString = Ui.ElectricalRotateKeys;
+            // Napis.
+            rotateMenuItem.Text = Ui.ElectricalRotate;
+            // Zdarzenie.
+            rotateMenuItem.Click += rotateMenuItem_Click;
+            //
+            // deleteMenuItem: usuń
+            //
+            deleteMenuItem.Name = "deleteMenuItem";
+            // Skrót (obsługiwany na płótnie, żeby pole tekstowe miało swoje Ctrl+Z).
+            deleteMenuItem.ShortcutKeyDisplayString = Ui.ElectricalDeleteKeys;
+            // Napis.
+            deleteMenuItem.Text = Ui.ElectricalDelete;
+            // Zdarzenie.
+            deleteMenuItem.Click += deleteMenuItem_Click;
             //
             // examplesMenu: menu „Przykłady”
             //
@@ -550,6 +610,16 @@ namespace BlokLab.WinForms.Electrical
         private System.Windows.Forms.ToolStripMenuItem changeSectionMenuItem;
         // „Zakończ”.
         private System.Windows.Forms.ToolStripMenuItem exitMenuItem;
+        // Menu „Edycja”.
+        private System.Windows.Forms.ToolStripMenuItem editMenu;
+        // „cofnij”.
+        private System.Windows.Forms.ToolStripMenuItem undoMenuItem;
+        // „ponów”.
+        private System.Windows.Forms.ToolStripMenuItem redoMenuItem;
+        // „obróć”.
+        private System.Windows.Forms.ToolStripMenuItem rotateMenuItem;
+        // „usuń”.
+        private System.Windows.Forms.ToolStripMenuItem deleteMenuItem;
         // Menu „Przykłady”.
         private System.Windows.Forms.ToolStripMenuItem examplesMenu;
         // Zadanie 2.
