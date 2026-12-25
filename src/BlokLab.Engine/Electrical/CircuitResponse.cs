@@ -93,13 +93,11 @@ public sealed class CircuitResponse
         ImmutableSortedDictionary<string, TimeExpr> voltages = Others(task, circuit, forcing, answer, steps);
         // Sprawdzenie podstawieniem i symulacją.
         steps.Add(CheckStep(steps.Count + 1, answer));
-        // Uwaga przy parametrach.
-        List<string> warnings = [];
-        // Szybkość z parametrami.
+        // Szybkość z parametrami: uwaga o skrócie.
         if (answer.Output.Terms.OfType<TimeWave>().Select(wave => wave.Rate).FirstOrDefault(rate => !rate.IsZero && !ParamValue.IsNumber(rate)) is { } rate)
         {
             // Skrót a.
-            warnings.Add($"Wynik zawiera parametry; dla krótszego zapisu można oznaczyć a = {TextFormatter.Format(CircuitTransfer.Display(-rate))}.");
+            steps.Add(SolutionBlocks.Notes(steps.Count + 1, [$"Wynik zawiera parametry; dla krótszego zapisu można oznaczyć a = {TextFormatter.Format(CircuitTransfer.Display(-rate))}."]));
         }
 
         // Metody sprawdzające.
@@ -114,7 +112,7 @@ public sealed class CircuitResponse
         // Wynik w ramce: wyjście w postaci zwiniętej.
         MathNode result = new MathNode.Boxed(MathNode.EquationOf(new MathNode.Function(TextFormatter.Format(y), new MathNode.Symbol("t")), TimeFolding.Of(answer.Output) ?? answer.Output.ToMathNode()));
         // Rozwiązanie.
-        Solution solution = new($"Odpowiedź obwodu: {TextFormatter.Format(y)}(t)", "Metoda operatorowa", steps, result, warnings, verified);
+        Solution solution = new($"Odpowiedź obwodu: {TextFormatter.Format(y)}(t)", "Metoda operatorowa", steps, result, [], verified);
         // Odpowiedź.
         return new CircuitResponse(solution, answer.Output, voltages);
     }

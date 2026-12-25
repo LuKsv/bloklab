@@ -36,7 +36,8 @@ public sealed class CircuitResponseTests
         Assert.Equal(Time("u0*(1 - (1 + t/(R*C))*e^(-t/(R*C)))"), response.Output);
         Assert.Equal(Time("u0*(1 + t/(R*C))*e^(-t/(R*C)) - u0*e^(-t/(R*C))"), response.Voltages["R"]);
         AssertChecked(response, simulated: false);
-        Assert.Contains(response.Solution.Warnings, warning => warning.Contains("a = ", StringComparison.Ordinal));
+        Assert.Empty(response.Solution.Warnings);
+        Assert.Contains("a = ", Assert.Single(response.Solution.Steps, step => step.Kind == StepKind.Notes).Body.ToPlainText(), StringComparison.Ordinal);
     }
 
     [Fact]

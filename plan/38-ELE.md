@@ -31,7 +31,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: `CircuitStateSpace`: zmienne stanu x₁…xₙ to napięcia kondensatorów i prądy cewek (kolejność: C, potem L, jak w zadaniu 5), równania z praw Kirchhoffa krok po kroku (C·du_C/dt = i_C, L·di_L/dt = u_L), postać macierzowa ẋ = Ax + Bu, y = Cx + Du; komunikat dla obwodów z pętlą kondensatorów i źródła albo przekrojem cewek (stany zależne); sprawdzenie: C(sI − A)⁻¹B + D = G(s) z ELE-004 (istniejący `StateSpaceExplainer`).
   Gotowe, gdy: test zadania 5 (A = [0 1/C; −1/L −R/L], B = [0; 1/L], C = [0 R], D = 0) i zgodność z transmitancją dla 8 obwodów.
 
-- [ ] **ELE-008** Typ zadania „Obwód elektryczny” — M16 — po: ELE-003, ELE-005, ELE-006, ELE-007
+- [x] **ELE-008** Typ zadania „Obwód elektryczny” — M16 — po: ELE-003, ELE-005, ELE-006, ELE-007
   Zrób: `CircuitTaskType` w rejestrze typów zadań: z zapisu tekstowego składa jedno rozwiązanie z częściami wybranymi w „policz:” (równanie, transmitancja, odpowiedź, napięcia na elementach, stan) w kolejności zadania, z blokami „Dane”, „Wynik”, „Sprawdzenie”; wstęp teoretyczny z rozdziałów §13 (jak LTR-029).
   Gotowe, gdy: testy zadań 2–5 jako całe rozwiązania (kolejność części, wyniki, sprawdzenia zgodne).
 

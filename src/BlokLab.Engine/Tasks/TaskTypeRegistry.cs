@@ -40,7 +40,7 @@ public sealed class TaskTypeRegistry
 
     /// <summary>The types the program ships with (block diagram, stability, steady-state error, time response, partial fractions, frequency characteristics).</summary>
     // Rejestr ze wszystkimi typami.
-    public static TaskTypeRegistry Default { get; } = new([new BlockDiagramTaskType(), new StabilityTaskType(), new SteadyStateTaskType(), new ResponseTaskType(), new PartialFractionsTaskType(), new FrequencyTaskType(), new StateSpaceTaskType(), new CircuitTaskType()]);
+    public static TaskTypeRegistry Default { get; } = new([new BlockDiagramTaskType(), new StabilityTaskType(), new SteadyStateTaskType(), new ResponseTaskType(), new PartialFractionsTaskType(), new FrequencyTaskType(), new StateSpaceTaskType(), new CircuitTaskType(), new ElectricalCircuitTaskType()]);
 
     /// <summary>All types in the order of registration.</summary>
     // Typy.
