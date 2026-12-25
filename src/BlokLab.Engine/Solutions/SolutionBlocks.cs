@@ -36,6 +36,8 @@ public static class SolutionBlocks
         StepKind.Notes => "Uwagi",
         // Sprawdzenie.
         StepKind.Check => "Sprawdzenie",
+        // Wstęp teoretyczny.
+        StepKind.Theory => "Wstęp teoretyczny",
         // Zwykły krok bez etykiety.
         _ => null,
     };

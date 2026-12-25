@@ -24,4 +24,8 @@ public enum StepKind
     /// <summary>„Sprawdzenie”: one check with its verdict („zgodne z warunkiem początkowym”).</summary>
     // Sprawdzenie drugą metodą.
     Check,
+
+    /// <summary>„Wstęp teoretyczny”: the formulas of the theory used in the solution (LTR-029), before the data.</summary>
+    // Wstęp teoretyczny.
+    Theory,
 }
