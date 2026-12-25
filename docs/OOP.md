@@ -26,6 +26,8 @@ public sealed record BlockElement(...) : Element(Id, Name, Position)
 
 Pliki: [BlockElement.cs](../src/BlokLab.Engine/Diagrams/BlockElement.cs), [SumElement.cs](../src/BlokLab.Engine/Diagrams/SumElement.cs), [InputElement.cs](../src/BlokLab.Engine/Diagrams/InputElement.cs), [OutputElement.cs](../src/BlokLab.Engine/Diagrams/OutputElement.cs), [BranchElement.cs](../src/BlokLab.Engine/Diagrams/BranchElement.cs).
 
+- Odczyt zdjęcia (wzorzec „metoda szablonowa”): abstrakcyjna klasa `PhotoReading` ([PhotoReading.cs](../src/BlokLab.Engine/Photo/PhotoReading.cs)) ma wspólny przebieg `ReadAsync` (zapytanie, sprawdzenie zapisu, jedna poprawka), a klasy pochodne `DiagramPhotoReading` ([DiagramPhotoReading.cs](../src/BlokLab.Engine/Photo/DiagramPhotoReading.cs)) i `CircuitPhotoReading` ([CircuitPhotoReading.cs](../src/BlokLab.Engine/Photo/CircuitPhotoReading.cs)) nadpisują polecenie dla modelu i parser. Wyniki dziedziczą po abstrakcyjnym rekordzie `RecognizedScript`: `RecognizedDiagram` i `RecognizedCircuit`. To samo okno `PhotoForm` czyta schemat albo obwód, zależnie od podanego obiektu.
+
 ## 4. Interfejsy i polimorfizm
 
 - `IReductionRule` ([IReductionRule.cs](../src/BlokLab.Engine/Diagrams/Reduction/IReductionRule.cs)) opisuje jedną regułę przekształcenia schematu: `FindMatches` i `Apply`. Implementują ją osobne klasy: [SeriesRule](../src/BlokLab.Engine/Diagrams/Reduction/SeriesRule.cs), [ParallelRule](../src/BlokLab.Engine/Diagrams/Reduction/ParallelRule.cs), [FeedbackRule](../src/BlokLab.Engine/Diagrams/Reduction/FeedbackRule.cs) i inne. `ReductionEngine` ([ReductionEngine.cs](../src/BlokLab.Engine/Diagrams/Reduction/ReductionEngine.cs)) wywołuje je przez interfejs, nie wie, która reguła to która (polimorfizm).

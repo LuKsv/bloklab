@@ -1,7 +1,6 @@
-// Biblioteki: niezmienne tablice, wyrażenia regularne i BlokScript.
+// Biblioteki: niezmienne tablice i wyrażenia regularne.
 using System.Collections.Immutable;
 using System.Text.RegularExpressions;
-using BlokLab.Engine.Diagrams.Script;
 
 // Przestrzeń nazw rozpoznawania zdjęć.
 namespace BlokLab.Engine.Photo;
@@ -16,48 +15,9 @@ public static partial class PhotoRecognition
     /// <summary>The recognised diagram.</summary>
     /// <exception cref="RecognitionException">The recognizer failed, or the answer is not a diagram even after the correction.</exception>
     // Rozpoznaje schemat; przy błędach prosi model o poprawkę.
-    public static async Task<RecognizedDiagram> RecognizeAsync(IDiagramRecognizer recognizer, byte[] image, string mediaType, CancellationToken cancellation = default)
-    {
-        // Rozpoznawanie musi być podane.
-        ArgumentNullException.ThrowIfNull(recognizer);
-        // Zdjęcie musi być podane.
-        ArgumentNullException.ThrowIfNull(image);
-        // Typ pliku nie może być pusty.
-        ArgumentException.ThrowIfNullOrWhiteSpace(mediaType);
-        // Pusty plik.
-        if (image.Length == 0)
-        {
-            // Komunikat dla użytkownika.
-            throw new RecognitionException("Plik ze zdjęciem jest pusty. Wybierz inny plik.");
-        }
-
-        // Pierwsza odpowiedź bez znaczników.
-        string first = Clean(await recognizer.RecognizeAsync(new RecognitionRequest(image, mediaType), cancellation).ConfigureAwait(false));
-        // Sprawdzamy zapis.
-        BlokScriptParseResult parsed = BlokScriptParser.ParseWithDiagnostics(first);
-        // Poprawny.
-        if (parsed.IsSuccess)
-        {
-            // Gotowy schemat.
-            return Build(first, parsed, corrected: false);
-        }
-
-        // Lista błędów.
-        ImmutableArray<string> problems = [.. parsed.Errors.Select(error => $"wiersz {error.Line}: {error.Message}")];
-        // Druga odpowiedź z błędami w prośbie.
-        string second = Clean(await recognizer.RecognizeAsync(new RecognitionRequest(image, mediaType, first, problems), cancellation).ConfigureAwait(false));
-        // Sprawdzamy ponownie.
-        BlokScriptParseResult again = BlokScriptParser.ParseWithDiagnostics(second);
-        // Poprawny.
-        if (again.IsSuccess)
-        {
-            // Gotowy schemat po poprawce.
-            return Build(second, again, corrected: true);
-        }
-
-        // Dwa razy błędny: komunikat z błędami.
-        throw new RecognitionException("Nie udało się odczytać schematu ze zdjęcia: " + string.Join("; ", again.Errors.Take(3).Select(error => $"wiersz {error.Line}: {error.Message}")) + ". Spróbuj ze wyraźniejszym zdjęciem samego schematu albo wpisz schemat ręcznie.");
-    }
+    public static async Task<RecognizedDiagram> RecognizeAsync(IDiagramRecognizer recognizer, byte[] image, string mediaType, CancellationToken cancellation = default) =>
+        // Wspólny przebieg odczytu z klasy bazowej; wynik jest schematem.
+        (RecognizedDiagram)await DiagramPhotoReading.Instance.ReadAsync(recognizer, image, mediaType, cancellation).ConfigureAwait(false);
 
     /// <summary>Removes code fences and any text before the first BlokScript line; the result has <c>\n</c> line ends.</summary>
     // Usuwa znaczniki ``` z odpowiedzi.
@@ -113,10 +73,6 @@ public static partial class PhotoRecognition
         // Miejsca.
         return places.ToImmutable();
     }
-
-    // Wynik rozpoznania.
-    private static RecognizedDiagram Build(string script, BlokScriptParseResult parsed, bool corrected) =>
-        new(script, parsed.Diagram!, FindUncertain(script), corrected);
 
     // Wzorzec bloku kodu.
     [GeneratedRegex(@"```[A-Za-z]*\n(.*?)\n```", RegexOptions.Singleline)]

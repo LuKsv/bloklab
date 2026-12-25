@@ -146,7 +146,7 @@ public sealed class AnthropicRecognizer : IDiagramRecognizer
             // Typ.
             writer.WriteString("type", "text");
             // Instrukcja z przykładami.
-            writer.WriteString("text", DiagramPrompt.Text);
+            writer.WriteString("text", request.Prompt ?? DiagramPrompt.Text);
             // Koniec tekstu.
             writer.WriteEndObject();
             // Koniec treści.
@@ -170,8 +170,8 @@ public sealed class AnthropicRecognizer : IDiagramRecognizer
                 writer.WriteStartObject();
                 // Rola.
                 writer.WriteString("role", "user");
-                // Lista błędów BlokScript.
-                writer.WriteString("content", "Twój zapis ma błędy BlokScript:\n" + string.Join("\n", request.ProblemList.Select(problem => "- " + problem)) + "\nPopraw je i odpowiedz tylko poprawionym kodem BlokScript.");
+                // Lista błędów zapisu (BlokScript albo zapis obwodu).
+                writer.WriteString("content", $"Twój zapis ma błędy {request.ScriptName}:\n" + string.Join("\n", request.ProblemList.Select(problem => "- " + problem)) + $"\nPopraw je i odpowiedz tylko poprawionym kodem {request.ScriptName}.");
                 // Koniec wiadomości.
                 writer.WriteEndObject();
             }

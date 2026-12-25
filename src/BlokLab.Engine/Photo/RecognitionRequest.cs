@@ -9,8 +9,10 @@ namespace BlokLab.Engine.Photo;
 /// <param name="MediaType">The type of the picture: <c>image/jpeg</c> or <c>image/png</c>.</param>
 /// <param name="PreviousScript">The script of the first answer when it had mistakes, otherwise null.</param>
 /// <param name="Problems">Polish messages of the parser about <paramref name="PreviousScript"/> (empty in the first round).</param>
-// Prośba o rozpoznanie: zdjęcie, typ, poprzedni zapis i błędy.
-public sealed record RecognitionRequest(byte[] Image, string MediaType, string? PreviousScript = null, ImmutableArray<string> Problems = default)
+/// <param name="Prompt">The instruction for the model; null means the one for block diagrams (<see cref="DiagramPrompt.Text"/>).</param>
+/// <param name="ScriptName">The name of the text format, used in the correction round (BlokScript or „zapis obwodu”).</param>
+// Prośba o rozpoznanie: zdjęcie, typ, poprzedni zapis, błędy, polecenie i nazwa zapisu.
+public sealed record RecognitionRequest(byte[] Image, string MediaType, string? PreviousScript = null, ImmutableArray<string> Problems = default, string? Prompt = null, string ScriptName = "BlokScript")
 {
     /// <summary>The complaints, never the default (uninitialised) array.</summary>
     // Błędy (pusta lista, gdy brak).

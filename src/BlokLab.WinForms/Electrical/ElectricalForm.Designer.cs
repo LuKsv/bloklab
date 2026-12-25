@@ -16,6 +16,8 @@ namespace BlokLab.WinForms.Electrical
             changeSectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Zapisz rozwiązanie jako PDF…”.
             savePdfMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Obwód ze zdjęcia.
+            photoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Zakończ”.
             exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Menu „Edycja”.
@@ -147,7 +149,7 @@ namespace BlokLab.WinForms.Electrical
             //
             // fileMenu: menu „Plik”
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { changeSectionMenuItem, savePdfMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { changeSectionMenuItem, photoMenuItem, savePdfMenuItem, exitMenuItem });
             // Nazwa.
             fileMenu.Name = "fileMenu";
             // Napis.
@@ -228,6 +230,13 @@ namespace BlokLab.WinForms.Electrical
             savePdfMenuItem.Text = Ui.MenuSavePdf;
             // Zdarzenie.
             savePdfMenuItem.Click += savePdfMenuItem_Click;
+            // 
+            // photoMenuItem: obwód ze zdjęcia zadania
+            // 
+            photoMenuItem.Name = "photoMenuItem";
+            photoMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.O;
+            photoMenuItem.Text = Ui.ElectricalPhotoMenu;
+            photoMenuItem.Click += photoMenuItem_Click;
             //
             // examplesMenu: menu „Przykłady”
             //
@@ -792,6 +801,8 @@ namespace BlokLab.WinForms.Electrical
         private System.Windows.Forms.ToolStripMenuItem exitMenuItem;
         // „Zapisz rozwiązanie jako PDF…”.
         private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
+        // „Obwód ze zdjęcia…”.
+        private System.Windows.Forms.ToolStripMenuItem photoMenuItem;
         // Menu „Edycja”.
         private System.Windows.Forms.ToolStripMenuItem editMenu;
         // „cofnij”.

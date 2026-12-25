@@ -23,12 +23,17 @@ public sealed partial class PhotoForm : Form
     private Bitmap? _processed;  // BaseImage with the lighting and contrast improved, when "Popraw" is on
     // Przerwanie rozpoznawania.
     private CancellationTokenSource? _cancellation;
+    // Sposób odczytu zdjęcia (schemat albo obwód).
+    private readonly PhotoReading _reading;
     // Wynik rozpoznania.
-    private RecognizedDiagram? _result;
+    private RecognizedScript? _result;
 
-    /// <summary>A window in <paramref name="palette"/>; <paramref name="store"/> remembers the consent and the key, <paramref name="recognizerFactory"/> makes the recognizer for a key (the real one when null).</summary>
+    /// <summary>
+    /// A window in <paramref name="palette"/>; <paramref name="store"/> remembers the consent and the key, <paramref name="recognizerFactory"/>
+    /// makes the recognizer for a key (the real one when null), <paramref name="reading"/> says what the photo shows (a block diagram when null).
+    /// </summary>
     // Konstruktor.
-    public PhotoForm(ThemePalette palette, PhotoSettingsStore? store = null, Func<string, IDiagramRecognizer>? recognizerFactory = null)
+    public PhotoForm(ThemePalette palette, PhotoSettingsStore? store = null, Func<string, IDiagramRecognizer>? recognizerFactory = null, PhotoReading? reading = null)
     {
         // Paleta nie może być null.
         ArgumentNullException.ThrowIfNull(palette);
@@ -36,10 +41,22 @@ public sealed partial class PhotoForm : Form
         _store = store;
         // Fabryka (domyślnie przez sieć).
         _recognizerFactory = recognizerFactory ?? (key => new AnthropicRecognizer(new HttpClient { Timeout = TimeSpan.FromMinutes(2) }, key));
+        // Sposób odczytu (domyślnie schemat blokowy).
+        _reading = reading ?? DiagramPhotoReading.Instance;
         // Czcionka okna.
         Font = new Font(Theme.UiFontFamily, 9F);
         // Kontrolki z projektanta.
         InitializeComponent();
+        // Zdjęcie obwodu…
+        if (_reading is CircuitPhotoReading)
+        {
+            // …tytuł okna…
+            Text = Ui.ElectricalPhotoTitle;
+            // …nagłówek…
+            headingLabel.Text = Ui.ElectricalPhotoTitle;
+            // …przycisk rozpoznania.
+            recognizeButton.Text = Ui.ElectricalPhotoRecognize;
+        }
         // Ikona.
         Icon = AppIcon.Load();
         // Czcionka nagłówka.
@@ -90,6 +107,10 @@ public sealed partial class PhotoForm : Form
     // Zdarzenie: rozpoznano schemat.
     public event EventHandler<RecognizedDiagram>? DiagramRecognized;
 
+    /// <summary>Raised when the photo was read, whatever it shows (a diagram or a circuit), and again by „Otwórz w edytorze”.</summary>
+    // Zdarzenie: odczytano zdjęcie (schemat albo obwód).
+    public event EventHandler<RecognizedScript>? ScriptRecognized;
+
     /// <summary>Raised when the user picks a place from the uncertain list; the argument is the element name or null.</summary>
     // Zdarzenie: wybrano niepewne miejsce.
     public event EventHandler<string?>? UncertainSelected;
@@ -104,7 +125,12 @@ public sealed partial class PhotoForm : Form
     /// <summary>The recognised diagram of the last run, or null.</summary>
     // Atrybut: projektant tego nie pokazuje (wynik).
     [Browsable(false)]
-    public RecognizedDiagram? Result => _result;
+    public RecognizedDiagram? Result => _result as RecognizedDiagram;
+
+    /// <summary>What the last run read (a diagram or a circuit), or null.</summary>
+    // Atrybut: projektant tego nie pokazuje (wynik dowolnego rodzaju).
+    [Browsable(false)]
+    public RecognizedScript? Recognized => _result;
 
     /// <summary>The photo as shown (after turning), or null before one was loaded.</summary>
     // Atrybut: projektant tego nie pokazuje (zdjęcie).
@@ -309,8 +335,12 @@ public sealed partial class PhotoForm : Form
     /// Recognises the diagram (what „Rozpoznaj schemat” does): checks the photo, the consent and the key, sends the picture and shows the result.
     /// Returns null (with the reason in <see cref="Status"/>) when nothing was recognised.
     /// </summary>
-    // Rozpoznaje schemat (asynchronicznie).
-    public async Task<RecognizedDiagram?> RecognizeAsync()
+    // Rozpoznaje schemat (asynchronicznie); dla obwodu wynik jest w Recognized.
+    public async Task<RecognizedDiagram?> RecognizeAsync() => await ReadAsync() as RecognizedDiagram;
+
+    /// <summary>Reads the photo like <see cref="RecognizeAsync"/>, whatever it shows; null (with the reason in <see cref="Status"/>) when nothing was read.</summary>
+    // Odczytuje zdjęcie (asynchronicznie).
+    public async Task<RecognizedScript?> ReadAsync()
     {
         // Brak zdjęcia…
         if (BaseImage is null)
@@ -359,7 +389,7 @@ public sealed partial class PhotoForm : Form
         try
         {
             // …rozpoznajemy…
-            RecognizedDiagram diagram = await PhotoRecognition.RecognizeAsync(_recognizerFactory(ApiKey), jpeg, "image/jpeg", cancellation.Token);
+            RecognizedScript diagram = await _reading.ReadAsync(_recognizerFactory(ApiKey), jpeg, "image/jpeg", cancellation.Token);
             // …wynik…
             _result = diagram;
             // …niepewne miejsca…
@@ -368,9 +398,9 @@ public sealed partial class PhotoForm : Form
             statusLabel.Text = diagram.WasCorrected ? Ui.PhotoStatusDoneCorrected : Ui.PhotoStatusDone;
             // …można otworzyć…
             openButton.Enabled = true;
-            // …zdarzenie…
-            DiagramRecognized?.Invoke(this, diagram);
-            // …schemat.
+            // …zdarzenia…
+            Publish(diagram);
+            // …wynik.
             return diagram;
         }
         // Przerwano…
@@ -510,7 +540,7 @@ public sealed partial class PhotoForm : Form
     }
 
     // Pokazuje niepewne miejsca.
-    private void ShowUncertain(RecognizedDiagram diagram)
+    private void ShowUncertain(RecognizedScript diagram)
     {
         // Czyścimy listę.
         uncertainList.Items.Clear();
@@ -563,8 +593,21 @@ public sealed partial class PhotoForm : Form
             return;
         }
 
-        // Zdarzenie.
-        DiagramRecognized?.Invoke(this, _result);
+        // Zdarzenia.
+        Publish(_result);
+    }
+
+    // Zgłasza wynik: zawsze ScriptRecognized, a dla schematu także DiagramRecognized.
+    private void Publish(RecognizedScript result)
+    {
+        // Zdarzenie ogólne.
+        ScriptRecognized?.Invoke(this, result);
+        // Schemat blokowy…
+        if (result is RecognizedDiagram diagram)
+        {
+            // …zdarzenie schematu.
+            DiagramRecognized?.Invoke(this, diagram);
+        }
     }
 
     /// <summary>Confirms the place chosen in the list (what „Zatwierdź zaznaczone” does): it gets a tick and the main window drops its mark.</summary>

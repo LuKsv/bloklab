@@ -79,6 +79,6 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: zadania 2–5 z zestawu użytkownika jako pliki przykładów (zapis tekstowy + rysunek) z oczekiwanymi wynikami z docs/STYL.md §5; testy end-to-end od tekstu do wyniku; 10 dodatkowych obwodów (RC, RL, RLC szeregowy i równoległy, drabinka RC, mostek) z wynikami policzonymi dwiema metodami; przykłady w oknie „Przykłady” działu.
   Gotowe, gdy: wszystkie przykłady rozwiązane, wyniki zgodne z oczekiwanymi.
 
-- [ ] **ELE-015** Zdjęcie zadania → obwód — M16 — po: ELE-011, FOT-004
+- [x] **ELE-015** Zdjęcie zadania → obwód — M16 — po: ELE-011, FOT-004
   Zrób: rozpoznanie obwodu ze zdjęcia tą samą drogą co schemat blokowy (D18, klucz tylko u użytkownika): model zwraca zapis tekstowy obwodu (ELE-003) i miejsca niepewne; użytkownik poprawia na płótnie przed rozwiązaniem; przykłady promptu z zadań 2–5.
   Gotowe, gdy: testy z udawanym rozpoznawaniem (zapis wczytany na płótno, miejsca niepewne zaznaczone, błąd sieci po polsku).

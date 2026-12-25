@@ -1,4 +1,5 @@
 // Biblioteki: atrybuty projektanta, wzory, rozwiązania, typy zadań i kontrolki programu.
+using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Globalization;
 using BlokLab.Algebra;
@@ -6,10 +7,12 @@ using BlokLab.Algebra.Display;
 using BlokLab.Editing.Circuits;
 using BlokLab.Engine.Electrical;
 using BlokLab.Engine.Laplace.Time;
+using BlokLab.Engine.Photo;
 using BlokLab.Engine.Solutions;
 using BlokLab.Engine.Tasks;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Formulas;
+using BlokLab.WinForms.Photo;
 using BlokLab.WinForms.Solving;
 using BlokLab.WinForms.Theming;
 
@@ -38,6 +41,9 @@ public partial class ElectricalForm : SectionShell
 
     // Element, dla którego otwarto menu.
     private string? _menuPart;
+
+    // Otwarte okno zdjęcia obwodu (albo brak).
+    private PhotoForm? _photoWindow;
 
     /// <summary>The window in the theme of the system.</summary>
     // Konstruktor dla projektanta.
@@ -327,6 +333,99 @@ public partial class ElectricalForm : SectionShell
         statusLabel.Text = Ui.PdfSaved;
         // Zapisano.
         return true;
+    }
+
+    /// <summary>The item „Obwód ze zdjęcia…” of the menu „Plik”.</summary>
+    // Pozycja menu zdjęcia.
+    [Browsable(false)]
+    public ToolStripMenuItem PhotoMenuItem => photoMenuItem;
+
+    /// <summary>
+    /// Opens the photo window for a circuit (one at a time, ELE-015): the circuit read from the photo is loaded into the text and the
+    /// canvas, its uncertain parts are marked, and the user corrects it before „Rozwiąż”.
+    /// </summary>
+    // Pokazuje okno zdjęcia obwodu (zależności do testów).
+    public PhotoForm ShowPhotoWindow(PhotoSettingsStore? store = null, Func<string, IDiagramRecognizer>? recognizerFactory = null)
+    {
+        // Już otwarte…
+        if (_photoWindow is { IsDisposed: false } open)
+        {
+            // …na wierzch…
+            open.Activate();
+            // …zwracamy.
+            return open;
+        }
+
+        // Nowe okno z odczytem obwodu.
+        var window = new PhotoForm(Palette, store ?? PhotoSettingsStore.ForCurrentUser(), recognizerFactory, CircuitPhotoReading.Instance);
+        // Odczytano obwód: wczytujemy go.
+        window.ScriptRecognized += (_, recognized) =>
+        {
+            // Tylko obwód.
+            if (recognized is RecognizedCircuit circuit)
+            {
+                // Wczytanie.
+                OpenRecognized(circuit);
+            }
+        };
+        // Potwierdzenie niepewnego elementu zdejmuje zaznaczenie.
+        window.UncertainConfirmed += (_, name) => ConfirmUncertain(name);
+        // Po zamknięciu…
+        window.FormClosed += (_, _) =>
+        {
+            // …zapominamy…
+            _photoWindow = null;
+            // …zwalniamy.
+            window.Dispose();
+        };
+        // Zapamiętujemy.
+        _photoWindow = window;
+        // Pokazujemy.
+        window.Show(this);
+        // Zwracamy.
+        return window;
+    }
+
+    /// <summary>Loads a circuit read from a photo: its text (and so the canvas), the marks of the uncertain parts and the status line.</summary>
+    // Wczytuje obwód rozpoznany ze zdjęcia.
+    public void OpenRecognized(RecognizedCircuit recognized)
+    {
+        // Wynik musi być podany.
+        ArgumentNullException.ThrowIfNull(recognized);
+        // Pytania z zapisu, nie z pól wyboru.
+        foreach (CheckBox box in Questions)
+        {
+            // Odznaczamy.
+            box.Checked = false;
+        }
+
+        // Tekst (płótno odświeży się samo).
+        ScriptText = recognized.Script.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\r\n", StringComparison.Ordinal);
+        // Niepewne elementy.
+        ImmutableSortedSet<string> uncertain = recognized.UncertainParts;
+        // Zaznaczenie na płótnie.
+        circuitCanvas.Marked = uncertain;
+        // Odświeżenie płótna.
+        circuitCanvas.Invalidate();
+        // Komunikat: z niepewnymi albo bez.
+        statusLabel.Text = uncertain.IsEmpty ? Ui.ElectricalPhotoLoaded : string.Format(CultureInfo.CurrentCulture, Ui.ElectricalPhotoUncertainFormat, string.Join(", ", uncertain));
+    }
+
+    /// <summary>Drops the mark of an uncertain part the user has checked (what „Zatwierdź zaznaczone” of the photo window does).</summary>
+    // Zdejmuje zaznaczenie sprawdzonego elementu.
+    public void ConfirmUncertain(string? name)
+    {
+        // Bez nazwy: nic.
+        if (name is null)
+        {
+            // Koniec.
+            return;
+        }
+
+        // Bez tego elementu.
+        circuitCanvas.Marked = circuitCanvas.Marked.Remove(name);
+        // Odświeżenie płótna.
+        circuitCanvas.Invalidate();
     }
 
     /// <summary>Loads an example of the menu.</summary>
@@ -743,6 +842,10 @@ public partial class ElectricalForm : SectionShell
     private void partDeleteMenuItem_Click(object? sender, EventArgs e) => _editor.DeleteSelection();
 
     // Menu „Zapisz rozwiązanie jako PDF…”.
+    // Menu „Obwód ze zdjęcia…”.
+    private void photoMenuItem_Click(object? sender, EventArgs e) => ShowPhotoWindow();
+
+    // Menu „Zapisz PDF”.
     private void savePdfMenuItem_Click(object? sender, EventArgs e)
     {
         // Bez rozwiązania: komunikat.

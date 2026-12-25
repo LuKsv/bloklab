@@ -1090,6 +1090,16 @@ public static class Ui
     public const string ElectricalExample15 = "RC z liczbami: skok jednostkowy";
     // Zapis przykładu dodatkowego 10.
     public const string ElectricalExample15Task = "e 1 0\r\nR 1 2 2\r\nC 2 0 1/2\r\ne(t) = 1\r\nwyjście: uC\r\nuC(0) = 0\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
+    // Tytuł okna zdjęcia obwodu.
+    public const string ElectricalPhotoTitle = "Obwód ze zdjęcia";
+    // Przycisk rozpoznania obwodu.
+    public const string ElectricalPhotoRecognize = "Rozpoznaj obwód";
+    // Pozycja menu „Plik”: zdjęcie zadania z obwodem.
+    public const string ElectricalPhotoMenu = "Obwód ze zdjęcia…";
+    // Stan po wczytaniu rozpoznanego obwodu (bez miejsc niepewnych).
+    public const string ElectricalPhotoLoaded = "Wczytano obwód ze zdjęcia. Sprawdź rysunek z oryginałem i popraw go przed rozwiązaniem.";
+    // Stan po wczytaniu z miejscami niepewnymi; {0}: nazwy elementów.
+    public const string ElectricalPhotoUncertainFormat = "Wczytano obwód ze zdjęcia. Model nie był pewien: {0}. Te elementy są zaznaczone; sprawdź je i popraw przed rozwiązaniem.";
     // Pasek elementów obwodu.
     public const string ElectricalToolbar = "Elementy obwodu";
     // Narzędzie zaznaczania.

@@ -11,4 +11,5 @@ namespace BlokLab.Engine.Photo;
 /// <param name="Uncertain">The uncertain places in script order.</param>
 /// <param name="WasCorrected">True when the first answer had mistakes and the corrected one was used.</param>
 // Wynik rozpoznania: zapis, schemat, miejsca niepewne i czy była poprawka.
-public sealed record RecognizedDiagram(string Script, Diagram Diagram, ImmutableArray<UncertainPlace> Uncertain, bool WasCorrected);
+public sealed record RecognizedDiagram(string Script, Diagram Diagram, ImmutableArray<UncertainPlace> Uncertain, bool WasCorrected)
+    : RecognizedScript(Script, Uncertain, WasCorrected);
