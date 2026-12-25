@@ -11,7 +11,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: rekordy niezmienne: węzły (z masą), elementy dwukońcówkowe (`Resistor`, `Inductor`, `Capacitor`, `VoltageSource`, `CurrentSource`) dziedziczące po `CircuitPart` (nazwa, węzeł +, węzeł −, wartość liczbowa albo symbol), wyjście (napięcie na elemencie albo między węzłami, prąd elementu) i wejście (źródło); operacje dodaj/usuń/zmień zwracają nowy obiekt; walidacja z polskimi komunikatami (element niepodłączony, węzeł z jednym końcem, pętla samych źródeł napięcia, brak źródła, brak wyjścia, dwie takie same nazwy).
   Gotowe, gdy: testy konstrukcji, operacji i każdego komunikatu walidacji.
 
-- [ ] **ELE-003** Zapis tekstowy obwodu — M16 — po: ELE-002
+- [x] **ELE-003** Zapis tekstowy obwodu — M16 — po: ELE-002
   Zrób: `CircuitScript`: jedna linia na element (`e 1 0`, `R 1 2`, `C 2 0`, nazwy z indeksem `R1`), wartości (`R = 2`, `C = 1/2`, bez wartości → symbol), wyjście (`wyjście: uC` albo `wyjście: u(C)`, `wyjście: i(L)`), wymuszenie (`e(t) = u0*(1 - e^(-t/(R*C)))`, `e(t) = 5`), warunki początkowe (`uC(0) = 0`, domyślnie zerowe), co policzyć (`policz: równanie, transmitancja, odpowiedź, stan`); parser z polskimi komunikatami i miejscem błędu, drukarka, pełny obieg tekst → obwód → tekst.
   Gotowe, gdy: testy zadań 2–5 zapisanych tekstem, obieg dla 20 obwodów, 15 błędnych zapisów z komunikatem.
 
