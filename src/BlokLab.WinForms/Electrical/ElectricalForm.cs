@@ -1,8 +1,11 @@
 // Biblioteki: atrybuty projektanta, wzory, rozwiązania, typy zadań i kontrolki programu.
 using System.ComponentModel;
 using System.Globalization;
+using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Editing.Circuits;
+using BlokLab.Engine.Electrical;
+using BlokLab.Engine.Laplace.Time;
 using BlokLab.Engine.Solutions;
 using BlokLab.Engine.Tasks;
 using BlokLab.WinForms.Controls;
@@ -33,6 +36,9 @@ public partial class ElectricalForm : SectionShell
     // Trwa przepisywanie rysunku do tekstu albo tekstu do rysunku.
     private bool _syncing;
 
+    // Element, dla którego otwarto menu.
+    private string? _menuPart;
+
     /// <summary>The window in the theme of the system.</summary>
     // Konstruktor dla projektanta.
     public ElectricalForm()
@@ -60,6 +66,8 @@ public partial class ElectricalForm : SectionShell
         _editor.Changed += Editor_Changed;
         // Zmiana narzędzia zaznacza przycisk.
         circuitCanvas.ToolChanged += circuitCanvas_ToolChanged;
+        // Prawy przycisk na elemencie otwiera jego menu.
+        circuitCanvas.PartMenuRequested += circuitCanvas_PartMenuRequested;
         // Przyciski: narzędzie i podpowiedź z klawiszem.
         foreach ((ToolStripButton button, CircuitTool tool) in ToolButtons)
         {
@@ -129,6 +137,11 @@ public partial class ElectricalForm : SectionShell
     // Pozycje menu „Edycja”.
     [Browsable(false)]
     public IReadOnlyList<ToolStripMenuItem> EditItems => [undoMenuItem, redoMenuItem, rotateMenuItem, deleteMenuItem];
+
+    /// <summary>The menu of an element (right click on the canvas).</summary>
+    // Menu elementu.
+    [Browsable(false)]
+    public ContextMenuStrip PartMenu => partMenu;
 
     /// <summary>The choice „co policzyć”: equation, transfer function, response, state equations.</summary>
     // Pola wyboru w kolejności.
@@ -246,6 +259,52 @@ public partial class ElectricalForm : SectionShell
         scriptTextBox.Focus();
     }
 
+    /// <summary>Prepares the menu of the element: only the items that fit it are visible; false when there is no such part.</summary>
+    // Przygotowuje menu elementu.
+    public bool OpenPartMenu(string name)
+    {
+        // Element obwodu o tej nazwie (masa nie ma menu wartości).
+        SketchPart? part = _editor.Sketch.Find(name) as SketchPart;
+        // Zapamiętujemy element.
+        _menuPart = name;
+        // Wyjścia tylko dla elementów obwodu.
+        outputVoltageMenuItem.Available = outputCurrentMenuItem.Available = part is not null;
+        // Wartość dla R, L, C.
+        valueMenuItem.Available = part?.Part is PassivePart;
+        // Wymuszenie dla źródeł.
+        forcingMenuItem.Available = part?.Part is VoltageSourcePart or CurrentSourcePart;
+        // Warunek dla C i L.
+        initialMenuItem.Available = part?.Part is CapacitorPart or InductorPart;
+        // Obrót dla elementów obwodu.
+        partRotateMenuItem.Available = part is not null;
+        // Jest element.
+        return _editor.Sketch.Find(name) is not null;
+    }
+
+    /// <summary>Applies a text of the value window to the element: the value, the forcing or the initial value; or a message.</summary>
+    // Ustawia wartość, wymuszenie albo warunek z tekstu.
+    public bool ApplyPartText(PartValueKind kind, string name, string text, out string? error)
+    {
+        // Element obwodu.
+        if (_editor.Sketch.Find(name) is not SketchPart part)
+        {
+            // Brak elementu.
+            error = null;
+            // Nie da się.
+            return false;
+        }
+
+        // Odczyt tekstu.
+        if (!PartValueForm.TryRead(kind, part.Part, text, out RationalFunction? value, out TimeExpr? forcing, out error))
+        {
+            // Zły tekst.
+            return false;
+        }
+
+        // Według rodzaju.
+        return Apply(kind, name, value, forcing);
+    }
+
     /// <summary>The keys of the history of the drawing: Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z redo; true when handled.</summary>
     // Skróty historii rysunku.
     public bool HandleDrawingKey(Keys keyData)
@@ -304,6 +363,21 @@ public partial class ElectricalForm : SectionShell
         base.OnHandleCreated(e);
         // Kolory.
         ApplyTheme();
+    }
+
+    /// <inheritdoc/>
+    // Zwalnia menu elementu (nie jest kontrolką okna).
+    protected override void Dispose(bool disposing)
+    {
+        // Przy jawnym zwalnianiu.
+        if (disposing)
+        {
+            // Menu elementu.
+            partMenu.Dispose();
+        }
+
+        // Baza.
+        base.Dispose(disposing);
     }
 
     // Kolory okna i paneli.
@@ -489,6 +563,95 @@ public partial class ElectricalForm : SectionShell
 
     // Menu „Usuń zaznaczone”.
     private void deleteMenuItem_Click(object? sender, EventArgs e) => _editor.DeleteSelection();
+
+    // Ustawia odczytaną wartość w edytorze.
+    private bool Apply(PartValueKind kind, string name, RationalFunction? value, TimeExpr? forcing) => kind switch
+    {
+        // Wartość elementu.
+        PartValueKind.Value => value is not null && _editor.SetValue(name, value),
+        // Wymuszenie.
+        PartValueKind.Forcing => _editor.SetForcing(name, forcing),
+        // Warunek początkowy.
+        _ => _editor.SetInitialValue(name, value),
+    };
+
+    // Otwiera okno wartości dla elementu z menu.
+    private void EditPart(PartValueKind kind)
+    {
+        // Element z menu.
+        if (_menuPart is null || _editor.Sketch.Find(_menuPart) is not SketchPart part)
+        {
+            // Koniec.
+            return;
+        }
+
+        // Bieżący tekst według rodzaju.
+        string text = kind switch
+        {
+            // Wartość.
+            PartValueKind.Value => part.Part is PassivePart passive ? PartValueForm.TextOf(passive.Value) : string.Empty,
+            // Wymuszenie.
+            PartValueKind.Forcing => _editor.Sketch.Forcing?.ToString() ?? string.Empty,
+            // Warunek.
+            _ => PartValueForm.TextOf(_editor.Sketch.InitialValues.GetValueOrDefault(part.Name)),
+        };
+        // Okno wartości.
+        using PartValueForm dialog = new(kind, part.Part, text, Palette);
+        // Zatwierdzone.
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            // Ustawiamy.
+            _ = Apply(kind, part.Name, dialog.Value, dialog.Forcing);
+        }
+    }
+
+    // Prawy przycisk na elemencie: menu.
+    private void circuitCanvas_PartMenuRequested(object? sender, PartMenuEventArgs e)
+    {
+        // Menu dla elementu.
+        if (OpenPartMenu(e.Element))
+        {
+            // Pokazujemy przy myszy.
+            partMenu.Show(circuitCanvas, e.Location);
+        }
+    }
+
+    // Menu elementu: napięcie wyjściowe.
+    private void outputVoltageMenuItem_Click(object? sender, EventArgs e)
+    {
+        // Element z menu.
+        if (_menuPart is not null)
+        {
+            // Wyjście.
+            _editor.SetOutput(CircuitOutput.VoltageOf(_menuPart));
+        }
+    }
+
+    // Menu elementu: prąd wyjściowy.
+    private void outputCurrentMenuItem_Click(object? sender, EventArgs e)
+    {
+        // Element z menu.
+        if (_menuPart is not null)
+        {
+            // Wyjście.
+            _editor.SetOutput(CircuitOutput.CurrentOf(_menuPart));
+        }
+    }
+
+    // Menu elementu: wartość.
+    private void valueMenuItem_Click(object? sender, EventArgs e) => EditPart(PartValueKind.Value);
+
+    // Menu elementu: wymuszenie.
+    private void forcingMenuItem_Click(object? sender, EventArgs e) => EditPart(PartValueKind.Forcing);
+
+    // Menu elementu: warunek początkowy.
+    private void initialMenuItem_Click(object? sender, EventArgs e) => EditPart(PartValueKind.InitialValue);
+
+    // Menu elementu: obrót.
+    private void partRotateMenuItem_Click(object? sender, EventArgs e) => _editor.RotateSelection();
+
+    // Menu elementu: usunięcie.
+    private void partDeleteMenuItem_Click(object? sender, EventArgs e) => _editor.DeleteSelection();
 
     // Menu „Zakończ”.
     private void exitMenuItem_Click(object? sender, EventArgs e) => Close();

@@ -1,6 +1,8 @@
-// Biblioteki: kolekcje niezmienne i model obwodu.
+// Biblioteki: kolekcje niezmienne, algebra, model obwodu i funkcje czasu.
 using System.Collections.Immutable;
+using BlokLab.Algebra;
 using BlokLab.Engine.Electrical;
+using BlokLab.Engine.Laplace.Time;
 
 // Przestrzeń nazw szkicu obwodu.
 namespace BlokLab.Editing.Circuits;
@@ -327,6 +329,63 @@ public sealed class CircuitEditor
     // Ustawia wyjście.
     public void SetOutput(CircuitOutput? output) => Commit(Sketch with { Output = output, OutputNodes = null });
 
+    /// <summary>Sets the value of a resistor, an inductor or a capacitor; false for another element.</summary>
+    // Ustawia wartość elementu biernego.
+    public bool SetValue(string name, RationalFunction value)
+    {
+        // Wartość musi być podana i niezerowa.
+        ArgumentNullException.ThrowIfNull(value);
+        // Element bierny o tej nazwie.
+        if (Sketch.Find(name) is not SketchPart { Part: PassivePart passive } part || value.IsZero)
+        {
+            // Nie da się.
+            return false;
+        }
+
+        // Nowy szkic z nową wartością.
+        Commit(Replace(part, part with { Part = passive with { Value = value } }));
+        // Zrobione.
+        return true;
+    }
+
+    /// <summary>Sets the forcing of a source (null removes it); the source becomes the input and „odpowiedź” is asked.</summary>
+    // Ustawia wymuszenie źródła.
+    public bool SetForcing(string name, TimeExpr? forcing)
+    {
+        // Źródło o tej nazwie.
+        if (Sketch.Find(name) is not SketchPart { Part: VoltageSourcePart or CurrentSourcePart })
+        {
+            // Nie da się.
+            return false;
+        }
+
+        // Pytania: z wymuszeniem także odpowiedź.
+        CircuitQuestion questions = forcing is null ? Sketch.Questions & ~CircuitQuestion.Response : Sketch.Questions | CircuitQuestion.Response;
+        // Wejście: to źródło, gdy jest więcej źródeł.
+        string? input = Sketch.Parts.Count(part => part.Part is VoltageSourcePart or CurrentSourcePart) > 1 ? name : Sketch.Input;
+        // Nowy szkic.
+        Commit(Sketch with { Forcing = forcing, Questions = questions, Input = input });
+        // Zrobione.
+        return true;
+    }
+
+    /// <summary>Sets the initial value of a capacitor (u_C(0)) or an inductor (i_L(0)); null removes it.</summary>
+    // Ustawia warunek początkowy.
+    public bool SetInitialValue(string name, RationalFunction? value)
+    {
+        // Kondensator albo cewka.
+        if (Sketch.Find(name) is not SketchPart { Part: CapacitorPart or InductorPart })
+        {
+            // Nie da się.
+            return false;
+        }
+
+        // Nowe warunki.
+        Commit(Sketch with { InitialValues = value is null ? Sketch.InitialValues.Remove(name) : Sketch.InitialValues.SetItem(name, value) });
+        // Zrobione.
+        return true;
+    }
+
     /// <summary>Undoes the last change.</summary>
     // Cofa ostatnią zmianę.
     public void Undo()
@@ -506,6 +565,11 @@ public sealed class CircuitEditor
         // Bez odcinków zerowej długości.
         return [.. wires.Where(wire => wire.From != wire.To)];
     }
+
+    // Szkic z jednym elementem zamienionym.
+    private CircuitSketch Replace(SketchElement old, SketchElement replacement) =>
+        // Elementy z zamianą.
+        Sketch with { Elements = Sketch.Elements.Replace(old, replacement) };
 
     // Litera nazwy rodzaju.
     private static string Letter(EditorPartKind kind) => kind switch

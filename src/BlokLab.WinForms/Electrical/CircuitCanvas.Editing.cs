@@ -27,6 +27,18 @@ public sealed partial class CircuitCanvas
     // Bieżące położenie myszy.
     private Point _pointer;
 
+    // Dymek z równaniem elementu.
+    private readonly ToolTip _hint = new();
+
+    /// <summary>Raised on a right click on an element (the window shows its menu).</summary>
+    // Zdarzenie menu elementu.
+    public event EventHandler<PartMenuEventArgs>? PartMenuRequested;
+
+    /// <summary>The equation of the element under the mouse (shown in a tip), or empty.</summary>
+    // Równanie elementu pod myszą.
+    [Browsable(false)]
+    public string HoverText { get; private set; } = string.Empty;
+
     /// <summary>Raised when the tool changes (the bar shows the checked tool).</summary>
     // Zdarzenie zmiany narzędzia.
     public event EventHandler? ToolChanged;
@@ -180,7 +192,41 @@ public sealed partial class CircuitCanvas
         {
             // Przerysowanie.
             Invalidate();
+            // Koniec.
+            return;
         }
+
+        // Równanie elementu pod myszą.
+        string text = _editor is { } editor && editor.ElementAt(new(point.X, point.Y)) is { } name && editor.Sketch.Find(name) is SketchPart part ? PartEquation.Of(part.Part) : string.Empty;
+        // Bez zmiany nic.
+        if (text != HoverText)
+        {
+            // Nowy tekst.
+            HoverText = text;
+            // Dymek.
+            _hint.SetToolTip(this, text);
+        }
+    }
+
+    /// <summary>A right click at the point: selects the element there and asks the window for its menu; true when there was one.</summary>
+    // Prawy przycisk w punkcie.
+    public bool MenuAt(Point point)
+    {
+        // Element pod myszą.
+        if (_editor is not { } editor || editor.ElementAt(new(point.X, point.Y)) is not { } name)
+        {
+            // Brak.
+            return false;
+        }
+
+        // Zaznaczenie elementu.
+        editor.Select([name], []);
+        // Przerysowanie.
+        Invalidate();
+        // Prośba o menu.
+        PartMenuRequested?.Invoke(this, new PartMenuEventArgs(name, point));
+        // Było.
+        return true;
     }
 
     /// <summary>Releases the mouse at the point: ends the wire, the drag or the rectangle.</summary>
@@ -300,6 +346,12 @@ public sealed partial class CircuitCanvas
             // Gest.
             PressAt(e.Location);
         }
+        // Prawy przycisk: menu elementu.
+        else if (e.Button == MouseButtons.Right)
+        {
+            // Menu.
+            _ = MenuAt(e.Location);
+        }
     }
 
     /// <inheritdoc/>
@@ -349,6 +401,21 @@ public sealed partial class CircuitCanvas
     /// <inheritdoc/>
     // Spacja, Esc i Delete trafiają do płótna.
     protected override bool IsInputKey(Keys keyData) => keyData is Keys.Space or Keys.Escape or Keys.Delete || base.IsInputKey(keyData);
+
+    /// <inheritdoc/>
+    // Zwalnia dymek.
+    protected override void Dispose(bool disposing)
+    {
+        // Przy jawnym zwalnianiu.
+        if (disposing)
+        {
+            // Dymek.
+            _hint.Dispose();
+        }
+
+        // Baza.
+        base.Dispose(disposing);
+    }
 
     // Zmiana szkicu: nowy rysunek.
     private void Editor_Changed(object? sender, EventArgs e) => ShowSketch();

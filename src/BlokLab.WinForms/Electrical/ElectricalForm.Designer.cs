@@ -48,6 +48,22 @@ namespace BlokLab.WinForms.Electrical
             circuitCanvas = new BlokLab.WinForms.Electrical.CircuitCanvas();
             // Pasek elementów obwodu.
             toolsStrip = new System.Windows.Forms.ToolStrip();
+            // Menu elementu (prawy przycisk na płótnie).
+            partMenu = new System.Windows.Forms.ContextMenuStrip();
+            // Pozycja menu elementu: napięcie wyjściowe.
+            outputVoltageMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja menu elementu: prąd wyjściowy.
+            outputCurrentMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja menu elementu: wartość.
+            valueMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja menu elementu: wymuszenie.
+            forcingMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja menu elementu: warunek początkowy.
+            initialMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja menu elementu: obrót.
+            partRotateMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja menu elementu: usunięcie.
+            partDeleteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Narzędzie: zaznaczanie.
             selectToolButton = new System.Windows.Forms.ToolStripButton();
             // Narzędzie: rezystor.
@@ -92,6 +108,8 @@ namespace BlokLab.WinForms.Electrical
             canvasArea.SuspendLayout();
             // Pasek elementów.
             toolsStrip.SuspendLayout();
+            // Menu elementu.
+            partMenu.SuspendLayout();
             // Pasek wyboru.
             questionsPanel.SuspendLayout();
             // Panel kroków.
@@ -365,6 +383,68 @@ namespace BlokLab.WinForms.Electrical
             // Kliknięcie wybiera narzędzie.
             wireToolButton.Click += toolButton_Click;
             //
+            // partMenu: menu elementu obwodu
+            //
+            partMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { outputVoltageMenuItem, outputCurrentMenuItem, valueMenuItem, forcingMenuItem, initialMenuItem, partRotateMenuItem, partDeleteMenuItem });
+            // Nazwa.
+            partMenu.Name = "partMenu";
+            //
+            // outputVoltageMenuItem: napięcie wyjściowe
+            //
+            outputVoltageMenuItem.Name = "outputVoltageMenuItem";
+            // Napis.
+            outputVoltageMenuItem.Text = Ui.ElectricalMenuOutputVoltage;
+            // Zdarzenie.
+            outputVoltageMenuItem.Click += outputVoltageMenuItem_Click;
+            //
+            // outputCurrentMenuItem: prąd wyjściowy
+            //
+            outputCurrentMenuItem.Name = "outputCurrentMenuItem";
+            // Napis.
+            outputCurrentMenuItem.Text = Ui.ElectricalMenuOutputCurrent;
+            // Zdarzenie.
+            outputCurrentMenuItem.Click += outputCurrentMenuItem_Click;
+            //
+            // valueMenuItem: wartość
+            //
+            valueMenuItem.Name = "valueMenuItem";
+            // Napis.
+            valueMenuItem.Text = Ui.ElectricalMenuValue;
+            // Zdarzenie.
+            valueMenuItem.Click += valueMenuItem_Click;
+            //
+            // forcingMenuItem: wymuszenie
+            //
+            forcingMenuItem.Name = "forcingMenuItem";
+            // Napis.
+            forcingMenuItem.Text = Ui.ElectricalMenuForcing;
+            // Zdarzenie.
+            forcingMenuItem.Click += forcingMenuItem_Click;
+            //
+            // initialMenuItem: warunek początkowy
+            //
+            initialMenuItem.Name = "initialMenuItem";
+            // Napis.
+            initialMenuItem.Text = Ui.ElectricalMenuInitial;
+            // Zdarzenie.
+            initialMenuItem.Click += initialMenuItem_Click;
+            //
+            // partRotateMenuItem: obrót
+            //
+            partRotateMenuItem.Name = "partRotateMenuItem";
+            // Napis.
+            partRotateMenuItem.Text = Ui.ElectricalMenuRotate;
+            // Zdarzenie.
+            partRotateMenuItem.Click += partRotateMenuItem_Click;
+            //
+            // partDeleteMenuItem: usunięcie
+            //
+            partDeleteMenuItem.Name = "partDeleteMenuItem";
+            // Napis.
+            partDeleteMenuItem.Text = Ui.ElectricalMenuDelete;
+            // Zdarzenie.
+            partDeleteMenuItem.Click += partDeleteMenuItem_Click;
+            //
             // circuitCanvas: rysunek obwodu
             //
             circuitCanvas.AccessibleName = Ui.ElectricalCanvas;
@@ -586,6 +666,8 @@ namespace BlokLab.WinForms.Electrical
             questionsPanel.ResumeLayout(false);
             // Pasek wyboru.
             questionsPanel.PerformLayout();
+            // Menu elementu.
+            partMenu.ResumeLayout(false);
             // Pasek elementów.
             toolsStrip.ResumeLayout(false);
             // Pasek elementów.
@@ -642,6 +724,22 @@ namespace BlokLab.WinForms.Electrical
         private BlokLab.WinForms.Electrical.CircuitCanvas circuitCanvas;
         // Pasek elementów.
         private System.Windows.Forms.ToolStrip toolsStrip;
+        // Menu elementu.
+        private System.Windows.Forms.ContextMenuStrip partMenu;
+        // Menu elementu: napięcie wyjściowe.
+        private System.Windows.Forms.ToolStripMenuItem outputVoltageMenuItem;
+        // Menu elementu: prąd wyjściowy.
+        private System.Windows.Forms.ToolStripMenuItem outputCurrentMenuItem;
+        // Menu elementu: wartość.
+        private System.Windows.Forms.ToolStripMenuItem valueMenuItem;
+        // Menu elementu: wymuszenie.
+        private System.Windows.Forms.ToolStripMenuItem forcingMenuItem;
+        // Menu elementu: warunek początkowy.
+        private System.Windows.Forms.ToolStripMenuItem initialMenuItem;
+        // Menu elementu: obrót.
+        private System.Windows.Forms.ToolStripMenuItem partRotateMenuItem;
+        // Menu elementu: usunięcie.
+        private System.Windows.Forms.ToolStripMenuItem partDeleteMenuItem;
         // Narzędzie: zaznaczanie.
         private System.Windows.Forms.ToolStripButton selectToolButton;
         // Narzędzie: rezystor.

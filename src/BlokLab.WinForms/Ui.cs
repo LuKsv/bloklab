@@ -1080,4 +1080,40 @@ public static class Ui
     public const string ElectricalDelete = "Usuń zaznaczone";
     // Klawisz usunięcia.
     public const string ElectricalDeleteKeys = "Delete";
+    // Okno wartości: tytuł.
+    public const string ElectricalValueTitle = "Wartość elementu";
+    // Okno wymuszenia: tytuł.
+    public const string ElectricalForcingTitle = "Wymuszenie źródła";
+    // Okno warunku początkowego: tytuł.
+    public const string ElectricalInitialTitle = "Warunek początkowy";
+    // Okno wartości: pytanie (nazwa, jednostka).
+    public const string ElectricalValuePromptFormat = "Wartość elementu {0}: liczba z jednostką {1} (np. 10, 4,7 k, 100 µ) albo symbol (np. {0}, 2*{0}).";
+    // Okno wymuszenia: pytanie (nazwa).
+    public const string ElectricalForcingPromptFormat = "Wymuszenie {0}(t): wzór funkcji czasu, np. 5, u0*e^(-t/(R*C)), sin(2*t). Puste pole usuwa wymuszenie.";
+    // Okno warunku: pytanie (wielkość).
+    public const string ElectricalInitialPromptFormat = "Warunek początkowy {0}(0): liczba albo symbol. Puste pole oznacza zero.";
+    // Okno wartości: podgląd pustego pola.
+    public const string ElectricalValueEmpty = "Pole jest puste.";
+    // Przycisk „Ustaw”.
+    public const string ElectricalValueOk = "Ustaw";
+    // Przycisk „Anuluj”.
+    public const string ElectricalValueCancel = "Anuluj";
+    // Okno wymuszenia: zły wzór (tekst, opis).
+    public const string ElectricalForcingErrorFormat = "Nie rozumiem wzoru „{0}”: {1}";
+    // Okno warunku: zła wartość.
+    public const string ElectricalInitialErrorFormat = "Nie rozumiem wartości „{0}”. Wpisz liczbę (0, 1/2, -3) albo symbol (u0).";
+    // Menu elementu: napięcie wyjściowe.
+    public const string ElectricalMenuOutputVoltage = "Napięcie wyjściowe";
+    // Menu elementu: prąd wyjściowy.
+    public const string ElectricalMenuOutputCurrent = "Prąd wyjściowy";
+    // Menu elementu: wartość.
+    public const string ElectricalMenuValue = "Wartość…";
+    // Menu elementu: wymuszenie.
+    public const string ElectricalMenuForcing = "Wymuszenie…";
+    // Menu elementu: warunek początkowy.
+    public const string ElectricalMenuInitial = "Warunek początkowy…";
+    // Menu elementu: obrót.
+    public const string ElectricalMenuRotate = "Obróć (Spacja)";
+    // Menu elementu: usunięcie.
+    public const string ElectricalMenuDelete = "Usuń (Delete)";
 }

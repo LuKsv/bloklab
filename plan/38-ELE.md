@@ -55,7 +55,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: pasek elementów z podpisanymi ikonami i skrótami (R, L, C, E – źródło napięcia, J – źródło prądu, G – masa, W – przewód), wstawianie kliknięciem, przeciąganie, obrót (Spacja), łączenie przewodem od końcówki do końcówki (prowadzony sam pod kątem prostym), usuwanie (Delete), cofanie i ponawianie, zaznaczanie prostokątem; po każdej zmianie zapis tekstowy (ELE-003) odświeżony, a zmiana tekstu odświeża rysunek.
   Gotowe, gdy: testy edytora na modelu (wstawianie, łączenie, obrót, cofanie, synchronizacja z tekstem w obie strony). Sprawdź: narysuj zadanie 2 w mniej niż minutę.
 
-- [ ] **ELE-012** Wejście, wyjście i wartości na rysunku — M16 — po: ELE-011
+- [x] **ELE-012** Wejście, wyjście i wartości na rysunku — M16 — po: ELE-011
   Zrób: menu elementu: „Napięcie wyjściowe” (strzałka u(t) przy elemencie), „Prąd wyjściowy”, „Wartość…” (okno właściwości: liczba z jednostką Ω, H, F albo symbol), „Wymuszenie e(t)…” dla źródła (pole wzoru z podglądem jak w dziale Laplace’a), warunki początkowe kondensatorów i cewek; podgląd równań elementów po najechaniu.
   Gotowe, gdy: testy (wybór wyjścia zmienia zapis „wyjście:”, wartość z jednostką daje liczbę, błędny wzór daje komunikat). Sprawdź: ustaw w zadaniu 3 wymuszenie u0·e^(−t/RC) i wyjście u_R.
 
