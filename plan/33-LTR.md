@@ -109,7 +109,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: symboliczne wyrażenie „funkcja wymierna · e^(st)” (`ResidueExpression`) i jego pochodne po s (iloczyn, iloraz, łańcuch: d/ds e^(st) = t·e^(st)) w postaci do pokazania krok po kroku oraz w postaci uproszczonej; granica przy s → sₖ przez podstawienie (dokładnie).
   Gotowe, gdy: testy pochodnych 1. i 2. rzędu (zadania 1, 2, 3) z porównaniem numerycznym.
 
-- [ ] **LTR-027** Postać zwinięta wyniku — M14 — po: LTR-003
+- [x] **LTR-027** Postać zwinięta wyniku — M14 — po: LTR-003
   Zrób: obok postaci rozwiniętej postać „jak w ramce u użytkownika”: wspólny czynnik wykładniczy i stała przed nawias (2e^(−t)·t + 2e^(−t) = 2e^(−t)(t + 1); 2t − 6 + 6e^(−t/3) = 6(⅓t − 1 + e^(−t/3)); ⅖te^(3t) − (2/25)e^(3t) + (2/25)e^(−2t) = (2/25)[e^(−2t) + e^(3t)(5t − 1)]); wybór najkrótszej postaci, obie równoważne.
   Gotowe, gdy: testy (wyniki zadań 1, 2, 3, 5, 6 w postaci zwiniętej jak w rozwiązaniach użytkownika; równoważność sprawdzana transformatą).
 

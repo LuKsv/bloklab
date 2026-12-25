@@ -185,8 +185,11 @@ public static class ResidueInverse
                 MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), original.ToMathNode())));
         }
 
-        // Krok z wynikiem.
-        steps.Add(SolutionBlocks.Result(steps.Count + 1, MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), original.ToMathNode())));
+        // Postać zwinięta wyniku (null, gdy nie ma czego zwijać).
+        MathNode? folded = TimeFolding.Of(original);
+        // Krok z wynikiem: postać rozwinięta i zwinięta.
+        steps.Add(SolutionBlocks.Result(steps.Count + 1, MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), original.ToMathNode()),
+            folded is null ? null : MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), folded)));
         // Postać hiperboliczna domyślnie zgodna.
         bool hyperbolicAgrees = true;
         // Para biegunów niewymiernych: pokazujemy też postać z cosh i sinh.

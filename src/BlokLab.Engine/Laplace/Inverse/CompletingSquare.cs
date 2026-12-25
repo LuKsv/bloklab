@@ -156,8 +156,10 @@ public static class CompletingSquare
         MathNode name = MathNode.RowOf(new MathNode.Symbol("f"), new MathNode.Group(new MathNode.Symbol("t")));
         // Krok: suma oryginałów.
         steps.Add(Step(steps.Count + 1, "Suma", "laplace.table.sum", "Dodajemy oryginały ułamków i mnożymy przez stałą sprzed ℒ⁻¹.", MathNode.EquationOf(name, original.ToMathNode())));
-        // Krok z wynikiem.
-        steps.Add(SolutionBlocks.Result(steps.Count + 1, MathNode.EquationOf(name, original.ToMathNode())));
+        // Postać zwinięta wyniku (null, gdy nie ma czego zwijać).
+        MathNode? folded = TimeFolding.Of(original);
+        // Krok z wynikiem: postać rozwinięta i zwinięta.
+        steps.Add(SolutionBlocks.Result(steps.Count + 1, MathNode.EquationOf(name, original.ToMathNode()), folded is null ? null : MathNode.EquationOf(name, folded)));
         // Pierwsze sprawdzenie: transformata wyniku daje funkcję wyjściową.
         bool transform = PropertyTransform.TryTransform(original, out DelayedImage? image) && image.Delay.IsZero && Surds.Reduce(image.Function - function).IsZero;
         // Krok sprawdzenia transformatą.
