@@ -1118,4 +1118,16 @@ public static class Ui
     public const string ElectricalMenuDelete = "Usuń (Delete)";
     // Rysunek obwodu w kroku rozwiązania.
     public const string ElectricalStepPicture = "Rysunek obwodu do kroku";
+    // Wykres odpowiedzi obwodu: tytuł.
+    public const string ElectricalPlotTitle = "Wykres odpowiedzi dla wartości liczbowych";
+    // Wykres odpowiedzi obwodu: podpowiedź.
+    public const string ElectricalPlotHint = "Wpisz wartości parametrów: wykres odświeża się po każdej zmianie.";
+    // Wykres odpowiedzi obwodu: oś czasu.
+    public const string ElectricalPlotTime = "t [s]";
+    // Wykres odpowiedzi obwodu: brak parametrów.
+    public const string ElectricalPlotNoParameters = "Odpowiedź nie ma parametrów: wykres od razu dla tych liczb.";
+    // Wykres odpowiedzi obwodu: nazwa pola (parametr).
+    public const string ElectricalPlotFieldFormat = "Wartość {0}";
+    // Wykres odpowiedzi obwodu: nazwa opisu błędu.
+    public const string ElectricalPlotErrorName = "Błąd wartości parametru";
 }

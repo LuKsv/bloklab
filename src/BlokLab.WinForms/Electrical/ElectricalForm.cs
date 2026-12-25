@@ -230,6 +230,13 @@ public partial class ElectricalForm : SectionShell
                 // Kroki z wynikiem na końcu.
                 SolutionContent.Add(content, solution, WindowsClipboard.SetText, null, resultAtTheEnd: false);
             }
+
+            // Wykres odpowiedzi, gdy zadanie ją liczy.
+            if (ResponsePlotOf(TaskText()) is { } plot)
+            {
+                // Pod rozwiązaniem.
+                content.Controls.Add(plot);
+            }
         }
 
         // Pokazujemy.
@@ -238,6 +245,31 @@ public partial class ElectricalForm : SectionShell
         statusLabel.Text = result.Succeeded ? Ui.ElectricalSolved : Ui.ElectricalFailed;
         // Wynik.
         return result.Succeeded;
+    }
+
+    /// <summary>The plot of the response of the task text, or null when the task does not ask for the response.</summary>
+    // Wykres odpowiedzi zadania.
+    public static ResponsePlotPanel? ResponsePlotOf(string text)
+    {
+        // Zadanie z odpowiedzią i wyjściem.
+        if (CircuitScript.Parse(text, out _) is not { Forcing: not null, Circuit.Output: { } output } task || !task.Questions.HasFlag(CircuitQuestion.Response))
+        {
+            // Bez wykresu.
+            return null;
+        }
+
+        // Odpowiedź może się nie dać policzyć (komunikat jest już w krokach).
+        try
+        {
+            // Wykres odpowiedzi.
+            return new ResponsePlotPanel(CircuitResponse.Solve(task).Output, output.Label + "(t)");
+        }
+        // Nie da się: bez wykresu.
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        {
+            // Brak.
+            return null;
+        }
     }
 
     /// <summary>Loads an example of the menu.</summary>

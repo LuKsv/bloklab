@@ -63,7 +63,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: karta kroku pokazuje rysunek z kroku (`CircuitSnapshot`): obwód zwykły albo operatorowy (podpisy impedancji R, sL, 1/(sC) i transformat źródeł E(s), J(s)), elementy, o których mówi krok, w kolorze akcentu; ten sam rysunek jako obraz (do PDF).
   Gotowe, gdy: testy (krok transmitancji ma rysunek operatorowy z podpisami impedancji, krok zmiennych stanu podświetla kondensatory i cewki, rysunek bez nakładających się przewodów).
 
-- [ ] **ELE-019** Wykres odpowiedzi obwodu dla wartości liczbowych — M16 — po: ELE-018
+- [x] **ELE-019** Wykres odpowiedzi obwodu dla wartości liczbowych — M16 — po: ELE-018
   Zrób: pod rozwiązaniem z odpowiedzią pola wartości parametrów (R, L, C, u0…), wykres odpowiedzi y(t) policzony z wyniku dokładnego po podstawieniu (istniejące wykresy), odświeżany po zmianie wartości; błędna wartość daje polski komunikat.
   Gotowe, gdy: testy (wykres zadania 2 dla R = 1, C = 1, u0 = 1 zgadza się z u0(1 − e^(−t)) − … w kilku punktach, zmiana pola odświeża wykres, zła wartość daje komunikat).
 
