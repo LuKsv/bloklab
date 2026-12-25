@@ -1,4 +1,5 @@
 // Biblioteki: atrybuty projektanta, grafika, rysunek obwodu, dział elektryczny i motywy.
+using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using BlokLab.Editing.Circuits;
@@ -22,6 +23,9 @@ public sealed partial class CircuitCanvas : Control, IThemed
 
     // Rysowany obwód.
     private Circuit? _circuit;
+
+    // Rysunek kroku.
+    private CircuitSnapshot? _snapshot;
 
     /// <summary>A canvas without a circuit.</summary>
     // Konstruktor.
@@ -63,6 +67,65 @@ public sealed partial class CircuitCanvas : Control, IThemed
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public CircuitLayout? Drawing { get; private set; }
 
+    /// <summary>The picture of a step (ELE-018): the circuit, plain or operator, with the parts the step speaks about marked.</summary>
+    // Rysunek kroku rozwiązania.
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public CircuitSnapshot? Snapshot
+    {
+        // Odczyt.
+        get => _snapshot;
+        // Zapis: nowy rysunek i podświetlenie.
+        set
+        {
+            // Rysunek kroku.
+            _snapshot = value;
+            // Obwód kroku.
+            _circuit = value?.Circuit;
+            // Rysunek zwykły albo operatorowy.
+            Drawing = value is null || value.Circuit.Parts.IsEmpty ? null : CircuitLayout.Of(value.Circuit, value.Operator);
+            // Elementy podświetlone.
+            Marked = value is null ? [] : [.. value.MarkedParts];
+            // Przerysowanie.
+            Invalidate();
+        }
+    }
+
+    /// <summary>The names of the parts drawn in the accent colour.</summary>
+    // Podświetlone elementy.
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ImmutableSortedSet<string> Marked { get; set; } = [];
+
+    /// <summary>True when a too wide drawing is scaled down to the width of the control (a step card).</summary>
+    // Czy zmniejszać rysunek do szerokości kontrolki.
+    [DefaultValue(false)]
+    public bool FitToWidth { get; set; }
+
+    /// <summary>The scale of the drawing on the control (1 unless <see cref="FitToWidth"/> shrinks it).</summary>
+    // Skala rysunku na kontrolce.
+    [Browsable(false)]
+    public float DrawingScale => FitToWidth && Drawing is { } layout && Width > 0 && layout.Width > Width ? Width / (float)layout.Width : 1F;
+
+    /// <inheritdoc/>
+    // Wysokość z rysunku (zmniejszonego do szerokości).
+    public override Size GetPreferredSize(Size proposedSize)
+    {
+        // Bez rysunku: bieżący rozmiar.
+        if (Drawing is not { } layout)
+        {
+            // Rozmiar.
+            return Size;
+        }
+
+        // Dostępna szerokość.
+        int width = proposedSize.Width > 0 ? proposedSize.Width : layout.Width;
+        // Skala.
+        float scale = FitToWidth && layout.Width > width ? width / (float)layout.Width : 1F;
+        // Rozmiar rysunku w skali.
+        return new Size(width, (int)Math.Ceiling(layout.DrawingHeight * scale));
+    }
+
     /// <inheritdoc/>
     // Zmiana motywu.
     public void ApplyTheme(ThemePalette palette)
@@ -103,6 +166,8 @@ public sealed partial class CircuitCanvas : Control, IThemed
         ArgumentNullException.ThrowIfNull(e);
         // Baza.
         base.OnPaint(e);
+        // Skala miniatury.
+        e.Graphics.ScaleTransform(DrawingScale, DrawingScale);
         // Rysujemy.
         Draw(e.Graphics);
     }
@@ -153,10 +218,16 @@ public sealed partial class CircuitCanvas : Control, IThemed
         // Elementy.
         foreach (PlacedPart part in layout.Parts)
         {
+            // Podświetlony element w kolorze akcentu.
+            bool marked = Marked.Contains(part.Part.Name);
+            // Pióro akcentu.
+            using Pen accentWire = new(_palette.Accent, 3);
+            // Pędzel akcentu.
+            using SolidBrush accentInk = new(_palette.Accent);
             // Symbol.
-            Symbol(graphics, wire, part);
+            Symbol(graphics, marked ? accentWire : wire, part);
             // Podpis.
-            graphics.DrawString(part.Label, caption, ink, part.LabelAt.X, part.LabelAt.Y);
+            graphics.DrawString(part.Label, caption, marked ? accentInk : ink, part.LabelAt.X, part.LabelAt.Y);
         }
 
         // Wyjście.

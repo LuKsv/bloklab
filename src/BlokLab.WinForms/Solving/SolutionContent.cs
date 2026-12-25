@@ -1,7 +1,9 @@
-// Przestrzenie nazw: wzory, rozwiązania, kontrolki, rysowanie wzorów, motywy.
+// Przestrzenie nazw: wzory, obwody, rozwiązania, kontrolki, płótno obwodu, rysowanie wzorów, motywy.
 using BlokLab.Algebra.Display;
+using BlokLab.Engine.Electrical;
 using BlokLab.Engine.Solutions;
 using BlokLab.WinForms.Controls;
+using BlokLab.WinForms.Electrical;
 using BlokLab.WinForms.Formulas;
 using BlokLab.WinForms.Theming;
 
@@ -70,6 +72,13 @@ internal static class SolutionContent
 
             // …dodajemy treść…
             content.Controls.Add(body);
+            // …rysunek obwodu kroku (zwykły albo operatorowy, z podświetleniem)…
+            if (step.Snapshot is CircuitSnapshot circuit)
+            {
+                // …miniatura zmniejszana do szerokości panelu…
+                content.Controls.Add(new CircuitCanvas { Snapshot = circuit, FitToWidth = true, TabStop = false, AccessibleName = Ui.ElectricalStepPicture });
+            }
+
             // …dla każdego wzoru…
             foreach (MathNode formula in step.Formulas)
             {

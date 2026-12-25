@@ -59,7 +59,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: menu elementu: „Napięcie wyjściowe” (strzałka u(t) przy elemencie), „Prąd wyjściowy”, „Wartość…” (okno właściwości: liczba z jednostką Ω, H, F albo symbol), „Wymuszenie e(t)…” dla źródła (pole wzoru z podglądem jak w dziale Laplace’a), warunki początkowe kondensatorów i cewek; podgląd równań elementów po najechaniu.
   Gotowe, gdy: testy (wybór wyjścia zmienia zapis „wyjście:”, wartość z jednostką daje liczbę, błędny wzór daje komunikat). Sprawdź: ustaw w zadaniu 3 wymuszenie u0·e^(−t/RC) i wyjście u_R.
 
-- [ ] **ELE-018** Rysunek obwodu w krokach rozwiązania — M16 — po: ELE-012
+- [x] **ELE-018** Rysunek obwodu w krokach rozwiązania — M16 — po: ELE-012
   Zrób: karta kroku pokazuje rysunek z kroku (`CircuitSnapshot`): obwód zwykły albo operatorowy (podpisy impedancji R, sL, 1/(sC) i transformat źródeł E(s), J(s)), elementy, o których mówi krok, w kolorze akcentu; ten sam rysunek jako obraz (do PDF).
   Gotowe, gdy: testy (krok transmitancji ma rysunek operatorowy z podpisami impedancji, krok zmiennych stanu podświetla kondensatory i cewki, rysunek bez nakładających się przewodów).
 

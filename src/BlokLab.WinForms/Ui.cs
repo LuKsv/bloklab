@@ -1116,4 +1116,6 @@ public static class Ui
     public const string ElectricalMenuRotate = "Obróć (Spacja)";
     // Menu elementu: usunięcie.
     public const string ElectricalMenuDelete = "Usuń (Delete)";
+    // Rysunek obwodu w kroku rozwiązania.
+    public const string ElectricalStepPicture = "Rysunek obwodu do kroku";
 }

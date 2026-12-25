@@ -135,6 +135,46 @@ public sealed class CircuitLayout
         };
     }
 
+    /// <summary>
+    /// The drawing of a circuit, plain or in the operator form (ELE-018): there the parts are captioned with their impedances
+    /// (R, Ls, 1/(Cs)), the sources with their transforms (E(s), J(s)) and the output with its transform (U_C(s)).
+    /// </summary>
+    // Rysunek obwodu zwykły albo operatorowy.
+    public static CircuitLayout Of(Circuit circuit, bool operatorForm)
+    {
+        // Rysunek zwykły.
+        CircuitLayout plain = Of(circuit);
+        // Zwykły zostaje.
+        if (!operatorForm)
+        {
+            // Bez zmian.
+            return plain;
+        }
+
+        // Podpisy operatorowe elementów.
+        ImmutableArray<PlacedPart> parts = [.. plain.Parts.Select(part => part with { Label = OperatorCaption(part.Part) })];
+        // Podpis operatorowy wyjścia: wielka litera i (s).
+        OutputMarker? output = plain.Output is { } marker ? marker with { Label = char.ToUpperInvariant(marker.Label[0]) + marker.Label[1..].Replace("(t)", "(s)", StringComparison.Ordinal) } : null;
+        // Ten sam rysunek z nowymi podpisami.
+        return new CircuitLayout(parts, plain.Wires, plain.Junctions, plain.GroundAt, output, plain.Width, plain.DrawingHeight) { Grounds = plain.Grounds };
+    }
+
+    /// <summary>The caption of a part in the operator circuit: its impedance at zero conditions, or the transform of a source.</summary>
+    // Podpis elementu w obwodzie operatorowym.
+    public static string OperatorCaption(CircuitPart part)
+    {
+        // Element musi być podany.
+        ArgumentNullException.ThrowIfNull(part);
+        // Impedancja albo transformata.
+        return part switch
+        {
+            // Element bierny: impedancja.
+            PassivePart passive => UnicodeFormatter.Format(CircuitTransfer.Display(passive.Impedance)),
+            // Źródło: wielka litera i (s).
+            _ => char.ToUpperInvariant(part.Name[0]) + part.Name[1..] + "(s)",
+        };
+    }
+
     /// <summary>The drawing of a circuit (the circuit may be incomplete; parts with both ends in one node are left out).</summary>
     // Rysunek obwodu.
     public static CircuitLayout Of(Circuit circuit)
