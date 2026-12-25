@@ -1,5 +1,7 @@
+// Kolekcje niezmienne.
 using System.Collections.Immutable;
 
+// Przestrzeń nazw modelu schematu.
 namespace BlokLab.Engine.Diagrams;
 
 /// <summary>A directed connection from an output port to an input port.</summary>
@@ -8,6 +10,7 @@ namespace BlokLab.Engine.Diagrams;
 /// <param name="To">Destination input port.</param>
 /// <param name="Waypoints">Optional intermediate points, in grid units.</param>
 /// <param name="Label">Optional signal label.</param>
+// Przewód: skąd, dokąd, punkty załamania, podpis.
 public sealed record Wire(
     string Id,
     PortRef From,
