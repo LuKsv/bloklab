@@ -7,7 +7,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: docs/MATH.md §13 „Obwody elektryczne”: elementy i ich równania (u_R = R·i, i_C = C·du_C/dt, u_L = L·di_L/dt), impedancje operatorowe przy zerowych warunkach (R, sL, 1/(sC)), prawa Kirchhoffa (napięciowe, prądowe), równanie wejścia-wyjścia z transmitancji (M(d/dt)y = L(d/dt)e), zmienne stanu (napięcia kondensatorów i prądy cewek) i wyprowadzenie A, B, C, D, konwencje strzałek (napięcie źródła, napięcie na elemencie), sprawdzenia (G(s) z równań stanu = G(s) z impedancji, równanie ↔ transmitancja, wynik z Laplace’a ↔ podstawienie do równania); docs/STYL.md §5: tok rozwiązania zadań 2–5 i tabela wyników zestawu policzonych dwiema metodami.
   Gotowe, gdy: rozdziały są w dokumentach; test, że wyniki z tabeli docs/STYL.md §5 są zapisane w testach ELE-014.
 
-- [ ] **ELE-002** Model obwodu `Circuit` — M16 — po: ELE-001
+- [x] **ELE-002** Model obwodu `Circuit` — M16 — po: ELE-001
   Zrób: rekordy niezmienne: węzły (z masą), elementy dwukońcówkowe (`Resistor`, `Inductor`, `Capacitor`, `VoltageSource`, `CurrentSource`) dziedziczące po `CircuitPart` (nazwa, węzeł +, węzeł −, wartość liczbowa albo symbol), wyjście (napięcie na elemencie albo między węzłami, prąd elementu) i wejście (źródło); operacje dodaj/usuń/zmień zwracają nowy obiekt; walidacja z polskimi komunikatami (element niepodłączony, węzeł z jednym końcem, pętla samych źródeł napięcia, brak źródła, brak wyjścia, dwie takie same nazwy).
   Gotowe, gdy: testy konstrukcji, operacji i każdego komunikatu walidacji.
 
