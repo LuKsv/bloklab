@@ -35,7 +35,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: `CircuitTaskType` w rejestrze typów zadań: z zapisu tekstowego składa jedno rozwiązanie z częściami wybranymi w „policz:” (równanie, transmitancja, odpowiedź, napięcia na elementach, stan) w kolejności zadania, z blokami „Dane”, „Wynik”, „Sprawdzenie”; wstęp teoretyczny z rozdziałów §13 (jak LTR-029).
   Gotowe, gdy: testy zadań 2–5 jako całe rozwiązania (kolejność części, wyniki, sprawdzenia zgodne).
 
-- [ ] **ELE-009** Okno działu „Układy elektryczne” — M16 — po: ELE-008
+- [x] **ELE-009** Okno działu „Układy elektryczne” — M16 — po: ELE-008
   Zrób: `ElectricalForm` (dziedziczy po `SectionShell`, okno w projektancie `*.Designer.cs`) z polem zapisu tekstowego, wyborem „co policzyć” (pola wyboru), przyciskiem „Rozwiąż” (Ctrl+Enter) i panelem kroków; wpis działu w `SectionRegistry` jako dostępny (drugi po Laplace’ie, D23); napisy w `Ui.cs`.
   Gotowe, gdy: testy okna (zadanie 2 z tekstu daje wynik w panelu, błąd zapisu daje polski komunikat, dział widoczny na ekranie startu). Sprawdź: uruchom program, wybierz „Układy elektryczne”, wklej zadanie 4 i rozwiąż.
 

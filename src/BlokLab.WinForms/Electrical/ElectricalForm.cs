@@ -1,0 +1,323 @@
+// Biblioteki: atrybuty projektanta, wzory, rozwiązania, typy zadań i kontrolki programu.
+using System.ComponentModel;
+using BlokLab.Algebra.Display;
+using BlokLab.Engine.Solutions;
+using BlokLab.Engine.Tasks;
+using BlokLab.WinForms.Controls;
+using BlokLab.WinForms.Formulas;
+using BlokLab.WinForms.Solving;
+using BlokLab.WinForms.Theming;
+
+// Przestrzeń nazw okna działu „Układy elektryczne”.
+namespace BlokLab.WinForms.Electrical;
+
+/// <summary>
+/// The window of the section „Układy elektryczne” (ELE-009): the circuit in the text notation on the left, the choice of what
+/// to compute, „Rozwiąż” (Ctrl+Enter) and the solution step by step on the right. Inherits the common frame
+/// <see cref="SectionShell"/>; the solving is done by <see cref="ElectricalCircuitTaskType"/>.
+/// </summary>
+// Okno działu „Układy elektryczne” (dziedziczy wspólną ramę działów).
+public partial class ElectricalForm : SectionShell
+{
+    // Typ zadania, który rozwiązuje obwody.
+    private readonly ElectricalCircuitTaskType _type = new();
+
+    // Treść panelu kroków.
+    private StackPanel _results = new();
+
+    /// <summary>The window in the theme of the system.</summary>
+    // Konstruktor dla projektanta.
+    public ElectricalForm()
+        : this(Theme.SystemPrefersDark() ? Theme.Dark : Theme.Light)
+    {
+    }
+
+    /// <summary>The window in the given theme.</summary>
+    // Konstruktor z motywem.
+    public ElectricalForm(ThemePalette palette)
+    {
+        // Motyw musi być podany.
+        ArgumentNullException.ThrowIfNull(palette);
+        // Kontrolki z projektanta.
+        InitializeComponent();
+        // Motyw.
+        Palette = palette;
+        // Ikona.
+        Icon = AppIcon.Load();
+        // Czcionka pola zapisu.
+        scriptTextBox.Font = new Font(Theme.CodeFontFamily, 10F);
+        // Kolory.
+        ApplyTheme();
+        // Kursor w polu zapisu.
+        ActiveControl = scriptTextBox;
+    }
+
+    /// <summary>The theme.</summary>
+    // Motyw okna.
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ThemePalette Palette { get; private set; }
+
+    /// <summary>The text of the circuit.</summary>
+    // Zapis obwodu.
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string ScriptText
+    {
+        // Odczyt.
+        get => scriptTextBox.Text;
+        // Zapis.
+        set => scriptTextBox.Text = value;
+    }
+
+    /// <summary>The field of the text (for tests).</summary>
+    // Pole zapisu.
+    [Browsable(false)]
+    public TextBox ScriptBox => scriptTextBox;
+
+    /// <summary>The choice „co policzyć”: equation, transfer function, response, state equations.</summary>
+    // Pola wyboru w kolejności.
+    [Browsable(false)]
+    public IReadOnlyList<CheckBox> Questions => [equationCheckBox, transferCheckBox, responseCheckBox, stateCheckBox];
+
+    /// <summary>The examples of the menu with their texts.</summary>
+    // Przykłady z menu.
+    [Browsable(false)]
+    public IReadOnlyList<(ToolStripMenuItem Item, string Task)> Examples =>
+    [
+        (example2MenuItem, Ui.ElectricalExample2Task),
+        (example3MenuItem, Ui.ElectricalExample3Task),
+        (example4MenuItem, Ui.ElectricalExample4Task),
+        (example5MenuItem, Ui.ElectricalExample5Task),
+    ];
+
+    /// <summary>The result of the last „Rozwiąż”, or null.</summary>
+    // Wynik ostatniego rozwiązania.
+    [Browsable(false)]
+    public TaskResult? LastResult { get; private set; }
+
+    /// <summary>The text of the status bar.</summary>
+    // Napis paska stanu.
+    [Browsable(false)]
+    public string Status => statusLabel.Text ?? string.Empty;
+
+    /// <summary>The texts shown in the panel of the solution (labels and formulas), in order.</summary>
+    // Napisy panelu kroków.
+    [Browsable(false)]
+    public IEnumerable<string> StepTexts => Descendants(resultsPanel).Select(control => control switch
+    {
+        // Wzór jako tekst.
+        MathView { Node: { } node } => TextFormatter.Format(node),
+        // Inne kontrolki: napis.
+        _ => control.Text,
+    }).Where(text => !string.IsNullOrEmpty(text));
+
+    /// <summary>The text that goes to the solver: the circuit with „policz:” from the checked boxes (when any is checked).</summary>
+    // Tekst dla rozwiązania: zapis z linią „policz:” z pól wyboru.
+    public string TaskText()
+    {
+        // Linie zapisu bez „policz:”, gdy jest wybór.
+        string[] lines = ScriptText.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        // Zaznaczone pola.
+        string[] asked = [.. Questions.Zip(Ui.ElectricalAskWords.Split(',')).Where(pair => pair.First.Checked).Select(pair => pair.Second)];
+        // Bez wyboru: zapis bez zmian.
+        if (asked.Length == 0)
+        {
+            // Tekst.
+            return string.Join("\n", lines);
+        }
+
+        // Linie bez „policz:” i z nową linią wyboru.
+        return string.Join("\n", lines.Where(line => !line.TrimStart().StartsWith(Ui.ElectricalAskKeyword, StringComparison.OrdinalIgnoreCase)).Append(Ui.ElectricalAskKeyword + ": " + string.Join(", ", asked)));
+    }
+
+    /// <summary>Solves the circuit and shows the steps or the mistakes; true when solved.</summary>
+    // Rozwiązuje obwód i pokazuje kroki albo błędy.
+    public bool Solve()
+    {
+        // Rozwiązanie.
+        TaskResult result = _type.Solve(TaskText());
+        // Zapamiętujemy.
+        LastResult = result;
+        // Nowa treść panelu.
+        StackPanel content = new() { AccessibleName = Ui.ElectricalSolution, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
+        // Błędy.
+        if (!result.Succeeded)
+        {
+            // Nagłówek błędów.
+            content.Controls.Add(new WrapLabel(Ui.TasksErrorsTitle) { Tag = "problem", AccessibleName = Ui.TasksErrorsTitle, AccessibleRole = AccessibleRole.Alert, Font = new Font(Theme.UiFontFamily, 10F, FontStyle.Bold) });
+            // Każdy błąd.
+            foreach (string error in result.Errors)
+            {
+                // Punkt listy.
+                content.Controls.Add(new WrapLabel("• " + error) { Tag = "problem", AccessibleName = error });
+            }
+        }
+        // Rozwiązanie.
+        else
+        {
+            // Każde rozwiązanie (jedno).
+            foreach (Solution solution in result.Solutions)
+            {
+                // Kroki z wynikiem na końcu.
+                SolutionContent.Add(content, solution, WindowsClipboard.SetText, null, resultAtTheEnd: false);
+            }
+        }
+
+        // Pokazujemy.
+        ShowResults(content);
+        // Pasek stanu.
+        statusLabel.Text = result.Succeeded ? Ui.ElectricalSolved : Ui.ElectricalFailed;
+        // Wynik.
+        return result.Succeeded;
+    }
+
+    /// <summary>Loads an example of the menu.</summary>
+    // Wczytuje przykład.
+    public void LoadExample(string task)
+    {
+        // Tekst musi być podany.
+        ArgumentNullException.ThrowIfNull(task);
+        // Wybór czyścimy: liczy linia „policz:” przykładu.
+        foreach (CheckBox box in Questions)
+        {
+            // Odznaczamy.
+            box.Checked = false;
+        }
+
+        // Tekst.
+        ScriptText = task;
+        // Kursor w polu.
+        scriptTextBox.Focus();
+    }
+
+    /// <inheritdoc/>
+    // Ctrl+Enter rozwiązuje.
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        // Skrót.
+        if (keyData == (Keys.Control | Keys.Enter))
+        {
+            // Rozwiązujemy.
+            _ = Solve();
+            // Obsłużony.
+            return true;
+        }
+
+        // Reszta jak zwykle.
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    /// <inheritdoc/>
+    // Motyw po utworzeniu uchwytu.
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        // Baza.
+        base.OnHandleCreated(e);
+        // Kolory.
+        ApplyTheme();
+    }
+
+    // Kolory okna i paneli.
+    private void ApplyTheme()
+    {
+        // Całe okno.
+        Theme.Apply(this, Palette);
+        // Obszar zapisu.
+        SolutionPanel.Style(canvasArea, Palette);
+        // Panel kroków.
+        SolutionPanel.Style(workspace.Panel2, Palette);
+    }
+
+    // Pokazuje nową treść panelu kroków.
+    private void ShowResults(StackPanel content)
+    {
+        // Poprzednia treść.
+        StackPanel old = _results;
+        // Nowa.
+        _results = content;
+        // Wstrzymujemy układ.
+        resultsPanel.SuspendLayout();
+        // Bez starej treści.
+        resultsPanel.Controls.Clear();
+        // Z nową.
+        resultsPanel.Controls.Add(content);
+        // Stara do zwolnienia.
+        old.Dispose();
+        // Kolory.
+        ApplyTheme();
+        // Układ.
+        ArrangeResults();
+        // Wznawiamy.
+        resultsPanel.ResumeLayout();
+        // Na górę.
+        resultsPanel.AutoScrollPosition = Point.Empty;
+    }
+
+    // Układa treść panelu na jego szerokość.
+    private void ArrangeResults()
+    {
+        // Bez treści nic.
+        if (!resultsPanel.Controls.Contains(_results))
+        {
+            // Koniec.
+            return;
+        }
+
+        // Szerokość.
+        int width = Math.Max(1, resultsPanel.ClientSize.Width);
+        // Układ.
+        _results.Arrange(width);
+        // Z paskiem przewijania węższy.
+        if (_results.Height > resultsPanel.ClientSize.Height && _results.Width <= width)
+        {
+            // Ponowny układ.
+            _results.Arrange(Math.Max(1, width - SystemInformation.VerticalScrollBarWidth));
+        }
+
+        // Położenie z przewinięciem.
+        _results.Location = new Point(resultsPanel.AutoScrollPosition.X, resultsPanel.AutoScrollPosition.Y);
+    }
+
+    // Wszystkie kontrolki potomne.
+    private static IEnumerable<Control> Descendants(Control root)
+    {
+        // Każde dziecko.
+        foreach (Control child in root.Controls)
+        {
+            // Dziecko.
+            yield return child;
+            // Jego potomkowie.
+            foreach (Control nested in Descendants(child))
+            {
+                // Potomek.
+                yield return nested;
+            }
+        }
+    }
+
+    // Przycisk „Rozwiąż”.
+    private void solveButton_Click(object? sender, EventArgs e) => Solve();
+
+    // Zmiana rozmiaru panelu kroków.
+    private void resultsPanel_Resize(object? sender, EventArgs e) => ArrangeResults();
+
+    // Menu „Zmień dział”.
+    private void changeSectionMenuItem_Click(object? sender, EventArgs e) => ChangeSection();
+
+    // Menu „Zakończ”.
+    private void exitMenuItem_Click(object? sender, EventArgs e) => Close();
+
+    // Menu „Przykłady”: zadanie z menu.
+    private void exampleMenuItem_Click(object? sender, EventArgs e)
+    {
+        // Przykład klikniętej pozycji.
+        if (Examples.FirstOrDefault(example => example.Item == sender) is { Item: not null } example)
+        {
+            // Wczytujemy i rozwiązujemy.
+            LoadExample(example.Task);
+            // Rozwiązanie.
+            _ = Solve();
+        }
+    }
+}

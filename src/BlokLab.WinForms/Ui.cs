@@ -996,4 +996,54 @@ public static class Ui
     public const string ExportTitle = "Eksportuj rysunek";
     public const string ExportFilter = "Obraz PNG (*.png)|*.png|Rysunek SVG (*.svg)|*.svg";
     public const string ExportNothing = "Nie ma czego kopiować ani eksportować: narysuj schemat albo go rozwiąż.";
+
+    // Okno działu „Układy elektryczne” (ELE-009).
+    // Tytuł okna.
+    public const string ElectricalTitle = "BlokLab · Układy elektryczne";
+    // Etykieta pola zapisu.
+    public const string ElectricalScriptLabel = "Obwód (zapis tekstowy)";
+    // Podpowiedź pod polem.
+    public const string ElectricalHint = "Element: nazwa i dwa węzły (0 to masa), np. „e 1 0”, „R 1 2”, „C 2 0”. Dalej: „e(t) = …”, „wyjście: uC”, „uC(0) = 0”.";
+    // Grupa wyboru.
+    public const string ElectricalQuestions = "Co policzyć (bez zaznaczenia: jak w linii „policz:”)";
+    // Pole: równanie.
+    public const string ElectricalAskEquation = "Równanie";
+    // Pole: transmitancja.
+    public const string ElectricalAskTransfer = "Transmitancja";
+    // Pole: odpowiedź.
+    public const string ElectricalAskResponse = "Odpowiedź";
+    // Pole: równania stanu.
+    public const string ElectricalAskState = "Równania stanu";
+    // Przycisk.
+    public const string ElectricalSolve = "Rozwiąż (Ctrl+Enter)";
+    // Nagłówek panelu kroków.
+    public const string ElectricalSolution = "Rozwiązanie";
+    // Pusty panel.
+    public const string ElectricalEmpty = "Tu pojawi się rozwiązanie krok po kroku. Wpisz obwód i naciśnij Ctrl+Enter albo wybierz zadanie z menu Przykłady.";
+    // Stan: gotowe.
+    public const string ElectricalReady = "Wpisz obwód albo wybierz przykład.";
+    // Stan: rozwiązane.
+    public const string ElectricalSolved = "Rozwiązane: kroki są w panelu po prawej.";
+    // Stan: błąd.
+    public const string ElectricalFailed = "Popraw zapis obwodu: opis błędu jest w panelu po prawej.";
+    // Słowo linii wyboru w zapisie obwodu.
+    public const string ElectricalAskKeyword = "policz";
+    // Słowa wyboru w zapisie (równanie, transmitancja, odpowiedź, stan).
+    public const string ElectricalAskWords = "równanie,transmitancja,odpowiedź,stan";
+    // Przykład: zadanie 2.
+    public const string ElectricalExample2 = "Zadanie 2: RC, napięcie kondensatora";
+    // Przykład: zadanie 3.
+    public const string ElectricalExample3 = "Zadanie 3: CR, napięcie rezystora";
+    // Przykład: zadanie 4.
+    public const string ElectricalExample4 = "Zadanie 4: LR, napięcia rezystora i cewki";
+    // Przykład: zadanie 5.
+    public const string ElectricalExample5 = "Zadanie 5: RLC, transmitancja i równania stanu";
+    // Zapis zadania 2.
+    public const string ElectricalExample2Task = "e 1 0\r\nR 1 2\r\nC 2 0\r\ne(t) = u0*(1 - e^(-t/(R*C)))\r\nwyjście: uC\r\nuC(0) = 0\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
+    // Zapis zadania 3.
+    public const string ElectricalExample3Task = "e 1 0\r\nC 1 2\r\nR 2 0\r\ne(t) = u0*e^(-t/(R*C))\r\nwyjście: uR\r\nuC(0) = 0\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
+    // Zapis zadania 4.
+    public const string ElectricalExample4Task = "e 1 0\r\nL 1 2\r\nR 2 0\r\ne(t) = 5\r\nwyjście: uR\r\niL(0) = 0\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
+    // Zapis zadania 5.
+    public const string ElectricalExample5Task = "e 1 0\r\nC 1 2\r\nR 2 3\r\nL 3 0\r\nwyjście: uR\r\npolicz: transmitancja, stan\r\n";
 }

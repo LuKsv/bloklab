@@ -36,13 +36,13 @@ public sealed class SectionRegistry
 
     /// <summary>
     /// The sections of the program: in the order of D23: the Laplace transform, electrical, mechanical, block diagrams (with <paramref name="blocksWindow"/> as
-    /// its window; announced only when null; the same for <paramref name="laplaceWindow"/>), time and frequency characteristics. A section without a window is announced („wkrótce”).
+    /// its window; announced only when null; the same for <paramref name="laplaceWindow"/> and <paramref name="electricalWindow"/>), time and frequency characteristics. A section without a window is announced („wkrótce”).
     /// </summary>
     // Domyślne działy (kolejność z D-decyzji).
-    public static SectionRegistry Default(Func<Form>? blocksWindow = null, Func<Form>? laplaceWindow = null) => new(
+    public static SectionRegistry Default(Func<Form>? blocksWindow = null, Func<Form>? laplaceWindow = null, Func<Form>? electricalWindow = null) => new(
     [
         new Section("laplace", Ui.SectionLaplace, Ui.SectionLaplaceLead, StartSection.Laplace, laplaceWindow),
-        new Section("electrical", Ui.SectionElectrical, Ui.SectionElectricalLead, StartSection.Electrical),
+        new Section("electrical", Ui.SectionElectrical, Ui.SectionElectricalLead, StartSection.Electrical, electricalWindow),
         new Section("mechanical", Ui.SectionMechanical, Ui.SectionMechanicalLead, StartSection.Mechanical),
         new Section("blocks", Ui.SectionBlocks, Ui.SectionBlocksLead, StartSection.Blocks, blocksWindow),
         new Section("time", Ui.SectionTime, Ui.SectionTimeLead, StartSection.Time),
