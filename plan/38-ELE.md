@@ -43,7 +43,15 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: kontrolka `CircuitCanvas` (rysowana w `OnPaint`): symbole jak w zestawie z zajęć (rezystor prostokąt, cewka łuki, kondensator dwie kreski, źródło napięcia koło ze strzałką, źródło prądu, masa), podpisy (R, L, C, e(t)) i wartości, węzły jako kropki, przewody pod kątem prostym, strzałka napięcia wyjściowego z nazwą (u_C(t)); model rysunku `CircuitLayout` (położenia, obroty, przewody) w projekcie Editing, bez WinForms; jasny i ciemny motyw.
   Gotowe, gdy: testy modelu rysunku i testy rysowania (obraz zadań 2–5 bez nakładających się przewodów, D20). Sprawdź: zadanie 5 wygląda jak na kartce.
 
-- [ ] **ELE-011** Rysowanie obwodu myszą i klawiaturą — M16 — po: ELE-010
+- [ ] **ELE-016** Model szkicu obwodu i edytor (bez okna) — M16 — po: ELE-010
+  Zrób: w Editing szkic obwodu `CircuitSketch` (elementy z położeniem na siatce i obrotem, przewody od końcówki do końcówki, symbole masy), węzły wyznaczane z połączeń (masa = węzeł 0), szkic z obwodu (położenia z `CircuitLayout`) i obwód ze szkicu; edytor `CircuitEditor`: wstawianie (kolejne nazwy R1, R2…), przesuwanie, obrót, łączenie końcówek, usuwanie, zaznaczanie prostokątem, cofanie i ponawianie; zapis tekstowy po każdej zmianie, a zmiana tekstu daje nowy szkic.
+  Gotowe, gdy: testy edytora na modelu (wstawianie, łączenie, obrót, cofanie, synchronizacja z tekstem w obie strony, zadanie 2 narysowane operacjami daje ten sam zapis co tekst).
+
+- [ ] **ELE-017** Pasek elementów i mysz na płótnie obwodu — M16 — po: ELE-016
+  Zrób: pasek elementów z podpisanymi ikonami i skrótami (R, L, C, E, J, G, W), wstawianie kliknięciem, przeciąganie, obrót (Spacja), przewód od końcówki do końcówki prowadzony pod kątem prostym, Delete, zaznaczanie prostokątem; płótno rysuje szkic z edytora, a okno odświeża zapis tekstowy.
+  Gotowe, gdy: testy okna (kliknięcia i klawisze wstawiają, łączą, obracają i usuwają; zapis w polu tekstowym się zmienia).
+
+- [ ] **ELE-011** Rysowanie obwodu myszą i klawiaturą — M16 — po: ELE-010, ELE-016, ELE-017
   Zrób: pasek elementów z podpisanymi ikonami i skrótami (R, L, C, E – źródło napięcia, J – źródło prądu, G – masa, W – przewód), wstawianie kliknięciem, przeciąganie, obrót (Spacja), łączenie przewodem od końcówki do końcówki (prowadzony sam pod kątem prostym), usuwanie (Delete), cofanie i ponawianie, zaznaczanie prostokątem; po każdej zmianie zapis tekstowy (ELE-003) odświeżony, a zmiana tekstu odświeża rysunek.
   Gotowe, gdy: testy edytora na modelu (wstawianie, łączenie, obrót, cofanie, synchronizacja z tekstem w obie strony). Sprawdź: narysuj zadanie 2 w mniej niż minutę.
 
