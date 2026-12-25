@@ -15,7 +15,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: `CircuitScript`: jedna linia na element (`e 1 0`, `R 1 2`, `C 2 0`, nazwy z indeksem `R1`), wartości (`R = 2`, `C = 1/2`, bez wartości → symbol), wyjście (`wyjście: uC` albo `wyjście: u(C)`, `wyjście: i(L)`), wymuszenie (`e(t) = u0*(1 - e^(-t/(R*C)))`, `e(t) = 5`), warunki początkowe (`uC(0) = 0`, domyślnie zerowe), co policzyć (`policz: równanie, transmitancja, odpowiedź, stan`); parser z polskimi komunikatami i miejscem błędu, drukarka, pełny obieg tekst → obwód → tekst.
   Gotowe, gdy: testy zadań 2–5 zapisanych tekstem, obieg dla 20 obwodów, 15 błędnych zapisów z komunikatem.
 
-- [ ] **ELE-004** Transmitancja operatorowa obwodu krok po kroku — M16 — po: ELE-002
+- [x] **ELE-004** Transmitancja operatorowa obwodu krok po kroku — M16 — po: ELE-002
   Zrób: `CircuitTransfer`: obwód operatorowy (każdy element zastąpiony impedancją), dla obwodów szeregowo-równoległych dzielnik napięcia/prądu z nazwanymi impedancjami (jak na zajęciach: G(s) = Z_wy/(Z₁ + Z_wy)), dla pozostałych metoda potencjałów węzłowych z Cramerem; wynik G(s) = U_wy(s)/E(s) w postaci z dodatnim współczynnikiem przy najwyższej potędze (RCs/(LCs² + RCs + 1)); kroki z rysunkiem obwodu operatorowego (`Snapshot`); sprawdzenie drugą metodą (węzły ↔ dzielnik).
   Gotowe, gdy: testy zadań 2–5 (G(s) jak w docs/STYL.md §5) i 8 obwodów drabinkowych z wynikiem z obu metod.
 
