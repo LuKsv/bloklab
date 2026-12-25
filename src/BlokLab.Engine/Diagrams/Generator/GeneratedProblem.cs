@@ -1,6 +1,8 @@
+// Przestrzenie nazw algebry i przekształceń.
 using BlokLab.Algebra;
 using BlokLab.Engine.Diagrams.Reduction;
 
+// Przestrzeń nazw generatora zadań.
 namespace BlokLab.Engine.Diagrams.Generator;
 
 /// <summary>A generated task with its answer key: the diagram, the asked transfer function, and the whole reduction as the key to the steps.</summary>
@@ -11,6 +13,7 @@ namespace BlokLab.Engine.Diagrams.Generator;
 /// <param name="OutputName">Name of the output of the asked transfer function.</param>
 /// <param name="Answer">The transfer function, in the symbols of the blocks (checked against Mason's formula).</param>
 /// <param name="Key">The reduction with every step; it never used Mason's formula as a fallback.</param>
+// Wylosowane zadanie: poziom, ziarno, schemat, wejście, wyjście, odpowiedź, klucz.
 public sealed record GeneratedProblem(
     ProblemLevel Level,
     int Seed,
