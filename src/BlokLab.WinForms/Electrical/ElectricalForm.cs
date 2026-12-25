@@ -75,6 +75,11 @@ public partial class ElectricalForm : SectionShell
     [Browsable(false)]
     public TextBox ScriptBox => scriptTextBox;
 
+    /// <summary>The drawing of the circuit.</summary>
+    // Płótno obwodu.
+    [Browsable(false)]
+    public CircuitCanvas Canvas => circuitCanvas;
+
     /// <summary>The choice „co policzyć”: equation, transfer function, response, state equations.</summary>
     // Pola wyboru w kolejności.
     [Browsable(false)]
@@ -227,6 +232,8 @@ public partial class ElectricalForm : SectionShell
         SolutionPanel.Style(canvasArea, Palette);
         // Panel kroków.
         SolutionPanel.Style(workspace.Panel2, Palette);
+        // Płótno.
+        circuitCanvas.ApplyTheme(Palette);
     }
 
     // Pokazuje nową treść panelu kroków.
@@ -293,6 +300,17 @@ public partial class ElectricalForm : SectionShell
                 // Potomek.
                 yield return nested;
             }
+        }
+    }
+
+    // Zmiana zapisu: poprawny obwód trafia na płótno.
+    private void scriptTextBox_TextChanged(object? sender, EventArgs e)
+    {
+        // Zapis tekstowy.
+        if (Engine.Electrical.CircuitScript.Parse(ScriptText, out _) is { } task)
+        {
+            // Rysunek.
+            circuitCanvas.Circuit = task.Circuit;
         }
     }
 

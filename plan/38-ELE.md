@@ -39,7 +39,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: `ElectricalForm` (dziedziczy po `SectionShell`, okno w projektancie `*.Designer.cs`) z polem zapisu tekstowego, wyborem „co policzyć” (pola wyboru), przyciskiem „Rozwiąż” (Ctrl+Enter) i panelem kroków; wpis działu w `SectionRegistry` jako dostępny (drugi po Laplace’ie, D23); napisy w `Ui.cs`.
   Gotowe, gdy: testy okna (zadanie 2 z tekstu daje wynik w panelu, błąd zapisu daje polski komunikat, dział widoczny na ekranie startu). Sprawdź: uruchom program, wybierz „Układy elektryczne”, wklej zadanie 4 i rozwiąż.
 
-- [ ] **ELE-010** Płótno obwodu: symbole i rysowanie — M16 — po: ELE-009
+- [x] **ELE-010** Płótno obwodu: symbole i rysowanie — M16 — po: ELE-009
   Zrób: kontrolka `CircuitCanvas` (rysowana w `OnPaint`): symbole jak w zestawie z zajęć (rezystor prostokąt, cewka łuki, kondensator dwie kreski, źródło napięcia koło ze strzałką, źródło prądu, masa), podpisy (R, L, C, e(t)) i wartości, węzły jako kropki, przewody pod kątem prostym, strzałka napięcia wyjściowego z nazwą (u_C(t)); model rysunku `CircuitLayout` (położenia, obroty, przewody) w projekcie Editing, bez WinForms; jasny i ciemny motyw.
   Gotowe, gdy: testy modelu rysunku i testy rysowania (obraz zadań 2–5 bez nakładających się przewodów, D20). Sprawdź: zadanie 5 wygląda jak na kartce.
 

@@ -34,6 +34,8 @@ namespace BlokLab.WinForms.Electrical
             hintLabel = new System.Windows.Forms.Label();
             // Pole zapisu tekstowego.
             scriptTextBox = new System.Windows.Forms.TextBox();
+            // Płótno obwodu.
+            circuitCanvas = new BlokLab.WinForms.Electrical.CircuitCanvas();
             // Pasek wyboru i przycisku.
             questionsPanel = new System.Windows.Forms.FlowLayoutPanel();
             // Etykieta wyboru.
@@ -168,8 +170,22 @@ namespace BlokLab.WinForms.Electrical
             canvasArea.Controls.Add(hintLabel);
             // Etykieta.
             canvasArea.Controls.Add(scriptLabel);
+            // Płótno na samej górze.
+            canvasArea.Controls.Add(circuitCanvas);
             // Margines.
             canvasArea.Padding = new System.Windows.Forms.Padding(12);
+            //
+            // circuitCanvas: rysunek obwodu
+            //
+            circuitCanvas.AccessibleName = Ui.ElectricalCanvas;
+            // Na górze.
+            circuitCanvas.Dock = System.Windows.Forms.DockStyle.Top;
+            // Nazwa.
+            circuitCanvas.Name = "circuitCanvas";
+            // Rozmiar.
+            circuitCanvas.Size = new System.Drawing.Size(416, 320);
+            // Kolejność.
+            circuitCanvas.TabIndex = 2;
             //
             // scriptLabel: „Obwód (zapis tekstowy)”
             //
@@ -314,6 +330,8 @@ namespace BlokLab.WinForms.Electrical
             solveButton.Text = Ui.ElectricalSolve;
             // Zdarzenie.
             solveButton.Click += solveButton_Click;
+            // Zmiana zapisu rysuje obwód.
+            scriptTextBox.TextChanged += scriptTextBox_TextChanged;
             //
             // solutionLabel: nagłówek „Rozwiązanie”
             //
@@ -416,6 +434,8 @@ namespace BlokLab.WinForms.Electrical
         private System.Windows.Forms.Label hintLabel;
         // Pole zapisu.
         private System.Windows.Forms.TextBox scriptTextBox;
+        // Płótno obwodu.
+        private BlokLab.WinForms.Electrical.CircuitCanvas circuitCanvas;
         // Pasek wyboru.
         private System.Windows.Forms.FlowLayoutPanel questionsPanel;
         // Etykieta wyboru.

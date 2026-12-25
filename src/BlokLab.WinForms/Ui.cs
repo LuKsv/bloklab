@@ -1026,6 +1026,10 @@ public static class Ui
     public const string ElectricalSolved = "Rozwiązane: kroki są w panelu po prawej.";
     // Stan: błąd.
     public const string ElectricalFailed = "Popraw zapis obwodu: opis błędu jest w panelu po prawej.";
+    // Płótno obwodu.
+    public const string ElectricalCanvas = "Rysunek obwodu";
+    // Puste płótno.
+    public const string ElectricalCanvasEmpty = "Tu pojawi się rysunek obwodu, gdy zapis będzie poprawny.";
     // Słowo linii wyboru w zapisie obwodu.
     public const string ElectricalAskKeyword = "policz";
     // Słowa wyboru w zapisie (równanie, transmitancja, odpowiedź, stan).
