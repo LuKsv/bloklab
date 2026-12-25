@@ -60,6 +60,8 @@ public sealed class CircuitLayout
         Junctions = junctions;
         // Symbol masy.
         GroundAt = ground;
+        // Wszystkie masy (z automatu jedna).
+        Grounds = ground is { } point ? [point] : [];
         // Strzałka wyjścia.
         Output = output;
         // Szerokość.
@@ -84,6 +86,10 @@ public sealed class CircuitLayout
     // Miejsce symbolu masy.
     public LayoutPoint? GroundAt { get; }
 
+    /// <summary>All ground symbols (the automatic drawing has one; a sketch may have more).</summary>
+    // Wszystkie symbole masy.
+    public ImmutableArray<LayoutPoint> Grounds { get; private init; }
+
     /// <summary>The arrow of the output, or null when the circuit has no output.</summary>
     // Strzałka wyjścia.
     public OutputMarker? Output { get; }
@@ -95,6 +101,39 @@ public sealed class CircuitLayout
     /// <summary>The height of the drawing.</summary>
     // Wysokość rysunku.
     public int DrawingHeight { get; }
+
+    /// <summary>
+    /// The drawing of a sketch (ELE-017): the parts where the student put them, the wires as drawn, dots where three wire ends
+    /// meet or a wire ends on another one, every ground and the output arrow.
+    /// </summary>
+    // Rysunek szkicu narysowanego przez studenta.
+    public static CircuitLayout Of(CircuitSketch sketch)
+    {
+        // Szkic musi być podany.
+        ArgumentNullException.ThrowIfNull(sketch);
+        // Obwód szkicu (do numerów węzłów i wyjścia).
+        Circuit circuit = sketch.ToCircuit();
+        // Elementy jak na szkicu.
+        ImmutableArray<PlacedPart> parts = [.. sketch.Parts.Select(part => Place(circuit.Find(part.Name) ?? part.Part, part.Center, part.IsHorizontal ? PartOrientation.Horizontal : PartOrientation.Vertical, part.Rotation is 0 or 1))];
+        // Przewody z numerami węzłów.
+        ImmutableArray<CircuitWire> wires = [.. sketch.Wires.Select(wire => new CircuitWire(wire.From, wire.To, sketch.NodeAt(wire.From) ?? -1))];
+        // Końce przewodów i końcówki elementów.
+        LayoutPoint[] ends = [.. wires.SelectMany(wire => wire.Ends).Concat(parts.SelectMany(part => new[] { part.First, part.Second }))];
+        // Kropki: trzy końce w punkcie albo koniec w środku innego przewodu.
+        LayoutPoint[] junctions = [.. ends.Distinct().Where(point => ends.Count(end => end == point) >= 3 || sketch.Wires.Any(wire => wire.Contains(point) && wire.From != point && wire.To != point)).OrderBy(point => point.X).ThenBy(point => point.Y)];
+        // Masy.
+        ImmutableArray<LayoutPoint> grounds = [.. sketch.Elements.OfType<SketchGround>().Select(ground => ground.Center)];
+        // Wszystkie punkty rysunku (do rozmiaru).
+        LayoutPoint[] points = [.. ends, .. grounds.Select(ground => new LayoutPoint(ground.X, ground.Y + SketchGround.Size + 10)), .. parts.Select(part => part.Center)];
+        // Górna krawędź (do strzałki wyjścia między węzłami).
+        int top = points.Select(point => point.Y).DefaultIfEmpty(Margin + 40).Min();
+        // Rysunek.
+        return new CircuitLayout(parts, wires, [.. junctions], grounds.IsEmpty ? null : grounds[0], Marker(circuit, parts, top), points.Select(point => point.X).DefaultIfEmpty(0).Max() + Margin + 100, points.Select(point => point.Y).DefaultIfEmpty(0).Max() + Margin + 40)
+        {
+            // Wszystkie masy.
+            Grounds = grounds,
+        };
+    }
 
     /// <summary>The drawing of a circuit (the circuit may be incomplete; parts with both ends in one node are left out).</summary>
     // Rysunek obwodu.

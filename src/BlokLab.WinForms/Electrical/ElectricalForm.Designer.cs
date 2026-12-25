@@ -36,6 +36,24 @@ namespace BlokLab.WinForms.Electrical
             scriptTextBox = new System.Windows.Forms.TextBox();
             // Płótno obwodu.
             circuitCanvas = new BlokLab.WinForms.Electrical.CircuitCanvas();
+            // Pasek elementów obwodu.
+            toolsStrip = new System.Windows.Forms.ToolStrip();
+            // Narzędzie: zaznaczanie.
+            selectToolButton = new System.Windows.Forms.ToolStripButton();
+            // Narzędzie: rezystor.
+            resistorToolButton = new System.Windows.Forms.ToolStripButton();
+            // Narzędzie: cewka.
+            inductorToolButton = new System.Windows.Forms.ToolStripButton();
+            // Narzędzie: kondensator.
+            capacitorToolButton = new System.Windows.Forms.ToolStripButton();
+            // Narzędzie: źródło napięcia.
+            voltageSourceToolButton = new System.Windows.Forms.ToolStripButton();
+            // Narzędzie: źródło prądu.
+            currentSourceToolButton = new System.Windows.Forms.ToolStripButton();
+            // Narzędzie: masa.
+            groundToolButton = new System.Windows.Forms.ToolStripButton();
+            // Narzędzie: przewód.
+            wireToolButton = new System.Windows.Forms.ToolStripButton();
             // Pasek wyboru i przycisku.
             questionsPanel = new System.Windows.Forms.FlowLayoutPanel();
             // Etykieta wyboru.
@@ -62,6 +80,8 @@ namespace BlokLab.WinForms.Electrical
             statusStrip.SuspendLayout();
             // Obszar treści.
             canvasArea.SuspendLayout();
+            // Pasek elementów.
+            toolsStrip.SuspendLayout();
             // Pasek wyboru.
             questionsPanel.SuspendLayout();
             // Panel kroków.
@@ -170,10 +190,120 @@ namespace BlokLab.WinForms.Electrical
             canvasArea.Controls.Add(hintLabel);
             // Etykieta.
             canvasArea.Controls.Add(scriptLabel);
-            // Płótno na samej górze.
+            // Płótno pod paskiem elementów.
             canvasArea.Controls.Add(circuitCanvas);
+            // Pasek elementów na samej górze.
+            canvasArea.Controls.Add(toolsStrip);
             // Margines.
             canvasArea.Padding = new System.Windows.Forms.Padding(12);
+            //
+            // toolsStrip: pasek elementów obwodu
+            //
+            toolsStrip.AccessibleName = Ui.ElectricalToolbar;
+            // Bez uchwytu.
+            toolsStrip.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
+            // Narzędzia w kolejności.
+            toolsStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { selectToolButton, resistorToolButton, inductorToolButton, capacitorToolButton, voltageSourceToolButton, currentSourceToolButton, groundToolButton, wireToolButton });
+            // Nazwa.
+            toolsStrip.Name = "toolsStrip";
+            // Kolejność.
+            toolsStrip.TabIndex = 3;
+            //
+            // selectToolButton: zaznaczanie
+            //
+            selectToolButton.AccessibleName = Ui.ElectricalToolSelect;
+            // Ikona i napis.
+            selectToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            // Nazwa.
+            selectToolButton.Name = "selectToolButton";
+            // Napis.
+            selectToolButton.Text = Ui.ElectricalToolSelect;
+            // Kliknięcie wybiera narzędzie.
+            selectToolButton.Click += toolButton_Click;
+            //
+            // resistorToolButton: rezystor
+            //
+            resistorToolButton.AccessibleName = Ui.ElectricalToolResistor;
+            // Ikona i napis.
+            resistorToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            // Nazwa.
+            resistorToolButton.Name = "resistorToolButton";
+            // Napis.
+            resistorToolButton.Text = Ui.ElectricalToolResistor;
+            // Kliknięcie wybiera narzędzie.
+            resistorToolButton.Click += toolButton_Click;
+            //
+            // inductorToolButton: cewka
+            //
+            inductorToolButton.AccessibleName = Ui.ElectricalToolInductor;
+            // Ikona i napis.
+            inductorToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            // Nazwa.
+            inductorToolButton.Name = "inductorToolButton";
+            // Napis.
+            inductorToolButton.Text = Ui.ElectricalToolInductor;
+            // Kliknięcie wybiera narzędzie.
+            inductorToolButton.Click += toolButton_Click;
+            //
+            // capacitorToolButton: kondensator
+            //
+            capacitorToolButton.AccessibleName = Ui.ElectricalToolCapacitor;
+            // Ikona i napis.
+            capacitorToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            // Nazwa.
+            capacitorToolButton.Name = "capacitorToolButton";
+            // Napis.
+            capacitorToolButton.Text = Ui.ElectricalToolCapacitor;
+            // Kliknięcie wybiera narzędzie.
+            capacitorToolButton.Click += toolButton_Click;
+            //
+            // voltageSourceToolButton: źródło napięcia
+            //
+            voltageSourceToolButton.AccessibleName = Ui.ElectricalToolVoltageSource;
+            // Ikona i napis.
+            voltageSourceToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            // Nazwa.
+            voltageSourceToolButton.Name = "voltageSourceToolButton";
+            // Napis.
+            voltageSourceToolButton.Text = Ui.ElectricalToolVoltageSource;
+            // Kliknięcie wybiera narzędzie.
+            voltageSourceToolButton.Click += toolButton_Click;
+            //
+            // currentSourceToolButton: źródło prądu
+            //
+            currentSourceToolButton.AccessibleName = Ui.ElectricalToolCurrentSource;
+            // Ikona i napis.
+            currentSourceToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            // Nazwa.
+            currentSourceToolButton.Name = "currentSourceToolButton";
+            // Napis.
+            currentSourceToolButton.Text = Ui.ElectricalToolCurrentSource;
+            // Kliknięcie wybiera narzędzie.
+            currentSourceToolButton.Click += toolButton_Click;
+            //
+            // groundToolButton: masa
+            //
+            groundToolButton.AccessibleName = Ui.ElectricalToolGround;
+            // Ikona i napis.
+            groundToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            // Nazwa.
+            groundToolButton.Name = "groundToolButton";
+            // Napis.
+            groundToolButton.Text = Ui.ElectricalToolGround;
+            // Kliknięcie wybiera narzędzie.
+            groundToolButton.Click += toolButton_Click;
+            //
+            // wireToolButton: przewód
+            //
+            wireToolButton.AccessibleName = Ui.ElectricalToolWire;
+            // Ikona i napis.
+            wireToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            // Nazwa.
+            wireToolButton.Name = "wireToolButton";
+            // Napis.
+            wireToolButton.Text = Ui.ElectricalToolWire;
+            // Kliknięcie wybiera narzędzie.
+            wireToolButton.Click += toolButton_Click;
             //
             // circuitCanvas: rysunek obwodu
             //
@@ -396,6 +526,10 @@ namespace BlokLab.WinForms.Electrical
             questionsPanel.ResumeLayout(false);
             // Pasek wyboru.
             questionsPanel.PerformLayout();
+            // Pasek elementów.
+            toolsStrip.ResumeLayout(false);
+            // Pasek elementów.
+            toolsStrip.PerformLayout();
             // Obszar treści.
             canvasArea.ResumeLayout(false);
             // Obszar treści.
@@ -436,6 +570,24 @@ namespace BlokLab.WinForms.Electrical
         private System.Windows.Forms.TextBox scriptTextBox;
         // Płótno obwodu.
         private BlokLab.WinForms.Electrical.CircuitCanvas circuitCanvas;
+        // Pasek elementów.
+        private System.Windows.Forms.ToolStrip toolsStrip;
+        // Narzędzie: zaznaczanie.
+        private System.Windows.Forms.ToolStripButton selectToolButton;
+        // Narzędzie: rezystor.
+        private System.Windows.Forms.ToolStripButton resistorToolButton;
+        // Narzędzie: cewka.
+        private System.Windows.Forms.ToolStripButton inductorToolButton;
+        // Narzędzie: kondensator.
+        private System.Windows.Forms.ToolStripButton capacitorToolButton;
+        // Narzędzie: źródło napięcia.
+        private System.Windows.Forms.ToolStripButton voltageSourceToolButton;
+        // Narzędzie: źródło prądu.
+        private System.Windows.Forms.ToolStripButton currentSourceToolButton;
+        // Narzędzie: masa.
+        private System.Windows.Forms.ToolStripButton groundToolButton;
+        // Narzędzie: przewód.
+        private System.Windows.Forms.ToolStripButton wireToolButton;
         // Pasek wyboru.
         private System.Windows.Forms.FlowLayoutPanel questionsPanel;
         // Etykieta wyboru.

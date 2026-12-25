@@ -1050,4 +1050,26 @@ public static class Ui
     public const string ElectricalExample4Task = "e 1 0\r\nL 1 2\r\nR 2 0\r\ne(t) = 5\r\nwyjście: uR\r\niL(0) = 0\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
     // Zapis zadania 5.
     public const string ElectricalExample5Task = "e 1 0\r\nC 1 2\r\nR 2 3\r\nL 3 0\r\nwyjście: uR\r\npolicz: transmitancja, stan\r\n";
+    // Pasek elementów obwodu.
+    public const string ElectricalToolbar = "Elementy obwodu";
+    // Narzędzie zaznaczania.
+    public const string ElectricalToolSelect = "Zaznacz";
+    // Narzędzie rezystora.
+    public const string ElectricalToolResistor = "Rezystor";
+    // Narzędzie cewki.
+    public const string ElectricalToolInductor = "Cewka";
+    // Narzędzie kondensatora.
+    public const string ElectricalToolCapacitor = "Kondensator";
+    // Narzędzie źródła napięcia.
+    public const string ElectricalToolVoltageSource = "Źródło napięcia";
+    // Narzędzie źródła prądu.
+    public const string ElectricalToolCurrentSource = "Źródło prądu";
+    // Narzędzie masy.
+    public const string ElectricalToolGround = "Masa";
+    // Narzędzie przewodu.
+    public const string ElectricalToolWire = "Przewód";
+    // Podpowiedź narzędzia: nazwa i klawisz.
+    public const string ElectricalToolTipFormat = "{0} (klawisz {1})";
+    // Pomoc płótna obwodu.
+    public const string ElectricalCanvasHelp = "Wybierz element na pasku (R, L, C, E, J, G) i kliknij płótno. Przeciągnij od końcówki do końcówki, żeby poprowadzić przewód. Spacja obraca, Delete usuwa, przeciągnięcie po pustym miejscu zaznacza.";
 }

@@ -47,7 +47,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: w Editing szkic obwodu `CircuitSketch` (elementy z położeniem na siatce i obrotem, przewody od końcówki do końcówki, symbole masy), węzły wyznaczane z połączeń (masa = węzeł 0), szkic z obwodu (położenia z `CircuitLayout`) i obwód ze szkicu; edytor `CircuitEditor`: wstawianie (kolejne nazwy R1, R2…), przesuwanie, obrót, łączenie końcówek, usuwanie, zaznaczanie prostokątem, cofanie i ponawianie; zapis tekstowy po każdej zmianie, a zmiana tekstu daje nowy szkic.
   Gotowe, gdy: testy edytora na modelu (wstawianie, łączenie, obrót, cofanie, synchronizacja z tekstem w obie strony, zadanie 2 narysowane operacjami daje ten sam zapis co tekst).
 
-- [ ] **ELE-017** Pasek elementów i mysz na płótnie obwodu — M16 — po: ELE-016
+- [x] **ELE-017** Pasek elementów i mysz na płótnie obwodu — M16 — po: ELE-016
   Zrób: pasek elementów z podpisanymi ikonami i skrótami (R, L, C, E, J, G, W), wstawianie kliknięciem, przeciąganie, obrót (Spacja), przewód od końcówki do końcówki prowadzony pod kątem prostym, Delete, zaznaczanie prostokątem; płótno rysuje szkic z edytora, a okno odświeża zapis tekstowy.
   Gotowe, gdy: testy okna (kliknięcia i klawisze wstawiają, łączą, obracają i usuwają; zapis w polu tekstowym się zmienia).
 

@@ -1,6 +1,8 @@
 // Biblioteki: atrybuty projektanta, wzory, rozwiązania, typy zadań i kontrolki programu.
 using System.ComponentModel;
+using System.Globalization;
 using BlokLab.Algebra.Display;
+using BlokLab.Editing.Circuits;
 using BlokLab.Engine.Solutions;
 using BlokLab.Engine.Tasks;
 using BlokLab.WinForms.Controls;
@@ -25,6 +27,12 @@ public partial class ElectricalForm : SectionShell
     // Treść panelu kroków.
     private StackPanel _results = new();
 
+    // Edytor rysunku obwodu.
+    private readonly CircuitEditor _editor = new();
+
+    // Trwa przepisywanie rysunku do tekstu albo tekstu do rysunku.
+    private bool _syncing;
+
     /// <summary>The window in the theme of the system.</summary>
     // Konstruktor dla projektanta.
     public ElectricalForm()
@@ -46,6 +54,23 @@ public partial class ElectricalForm : SectionShell
         Icon = AppIcon.Load();
         // Czcionka pola zapisu.
         scriptTextBox.Font = new Font(Theme.CodeFontFamily, 10F);
+        // Płótno rysuje i zmienia szkic edytora.
+        circuitCanvas.Editor = _editor;
+        // Zmiana rysunku odświeża zapis.
+        _editor.Changed += Editor_Changed;
+        // Zmiana narzędzia zaznacza przycisk.
+        circuitCanvas.ToolChanged += circuitCanvas_ToolChanged;
+        // Przyciski: narzędzie i podpowiedź z klawiszem.
+        foreach ((ToolStripButton button, CircuitTool tool) in ToolButtons)
+        {
+            // Narzędzie przycisku.
+            button.Tag = tool;
+            // Podpowiedź.
+            button.ToolTipText = string.Format(CultureInfo.CurrentCulture, Ui.ElectricalToolTipFormat, button.Text, CircuitTools.Key(tool));
+        }
+
+        // Zaznaczony przycisk.
+        circuitCanvas_ToolChanged(this, EventArgs.Empty);
         // Kolory.
         ApplyTheme();
         // Kursor w polu zapisu.
@@ -79,6 +104,26 @@ public partial class ElectricalForm : SectionShell
     // Płótno obwodu.
     [Browsable(false)]
     public CircuitCanvas Canvas => circuitCanvas;
+
+    /// <summary>The editor of the drawing.</summary>
+    // Edytor rysunku.
+    [Browsable(false)]
+    public CircuitEditor Editor => _editor;
+
+    /// <summary>The buttons of the bar of elements with their tools.</summary>
+    // Przyciski paska elementów.
+    [Browsable(false)]
+    public IReadOnlyList<(ToolStripButton Button, CircuitTool Tool)> ToolButtons =>
+    [
+        (selectToolButton, CircuitTool.Select),
+        (resistorToolButton, CircuitTool.Resistor),
+        (inductorToolButton, CircuitTool.Inductor),
+        (capacitorToolButton, CircuitTool.Capacitor),
+        (voltageSourceToolButton, CircuitTool.VoltageSource),
+        (currentSourceToolButton, CircuitTool.CurrentSource),
+        (groundToolButton, CircuitTool.Ground),
+        (wireToolButton, CircuitTool.Wire),
+    ];
 
     /// <summary>The choice „co policzyć”: equation, transfer function, response, state equations.</summary>
     // Pola wyboru w kolejności.
@@ -234,6 +279,16 @@ public partial class ElectricalForm : SectionShell
         SolutionPanel.Style(workspace.Panel2, Palette);
         // Płótno.
         circuitCanvas.ApplyTheme(Palette);
+        // Ikony narzędzi w kolorze tekstu.
+        foreach ((ToolStripButton button, CircuitTool tool) in ToolButtons)
+        {
+            // Stara ikona.
+            Image? old = button.Image;
+            // Nowa.
+            button.Image = CircuitToolIcons.Of(tool, Palette.Text);
+            // Stara do zwolnienia.
+            old?.Dispose();
+        }
     }
 
     // Pokazuje nową treść panelu kroków.
@@ -306,11 +361,60 @@ public partial class ElectricalForm : SectionShell
     // Zmiana zapisu: poprawny obwód trafia na płótno.
     private void scriptTextBox_TextChanged(object? sender, EventArgs e)
     {
-        // Zapis tekstowy.
-        if (Engine.Electrical.CircuitScript.Parse(ScriptText, out _) is { } task)
+        // Zmiana z rysunku: bez powrotu.
+        if (_syncing)
         {
-            // Rysunek.
-            circuitCanvas.Circuit = task.Circuit;
+            // Koniec.
+            return;
+        }
+
+        // Przepisujemy tekst do rysunku.
+        _syncing = true;
+        // Poprawny zapis daje nowy szkic.
+        _ = _editor.LoadText(ScriptText);
+        // Koniec przepisywania.
+        _syncing = false;
+    }
+
+    // Zmiana rysunku: nowy zapis tekstowy.
+    private void Editor_Changed(object? sender, EventArgs e)
+    {
+        // Zmiana z tekstu: bez powrotu.
+        if (_syncing)
+        {
+            // Koniec.
+            return;
+        }
+
+        // Przepisujemy rysunek do tekstu.
+        _syncing = true;
+        // Zapis z końcami linii okna.
+        ScriptText = _editor.Text.Replace("\n", "\r\n", StringComparison.Ordinal);
+        // Koniec przepisywania.
+        _syncing = false;
+    }
+
+    // Przycisk narzędzia.
+    private void toolButton_Click(object? sender, EventArgs e)
+    {
+        // Narzędzie przycisku.
+        if (sender is ToolStripButton { Tag: CircuitTool tool })
+        {
+            // Wybór.
+            circuitCanvas.Tool = tool;
+            // Klawisze trafiają na płótno.
+            _ = circuitCanvas.Focus();
+        }
+    }
+
+    // Zmiana narzędzia: zaznaczony przycisk.
+    private void circuitCanvas_ToolChanged(object? sender, EventArgs e)
+    {
+        // Każdy przycisk.
+        foreach ((ToolStripButton button, CircuitTool tool) in ToolButtons)
+        {
+            // Zaznaczony, gdy to jego narzędzie.
+            button.Checked = tool == circuitCanvas.Tool;
         }
     }
 

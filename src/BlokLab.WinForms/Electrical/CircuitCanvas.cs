@@ -15,7 +15,7 @@ namespace BlokLab.WinForms.Electrical;
 /// right angles and the arrow of the output with its name. Light and dark theme.
 /// </summary>
 // Płótno obwodu rysowane w OnPaint (kontrolka własna).
-public sealed class CircuitCanvas : Control, IThemed
+public sealed partial class CircuitCanvas : Control, IThemed
 {
     // Motyw.
     private ThemePalette _palette = Theme.Light;
@@ -28,7 +28,9 @@ public sealed class CircuitCanvas : Control, IThemed
     public CircuitCanvas()
     {
         // Bez migotania.
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+        // Płótno przyjmuje klawisze.
+        TabStop = true;
         // Nazwa dostępności.
         AccessibleName = Ui.ElectricalCanvas;
         // Rola.
@@ -112,7 +114,9 @@ public sealed class CircuitCanvas : Control, IThemed
         if (Drawing is not { } layout)
         {
             // Napis zachęty.
-            TextRenderer.DrawText(graphics, Ui.ElectricalCanvasEmpty, Font, new Point(12, 12), _palette.TextMuted);
+            TextRenderer.DrawText(graphics, _editor is null ? Ui.ElectricalCanvasEmpty : Ui.ElectricalCanvasHelp, Font, new Rectangle(12, 12, Math.Max(1, Width - 24), Math.Max(1, Height - 24)), _palette.TextMuted, TextFormatFlags.WordBreak);
+            // Podgląd zaznaczania na pustym płótnie.
+            DrawEditing(graphics);
             // Koniec.
             return;
         }
@@ -139,8 +143,8 @@ public sealed class CircuitCanvas : Control, IThemed
             graphics.FillEllipse(ink, point.X - 4, point.Y - 4, 8, 8);
         }
 
-        // Masa.
-        if (layout.GroundAt is { } ground)
+        // Każda masa.
+        foreach (LayoutPoint ground in layout.Grounds)
         {
             // Symbol masy.
             Ground(graphics, wire, ground);
@@ -172,6 +176,9 @@ public sealed class CircuitCanvas : Control, IThemed
             // Nazwa.
             graphics.DrawString(output.Label, caption, accentInk, output.LabelAt.X, output.LabelAt.Y);
         }
+
+        // Zaznaczenie i podgląd edycji.
+        DrawEditing(graphics);
     }
 
     // Symbol elementu w jego prostokącie.
