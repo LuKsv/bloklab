@@ -31,7 +31,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: kilka równań w osobnych liniach lub po średniku, wspólne warunki początkowe; niewiadome rozpoznane ze wszystkich równań; liczba równań = liczba niewiadomych, inaczej komunikat.
   Gotowe, gdy: testy (układ 2×2 i 3×3, błąd liczby równań).
 
-- [ ] **LWE-008** Rozpoznanie rodzaju zadania — M14 — po: LWE-005, LWE-004
+- [x] **LWE-008** Rozpoznanie rodzaju zadania — M14 — po: LWE-005, LWE-004
   Zrób: `TaskClassifier`: `F(s) = …` → oryginał; `f(t) = …` lub wyrażenie z t → transformata; równanie z pochodną → równanie różniczkowe; kilka równań → układ; `f*g`, `splot` → splot; słowa z nagłówka zestawu („Znaleźć oryginał”, „Rozwiązać równania”) wzmacniają wybór; niejednoznaczność → pytanie z wyborem w oknie (zwracana lista kandydatów).
   Gotowe, gdy: testy (wszystkie zadania z PDF rozpoznane, 10 niejednoznacznych przypadków zwraca kandydatów).
 
