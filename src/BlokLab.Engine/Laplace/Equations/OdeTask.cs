@@ -15,6 +15,10 @@ public sealed record OdeTask(LinearOde Equation, ImmutableSortedDictionary<int, 
     // Równanie tak, jak je wpisano.
     public Algebra.Display.MathNode? Typed { get; init; }
 
+    /// <summary>The instant of the typed conditions: 0⁺ (the default, also for a plain <c>x(0)</c>) or 0⁻.</summary>
+    // Chwila warunków początkowych.
+    public ConditionInstant Instant { get; init; } = ConditionInstant.AfterStart;
+
     /// <summary>The values <c>x(0⁺), x′(0⁺), …, x⁽ⁿ⁻¹⁾(0⁺)</c>; the ones not given are zero.</summary>
     // Warunki początkowe (brakujące to 0).
     public ImmutableArray<RationalFunction> ConditionsOrZero() =>

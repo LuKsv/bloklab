@@ -104,7 +104,13 @@ public static class OdeParser
             }
 
             // Zadanie.
-            task = new OdeTask(equation, conditions.ToImmutable()) { Typed = TypedEquation.Show(segments[equationIndex]) };
+            task = new OdeTask(equation, conditions.ToImmutable())
+            {
+                // Równanie tak, jak je wpisano.
+                Typed = TypedEquation.Show(segments[equationIndex]),
+                // Chwila warunków: 0⁻, gdy tak je zapisano.
+                Instant = state.BeforeStart ? ConditionInstant.BeforeStart : ConditionInstant.AfterStart,
+            };
             // Bez błędu.
             error = null;
             // Sukces.
@@ -316,6 +322,12 @@ public static class OdeParser
 
         // Czy zapis Leibniza.
         public bool Leibniz { get; set; }
+
+        // Czy któryś warunek podano jawnie w 0⁺.
+        public bool AfterStart { get; set; }
+
+        // Czy któryś warunek podano w 0⁻.
+        public bool BeforeStart { get; set; }
     }
 
     // A linear combination of the derivatives of the unknown and of known functions of time.
@@ -515,6 +527,26 @@ public static class OdeParser
             {
                 // …błąd.
                 throw new SyntaxException(point?.Position ?? open.Position, "Program rozwiązuje zagadnienie początkowe: warunki podaj w t = 0, np. x(0) = 2.");
+            }
+
+            // Chwila 0⁻ albo jawne 0⁺.
+            if (point!.Kind == TaskTokenKind.ZeroMinus)
+            {
+                // Warunek przed chwilą 0.
+                state.BeforeStart = true;
+            }
+            // Jawne 0⁺…
+            else if (point.Kind == TaskTokenKind.ZeroPlus)
+            {
+                // …warunek po chwili 0.
+                state.AfterStart = true;
+            }
+
+            // Obie chwile w jednym zadaniu…
+            if (state.AfterStart && state.BeforeStart)
+            {
+                // …błąd.
+                throw new SyntaxException(point.Position, "Podaj wszystkie warunki początkowe w tej samej chwili: wszystkie w 0⁺ albo wszystkie w 0⁻.");
             }
 
             // Za nawias.

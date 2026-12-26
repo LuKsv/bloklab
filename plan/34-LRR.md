@@ -3,7 +3,7 @@
 Cel: liniowe równania różniczkowe o stałych współczynnikach (i ich układy) rozwiązywane metodą operatorową w toku z docs/STYL.md §2: „rozpiszemy każdy element po kolei”, równanie w s, X(s), proste części, transformata odwrotna każdej części, wynik w ramce, sprawdzenie warunków początkowych. Program dokłada pełne sprawdzenie: podstawienie wyniku do równania, metodę klasyczną i symulację.
 Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
 
-- [ ] **LRR-001** Model równania `LinearOde` — M14 — po: LTR-003
+- [x] **LRR-001** Model równania `LinearOde` — M14 — po: LTR-003
   Zrób: niewiadoma (nazwa, np. z, x, v, y), rząd, współczynniki wymierne przy pochodnych, wymuszenie (`TimeExpr`, także pochodne wymuszenia), warunki początkowe (0⁺ lub 0⁻), postać oryginalna (do przepisania w „Dane”); rekord niezmienny.
   Gotowe, gdy: testy konstrukcji i walidacji (rząd ≥ 1, współczynnik najwyższej pochodnej ≠ 0).
 
