@@ -1,7 +1,8 @@
-// Kolekcje niezmienne, atrybuty null, BigInteger; potem przestrzenie nazw projektu.
+// Kolekcje niezmienne, atrybuty null, BigInteger, wyrażenia regularne; potem przestrzenie nazw projektu.
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using System.Text.RegularExpressions;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
@@ -23,7 +24,7 @@ namespace BlokLab.Engine.Laplace.Equations;
 /// <c>1/2(z' + z)</c> is <c>½(z′ + z)</c>, as on paper.
 /// </remarks>
 // Odczyt zadania z równaniem różniczkowym i warunkami początkowymi; klasa statyczna.
-public static class OdeParser
+public static partial class OdeParser
 {
     // Największy wykładnik potęgi.
     private const int MaxExponent = 20;
@@ -43,6 +44,8 @@ public static class OdeParser
         ArgumentNullException.ThrowIfNull(text);
         // Na razie brak zadania.
         task = null;
+        // Warunek „dv(0+)/dt” jak „dv/dt(0+)” (ta sama długość, więc pozycje błędów się nie zmieniają).
+        text = PointInsideLeibniz().Replace(text, "d$1$2/dt$4($3)");
         // Dzielimy tekst na tokeny; błąd…
         if (!TaskTokenizer.TryTokenize(text, out IReadOnlyList<TaskToken>? tokens, out error))
         {
@@ -310,6 +313,10 @@ public static class OdeParser
             && (segment[i + 1] is { Kind: TaskTokenKind.ZeroPlus or TaskTokenKind.ZeroMinus } || segment[i + 1] is { Kind: TaskTokenKind.Number } n && n.Number.IsZero)
             && segment[i + 2].Kind == TaskTokenKind.RightParenthesis;
     }
+
+    // Warunek w zapisie Leibniza z punktem w środku: dv(0+)/dt, d2x(0)/dt2.
+    [GeneratedRegex(@"\bd(\^?\d+)?([A-Za-z](?:_[A-Za-z0-9]+)?)\((0(?:\+|-|⁺|⁻|−)?)\)/dt(\^?\d+)?")]
+    private static partial Regex PointInsideLeibniz();
 
     // Wspólny stan parsera.
     private sealed class State

@@ -23,7 +23,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: `OdeParser`: lewa = prawa; niewiadoma rozpoznana sama (litera z pochodną albo zapisana jako `z(t)`); pochodne w każdym zapisie z LWE-001; mnożnik przed nawiasem (`1/2(dz/dt + z)`); wyrazy wymuszenia po obu stronach przeniesione na prawą (`3x' + e^(-t) + x = 4` → `3x' + x = 4 − e^(-t)`); `z(t)` i `z` znaczą to samo; wynik z zachowaniem postaci oryginalnej do pokazania w krokach.
   Gotowe, gdy: testy zadań 3–6 z PDF (model: rząd, współczynniki, wymuszenie, niewiadoma) i 20 innych zapisów.
 
-- [ ] **LWE-006** Warunki początkowe — M14 — po: LWE-005
+- [x] **LWE-006** Warunki początkowe — M14 — po: LWE-005
   Zrób: `z(0)=2`, `z(0+)=2`, `z(0⁺)=2`, `x'(0)=4`, `dv(0+)/dt = 4`, `dv/dt(0)=4`, `v'(0⁺) = 4`; sprawdzenie liczby warunków względem rzędu: brakujące przyjęte jako 0 z wyraźną notatką w rozwiązaniu („nie podano y′(0⁺), przyjmuję 0”); nadmiarowe i sprzeczne — błąd po polsku; `0-` zachowane (różnica przy δ, LRR-012).
   Gotowe, gdy: testy wszystkich zapisów i komunikatów.
 
