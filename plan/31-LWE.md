@@ -35,7 +35,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: `TaskClassifier`: `F(s) = …` → oryginał; `f(t) = …` lub wyrażenie z t → transformata; równanie z pochodną → równanie różniczkowe; kilka równań → układ; `f*g`, `splot` → splot; słowa z nagłówka zestawu („Znaleźć oryginał”, „Rozwiązać równania”) wzmacniają wybór; niejednoznaczność → pytanie z wyborem w oknie (zwracana lista kandydatów).
   Gotowe, gdy: testy (wszystkie zadania z PDF rozpoznane, 10 niejednoznacznych przypadków zwraca kandydatów).
 
-- [ ] **LWE-009** Zestaw zadań z jednego tekstu — M14 — po: LWE-008
+- [x] **LWE-009** Zestaw zadań z jednego tekstu — M14 — po: LWE-008
   Zrób: podział tekstu na zadania po numerach (`1.`, `2)`, `Zad. 3`), nagłówki rodzaju dotyczą kolejnych zadań do następnego nagłówka, tekst w nawiasach i wielokropki („… (1)”) pomijane; każde zadanie z numerem z oryginału i zakresem w tekście.
   Gotowe, gdy: test tekstu przepisanego z PDF użytkownika (6 zadań z właściwymi rodzajami) i zestawów z pustymi liniami.
 
