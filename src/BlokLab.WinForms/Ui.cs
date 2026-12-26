@@ -149,6 +149,7 @@ public static class Ui
     public const string LaplaceStatusReady = "Wpisz równanie i warunki początkowe, potem Enter.";
     public const string LaplaceStatusOrderFormat = "Równanie rzędu {0}: uzupełnij warunki początkowe i naciśnij Enter.";
     public const string LaplaceStatusSolved = "Rozwiązane i sprawdzone.";
+    public const string LaplaceStatusOriginal = "Funkcja F(s): Enter albo „Rozwiąż” znajdzie jej oryginał f(t).";
     public const string LaplaceConditionHint = "Wartość warunku: liczba, ułamek (klawisz /) albo parametr, np. 1/2 albo E/R. Enter rozwiązuje, Tab przechodzi do następnego pola.";
     public const string LaplaceStatusConditionsMovedFormat = "Warunki przeniesione do pól: {0}. Dalej zmieniaj je w polach (Ctrl+Z cofa).";
     public const string LaplaceStatusProblem = "Popraw zadanie: opis jest pod podglądem.";

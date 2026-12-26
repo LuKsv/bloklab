@@ -24,7 +24,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: przyciski nad polem: pochodna (′, ″, d/dt), ułamek, potęga, e^( ), sin, cos, sinh, cosh, 1(t), δ(t), t, s, 0⁺, √; każdy wstawia tekst w miejscu kursora i ustawia kursor w środku nawiasu; podpowiedź z odpowiednikiem klawiaturowym (np. „' albo d/dt”).
   Gotowe, gdy: testy wstawiania (pusty, zaznaczony fragment zamieniany na argument, kursor w nawiasie).
 
-- [ ] **LDZ-006** Pierwsza wersja: oryginał F(s) → f(t) z obecnym silnikiem — M14 — po: LDZ-004, LWE-004
+- [x] **LDZ-006** Pierwsza wersja: oryginał F(s) → f(t) z obecnym silnikiem — M14 — po: LDZ-004, LWE-004
   Zrób: „Rozwiąż” dla rodzaju „Oryginał” wywołuje istniejący `PartialFractionsExplainer` i `InverseLaplace` (LAP-001…002) i pokazuje kroki w panelu rozwiązania (`StepCard`, `RichTextView`); błędy silnika jako komunikat po polsku; później kroki zastępuje pełny explainer z LTR-021.
   Gotowe, gdy: test (zadanie 1 z zestawu użytkownika daje f(t) = −6 + 2t + 6e^(−t/3)). Sprawdź: zadanie 1 i 2 z PDF.
 

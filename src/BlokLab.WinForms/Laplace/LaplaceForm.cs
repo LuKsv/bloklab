@@ -6,6 +6,9 @@ using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
 using BlokLab.Editing.Equations;
 using BlokLab.Engine.Laplace.Equations;
+using BlokLab.Engine.Laplace.Inverse;
+using BlokLab.Engine.Laplace.Notation;
+using BlokLab.Engine.Solutions;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Formulas;
 using BlokLab.WinForms.Solving;
@@ -38,6 +41,9 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     private StackPanel _results = new();
     // Bieżące zadanie.
     private OdeTask? _task;
+
+    // Odczytana funkcja F(s) zadania „znajdź oryginał” (albo brak).
+    private SFunctionTask? _original;
     // Niewiadoma, dla której są pola warunków.
     private string _conditionsUnknown = "";
     // Niewiadoma.
@@ -434,6 +440,13 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             return false;
         }
 
+        // Funkcja F(s) (nie równanie)…
+        if (!OdeParser.TryParse(equationEditor.Text, out _, out _) && TaskSFunctionParser.TryParse(equationEditor.Text, out SFunctionTask? original, out _))
+        {
+            // …oryginał.
+            return SolveOriginal(original);
+        }
+
         // Warunki do pól.
         MoveConditionsToFields();
         // Błąd zapisu…
@@ -498,6 +511,48 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         SolutionContent.Add(content, solution.Solution, WindowsClipboard.SetText, null, resultAtTheEnd: false);
         // Wynik na pasku.
         ShowResultBar(solution.Solution.Result);
+        // Kroki.
+        ShowResults(content);
+        // Pasek stanu.
+        statusLabel.Text = Ui.LaplaceStatusSolved;
+        // Sukces.
+        return true;
+    }
+
+    /// <summary>The text of the status bar.</summary>
+    // Atrybut: projektant tego nie pokazuje (napis paska stanu).
+    [Browsable(false)]
+    public string StatusText => statusLabel.Text ?? string.Empty;
+
+    /// <summary>The solution of the last „znajdź oryginał” (F(s) typed instead of an equation, LDZ-006), or null.</summary>
+    // Atrybut: projektant tego nie pokazuje (ostatni oryginał).
+    [Browsable(false)]
+    public Solution? LastOriginal { get; private set; }
+
+    // Rozwiązuje zadanie „znajdź oryginał”.
+    private bool SolveOriginal(SFunctionTask original)
+    {
+        // Nie da się…
+        if (!OriginalExplainer.TryExplain(original, out Solution? solution, out string? message))
+        {
+            // …komunikat…
+            ShowProblem(message);
+            // …porażka.
+            return false;
+        }
+
+        // Bez komunikatu.
+        HideProblem();
+        // Bez rozwiązania równania.
+        LastSolution = null;
+        // Zapamiętujemy.
+        LastOriginal = solution;
+        // Treść.
+        var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
+        // Kroki z wynikiem przypiętym nad nimi.
+        SolutionContent.Add(content, solution, WindowsClipboard.SetText, null, resultAtTheEnd: false);
+        // Wynik na pasku.
+        ShowResultBar(solution.Result);
         // Kroki.
         ShowResults(content);
         // Pasek stanu.
@@ -754,7 +809,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Powód blokady (albo brak).
         string? why = string.IsNullOrWhiteSpace(equationEditor.Text) ? Ui.LaplaceSolveWhyEmpty
             : equationEditor.Document.HasEmptyPlace ? Ui.LaplaceSolveWhyPlace
-            : _task is null ? Ui.LaplaceSolveWhyError
+            : _task is null && _original is null ? Ui.LaplaceSolveWhyError
             : null;
         // Podpowiedź.
         string hint = why ?? Ui.LaplaceSolveReady;
@@ -771,6 +826,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Pokazuje stan równania.
     private void ShowEquationState()
     {
+        // Funkcję F(s) ustawia tylko jej gałąź.
+        _original = null;
         // Puste równanie…
         if (string.IsNullOrWhiteSpace(equationEditor.Text))
         {
@@ -818,6 +875,26 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             // …rząd na pasku.
             statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceStatusOrderFormat, task.Equation.Order);
         }
+        // Funkcja F(s): zadanie „znajdź oryginał”…
+        else if (TaskSFunctionParser.TryParse(equationEditor.Text, out SFunctionTask? original, out _))
+        {
+            // …bez równania…
+            _task = null;
+            // …funkcja…
+            _original = original;
+            // …bez problemu…
+            HideProblem();
+            // …podgląd F(s)…
+            ShowPreview(PreviewOf(original));
+            // …bez zmiennych…
+            variablesLabel.Visible = false;
+            // …pusty napis…
+            Variables = "";
+            // …bez warunków…
+            UpdateConditions(null);
+            // …pasek stanu.
+            statusLabel.Text = Ui.LaplaceStatusOriginal;
+        }
         // Błąd zapisu…
         else
         {
@@ -826,6 +903,24 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             // …komunikat z miejscem.
             ShowProblem(error.Message, error.Position);
         }
+    }
+
+    // Podgląd funkcji F(s) z opóźnieniem e^(−as), gdy jest.
+    private static MathNode PreviewOf(SFunctionTask original)
+    {
+        // Nazwa F(s).
+        MathNode name = new MathNode.Text((original.Name.Length == 0 ? "F" : original.Name) + "(s)");
+        // Ułamek.
+        MathNode value = DisplayBuilder.FromRational(original.Function);
+        // Z opóźnieniem…
+        if (!original.Delay.IsZero)
+        {
+            // …czynnik e^(−as).
+            value = MathNode.ProductOf(value, new MathNode.Text("e^(−" + original.Delay.ToString() + "s)"));
+        }
+
+        // Równanie F(s) = ….
+        return MathNode.EquationOf(name, value);
     }
 
     // Enter in the equation or in a field solves; Escape goes back to the equation.
