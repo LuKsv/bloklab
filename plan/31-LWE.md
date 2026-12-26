@@ -19,7 +19,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: `F(s) = …`, `Y(s) = …` albo samo wyrażenie; reużycie `ExprParser` z mnożeniem domyślnym (`s^2(3s+1)`, `(s+2)(s-3)^2`), wynik `RationalFunction` w zmiennej s; czynnik `e^(-2s)` rozpoznany osobno (opóźnienie, LTR-017); nazwa funkcji (F, Y, X…) zachowana do wypisania wyniku (f(t), y(t), x(t)).
   Gotowe, gdy: testy (zadania 1–2 z PDF, ułamki piętrowe, opóźnienie, błąd „s w wykładniku tylko jako e^(−as)”).
 
-- [ ] **LWE-005** Równanie różniczkowe → `LinearOde` — M14 — po: LWE-003, LRR-001
+- [x] **LWE-005** Równanie różniczkowe → `LinearOde` — M14 — po: LWE-003, LRR-001
   Zrób: `OdeParser`: lewa = prawa; niewiadoma rozpoznana sama (litera z pochodną albo zapisana jako `z(t)`); pochodne w każdym zapisie z LWE-001; mnożnik przed nawiasem (`1/2(dz/dt + z)`); wyrazy wymuszenia po obu stronach przeniesione na prawą (`3x' + e^(-t) + x = 4` → `3x' + x = 4 − e^(-t)`); `z(t)` i `z` znaczą to samo; wynik z zachowaniem postaci oryginalnej do pokazania w krokach.
   Gotowe, gdy: testy zadań 3–6 z PDF (model: rząd, współczynniki, wymuszenie, niewiadoma) i 20 innych zapisów.
 
