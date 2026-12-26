@@ -16,7 +16,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: podpisane przyciski z ikonami: „Oryginał F(s) → f(t)”, „Transformata f(t) → F(s)”, „Równanie różniczkowe”, „Układ równań”, „Splot”, „Wartość początkowa i końcowa”; wybór wstawia do pola szablon zadania z zaznaczonym miejscem do wpisania; rodzaje bez silnika są wyszarzone z podpowiedzią „wkrótce”; skróty Alt+1…6.
   Gotowe, gdy: testy (szablon trafia do pola, kursor w pierwszym miejscu do wpisania, niedostępne nic nie robią).
 
-- [ ] **LDZ-004** Pole zadania z podglądem na żywo — M14 — po: LDZ-002, LWE-005
+- [x] **LDZ-004** Pole zadania z podglądem na żywo — M14 — po: LDZ-002, LWE-005
   Zrób: kontrolka `TaskInputBox`: wielowierszowe pole (czcionka o stałej szerokości, numery linii zadań) i pod nim podgląd wzoru (`MathView`) odświeżany po 150 ms od ostatniego klawisza; błąd zapisu podkreślony falką w miejscu z `ParseError` i opisany pod podglądem po polsku; Ctrl+Enter rozwiązuje.
   Gotowe, gdy: testy (poprawny wpis daje podgląd, błąd daje komunikat i zakres podkreślenia, opóźnienie liczone przez wstrzykiwany zegar). Sprawdź: wpisz `y'' + 4y' + 13y = 0, y(0)=1, y'(0)=0` i zobacz ułamki pochodnych w podglądzie.
 

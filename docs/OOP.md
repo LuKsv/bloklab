@@ -32,6 +32,7 @@ Pliki: [BlockElement.cs](../src/BlokLab.Engine/Diagrams/BlockElement.cs), [SumEl
 
 - `IReductionRule` ([IReductionRule.cs](../src/BlokLab.Engine/Diagrams/Reduction/IReductionRule.cs)) opisuje jedną regułę przekształcenia schematu: `FindMatches` i `Apply`. Implementują ją osobne klasy: [SeriesRule](../src/BlokLab.Engine/Diagrams/Reduction/SeriesRule.cs), [ParallelRule](../src/BlokLab.Engine/Diagrams/Reduction/ParallelRule.cs), [FeedbackRule](../src/BlokLab.Engine/Diagrams/Reduction/FeedbackRule.cs) i inne. `ReductionEngine` ([ReductionEngine.cs](../src/BlokLab.Engine/Diagrams/Reduction/ReductionEngine.cs)) wywołuje je przez interfejs, nie wie, która reguła to która (polimorfizm).
 - `IThemed` ([IThemed.cs](../src/BlokLab.WinForms/Theming/IThemed.cs)): kontrolka, która sama maluje się według motywu; `Theme.Apply` wywołuje `ApplyTheme` każdej takiej kontrolki.
+- `IUiTimer` ([IUiTimer.cs](../src/BlokLab.WinForms/Controls/IUiTimer.cs)): zegar okna. W programie to `FormsUiTimer` ([FormsUiTimer.cs](../src/BlokLab.WinForms/Controls/FormsUiTimer.cs)), w testach zegar ręczny; `DelayedRefresh` ([DelayedRefresh.cs](../src/BlokLab.WinForms/Controls/DelayedRefresh.cs)) odświeża podgląd równania 150 ms po ostatnim klawiszu i nie wie, który zegar dostał (wstrzykiwanie zależności przez konstruktor).
 
 ## 5. Enkapsulacja
 

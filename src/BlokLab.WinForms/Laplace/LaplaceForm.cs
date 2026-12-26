@@ -64,11 +64,23 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     }
 
     /// <summary>A window in <paramref name="palette"/> that remembers its place, size and parts in <paramref name="settings"/>.</summary>
-    // Główny konstruktor.
+    // Konstruktor z ustawieniami.
     public LaplaceForm(ThemePalette palette, Settings.LaplaceWindowSettingsStore? settings)
+        : this(palette, settings, null)
+    {
+    }
+
+    /// <summary>
+    /// A window like <see cref="LaplaceForm(ThemePalette, Settings.LaplaceWindowSettingsStore?)"/> whose preview waits
+    /// <see cref="PreviewDelayMilliseconds"/> after the last key by <paramref name="previewTimer"/> (a Windows Forms timer when null).
+    /// </summary>
+    // Główny konstruktor (zegar podglądu do testów).
+    public LaplaceForm(ThemePalette palette, Settings.LaplaceWindowSettingsStore? settings, IUiTimer? previewTimer)
     {
         // Paleta nie może być null.
         ArgumentNullException.ThrowIfNull(palette);
+        // Odświeżanie podglądu z opóźnieniem po klawiszu.
+        _previewRefresh = new DelayedRefresh(PreviewDelayMilliseconds, RefreshEquation, previewTimer ?? new FormsUiTimer());
         // Ustawienia.
         _settings = settings;
         // Kontrolki z projektanta.
@@ -405,6 +417,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Rozwiązuje równanie.
     public bool Solve()
     {
+        // Podgląd z ostatnimi klawiszami.
+        _previewRefresh.Flush();
         // Puste miejsce w równaniu…
         if (equationEditor.Document.HasEmptyPlace)
         {
@@ -622,6 +636,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         {
             // …przestajemy słuchać systemu…
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            // …zegar podglądu…
+            _previewRefresh.Dispose();
             // …ikona…
             Icon?.Dispose();
             // …podpowiedzi…
@@ -634,8 +650,37 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         base.Dispose(disposing);
     }
 
-    // The preview and the fields of the conditions follow the equation as it is typed.
+    /// <summary>How long the preview waits after the last key (LDZ-004).</summary>
+    // Opóźnienie podglądu w milisekundach.
+    public const int PreviewDelayMilliseconds = 150;
+
+    // Odświeżanie podglądu z opóźnieniem.
+    private readonly DelayedRefresh _previewRefresh;
+
+    /// <summary>True while the preview waits for the end of typing.</summary>
+    // Atrybut: projektant tego nie pokazuje (czeka podgląd).
+    [Browsable(false)]
+    public bool PreviewPending => _previewRefresh.Pending;
+
+    // The preview and the fields of the conditions follow the equation: 150 ms after the last key, at once for any other change.
     private void equationEditor_TextChanged(object? sender, EventArgs e)
+    {
+        // Zmiana z klawiatury…
+        if (equationEditor.ChangingFromKeyboard)
+        {
+            // …czekamy na koniec pisania.
+            _previewRefresh.Request();
+        }
+        // Inna zmiana…
+        else
+        {
+            // …od razu.
+            _previewRefresh.RunNow();
+        }
+    }
+
+    // Odświeża podgląd, warunki i przycisk „Rozwiąż”.
+    private void RefreshEquation()
     {
         // Stan równania.
         ShowEquationState();

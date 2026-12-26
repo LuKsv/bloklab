@@ -350,6 +350,17 @@ public sealed class EquationEditor : Control, IThemed
     // Wciśnięcie klawisza (do testów).
     internal void PressKey(Keys key) => OnKeyDown(new KeyEventArgs(key));
 
+    // Wpisanie znaku z klawiatury (do testów).
+    internal void PressChar(char key) => OnKeyPress(new KeyPressEventArgs(key));
+
+    // Czy trwa zmiana z klawiatury.
+    private bool _keyboard;
+
+    /// <summary>True while a change made by a key is applied (the owner may then wait before parsing, LDZ-004).</summary>
+    // Atrybut: projektant tego nie pokazuje (stan klawiatury).
+    [Browsable(false)]
+    public bool ChangingFromKeyboard => _keyboard;
+
     // Klawisz.
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -418,7 +429,7 @@ public sealed class EquationEditor : Control, IThemed
         if (action is not null)
         {
             // …wykonujemy…
-            Edit(action);
+            Typed(action);
             // …obsłużono…
             e.Handled = true;
             // …bez znaku.
@@ -435,7 +446,7 @@ public sealed class EquationEditor : Control, IThemed
         if (!e.Handled && !char.IsControl(e.KeyChar))
         {
             // …wpisujemy…
-            Edit(() => _document.Type(e.KeyChar));
+            Typed(() => _document.Type(e.KeyChar));
             // …obsłużono.
             e.Handled = true;
         }
@@ -774,6 +785,25 @@ public sealed class EquationEditor : Control, IThemed
     private float BaseSize => base.Font.SizeInPoints * DeviceDpi / 72F;
 
     // Wykonuje edycję.
+    private void Typed(Action action)
+    {
+        // Zmiana z klawiatury…
+        _keyboard = true;
+        // …próbujemy…
+        try
+        {
+            // …edycja.
+            Edit(action);
+        }
+        // Zawsze…
+        finally
+        {
+            // …koniec zmiany z klawiatury.
+            _keyboard = false;
+        }
+    }
+
+    // Edycja z widocznym kursorem.
     private void Edit(Action action)
     {
         // Edycja.
