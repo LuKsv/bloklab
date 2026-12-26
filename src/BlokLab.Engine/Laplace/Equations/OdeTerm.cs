@@ -19,6 +19,10 @@ public sealed record OdeTerm(RationalFunction Coefficient, int Order, ParamTimeT
     // Czy to pochodna niewiadomej.
     public bool IsUnknown => Known is null;
 
+    /// <summary>The name of the unknown of this term in a system (LWE-007); null for a known term.</summary>
+    // Nazwa niewiadomej wyrazu (w układzie).
+    public string? Function { get; init; }
+
     /// <summary>τ of a delayed step <c>1(t − τ)</c> or of an impulse <c>δ(t − τ)</c>; null for an ordinary term.</summary>
     // Opóźnienie (dla skoku lub impulsu przesuniętego).
     public BigRational? Delay { get; init; }

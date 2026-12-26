@@ -36,6 +36,113 @@ public static partial class OdeParser
     // Stała −1.
     private static readonly RationalFunction MinusOne = ParamValue.Of(new BigRational(-1));
 
+    /// <summary>
+    /// Parses a system of differential equations (LWE-007): equations in separate lines or after a semicolon, the unknowns found in
+    /// all of them, the initial conditions shared; as many equations as unknowns, otherwise a Polish error.
+    /// </summary>
+    // Czyta układ równań; przy błędzie zwraca opis z pozycją.
+    public static bool TryParseSystem(string text, [NotNullWhen(true)] out OdeSystem? system, [NotNullWhen(false)] out ParseError? error)
+    {
+        // Tekst nie może być null.
+        ArgumentNullException.ThrowIfNull(text);
+        // Na razie brak.
+        system = null;
+        // Warunek „dv(0+)/dt” jak „dv/dt(0+)”.
+        text = PointInsideLeibniz().Replace(text, "d$1$2/dt$4($3)");
+        // Tokeny; błąd…
+        if (!TaskTokenizer.TryTokenize(text, out IReadOnlyList<TaskToken>? tokens, out error))
+        {
+            // …porażka.
+            return false;
+        }
+
+        // Części.
+        List<List<TaskToken>> segments = Split(tokens);
+        // Próbujemy…
+        try
+        {
+            // …równania to części, które nie są warunkami…
+            List<List<TaskToken>> equations = [.. segments.Where(segment => !LooksLikeCondition(segment))];
+            // …brak…
+            if (equations.Count == 0)
+            {
+                // …błąd.
+                throw new SyntaxException(0, "Wpisz równania układu w osobnych liniach, np. x' = -x + y i y' = x - y.");
+            }
+
+            // …niewiadome ze wszystkich równań, w kolejności tekstu…
+            List<string> names = [];
+            // …każde równanie…
+            foreach (string name in equations.SelectMany(equation => FindUnknowns(equation, single: false)))
+            {
+                // …nowa nazwa…
+                if (!names.Contains(name))
+                {
+                    // …dodajemy.
+                    names.Add(name);
+                }
+            }
+
+            // …liczba równań różna od liczby niewiadomych…
+            if (names.Count != equations.Count)
+            {
+                // …błąd.
+                throw new SyntaxException(0, $"Układ ma {equations.Count} {Plural(equations.Count, "równanie", "równania", "równań")} i {names.Count} {Plural(names.Count, "niewiadomą", "niewiadome", "niewiadomych")} ({string.Join(", ", names)}); liczba równań musi być równa liczbie niewiadomych.");
+            }
+
+            // …stan wspólny…
+            var state = new State { Unknowns = [.. names] };
+            // …równania…
+            ImmutableArray<OdeSystemEquation> read = [.. equations.Select(equation => new Parser(equation, state, text.Length).ParseSystemEquation())];
+            // …rząd każdej niewiadomej…
+            var orders = names.ToDictionary(name => name, name => read.Max(equation => equation.OrderOf(name)), StringComparer.Ordinal);
+            // …warunki…
+            var conditions = names.ToDictionary(name => name, _ => ImmutableSortedDictionary.CreateBuilder<int, RationalFunction>(), StringComparer.Ordinal);
+            // …każda część-warunek…
+            foreach (List<TaskToken> segment in segments.Where(LooksLikeCondition))
+            {
+                // …czytamy…
+                (string name, int order, RationalFunction value, int position) = new Parser(segment, state, text.Length).ParseNamedCondition();
+                // …rząd za wysoki…
+                if (order >= orders[name])
+                {
+                    // …błąd…
+                    throw new SyntaxException(position, $"Najwyższa pochodna {name} w układzie ma rząd {orders[name]}, więc warunki są potrzebne do rzędu {orders[name] - 1}. Usuń ten warunek.");
+                }
+
+                // …powtórzony…
+                if (!conditions[name].TryAdd(order, value))
+                {
+                    // …błąd.
+                    throw new SyntaxException(position, "Ten warunek początkowy jest wpisany dwa razy. Zostaw jeden.");
+                }
+            }
+
+            // …układ.
+            system = new OdeSystem([.. names], read, conditions.ToImmutableSortedDictionary(pair => pair.Key, pair => pair.Value.ToImmutable(), StringComparer.Ordinal))
+            {
+                // Chwila warunków.
+                Instant = state.BeforeStart ? ConditionInstant.BeforeStart : ConditionInstant.AfterStart,
+            };
+            // Bez błędu.
+            error = null;
+            // Sukces.
+            return true;
+        }
+        // Błąd zapisu…
+        catch (SyntaxException exception)
+        {
+            // …opis…
+            error = exception.Error;
+            // …porażka.
+            return false;
+        }
+    }
+
+    // Polska forma liczebnika: 1 równanie, 2 równania, 5 równań.
+    private static string Plural(int count, string one, string few, string many) =>
+        count == 1 ? one : count % 10 is >= 2 and <= 4 && count % 100 is < 12 or > 14 ? few : many;
+
     /// <summary>Parses an equation with optional conditions; on failure returns the first error (Polish message with a hint).</summary>
     // Czyta tekst zadania; przy błędzie zwraca opis z pozycją.
     public static bool TryParse(string text, [NotNullWhen(true)] out OdeTask? task, [NotNullWhen(false)] out ParseError? error)
@@ -229,10 +336,13 @@ public static partial class OdeParser
     }
 
     // The unknown: the one name written as a function (x', x(t), dx/dt); null when there is none.
-    private static string? FindUnknown(List<TaskToken> tokens)
+    private static string? FindUnknown(List<TaskToken> tokens) => FindUnknowns(tokens, single: true).FirstOrDefault();
+
+    // The names written as functions, in the order of the text; with single, a second name is an error.
+    private static List<string> FindUnknowns(List<TaskToken> tokens, bool single)
     {
-        // Na razie brak.
-        string? unknown = null;
+        // Znalezione nazwy.
+        List<string> found = [];
         // Dla każdego tokenu…
         for (int i = 0; i < tokens.Count; i++)
         {
@@ -259,22 +369,26 @@ public static partial class OdeParser
                 continue;
             }
 
-            // …pierwszy…
-            if (unknown is null)
+            // …już jest…
+            if (found.Contains(token.Name))
             {
-                // …zapamiętujemy…
-                unknown = token.Name;
+                // …dalej.
+                continue;
             }
-            // …inna nazwa…
-            else if (unknown != token.Name)
+
+            // …druga nazwa w jednym równaniu…
+            if (single && found.Count > 0)
             {
                 // …błąd: jedna niewiadoma.
-                throw new SyntaxException(token.Position, $"W równaniu może być jedna niewiadoma funkcja: jest „{unknown}”, a tu „{token.Name}”. Litery bez (t) i bez ′ są stałymi parametrami.");
+                throw new SyntaxException(token.Position, $"W równaniu może być jedna niewiadoma funkcja: jest „{found[0]}”, a tu „{token.Name}”. Litery bez (t) i bez ′ są stałymi parametrami. Kilka równań z kilkoma niewiadomymi zapisz w osobnych liniach (układ).");
             }
+
+            // …nowa niewiadoma.
+            found.Add(token.Name);
         }
 
         // Wynik.
-        return unknown;
+        return found;
     }
 
     // x(0) = …, x'(0+) = …, dx/dt(0) = …
@@ -329,6 +443,12 @@ public static partial class OdeParser
 
         // Czy zapis Leibniza.
         public bool Leibniz { get; set; }
+
+        // Niewiadome układu (null: jedno równanie z niewiadomą Unknown).
+        public ImmutableSortedSet<string>? Unknowns { get; set; }
+
+        // Czy nazwa to niewiadoma.
+        public bool IsUnknown(string name) => Unknowns?.Contains(name) ?? name == Unknown;
 
         // Czy któryś warunek podano jawnie w 0⁺.
         public bool AfterStart { get; set; }
@@ -390,6 +510,100 @@ public static partial class OdeParser
         // Czyta równanie „lewa = prawa”.
         public LinearOde ParseEquation()
         {
+            // Obie strony.
+            (Form left, Form right, int equalsPosition) = ParseSides();
+            // Brak niewiadomej…
+            if (state.Unknown is null)
+            {
+                // …błąd.
+                throw new SyntaxException(0, "W równaniu nie ma niewiadomej funkcji. Oznacz ją pochodną albo (t), np. x' + 2x = 1 albo x'(t) + 2x(t) = 1; same litery (A, R, ω) to stałe parametry.");
+            }
+
+            // Próbujemy…
+            try
+            {
+                // …zbudować równanie…
+                return new LinearOde(state.Unknown, left.Terms, right.Terms, state.Leibniz ? DerivativeNotation.Leibniz : DerivativeNotation.Prime)
+                {
+                    // …z tożsamościami.
+                    Identities = [.. state.Identities.Distinct()],
+                };
+            }
+            // Brak pochodnej…
+            catch (ArgumentException)
+            {
+                // …błąd.
+                throw new SyntaxException(equalsPosition, $"W równaniu nie ma pochodnej {state.Unknown}′ (albo pochodne się skracają), więc to nie jest równanie różniczkowe.");
+            }
+        }
+
+        // Czyta jedno równanie układu: współczynniki przy każdej niewiadomej i wymuszenie.
+        public OdeSystemEquation ParseSystemEquation()
+        {
+            // Obie strony.
+            (Form left, Form right, int equalsPosition) = ParseSides();
+            // Wyrazy z niewiadomymi: lewa z plusem, prawa z minusem.
+            var unknown = left.Terms.Where(t => t.IsUnknown).Concat(right.Terms.Where(t => t.IsUnknown).Select(t => t.Negated())).ToList();
+            // Przesunięte wymuszenie…
+            if (left.Terms.Concat(right.Terms).Any(t => t.IsShifted))
+            {
+                // …błąd.
+                throw new SyntaxException(equalsPosition, "W układzie równań wymuszenie z opóźnieniem nie jest jeszcze obsługiwane. Wpisz wymuszenie bez przesunięcia w czasie.");
+            }
+
+            // Współczynniki według niewiadomej.
+            var coefficients = ImmutableSortedDictionary.CreateBuilder<string, ImmutableArray<RationalFunction>>(StringComparer.Ordinal);
+            // Każda niewiadoma układu…
+            foreach (string name in state.Unknowns!)
+            {
+                // …jej wyrazy…
+                var terms = unknown.Where(t => t.Function == name).ToList();
+                // …brak…
+                if (terms.Count == 0)
+                {
+                    // …pomijamy.
+                    continue;
+                }
+
+                // …współczynniki przy pochodnych…
+                var values = new RationalFunction[terms.Max(t => t.Order) + 1];
+                // …zera…
+                Array.Fill(values, RationalFunction.Zero);
+                // …sumujemy…
+                foreach (OdeTerm term in terms)
+                {
+                    // …współczynnik.
+                    values[term.Order] += term.Coefficient;
+                }
+
+                // …bez zer na końcu…
+                int highest = Array.FindLastIndex(values, c => !c.IsZero);
+                // …coś zostało…
+                if (highest >= 0)
+                {
+                    // …zapisujemy.
+                    coefficients[name] = [.. values.Take(highest + 1)];
+                }
+            }
+
+            // Bez niewiadomych…
+            if (coefficients.Count == 0)
+            {
+                // …błąd.
+                throw new SyntaxException(equalsPosition, "W tym równaniu nie ma żadnej niewiadomej (albo się skracają). Każde równanie układu musi zawierać niewiadome funkcje.");
+            }
+
+            // Wymuszenie: prawa minus lewa.
+            ImmutableArray<ParamTimeTerm> forcing = TimeCalculus.Combine(
+                right.Terms.Where(t => !t.IsUnknown).Select(t => t.KnownWithCoefficient!)
+                    .Concat(left.Terms.Where(t => !t.IsUnknown).Select(t => t.KnownWithCoefficient!.WithCoefficient(-t.KnownWithCoefficient!.Coefficient))));
+            // Równanie układu.
+            return new OdeSystemEquation(coefficients.ToImmutable(), forcing);
+        }
+
+        // Czyta obie strony „lewa = prawa” (bez sprawdzania niewiadomej).
+        private (Form Left, Form Right, int EqualsPosition) ParseSides()
+        {
             // Lewa strona.
             Form left = ParseSum();
             // Brak „=”…
@@ -430,33 +644,21 @@ public static partial class OdeParser
                     : Unexpected(extra);
             }
 
-            // Brak niewiadomej…
-            if (state.Unknown is null)
-            {
-                // …błąd.
-                throw new SyntaxException(0, "W równaniu nie ma niewiadomej funkcji. Oznacz ją pochodną albo (t), np. x' + 2x = 1 albo x'(t) + 2x(t) = 1; same litery (A, R, ω) to stałe parametry.");
-            }
-
-            // Próbujemy…
-            try
-            {
-                // …zbudować równanie…
-                return new LinearOde(state.Unknown, left.Terms, right.Terms, state.Leibniz ? DerivativeNotation.Leibniz : DerivativeNotation.Prime)
-                {
-                    // …z tożsamościami.
-                    Identities = [.. state.Identities.Distinct()],
-                };
-            }
-            // Brak pochodnej…
-            catch (ArgumentException)
-            {
-                // …błąd.
-                throw new SyntaxException(equalsPosition, $"W równaniu nie ma pochodnej {state.Unknown}′ (albo pochodne się skracają), więc to nie jest równanie różniczkowe.");
-            }
+            // Obie strony.
+            return (left, right, equalsPosition);
         }
 
         // Czyta warunek x'(0) = wartość.
         public (int Order, RationalFunction Value, int Position) ParseCondition()
+        {
+            // Warunek bez nazwy (nazwę sprawdza ParseNamedCondition).
+            (_, int order, RationalFunction value, int position) = ParseNamedCondition();
+            // Rząd, wartość i pozycja.
+            return (order, value, position);
+        }
+
+        // Czyta warunek z nazwą funkcji.
+        public (string Name, int Order, RationalFunction Value, int Position) ParseNamedCondition()
         {
             // Pierwszy token.
             TaskToken first = Current!;
@@ -491,8 +693,15 @@ public static partial class OdeParser
                 }
             }
 
+            // Inna funkcja niż niewiadoma układu…
+            if (state.Unknowns is { } unknowns && !unknowns.Contains(name))
+            {
+                // …błąd.
+                throw new SyntaxException(first.Position, $"Warunek dotyczy „{name}”, a niewiadome układu to {string.Join(", ", unknowns)}.");
+            }
+
             // Inna funkcja niż niewiadoma…
-            if (state.Unknown is not null && name != state.Unknown)
+            if (state.Unknowns is null && state.Unknown is not null && name != state.Unknown)
             {
                 // …błąd.
                 throw new SyntaxException(first.Position, $"Warunek dotyczy „{name}”, a niewiadomą w równaniu jest „{state.Unknown}”.");
@@ -512,7 +721,7 @@ public static partial class OdeParser
             // Wartość.
             RationalFunction value = ParseConstantToEnd();
             // Wynik.
-            return (order, value, first.Position);
+            return (name, order, value, first.Position);
         }
 
         // „(0)”, „(0+)”, „(0⁺)”, „(0-)” after the name of a condition; any other point is an error, never silently t = 0.
@@ -870,7 +1079,7 @@ public static partial class OdeParser
                     // …błąd.
                     throw new SyntaxException(token.Position, "W równaniu różniczkowym zmienną jest czas t, a nie s. Transformatę program policzy sam.");
                 // …niewiadoma…
-                case TaskTokenKind.Name when token.Name == state.Unknown:
+                case TaskTokenKind.Name when state.IsUnknown(token.Name):
                     // …wyraz z niewiadomą.
                     return Unknown(token, token.Name, 0, primesAllowed: true);
                 // …inna nazwa…
@@ -952,7 +1161,7 @@ public static partial class OdeParser
             // Nazwa po operatorze.
             TaskToken? name = parenthesis ? Peek(2) : Peek(1);
             // Nie niewiadoma…
-            if (name is not { Kind: TaskTokenKind.Name } || name.Name != state.Unknown)
+            if (name is not { Kind: TaskTokenKind.Name } || !state.IsUnknown(name.Name))
             {
                 // …błąd.
                 throw new SyntaxException(token.Position, Hint);
@@ -995,7 +1204,7 @@ public static partial class OdeParser
         private Form Unknown(TaskToken token, string name, int order, bool primesAllowed)
         {
             // Inna nazwa…
-            if (state.Unknown != name)
+            if (!state.IsUnknown(name))
             {
                 // …błąd.
                 throw new SyntaxException(token.Position, $"W równaniu może być jedna niewiadoma funkcja: jest „{state.Unknown}”, a tu „{name}”. Litery bez (t) i bez ′ są stałymi parametrami.");
@@ -1043,7 +1252,7 @@ public static partial class OdeParser
             }
 
             // Wyraz.
-            return new Form([new OdeTerm(RationalFunction.One, order, null)]);
+            return new Form([new OdeTerm(RationalFunction.One, order, null) { Function = name }]);
         }
 
         // 1e5, 2.5e-3 written without spaces: the number, the letter e and an exponent right after it.

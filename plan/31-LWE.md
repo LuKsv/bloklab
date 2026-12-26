@@ -27,7 +27,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: `z(0)=2`, `z(0+)=2`, `z(0⁺)=2`, `x'(0)=4`, `dv(0+)/dt = 4`, `dv/dt(0)=4`, `v'(0⁺) = 4`; sprawdzenie liczby warunków względem rzędu: brakujące przyjęte jako 0 z wyraźną notatką w rozwiązaniu („nie podano y′(0⁺), przyjmuję 0”); nadmiarowe i sprzeczne — błąd po polsku; `0-` zachowane (różnica przy δ, LRR-012).
   Gotowe, gdy: testy wszystkich zapisów i komunikatów.
 
-- [ ] **LWE-007** Układy równań — M14 — po: LWE-006
+- [x] **LWE-007** Układy równań — M14 — po: LWE-006
   Zrób: kilka równań w osobnych liniach lub po średniku, wspólne warunki początkowe; niewiadome rozpoznane ze wszystkich równań; liczba równań = liczba niewiadomych, inaczej komunikat.
   Gotowe, gdy: testy (układ 2×2 i 3×3, błąd liczby równań).
 
