@@ -107,6 +107,18 @@ public static class Ui
     public const string LaplaceToolParenthesesHint = "Nawias; zaznaczony tekst trafia do środka.";
     public const string LaplaceToolStep = "1(t)";
     public const string LaplaceToolStepHint = "Skok jednostkowy 1(t).";
+    public const string LaplaceToolDerivative = "d/dt";
+    public const string LaplaceToolDerivativeHint = "Pochodna w zapisie Leibniza d/dt( ); zaznaczony tekst trafia do nawiasu. Z klawiatury: d/dt albo prim '.";
+    public const string LaplaceToolDelta = "δ(t)";
+    public const string LaplaceToolDeltaHint = "Impuls Diraca δ(t). Z klawiatury: delta(t).";
+    public const string LaplaceToolTime = "t";
+    public const string LaplaceToolTimeHint = "Zmienna czasu t. Z klawiatury: t.";
+    public const string LaplaceToolS = "s";
+    public const string LaplaceToolSHint = "Zmienna zespolona s (w transformatach). Z klawiatury: s.";
+    public const string LaplaceToolZeroPlus = "0⁺";
+    public const string LaplaceToolZeroPlusHint = "Chwila 0⁺ w warunkach początkowych, np. x(0⁺) = 1. Z klawiatury: 0+.";
+    public const string LaplaceToolSqrt = "√";
+    public const string LaplaceToolSqrtHint = "Pierwiastek kwadratowy √( ); zaznaczony tekst trafia do środka. Z klawiatury: sqrt(.";
     public const string LaplaceToolFirst = "x′";
     public const string LaplaceToolFirstHint = "Pierwsza pochodna niewiadomej.";
     public const string LaplaceToolSecond = "x″";

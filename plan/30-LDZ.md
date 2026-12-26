@@ -20,7 +20,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: kontrolka `TaskInputBox`: wielowierszowe pole (czcionka o stałej szerokości, numery linii zadań) i pod nim podgląd wzoru (`MathView`) odświeżany po 150 ms od ostatniego klawisza; błąd zapisu podkreślony falką w miejscu z `ParseError` i opisany pod podglądem po polsku; Ctrl+Enter rozwiązuje.
   Gotowe, gdy: testy (poprawny wpis daje podgląd, błąd daje komunikat i zakres podkreślenia, opóźnienie liczone przez wstrzykiwany zegar). Sprawdź: wpisz `y'' + 4y' + 13y = 0, y(0)=1, y'(0)=0` i zobacz ułamki pochodnych w podglądzie.
 
-- [ ] **LDZ-005** Pasek symboli do szybkiego zapisu — M14 — po: LDZ-004
+- [x] **LDZ-005** Pasek symboli do szybkiego zapisu — M14 — po: LDZ-004
   Zrób: przyciski nad polem: pochodna (′, ″, d/dt), ułamek, potęga, e^( ), sin, cos, sinh, cosh, 1(t), δ(t), t, s, 0⁺, √; każdy wstawia tekst w miejscu kursora i ustawia kursor w środku nawiasu; podpowiedź z odpowiednikiem klawiaturowym (np. „' albo d/dt”).
   Gotowe, gdy: testy wstawiania (pusty, zaznaczony fragment zamieniany na argument, kursor w nawiasie).
 

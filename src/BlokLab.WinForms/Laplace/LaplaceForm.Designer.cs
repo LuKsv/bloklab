@@ -63,6 +63,13 @@ namespace BlokLab.WinForms.Laplace
             coshButton = new System.Windows.Forms.Button();
             parenthesesButton = new System.Windows.Forms.Button();
             stepButton = new System.Windows.Forms.Button();
+            // Przyciski symboli dodane w LDZ-005.
+            derivativeButton = new System.Windows.Forms.Button();
+            deltaButton = new System.Windows.Forms.Button();
+            timeButton = new System.Windows.Forms.Button();
+            sButton = new System.Windows.Forms.Button();
+            zeroPlusButton = new System.Windows.Forms.Button();
+            sqrtButton = new System.Windows.Forms.Button();
             firstButton = new System.Windows.Forms.Button();
             secondButton = new System.Windows.Forms.Button();
             thirdButton = new System.Windows.Forms.Button();
@@ -387,9 +394,16 @@ namespace BlokLab.WinForms.Laplace
             toolboxPanel.Controls.Add(coshButton);
             toolboxPanel.Controls.Add(parenthesesButton);
             toolboxPanel.Controls.Add(stepButton);
+            toolboxPanel.Controls.Add(deltaButton);
+            toolboxPanel.Controls.Add(timeButton);
+            toolboxPanel.Controls.Add(sButton);
+            toolboxPanel.Controls.Add(zeroPlusButton);
+            toolboxPanel.Controls.Add(sqrtButton);
             toolboxPanel.Controls.Add(firstButton);
+            // Pochodne niewiadomej i zapis Leibniza.
             toolboxPanel.Controls.Add(secondButton);
             toolboxPanel.Controls.Add(thirdButton);
+            toolboxPanel.Controls.Add(derivativeButton);
             // Dalsze kontrolki w tym samym miejscu.
             toolboxPanel.Controls.Add(functionButton);
             toolboxPanel.Controls.Add(omegaButton);
@@ -514,6 +528,90 @@ namespace BlokLab.WinForms.Laplace
             toolTip.SetToolTip(parenthesesButton, Ui.LaplaceToolParenthesesHint);
             parenthesesButton.UseVisualStyleBackColor = true;
             parenthesesButton.Click += toolButton_Click;
+            //
+            // derivativeButton: przycisk „d/dt”
+            //
+            derivativeButton.AccessibleDescription = Ui.LaplaceToolDerivativeHint;
+            derivativeButton.AccessibleName = Ui.LaplaceToolDerivative;
+            derivativeButton.Font = new System.Drawing.Font("Segoe UI", 11F);
+            derivativeButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            derivativeButton.Name = "derivativeButton";
+            derivativeButton.Size = new System.Drawing.Size(50, 34);
+            derivativeButton.TabIndex = 20;
+            derivativeButton.Text = Ui.LaplaceToolDerivative;
+            toolTip.SetToolTip(derivativeButton, Ui.LaplaceToolDerivativeHint);
+            derivativeButton.UseVisualStyleBackColor = true;
+            derivativeButton.Click += toolButton_Click;
+            //
+            // deltaButton: przycisk „δ(t)”
+            //
+            deltaButton.AccessibleDescription = Ui.LaplaceToolDeltaHint;
+            deltaButton.AccessibleName = Ui.LaplaceToolDelta;
+            deltaButton.Font = new System.Drawing.Font("Segoe UI", 11F);
+            deltaButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            deltaButton.Name = "deltaButton";
+            deltaButton.Size = new System.Drawing.Size(50, 34);
+            deltaButton.TabIndex = 21;
+            deltaButton.Text = Ui.LaplaceToolDelta;
+            toolTip.SetToolTip(deltaButton, Ui.LaplaceToolDeltaHint);
+            deltaButton.UseVisualStyleBackColor = true;
+            deltaButton.Click += toolButton_Click;
+            //
+            // timeButton: przycisk „t”
+            //
+            timeButton.AccessibleDescription = Ui.LaplaceToolTimeHint;
+            timeButton.AccessibleName = Ui.LaplaceToolTime;
+            timeButton.Font = new System.Drawing.Font("Segoe UI", 11F);
+            timeButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            timeButton.Name = "timeButton";
+            timeButton.Size = new System.Drawing.Size(50, 34);
+            timeButton.TabIndex = 22;
+            timeButton.Text = Ui.LaplaceToolTime;
+            toolTip.SetToolTip(timeButton, Ui.LaplaceToolTimeHint);
+            timeButton.UseVisualStyleBackColor = true;
+            timeButton.Click += toolButton_Click;
+            //
+            // sButton: przycisk „s”
+            //
+            sButton.AccessibleDescription = Ui.LaplaceToolSHint;
+            sButton.AccessibleName = Ui.LaplaceToolS;
+            sButton.Font = new System.Drawing.Font("Segoe UI", 11F);
+            sButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            sButton.Name = "sButton";
+            sButton.Size = new System.Drawing.Size(50, 34);
+            sButton.TabIndex = 23;
+            sButton.Text = Ui.LaplaceToolS;
+            toolTip.SetToolTip(sButton, Ui.LaplaceToolSHint);
+            sButton.UseVisualStyleBackColor = true;
+            sButton.Click += toolButton_Click;
+            //
+            // zeroPlusButton: przycisk „0⁺”
+            //
+            zeroPlusButton.AccessibleDescription = Ui.LaplaceToolZeroPlusHint;
+            zeroPlusButton.AccessibleName = Ui.LaplaceToolZeroPlus;
+            zeroPlusButton.Font = new System.Drawing.Font("Segoe UI", 11F);
+            zeroPlusButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            zeroPlusButton.Name = "zeroPlusButton";
+            zeroPlusButton.Size = new System.Drawing.Size(50, 34);
+            zeroPlusButton.TabIndex = 24;
+            zeroPlusButton.Text = Ui.LaplaceToolZeroPlus;
+            toolTip.SetToolTip(zeroPlusButton, Ui.LaplaceToolZeroPlusHint);
+            zeroPlusButton.UseVisualStyleBackColor = true;
+            zeroPlusButton.Click += toolButton_Click;
+            //
+            // sqrtButton: przycisk „√”
+            //
+            sqrtButton.AccessibleDescription = Ui.LaplaceToolSqrtHint;
+            sqrtButton.AccessibleName = Ui.LaplaceToolSqrt;
+            sqrtButton.Font = new System.Drawing.Font("Segoe UI", 11F);
+            sqrtButton.Margin = new System.Windows.Forms.Padding(0, 0, 4, 4);
+            sqrtButton.Name = "sqrtButton";
+            sqrtButton.Size = new System.Drawing.Size(50, 34);
+            sqrtButton.TabIndex = 25;
+            sqrtButton.Text = Ui.LaplaceToolSqrt;
+            toolTip.SetToolTip(sqrtButton, Ui.LaplaceToolSqrtHint);
+            sqrtButton.UseVisualStyleBackColor = true;
+            sqrtButton.Click += toolButton_Click;
             //
             // stepButton: przycisk „1(t)”
             //
@@ -930,6 +1028,18 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.Button coshButton;
         private System.Windows.Forms.Button parenthesesButton;
         private System.Windows.Forms.Button stepButton;
+        // Przycisk „d/dt”.
+        private System.Windows.Forms.Button derivativeButton;
+        // Przycisk „δ(t)”.
+        private System.Windows.Forms.Button deltaButton;
+        // Przycisk „t”.
+        private System.Windows.Forms.Button timeButton;
+        // Przycisk „s”.
+        private System.Windows.Forms.Button sButton;
+        // Przycisk „0⁺”.
+        private System.Windows.Forms.Button zeroPlusButton;
+        // Przycisk „√”.
+        private System.Windows.Forms.Button sqrtButton;
         private System.Windows.Forms.Button firstButton;
         private System.Windows.Forms.Button secondButton;
         private System.Windows.Forms.Button thirdButton;
