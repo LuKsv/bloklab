@@ -452,8 +452,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Błąd zapisu…
         if (!OdeParser.TryParse(equationEditor.Text, out OdeTask? task, out ParseError? error))
         {
-            // …komunikat z miejscem…
-            ShowProblem(error.Message, error.Position);
+            // …komunikat z miejscem i propozycją poprawki…
+            ShowProblem(TaskDiagnostics.Explain(equationEditor.Text, error));
             // …porażka.
             return false;
         }
@@ -900,8 +900,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         {
             // …bez zadania…
             _task = null;
-            // …komunikat z miejscem.
-            ShowProblem(error.Message, error.Position);
+            // …komunikat z miejscem i propozycją poprawki.
+            ShowProblem(TaskDiagnostics.Explain(equationEditor.Text, error));
         }
     }
 
@@ -1272,6 +1272,10 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     }
 
     // A message about the equation itself marks its place there (position in the text), and a click on it goes there.
+    // Pokazuje problem zapisu: opis z propozycją poprawki i miejsce w tekście.
+    private void ShowProblem(TaskProblem problem) => ShowProblem(problem.Text, problem.Start);
+
+    // Pokazuje komunikat (z miejscem, gdy jest).
     private void ShowProblem(string message, int? position = null)
     {
         // Miejsce błędu.

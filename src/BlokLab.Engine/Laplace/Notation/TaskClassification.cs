@@ -1,3 +1,6 @@
+// Błąd zapisu z pozycją.
+using BlokLab.Algebra.Parsing;
+
 // Przestrzeń nazw zapisu zadań Laplace’a.
 namespace BlokLab.Engine.Laplace.Notation;
 
@@ -6,10 +9,14 @@ namespace BlokLab.Engine.Laplace.Notation;
 /// or none with a Polish message.
 /// </summary>
 /// <param name="Candidates">The kinds the text can be, the most likely first; empty when the text is not a task.</param>
-/// <param name="Message">Why nothing was recognized (Polish, with the place of the problem), or null.</param>
+/// <param name="Error">Why nothing was recognized (Polish message with the place of the problem), or null.</param>
 // Wynik rozpoznania rodzaju zadania.
-public sealed record TaskClassification(IReadOnlyList<LaplaceTaskKind> Candidates, string? Message = null)
+public sealed record TaskClassification(IReadOnlyList<LaplaceTaskKind> Candidates, ParseError? Error = null)
 {
+    /// <summary>The Polish message of <see cref="Error"/>, or null.</summary>
+    // Komunikat błędu albo null.
+    public string? Message => Error?.Message;
+
     /// <summary>The kind, when exactly one fits; null when there are several or none.</summary>
     // Rodzaj, gdy jest dokładnie jeden.
     public LaplaceTaskKind? Kind => Candidates.Count == 1 ? Candidates[0] : null;

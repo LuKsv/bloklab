@@ -22,12 +22,12 @@ public static class TaskClassifier
         // Tekst nie może być null.
         ArgumentNullException.ThrowIfNull(text);
         // Rodzaje z samego tekstu.
-        (LaplaceTaskKind[] candidates, LaplaceTaskKind[] alternatives, string? message) = FromText(text);
+        (LaplaceTaskKind[] candidates, LaplaceTaskKind[] alternatives, ParseError? error) = FromText(text);
         // Nic nie pasuje…
         if (candidates.Length == 0)
         {
             // …komunikat.
-            return new TaskClassification([], message);
+            return new TaskClassification([], error);
         }
 
         // Rodzaje z nagłówka.
@@ -95,7 +95,7 @@ public static class TaskClassifier
     }
 
     // Rodzaje z tekstu: pewne, dopuszczalne po nagłówku, komunikat.
-    private static (LaplaceTaskKind[] Candidates, LaplaceTaskKind[] Alternatives, string? Message) FromText(string text)
+    private static (LaplaceTaskKind[] Candidates, LaplaceTaskKind[] Alternatives, ParseError? Error) FromText(string text)
     {
         // Słowo „splot” albo znak ∗…
         if (Plain(text).Contains("splot", StringComparison.Ordinal) || text.Contains('∗', StringComparison.Ordinal))
@@ -210,31 +210,31 @@ public static class TaskClassifier
     }
 
     // Komunikat parsera, który najpewniej pasuje do tekstu.
-    private static string LikelyError(string text, ParseError? odeError, ParseError? sError, ParseError? tError)
+    private static ParseError LikelyError(string text, ParseError? odeError, ParseError? sError, ParseError? tError)
     {
         // Błąd znaków…
         if (!TaskTokenizer.TryTokenize(text, out IReadOnlyList<TaskToken>? tokens, out ParseError? tokenError))
         {
             // …ten komunikat.
-            return tokenError.Message;
+            return tokenError;
         }
 
         // Pochodna: równanie…
         if (odeError is not null && tokens.Any(token => token.Kind is TaskTokenKind.Prime or TaskTokenKind.Derivative))
         {
             // …komunikat równania.
-            return odeError.Message;
+            return odeError;
         }
 
         // Zmienna s: funkcja F(s)…
         if (sError is not null && tokens.Any(token => token.Kind == TaskTokenKind.Variable && token.Text == "s"))
         {
             // …komunikat F(s).
-            return sError.Message;
+            return sError;
         }
 
         // Inaczej funkcja czasu.
-        return tError?.Message ?? "Wpisz funkcję F(s), funkcję czasu f(t) albo równanie różniczkowe.";
+        return tError ?? new ParseError(0, "Wpisz funkcję F(s), funkcję czasu f(t) albo równanie różniczkowe.");
     }
 
     // Małe litery bez polskich znaków (jawna tabela: działa też bez danych globalizacji).

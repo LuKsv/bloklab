@@ -39,7 +39,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: podział tekstu na zadania po numerach (`1.`, `2)`, `Zad. 3`), nagłówki rodzaju dotyczą kolejnych zadań do następnego nagłówka, tekst w nawiasach i wielokropki („… (1)”) pomijane; każde zadanie z numerem z oryginału i zakresem w tekście.
   Gotowe, gdy: test tekstu przepisanego z PDF użytkownika (6 zadań z właściwymi rodzajami) i zestawów z pustymi liniami.
 
-- [ ] **LWE-010** Komunikaty błędów z propozycją poprawki — M14 — po: LWE-005
+- [x] **LWE-010** Komunikaty błędów z propozycją poprawki — M14 — po: LWE-005
   Zrób: każdy błąd: co jest nie tak, gdzie (zakres znaków), jak poprawić; propozycje: brakujący nawias, `e-t` → „czy chodziło o e^(−t)?”, `x''+4x'+4=0` → „brakuje x przy 4?”, nieznana funkcja, dwie niewiadome w jednym równaniu, równanie nieliniowe (`x·x'`, `x^2`, `sin x`) → „metoda Laplace’a działa dla równań liniowych o stałych współczynnikach”, współczynnik z t (`t·x'`) → to samo; nigdy „parse error”.
   Gotowe, gdy: testy 25 błędnych zapisów (komunikat, zakres, propozycja).
 
