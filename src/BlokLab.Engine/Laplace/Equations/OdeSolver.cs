@@ -761,8 +761,10 @@ public static class OdeSolver
 
             // Wielomian charakterystyczny.
             ParamPolynomial characteristic = Characteristic();
-            // X(s)·(…) = prawa strona.
-            var formulas = new List<MathNode> { MathNode.EquationOf(XTimes(characteristic), RightSide(initial, RationalFunction.One)) };
+            // Prawa strona.
+            MathNode right = RightSide(initial, RationalFunction.One);
+            // Wyrazy z X(s) po lewej, reszta po prawej; potem X(s) przed nawias.
+            var formulas = new List<MathNode> { MathNode.EquationOf(XTerms(characteristic), right), MathNode.EquationOf(XTimes(characteristic), right) };
             // Mnożnik do całkowitych współczynników.
             RationalFunction multiplier = Multiplier(characteristic);
             // Nie 1…
@@ -772,14 +774,27 @@ public static class OdeSolver
                 formulas.Add(MathNode.EquationOf(XTimes(characteristic * multiplier), RightSide(initial, multiplier)));
             }
 
+            // Dzielenie przez nawias.
+            MathNode divided = new MathNode.Fraction(right, SDisplay.Polynomial(characteristic));
             // X(s) jako jeden ułamek.
             MathNode single = DisplayBuilder.FromRational(transform);
             // Postać z czynnikami.
             MathNode? factored = factors.Count == 0 ? null : SDisplay.Factored(numerator, constant, factors);
-            // Pokazujemy obie, gdy się różnią.
-            formulas.Add(factored is null || TextFormatter.Format(single) == TextFormatter.Format(factored)
-                ? MathNode.EquationOf(X, single)
-                : MathNode.EquationOf(X, single, factored));
+            // Łańcuch równości: podział, potem jeden ułamek (z czynnikami, gdy są)…
+            var chain = new List<MathNode> { X };
+            // …każda postać raz…
+            foreach (MathNode? form in new[] { divided, factored ?? single })
+            {
+                // …nowa…
+                if (form is not null && chain.Skip(1).All(seen => TextFormatter.Format(seen) != TextFormatter.Format(form)))
+                {
+                    // …dodana.
+                    chain.Add(form);
+                }
+            }
+
+            // Dzielenie i wynik.
+            formulas.Add(MathNode.EquationOf(chain));
             // Opis.
             RichText body = new RichTextBuilder()
                 .AddText("Wyrazy z ").AddMath(X).AddText(" zostawiamy po lewej stronie i wyłączamy ").AddMath(X)
@@ -1161,6 +1176,23 @@ public static class OdeSolver
             // Krok.
             return (new SolutionStep(number, "Sprawdzenie", "sprawdzenie", body, formulas), verified, warnings);
         }
+
+        // Wyrazy z X(s): s²X(s) + 4sX(s) + 4X(s).
+        private MathNode XTerms(ParamPolynomial polynomial)
+        {
+            // Składniki od najwyższej potęgi.
+            List<MathNode.SumTerm> terms = [.. Enumerable.Range(0, polynomial.Degree + 1).Reverse()
+                .Where(k => !polynomial[k].IsZero)
+                .Select(k => new MathNode.SumTerm(ParamValue.IsNegative(polynomial[k]), Flat([
+                    .. ParamValue.IsOne(ParamValue.Abs(polynomial[k])) ? Array.Empty<MathNode>() : [ParamValue.Factor(ParamValue.Abs(polynomial[k]))],
+                    .. k == 0 ? Array.Empty<MathNode>() : [SDisplay.PowerOfS(k)],
+                    X])))];
+            // Jeden dodatni sam, inaczej suma.
+            return terms is [{ Negative: false } one] ? one.Node : MathNode.SumOf(terms);
+        }
+
+        // Jeden czynnik sam, kilka jako iloczyn.
+        private static MathNode Flat(MathNode[] factors) => factors.Length == 1 ? factors[0] : MathNode.ProductOf(factors);
 
         // X(s)·(wielomian).
         private MathNode XTimes(ParamPolynomial polynomial)

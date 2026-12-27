@@ -23,7 +23,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: osobny wiersz dla każdego składnika: ℒ[x⁽ⁿ⁾] = sⁿX(s) − sⁿ⁻¹x(0⁺) − … − x⁽ⁿ⁻¹⁾(0⁺) (wzór ogólny, podstawienie warunków z wyróżnieniem, wynik: s²V(s) − 2s − 4), ℒ[x] = X(s), transformata wymuszenia z pozycją tablicy (ℒ[e^(−t)] = 1/(s+1), ℒ[4] = 4/s).
   Gotowe, gdy: testy (zadania 3–6: wiersze identyczne z docs/STYL.md §2).
 
-- [ ] **LRR-004** Równanie w dziedzinie s i wyłączenie X(s) — M14 — po: LRR-003
+- [x] **LRR-004** Równanie w dziedzinie s i wyłączenie X(s) — M14 — po: LRR-003
   Zrób: złożenie wierszy w równanie, uporządkowanie (wyrazy z X(s) na lewo, reszta na prawo), wyłączenie X(s) przed nawias (V(s)(s² + 4s + 4) = 2s + 12), dzielenie; każdy krok z łańcuchem równości.
   Gotowe, gdy: testy zadań 3–6 (postać X(s) jak w rozwiązaniach użytkownika).
 
