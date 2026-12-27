@@ -7,7 +7,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: niewiadoma (nazwa, np. z, x, v, y), rząd, współczynniki wymierne przy pochodnych, wymuszenie (`TimeExpr`, także pochodne wymuszenia), warunki początkowe (0⁺ lub 0⁻), postać oryginalna (do przepisania w „Dane”); rekord niezmienny.
   Gotowe, gdy: testy konstrukcji i walidacji (rząd ≥ 1, współczynnik najwyższej pochodnej ≠ 0).
 
-- [ ] **LRR-023** Porządkowanie równania jako osobny krok (model) — M14 — po: LRR-001
+- [x] **LRR-023** Porządkowanie równania jako osobny krok (model) — M14 — po: LRR-001
   Zrób: `OdeNormalization`: czy trzeba porządkować (wymuszenie po lewej, ułamkowe współczynniki), mnożnik do całkowitych współczynników, równanie uporządkowane (½(z′ + z) = e^(−t) → z′ + z = 2e^(−t); 3x′ + e^(−t) + x = 4 → 3x′ + x = 4 − e^(−t)) i krok z komentarzem („mnożę obie strony przez 2”, „wyraz bez niewiadomej przenoszę na prawą stronę”); bez zmian w `OdeSolver`.
   Gotowe, gdy: testy zadań 3–4 (równanie, mnożnik, komentarze), zadań 5–6 (krok niepotrzebny) i 6 przypadków odrzuconych (komunikat z powodem).
 
