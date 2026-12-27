@@ -7,7 +7,15 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: niewiadoma (nazwa, np. z, x, v, y), rząd, współczynniki wymierne przy pochodnych, wymuszenie (`TimeExpr`, także pochodne wymuszenia), warunki początkowe (0⁺ lub 0⁻), postać oryginalna (do przepisania w „Dane”); rekord niezmienny.
   Gotowe, gdy: testy konstrukcji i walidacji (rząd ≥ 1, współczynnik najwyższej pochodnej ≠ 0).
 
-- [ ] **LRR-002** Normalizacja równania z zachowaniem toku — M14 — po: LRR-001
+- [ ] **LRR-023** Porządkowanie równania jako osobny krok (model) — M14 — po: LRR-001
+  Zrób: `OdeNormalization`: czy trzeba porządkować (wymuszenie po lewej, ułamkowe współczynniki), mnożnik do całkowitych współczynników, równanie uporządkowane (½(z′ + z) = e^(−t) → z′ + z = 2e^(−t); 3x′ + e^(−t) + x = 4 → 3x′ + x = 4 − e^(−t)) i krok z komentarzem („mnożę obie strony przez 2”, „wyraz bez niewiadomej przenoszę na prawą stronę”); bez zmian w `OdeSolver`.
+  Gotowe, gdy: testy zadań 3–4 (równanie, mnożnik, komentarze), zadań 5–6 (krok niepotrzebny) i 6 przypadków odrzuconych (komunikat z powodem).
+
+- [ ] **LRR-024** Krok porządkowania w rozwiązaniu równania — M14 — po: LRR-023
+  Zrób: `OdeSolver` wstawia krok z LRR-023 po „Dane” tylko wtedy, gdy potrzebny, i dalej liczy na równaniu uporządkowanym (bez drugiego „mnożymy obie strony” w dziedzinie s); sprawdzenie nadal podstawia wynik do równania wpisanego; testy liczby kroków dostosowane (8 albo 9).
+  Gotowe, gdy: testy zadań 3–6 (kroki, numeracja, sprawdzenie) zielone.
+
+- [ ] **LRR-002** Normalizacja równania z zachowaniem toku — M14 — po: LRR-001, LRR-023, LRR-024
   Zrób: kroki tylko wtedy, gdy potrzebne: mnożenie obu stron (½(z′ + z) = e^(−t) → z′ + z = 2e^(−t), komentarz „mnożę obie strony przez 2”), przeniesienie wymuszenia na prawą stronę (zadanie 4); równania nieliniowe i o współczynnikach zmiennych — polski komunikat z powodem.
   Gotowe, gdy: testy zadań 3–4 (kroki i komentarze) i 6 przypadków odrzuconych.
 
