@@ -295,9 +295,10 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
 
 ## G. Ekrany startowe (po zmianie tła)
 
-- [ ] **NAP-065** Nowe zrzuty ekranów startowych (wymaga użytkownika) — M14
+- [!] **NAP-065** Nowe zrzuty ekranów startowych (wymaga użytkownika) — M14
   Zrób: po zmianie tła na jednolite (D25) migawki `splash-*`, `login-*`, `sections-*` się różnią. Pokaż użytkownikowi nowe obrazy i po akceptacji zapisz wzorce (BLOKLAB_UPDATE_SNAPSHOTS=1).
   Gotowe, gdy: użytkownik zatwierdził obrazy; testy migawek zielone.
+  Blokada: czeka na użytkownika: trzeba obejrzeć nowe migawki splash/login/sections i je zatwierdzić (BLOKLAB_UPDATE_SNAPSHOTS=1).
 
 - [x] **NAP-066** Migawki niezależne od wygładzania czcionek — M14
   Zrób: `EmptyState_LooksAsApproved` nie przechodzi, choć obraz wygląda identycznie (różnica tylko w wygładzaniu ClearType na tej maszynie). Rysuj migawki z ustalonym `TextRenderingHint` (AntiAlias bez ClearType) albo porównuj z tolerancją jasności; opisz w docs/TESTING.md.
