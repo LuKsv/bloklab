@@ -164,3 +164,13 @@ Same przewody nie mogą leżeć na sobie (D20), ale ich krzyżowanie też utrudn
 - **Wybór:** kroki kategorii LRR, LWE i LDZ, które opisują rzeczy już zrobione w innych kategoriach (np. `LinearOde`, `OdeParser`, `OdeSolver` w `BlokLab.Engine.Laplace.Equations`), robimy na istniejącym kodzie: sprawdzamy kryteria kroku, dopisujemy brakujące testy i brakujące części w istniejących klasach. Nie zakładamy nowych przestrzeni nazw (np. `Laplace.Ode`) ani drugiego modelu obok istniejącego.
 - **Dlaczego:** decyzja użytkownika (2026-12-26, wybór „Dopasuj do kodu”); podwójny kod trzeba by utrzymywać i bronić na zajęciach.
 - **Konsekwencje:** nazwy klas i przestrzeni nazw w tych krokach traktujemy jako opis, nie jako polecenie. Gdy kryterium kroku wymaga czegoś, czego nie ma, dobudowujemy to w istniejących klasach, a gdy jest już spełnione, krok dostaje testy, które to pokazują.
+
+## D32 (2026-12-28) Kryteria LTR-021 bez zależności cyklicznej
+- **Wybór:** LTR-021 jest gotowy, gdy przechodzą testy na zadaniach 1–2 z docs/STYL.md §4 i na funkcjach z obecnych testów transformaty odwrotnej (każda zgodna trzema metodami). Zgodność wszystkich zadań wzorcowych sprawdza później LWZ-006.
+- **Dlaczego:** decyzja użytkownika (2026-12-28). Dotychczasowe kryteria wymagały zadań z LWZ-002 i LWZ-003, a te kroki czekają na LTR-021, więc kolejka stała.
+- **Konsekwencje:** blokada LTR-021 zdjęta, kryteria w planie zmienione; za nim wracają do kolejki LRR-006…, LDZ-007… i LWZ.
+
+## D33 (2026-12-28) Przy przenoszeniu odgałęzienia przenosimy gałąź pętli (NAP-079)
+- **Wybór:** gdy odgałęzienie przenosi się przed blok, reguła woli gałąź, która nie prowadzi do wyjścia (gałąź pętli), żeby blok toru głównego został na torze, a kopia trafiła do pętli. Zatwierdzony tekst kroków przykładu 11 (`Approved/11.steps.txt`) zmienia się za zgodą użytkownika.
+- **Dlaczego:** decyzja użytkownika (2026-12-28): czytelniejszy rysunek, tor główny bez kopii.
+- **Konsekwencje:** blokada NAP-079 zdjęta; nowy wzorzec 11 zatwierdzony tą decyzją.
