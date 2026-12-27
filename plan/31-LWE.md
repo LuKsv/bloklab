@@ -51,7 +51,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: plik `examples/laplace/zestaw-1.zad` z sześcioma zadaniami z PDF użytkownika w zapisie „jak na kartce”, oraz te same zadania w trzech innych zapisach (primy, Leibniz, `exp`); służy też jako przykłady dla AI (LDZ-025).
   Gotowe, gdy: test (wszystkie zapisy dają identyczne modele).
 
-- [ ] **LWE-013** Format pliku `.zad` — M14 — po: LWE-009
+- [x] **LWE-013** Format pliku `.zad` — M14 — po: LWE-009
   Zrób: plik tekstowy UTF-8: linia `# BlokLab zadania 1`, tytuł, zadania w zapisie użytkownika, opcjonalne linie `oczekiwane: …` (jak w `.blok`) i ustawienia (`postać: sin-cos`); odczyt odporny na stare wersje (pole wersji, migracja).
   Gotowe, gdy: testy round-trip, wersji i błędnego pliku (polski komunikat).
 
