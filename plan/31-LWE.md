@@ -43,7 +43,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: każdy błąd: co jest nie tak, gdzie (zakres znaków), jak poprawić; propozycje: brakujący nawias, `e-t` → „czy chodziło o e^(−t)?”, `x''+4x'+4=0` → „brakuje x przy 4?”, nieznana funkcja, dwie niewiadome w jednym równaniu, równanie nieliniowe (`x·x'`, `x^2`, `sin x`) → „metoda Laplace’a działa dla równań liniowych o stałych współczynnikach”, współczynnik z t (`t·x'`) → to samo; nigdy „parse error”.
   Gotowe, gdy: testy 25 błędnych zapisów (komunikat, zakres, propozycja).
 
-- [ ] **LWE-011** Ładny zapis zadania i round-trip — M14 — po: LWE-007
+- [x] **LWE-011** Ładny zapis zadania i round-trip — M14 — po: LWE-007
   Zrób: `TaskPrinter`: model → `MathNode` (ułamki pochodnych d²v/dt² albo primy — według zapisu użytkownika) i → tekst kanoniczny; własność: `parse(print(m)) == m`.
   Gotowe, gdy: testy własności na 200 losowych modelach (stałe ziarno, przy błędzie ziarno i najmniejszy przypadek).
 
