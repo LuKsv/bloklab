@@ -55,7 +55,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: plik tekstowy UTF-8: linia `# BlokLab zadania 1`, tytuł, zadania w zapisie użytkownika, opcjonalne linie `oczekiwane: …` (jak w `.blok`) i ustawienia (`postać: sin-cos`); odczyt odporny na stare wersje (pole wersji, migracja).
   Gotowe, gdy: testy round-trip, wersji i błędnego pliku (polski komunikat).
 
-- [ ] **LWE-014** Testy losowe parsera — M14 — po: LWE-010
+- [x] **LWE-014** Testy losowe parsera — M14 — po: LWE-010
   Zrób: losowe napisy z alfabetu zadań i losowe mutacje poprawnych zadań: parser nigdy nie rzuca wyjątku, zawsze zwraca model albo polski komunikat z zakresem w granicach tekstu; czas < 10 ms na zadanie.
   Gotowe, gdy: 10 000 przypadków ze stałym ziarnem zielone.
 
