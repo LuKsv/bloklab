@@ -63,8 +63,14 @@ public static class OdeSolver
             return ShiftedOdeSolver.TrySolve(ode, conditions, notGiven, out solution, out error);
         }
 
+        // Równanie wpisane (do „Dane” i do sprawdzenia).
+        LinearOde typed = ode;
+        // Porządkowanie przed transformatą, gdy potrzebne (LRR-024); dalej liczymy na równaniu uporządkowanym.
+        OdeNormalization.TryExplain(typed, 2, out ode, out SolutionStep? orderStep);
+        // Przesunięcie numerów kroków, gdy jest porządkowanie.
+        int shift = orderStep is null ? 0 : 1;
         // Kontekst kroków.
-        var context = new Context(ode, conditions, [.. notGiven.Where(k => k >= 0 && k < ode.Order).Distinct().Order()]);
+        var context = new Context(ode, typed, conditions, [.. notGiven.Where(k => k >= 0 && k < ode.Order).Distinct().Order()]);
         // Transformata X(s).
         RationalFunction transform = context.Transform();
         // Licznik.
@@ -126,12 +132,19 @@ public static class OdeSolver
             // …dane…
             context.GivenStep(1, assumptions, roots),
             // …transformaty elementów…
-            context.ElementsStep(2),
+            context.ElementsStep(2 + shift),
             // …równanie w s…
-            context.EquationInSStep(3),
+            context.EquationInSStep(3 + shift),
             // …X(s).
-            context.TransformStep(4, transform, numerator, constant, factors),
+            context.TransformStep(4 + shift, transform, numerator, constant, factors),
         };
+        // Jest porządkowanie…
+        if (orderStep is not null)
+        {
+            // …zaraz po „Dane”.
+            steps.Insert(1, orderStep);
+        }
+
         // Są ułamki…
         if (fractions.Count > 0)
         {
@@ -349,7 +362,7 @@ public static class OdeSolver
     }
 
     // Kontekst budowy kroków.
-    private sealed class Context(LinearOde ode, IReadOnlyList<RationalFunction> conditions, IReadOnlyList<int> notGiven)
+    private sealed class Context(LinearOde ode, LinearOde typed, IReadOnlyList<RationalFunction> conditions, IReadOnlyList<int> notGiven)
     {
 
         // X(s).
@@ -456,8 +469,8 @@ public static class OdeSolver
         // Krok „Dane”.
         public SolutionStep GivenStep(int number, IReadOnlyList<MathNode> assumptions, IReadOnlyList<(Symbol Root, RationalFunction Square)> roots)
         {
-            // Równanie.
-            var formulas = new List<MathNode> { ode.ToMathNode() };
+            // Równanie, tak jak je wpisano.
+            var formulas = new List<MathNode> { typed.ToMathNode() };
             // Dla każdego warunku…
             for (int k = 0; k < ode.Order; k++)
             {
@@ -1032,7 +1045,7 @@ public static class OdeSolver
             // Czy warunki się zgadzają.
             bool conditionsAgree = true;
             // Dla każdego rzędu…
-            for (int k = 0; k < ode.Order; k++)
+            for (int k = 0; k < typed.Order; k++)
             {
                 // …pochodna…
                 ImmutableArray<ParamTimeTerm> derivative = TimeCalculus.Derivative(result, k);
@@ -1081,30 +1094,30 @@ public static class OdeSolver
             // Lewa strona.
             var residual = new List<ParamTimeTerm>();
             // Dla każdego rzędu…
-            for (int k = 0; k <= ode.Order; k++)
+            for (int k = 0; k <= typed.Order; k++)
             {
                 // …pochodna razy współczynnik.
-                residual.AddRange(TimeCalculus.Derivative(result, k).Select(t => t.WithCoefficient(t.Coefficient * ode.Coefficients[k])));
+                residual.AddRange(TimeCalculus.Derivative(result, k).Select(t => t.WithCoefficient(t.Coefficient * typed.Coefficients[k])));
             }
 
             // The substitution as in the classes: the highest derivative, then the left side simplified, equal to the right side.
-            ImmutableArray<ParamTimeTerm> highest = TimeCalculus.Derivative(result, ode.Order);
+            ImmutableArray<ParamTimeTerm> highest = TimeCalculus.Derivative(result, typed.Order);
             // Najwyższa pochodna.
-            formulas.Add(MathNode.EquationOf(new MathNode.Evaluated(new MathNode.Derivative(ode.UnknownSymbol, ode.Order), Time), TimeDisplay.Sum(highest)));
+            formulas.Add(MathNode.EquationOf(new MathNode.Evaluated(new MathNode.Derivative(ode.UnknownSymbol, typed.Order), Time), TimeDisplay.Sum(highest)));
             // Lewa strona uproszczona.
             MathNode leftSide = TimeDisplay.Sum(TimeCalculus.Combine(residual));
             // Minus wymuszenie.
-            residual.AddRange(ode.Forcing.Select(t => t.WithCoefficient(-t.Coefficient)));
+            residual.AddRange(typed.Forcing.Select(t => t.WithCoefficient(-t.Coefficient)));
             // Czy reszta zero.
             bool equationHolds = TimeCalculus.Combine(residual).IsEmpty;
             // Podstawienie.
-            List<MathNode.SumTerm> substituted = [.. Enumerable.Range(0, ode.Order + 1).Reverse()
-                .Where(k => !ode.Coefficients[k].IsZero)
-                .Select(k => ParamValue.Term(ode.Coefficients[k], new MathNode.Evaluated(k == 0 ? ode.UnknownSymbol : new MathNode.Derivative(ode.UnknownSymbol, k), Time)))];
+            List<MathNode.SumTerm> substituted = [.. Enumerable.Range(0, typed.Order + 1).Reverse()
+                .Where(k => !typed.Coefficients[k].IsZero)
+                .Select(k => ParamValue.Term(typed.Coefficients[k], new MathNode.Evaluated(k == 0 ? ode.UnknownSymbol : new MathNode.Derivative(ode.UnknownSymbol, k), Time)))];
             // Lewa.
             MathNode lhs = substituted is [{ Negative: false } one] ? one.Node : MathNode.SumOf(substituted);
             // Prawa.
-            MathNode rightSide = TimeDisplay.Sum(ode.Forcing);
+            MathNode rightSide = TimeDisplay.Sum(typed.Forcing);
             // Wzór.
             formulas.Add(equationHolds && leftSide == rightSide
                 ? MathNode.EquationOf(lhs, leftSide)

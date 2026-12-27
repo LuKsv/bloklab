@@ -85,7 +85,9 @@ public sealed class OdeSolverTests
         OdeSolution solution = Solve(text);
         Assert.Empty(solution.Solution.Warnings);
         Assert.Equal(3, solution.Solution.VerifiedBy.Length);
-        Assert.Equal(8, solution.Solution.Steps.Length);
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
+        bool ordered = OdeNormalization.TryExplain(task.Equation, 2, out _, out _);
+        Assert.Equal(ordered ? 9 : 8, solution.Solution.Steps.Length);
     }
 
     [Fact]

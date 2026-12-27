@@ -11,7 +11,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: `OdeNormalization`: czy trzeba porządkować (wymuszenie po lewej, ułamkowe współczynniki), mnożnik do całkowitych współczynników, równanie uporządkowane (½(z′ + z) = e^(−t) → z′ + z = 2e^(−t); 3x′ + e^(−t) + x = 4 → 3x′ + x = 4 − e^(−t)) i krok z komentarzem („mnożę obie strony przez 2”, „wyraz bez niewiadomej przenoszę na prawą stronę”); bez zmian w `OdeSolver`.
   Gotowe, gdy: testy zadań 3–4 (równanie, mnożnik, komentarze), zadań 5–6 (krok niepotrzebny) i 6 przypadków odrzuconych (komunikat z powodem).
 
-- [ ] **LRR-024** Krok porządkowania w rozwiązaniu równania — M14 — po: LRR-023
+- [x] **LRR-024** Krok porządkowania w rozwiązaniu równania — M14 — po: LRR-023
   Zrób: `OdeSolver` wstawia krok z LRR-023 po „Dane” tylko wtedy, gdy potrzebny, i dalej liczy na równaniu uporządkowanym (bez drugiego „mnożymy obie strony” w dziedzinie s); sprawdzenie nadal podstawia wynik do równania wpisanego; testy liczby kroków dostosowane (8 albo 9).
   Gotowe, gdy: testy zadań 3–6 (kroki, numeracja, sprawdzenie) zielone.
 

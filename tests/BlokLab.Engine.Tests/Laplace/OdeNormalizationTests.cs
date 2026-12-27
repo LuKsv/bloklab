@@ -72,6 +72,39 @@ public sealed class OdeNormalizationTests
         Assert.Null(step);
     }
 
+    [Theory]
+    [InlineData("1/2(dz/dt + z) = e^(-t), z(0+) = 2")]
+    [InlineData("3x' + e^(-t) + x = 4, x(0+) = 1")]
+    public void Tasks3And4_GetTheStepAfterTheData_AndAreCheckedOnTheTypedEquation(string text)
+    {
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
+        Assert.True(OdeSolver.TrySolve(task.Equation, task.ConditionsOrZero(), out OdeSolution? solution, out string? error), error);
+
+        var steps = solution.Solution.Steps;
+        Assert.Equal(9, steps.Length);
+        Assert.Equal(["Dane", "Porządkujemy równanie"], steps.Take(2).Select(step => step.Title));
+        Assert.Equal(Enumerable.Range(1, 9), steps.Select(step => step.Number));
+        Assert.Empty(solution.Solution.Warnings);
+        Assert.Contains("podstawienie do równania", solution.Solution.VerifiedBy);
+        string typed = TextFormatter.Format(task.Equation.ToMathNode());
+        Assert.Equal(typed, TextFormatter.Format(steps[0].Formulas[0]));
+        Assert.DoesNotContain("Mnożymy obie strony", steps[4].Body.ToPlainText(), StringComparison.Ordinal);
+        string check = string.Join(" | ", steps[^1].Formulas.Select(TextFormatter.Format));
+        Assert.Contains(typed.Split(" = ")[1], check, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("v'' + 4v' + 4v = 0, v(0+) = 2, v'(0+) = 4")]
+    [InlineData("y'' + 4y' + 13y = 0, y(0+) = 1, y'(0+) = 0")]
+    public void Tasks5And6_HaveNoOrderingStep(string text)
+    {
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
+        Assert.True(OdeSolver.TrySolve(task.Equation, task.ConditionsOrZero(), out OdeSolution? solution, out _));
+
+        Assert.Equal(8, solution.Solution.Steps.Length);
+        Assert.DoesNotContain(solution.Solution.Steps, step => step.Title == "Porządkujemy równanie");
+    }
+
     [Fact]
     public void AParameter_IsNotMultipliedAway() =>
         Assert.Equal(1, OdeNormalization.Multiplier(Ode("x'/a + x = 1")));
