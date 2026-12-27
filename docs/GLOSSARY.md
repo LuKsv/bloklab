@@ -65,3 +65,14 @@
 | wiersz wzoru (licznik, mianownik, wykładnik) | row | `EquationRow` |
 | kursor, zaznaczenie | caret, selection | `EquationCaret`, `EquationSelection` |
 | okno działu Laplace’a | Laplace window | `LaplaceForm` ([LaplaceForm.cs](../src/BlokLab.WinForms/Laplace/LaplaceForm.cs)) |
+| oryginał (funkcja czasu f(t)) | original, time function | `TimeExpr` ([TimeExpr.cs](../src/BlokLab.Engine/Laplace/Time/TimeExpr.cs)) |
+| transformata (Laplace’a) F(s) | Laplace transform | `RationalFunction` w zmiennej s; `ForwardTransform`, `PropertyTransform` |
+| znajdź oryginał (transformata odwrotna) | inverse transform | `OriginalExplainer` ([OriginalExplainer.cs](../src/BlokLab.Engine/Laplace/Inverse/OriginalExplainer.cs)), `SFunctionTask` |
+| warunek początkowy (w 0⁺ albo 0⁻) | initial condition | `OdeTask.Conditions`, `ConditionInstant` |
+| residuum, metoda residuów | residue, residue method | `ResidueInverse` ([ResidueInverse.cs](../src/BlokLab.Engine/Laplace/Inverse/ResidueInverse.cs)), `ResiduePole` |
+| ułamki proste (rozkład na) | partial fractions | `PartialFractionsExplainer`, `CompletingSquare`, `FractionPart` |
+| rodzaj zadania | task kind | `LaplaceTaskKind`, `TaskClassifier` |
+| zestaw zadań, zadanie zestawu | task set, set task | `TaskSetParser`, `SetTask` |
+| plik zadań `.zad` | task file | `TaskFileFormat`, `TaskFile`, `FileTask` |
+| problem zapisu (błąd z propozycją poprawki) | notation problem | `TaskProblem`, `TaskDiagnostics` |
+| tekst kanoniczny zadania | canonical task text | `TaskPrinter` |

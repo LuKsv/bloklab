@@ -157,3 +157,81 @@ Zasady:
 - Równanie różniczkowe ma rząd najwyżej 8 (`OdeParser.MaxOrder`); pochodna wyższego rzędu daje komunikat „Program rozwiązuje równania do rzędu 8 … Sprawdź liczbę primów.”.
 - `*` między liczbą lub zmienną a nawiasem to mnożenie; `*` między dwiema nazwami funkcji czasu to splot.
 - Zapis niejednoznaczny (np. `2t^2e^-t` bez nawiasów w wykładniku) program czyta zgodnie z zasadą „najwęższy argument” i pokazuje, jak go zrozumiał (np. „e^(−t)”), zamiast zgadywać.
+
+### 10.1. Przykłady z zestawu
+
+Każda linia bloku `zadanie` to jedno zadanie, które program rozpoznaje i odczytuje (test `DslTaskExamplesTests` czyta te bloki z tego pliku). Pierwsze sześć to zestaw 1 (docs/STYL.md §4), dalej inne zapisy tych samych rodzajów zadań.
+
+```zadanie
+F(s) = 2/(s^2(3s+1))
+Y(s) = 2/((s+2)(s-3)^2)
+1/2(dz/dt + z) = e^(-t), z(0+) = 2
+3x' + e^(-t) + x = 4, x(0+) = 1
+v'' + 4v' + 4v = 0, v(0+) = 2, v'(0+) = 4
+y'' + 4y' + 13y = 0, y(0+) = 1, y'(0+) = 0
+f(t) = 3te^(-2t)
+e^(-2s)/(s(s+1))
+d^2x/dt^2 + x = 1(t - 2), x(0-) = 1, dx/dt(0-) = 0
+v″ + 4v′ + 4v = 0; v(0⁺) = 2; v′(0⁺) = 4
+x' = -x + y; y' = -y; x(0) = 1; y(0) = 0
+e^(-t) ∗ sin(t)
+```
+
+### 10.2. Rodzaj zadania
+
+Program sam rozpoznaje, czego dotyczy zadanie (`TaskClassifier`):
+
+| Zapis | Rodzaj |
+|---|---|
+| `F(s) = …`, `Y(s) = …` albo wyrażenie z `s` | oryginał f(t) (transformata odwrotna) |
+| `f(t) = …` albo wyrażenie z `t` | transformata F(s) |
+| równanie z pochodną | równanie różniczkowe |
+| kilka równań w osobnych liniach lub po średniku | układ równań |
+| `f ∗ g`, słowo „splot” | splot |
+
+Nagłówek zestawu wybiera spośród rodzajów, na które pozwala tekst: „Znaleźć oryginał”, „Wyznaczyć transformatę”, „Rozwiązać równania”, „Rozwiązać układ równań”, „Obliczyć splot”, „Wartość początkowa i końcowa”. Gdy nadal pasuje kilka rodzajów (sama stała `5`: oryginał czy transformata; iloczyn `e^(-t)*sin(t)`: transformata iloczynu czy splot), okno pyta, o który chodzi.
+
+### 10.3. Zestaw zadań i plik `.zad`
+
+Zadanie zaczyna się od numeru (`1.`, `2)`, `Zad. 3`, `Zadanie 4.`) i trwa do pustej linii, następnego numeru albo nagłówka; kolejne linie bez numeru (np. równania układu) należą do zadania. Nagłówek (linia z dwukropkiem na końcu albo ze słowami rodzaju zadania) dotyczy zadań po nim aż do następnego nagłówka. Uwagi w nawiasach („(metodą residuów)”) i wielokropki z numerem równania („… (1)”) są pomijane.
+
+Plik `.zad` (UTF-8) zaczyna się linią `# BlokLab zadania 1` (numer wersji formatu), dalej opcjonalnie `tytuł: …` i ustawienia (`postać: sin-cos`), potem zadania; pod zadaniem mogą stać linie `oczekiwane: …` (jak w `.blok`, także bez dwukropka). Linie od `#` to komentarze. Tekst bez pierwszej linii jest czytany jako wersja 0 (zestaw wklejony z kartki) i zapisywany już w bieżącej wersji; plik z nowszej wersji programu daje komunikat z prośbą o aktualizację. Wzór: `examples/laplace/zestaw-1.zad`.
+
+```zad
+# BlokLab zadania 1
+tytuł: Zestaw 1
+postać: sin-cos
+Znaleźć oryginał:
+1. F(s) = 2/(s^2(3s+1))
+oczekiwane: f(t) = 2t - 6 + 6e^(-t/3)
+Rozwiązać równania różniczkowe:
+2. v'' + 4v' + 4v = 0, v(0+) = 2, v'(0+) = 4
+oczekiwane: v(t) = 2e^(-2t)(1 + 4t)
+```
+
+### 10.4. Komunikaty błędów
+
+Każdy błąd mówi, co jest nie tak, zaznacza miejsce w tekście i proponuje poprawkę (`TaskDiagnostics`, `TaskProblem`). Każda linia bloku `zadanie-błąd` daje komunikat (test jak w §10.1).
+
+| Zapis | Komunikat i propozycja |
+|---|---|
+| `x' + x = sinh(2t` | Nawias otwarty tutaj nie jest zamknięty. Dopisz „)” na końcu wyrażenia. Czy chodziło o x' + x = sinh(2t)? |
+| `x' + x = e-t` | Po „e” brakuje znaku potęgi „^”. Czy chodziło o e^(−t)? |
+| `x' + x = tg(t)` | Nie znam funkcji „tg”. Można użyć: e^(at), sin, cos, sinh, cosh, sqrt, tⁿ, 1(t) i δ(t) … |
+| `x'' + y' = 0` | W jednym równaniu może być jedna niewiadoma, a są dwie: x i y. Jeśli to układ, wpisz każde równanie w osobnej linii … |
+| `x*x' + x = 0`, `x^2 + x' = 0`, `x' + sin(x) = 0`, `x' + 1/x = 0` | Metoda Laplace’a działa dla równań liniowych o stałych współczynnikach: tu niewiadoma jest mnożona przez niewiadomą (w potędze, argumentem funkcji, w dzielniku). |
+| `t*x' + x = 0` | Metoda Laplace’a działa dla równań liniowych o stałych współczynnikach: tu współczynnik przy niewiadomej zależy od czasu t. Współczynniki muszą być stałe … |
+| `x''+4x'+4=0` (ostrzeżenie) | W równaniu nie ma samego x, a przy liczbie 4 nie ma niewiadomej. Czy chodziło o 4x? Jeśli 4 to wymuszenie, zapisz je po prawej stronie znaku „=”. |
+
+```zadanie-błąd
+x' + x = sinh(2t
+x' + x = e-t
+x' + x = tg(t)
+x'' + y' = 0
+x*x' + x = 0
+x^2 + x' = 0
+x' + sin(x) = 0
+x' + 1/x = 0
+t*x' + x = 0
+x''+4x'+4=0
+```

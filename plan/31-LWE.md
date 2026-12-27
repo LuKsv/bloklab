@@ -59,6 +59,6 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: losowe napisy z alfabetu zadań i losowe mutacje poprawnych zadań: parser nigdy nie rzuca wyjątku, zawsze zwraca model albo polski komunikat z zakresem w granicach tekstu; czas < 10 ms na zadanie.
   Gotowe, gdy: 10 000 przypadków ze stałym ziarnem zielone.
 
-- [ ] **LWE-015** Dokumentacja zapisu — M14 — po: LWE-013
+- [x] **LWE-015** Dokumentacja zapisu — M14 — po: LWE-013
   Zrób: docs/DSL.md „Zapis zadań z Laplace’a”: tabela zapisów, przykłady z zestawu, komunikaty błędów; docs/GLOSSARY.md: oryginał, transformata, warunek początkowy, residuum, ułamki proste (PL ↔ EN ↔ kod).
   Gotowe, gdy: przykłady z dokumentu przechodzą przez parser (test czyta bloki kodu z docs/DSL.md).
