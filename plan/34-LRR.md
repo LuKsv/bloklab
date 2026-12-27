@@ -27,7 +27,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: złożenie wierszy w równanie, uporządkowanie (wyrazy z X(s) na lewo, reszta na prawo), wyłączenie X(s) przed nawias (V(s)(s² + 4s + 4) = 2s + 12), dzielenie; każdy krok z łańcuchem równości.
   Gotowe, gdy: testy zadań 3–6 (postać X(s) jak w rozwiązaniach użytkownika).
 
-- [ ] **LRR-005** X(s) jako suma prostych części — M14 — po: LRR-004, LTR-014
+- [x] **LRR-005** X(s) jako suma prostych części — M14 — po: LRR-004, LTR-014
   Zrób: strategia z docs/STYL.md §2 pkt 5: rozdzielenie na część od warunków początkowych i od wymuszenia, gdy tak wyszło z przekształceń (zadanie 4: trzy składniki odwracane osobno); przepisanie licznika pod mianownik ((2s+12) = 2(s+2) + 8); dopełnienie do kwadratu z mnożnikiem ω/ω (⅔ · 3/((s+2)² + 3²)); sprowadzenie do jednego ułamka tylko wtedy, gdy upraszcza dalsze kroki.
   Gotowe, gdy: testy zadań 3–6 i 10 innych (części takie jak w rozwiązaniach użytkownika, suma równa X(s)).
 

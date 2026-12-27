@@ -102,8 +102,10 @@ public static class OdeSolver
         // A frequency written by a new symbol (ω = √(k/m)) is reduced by its square in everything below.
         using IDisposable scope = Surds.Define(roots);
 
-        // Ułamki proste.
-        List<ParamFraction> fractions = ParamPartialFractions.Of(numerator, constant, factors);
+        // The terms that came from the transformations, each with fewer poles than X(s) (task 4), or none.
+        List<Piece>? pieces = roots.Count == 0 ? context.Pieces(factors) : null;
+        // Ułamki proste: z części osobno albo z całego X(s).
+        List<ParamFraction> fractions = pieces is null ? ParamPartialFractions.Of(numerator, constant, factors) : [.. pieces.SelectMany(p => p.Fractions)];
         // Ułamki z oryginałami.
         var parts = new List<(ParamFraction Fraction, IReadOnlyList<ParamTimeTerm> Original)>();
         // Dla każdego ułamka…
@@ -148,8 +150,10 @@ public static class OdeSolver
         // Są ułamki…
         if (fractions.Count > 0)
         {
-            // …rozkład…
-            steps.Add(context.FractionsStep(steps.Count + 1, numerator, constant, factors, fractions));
+            // …rozkład (części osobno albo całość)…
+            steps.Add(pieces is null
+                ? context.FractionsStep(steps.Count + 1, numerator, constant, factors, fractions)
+                : context.PiecesStep(steps.Count + 1, pieces));
             // …transformata odwrotna.
             steps.Add(context.InverseStep(steps.Count + 1, parts));
         }
@@ -361,12 +365,114 @@ public static class OdeSolver
         return (b, Surds.Reduce((c + (b * fraction.Factor.Pole)) / fraction.Factor.Omega));
     }
 
+    // Jedna część X(s) z przekształceń: licznik, stała, czynniki i jej ułamki proste.
+    private sealed record Piece(ParamPolynomial Numerator, RationalFunction Constant, List<(ParamFactor Factor, int Power)> Factors, List<ParamFraction> Fractions);
+
     // Kontekst budowy kroków.
     private sealed class Context(LinearOde ode, LinearOde typed, IReadOnlyList<RationalFunction> conditions, IReadOnlyList<int> notGiven)
     {
 
-        // X(s).
-        private MathNode X => new MathNode.Evaluated(ode.TransformSymbol, SDisplay.S);
+        // Część X(s) opisywana w tej chwili (X₁(s), X₂(s), …), albo null dla całego X(s).
+        private MathNode? _subject;
+
+        // X(s), albo opisywana część.
+        private MathNode X => _subject ?? new MathNode.Evaluated(ode.TransformSymbol, SDisplay.S);
+
+        // Część numer n: X₁(s).
+        private MathNode PieceSymbol(int n) =>
+            new MathNode.Evaluated(new MathNode.Symbol(ode.TransformName, n.ToString(CultureInfo.InvariantCulture)), SDisplay.S);
+
+        // The right side split as typed (4/s, −1/(s + 1), the initial values), each over the bracket; null when that does not help.
+        public List<Piece>? Pieces(IReadOnlyList<(ParamFactor Factor, int Power)> factors)
+        {
+            // Only numbers, a plain symbol, and X(s) with three or more poles: then each piece has fewer.
+            if (!ode.Parameters.IsEmpty || conditions.SelectMany(ParamValue.Names).Any() || ode.TransformSymbol is not MathNode.Symbol { Subscript: null } || factors.Count < 3)
+            {
+                // …nie dzielimy.
+                return null;
+            }
+
+            // Prawa strona po kawałku: wymuszenia…
+            List<RationalFunction> right = [.. ode.Forcing.Select(t => t.ToLaplace())];
+            // …i warunki początkowe.
+            ParamPolynomial initial = ParamPolynomial.Zero;
+            // Dla każdego rzędu…
+            for (int k = 1; k <= ode.Order; k++)
+            {
+                // …dodajemy.
+                initial += InitialPart(k) * ode.Coefficients[k];
+            }
+
+            // Niezerowe warunki…
+            if (!initial.IsZero)
+            {
+                // …osobny kawałek.
+                right.Add(initial.ToRational());
+            }
+
+            // Jeden kawałek…
+            if (right.Count < 2)
+            {
+                // …nic do dzielenia.
+                return null;
+            }
+
+            // Części.
+            var pieces = new List<Piece>();
+            // Dla każdego kawałka…
+            foreach (RationalFunction piece in right.Select(r => r / Characteristic().ToRational()))
+            {
+                // …mianownik na czynniki, najwyżej dwa…
+                if (!ParamFactorization.TryFactor(ParamPolynomial.FromPolynomial(piece.Denominator), [], out RationalFunction? c, out List<(ParamFactor Factor, int Power)>? split, out _) || split.Count >= factors.Count)
+                {
+                    // …inaczej nie warto.
+                    return null;
+                }
+
+                // …ułamki proste części.
+                ParamPolynomial top = ParamPolynomial.FromPolynomial(piece.Numerator);
+                // Rzeczywiste bieguny przed parami.
+                List<(ParamFactor Factor, int Power)> ordered = [.. split.OrderBy(f => f.Factor.IsQuadratic)];
+                // Część.
+                pieces.Add(new Piece(top, c, ordered, ParamPartialFractions.Of(top, c, ordered)));
+            }
+
+            // Wynik.
+            return pieces;
+        }
+
+        // Krok rozkładu po częściach: X(s) = X₁(s) + X₂(s) + …, każda rozłożona osobno.
+        public SolutionStep PiecesStep(int number, IReadOnlyList<Piece> pieces)
+        {
+            // Wzory: suma części…
+            var formulas = new List<MathNode> { MathNode.EquationOf(X, MathNode.SumOf(pieces.Select((_, i) => MathNode.Plus(PieceSymbol(i + 1))))) };
+            // …każda część…
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                // …jej postać.
+                formulas.Add(MathNode.EquationOf(PieceSymbol(i + 1), SDisplay.Factored(pieces[i].Numerator, pieces[i].Constant, pieces[i].Factors)));
+            }
+
+            // Każda część osobno…
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                // …pod swoją nazwą…
+                _subject = PieceSymbol(i + 1);
+                // …jej rozkład.
+                formulas.AddRange(FractionsStep(number, pieces[i].Numerator, pieces[i].Constant, pieces[i].Factors, pieces[i].Fractions).Formulas);
+            }
+
+            // Z powrotem całe X(s).
+            _subject = null;
+            // Opis.
+            RichText body = new RichTextBuilder()
+                .AddText("Składniki, które wynikły z przekształceń, zostają osobno: każda część ma mniej biegunów niż całe ")
+                .AddMath(X)
+                .AddText(", więc rozkładamy je niezależnie (metodą residuów: mnożymy przez czynnik bieguna i podstawiamy biegun), a potem każdą odwracamy z tablicy.")
+                .Build();
+            // Krok.
+            return new SolutionStep(number, $"{ode.TransformName}(s) jako suma prostych części", "ulamki", body, formulas);
+        }
 
         // x(t).
         public MathNode UnknownOfTime() => new MathNode.Evaluated(ode.UnknownSymbol, Time);
