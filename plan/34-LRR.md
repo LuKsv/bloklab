@@ -79,7 +79,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: w „Uwagach” opis: bieguny → przebieg aperiodyczny / krytyczny / oscylacyjny tłumiony / nietłumiony / niestabilny, stała czasowa, ω i ζ dla 2. rzędu, składowa przejściowa i ustalona (wartość ustalona z twierdzenia o wartości końcowej, gdy stosowalne).
   Gotowe, gdy: testy opisu dla zadań 3–6 i 6 innych.
 
-- [ ] **LRR-018** Transmitancja z równania — M14 — po: LRR-004
+- [x] **LRR-018** Transmitancja z równania — M14 — po: LRR-004
   Zrób: przy zerowych warunkach G(s) = X(s)/U(s) z równania z ogólnym wymuszeniem u(t); przekazanie do innych działów zaplanujemy razem z nimi (tu tylko silnik i test).
   Gotowe, gdy: testy 6 równań (G(s) zgodna z ręcznym rachunkiem).
 
