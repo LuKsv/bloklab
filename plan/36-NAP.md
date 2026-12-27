@@ -304,9 +304,10 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: `EmptyState_LooksAsApproved` nie przechodzi, choć obraz wygląda identycznie (różnica tylko w wygładzaniu ClearType na tej maszynie). Rysuj migawki z ustalonym `TextRenderingHint` (AntiAlias bez ClearType) albo porównuj z tolerancją jasności; opisz w docs/TESTING.md.
   Gotowe, gdy: testy migawek przechodzą na tej maszynie przy włączonym i wyłączonym ClearType (zmiana ustawienia w teście).
 
-- [ ] **NAP-067** Logowanie: pusta przestrzeń w karcie — M14
+- [!] **NAP-067** Logowanie: pusta przestrzeń w karcie — M14
   Zrób: w karcie logowania pod „Pokaż hasło / Zapamiętaj login” jest pusty pas (~60 px) przed przyciskiem, a pod przyciskiem drugi. Wyrównaj odstępy według `Theme.Space`, miejsce na komunikat błędu tylko wtedy, gdy jest błąd.
   Gotowe, gdy: test (odstęp od ostatniego pola do przycisku = Space(4) bez błędu); migawka.
+  Blokada: zmienia migawki login-* (Approved), które użytkownik musi obejrzeć i zatwierdzić; zrobić razem z NAP-065.
 
 ## H. Testy i stabilność
 
