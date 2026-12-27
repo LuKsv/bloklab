@@ -47,7 +47,7 @@ Kod: `BlokLab.Engine.Laplace.Input` (bez interfejsu). Dokumenty: docs/DSL.md (no
   Zrób: `TaskPrinter`: model → `MathNode` (ułamki pochodnych d²v/dt² albo primy — według zapisu użytkownika) i → tekst kanoniczny; własność: `parse(print(m)) == m`.
   Gotowe, gdy: testy własności na 200 losowych modelach (stałe ziarno, przy błędzie ziarno i najmniejszy przypadek).
 
-- [ ] **LWE-012** Zestaw użytkownika jako wzorzec zapisu — M14 — po: LWE-009
+- [x] **LWE-012** Zestaw użytkownika jako wzorzec zapisu — M14 — po: LWE-009
   Zrób: plik `examples/laplace/zestaw-1.zad` z sześcioma zadaniami z PDF użytkownika w zapisie „jak na kartce”, oraz te same zadania w trzech innych zapisach (primy, Leibniz, `exp`); służy też jako przykłady dla AI (LDZ-025).
   Gotowe, gdy: test (wszystkie zapisy dają identyczne modele).
 
