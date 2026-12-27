@@ -15,7 +15,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: `OdeSolver` wstawia krok z LRR-023 po „Dane” tylko wtedy, gdy potrzebny, i dalej liczy na równaniu uporządkowanym (bez drugiego „mnożymy obie strony” w dziedzinie s); sprawdzenie nadal podstawia wynik do równania wpisanego; testy liczby kroków dostosowane (8 albo 9).
   Gotowe, gdy: testy zadań 3–6 (kroki, numeracja, sprawdzenie) zielone.
 
-- [ ] **LRR-002** Normalizacja równania z zachowaniem toku — M14 — po: LRR-001, LRR-023, LRR-024
+- [x] **LRR-002** Normalizacja równania z zachowaniem toku — M14 — po: LRR-001, LRR-023, LRR-024
   Zrób: kroki tylko wtedy, gdy potrzebne: mnożenie obu stron (½(z′ + z) = e^(−t) → z′ + z = 2e^(−t), komentarz „mnożę obie strony przez 2”), przeniesienie wymuszenia na prawą stronę (zadanie 4); równania nieliniowe i o współczynnikach zmiennych — polski komunikat z powodem.
   Gotowe, gdy: testy zadań 3–4 (kroki i komentarze) i 6 przypadków odrzuconych.
 

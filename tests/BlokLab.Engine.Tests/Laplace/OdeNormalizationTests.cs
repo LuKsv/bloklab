@@ -94,6 +94,19 @@ public sealed class OdeNormalizationTests
     }
 
     [Theory]
+    [InlineData("1/2(dz/dt + z) = e^(-t), z(0+) = 2", "Mnożę obie strony przez 2")]
+    [InlineData("3x' + e^(-t) + x = 4, x(0+) = 1", "Wyrazy bez niewiadomej przenoszę na prawą stronę")]
+    public void TheWrittenSolution_KeepsTheCommentOfTheOrdering(string text, string comment)
+    {
+        Assert.True(OdeParser.TryParse(text, out OdeTask? task, out _));
+        Assert.True(OdeSolver.TrySolve(task.Equation, task.ConditionsOrZero(), out OdeSolution? solution, out _));
+
+        string written = SolutionTextWriter.Write(solution.Solution);
+        Assert.Contains("2. Porządkujemy równanie", written, StringComparison.Ordinal);
+        Assert.Contains(comment, written, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("v'' + 4v' + 4v = 0, v(0+) = 2, v'(0+) = 4")]
     [InlineData("y'' + 4y' + 13y = 0, y(0+) = 1, y'(0+) = 0")]
     public void Tasks5And6_HaveNoOrderingStep(string text)
