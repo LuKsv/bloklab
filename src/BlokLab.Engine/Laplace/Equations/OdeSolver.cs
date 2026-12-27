@@ -565,8 +565,8 @@ public static class OdeSolver
 
             // Widziane sygnały.
             var seen = new HashSet<ParamTimeTerm>();
-            // Dla każdego znanego sygnału…
-            foreach (OdeTerm term in ode.Left.Concat(ode.Right).Where(t => !t.IsUnknown))
+            // Dla każdego znanego sygnału, tak jak go wpisano…
+            foreach (OdeTerm term in typed.Left.Concat(typed.Right).Where(t => !t.IsUnknown))
             {
                 // …bez współczynnika…
                 ParamTimeTerm known = Magnitude(term.KnownWithCoefficient!);
@@ -577,10 +577,12 @@ public static class OdeSolver
                     MathNode transform = known.Shape != TimeShape.Plain && known.Power > 0
                         ? new MathNode.Fraction(SDisplay.Polynomial(known.TransformNumerator()), new MathNode.Power(new MathNode.Group(SquareDenominator(known.Rate, known.Frequency)), new MathNode.Number(known.Power + 1)))
                         : DisplayBuilder.FromRational(known.ToLaplace());
-                    // …wzór z tablicy…
-                    formulas.Add(MathNode.EquationOf(L(TimeDisplay.Magnitude(known)), transform));
-                    // …numer pozycji tablicy.
-                    tables.Add(TableNumber(known.Shape, known.Power, known.Rate.IsZero));
+                    // …numer pozycji tablicy…
+                    int table = TableNumber(known.Shape, known.Power, known.Rate.IsZero);
+                    // …wzór z tablicy z jej pozycją…
+                    formulas.Add(MathNode.RowOf(MathNode.EquationOf(L(TimeDisplay.Magnitude(known)), transform), new MathNode.Text($"  (T{table.ToString(CultureInfo.InvariantCulture)})")));
+                    // …zapamiętany.
+                    tables.Add(table);
                 }
             }
 
@@ -644,8 +646,8 @@ public static class OdeSolver
 
             // Wzór z podstawionymi wartościami.
             var substituted = new List<MathNode.SumTerm> { MathNode.Plus(lead) };
-            // Wartości warunków.
-            substituted.AddRange(SDisplay.PolynomialTerms(InitialPart(order), negate: true));
+            // Wartości warunków, wyróżnione (to one są podstawione).
+            substituted.AddRange(SDisplay.PolynomialTerms(InitialPart(order), negate: true).Select(t => t with { Node = new MathNode.Highlight(t.Node, HighlightKind.New) }));
             // Postać.
             MathNode substitutedNode = substituted.Count == 1 ? lead : MathNode.SumOf(substituted);
             // Równanie.

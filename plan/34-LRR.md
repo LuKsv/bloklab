@@ -19,7 +19,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: kroki tylko wtedy, gdy potrzebne: mnożenie obu stron (½(z′ + z) = e^(−t) → z′ + z = 2e^(−t), komentarz „mnożę obie strony przez 2”), przeniesienie wymuszenia na prawą stronę (zadanie 4); równania nieliniowe i o współczynnikach zmiennych — polski komunikat z powodem.
   Gotowe, gdy: testy zadań 3–4 (kroki i komentarze) i 6 przypadków odrzuconych.
 
-- [ ] **LRR-003** „Rozpiszemy każdy element po kolei” — M14 — po: LRR-002, LTR-006, LTR-025
+- [x] **LRR-003** „Rozpiszemy każdy element po kolei” — M14 — po: LRR-002, LTR-006, LTR-025
   Zrób: osobny wiersz dla każdego składnika: ℒ[x⁽ⁿ⁾] = sⁿX(s) − sⁿ⁻¹x(0⁺) − … − x⁽ⁿ⁻¹⁾(0⁺) (wzór ogólny, podstawienie warunków z wyróżnieniem, wynik: s²V(s) − 2s − 4), ℒ[x] = X(s), transformata wymuszenia z pozycją tablicy (ℒ[e^(−t)] = 1/(s+1), ℒ[4] = 4/s).
   Gotowe, gdy: testy (zadania 3–6: wiersze identyczne z docs/STYL.md §2).
 
