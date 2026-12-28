@@ -452,6 +452,20 @@ public static class Ui
 
     // Menu (Windows: the letter after & is the Alt shortcut)
     public const string MenuView = "&Widok";
+    // Widok rozwiązania jak w zeszycie (LDZ-037).
+    public const string LaplaceMenuNotebook = "&Zeszyt";
+    // Widok rozwiązania jako karty kroków.
+    public const string LaplaceMenuCards = "&Karty kroków";
+    // Zeszyt: nagłówek zadania z numerem.
+    public const string LaplaceNotebookTaskFormat = "Zadanie {0}";
+    // Zeszyt: nagłówek zadania bez numeru.
+    public const string LaplaceNotebookTask = "Zadanie";
+    // Zeszyt: nagłówek uwag.
+    public const string LaplaceNotebookNotes = "Uwagi";
+    // Zeszyt: nagłówek sprawdzenia.
+    public const string LaplaceNotebookCheck = "Sprawdzenie";
+    // Zeszyt: tytuł kroku z danymi zadania.
+    public const string LaplaceNotebookData = "Dane";
 
     // Formulas (on the website: MathView)
     public const string CopyAsText = "Kopiuj jako tekst";
