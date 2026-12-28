@@ -51,6 +51,36 @@ public class WindowSnapshotTests
 
     [Theory]
     [MemberData(nameof(Themes))]
+    public void LaplaceTask6_LooksAsApproved(bool dark)
+    {
+        // Task 6 of the set (LDZ-028): damped oscillations, solved in the window of the section.
+        ThemePalette palette = dark ? Theme.Dark : Theme.Light;
+        using var form = new BlokLab.WinForms.Laplace.LaplaceForm(palette);
+        using (SnapshotAssert.Render(form, new Size(1100, 700)))
+        {
+        }
+
+        form.EquationText = "y'' + 4y' + 13y = 0";
+        form.ConditionBoxes[0].Text = "1";
+        form.ConditionBoxes[1].Text = "0";
+        Assert.True(form.Solve(), form.Problem);
+        Application.DoEvents();
+        form.PerformLayout();
+        using var picture = new Bitmap(1100, 700);
+        form.DrawToBitmap(picture, new Rectangle(0, 0, 1100, 700));
+        SnapshotAssert.Matches($"laplace-task6-{Suffix(dark)}", picture);
+    }
+
+    [Fact]
+    public void TransformTable_LooksAsApproved()
+    {
+        using var form = new BlokLab.WinForms.Laplace.TransformTableForm(Theme.Light);
+        using Bitmap picture = SnapshotAssert.Render(form, new Size(900, 640));
+        SnapshotAssert.Matches("laplace-table-light", picture);
+    }
+
+    [Theory]
+    [MemberData(nameof(Themes))]
     public void FontSmoothing_DoesNotChangeTheVerdict(bool dark)
     {
         // The windows draw their texts with GDI (TextRenderer), which smooths them as the font quality says: the same text with

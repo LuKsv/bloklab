@@ -112,9 +112,10 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: ciemny motyw, wysoki kontrast, 100–200% DPI bez ucinania, praca samą klawiaturą (Tab po polach, kroki czytane przez czytnik ekranu jako tekst ze wzorem w zapisie mówionym, np. „x od t równa się dwa e do minus dwa t”).
   Gotowe, gdy: testy (motywy, nazwy dostępności, zapis mówiony wzoru dla 5 przykładów).
 
-- [ ] **LDZ-028** Migawki okna działu — M14 — po: LDZ-027
+- [!] **LDZ-028** Migawki okna działu — M14 — po: LDZ-027
   Zrób: migawki (`WindowSnapshotTests`) okna z rozwiązanym zadaniem 6 w jasnym i ciemnym motywie oraz okna tablicy transformat.
   Gotowe, gdy: wzorce zatwierdzone przez użytkownika, testy zielone.
+  Blokada: migawki gotowe (tests/BlokLab.WinForms.Tests/Approved/laplace-task6-light.png, laplace-task6-dark.png, laplace-table-light.png), czekają na zatwierdzenie przez użytkownika; po „OK” zmień na [x].
 
 - [ ] **LDZ-029** Wydajność działu — M14 — po: LDZ-015
   Zrób: zadanie do 10. stopnia rozwiązane i narysowane < 1 s; zestaw 20 zadań < 5 s (rozwiązywanie w tle, okno nie zamarza, przycisk „Anuluj”); długie listy kroków rysowane tylko w widocznej części.
