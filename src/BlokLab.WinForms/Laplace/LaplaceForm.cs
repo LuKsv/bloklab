@@ -249,7 +249,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Położenie (przy maksymalizacji: zwykłe).
         Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
         // Rekord ustawień.
-        return new Settings.LaplaceWindowSettings(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized, LeftShare, Detail);
+        return new Settings.LaplaceWindowSettings(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized, LeftShare, Detail, Notebook);
     }
 
     /// <summary>Puts the window as <paramref name="saved"/> says; a position off every screen is ignored.</summary>
@@ -279,6 +279,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
 
         // Szczegółowość kroków.
         Detail = saved.Detail;
+        // Widok „Zeszyt” albo karty kroków.
+        Notebook = saved.Notebook;
         // Zapisany udział…
         if (saved.LeftShare > 0)
         {
@@ -543,7 +545,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Treść.
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // The result is framed in its step and pinned above the steps, not repeated after them.
-        SolutionContent.Add(content, solution.Solution, WindowsClipboard.SetText, null, resultAtTheEnd: false);
+        AddSolution(content, solution.Solution, equation: true);
         // Wynik na pasku.
         ShowResultBar(solution.Solution.Result);
         // Kroki.
@@ -616,7 +618,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Treść.
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // Karty kroków z wynikiem nad nimi.
-        SolutionContent.AddCards(content, solution, WindowsClipboard.SetText, label => ShowTable(label), section => ShowTheory(section));
+        AddSolution(content, solution, equation: false);
         // Odznaka sprawdzeń.
         ShowVerified(solution.VerifiedBy);
         // Wynik na pasku.
@@ -652,7 +654,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Treść.
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // Karty kroków (pomocnicze zwinięte) z wynikiem przypiętym nad nimi.
-        SolutionContent.AddCards(content, solution, WindowsClipboard.SetText, label => ShowTable(label), section => ShowTheory(section));
+        AddSolution(content, solution, equation: false);
         // Odznaka sprawdzeń pod wynikiem.
         ShowVerified(solution.VerifiedBy);
         // Wynik na pasku.
@@ -1472,6 +1474,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     {
         // Zmiany poprzedniego zadania do zestawu.
         StoreOpenTask();
+        // Otwierane zadanie (jego numer trafia do nagłówka zeszytu).
+        _openSetIndex = index;
         // Tekst zadania i rozwiązanie wpisuje program.
         Loading(() =>
         {
@@ -1569,7 +1573,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Treść.
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // Karty kroków.
-        SolutionContent.AddCards(content, classical, WindowsClipboard.SetText, label => ShowTable(label), section => ShowTheory(section));
+        AddSolution(content, classical, equation: false);
         // Odznaka sprawdzeń.
         ShowVerified(classical.VerifiedBy);
         // Wynik na pasku.

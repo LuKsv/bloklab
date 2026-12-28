@@ -7,4 +7,4 @@ namespace BlokLab.WinForms.Settings;
 /// of the steps (LDZ-020; „Jak na zajęciach” when a file from before has none).
 /// </summary>
 // Rekord ustawień okna Laplace’a: położenie, rozmiar, udział lewej części, szczegółowość kroków.
-public sealed record LaplaceWindowSettings(int Left, int Top, int Width, int Height, bool Maximized, int LeftShare, Engine.Solutions.DetailLevel Detail = Engine.Solutions.DetailLevel.Normal);
+public sealed record LaplaceWindowSettings(int Left, int Top, int Width, int Height, bool Maximized, int LeftShare, Engine.Solutions.DetailLevel Detail = Engine.Solutions.DetailLevel.Normal, bool Notebook = false);

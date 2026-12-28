@@ -96,6 +96,10 @@ namespace BlokLab.WinForms.Laplace
             // Menu „Widok” z podmenu „Postać wyniku” (LDZ-021).
             viewMenu = new System.Windows.Forms.ToolStripMenuItem();
             resultFormMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Kreska i widok „Zeszyt” / „Karty kroków” (LDZ-037).
+            notebookSeparator = new System.Windows.Forms.ToolStripSeparator();
+            notebookMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            cardsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Postać dla biegunów zespolonych (jedyna, D28) i kreska.
             complexFormMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             resultFormSeparator = new System.Windows.Forms.ToolStripSeparator();
@@ -360,10 +364,24 @@ namespace BlokLab.WinForms.Laplace
             //
             // viewMenu: pozycja menu „Widok”
             //
-            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { resultFormMenuItem });
+            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { resultFormMenuItem, notebookSeparator, notebookMenuItem, cardsMenuItem });
             // Nazwa i napis.
             viewMenu.Name = "viewMenu";
             viewMenu.Text = Ui.MenuView;
+            //
+            // notebookSeparator, notebookMenuItem, cardsMenuItem: widok rozwiązania
+            //
+            notebookSeparator.Name = "notebookSeparator";
+            notebookMenuItem.Name = "notebookMenuItem";
+            notebookMenuItem.Text = Ui.LaplaceMenuNotebook;
+            // Kliknięcie wybiera widok.
+            notebookMenuItem.Click += notebookMenuItem_Click;
+            cardsMenuItem.Name = "cardsMenuItem";
+            // Domyślnie karty kroków.
+            cardsMenuItem.Checked = true;
+            cardsMenuItem.Text = Ui.LaplaceMenuCards;
+            // Kliknięcie wybiera widok.
+            cardsMenuItem.Click += notebookMenuItem_Click;
             //
             // resultFormMenuItem: podmenu „Postać wyniku”
             //
@@ -1429,6 +1447,10 @@ namespace BlokLab.WinForms.Laplace
         // Pola menu „Widok” i podmenu „Postać wyniku”.
         private System.Windows.Forms.ToolStripMenuItem viewMenu;
         private System.Windows.Forms.ToolStripMenuItem resultFormMenuItem;
+        // Widok rozwiązania: kreska, zeszyt, karty.
+        private System.Windows.Forms.ToolStripSeparator notebookSeparator;
+        private System.Windows.Forms.ToolStripMenuItem notebookMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem cardsMenuItem;
         // Postać dla biegunów zespolonych i kreska.
         private System.Windows.Forms.ToolStripMenuItem complexFormMenuItem;
         private System.Windows.Forms.ToolStripSeparator resultFormSeparator;
