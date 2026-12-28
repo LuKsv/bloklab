@@ -223,6 +223,16 @@ public static class OdeSystemSolver
     // ℒ{…}.
     private static MathNode L(MathNode argument) => new MathNode.Function(LaplaceSign, argument, FunctionBrackets.Curly);
 
+    /// <summary>The equations of <paramref name="system"/> as they were read, one formula each (the preview of the window).</summary>
+    // Równania układu jako wzory.
+    public static IReadOnlyList<MathNode> EquationsOf(OdeSystem system)
+    {
+        // Układ nie może być null.
+        ArgumentNullException.ThrowIfNull(system);
+        // Wzór każdego równania.
+        return [.. system.Equations.Select(equation => EquationNode(system.Unknowns, equation))];
+    }
+
     // Równanie układu tak, jak je wczytano: Σ aₖ x⁽ᵏ⁾ = f(t).
     private static MathNode EquationNode(ImmutableArray<string> unknowns, OdeSystemEquation equation)
     {
