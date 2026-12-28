@@ -20,7 +20,7 @@ public class LaplaceMenuTests
         Assert.Equal([Ui.MenuFile, Ui.MenuEdit, Ui.LaplaceMenuExamples, Ui.LaplaceMenuTask, Ui.MenuHelpWindows], form.MainMenuStrip!.Items.Cast<ToolStripItem>().Select(item => item.Text));
         Assert.Equal([Ui.LaplaceMenuCopyResult, "—", Ui.MenuSettings, Ui.MenuChangeSection, Ui.MenuExit], Shown(Menu(form, Ui.MenuFile)));
         Assert.Equal([Ui.ShortcutUndo, Ui.ShortcutRedo, "—", Ui.EquationMenuCut, Ui.ShortcutCopy, Ui.ShortcutPaste, Ui.EquationMenuSelectAll], Shown(Menu(form, Ui.MenuEdit)));
-        Assert.Equal([Ui.LaplaceSolve, Ui.SolutionPlotTitle, Ui.LaplaceMenuClear], Shown(Menu(form, Ui.LaplaceMenuTask)));
+        Assert.Equal([Ui.LaplaceSolve, Ui.LaplaceSolveClassical, Ui.SolutionPlotTitle, Ui.LaplaceMenuClear], Shown(Menu(form, Ui.LaplaceMenuTask)));
         Assert.Equal([Ui.LaplaceMenuShortcuts, Ui.LaplaceMenuTable, Ui.TheoryTitle, Ui.MenuReportProblem, "—", Ui.LaplaceMenuAbout, Ui.MenuAbout], Shown(Menu(form, Ui.MenuHelpWindows)));
     }
 

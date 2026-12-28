@@ -165,6 +165,13 @@ public static class Ui
     // Pozycja menu Pomoc.
     public const string LaplaceMenuTable = "Tablica transformat";
 
+    // Pozycja menu Zadanie: tok metody klasycznej (LRR-011).
+    public const string LaplaceSolveClassical = "Rozwiąż metodą klasyczną";
+    // Pasek stanu po rozwiązaniu metodą klasyczną.
+    public const string LaplaceStatusClassical = "Rozwiązane metodą klasyczną i porównane z metodą operatorową.";
+    // Gdy metoda klasyczna nie obejmuje zadania ({0} to powód).
+    public const string LaplaceClassicalNotAvailableFormat = "Metoda klasyczna nie obejmuje tego zadania: {0} Rozwiązanie metodą operatorową zostaje.";
+
     // Okno „Wykres rozwiązania” (LDZ-011): tytuł i pozycja menu Zadanie.
     public const string SolutionPlotTitle = "Wykres rozwiązania";
     // Oś czasu.

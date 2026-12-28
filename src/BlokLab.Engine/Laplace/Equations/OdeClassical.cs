@@ -33,12 +33,43 @@ public static class OdeClassical
     // Rozwiązanie metodą klasyczną.
     public static bool TrySolve(LinearOde ode, IReadOnlyList<RationalFunction> conditions, int number, out ImmutableArray<ParamTimeTerm> result, [NotNullWhen(true)] out SolutionStep? step, [NotNullWhen(false)] out string? error)
     {
+        // Rachunek…
+        if (!TryWork(ode, conditions, out Work? work, out error))
+        {
+            // …nie wyszedł.
+            (result, step) = ([], null);
+            // Porażka.
+            return false;
+        }
+
+        // Wynik.
+        result = work.Result;
+        // Krok z rachunkiem.
+        step = Step(number, ode, work.Characteristic, work.Factors, work.Homogeneous, work.Trial, work.Particular, work.Constants, work.Result);
+        // Sukces.
+        return true;
+    }
+
+    // Rachunek metody klasycznej: wielomian, czynniki, bazy, współczynniki, stałe, wynik.
+    private sealed record Work(
+        ParamPolynomial Characteristic,
+        List<(ParamFactor Factor, int Power)> Factors,
+        List<ParamTimeTerm> Homogeneous,
+        List<ParamTimeTerm> Trial,
+        RationalFunction[] Coefficients,
+        ImmutableArray<ParamTimeTerm> Particular,
+        RationalFunction[] Constants,
+        ImmutableArray<ParamTimeTerm> Result);
+
+    // Liczy wszystko, co potrzebne do kroku i do toku.
+    private static bool TryWork(LinearOde ode, IReadOnlyList<RationalFunction> conditions, [NotNullWhen(true)] out Work? work, [NotNullWhen(false)] out string? error)
+    {
         // Równanie nie może być null.
         ArgumentNullException.ThrowIfNull(ode);
         // Warunki nie mogą być null.
         ArgumentNullException.ThrowIfNull(conditions);
         // Na razie nic.
-        (result, step) = ([], null);
+        work = null;
         // Sygnały opóźnione: tylko metoda operatorowa.
         if (!ode.Shifted.IsEmpty || conditions.Count != ode.Order)
         {
@@ -100,14 +131,137 @@ public static class OdeClassical
         }
 
         // Wynik: x = xₕ + xₚ.
-        result = TimeCalculus.Combine(homogeneous.Select((term, j) => term.WithCoefficient(constants[j])).Concat(xp));
-        // Krok z rachunkiem.
-        step = Step(number, ode, characteristic, factors, homogeneous, trial, xp, constants, result);
+        ImmutableArray<ParamTimeTerm> result = TimeCalculus.Combine(homogeneous.Select((term, j) => term.WithCoefficient(constants[j])).Concat(xp));
+        // Rachunek.
+        work = new Work(characteristic, factors, homogeneous, trial, particular, xp, constants, result);
         // Bez błędu.
         error = null;
         // Sukces.
         return true;
     }
+
+    /// <summary>
+    /// The whole solution by the classical method, step by step as in the classes (LRR-011): data, characteristic equation,
+    /// homogeneous solution, particular solution, constants from the initial conditions, result. For comparing the methods.
+    /// </summary>
+    // Tok metody klasycznej.
+    public static bool TryExplain(LinearOde ode, IReadOnlyList<RationalFunction> conditions, [NotNullWhen(true)] out Solution? solution, [NotNullWhen(false)] out string? error)
+    {
+        // Na razie nic.
+        solution = null;
+        // Rachunek…
+        if (!TryWork(ode, conditions, out Work? work, out error))
+        {
+            // …nie wyszedł.
+            return false;
+        }
+
+        // x(t).
+        MathNode x = new MathNode.Evaluated(ode.UnknownSymbol, Time);
+        // Kroki.
+        var steps = new List<SolutionStep>
+        {
+            // Dane: równanie i warunki.
+            new(1, "Dane", "klasyczna.dane", Text("Równanie i warunki początkowe przepisane z zadania."), [ode.ToMathNode(), Conditions(ode, conditions)], kind: StepKind.Data),
+            // Równanie charakterystyczne.
+            new(2, "Równanie charakterystyczne", "klasyczna.charakterystyczne",
+                Text("Przewidujemy rozwiązanie e^(λt): każda pochodna daje czynnik λ, więc równanie jednorodne zamienia się w wielomian. Jego pierwiastki z krotnościami:"),
+                [new MathNode.Text("aₙλⁿ + … + a₁λ + a₀ = 0"), MathNode.EquationOf(Polynomial(work.Characteristic), new MathNode.Number(BigRational.Zero)), Roots(work.Factors)]),
+            // Rozwiązanie jednorodne.
+            new(3, "Rozwiązanie ogólne równania jednorodnego", "klasyczna.jednorodne",
+                Text("Pierwiastek λ krotności k daje C·e^(λt), C·t·e^(λt), …, C·tᵏ⁻¹·e^(λt); para σ ± jω daje e^(σt)(C·cos ωt + D·sin ωt)."),
+                [new MathNode.Text("λ k-krotny: C₁e^(λt) + C₂te^(λt) + … + Cₖtᵏ⁻¹e^(λt)"), MathNode.EquationOf(Subscripted(ode, "h"), Combination(work.Homogeneous))]),
+        };
+        // Jest wymuszenie…
+        if (work.Trial.Count > 0)
+        {
+            // …współczynniki A…
+            MathNode coefficients = MathNode.RowOf([.. work.Coefficients.Select((value, i) => (MathNode)MathNode.RowOf(new MathNode.Text(i > 0 ? ",  " : ""), MathNode.EquationOf(new MathNode.Symbol("A", (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)), ParamValue.Signed(value))))]);
+            // …krok całki szczególnej.
+            steps.Add(new(steps.Count + 1, "Całka szczególna metodą przewidywań", "klasyczna.szczegolna",
+                Text("Przewidujemy całkę tej samej postaci co wymuszenie (gdy wymuszenie trafia w pierwiastek krotności s, mnożymy przez tˢ), podstawiamy do równania i porównujemy współczynniki przy tych samych funkcjach."),
+                [MathNode.EquationOf(Subscripted(ode, "p"), Combination(work.Trial, "A")), coefficients, MathNode.EquationOf(Subscripted(ode, "p"), TimeDisplay.Sum(work.Particular))]));
+        }
+
+        // Rozwiązanie ogólne: xₕ + xₚ.
+        MathNode general = work.Particular.IsEmpty
+            ? Combination(work.Homogeneous)
+            : MathNode.SumOf([.. Terms(Combination(work.Homogeneous)), .. work.Particular.Select(TimeDisplay.Term)]);
+        // Równania warunków.
+        var equations = new List<MathNode> { MathNode.EquationOf(x, general) };
+        // Dla każdego warunku…
+        for (int k = 0; k < ode.Order; k++)
+        {
+            // …składniki z C…
+            List<MathNode.SumTerm> sum = [.. work.Homogeneous
+                .Select((term, j) => (Value: TimeCalculus.ValueAtZero(TimeCalculus.Derivative([term], k)), Index: j))
+                .Where(pair => !pair.Value.IsZero)
+                .Select(pair => ParamValue.Term(pair.Value, new MathNode.Symbol("C", (pair.Index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))))];
+            // …i z całki szczególnej…
+            RationalFunction fromParticular = TimeCalculus.ValueAtZero(TimeCalculus.Derivative(work.Particular, k));
+            // …niezerowa…
+            if (!fromParticular.IsZero)
+            {
+                // …dodajemy.
+                sum.Add(new MathNode.SumTerm(ParamValue.IsNegative(fromParticular), ParamValue.Factor(ParamValue.Abs(fromParticular))));
+            }
+
+            // …równanie warunku.
+            equations.Add(MathNode.EquationOf(
+                new MathNode.Evaluated(k == 0 ? ode.UnknownSymbol : new MathNode.Derivative(ode.UnknownSymbol, k), new MathNode.OneSided(new MathNode.Number(BigRational.Zero))),
+                sum switch { [] => new MathNode.Number(BigRational.Zero), [{ Negative: false } one] => one.Node, _ => MathNode.SumOf(sum) },
+                ParamValue.Signed(conditions[k])));
+        }
+
+        // Stałe.
+        equations.Add(MathNode.RowOf([.. work.Constants.Select((c, j) => (MathNode)MathNode.RowOf(new MathNode.Text(j > 0 ? ",  " : ""), MathNode.EquationOf(new MathNode.Symbol("C", (j + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)), ParamValue.Signed(c))))]));
+        // Krok stałych.
+        steps.Add(new(steps.Count + 1, "Stałe z warunków początkowych", "klasyczna.stale", Text("Rozwiązanie ogólne to xₕ + xₚ. Podstawiamy t = 0⁺ do niego i do jego pochodnych i rozwiązujemy układ równań na stałe C."), equations));
+        // Wynik.
+        MathNode final = MathNode.EquationOf(x, new MathNode.Boxed(TimeDisplay.Folded(work.Result) ?? TimeDisplay.Shared(work.Result) ?? TimeDisplay.Sum(work.Result)));
+        // Krok wyniku.
+        steps.Add(new(steps.Count + 1, "Wynik", "klasyczna.wynik", Text("Stałe wstawione do rozwiązania ogólnego."), [final], kind: StepKind.Result));
+        // Co sprawdzono.
+        var verified = new List<string>();
+        // Podstawienie do równania.
+        if (OdeSubstitution.Holds(ode, work.Result))
+        {
+            // Tożsamość.
+            verified.Add("podstawienie do równania");
+        }
+
+        // Metoda operatorowa.
+        if (OdeSolver.TrySolve(ode, conditions, out OdeSolution? operational, out _) && TimeCalculus.Combine(work.Result.Concat(operational.Result.Select(t => t.WithCoefficient(-t.Coefficient)))).All(t => Surds.Reduce(t.Coefficient).IsZero))
+        {
+            // Zgodne.
+            verified.Add("metoda operatorowa (transformata Laplace’a)");
+        }
+
+        // Rozwiązanie.
+        solution = new Solution($"Równanie różniczkowe rzędu {ode.Order}: metoda klasyczna", "Metoda klasyczna: równanie charakterystyczne, rozwiązanie jednorodne, całka szczególna, stałe z warunków.", steps, final, verifiedBy: verified);
+        // Sukces.
+        return true;
+    }
+
+    // Opis kroku jako tekst.
+    private static RichText Text(string text) => new RichTextBuilder().AddText(text).Build();
+
+    // Warunki początkowe w jednym wierszu.
+    private static MathNode Conditions(LinearOde ode, IReadOnlyList<RationalFunction> conditions) => MathNode.RowOf([.. conditions.Select((value, k) => (MathNode)MathNode.RowOf(
+        // Przecinek między warunkami.
+        new MathNode.Text(k > 0 ? ",  " : ""),
+        // x⁽ᵏ⁾(0⁺) = wartość.
+        MathNode.EquationOf(new MathNode.Evaluated(k == 0 ? ode.UnknownSymbol : new MathNode.Derivative(ode.UnknownSymbol, k), new MathNode.OneSided(new MathNode.Number(BigRational.Zero))), ParamValue.Signed(value))))]);
+
+    // Pierwiastki w jednym wierszu.
+    private static MathNode Roots(List<(ParamFactor Factor, int Power)> factors) =>
+        // Każdy pierwiastek z krotnością.
+        MathNode.RowOf([.. factors.Select((f, i) => (MathNode)new MathNode.Text((i > 0 ? ";  " : "") + RootText(f.Factor, f.Power)))]);
+
+    // Składniki sumy (albo jeden).
+    private static IEnumerable<MathNode.SumTerm> Terms(MathNode node) =>
+        // Suma: jej składniki; inaczej jeden dodatni.
+        node is MathNode.Sum sum ? sum.Terms : [new MathNode.SumTerm(false, node)];
 
     // Funkcje bazy dla czynnika krotności m.
     private static IEnumerable<ParamTimeTerm> Basis(ParamFactor factor, int multiplicity)
@@ -313,7 +467,7 @@ public static class OdeClassical
             // Równanie charakterystyczne.
             MathNode.EquationOf(Polynomial(characteristic), new MathNode.Number(BigRational.Zero)),
             // Pierwiastki.
-            MathNode.RowOf([.. factors.Select((f, i) => (MathNode)new MathNode.Text((i > 0 ? ";  " : "") + RootText(f.Factor, f.Power)))]),
+            Roots(factors),
             // Rozwiązanie ogólne jednorodnego.
             MathNode.EquationOf(Subscripted(ode, "h"), Combination(homogeneous)),
         };
@@ -383,7 +537,7 @@ public static class OdeClassical
             // Funkcja równa 1: sama stała, inaczej iloczyn.
             bool one = term.Power == 0 && term.Rate.IsZero && term.Shape == TimeShape.Plain;
             // Składnik.
-            return new MathNode.SumTerm(false, one ? constant : MathNode.ProductOf(constant, TimeDisplay.Magnitude(term)));
+            return new MathNode.SumTerm(false, one ? constant : MathNode.ProductOf([constant, .. TimeDisplay.Magnitude(term) is MathNode.Product product ? (IEnumerable<MathNode>)product.Factors : [TimeDisplay.Magnitude(term)]]));
         })];
         // Jeden sam, inaczej suma.
         return terms switch { [] => new MathNode.Number(BigRational.Zero), [var single] => single.Node, _ => MathNode.SumOf(terms) };

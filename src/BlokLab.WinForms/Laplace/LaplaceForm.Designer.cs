@@ -23,6 +23,8 @@ namespace BlokLab.WinForms.Laplace
             clearMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Wykres rozwiązania”.
             plotMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „Rozwiąż metodą klasyczną”.
+            classicalMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             taskMenu = new System.Windows.Forms.ToolStripMenuItem();
             solveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -179,6 +181,13 @@ namespace BlokLab.WinForms.Laplace
             plotMenuItem.Text = Ui.SolutionPlotTitle;
             plotMenuItem.Click += plotMenuItem_Click;
             //
+            // classicalMenuItem: pozycja menu „Rozwiąż metodą klasyczną” (Shift+F5)
+            //
+            classicalMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.F5;
+            classicalMenuItem.Name = "classicalMenuItem";
+            classicalMenuItem.Text = Ui.LaplaceSolveClassical;
+            classicalMenuItem.Click += classicalMenuItem_Click;
+            //
             // examplesMenu: pozycja menu „Przykłady”
             //
             examplesMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { example3MenuItem, example4MenuItem, example5MenuItem, example6MenuItem, exampleForcedMenuItem, exampleThirdMenuItem, examplesSeparator, exampleRlMenuItem, exampleOscillatorMenuItem, exampleInertiaMenuItem });
@@ -245,7 +254,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // taskMenu: pozycja menu „Zadanie”
             //
-            taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem, plotMenuItem, clearMenuItem });
+            taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem, classicalMenuItem, plotMenuItem, clearMenuItem });
             taskMenu.Name = "taskMenu";
             taskMenu.Text = Ui.LaplaceMenuTask;
             //
@@ -1026,6 +1035,8 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem clearMenuItem;
         // Pole pozycji „Wykres rozwiązania”.
         private System.Windows.Forms.ToolStripMenuItem plotMenuItem;
+        // Pole pozycji „Rozwiąż metodą klasyczną”.
+        private System.Windows.Forms.ToolStripMenuItem classicalMenuItem;
         private System.Windows.Forms.ToolStripMenuItem taskMenu;
         private System.Windows.Forms.ToolStripMenuItem solveMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;

@@ -1275,6 +1275,57 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Wykres z menu.
     private void plotMenuItem_Click(object? sender, EventArgs e) => ShowPlot();
 
+    // Metoda klasyczna z menu.
+    private void classicalMenuItem_Click(object? sender, EventArgs e) => SolveClassical();
+
+    /// <summary>The solution by the classical method shown last (LRR-011), or null.</summary>
+    // Atrybut: projektant tego nie pokazuje (tok metody klasycznej).
+    [Browsable(false)]
+    public Solution? LastClassical { get; private set; }
+
+    /// <summary>
+    /// Solves the equation as <see cref="Solve"/> does and shows the classical method step by step instead (Shift+F5, LRR-011),
+    /// for comparing the methods; false when the task is wrong or the classical method does not cover it.
+    /// </summary>
+    // Rozwiązanie metodą klasyczną.
+    public bool SolveClassical()
+    {
+        // Bez poprzedniego toku.
+        LastClassical = null;
+        // Najpierw zwykłe rozwiązanie (sprawdza zapis i warunki)…
+        if (!Solve() || LastSolution is null || _plotEquation is null)
+        {
+            // …nie wyszło.
+            return false;
+        }
+
+        // Tok metody klasycznej…
+        if (!OdeClassical.TryExplain(_plotEquation, _plotConditions, out Solution? classical, out string? error))
+        {
+            // …nie obejmuje: komunikat w pasku stanu.
+            statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceClassicalNotAvailableFormat, error);
+            // Porażka.
+            return false;
+        }
+
+        // Zapamiętujemy.
+        LastClassical = classical;
+        // Treść.
+        var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
+        // Karty kroków.
+        SolutionContent.AddCards(content, classical, WindowsClipboard.SetText, label => ShowTable(label), section => ShowTheory(section));
+        // Odznaka sprawdzeń.
+        ShowVerified(classical.VerifiedBy);
+        // Wynik na pasku.
+        ShowResultBar(classical.Result);
+        // Kroki.
+        ShowResults(content);
+        // Pasek stanu.
+        statusLabel.Text = Ui.LaplaceStatusClassical;
+        // Sukces.
+        return true;
+    }
+
     // Równanie i warunki ostatniego rozwiązania (do wykresu).
     private LinearOde? _plotEquation;
 

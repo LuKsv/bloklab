@@ -51,7 +51,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: równanie jako układ 1. rzędu, całkowanie RK45 z kontrolą błędu (tylko w `Numeric`), porównanie z wynikiem analitycznym w 200 punktach; próg 1e−8 względnie; wynik do wykresu (LDZ-011).
   Gotowe, gdy: testy (różnica < 1e−8 dla LWZ-004, próg przekroczony dla zepsutego wyniku).
 
-- [ ] **LRR-011** Metoda klasyczna jako tok do pokazania — M14 — po: LRR-009
+- [x] **LRR-011** Metoda klasyczna jako tok do pokazania — M14 — po: LRR-009
   Zrób: explainer metody klasycznej krok po kroku (te same zasady kroków), dostępny przyciskiem „Rozwiąż metodą klasyczną”; przydatny do porównania metod na zajęciach.
   Gotowe, gdy: testy zadań 5–6 (kroki z nazwą, wzorem i wynikiem).
 
