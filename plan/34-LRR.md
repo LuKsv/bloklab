@@ -47,7 +47,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: równanie charakterystyczne, pierwiastki (LAL-003), rozwiązanie ogólne jednorodnego, całka szczególna metodą przewidywań (w tym rezonans: mnożenie przez t), stałe z warunków początkowych (układ równań); wynik porównany z metodą operatorową dokładnie.
   Gotowe, gdy: testy (zgodność dla wszystkich równań z LWZ-004).
 
-- [ ] **LRR-010** Trzecia metoda: symulacja numeryczna — M14 — po: LRR-008
+- [x] **LRR-010** Trzecia metoda: symulacja numeryczna — M14 — po: LRR-008
   Zrób: równanie jako układ 1. rzędu, całkowanie RK45 z kontrolą błędu (tylko w `Numeric`), porównanie z wynikiem analitycznym w 200 punktach; próg 1e−8 względnie; wynik do wykresu (LDZ-011).
   Gotowe, gdy: testy (różnica < 1e−8 dla LWZ-004, próg przekroczony dla zepsutego wyniku).
 

@@ -202,6 +202,13 @@ public static class OdeSolver
                 verified.Add("metoda klasyczna");
             }
         }
+
+        // Trzecia metoda: symulacja RK45 (LRR-010), przy „Bardzo szczegółowo” i bez parametrów.
+        if (level == DetailLevel.Detailed && Numeric.OdeRk45.Agrees(typed, conditions, result) == true)
+        {
+            // Pozycja odznaki.
+            verified.Add("symulacja numeryczna, różnica < 10⁻⁸");
+        }
         // Wynik końcowy.
         MathNode final = Surds.Rewrite(MathNode.EquationOf(context.UnknownOfTime(), TimeDisplay.Folded(result) ?? TimeDisplay.Shared(result) ?? TimeDisplay.Sum(result)));
         // Rozwiązanie.

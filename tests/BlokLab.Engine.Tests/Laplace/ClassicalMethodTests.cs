@@ -48,6 +48,8 @@ public sealed class ClassicalMethodTests
         SolutionStep classical = detailed.Steps.Single(step => step.RuleId == "sprawdzenie.klasyczna");
         Assert.Equal("zgodne z metodą operatorową", classical.Verdict);
         Assert.Contains("metoda klasyczna", detailed.VerifiedBy);
+        Assert.Contains("symulacja numeryczna, różnica < 10⁻⁸", detailed.VerifiedBy);
+        Assert.DoesNotContain("symulacja numeryczna, różnica < 10⁻⁸", normal.VerifiedBy);
         Assert.DoesNotContain(normal.Steps, step => step.RuleId == "sprawdzenie.klasyczna");
         Assert.Contains(classical.Formulas.Select(TextFormatter.Format), line => line.Contains("λ = -2 (dwukrotny)", StringComparison.Ordinal));
     }
