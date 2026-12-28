@@ -22,7 +22,7 @@ public abstract record NotebookBlock
     // Linia tekstu.
     public sealed record Line(RichText Content) : NotebookBlock;
 
-    /// <summary>A line of plain text (a warning).</summary>
+    /// <summary>A line of plain text: the announcement of a step („Rozpiszemy każdy element po kolei”) or a warning.</summary>
     // Linia zwykłego tekstu.
     public sealed record Remark(string Text) : NotebookBlock;
 
@@ -115,9 +115,16 @@ public abstract record NotebookBlock
 
                     // Dalej.
                     break;
-                // Zwykły krok: zapowiedź i linie rachunku.
+                // Zwykły krok: zapowiedź (tytuł kroku zwykłym tekstem), opis i linie rachunku.
                 default:
-                    // Zapowiedź.
+                    // Tytuł, gdy opis nie zaczyna się od niego.
+                    if (step.Title.Length > 0 && !step.Body.ToPlainText().StartsWith(step.Title, StringComparison.Ordinal))
+                    {
+                        // Zapowiedź.
+                        blocks.Add(new Remark(step.Title));
+                    }
+
+                    // Opis.
                     AddLine(blocks, step.Body);
                     // Linie rachunku.
                     blocks.AddRange(step.Formulas.Select(formula => new Formula(formula)));

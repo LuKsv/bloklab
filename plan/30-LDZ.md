@@ -136,7 +136,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: PDF zestawu w układzie „Zeszyt” (te same bloki co w oknie), gdy w oknie wybrano zeszyt.
   Gotowe, gdy: testy (bloki PDF dla zadań 1–6 w kolejności z docs/STYL.md, ramka wyniku).
 
-- [ ] **LDZ-032** Układ rozwiązania „jak w zeszycie” — M14 — po: LDZ-012, LTR-025, LTR-027, LDZ-037, LDZ-038
+- [x] **LDZ-032** Układ rozwiązania „jak w zeszycie” — M14 — po: LDZ-012, LTR-025, LTR-027, LDZ-037, LDZ-038
   Zrób: widok rozwiązania w toku z docs/STYL.md, a nie jako lista kart: nagłówek „Zadanie N”, zadanie przepisane wzorem i „f(t) = ?”, kolejne linie rachunku jedna pod drugą (łańcuch „=” i „⇒”), zapowiedzi metody („Zastosujemy metodę residuów: s₁ = 0, n₁ = 2 …”, „Rozpiszemy każdy element po kolei”), przekreślenia skracanych czynników, wynik w ramce, „Uwagi”, „Sprawdzenie” z „zgodne z warunkiem początkowym”; przełącznik „Zeszyt / Karty kroków”; ten sam układ w PDF.
   Gotowe, gdy: testy (dla zadań 1–6 kolejność i treść bloków jak w docs/STYL.md; ramka wyniku; przełącznik zapamiętany). Sprawdź: zadania 1–6 obok rozwiązań odręcznych użytkownika.
 
@@ -156,3 +156,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
 - [ ] **LDZ-036** Kilka linii w polu równania — M14 — po: LDZ-014
   Zrób: Shift+Enter w polu równania okna Laplace’a wstawia nową linię (układ równań i warunki w osobnych liniach, jak na kartce); Enter dalej rozwiązuje; podgląd wzoru pokazuje linie jedna pod drugą.
   Gotowe, gdy: testy (układ 2×2 wpisany w dwóch liniach daje ten sam wynik co po średnikach).
+
+- [ ] **LDZ-039** Dane oryginału jak w zadaniu — M14 — po: LDZ-032
+  Zrób: w kroku „Dane” szukania oryginału funkcja przepisana tak, jak ją wpisano (2/(s²(3s+1)), a nie 2/(3s³ + s²)), także w sprawdzeniu ℒ[f(t)]; nazwa oryginału z nazwy transformaty (Y(s) → y(t), X(s) → x(t)), jak w docs/STYL.md §1 i §4.
+  Gotowe, gdy: testy (zadania 1–2 zestawu 1: dane w postaci z zadania, zadanie 2 z y(t) w krokach i w wyniku).
