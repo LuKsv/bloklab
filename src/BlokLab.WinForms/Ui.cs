@@ -375,6 +375,8 @@ public static class Ui
     // Opis znaczka odwołania dla czytników ekranu ({0} to np. T7 albo W3).
     public const string LaplaceReferenceBadge = "Odwołanie: {0}";
     public const string LaplaceStatusOriginal = "Funkcja F(s): Enter albo „Rozwiąż” znajdzie jej oryginał f(t).";
+    // Pasek stanu: układ równań ({0}: liczba równań).
+    public const string LaplaceStatusSystemFormat = "Układ {0} równań: Enter albo „Rozwiąż” go rozwiąże, Shift+Enter zaczyna nową linię.";
     public const string LaplaceConditionHint = "Wartość warunku: liczba, ułamek (klawisz /) albo parametr, np. 1/2 albo E/R. Enter rozwiązuje, Tab przechodzi do następnego pola.";
     public const string LaplaceStatusConditionsMovedFormat = "Warunki przeniesione do pól: {0}. Dalej zmieniaj je w polach (Ctrl+Z cofa).";
     public const string LaplaceStatusProblem = "Popraw zadanie: opis jest pod podglądem.";

@@ -376,6 +376,8 @@ public sealed class EquationEditor : Control, IThemed
         // Akcja według klawisza i Ctrl.
         Action? action = (e.KeyCode, e.Control) switch
         {
+            // Shift+Enter: nowa linia (układ równań i warunki jedna pod drugą).
+            (Keys.Enter, false) when e.Shift => () => _document.NewLine(),
             // Ctrl+lewo: słowo w lewo.
             (Keys.Left, true) when !e.Shift => _document.MoveWordLeft,
             // Ctrl+prawo: słowo w prawo.
@@ -1175,6 +1177,7 @@ public sealed class EquationEditor : Control, IThemed
             // …prostokąt według rodzaju.
             box.Items.Add(row.Items[i] switch
             {
+                EquationSymbol { Value: EquationSymbol.LineBreak } => new LineBreakBox(),
                 EquationFraction fraction => MeasureFraction(fraction, size),
                 EquationPower power => MeasurePower(power, size),
                 EquationSymbol symbol => MeasureSymbol(row, i, symbol, size, upright[i]),
@@ -1466,11 +1469,25 @@ public sealed class EquationEditor : Control, IThemed
             frame.Glyphs.Add(new Glyph(_text, _font, x + _before, baseline - _fontAscent));
     }
 
+    // Nowa linia: nic nie rysuje, wiersz zaczyna za nią następną linię; dziedziczy po Box.
+    private sealed class LineBreakBox : Box
+    {
+        // Rozmieszczenie: nic (nadpisanie).
+        public override void Place(float x, float baseline, Frame frame)
+        {
+        }
+    }
+
     // Prostokąt wiersza; dziedziczy po Box.
     private sealed class RowBox(EquationRow row, float size) : Box
     {
+        // Linie wiersza: elementy od Start do End (bez nowej linii), szerokość, wysokość nad i pod linią bazową.
+        private readonly List<(int Start, int End, float Width, float Ascent, float Descent)> _lines = [];
         // Czy to puste miejsce.
         private bool _placeholder;
+
+        // Odstęp między liniami.
+        private float LineGap => size * 0.35F;
 
         // Elementy.
         public List<Box> Items { get; } = [];
@@ -1493,12 +1510,34 @@ public sealed class EquationEditor : Control, IThemed
                 return;
             }
 
-            // Szerokość.
-            Width = Items.Sum(item => item.Width);
-            // Nad.
-            Ascent = Math.Max(size * 0.74F, Items.Max(item => item.Ascent));
-            // Pod.
-            Descent = Math.Max(size * 0.24F, Items.Max(item => item.Descent));
+            // Linie od nowa.
+            _lines.Clear();
+            // Początek bieżącej linii.
+            int start = 0;
+            // Każdy koniec linii (nowa linia albo koniec wiersza)…
+            for (int i = 0; i <= Items.Count; i++)
+            {
+                // …nie koniec…
+                if (i < Items.Count && Items[i] is not LineBreakBox)
+                {
+                    // …dalej.
+                    continue;
+                }
+
+                // Elementy linii.
+                List<Box> line = Items.GetRange(start, i - start);
+                // Linia: szerokość i wysokości (pusta jak jeden znak).
+                _lines.Add((start, i, line.Sum(item => item.Width), Math.Max(size * 0.74F, line.Count > 0 ? line.Max(item => item.Ascent) : 0), Math.Max(size * 0.24F, line.Count > 0 ? line.Max(item => item.Descent) : 0)));
+                // Następna linia za nową linią.
+                start = i + 1;
+            }
+
+            // Szerokość: najdłuższa linia.
+            Width = _lines.Max(line => line.Width);
+            // Nad: pierwsza linia.
+            Ascent = _lines[0].Ascent;
+            // Pod: pierwsza linia i wszystkie następne z odstępami.
+            Descent = _lines[0].Descent + _lines.Skip(1).Sum(line => LineGap + line.Ascent + line.Descent);
         }
 
         // Rozmieszczenie wiersza (nadpisanie).
@@ -1519,21 +1558,38 @@ public sealed class EquationEditor : Control, IThemed
                 return;
             }
 
-            // Położenie.
-            float position = x;
-            // Dla każdego elementu…
-            for (int i = 0; i < Items.Count; i++)
+            // Linia bazowa bieżącej linii.
+            float lineBaseline = baseline;
+            // Każda linia…
+            for (int k = 0; k < _lines.Count; k++)
             {
-                // …miejsce kursora przed nim…
-                frame.Slots.Add(new Slot(row, i, position, top, bottom, row.Depth));
-                // …element…
-                Items[i].Place(position, baseline, frame);
-                // …następne.
-                position += Items[i].Width;
-            }
+                // …następne niżej o poprzednią, odstęp i własną wysokość…
+                if (k > 0)
+                {
+                    // …linia bazowa.
+                    lineBaseline += _lines[k - 1].Descent + LineGap + _lines[k].Ascent;
+                }
 
-            // Miejsce kursora na końcu.
-            frame.Slots.Add(new Slot(row, Items.Count, position, top, bottom, row.Depth));
+                // Góra miejsc kursora w linii.
+                float lineTop = lineBaseline - (size * 0.82F);
+                // Dół.
+                float lineBottom = lineBaseline + (size * 0.26F);
+                // Położenie od lewej.
+                float position = x;
+                // Dla każdego elementu linii…
+                for (int i = _lines[k].Start; i < _lines[k].End; i++)
+                {
+                    // …miejsce kursora przed nim…
+                    frame.Slots.Add(new Slot(row, i, position, lineTop, lineBottom, row.Depth));
+                    // …element…
+                    Items[i].Place(position, lineBaseline, frame);
+                    // …następne.
+                    position += Items[i].Width;
+                }
+
+                // Miejsce kursora na końcu linii (przed nową linią albo na końcu wiersza).
+                frame.Slots.Add(new Slot(row, _lines[k].End, position, lineTop, lineBottom, row.Depth));
+            }
         }
     }
 

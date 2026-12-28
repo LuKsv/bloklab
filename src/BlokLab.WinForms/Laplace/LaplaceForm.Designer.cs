@@ -152,6 +152,8 @@ namespace BlokLab.WinForms.Laplace
             syntaxLabel = new System.Windows.Forms.Label();
             previewLabel = new System.Windows.Forms.Label();
             previewView = new BlokLab.WinForms.Formulas.MathView();
+            // Podgląd układu równań (LDZ-036).
+            systemPreviewPanel = new BlokLab.WinForms.Controls.StackPanel();
             resultBar = new System.Windows.Forms.Panel();
             resultView = new BlokLab.WinForms.Formulas.MathView();
             copyResultButton = new System.Windows.Forms.Button();
@@ -792,6 +794,7 @@ namespace BlokLab.WinForms.Laplace
             canvasArea.Controls.Add(conditionsLabel);
             canvasArea.Controls.Add(problemLabel);
             canvasArea.Controls.Add(variablesLabel);
+            canvasArea.Controls.Add(systemPreviewPanel);
             canvasArea.Controls.Add(previewView);
             canvasArea.Controls.Add(previewLabel);
             canvasArea.Controls.Add(syntaxLabel);
@@ -1219,6 +1222,15 @@ namespace BlokLab.WinForms.Laplace
             previewView.Size = new System.Drawing.Size(400, 56);
             previewView.TabIndex = 4;
             //
+            // systemPreviewPanel: podgląd układu równań, każde równanie w osobnej linii (LDZ-036)
+            //
+            systemPreviewPanel.AccessibleName = Ui.LaplacePreviewLabel;
+            systemPreviewPanel.Dock = System.Windows.Forms.DockStyle.Top;
+            systemPreviewPanel.Name = "systemPreviewPanel";
+            systemPreviewPanel.Size = new System.Drawing.Size(400, 56);
+            systemPreviewPanel.TabIndex = 4;
+            systemPreviewPanel.Visible = false;
+            //
             // variablesLabel: etykieta z niewiadomą i parametrami równania
             //
             variablesLabel.AccessibleName = Ui.LaplacePreviewLabel;
@@ -1565,6 +1577,8 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.Label syntaxLabel;
         private System.Windows.Forms.Label previewLabel;
         private BlokLab.WinForms.Formulas.MathView previewView;
+        // Podgląd układu równań: wzory jeden pod drugim.
+        private BlokLab.WinForms.Controls.StackPanel systemPreviewPanel;
         private System.Windows.Forms.Label problemLabel;
         private System.Windows.Forms.Label conditionsLabel;
         private System.Windows.Forms.FlowLayoutPanel conditionsPanel;

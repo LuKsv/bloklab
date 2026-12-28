@@ -947,6 +947,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             _task = null;
             // …bez podglądu…
             previewView.Visible = previewLabel.Visible = false;
+            // …bez podglądu układu…
+            HideSystemPreview();
             // …bez zmiennych…
             variablesLabel.Visible = false;
             // …pusty napis…
@@ -968,6 +970,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             _task = null;
             // …bez podglądu…
             previewView.Visible = previewLabel.Visible = false;
+            // …bez podglądu układu…
+            HideSystemPreview();
             // …bez zmiennych…
             variablesLabel.Visible = false;
             // …komunikat.
@@ -986,6 +990,24 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             UpdateConditions(task);
             // …rząd na pasku.
             statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceStatusOrderFormat, task.Equation.Order);
+        }
+        // Układ równań (w liniach albo po średnikach, LDZ-036)…
+        else if (OdeParser.TryParseSystem(equationEditor.Text, out OdeSystem? system, out _) && system.Equations.Length > 1)
+        {
+            // …bez równania…
+            _task = null;
+            // …bez problemu…
+            HideProblem();
+            // …równania jedno pod drugim…
+            ShowSystemPreview(system);
+            // …bez zmiennych…
+            variablesLabel.Visible = false;
+            // …pusty napis…
+            Variables = "";
+            // …bez warunków jednego równania…
+            UpdateConditions(null);
+            // …pasek stanu.
+            statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceStatusSystemFormat, system.Equations.Length);
         }
         // Funkcja F(s): zadanie „znajdź oryginał”…
         else if (TaskSFunctionParser.TryParse(equationEditor.Text, out SFunctionTask? original, out _))
@@ -1038,8 +1060,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Enter in the equation or in a field solves; Escape goes back to the equation.
     private void field_KeyDown(object? sender, KeyEventArgs e)
     {
-        // Enter…
-        if (e.KeyCode == Keys.Enter)
+        // Enter (Shift+Enter w równaniu to nowa linia)…
+        if (e.KeyCode == Keys.Enter && !(e.Shift && sender == equationEditor))
         {
             // …obsłużony…
             e.Handled = true;
@@ -1768,6 +1790,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Pokazuje podgląd.
     private void ShowPreview(MathNode node)
     {
+        // Bez podglądu układu.
+        HideSystemPreview();
         // Wzór.
         previewView.Node = node;
         // Opis.
@@ -1776,6 +1800,49 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         previewView.Height = Math.Max(LogicalToDeviceUnits(32), previewView.GetPreferredSize(Size.Empty).Height);
         // Widoczny.
         previewView.Visible = previewLabel.Visible = true;
+    }
+
+    /// <summary>The equations of a system shown in the preview, one under another (empty for one equation).</summary>
+    // Atrybut: projektant tego nie pokazuje (podgląd układu).
+    [Browsable(false)]
+    public IReadOnlyList<MathNode> SystemPreview => [.. systemPreviewPanel.Controls.OfType<Formulas.MathView>().Select(view => view.Node).OfType<MathNode>()];
+
+    // Podgląd układu: każde równanie w osobnej linii.
+    private void ShowSystemPreview(OdeSystem system)
+    {
+        // Bez podglądu jednego wzoru.
+        previewView.Visible = false;
+        // Stare wzory precz.
+        HideSystemPreview();
+        // Każde równanie…
+        foreach (MathNode equation in OdeSystemSolver.EquationsOf(system))
+        {
+            // …wzór w osobnej linii…
+            var view = new Formulas.MathView { Node = equation, Block = true, AccessibleRole = AccessibleRole.Graphic };
+            // …w kolorach motywu.
+            view.ApplyTheme(Palette);
+            // Do kolumny.
+            systemPreviewPanel.Controls.Add(view);
+        }
+
+        // Wysokość według wzorów.
+        systemPreviewPanel.Height = systemPreviewPanel.Arrange(Math.Max(1, systemPreviewPanel.Width));
+        // Widoczny z podpisem.
+        systemPreviewPanel.Visible = previewLabel.Visible = true;
+    }
+
+    // Chowa podgląd układu i zwalnia jego wzory.
+    private void HideSystemPreview()
+    {
+        // Każdy wzór (kopia listy, bo zwolnienie go usuwa)…
+        foreach (Control view in systemPreviewPanel.Controls.Cast<Control>().ToList())
+        {
+            // …zwalniamy.
+            view.Dispose();
+        }
+
+        // Niewidoczny.
+        systemPreviewPanel.Visible = false;
     }
 
     // A message about the equation itself marks its place there (position in the text), and a click on it goes there.

@@ -153,7 +153,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Gotowe, gdy: testy (karty, odznaka i odnośniki w rozwiązaniu równania) i nowy wzorzec zatwierdzony przez użytkownika.
   Blokada: zmienia obraz okna rozwiązania równania; potrzebna zgoda użytkownika na nowy wzorzec laplace-solution-light
 
-- [ ] **LDZ-036** Kilka linii w polu równania — M14 — po: LDZ-014
+- [x] **LDZ-036** Kilka linii w polu równania — M14 — po: LDZ-014
   Zrób: Shift+Enter w polu równania okna Laplace’a wstawia nową linię (układ równań i warunki w osobnych liniach, jak na kartce); Enter dalej rozwiązuje; podgląd wzoru pokazuje linie jedna pod drugą.
   Gotowe, gdy: testy (układ 2×2 wpisany w dwóch liniach daje ten sam wynik co po średnikach).
 

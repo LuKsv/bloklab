@@ -8,6 +8,13 @@ namespace BlokLab.Editing.Equations;
 // Węzeł jednego znaku; dziedziczy po EquationNode.
 public sealed class EquationSymbol : EquationNode
 {
+    /// <summary>
+    /// The character of a new line of the main row (Shift+Enter, LDZ-036): the equations of a system and the conditions
+    /// one under another, as on paper. For the parser it is a semicolon, or a space after a comma or a semicolon.
+    /// </summary>
+    // Znak nowej linii.
+    public const char LineBreak = '\n';
+
     /// <summary>The character as typed.</summary>
     // Konstruktor ze znakiem.
     public EquationSymbol(char value) => Value = value;
@@ -43,7 +50,25 @@ public sealed class EquationSymbol : EquationNode
     {
         // Budowniczy nie może być null.
         ArgumentNullException.ThrowIfNull(text);
-        // Znak.
-        text.Append(Value);
+        // Nowa linia: średnik, a po przecinku albo średniku (albo na początku) spacja; zwykły znak bez zmian.
+        text.Append(Value == LineBreak ? (EndsWithSeparator(text) ? ' ' : ';') : Value);
+    }
+
+    // Czy tekst jest pusty albo kończy się (bez spacji) przecinkiem lub średnikiem.
+    private static bool EndsWithSeparator(StringBuilder text)
+    {
+        // Od końca…
+        for (int i = text.Length - 1; i >= 0; i--)
+        {
+            // …spacje pomijamy…
+            if (text[i] != ' ')
+            {
+                // …ostatni znak to separator?
+                return text[i] is ',' or ';';
+            }
+        }
+
+        // Pusty: tak.
+        return true;
     }
 }

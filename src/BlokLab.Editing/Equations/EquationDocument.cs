@@ -317,6 +317,39 @@ public sealed class EquationDocument
     public EquationNode? NodeAt(int position) =>
         CaretAt(position) is var caret && caret.Index < caret.Row.Items.Count ? caret.Row.Items[caret.Index] : null;
 
+    /// <summary>The number of lines of the equation (1 + the new lines of the main row).</summary>
+    // Liczba linii.
+    public int LineCount => 1 + Root.Items.Count(item => item is EquationSymbol { Value: EquationSymbol.LineBreak });
+
+    /// <summary>
+    /// Starts a new line at the caret (Shift+Enter, LDZ-036) when the caret is in the main row; inside a fraction or an
+    /// exponent there is no new line.
+    /// </summary>
+    /// <returns>True when the line was started.</returns>
+    // Nowa linia w miejscu kursora.
+    public bool NewLine()
+    {
+        // Kursor w ułamku albo w wykładniku…
+        if (Caret.Row != Root)
+        {
+            // …nic.
+            return false;
+        }
+
+        // Jedna zmiana w historii.
+        using IDisposable change = Change(typing: false);
+        // Zastępuje zaznaczenie.
+        TakeSelection();
+        // Znak nowej linii.
+        Root.Insert(Caret.Index, new EquationSymbol(EquationSymbol.LineBreak));
+        // Kursor na początku nowej linii.
+        Caret = Caret with { Index = Caret.Index + 1 };
+        // Powiadamiamy.
+        OnChanged();
+        // Nowa linia.
+        return true;
+    }
+
     /// <summary>Replaces the content by <paramref name="text"/>; the caret goes to the end.</summary>
     // Wczytuje wzór z tekstu.
     public void Load(string text)
@@ -366,8 +399,8 @@ public sealed class EquationDocument
                     depth--;
                     // …dalej.
                     break;
-                // Przecinek albo średnik poza nawiasami…
-                case EquationSymbol { Value: ',' or ';' } when depth == 0:
+                // Przecinek, średnik albo nowa linia poza nawiasami…
+                case EquationSymbol { Value: ',' or ';' or EquationSymbol.LineBreak } when depth == 0:
                     // …to początek warunków.
                     return i;
             }
@@ -1414,8 +1447,14 @@ public sealed class EquationDocument
                 continue;
             }
 
+            // Nowa linia w głównym wierszu…
+            if (c == EquationSymbol.LineBreak && row.Owner is null)
+            {
+                // …znak nowej linii.
+                row.Insert(index++, new EquationSymbol(c));
+            }
             // Zwykły znak (bez tabulatora i końca linii)…
-            if (c is not ('\t' or '\r' or '\n'))
+            else if (c is not ('\t' or '\r' or '\n'))
             {
                 // …wstawiamy.
                 row.Insert(index++, new EquationSymbol(c));
