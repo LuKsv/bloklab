@@ -39,11 +39,28 @@ public partial class LaplaceDocumentTests
             .. typeof(MainForm).Assembly.GetTypes(),
             .. typeof(BlokLab.Editing.EditorState).Assembly.GetTypes(),
             .. typeof(BlokLab.Engine.Laplace.Equations.OdeParser).Assembly.GetTypes(),
+            .. typeof(BlokLab.Algebra.Display.MathNode).Assembly.GetTypes(),
         ];
-        foreach (string type in new[] { "EquationNode", "EquationSymbol", "EquationFraction", "EquationPower", "EquationRow", "EquationDocument", "EquationEditor", "IMathFont", "GdiMathFont", "LaplaceForm", "SectionShell", "OdeParser", "OdeSolver" })
+        foreach (string type in new[] { "EquationNode", "EquationSymbol", "EquationFraction", "EquationPower", "EquationRow", "EquationDocument", "EquationEditor", "IMathFont", "GdiMathFont", "LaplaceForm", "SectionShell", "OdeParser", "OdeSolver", "LaplaceStepCard", "PhotoReading", "TaskPhotoReading", "IDiagramRecognizer", "TaskDocument", "TaskAutosave", "SpokenFormatter" })
         {
             Assert.Contains(type, text);
             Assert.Contains(known, t => t.Name == type);
         }
+    }
+
+    [GeneratedRegex(@"\]\(((?:docs|src)/[^)#]+)\)")]
+    private static partial Regex ReadmeLinkPattern();
+
+    [Fact]
+    public void TheReadme_DescribesTheSection_WithPicturesThatExist()
+    {
+        string text = File.ReadAllText(RepositoryFiles.PathOf("README.md"));
+        int start = text.IndexOf("### Dział „Transformata Laplace’a”", StringComparison.Ordinal);
+        Assert.True(start >= 0, "README.md has no section on the Laplace section.");
+        string section = text[start..text.IndexOf("## ", start + 4, StringComparison.Ordinal)];
+
+        string[] links = [.. ReadmeLinkPattern().Matches(section).Select(match => match.Groups[1].Value)];
+        Assert.Contains(links, link => link.EndsWith(".png", StringComparison.Ordinal));
+        Assert.All(links, link => Assert.True(File.Exists(RepositoryFiles.PathOf(link)), $"README.md points at {link}, which does not exist."));
     }
 }

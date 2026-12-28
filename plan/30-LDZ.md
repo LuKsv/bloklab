@@ -120,7 +120,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: zadanie do 10. stopnia rozwiązane i narysowane < 1 s; zestaw 20 zadań < 5 s (rozwiązywanie w tle, okno nie zamarza, przycisk „Anuluj”); długie listy kroków rysowane tylko w widocznej części.
   Gotowe, gdy: testy czasu (z zapasem na wolny komputer) i test anulowania.
 
-- [ ] **LDZ-030** Dokumentacja działu — M14 — po: LDZ-018
+- [x] **LDZ-030** Dokumentacja działu — M14 — po: LDZ-018
   Zrób: docs/UX.md §12 „Dział Transformata Laplace’a” (makieta okna, interakcje, skróty), docs/OOP.md (nowe klasy: `LaplaceForm`, `TaskInputBox`, `LaplaceStepCard`, `ITaskRecognizer`), README (opis działu, zrzut).
   Gotowe, gdy: test istnienia wskazanych klas (`OopDocumentTests`) i linków.
 
