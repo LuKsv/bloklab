@@ -104,7 +104,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: Plik → Z obrazu…: zdjęcie lub PDF strony zadań (jak plik użytkownika) wysyłane przez istniejący klient (`IDiagramRecognizer` uogólniony do `ITaskRecognizer`) z poleceniem „przepisz zadania w zapisie BlokLab” (przykłady z LWE-012); wynik trafia do pola zadania do poprawienia, niepewne miejsca podświetlone; klucz jak w WIN-046.
   Gotowe, gdy: test na atrapie AI (odpowiedź z 6 zadaniami wypełnia zestaw; błąd sieci daje polski komunikat). Sprawdź: zdjęcie strony z zadaniami.
 
-- [ ] **LDZ-026** Skróty, pomoc działu i pierwsze uruchomienie — M14 — po: LDZ-015
+- [x] **LDZ-026** Skróty, pomoc działu i pierwsze uruchomienie — M14 — po: LDZ-015
   Zrób: okno skrótów działu (F1), krótkie powitanie działu przy pierwszym otwarciu (3 slajdy: jak wpisać zadanie, jak czytać kroki, ćwiczenia), Pomoc → „Jak zapisywać zadania” z tabelą zapisu z LWE-001.
   Gotowe, gdy: testy (każdy skrót z okna działa; powitanie pokazuje się raz).
 

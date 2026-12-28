@@ -120,8 +120,14 @@ public partial class LaplaceForm
         PickSavePath = PickWithDialog<SaveFileDialog>;
         // Wybór pliku PDF.
         PickPdfPath = PickPdfWithDialog;
-        // Po pokazaniu okna: kopia po awarii.
-        Shown += (_, _) => RecoverAutosave();
+        // Po pokazaniu okna: powitanie działu (raz) i kopia po awarii.
+        Shown += (_, _) =>
+        {
+            // Powitanie przy pierwszym otwarciu działu.
+            OfferWelcome(new Help.WelcomeStore(Path.Combine(folder, "powitanie-laplace.txt")));
+            // Kopia po awarii.
+            RecoverAutosave();
+        };
         // To okno.
         return this;
     }

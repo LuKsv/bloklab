@@ -1332,6 +1332,52 @@ public static class Ui
     public const string ElectricalPhotoLoaded = "Wczytano obwód ze zdjęcia. Sprawdź rysunek z oryginałem i popraw go przed rozwiązaniem.";
     // Stan po wczytaniu z miejscami niepewnymi; {0}: nazwy elementów.
     public const string ElectricalPhotoUncertainFormat = "Wczytano obwód ze zdjęcia. Model nie był pewien: {0}. Te elementy są zaznaczone; sprawdź je i popraw przed rozwiązaniem.";
+    // Powitanie działu (LDZ-026): slajd 1.
+    public const string LaplaceWelcome1Title = "Wpisz zadanie jak na kartce";
+    // Treść slajdu 1.
+    public const string LaplaceWelcome1Text = "Wpisz równanie z warunkami, np. y'' + 4y' + 13y = 0, y(0+) = 1, y'(0+) = 0, albo funkcję F(s) = 2/(s^2(3s+1)), i naciśnij Enter. Cały zestaw wklejasz przez Ctrl+Shift+V, a zdjęcie kartki wczytujesz przez Plik → Zadania z obrazu.";
+    // Slajd 2.
+    public const string LaplaceWelcome2Title = "Czytaj kroki jak na zajęciach";
+    // Treść slajdu 2.
+    public const string LaplaceWelcome2Text = "Każdy krok ma nazwę, wzór ogólny, podstawienie i wynik. Wynik w ramce jest sprawdzony drugą metodą. Na pasku stanu wybierzesz, ile kroków pokazać: krótko, jak na zajęciach albo bardzo szczegółowo.";
+    // Slajd 3.
+    public const string LaplaceWelcome3Title = "Ćwicz i zapisuj";
+    // Treść slajdu 3.
+    public const string LaplaceWelcome3Text = "W menu Przykłady są zadania z zestawu. Zadania zapiszesz w pliku .zad (Ctrl+S), rozwiązania w PDF, a F4 pokaże wykres rozwiązania. Skróty klawiszowe zobaczysz pod F1.";
+    // Pomoc → Jak zapisywać zadania.
+    public const string LaplaceMenuNotation = "Jak &zapisywać zadania";
+    // Tytuł okna z tabelą zapisu.
+    public const string LaplaceNotationTitle = "Jak zapisywać zadania";
+    // Nagłówki kolumn tabeli zapisu.
+    public const string LaplaceNotationColumnTyped = "Co wpisać";
+    public const string LaplaceNotationColumnMeaning = "Znaczenie";
+    public const string LaplaceNotationColumnShown = "Jak wygląda";
+    // Przycisk zamknięcia.
+    public const string LaplaceNotationClose = "Zamknij";
+
+    /// <summary>The table of the notation of tasks (docs/DSL.md §10, D24): what to type, what it means, how it looks.</summary>
+    // Wiersze tabeli zapisu.
+    public static readonly IReadOnlyList<(string Typed, string Meaning, string Shown)> LaplaceNotationRows =
+    [
+        ("x', x'', x'''", "pochodna 1., 2., 3. rzędu", "x′, x″, x‴"),
+        ("x^(4)", "pochodna 4. i wyższego rzędu", "x⁽⁴⁾"),
+        ("dx/dt, d2x/dt2, d^2x/dt^2", "pochodna według zapisu Leibniza", "dx/dt, d²x/dt²"),
+        ("d/dt x, d^2/dt^2 x", "operator d/dt przed funkcją", "dx/dt, d²x/dt²"),
+        ("x'(0), x'(0+), x'(0-)", "warunek początkowy w 0 (bez znaku jak 0⁺)", "x′(0⁺), x′(0⁻)"),
+        ("e^(-t), e^-t, exp(-t)", "funkcja wykładnicza", "e^(−t)"),
+        ("sin(2t), sin 2t, cos(3t), sinh t", "funkcje z argumentem liniowym", "sin 2t, cos 3t"),
+        ("3x, 2s(s+1), t e^(-t)", "mnożenie domyślne (też z *)", "3x, 2s(s + 1)"),
+        ("1/(3s+1), 2/(s^2(3s+1))", "ułamek, potęga ^", "ułamek piętrowy"),
+        ("1(t), u(t), h(t), 1(t-2)", "skok jednostkowy (też opóźniony)", "1(t − 2)"),
+        ("delta(t), δ(t), delta(t-1)", "impuls Diraca", "δ(t − 1)"),
+        ("pi, sqrt(2), 1/2, 0.5", "liczby: ułamek zwykły albo dziesiętny", "π, √2, ½"),
+        ("x(0)=1, x'(0)=0", "warunki początkowe po przecinku lub średniku", "x(0) = 1, x′(0) = 0"),
+        ("x'+3x=e^(-t)", "równanie: lewa i prawa strona wokół =", "x′ + 3x = e^(−t)"),
+        ("x' = y; y' = -x", "układ równań: równania po średniku", "x′ = y, y′ = −x"),
+        ("∫x dt, ∫₀ᵗ x(τ)dτ", "całka w równaniu całkowo-różniczkowym", "∫ x dt"),
+        ("L{f(t)}, L^-1{F(s)}", "transformata i transformata odwrotna", "ℒ[f(t)], ℒ⁻¹[F(s)]"),
+        ("f*g", "splot dwóch funkcji czasu", "f ∗ g"),
+    ];
     // Zadania ze zdjęcia (LDZ-025): tytuł okna.
     public const string LaplacePhotoTitle = "Zadania ze zdjęcia";
     // Przycisk rozpoznania zadań.

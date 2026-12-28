@@ -92,6 +92,45 @@ public partial class LaplaceForm
             : string.Format(CultureInfo.CurrentCulture, Ui.LaplacePhotoUncertainFormat, string.Join(", ", _uncertainTasks));
     }
 
+    /// <summary>
+    /// The welcome of the section (three slides, LDZ-026) when <paramref name="store"/> says it was never shown; then marks it
+    /// shown. <paramref name="show"/> shows the slides (the program: a dialog). True when they were shown now.
+    /// </summary>
+    // Powitanie działu przy pierwszym otwarciu.
+    public bool OfferWelcome(Help.WelcomeStore store, Action<Help.WelcomeForm>? show = null)
+    {
+        // Magazyn nie może być null.
+        ArgumentNullException.ThrowIfNull(store);
+        // Już było…
+        if (!store.ShouldShow)
+        {
+            // …nic.
+            return false;
+        }
+
+        // Slajdy działu.
+        using var slides = new Help.WelcomeForm(Palette, Help.WelcomeSlide.Laplace);
+        // Pokazujemy (domyślnie modalnie nad tym oknem).
+        (show ?? (window => window.ShowDialog(this)))(slides);
+        // Zapamiętujemy.
+        _ = store.MarkShown();
+        // Pokazane.
+        return true;
+    }
+
+    /// <summary>Pomoc → „Jak zapisywać zadania”: the table of the notation; <paramref name="show"/> shows it (the program: a dialog).</summary>
+    // Okno z tabelą zapisu.
+    public void ShowNotation(Action<NotationForm>? show = null)
+    {
+        // Okno.
+        using var window = new NotationForm(Palette);
+        // Pokazujemy.
+        (show ?? (form => form.ShowDialog(this)))(window);
+    }
+
+    // Menu „Jak zapisywać zadania”.
+    private void notationMenuItem_Click(object? sender, EventArgs e) => ShowNotation();
+
     // Menu „Zadania z obrazu…”.
     private void photoMenuItem_Click(object? sender, EventArgs e) => ShowPhotoWindow();
 }

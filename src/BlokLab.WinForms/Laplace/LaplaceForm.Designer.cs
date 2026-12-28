@@ -68,6 +68,8 @@ namespace BlokLab.WinForms.Laplace
             pasteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             selectAllMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „Jak zapisywać zadania” (LDZ-026).
+            notationMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             tableMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Teoria” i dalsze pozycje menu.
             theoryMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -499,8 +501,15 @@ namespace BlokLab.WinForms.Laplace
             //
             // helpMenu: pozycja menu „Pomoc”
             //
-            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, tableMenuItem, theoryMenuItem, reportProblemMenuItem, helpSeparator, aboutMenuItem, projectMenuItem });
+            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, notationMenuItem, tableMenuItem, theoryMenuItem, reportProblemMenuItem, helpSeparator, aboutMenuItem, projectMenuItem });
             helpMenu.Name = "helpMenu";
+            //
+            // notationMenuItem: pozycja menu „Jak zapisywać zadania”
+            //
+            notationMenuItem.Name = "notationMenuItem";
+            // Napis i kliknięcie: okno z tabelą zapisu.
+            notationMenuItem.Text = Ui.LaplaceMenuNotation;
+            notationMenuItem.Click += notationMenuItem_Click;
             helpMenu.Text = Ui.MenuHelpWindows;
             //
             // savePdfMenuItem: pozycja menu „Zapisz rozwiązanie jako PDF…”
@@ -1397,6 +1406,8 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem pasteMenuItem;
         private System.Windows.Forms.ToolStripMenuItem selectAllMenuItem;
         private System.Windows.Forms.ToolStripMenuItem shortcutsMenuItem;
+        // Pole pozycji „Jak zapisywać zadania”.
+        private System.Windows.Forms.ToolStripMenuItem notationMenuItem;
         private System.Windows.Forms.ToolStripMenuItem tableMenuItem;
         // Pole pozycji „Teoria” i dalsze pola menu.
         private System.Windows.Forms.ToolStripMenuItem theoryMenuItem;

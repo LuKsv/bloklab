@@ -17,6 +17,8 @@ public sealed partial class WelcomeForm : Form
     private readonly ThemePalette _palette;
     // Numer slajdu.
     private int _index;
+    // Pokazywane slajdy.
+    private readonly IReadOnlyList<WelcomeSlide> _slides;
 
     /// <summary>The slides in the colours of the system theme (also what the designer creates).</summary>
     // Konstruktor bez parametrów (dla projektanta).
@@ -25,12 +27,21 @@ public sealed partial class WelcomeForm : Form
     {
     }
 
-    /// <summary>The slides in <paramref name="palette"/>.</summary>
-    // Główny konstruktor.
+    /// <summary>The slides of the program in <paramref name="palette"/>.</summary>
+    // Konstruktor ze slajdami programu.
     public WelcomeForm(ThemePalette palette)
+        : this(palette, WelcomeSlide.All)
+    {
+    }
+
+    /// <summary>The <paramref name="slides"/> (e.g. those of a section, LDZ-026) in <paramref name="palette"/>.</summary>
+    // Główny konstruktor: dowolne slajdy.
+    public WelcomeForm(ThemePalette palette, IReadOnlyList<WelcomeSlide> slides)
     {
         // Paleta nie może być null.
         ArgumentNullException.ThrowIfNull(palette);
+        // Slajdy (co najmniej jeden).
+        _slides = slides is { Count: > 0 } ? slides : throw new ArgumentException("At least one slide is needed.", nameof(slides));
         // Paleta.
         _palette = palette;
         // Bez migotania.
@@ -61,7 +72,7 @@ public sealed partial class WelcomeForm : Form
     // Atrybuty: projektant nie pokazuje i nie zapisuje (czy ostatni).
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public bool IsLast => _index == WelcomeSlide.All.Count - 1;
+    public bool IsLast => _index == _slides.Count - 1;
 
     /// <summary>The title of the slide shown.</summary>
     // Tytuł slajdu.
@@ -141,20 +152,20 @@ public sealed partial class WelcomeForm : Form
         // Wysokość.
         int height = LogicalToDeviceUnits(196) - (2 * pad);
         // Rysunek slajdu.
-        WelcomeArtist.Draw(e.Graphics, new RectangleF(pad, pad, ClientSize.Width - (2 * pad), height), WelcomeSlide.All[_index].Art, ink);
+        WelcomeArtist.Draw(e.Graphics, new RectangleF(pad, pad, ClientSize.Width - (2 * pad), height), _slides[_index].Art, ink);
     }
 
     // Pokazuje slajd.
     private void ShowSlide()
     {
         // Slajd.
-        WelcomeSlide slide = WelcomeSlide.All[_index];
+        WelcomeSlide slide = _slides[_index];
         // Tytuł.
         titleLabel.Text = slide.Title;
         // Tekst.
         textLabel.Text = slide.Text;
         // Numer.
-        stepLabel.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.WelcomeStepFormat, _index + 1, WelcomeSlide.All.Count);
+        stepLabel.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.WelcomeStepFormat, _index + 1, _slides.Count);
         // Napis „Dalej” albo „Zaczynamy”.
         nextButton.Text = IsLast ? Ui.WelcomeStart : Ui.WelcomeNext;
         // „Wstecz” od drugiego.
