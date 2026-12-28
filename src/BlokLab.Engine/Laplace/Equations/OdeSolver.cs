@@ -190,8 +190,14 @@ public static class OdeSolver
         // Bardzo szczegółowo…
         if (level == DetailLevel.Detailed)
         {
-            // …pełne podstawienie wyniku do równania.
+            // …pełne podstawienie wyniku do równania…
             steps.Add(OdeSubstitution.Step(steps.Count + 1, typed, result));
+            // …i charakter rozwiązania (LRR-017), gdy współczynniki są liczbami.
+            if (OdeCharacter.Step(steps.Count + 1, ode, transform, result) is { } character)
+            {
+                // …uwagi.
+                steps.Add(character);
+            }
         }
 
         // Druga metoda: klasyczna (LRR-009), gdy się da…

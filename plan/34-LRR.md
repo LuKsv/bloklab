@@ -75,7 +75,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: składnik ∫₀ᵗ x(τ)dτ → X(s)/s (własność W6), także w obwodach (LRR-018); wynik i sprawdzenie (pochodna równania).
   Gotowe, gdy: testy 3 równań.
 
-- [ ] **LRR-017** Charakter rozwiązania — M14 — po: LRR-009
+- [x] **LRR-017** Charakter rozwiązania — M14 — po: LRR-009
   Zrób: w „Uwagach” opis: bieguny → przebieg aperiodyczny / krytyczny / oscylacyjny tłumiony / nietłumiony / niestabilny, stała czasowa, ω i ζ dla 2. rzędu, składowa przejściowa i ustalona (wartość ustalona z twierdzenia o wartości końcowej, gdy stosowalne).
   Gotowe, gdy: testy opisu dla zadań 3–6 i 6 innych.
 
