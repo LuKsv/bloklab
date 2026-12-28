@@ -120,6 +120,8 @@ public partial class LaplaceForm
         PickSavePath = PickWithDialog<SaveFileDialog>;
         // Wybór pliku PDF.
         PickPdfPath = PickPdfWithDialog;
+        // Pytanie o miejsce wstępu w PDF.
+        AskIntroOnce = AskIntroWithDialog;
         // Po pokazaniu okna: powitanie działu (raz) i kopia po awarii.
         Shown += (_, _) =>
         {
@@ -571,9 +573,11 @@ public partial class LaplaceForm
     /// <summary>
     /// Writes the PDF of the tasks (File → Zapisz PDF, LDZ-018) to <paramref name="path"/>: every step and the plot, or only
     /// the results; false with a message in the status bar when there are no tasks, no fonts, or the file cannot be written.
+    /// With „Wstęp teoretyczny” on, the full PDF has the introduction once at the beginning (<paramref name="introOnce"/>)
+    /// or at every task (LDZ-033).
     /// </summary>
     // Zapisuje PDF zadań.
-    public bool SavePdf(string path, bool resultsOnly)
+    public bool SavePdf(string path, bool resultsOnly, bool introOnce = true)
     {
         // Ścieżka nie może być pusta.
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -591,7 +595,7 @@ public partial class LaplaceForm
         // Nazwa zestawu: plik bez rozszerzenia albo „Zestaw zadań”.
         string name = _document.Path is { } file ? Path.GetFileNameWithoutExtension(file) : Ui.LaplacePdfUntitled;
         // Plik PDF (jak w zeszycie, gdy w oknie wybrano zeszyt)…
-        if (Printing.TaskSetPdfExporter.Render(name, tasks, resultsOnly, _notebook) is not { } pdf)
+        if (Printing.TaskSetPdfExporter.Render(name, tasks, resultsOnly, _notebook, _theoryIntro ? _theoryLevel : null, introOnce) is not { } pdf)
         {
             // …bez czcionek.
             statusLabel.Text = Ui.LaplacePdfNoFonts;
@@ -623,11 +627,20 @@ public partial class LaplaceForm
     // Wybór pliku i zapis PDF.
     private void SavePdfWithDialog(bool resultsOnly)
     {
+        // Miejsce wstępu: pytanie tylko dla pełnego PDF ze wstępem (anulowano: koniec)…
+        bool? once = _theoryIntro && !resultsOnly ? AskIntroOnce?.Invoke() : true;
+        // …anulowano…
+        if (once is not bool introOnce)
+        {
+            // …nic nie zapisujemy.
+            return;
+        }
+
         // Wybrano plik…
         if (PickPdfPath?.Invoke() is { Length: > 0 } path)
         {
             // …zapis.
-            SavePdf(path, resultsOnly);
+            SavePdf(path, resultsOnly, introOnce);
         }
     }
 

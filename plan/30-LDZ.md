@@ -140,7 +140,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: widok rozwiązania w toku z docs/STYL.md, a nie jako lista kart: nagłówek „Zadanie N”, zadanie przepisane wzorem i „f(t) = ?”, kolejne linie rachunku jedna pod drugą (łańcuch „=” i „⇒”), zapowiedzi metody („Zastosujemy metodę residuów: s₁ = 0, n₁ = 2 …”, „Rozpiszemy każdy element po kolei”), przekreślenia skracanych czynników, wynik w ramce, „Uwagi”, „Sprawdzenie” z „zgodne z warunkiem początkowym”; przełącznik „Zeszyt / Karty kroków”; ten sam układ w PDF.
   Gotowe, gdy: testy (dla zadań 1–6 kolejność i treść bloków jak w docs/STYL.md; ramka wyniku; przełącznik zapamiętany). Sprawdź: zadania 1–6 obok rozwiązań odręcznych użytkownika.
 
-- [ ] **LDZ-033** Opcja „Wstęp teoretyczny” w oknie i w PDF — M14 — po: LDZ-032, LTR-029, LDZ-018
+- [x] **LDZ-033** Opcja „Wstęp teoretyczny” w oknie i w PDF — M14 — po: LDZ-032, LTR-029, LDZ-018
   Zrób: pole wyboru „Dodaj wstęp teoretyczny” i lista poziomu („Same wzory”, „Wzory z wyjaśnieniem”, „Z wyprowadzeniami”, „Pełny”) w pasku rozwiązania; wstęp zwijany nad rozwiązaniem; w PDF zestawu wstęp raz na początku (wspólny dla wszystkich zadań) albo przy każdym zadaniu — do wyboru w oknie zapisu PDF; ustawienie zapamiętane.
   Gotowe, gdy: testy (wstęp pojawia się i znika, PDF ma rozdział „Wstęp teoretyczny” z wzorami, wariant „raz na początku” nie powtarza treści). Sprawdź: PDF zestawu 1 z pełnym wstępem.
 

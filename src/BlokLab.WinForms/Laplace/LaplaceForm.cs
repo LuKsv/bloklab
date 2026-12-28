@@ -249,7 +249,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Położenie (przy maksymalizacji: zwykłe).
         Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
         // Rekord ustawień.
-        return new Settings.LaplaceWindowSettings(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized, LeftShare, Detail, Notebook);
+        return new Settings.LaplaceWindowSettings(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized, LeftShare, Detail, Notebook, TheoryIntroShown, TheoryIntroLevel);
     }
 
     /// <summary>Puts the window as <paramref name="saved"/> says; a position off every screen is ignored.</summary>
@@ -281,6 +281,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         Detail = saved.Detail;
         // Widok „Zeszyt” albo karty kroków.
         Notebook = saved.Notebook;
+        // Wstęp teoretyczny i jego poziom.
+        (TheoryIntroLevel, TheoryIntroShown) = (saved.TheoryLevel, saved.TheoryIntro);
         // Zapisany udział…
         if (saved.LeftShare > 0)
         {

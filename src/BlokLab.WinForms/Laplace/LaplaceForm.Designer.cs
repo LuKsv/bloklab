@@ -81,6 +81,13 @@ namespace BlokLab.WinForms.Laplace
             detailBriefMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             detailNormalMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             detailDetailedMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            theoryDropDown = new System.Windows.Forms.ToolStripDropDownButton();
+            theoryIntroMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            theorySeparator = new System.Windows.Forms.ToolStripSeparator();
+            theoryFormulasMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            theoryExplainedMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            theoryDerivationsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            theoryFullMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             example3MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             example4MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Dalsze kontrolki okna.
@@ -680,7 +687,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // statusStrip: pasek stanu (pole z okna bazowego SectionShell)
             //
-            statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { statusLabel, detailDropDown });
+            statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { statusLabel, detailDropDown, theoryDropDown });
             //
             // detailDropDown: przełącznik „Kroki: Jak na zajęciach” z prawej strony paska stanu
             //
@@ -711,6 +718,56 @@ namespace BlokLab.WinForms.Laplace
             // Napis i kliknięcie.
             detailDetailedMenuItem.Text = Ui.LaplaceDetailDetailed;
             detailDetailedMenuItem.Click += detailMenuItem_Click;
+            //
+            // theoryDropDown: przełącznik „Wstęp: brak” z prawej strony paska stanu (LDZ-033)
+            //
+            theoryDropDown.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            // Pole wyboru i cztery poziomy.
+            theoryDropDown.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { theoryIntroMenuItem, theorySeparator, theoryFormulasMenuItem, theoryExplainedMenuItem, theoryDerivationsMenuItem, theoryFullMenuItem });
+            // Nazwa, napis i podpowiedź.
+            theoryDropDown.Name = "theoryDropDown";
+            theoryDropDown.Text = Ui.LaplaceTheoryOff;
+            theoryDropDown.ToolTipText = Ui.LaplaceTheoryHint;
+            //
+            // theoryIntroMenuItem: pole wyboru „Dodaj wstęp teoretyczny”
+            //
+            theoryIntroMenuItem.Name = "theoryIntroMenuItem";
+            // Napis i kliknięcie.
+            theoryIntroMenuItem.Text = Ui.LaplaceTheoryIntro;
+            theoryIntroMenuItem.Click += theoryIntroMenuItem_Click;
+            //
+            // theorySeparator: oddziela poziomy
+            //
+            theorySeparator.Name = "theorySeparator";
+            //
+            // theoryFormulasMenuItem: poziom „Same wzory”
+            //
+            theoryFormulasMenuItem.Name = "theoryFormulasMenuItem";
+            // Napis i kliknięcie.
+            theoryFormulasMenuItem.Text = Ui.LaplaceTheoryFormulas;
+            theoryFormulasMenuItem.Click += theoryLevelMenuItem_Click;
+            //
+            // theoryExplainedMenuItem: poziom „Wzory z wyjaśnieniem”
+            //
+            theoryExplainedMenuItem.Name = "theoryExplainedMenuItem";
+            // Napis, zaznaczenie i kliknięcie.
+            theoryExplainedMenuItem.Text = Ui.LaplaceTheoryExplained;
+            theoryExplainedMenuItem.Checked = true;
+            theoryExplainedMenuItem.Click += theoryLevelMenuItem_Click;
+            //
+            // theoryDerivationsMenuItem: poziom „Z wyprowadzeniami”
+            //
+            theoryDerivationsMenuItem.Name = "theoryDerivationsMenuItem";
+            // Napis i kliknięcie.
+            theoryDerivationsMenuItem.Text = Ui.LaplaceTheoryDerivations;
+            theoryDerivationsMenuItem.Click += theoryLevelMenuItem_Click;
+            //
+            // theoryFullMenuItem: poziom „Pełny”
+            //
+            theoryFullMenuItem.Name = "theoryFullMenuItem";
+            // Napis i kliknięcie.
+            theoryFullMenuItem.Text = Ui.LaplaceTheoryFull;
+            theoryFullMenuItem.Click += theoryLevelMenuItem_Click;
             //
             // statusLabel: napis paska stanu „Wpisz równanie i warunki początkowe, potem Enter.”
             //
@@ -1409,6 +1466,13 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem detailBriefMenuItem;
         private System.Windows.Forms.ToolStripMenuItem detailNormalMenuItem;
         private System.Windows.Forms.ToolStripMenuItem detailDetailedMenuItem;
+        private System.Windows.Forms.ToolStripDropDownButton theoryDropDown;
+        private System.Windows.Forms.ToolStripMenuItem theoryIntroMenuItem;
+        private System.Windows.Forms.ToolStripSeparator theorySeparator;
+        private System.Windows.Forms.ToolStripMenuItem theoryFormulasMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem theoryExplainedMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem theoryDerivationsMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem theoryFullMenuItem;
         // Pole pozycji „Podgląd wydruku…”.
         private System.Windows.Forms.ToolStripMenuItem printPreviewMenuItem;
         // Pola kopiowania rozwiązania: kreska i trzy pozycje.
