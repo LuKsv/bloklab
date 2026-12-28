@@ -60,7 +60,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: kilka równań w polu (każde w osobnej linii), kroki z macierzą układu w s i wzorami Cramera (`MathNode.Matrix`), wynik dla każdej niewiadomej osobno z wykresami na jednym wykresie.
   Gotowe, gdy: test układu 2×2 z wynikiem z LWZ-004.
 
-- [ ] **LDZ-015** Zestaw zadań: wiele zadań naraz — M14 — po: LDZ-012, LWE-009
+- [x] **LDZ-015** Zestaw zadań: wiele zadań naraz — M14 — po: LDZ-012, LWE-009
   Zrób: wklejenie całego zestawu („1. F(s) = … 2. Y(s) = … Rozwiązać równania: 3. …”) rozpoznaje zadania i ich rodzaje; lista zadań po lewej (numer, rodzaj, stan: rozwiązane / błąd zapisu); „Rozwiąż wszystkie”; przechodzenie między zadaniami strzałkami.
   Gotowe, gdy: test (tekst zestawu z PDF użytkownika daje 6 zadań: 2 oryginały i 4 równania, wszystkie rozwiązane).
 

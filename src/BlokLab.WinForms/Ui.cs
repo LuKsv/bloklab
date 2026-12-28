@@ -172,6 +172,35 @@ public static class Ui
     // Gdy metoda klasyczna nie obejmuje zadania ({0} to powód).
     public const string LaplaceClassicalNotAvailableFormat = "Metoda klasyczna nie obejmuje tego zadania: {0} Rozwiązanie metodą operatorową zostaje.";
 
+    // Zestaw zadań (LDZ-015): pozycja menu Zadanie.
+    public const string LaplacePasteSet = "Wklej zestaw zadań";
+    // Nagłówek listy zadań po lewej.
+    public const string LaplaceSetLabel = "Zestaw zadań";
+    // Przycisk pod listą.
+    public const string LaplaceSolveAll = "Rozwiąż wszystkie";
+    // Gdy w schowku nie ma zestawu.
+    public const string LaplaceSetNone = "W schowku nie ma zestawu zadań: potrzebne są co najmniej dwa zadania z numerami (1. …, 2. …).";
+    // Pozycja listy ({0} numer, {1} rodzaj, {2} stan).
+    public const string LaplaceSetItemFormat = "{0}. {1} — {2}";
+    // Stan: rozwiązane.
+    public const string LaplaceSetSolved = "rozwiązane";
+    // Stan: błąd.
+    public const string LaplaceSetError = "błąd zapisu";
+    // Stan: jeszcze nie.
+    public const string LaplaceSetWaiting = "do rozwiązania";
+    // Pasek stanu po „Rozwiąż wszystkie” ({0} rozwiązane, {1} wszystkie).
+    public const string LaplaceSetSolvedFormat = "Rozwiązane zadania: {0} z {1}. Strzałki w liście przechodzą między zadaniami.";
+    // Rodzaj: oryginał.
+    public const string LaplaceKindInverse = "oryginał";
+    // Rodzaj: transformata.
+    public const string LaplaceKindForward = "transformata";
+    // Rodzaj: równanie.
+    public const string LaplaceKindEquation = "równanie różniczkowe";
+    // Rodzaj: układ.
+    public const string LaplaceKindSystem = "układ równań";
+    // Rodzaj: inny albo nieznany.
+    public const string LaplaceKindOther = "zadanie";
+
     // Okno „Wykres rozwiązania” (LDZ-011): tytuł i pozycja menu Zadanie.
     public const string SolutionPlotTitle = "Wykres rozwiązania";
     // Oś czasu.

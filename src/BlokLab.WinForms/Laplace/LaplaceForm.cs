@@ -1341,6 +1341,159 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Metoda klasyczna z menu.
     private void classicalMenuItem_Click(object? sender, EventArgs e) => SolveClassical();
 
+    // Zadania wczytanego zestawu (LDZ-015).
+    private List<SetTask> _set = [];
+
+    // Stan każdego zadania: null jeszcze nie, true rozwiązane, false błąd.
+    private List<bool?> _setStates = [];
+
+    // Czy lista jest właśnie odświeżana (bez otwierania zadania).
+    private bool _refreshingSet;
+
+    /// <summary>The tasks of the loaded set (LDZ-015); empty without a set.</summary>
+    // Atrybut: projektant tego nie zapisuje (zadania zestawu).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public IReadOnlyList<SetTask> SetTasks => _set;
+
+    /// <summary>The state of every task of the set: null not yet solved, true solved, false an error.</summary>
+    // Atrybut: projektant tego nie zapisuje (stany zadań).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public IReadOnlyList<bool?> SetStates => _setStates;
+
+    /// <summary>The list of the set on the left.</summary>
+    // Atrybut: projektant tego nie zapisuje (lista zestawu).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ListBox SetList => setList;
+
+    /// <summary>Splits a pasted set into its tasks, shows them on the left and opens the first; false (with a message) without at least two numbered tasks.</summary>
+    // Wczytuje zestaw zadań.
+    public bool LoadSet(string text)
+    {
+        // Tekst nie może być null.
+        ArgumentNullException.ThrowIfNull(text);
+        // Zadania.
+        IReadOnlyList<SetTask> tasks = TaskSetParser.Split(text);
+        // Mniej niż dwa…
+        if (tasks.Count < 2)
+        {
+            // …komunikat…
+            statusLabel.Text = Ui.LaplaceSetNone;
+            // …porażka.
+            return false;
+        }
+
+        // Zadania i stany.
+        (_set, _setStates) = ([.. tasks], [.. tasks.Select(_ => (bool?)null)]);
+        // Lista od nowa.
+        _refreshingSet = true;
+        // Czyścimy…
+        setList.Items.Clear();
+        // …i wpisujemy.
+        setList.Items.AddRange([.. Enumerable.Range(0, _set.Count).Select(ItemText)]);
+        // Koniec odświeżania.
+        _refreshingSet = false;
+        // Lewa część widoczna.
+        body.Panel1Collapsed = false;
+        // Pierwsze zadanie (otwiera je).
+        setList.SelectedIndex = 0;
+        // Sukces.
+        return true;
+    }
+
+    /// <summary>Solves every task of the set in turn, marks its state and goes back to the first; returns how many were solved.</summary>
+    // Rozwiązuje wszystkie zadania zestawu.
+    public int SolveAll()
+    {
+        // Każde zadanie…
+        for (int i = 0; i < _set.Count; i++)
+        {
+            // …otwarte i rozwiązane.
+            OpenSetTask(i);
+        }
+
+        // Rozwiązane.
+        int solved = _setStates.Count(state => state == true);
+        // Pierwsze zadanie już wybrane…
+        if (setList.SelectedIndex == 0)
+        {
+            // …pokazujemy je jeszcze raz.
+            OpenSetTask(0);
+        }
+        // Inne albo żadne…
+        else if (_set.Count > 0)
+        {
+            // …wybór pierwszego (otwiera je).
+            setList.SelectedIndex = 0;
+        }
+
+        // Pasek stanu.
+        statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceSetSolvedFormat, solved, _set.Count);
+        // Wynik.
+        return solved;
+    }
+
+    // Otwiera zadanie zestawu: tekst do pola, rozwiązanie, stan w liście.
+    private void OpenSetTask(int index)
+    {
+        // Tekst zadania.
+        EquationText = _set[index].Text;
+        // Rozwiązanie i stan.
+        _setStates[index] = Solve();
+        // Odświeżenie pozycji bez otwierania.
+        _refreshingSet = true;
+        // Nowy napis.
+        setList.Items[index] = ItemText(index);
+        // Koniec odświeżania.
+        _refreshingSet = false;
+    }
+
+    // Napis pozycji: numer, rodzaj, stan.
+    private string ItemText(int index) =>
+        string.Format(CultureInfo.CurrentCulture, Ui.LaplaceSetItemFormat, _set[index].Number, KindName(_set[index].Classification.Kind), _setStates[index] switch
+        {
+            // Rozwiązane.
+            true => Ui.LaplaceSetSolved,
+            // Błąd.
+            false => Ui.LaplaceSetError,
+            // Jeszcze nie.
+            null => Ui.LaplaceSetWaiting,
+        });
+
+    // Nazwa rodzaju zadania po polsku.
+    private static string KindName(Engine.Laplace.LaplaceTaskKind? kind) => kind switch
+    {
+        // Oryginał.
+        Engine.Laplace.LaplaceTaskKind.Inverse => Ui.LaplaceKindInverse,
+        // Transformata.
+        Engine.Laplace.LaplaceTaskKind.Forward => Ui.LaplaceKindForward,
+        // Równanie.
+        Engine.Laplace.LaplaceTaskKind.DifferentialEquation => Ui.LaplaceKindEquation,
+        // Układ.
+        Engine.Laplace.LaplaceTaskKind.EquationSystem => Ui.LaplaceKindSystem,
+        // Inne.
+        _ => Ui.LaplaceKindOther,
+    };
+
+    // Wybór w liście otwiera zadanie (także strzałkami).
+    private void setList_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        // Odświeżanie albo brak wyboru…
+        if (_refreshingSet || setList.SelectedIndex < 0)
+        {
+            // …nic.
+            return;
+        }
+
+        // Otwieramy.
+        OpenSetTask(setList.SelectedIndex);
+    }
+
+    // „Rozwiąż wszystkie”.
+    private void solveAllButton_Click(object? sender, EventArgs e) => SolveAll();
+
+    // „Wklej zestaw zadań”: tekst ze schowka.
+    private void pasteSetMenuItem_Click(object? sender, EventArgs e) => LoadSet(WindowsClipboard.GetText() ?? "");
+
     /// <summary>The solution by the classical method shown last (LRR-011), or null.</summary>
     // Atrybut: projektant tego nie pokazuje (tok metody klasycznej).
     [Browsable(false)]

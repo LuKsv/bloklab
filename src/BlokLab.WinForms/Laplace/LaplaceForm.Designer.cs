@@ -25,6 +25,14 @@ namespace BlokLab.WinForms.Laplace
             plotMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Rozwiąż metodą klasyczną”.
             classicalMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „Wklej zestaw zadań” (LDZ-015).
+            pasteSetMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Nagłówek listy zestawu.
+            setLabel = new System.Windows.Forms.Label();
+            // Lista zadań zestawu.
+            setList = new System.Windows.Forms.ListBox();
+            // Przycisk „Rozwiąż wszystkie”.
+            solveAllButton = new System.Windows.Forms.Button();
             taskMenu = new System.Windows.Forms.ToolStripMenuItem();
             solveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -188,6 +196,72 @@ namespace BlokLab.WinForms.Laplace
             classicalMenuItem.Text = Ui.LaplaceSolveClassical;
             classicalMenuItem.Click += classicalMenuItem_Click;
             //
+            // pasteSetMenuItem: pozycja menu „Wklej zestaw zadań” (Ctrl+Shift+V)
+            //
+            pasteSetMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.V;
+            // Nazwa pozycji.
+            pasteSetMenuItem.Name = "pasteSetMenuItem";
+            // Napis pozycji.
+            pasteSetMenuItem.Text = Ui.LaplacePasteSet;
+            // Kliknięcie wkleja zestaw.
+            pasteSetMenuItem.Click += pasteSetMenuItem_Click;
+            //
+            // setLabel: etykieta „Zestaw zadań”
+            //
+            setLabel.AccessibleName = Ui.LaplaceSetLabel;
+            // Przy górnej krawędzi.
+            setLabel.Dock = System.Windows.Forms.DockStyle.Top;
+            // Czcionka nagłówka.
+            setLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold);
+            // Nazwa kontrolki.
+            setLabel.Name = "setLabel";
+            // Wymiary.
+            setLabel.Size = new System.Drawing.Size(200, 28);
+            // Napis.
+            setLabel.Text = Ui.LaplaceSetLabel;
+            //
+            // setList: lista „Zestaw zadań” (numer, rodzaj, stan); strzałki przechodzą między zadaniami
+            //
+            setList.AccessibleName = Ui.LaplaceSetLabel;
+            // Wypełnia panel.
+            setList.Dock = System.Windows.Forms.DockStyle.Fill;
+            // Bez dopasowania do wysokości wiersza.
+            setList.IntegralHeight = false;
+            // Nazwa kontrolki.
+            setList.Name = "setList";
+            // Wymiary.
+            setList.Size = new System.Drawing.Size(200, 300);
+            // Kolejność klawisza Tab.
+            setList.TabIndex = 0;
+            // Wybór zadania otwiera je.
+            setList.SelectedIndexChanged += setList_SelectedIndexChanged;
+            //
+            // solveAllButton: przycisk „Rozwiąż wszystkie”
+            //
+            solveAllButton.AccessibleName = Ui.LaplaceSolveAll;
+            // Przy dolnej krawędzi.
+            solveAllButton.Dock = System.Windows.Forms.DockStyle.Bottom;
+            // Nazwa kontrolki.
+            solveAllButton.Name = "solveAllButton";
+            // Wymiary.
+            solveAllButton.Size = new System.Drawing.Size(200, 36);
+            // Kolejność klawisza Tab.
+            solveAllButton.TabIndex = 1;
+            // Napis.
+            solveAllButton.Text = Ui.LaplaceSolveAll;
+            // Wygląd systemowy.
+            solveAllButton.UseVisualStyleBackColor = true;
+            // Kliknięcie rozwiązuje cały zestaw.
+            solveAllButton.Click += solveAllButton_Click;
+            //
+            // body.Panel1: lista zestawu po lewej (zwinięta, dopóki nie ma zestawu)
+            //
+            body.Panel1.Controls.Add(setList);
+            // Przycisk pod listą.
+            body.Panel1.Controls.Add(solveAllButton);
+            // Nagłówek nad listą.
+            body.Panel1.Controls.Add(setLabel);
+            //
             // examplesMenu: pozycja menu „Przykłady”
             //
             examplesMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { example3MenuItem, example4MenuItem, example5MenuItem, example6MenuItem, exampleForcedMenuItem, exampleThirdMenuItem, examplesSeparator, exampleRlMenuItem, exampleOscillatorMenuItem, exampleInertiaMenuItem });
@@ -254,7 +328,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // taskMenu: pozycja menu „Zadanie”
             //
-            taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem, classicalMenuItem, plotMenuItem, clearMenuItem });
+            taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem, classicalMenuItem, plotMenuItem, pasteSetMenuItem, clearMenuItem });
             taskMenu.Name = "taskMenu";
             taskMenu.Text = Ui.LaplaceMenuTask;
             //
@@ -1037,6 +1111,14 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem plotMenuItem;
         // Pole pozycji „Rozwiąż metodą klasyczną”.
         private System.Windows.Forms.ToolStripMenuItem classicalMenuItem;
+        // Pole pozycji „Wklej zestaw zadań”.
+        private System.Windows.Forms.ToolStripMenuItem pasteSetMenuItem;
+        // Pole nagłówka listy zestawu.
+        private System.Windows.Forms.Label setLabel;
+        // Pole listy zestawu.
+        private System.Windows.Forms.ListBox setList;
+        // Pole przycisku „Rozwiąż wszystkie”.
+        private System.Windows.Forms.Button solveAllButton;
         private System.Windows.Forms.ToolStripMenuItem taskMenu;
         private System.Windows.Forms.ToolStripMenuItem solveMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;

@@ -38,6 +38,7 @@ public static class LaplaceShortcuts
             ("laplace-solve", "Enter / F5", Ui.LaplaceSolve, ShortcutGroup.Solving),
             ("laplace-plot", "F4", Ui.SolutionPlotTitle, ShortcutGroup.Solving),
             ("laplace-classical", "Shift+F5", Ui.LaplaceSolveClassical, ShortcutGroup.Solving),
+            ("laplace-paste-set", "Ctrl+Shift+V", Ui.LaplacePasteSet, ShortcutGroup.Solving),
             ("laplace-help", "F1", Ui.LaplaceMenuShortcuts, ShortcutGroup.Help),
             ("laplace-table", "F2", Ui.LaplaceMenuTable, ShortcutGroup.Help),
             ("laplace-theory", "F3", Ui.TheoryTitle, ShortcutGroup.Help),
