@@ -80,7 +80,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: Edycja → Kopiuj rozwiązanie (tekst Unicode, LaTeX, MathML do Worda), Kopiuj wynik, Kopiuj wykres (obraz); Plik → Drukuj i Podgląd wydruku z tym samym układem co PDF.
   Gotowe, gdy: testy zawartości schowka (atrapa) i liczby stron wydruku.
 
-- [ ] **LDZ-020** Poziom szczegółowości kroków — M14 — po: LDZ-012
+- [x] **LDZ-020** Poziom szczegółowości kroków — M14 — po: LDZ-012
   Zrób: przełącznik w pasku: „Krótko” (tylko główne kroki), „Jak na zajęciach” (domyślnie), „Bardzo szczegółowo” (każde przekształcenie algebraiczne, np. sprowadzanie do wspólnego mianownika i rachunek residuum w całości); zapamiętany w ustawieniach; PDF używa wybranego poziomu.
   Gotowe, gdy: testy (liczba kroków rośnie z poziomem, wynik ten sam, ustawienie zapisane).
 

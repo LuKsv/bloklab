@@ -72,6 +72,11 @@ namespace BlokLab.WinForms.Laplace
             reportProblemMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpSeparator = new System.Windows.Forms.ToolStripSeparator();
             statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
+            // Przełącznik szczegółowości kroków i jego trzy poziomy (LDZ-020).
+            detailDropDown = new System.Windows.Forms.ToolStripDropDownButton();
+            detailBriefMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            detailNormalMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            detailDetailedMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             example3MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             example4MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Dalsze kontrolki okna.
@@ -560,7 +565,37 @@ namespace BlokLab.WinForms.Laplace
             //
             // statusStrip: pasek stanu (pole z okna bazowego SectionShell)
             //
-            statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { statusLabel });
+            statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { statusLabel, detailDropDown });
+            //
+            // detailDropDown: przełącznik „Kroki: Jak na zajęciach” z prawej strony paska stanu
+            //
+            detailDropDown.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            // Trzy poziomy.
+            detailDropDown.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { detailBriefMenuItem, detailNormalMenuItem, detailDetailedMenuItem });
+            // Nazwa i podpowiedź.
+            detailDropDown.Name = "detailDropDown";
+            detailDropDown.ToolTipText = Ui.LaplaceDetailHint;
+            //
+            // detailBriefMenuItem: poziom „Krótko”
+            //
+            detailBriefMenuItem.Name = "detailBriefMenuItem";
+            // Napis i kliknięcie.
+            detailBriefMenuItem.Text = Ui.LaplaceDetailBrief;
+            detailBriefMenuItem.Click += detailMenuItem_Click;
+            //
+            // detailNormalMenuItem: poziom „Jak na zajęciach”
+            //
+            detailNormalMenuItem.Name = "detailNormalMenuItem";
+            // Napis i kliknięcie.
+            detailNormalMenuItem.Text = Ui.LaplaceDetailNormal;
+            detailNormalMenuItem.Click += detailMenuItem_Click;
+            //
+            // detailDetailedMenuItem: poziom „Bardzo szczegółowo”
+            //
+            detailDetailedMenuItem.Name = "detailDetailedMenuItem";
+            // Napis i kliknięcie.
+            detailDetailedMenuItem.Text = Ui.LaplaceDetailDetailed;
+            detailDetailedMenuItem.Click += detailMenuItem_Click;
             //
             // statusLabel: napis paska stanu „Wpisz równanie i warunki początkowe, potem Enter.”
             //
@@ -1252,6 +1287,11 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
         // Pole pozycji „Zapisz PDF: tylko wyniki…”.
         private System.Windows.Forms.ToolStripMenuItem savePdfResultsMenuItem;
+        // Pola przełącznika szczegółowości i jego poziomów.
+        private System.Windows.Forms.ToolStripDropDownButton detailDropDown;
+        private System.Windows.Forms.ToolStripMenuItem detailBriefMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem detailNormalMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem detailDetailedMenuItem;
         // Pole pozycji „Podgląd wydruku…”.
         private System.Windows.Forms.ToolStripMenuItem printPreviewMenuItem;
         // Pola kopiowania rozwiązania: kreska i trzy pozycje.

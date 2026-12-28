@@ -110,6 +110,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         // Stan przycisku „Rozwiąż”.
         UpdateSolveState();
+        // Napis przełącznika szczegółowości.
+        ShowDetail();
         // Zmiana rozmiaru: dopasowanie tekstów.
         canvasArea.Resize += (_, _) => FitTexts();
         // Dopasowanie.
@@ -245,7 +247,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Położenie (przy maksymalizacji: zwykłe).
         Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
         // Rekord ustawień.
-        return new Settings.LaplaceWindowSettings(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized, LeftShare);
+        return new Settings.LaplaceWindowSettings(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized, LeftShare, Detail);
     }
 
     /// <summary>Puts the window as <paramref name="saved"/> says; a position off every screen is ignored.</summary>
@@ -273,6 +275,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             WindowState = FormWindowState.Maximized;
         }
 
+        // Szczegółowość kroków.
+        Detail = saved.Detail;
         // Zapisany udział…
         if (saved.LeftShare > 0)
         {
@@ -506,7 +510,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Zadanie z warunkami z pól (niepodane: zero).
         OdeTask typed = task with { Conditions = Enumerable.Range(0, values.Count).Where(k => !notGiven.Contains(k)).ToImmutableSortedDictionary(k => k, k => values[k]) };
         // Nie da się rozwiązać (bloki jak na zajęciach, LDZ-012)…
-        if (!OdeExplainer.TryExplain(typed, DetailLevel.Normal, out OdeSolution? solution, out string? solveError))
+        if (!OdeExplainer.TryExplain(typed, Detail, out OdeSolution? solution, out string? solveError))
         {
             // …komunikat…
             ShowProblem(solveError);
@@ -562,7 +566,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     private bool SolveOriginal(SFunctionTask original)
     {
         // Nie da się…
-        if (!OriginalExplainer.TryExplain(original, out Solution? solution, out string? message))
+        if (!SetTaskSolver.OriginalOf(original, Detail, out Solution? solution, out string? message))
         {
             // …komunikat…
             ShowProblem(message);

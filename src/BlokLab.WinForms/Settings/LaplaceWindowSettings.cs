@@ -3,7 +3,8 @@ namespace BlokLab.WinForms.Settings;
 
 /// <summary>
 /// What the window „Transformata Laplace’a” remembers between runs: position and size of the normal window, whether it
-/// was maximised, and the share of the left part (the task) in thousandths of the width of both parts.
+/// was maximised, the share of the left part (the task) in thousandths of the width of both parts, and the level of detail
+/// of the steps (LDZ-020; „Jak na zajęciach” when a file from before has none).
 /// </summary>
-// Rekord ustawień okna Laplace’a: położenie, rozmiar, udział lewej części.
-public sealed record LaplaceWindowSettings(int Left, int Top, int Width, int Height, bool Maximized, int LeftShare);
+// Rekord ustawień okna Laplace’a: położenie, rozmiar, udział lewej części, szczegółowość kroków.
+public sealed record LaplaceWindowSettings(int Left, int Top, int Width, int Height, bool Maximized, int LeftShare, Engine.Solutions.DetailLevel Detail = Engine.Solutions.DetailLevel.Normal);

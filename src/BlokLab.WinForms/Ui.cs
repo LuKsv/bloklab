@@ -255,6 +255,16 @@ public static class Ui
     public const string LaplacePdfNoFonts = "Brak czcionki Arial w systemie, więc PDF nie powstał. Zainstaluj czcionki Windows i spróbuj ponownie.";
     // Pasek stanu po zapisie PDF ({0} nazwa pliku).
     public const string LaplaceStatusPdfSavedFormat = "Zapisano PDF „{0}”.";
+    // Szczegółowość kroków (LDZ-020): napis przełącznika ({0} poziom).
+    public const string LaplaceDetailFormat = "Kroki: {0}";
+    // Podpowiedź przełącznika.
+    public const string LaplaceDetailHint = "Ile kroków pokazać: tylko główne, jak na zajęciach albo każde przekształcenie. Wynik jest zawsze ten sam, PDF używa tego poziomu.";
+    // Poziom: krótko.
+    public const string LaplaceDetailBrief = "Krótko";
+    // Poziom: jak na zajęciach.
+    public const string LaplaceDetailNormal = "Jak na zajęciach";
+    // Poziom: bardzo szczegółowo.
+    public const string LaplaceDetailDetailed = "Bardzo szczegółowo";
     // Kopiowanie (LDZ-019): Edycja → Kopiuj rozwiązanie.
     public const string LaplaceMenuCopySolution = "Kopiuj &rozwiązanie";
     // Edycja → Kopiuj rozwiązanie jako LaTeX.

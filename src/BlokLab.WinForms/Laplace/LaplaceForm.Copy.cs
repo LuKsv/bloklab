@@ -150,6 +150,60 @@ public partial class LaplaceForm
         }
     }
 
+    // Poziom szczegółowości kroków (LDZ-020).
+    private DetailLevel _detail = DetailLevel.Normal;
+
+    /// <summary>
+    /// How many steps are shown (LDZ-020): „Krótko”, „Jak na zajęciach” (the default) or „Bardzo szczegółowo”; a change solves
+    /// the shown task again (the result stays the same) and is remembered with the window settings; the PDF uses it too.
+    /// </summary>
+    // Atrybut: projektant tego nie zapisuje (szczegółowość kroków).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public DetailLevel Detail
+    {
+        // Bieżący poziom.
+        get => _detail;
+        // Nowy poziom…
+        set
+        {
+            // …zapamiętany…
+            _detail = value;
+            // …zaznaczenie w przełączniku…
+            ShowDetail();
+            // …rozwiązane zadanie (nie metoda klasyczna) rozwiązujemy jeszcze raz.
+            if (LastClassical is null && (LastSolution is not null || LastOriginal is not null))
+            {
+                // Ponownie.
+                Solve();
+            }
+        }
+    }
+
+    /// <summary>The switch of the level in the status bar.</summary>
+    // Atrybut: projektant tego nie zapisuje (przełącznik).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ToolStripDropDownButton DetailSwitch => detailDropDown;
+
+    // Napis przełącznika i zaznaczony poziom.
+    private void ShowDetail()
+    {
+        // Zaznaczenia.
+        (detailBriefMenuItem.Checked, detailNormalMenuItem.Checked, detailDetailedMenuItem.Checked) = (_detail == DetailLevel.Brief, _detail == DetailLevel.Normal, _detail == DetailLevel.Detailed);
+        // Napis z nazwą poziomu.
+        detailDropDown.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.LaplaceDetailFormat, _detail switch
+        {
+            // Krótko.
+            DetailLevel.Brief => Ui.LaplaceDetailBrief,
+            // Bardzo szczegółowo.
+            DetailLevel.Detailed => Ui.LaplaceDetailDetailed,
+            // Jak na zajęciach.
+            _ => Ui.LaplaceDetailNormal,
+        });
+    }
+
+    // Wybór poziomu w przełączniku: poziom według klikniętej pozycji.
+    private void detailMenuItem_Click(object? sender, EventArgs e) => Detail = sender == detailBriefMenuItem ? DetailLevel.Brief : sender == detailDetailedMenuItem ? DetailLevel.Detailed : DetailLevel.Normal;
+
     // Menu „Kopiuj rozwiązanie”.
     private void copySolutionMenuItem_Click(object? sender, EventArgs e) => CopySolution();
 

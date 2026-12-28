@@ -550,7 +550,7 @@ public partial class LaplaceForm
         // Zadania: z zestawu albo jedno z numerem 1.
         IEnumerable<SetTask> tasks = _set.Count > 0 ? _set : texts.Select(text => new SetTask(1, text, 0, text.Length, null, TaskClassifier.Classify(text)));
         // Rozwiązane.
-        return SetTaskSolver.SolveAll(tasks);
+        return SetTaskSolver.SolveAll(tasks, Detail);
     }
 
     /// <summary>
