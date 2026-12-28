@@ -44,7 +44,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: na górze panelu wynik końcowy f(t)·1(t) (albo x(t)) w ramce jak w schematach blokowych (`ResultBanner`), pod nim odznaka „Sprawdzone 3 metodami” z listą (np. „ℒ{f} = F dokładnie”, „druga metoda rozkładu”, „symulacja, różnica < 10⁻⁹”); gdy metody się nie zgadzają, wyniku nie ma, jest komunikat o błędzie programu (jak `SolutionInconsistent`).
   Gotowe, gdy: testy (odznaka z listą metod; niezgodność ukrywa wynik).
 
-- [ ] **LDZ-011** Wykres rozwiązania — M14 — po: LDZ-010, LRR-010
+- [x] **LDZ-011** Wykres rozwiązania — M14 — po: LDZ-010, LRR-010
   Zrób: zakładka „Wykres” w panelu rozwiązania: f(t) analitycznie (linia) i z symulacji (punkty), zakres czasu dobrany do najwolniejszego bieguna (5 stałych czasowych, a dla oscylacji co najmniej 3 okresy), kursor z odczytem wartości, wartości f(0⁺) i f(∞) zaznaczone; reużycie kontrolek z `Plots`.
   Gotowe, gdy: testy doboru zakresu (biegun −1/3 → około 15 s, oscylacja ω=3 → co najmniej 6,3 s) i zgodności punktów.
 

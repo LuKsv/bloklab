@@ -21,6 +21,8 @@ namespace BlokLab.WinForms.Laplace
             redoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             editSeparator = new System.Windows.Forms.ToolStripSeparator();
             clearMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „Wykres rozwiązania”.
+            plotMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             taskMenu = new System.Windows.Forms.ToolStripMenuItem();
             solveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -170,6 +172,13 @@ namespace BlokLab.WinForms.Laplace
             clearMenuItem.Text = Ui.LaplaceMenuClear;
             clearMenuItem.Click += clearMenuItem_Click;
             //
+            // plotMenuItem: pozycja menu „Wykres rozwiązania” (F4)
+            //
+            plotMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F4;
+            plotMenuItem.Name = "plotMenuItem";
+            plotMenuItem.Text = Ui.SolutionPlotTitle;
+            plotMenuItem.Click += plotMenuItem_Click;
+            //
             // examplesMenu: pozycja menu „Przykłady”
             //
             examplesMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { example3MenuItem, example4MenuItem, example5MenuItem, example6MenuItem, exampleForcedMenuItem, exampleThirdMenuItem, examplesSeparator, exampleRlMenuItem, exampleOscillatorMenuItem, exampleInertiaMenuItem });
@@ -236,7 +245,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // taskMenu: pozycja menu „Zadanie”
             //
-            taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem, clearMenuItem });
+            taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem, plotMenuItem, clearMenuItem });
             taskMenu.Name = "taskMenu";
             taskMenu.Text = Ui.LaplaceMenuTask;
             //
@@ -1015,6 +1024,8 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem redoMenuItem;
         private System.Windows.Forms.ToolStripSeparator editSeparator;
         private System.Windows.Forms.ToolStripMenuItem clearMenuItem;
+        // Pole pozycji „Wykres rozwiązania”.
+        private System.Windows.Forms.ToolStripMenuItem plotMenuItem;
         private System.Windows.Forms.ToolStripMenuItem taskMenu;
         private System.Windows.Forms.ToolStripMenuItem solveMenuItem;
         private System.Windows.Forms.ToolStripMenuItem helpMenu;

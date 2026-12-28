@@ -512,6 +512,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         HideProblem();
         // Zapamiętujemy.
         LastSolution = solution;
+        // Równanie i warunki do wykresu.
+        (_plotEquation, _plotConditions) = (task.Equation, values);
         // Rozwiązanie równania ma linię „Sprawdzone” w kroku wyniku, bez odznaki.
         ShowVerified([]);
         // Treść.
@@ -1269,6 +1271,39 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
 
     // Teoria z menu.
     private void theoryMenuItem_Click(object? sender, EventArgs e) => ShowTheory(null);
+
+    // Wykres z menu.
+    private void plotMenuItem_Click(object? sender, EventArgs e) => ShowPlot();
+
+    // Równanie i warunki ostatniego rozwiązania (do wykresu).
+    private LinearOde? _plotEquation;
+
+    // Warunki ostatniego rozwiązania.
+    private IReadOnlyList<RationalFunction> _plotConditions = [];
+
+    /// <summary>
+    /// Opens the window „Wykres rozwiązania” (F4, LDZ-011) for the last solved equation; null (with a message in the status bar)
+    /// when no equation is solved.
+    /// </summary>
+    // Pokazuje wykres rozwiązania.
+    public SolutionPlotForm? ShowPlot()
+    {
+        // Bez rozwiązanego równania…
+        if (LastSolution is null || _plotEquation is null)
+        {
+            // …komunikat…
+            statusLabel.Text = Ui.SolutionPlotNothing;
+            // …bez okna.
+            return null;
+        }
+
+        // Nowe okno wykresu.
+        var plot = new SolutionPlotForm(Palette, _plotEquation, _plotConditions, LastSolution);
+        // Niemodalne, nad tym oknem.
+        plot.Show(this);
+        // Okno.
+        return plot;
+    }
 
     // Otwarte okno teorii.
     private TheoryForm? _theory;

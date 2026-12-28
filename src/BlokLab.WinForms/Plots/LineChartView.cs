@@ -456,8 +456,20 @@ public sealed class LineChartView : Control, IThemed
             PointF[] line = [.. _series[s].Points.Where(p => !_logarithmicX || p.X > 0).Select(p => new PointF(frame.PixelX(p.X), frame.PixelY(p.Y)))];
             // …pióro…
             using var pen = new Pen(SeriesColors[s % SeriesColors.Length], 2F);
+            // …kropki (np. punkty symulacji)…
+            if (_series[s].Dots)
+            {
+                // …pędzel…
+                using var dot = new SolidBrush(SeriesColors[s % SeriesColors.Length]);
+                // …każdy punkt jako kółko.
+                foreach (PointF point in line)
+                {
+                    // Kółko o średnicy 6 px.
+                    g.FillEllipse(dot, point.X - 3, point.Y - 3, 6, 6);
+                }
+            }
             // …co najmniej dwa…
-            if (line.Length >= 2)
+            else if (line.Length >= 2)
             {
                 // …linia.
                 g.DrawLines(pen, line);

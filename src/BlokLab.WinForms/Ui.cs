@@ -165,6 +165,25 @@ public static class Ui
     // Pozycja menu Pomoc.
     public const string LaplaceMenuTable = "Tablica transformat";
 
+    // Okno „Wykres rozwiązania” (LDZ-011): tytuł i pozycja menu Zadanie.
+    public const string SolutionPlotTitle = "Wykres rozwiązania";
+    // Oś czasu.
+    public const string SolutionPlotTime = "t [s]";
+    // Seria dokładna.
+    public const string SolutionPlotExact = "wynik dokładny";
+    // Seria z symulacji.
+    public const string SolutionPlotSimulated = "symulacja RK45";
+    // Odczyt pod kursorem dla czytników ekranu.
+    public const string SolutionPlotReadout = "Odczyt wartości";
+    // Podpowiedź przed ruchem kursora.
+    public const string SolutionPlotHint = "Najedź na wykres, żeby odczytać wartość.";
+    // Wartość początkowa ({0} to litera, {1} wartość).
+    public const string SolutionPlotInitialFormat = "{0}(0⁺) = {1:0.####}";
+    // Wartość końcowa.
+    public const string SolutionPlotFinalFormat = "{0}(∞) = {1:0.####}";
+    // Komunikat, gdy nie ma czego rysować.
+    public const string SolutionPlotNothing = "Najpierw rozwiąż równanie różniczkowe (Enter), potem otwórz wykres.";
+
     // Okno „Teoria” (LDZ-034): tytuł okna i pozycja menu Pomoc.
     public const string TheoryTitle = "Teoria transformaty Laplace’a";
     // Pole wyszukiwania.
