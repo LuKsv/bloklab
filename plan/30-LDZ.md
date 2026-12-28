@@ -32,7 +32,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: `LaplaceStepCard` (dziedziczy wygląd `StepCard`): tytuł reguły, numer kroku, trzy wiersze „Wzór ogólny / Podstawiamy / Wynik” z łańcuchem równości wyrównanym do znaku „=” (LAL-007), odwołanie do pozycji tablicy (np. „T7”) lub własności („W3”) jako znaczek; zwijanie kroków pomocniczych (rachunki obok głównego toku).
   Gotowe, gdy: testy (kolejność wierszy, znaczek odwołania, zwinięty krok pomocniczy ma przycisk „Pokaż rachunek”).
 
-- [ ] **LDZ-008** Wyróżnianie tego, co się zmieniło — M14 — po: LDZ-007, LAL-008
+- [x] **LDZ-008** Wyróżnianie tego, co się zmieniło — M14 — po: LDZ-007, LAL-008
   Zrób: część wzoru zmieniona w kroku (podstawiony warunek początkowy, nowy współczynnik, wynik residuum) rysowana kolorem `HlNew`, a znikająca część w poprzednim wierszu `HlReplaced`; dane z `MathNode.Highlight`; w wysokim kontraście podkreślenie zamiast koloru.
   Gotowe, gdy: testy renderera (wyróżniony fragment ma kolor z palety; w wysokim kontraście podkreślenie).
 

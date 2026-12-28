@@ -1,6 +1,7 @@
-// Biblioteka z atrybutami dla projektanta; potem wzory.
+// Biblioteka z atrybutami dla projektanta; potem wzory i motywy.
 using System.ComponentModel;
 using BlokLab.Algebra.Display;
+using BlokLab.WinForms.Theming;
 
 // Przestrzeń nazw rysowania wzorów.
 namespace BlokLab.WinForms.Formulas;
@@ -10,8 +11,8 @@ namespace BlokLab.WinForms.Formulas;
 /// inline one. Sizes follow the website (body text 12 pt; block formulas ×1.35, inline ×1.1) and the monitor DPI.
 /// The right-click menu copies the formula as text or LaTeX, like the website's copy buttons.
 /// </summary>
-// Kontrolka pokazująca wzór; dziedziczy po Control.
-public sealed class MathView : Control
+// Kontrolka pokazująca wzór; dziedziczy po Control i realizuje IThemed (kolory wyróżnień z palety).
+public sealed class MathView : Control, IThemed
 {
     /// <summary>Formula size in points for a block formula (the website: 1.35 × 16 px).</summary>
     // Rozmiar wzoru wyświetlanego (punkty).
@@ -200,6 +201,28 @@ public sealed class MathView : Control
         AccessibleName = _node is null ? null : UnicodeFormatter.Format(_node);
         // Rodzic układa na nowo.
         Parent?.PerformLayout(this, nameof(Node));
+        // Odświeżamy.
+        Invalidate();
+    }
+
+    /// <summary>The renderer, with the colours of the highlights from the palette.</summary>
+    // Rysowanie wzorów (dla testów i podglądu).
+    internal MathNodeRenderer Renderer => _renderer;
+
+    /// <summary>The highlights use <c>HlNew</c>, <c>HlReplaced</c> and <c>HlAffected</c>; in high contrast only an underline (LDZ-008).</summary>
+    // Stosuje motyw.
+    public void ApplyTheme(ThemePalette palette)
+    {
+        // Paleta nie może być null.
+        ArgumentNullException.ThrowIfNull(palette);
+        // Kolor nowej części.
+        _renderer.NewColour = palette.HlNew;
+        // Kolor części zastąpionej.
+        _renderer.ReplacedColour = palette.HlReplaced;
+        // Kolor uwagi.
+        _renderer.NoteColour = palette.HlAffected;
+        // Wysoki kontrast: tylko podkreślenie.
+        _renderer.UnderlineOnly = palette.HighContrast;
         // Odświeżamy.
         Invalidate();
     }

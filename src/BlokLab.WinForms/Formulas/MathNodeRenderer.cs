@@ -25,6 +25,22 @@ public sealed class MathNodeRenderer : IDisposable
         _layout = new MathLayout(_font);
     }
 
+    /// <summary>The colour of a new part of a formula (a substituted value, a new coefficient): <c>HlNew</c> of the palette.</summary>
+    // Kolor nowej części.
+    public Color NewColour { get; set; } = Color.FromArgb(46, 125, 50);
+
+    /// <summary>The colour of a part that goes away in the next row: <c>HlReplaced</c> of the palette.</summary>
+    // Kolor części zastąpionej.
+    public Color ReplacedColour { get; set; } = Color.FromArgb(198, 40, 40);
+
+    /// <summary>The colour of a note mark: <c>HlAffected</c> of the palette.</summary>
+    // Kolor uwagi.
+    public Color NoteColour { get; set; } = Color.FromArgb(239, 108, 0);
+
+    /// <summary>In high contrast a mark is only underlined, without the tint (LDZ-008).</summary>
+    // Tylko podkreślenie.
+    public bool UnderlineOnly { get; set; }
+
     /// <summary>The boxes of <paramref name="node"/> at <paramref name="size"/> pixels per em (see <see cref="MathLayout.Layout"/>).</summary>
     // Mierzy wzór.
     public MathBox Measure(MathNode node, float size, bool block = false) => _layout.Layout(node, size, block);
@@ -168,17 +184,17 @@ public sealed class MathNodeRenderer : IDisposable
     }
 
     // A highlight: a light tint of the colour of the kind and an underline of the same colour, so the colour is not the only sign.
-    private static void DrawMark(Graphics g, MathPrimitive.Mark m, PointF origin)
+    private void DrawMark(Graphics g, MathPrimitive.Mark m, PointF origin)
     {
-        // Kolor rodzaju: nowy, zastąpiony, dotknięty.
+        // Kolor rodzaju: nowy, zastąpiony, dotknięty (z palety).
         Color colour = m.Kind switch
         {
-            // Nowy: zielony.
-            HighlightKind.New => Color.FromArgb(46, 125, 50),
-            // Zastąpiony: czerwony.
-            HighlightKind.Replaced => Color.FromArgb(198, 40, 40),
-            // Inny: pomarańczowy.
-            _ => Color.FromArgb(239, 108, 0),
+            // Nowy.
+            HighlightKind.New => NewColour,
+            // Zastąpiony.
+            HighlightKind.Replaced => ReplacedColour,
+            // Inny.
+            _ => NoteColour,
         };
         // Pędzel tła.
         using var tint = new SolidBrush(Color.FromArgb(48, colour));
@@ -188,10 +204,17 @@ public sealed class MathNodeRenderer : IDisposable
         float x = origin.X + m.X;
         // Góra.
         float top = origin.Y + m.Top;
-        // Tło.
-        g.FillRectangle(tint, x, top, m.Width, m.Height);
-        // Podkreślenie.
-        g.FillRectangle(line, x, top + m.Height - 1.5F, m.Width, 1.5F);
+        // Tło (w wysokim kontraście bez tła)…
+        if (!UnderlineOnly)
+        {
+            // …rysujemy.
+            g.FillRectangle(tint, x, top, m.Width, m.Height);
+        }
+
+        // Podkreślenie (w wysokim kontraście grubsze).
+        float thickness = UnderlineOnly ? 2.5F : 1.5F;
+        // Rysujemy.
+        g.FillRectangle(line, x, top + m.Height - thickness, m.Width, thickness);
     }
 
     // A square bracket: a vertical stroke on the outer side and two serifs pointing at the content.
