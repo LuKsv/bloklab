@@ -1531,9 +1531,6 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         OpenSetTask(setList.SelectedIndex);
     }
 
-    // „Rozwiąż wszystkie”.
-    private void solveAllButton_Click(object? sender, EventArgs e) => SolveAll();
-
     // „Wklej zestaw zadań”: tekst ze schowka.
     private void pasteSetMenuItem_Click(object? sender, EventArgs e) => LoadSet(WindowsClipboard.GetText() ?? "");
 

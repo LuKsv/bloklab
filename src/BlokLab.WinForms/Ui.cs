@@ -178,6 +178,12 @@ public static class Ui
     public const string LaplaceSetLabel = "Zestaw zadań";
     // Przycisk pod listą.
     public const string LaplaceSolveAll = "Rozwiąż wszystkie";
+    // Przycisk „Rozwiąż wszystkie” w czasie liczenia (LDZ-029).
+    public const string LaplaceSolveAllCancel = "Anuluj";
+    // Pasek stanu w czasie liczenia zestawu: zrobione i wszystkie.
+    public const string LaplaceSolveAllProgressFormat = "Rozwiązywanie zestawu: {0} z {1}… (Anuluj przerywa)";
+    // Pasek stanu po anulowaniu.
+    public const string LaplaceSolveAllCancelledFormat = "Anulowano. Rozwiązane zadania: {0} z {1}; pozostałe czekają na „Rozwiąż wszystkie”.";
     // Gdy w schowku nie ma zestawu.
     public const string LaplaceSetNone = "W schowku nie ma zestawu zadań: potrzebne są co najmniej dwa zadania z numerami (1. …, 2. …).";
     // Pozycja listy ({0} numer, {1} rodzaj, {2} stan).

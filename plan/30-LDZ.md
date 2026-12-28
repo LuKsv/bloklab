@@ -116,7 +116,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: migawki (`WindowSnapshotTests`) okna z rozwiązanym zadaniem 6 w jasnym i ciemnym motywie oraz okna tablicy transformat.
   Gotowe, gdy: wzorce zatwierdzone przez użytkownika, testy zielone.
 
-- [ ] **LDZ-029** Wydajność działu — M14 — po: LDZ-015
+- [x] **LDZ-029** Wydajność działu — M14 — po: LDZ-015
   Zrób: zadanie do 10. stopnia rozwiązane i narysowane < 1 s; zestaw 20 zadań < 5 s (rozwiązywanie w tle, okno nie zamarza, przycisk „Anuluj”); długie listy kroków rysowane tylko w widocznej części.
   Gotowe, gdy: testy czasu (z zapasem na wolny komputer) i test anulowania.
 
