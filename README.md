@@ -29,6 +29,16 @@ Przykład Ogaty (07) rozwiązany w oknie Windows Forms, w motywie jasnym i ciemn
 | ![Przykład 07 (Ogata) w wersji Windows Forms, motyw jasny](docs/img/winforms/07-ogata-jasny.png) | ![Przykład 07 (Ogata) w wersji Windows Forms, motyw ciemny](docs/img/winforms/07-ogata-ciemny.png) |
 | ![Przykład 01 w wersji Windows Forms, motyw jasny](docs/img/winforms/01-jasny.png) | ![Przykład 01 w wersji Windows Forms, motyw ciemny](docs/img/winforms/01-ciemny.png) |
 
+### Dział „Transformata Laplace’a”
+
+Drugi dział programu: wpisujesz równanie różniczkowe (albo transformatę, oryginał, układ równań) w edytorze wzorów z ułamkami jak na kartce, a program rozwiązuje je metodą operatorową krok po kroku, jak na zajęciach: transformaty elementów, ułamki proste, tablica, sprawdzenie drugą metodą i wykres. Można wkleić cały zestaw zadań, zapisać go do pliku, wydrukować albo zapisać PDF z pełnymi rozwiązaniami, wczytać zadania ze zdjęcia kartki i przełączać szczegółowość kroków. Opis okna: [docs/UX.md §12](docs/UX.md), klasy: [docs/OOP.md §11](docs/OOP.md).
+
+Zadanie 6 z zestawu (drgania tłumione) rozwiązane w oknie działu:
+
+| Jasny | Ciemny |
+|---|---|
+| ![Dział Laplace’a, zadanie 6, motyw jasny](docs/img/winforms/laplace-zadanie6-jasny.png) | ![Dział Laplace’a, zadanie 6, motyw ciemny](docs/img/winforms/laplace-zadanie6-ciemny.png) |
+
 ## Jak budujemy: wpisujesz GO
 Projekt powstaje krok po kroku z agentem AI w VS Code (GitHub Copilot w trybie Agent, Codex albo Claude Code).
 

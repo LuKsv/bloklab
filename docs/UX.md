@@ -294,3 +294,20 @@ Zasady:
 | Tab / Esc | do pól warunków / z powrotem do równania |
 | Shift+kółko myszy | przewijanie długiego równania w bok |
 | Enter, F5 | rozwiąż |
+| F2 | tablica transformat (`Ui.LaplaceMenuTable`) |
+| Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S | nowe, otwórz, zapisz, zapisz jako (plik zadań `.zad`) |
+| Ctrl+Shift+C, Ctrl+Shift+L, Ctrl+Shift+G | kopiuj rozwiązanie, jako LaTeX, wykres |
+| Ctrl+P | drukuj |
+| Ctrl+Shift+O | zadania z obrazu (AI) |
+
+### Zestaw zadań, pliki, wydruk i pomoc (LDZ-015…LDZ-029)
+
+- „Wklej zestaw zadań” (`Ui.LaplacePasteSet`) wczytuje cały zestaw ze schowka; po lewej pojawia się lista „Zestaw zadań” (`Ui.LaplaceSetLabel`) z numerem, rodzajem i stanem każdego zadania. Strzałki w liście przechodzą między zadaniami.
+- „Rozwiąż wszystkie” (`Ui.LaplaceSolveAll`) liczy zadania w tle: okno dalej odpowiada, pasek stanu liczy zadania, a przycisk zmienia napis na „Anuluj” (`Ui.LaplaceSolveAllCancel`). Anulowanie zostawia rozwiązane zadania z ich stanem.
+- Plik: „Nowe zadania” (`Ui.LaplaceMenuNew`), „Otwórz zadania…” (`Ui.LaplaceMenuOpen`), „Zapisz zadania” (`Ui.LaplaceMenuSave`), „Zapisz zadania jako…” (`Ui.LaplaceMenuSaveAs`), ostatnie pliki i kopia zapasowa co 30 s; gwiazdka w tytule oznacza niezapisane zmiany. PDF całego zestawu z krokami albo „Zapisz PDF: tylko wyniki…” (`Ui.LaplaceMenuSavePdfResults`), wydruk i podgląd wydruku (te same strony co PDF).
+- Edycja: „Kopiuj rozwiązanie” (`Ui.LaplaceMenuCopySolution`, tekst i MathML do Worda), „Kopiuj rozwiązanie jako LaTeX” (`Ui.LaplaceMenuCopyLatex`), „Kopiuj wykres” (`Ui.LaplaceMenuCopyPlot`).
+- Pasek stanu ma przełącznik szczegółowości kroków: „Krótko” (`Ui.LaplaceDetailBrief`), „Jak na zajęciach” (`Ui.LaplaceDetailNormal`), „Bardzo szczegółowo” (`Ui.LaplaceDetailDetailed`). Wynik się nie zmienia, zmienia się liczba kroków.
+- „Widok” (`Ui.MenuView`) → postać wyniku: ułamki albo liczby dziesiętne, wynik bez dopisku, z „·1(t)” albo z „t ≥ 0”.
+- „Zadania z obrazu…” (`Ui.LaplacePhotoMenu`): zdjęcie kartki z zadaniami czytane przez AI (klucz i zgoda jak przy schematach); zadania, których model nie był pewien, mają w liście dopisek „ (sprawdź z kartką)” (`Ui.LaplaceSetUncertain`).
+- Pomoc → „Jak zapisywać zadania” (`Ui.LaplaceMenuNotation`): tabela zapisu (wpisujesz, znaczy, program pokaże). Przy pierwszym otwarciu działu pokazuje się raz krótkie powitanie z trzema slajdami.
+- Dostępność: motyw jasny, ciemny i wysoki kontrast; skala 100–200% bez ucinania napisów; Tab przechodzi od równania przez warunki do „Rozwiąż”; czytnik ekranu czyta każdy wzór kroków słowami, np. „x od t równa się dwa e do potęgi minus dwa t” (`SpokenFormatter`).
