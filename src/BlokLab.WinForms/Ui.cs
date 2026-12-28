@@ -174,6 +174,13 @@ public static class Ui
         "impuls opóźniony (opóźnienie)", "sinus minus t·cosinus (rezonans)", "sinus hiperboliczny tłumiony", "cosinus hiperboliczny tłumiony", "różnica wykładniczych (dwa bieguny)",
     ];
 
+    // Odznaka pod wynikiem (LDZ-010): jedna metoda.
+    public const string VerifiedBadgeOne = "✓ Sprawdzone 1 metodą";
+    // Kilka metod ({0} to ich liczba).
+    public const string VerifiedBadgeFormat = "✓ Sprawdzone {0} metodami";
+    // Znak przed każdą metodą na liście.
+    public const string VerifiedBadgeItem = "✓ ";
+
     // Karta kroku Laplace’a (LDZ-007): podpisy wierszy i przycisk rachunku pomocniczego.
     public const string LaplaceStepGeneral = "Wzór ogólny";
     // Wiersz z podstawieniem.

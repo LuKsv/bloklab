@@ -40,7 +40,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: okno niemodalne „Tablica transformat” (projektant): pozycje T1… i własności W1… z docs/MATH.md §12 jako wzory; kliknięcie znaczka „T7” w kroku otwiera tablicę i podświetla wiersz; wyszukiwanie po nazwie („sinus”, „opóźnienie”); F2 otwiera tablicę.
   Gotowe, gdy: testy (każda pozycja tablicy silnika ma wiersz, odwołanie podświetla właściwy wiersz).
 
-- [ ] **LDZ-010** Wynik w ramce i odznaka sprawdzeń — M14 — po: LDZ-007, LTR-021
+- [x] **LDZ-010** Wynik w ramce i odznaka sprawdzeń — M14 — po: LDZ-007, LTR-021
   Zrób: na górze panelu wynik końcowy f(t)·1(t) (albo x(t)) w ramce jak w schematach blokowych (`ResultBanner`), pod nim odznaka „Sprawdzone 3 metodami” z listą (np. „ℒ{f} = F dokładnie”, „druga metoda rozkładu”, „symulacja, różnica < 10⁻⁹”); gdy metody się nie zgadzają, wyniku nie ma, jest komunikat o błędzie programu (jak `SolutionInconsistent`).
   Gotowe, gdy: testy (odznaka z listą metod; niezgodność ukrywa wynik).
 

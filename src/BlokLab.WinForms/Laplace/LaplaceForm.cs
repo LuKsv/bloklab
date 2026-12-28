@@ -501,10 +501,19 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Rozwiązanie z równaniem jak wpisano.
         solution = solution.WithTypedEquation(task.Typed);
 
+        // Metody się nie zgadzają: bez wyniku, komunikat o błędzie programu.
+        if (!ShowConsistent(solution.Solution))
+        {
+            // Porażka.
+            return false;
+        }
+
         // Bez komunikatu.
         HideProblem();
         // Zapamiętujemy.
         LastSolution = solution;
+        // Rozwiązanie równania ma linię „Sprawdzone” w kroku wyniku, bez odznaki.
+        ShowVerified([]);
         // Treść.
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // The result is framed in its step and pinned above the steps, not repeated after them.
@@ -541,6 +550,22 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             return false;
         }
 
+        // Pokazujemy (o ile metody się zgadzają).
+        return ShowOriginal(solution);
+    }
+
+    // Pokazuje rozwiązanie „znajdź oryginał” albo, gdy metody się nie zgadzają, komunikat o błędzie programu.
+    internal bool ShowOriginal(Solution solution)
+    {
+        // Metody się nie zgadzają…
+        if (!ShowConsistent(solution))
+        {
+            // …bez oryginału…
+            LastOriginal = null;
+            // …porażka.
+            return false;
+        }
+
         // Bez komunikatu.
         HideProblem();
         // Bez rozwiązania równania.
@@ -551,6 +576,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // Karty kroków (pomocnicze zwinięte) z wynikiem przypiętym nad nimi.
         SolutionContent.AddCards(content, solution, WindowsClipboard.SetText, label => ShowTable(label));
+        // Odznaka sprawdzeń pod wynikiem.
+        ShowVerified(solution.VerifiedBy);
         // Wynik na pasku.
         ShowResultBar(solution.Result);
         // Kroki.
@@ -1117,6 +1144,60 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     [Browsable(false)]
     public MathNode? PinnedResult { get; private set; }
 
+    /// <summary>The text of the badge under the result („✓ Sprawdzone 3 metodami”), empty when there is none.</summary>
+    // Atrybut: projektant tego nie pokazuje (odznaka).
+    [Browsable(false)]
+    public string VerifiedBadgeText => _verifiedShown ? verifiedBadge.Text : string.Empty;
+
+    /// <summary>The methods of the badge, one per line (its tooltip).</summary>
+    // Atrybut: projektant tego nie pokazuje (lista metod).
+    [Browsable(false)]
+    public string VerifiedList { get; private set; } = string.Empty;
+
+    // Czy odznaka jest pokazana.
+    private bool _verifiedShown;
+
+    // Pokazuje odznakę z listą metod (pusta lista ją chowa).
+    private void ShowVerified(IReadOnlyList<string> methods)
+    {
+        // Są metody?
+        _verifiedShown = methods.Count > 0;
+        // Tekst odznaki.
+        verifiedBadge.Text = _verifiedShown ? VerifiedBadge.Text(methods.Count) : string.Empty;
+        // Lista metod.
+        VerifiedList = VerifiedBadge.List(methods);
+        // Lista w podpowiedzi.
+        toolTip.SetToolTip(verifiedBadge, VerifiedList);
+        // Opis dla czytników ekranu.
+        verifiedBadge.AccessibleDescription = VerifiedList;
+        // Widoczna, gdy są metody.
+        verifiedBadge.Visible = _verifiedShown;
+    }
+
+    // Sprawdza zgodność metod; przy niezgodności chowa wynik i kroki i pokazuje komunikat.
+    private bool ShowConsistent(Solution solution)
+    {
+        // Zgodne: nic do zrobienia.
+        if (VerifiedBadge.IsConsistent(solution))
+        {
+            // Można pokazać.
+            return true;
+        }
+
+        // Bez rozwiązania równania.
+        LastSolution = null;
+        // Bez odznaki.
+        ShowVerified([]);
+        // Bez wyniku.
+        ShowResultBar(null);
+        // Bez kroków.
+        ShowResults(new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel });
+        // Komunikat o błędzie programu.
+        ShowProblem(Ui.SolutionInconsistent);
+        // Nie pokazujemy.
+        return false;
+    }
+
     // Pokazuje pasek wyniku.
     private void ShowResultBar(MathNode? result)
     {
@@ -1132,7 +1213,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         if (result is not null)
         {
             // …wysokość paska.
-            resultBar.Height = Math.Max(LogicalToDeviceUnits(48), resultView.GetPreferredSize(Size.Empty).Height + resultBar.Padding.Vertical);
+            resultBar.Height = Math.Max(LogicalToDeviceUnits(48), resultView.GetPreferredSize(Size.Empty).Height + resultBar.Padding.Vertical)
+                + (_verifiedShown ? verifiedBadge.GetPreferredSize(Size.Empty).Height : 0);
         }
 
         // Widoczny, gdy jest.

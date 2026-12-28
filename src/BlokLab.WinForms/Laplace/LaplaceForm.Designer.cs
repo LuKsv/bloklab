@@ -89,6 +89,7 @@ namespace BlokLab.WinForms.Laplace
             resultBar = new System.Windows.Forms.Panel();
             resultView = new BlokLab.WinForms.Formulas.MathView();
             copyResultButton = new System.Windows.Forms.Button();
+            verifiedBadge = new System.Windows.Forms.Label();
             problemLabel = new System.Windows.Forms.Label();
             conditionsLabel = new System.Windows.Forms.Label();
             conditionsPanel = new System.Windows.Forms.FlowLayoutPanel();
@@ -894,6 +895,7 @@ namespace BlokLab.WinForms.Laplace
             // Kontrolki umieszczone w resultBar.
             resultBar.Controls.Add(resultView);
             resultBar.Controls.Add(copyResultButton);
+            resultBar.Controls.Add(verifiedBadge);
             // Dalsze ustawienia resultBar: położenie, rozmiar, napisy.
             resultBar.Dock = System.Windows.Forms.DockStyle.Top;
             resultBar.Name = "resultBar";
@@ -922,6 +924,16 @@ namespace BlokLab.WinForms.Laplace
             toolTip.SetToolTip(copyResultButton, Ui.LaplaceCopyResultHint);
             copyResultButton.UseVisualStyleBackColor = true;
             copyResultButton.Click += copyResultMenuItem_Click;
+            //
+            // verifiedBadge: odznaka „Sprawdzone N metodami”
+            //
+            verifiedBadge.AccessibleName = Ui.SolutionVerifiedByTitle;
+            verifiedBadge.AutoSize = true;
+            verifiedBadge.Dock = System.Windows.Forms.DockStyle.Bottom;
+            verifiedBadge.Name = "verifiedBadge";
+            verifiedBadge.Padding = new System.Windows.Forms.Padding(0, 2, 0, 2);
+            verifiedBadge.TabIndex = 2;
+            verifiedBadge.Visible = false;
             //
             // solutionLabel: etykieta „Rozwiązanie”
             //
@@ -1074,6 +1086,7 @@ namespace BlokLab.WinForms.Laplace
         private BlokLab.WinForms.Formulas.MathView resultView;
         // Dalsze pola kontrolek.
         private System.Windows.Forms.Button copyResultButton;
+        private System.Windows.Forms.Label verifiedBadge;
         private System.Windows.Forms.Label solutionLabel;
         private System.Windows.Forms.Panel resultsPanel;
         private System.Windows.Forms.Label solutionEmptyLabel;
