@@ -35,7 +35,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: dla każdej części: tablica, gdy pasuje wprost (z numerem pozycji i własnością przesunięcia w s), inaczej metoda residuów (LTR-011/012); złożenie x(t) z części; wynik rozwinięty i zwinięty (LTR-027) w ramce.
   Gotowe, gdy: testy zadań 3–6 (wyniki z docs/STYL.md §4).
 
-- [ ] **LRR-007** Sprawdzenie warunków początkowych jak u użytkownika — M14 — po: LRR-006, LTR-004
+- [x] **LRR-007** Sprawdzenie warunków początkowych jak u użytkownika — M14 — po: LRR-006, LTR-004
   Zrób: blok „Sprawdzenie”: x(0⁺) z wyniku, dla rzędu ≥ 2 pochodna wyniku wypisana jawnie (z regułą iloczynu) i x′(0⁺); przy każdym „zgodne z warunkiem początkowym”; niezgodność = błąd programu (wynik ukryty).
   Gotowe, gdy: testy zadań 3–6 (treść bloku sprawdzenia).
 

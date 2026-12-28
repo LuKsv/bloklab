@@ -1167,6 +1167,8 @@ public static class OdeSolver
             var verified = new List<string>();
             // Czy warunki się zgadzają.
             bool conditionsAgree = true;
+            // Czy pochodną rozpisano regułą iloczynu.
+            bool productRule = false;
             // Dla każdego rzędu…
             for (int k = 0; k < typed.Order; k++)
             {
@@ -1179,8 +1181,25 @@ public static class OdeSolver
                 // …pochodna…
                 if (k > 0)
                 {
+                    // …poprzednia pochodna (dla k = 1 sam wynik)…
+                    ImmutableArray<ParamTimeTerm> previous = TimeCalculus.Derivative(result, k - 1);
+                    // …rozpisana regułą iloczynu, gdy jest czynnik tⁿ…
+                    ImmutableArray<ParamTimeTerm> expanded = TimeCalculus.ProductRule(previous);
+                    // …strony wzoru…
+                    var chain = new List<MathNode> { new MathNode.Evaluated(new MathNode.Derivative(ode.UnknownSymbol, k), Time) };
+                    // …rozpisanie, gdy coś wnosi…
+                    if (previous.Any(term => term.Power > 0) && expanded.Length != derivative.Length)
+                    {
+                        // …reguła iloczynu.
+                        chain.Add(TimeDisplay.Sum(expanded));
+                        // Zapamiętujemy, że była reguła iloczynu.
+                        productRule = true;
+                    }
+
+                    // …uproszczona pochodna…
+                    chain.Add(TimeDisplay.Sum(derivative));
                     // …jej wzór.
-                    formulas.Add(MathNode.EquationOf(new MathNode.Evaluated(new MathNode.Derivative(ode.UnknownSymbol, k), Time), TimeDisplay.Sum(derivative)));
+                    formulas.Add(MathNode.EquationOf(chain));
                 }
 
                 // …składniki w 0…
@@ -1197,8 +1216,12 @@ public static class OdeSolver
 
                 // …wartość…
                 sides.Add(ParamValue.Signed(value));
-                // …równanie.
-                formulas.Add(MathNode.EquationOf(sides));
+                // …zgodność tego warunku…
+                bool agrees = value == conditions[k];
+                // …równanie z dopiskiem, gdy warunek był podany (podany warunek porównujemy, niepodany tylko liczymy).
+                formulas.Add(notGiven.Contains(k)
+                    ? MathNode.EquationOf(sides)
+                    : MathNode.RowOf(MathNode.EquationOf(sides), new MathNode.Text(agrees ? "  — zgodne z warunkiem początkowym" : "  — niezgodne z warunkiem początkowym")));
             }
 
             // Zgodne…
@@ -1274,13 +1297,16 @@ public static class OdeSolver
                 .AddText(conditionsAgree
                     ? "Podstawiamy t = 0⁺ do wyniku i do jego pochodnych: zgodne z warunkami początkowymi. "
                     : "Warunki początkowe się nie zgadzają. ")
+                .AddText(productRule ? "Pochodną iloczynu liczymy regułą (f·g)′ = f′·g + f·g′, np. (t·e^(at))′ = e^(at) + a·t·e^(at). " : "")
                 .AddText(equationHolds
                     ? $"Po podstawieniu {ode.Unknown}(t) i pochodnych do równania lewa strona jest równa prawej dla każdego t ≥ 0. "
                     : "Podstawienie do równania się nie zgadza. ")
                 .AddText(transformAgrees ? $"Transformata wyniku jest równa {ode.TransformName}(s)." : "")
                 .Build();
-            // Krok.
-            return (new SolutionStep(number, "Sprawdzenie", "sprawdzenie", body, formulas), verified, warnings);
+            // Krok: przy niezgodności werdykt „niezgodne”, więc wynik nie jest pokazany (LRR-007).
+            return (conditionsAgree && equationHolds
+                ? new SolutionStep(number, "Sprawdzenie", "sprawdzenie", body, formulas)
+                : new SolutionStep(number, "Sprawdzenie", "sprawdzenie", body, formulas, kind: StepKind.Check, verdict: "niezgodne z warunkami początkowymi albo z równaniem: to błąd programu"), verified, warnings);
         }
 
         // Wyrazy z X(s): s²X(s) + 4sX(s) + 4X(s).

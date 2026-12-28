@@ -11,7 +11,16 @@ public static class TimeCalculus
 {
     /// <summary>The derivative with respect to t (like terms combined, zeros dropped).</summary>
     // Pochodna sumy wyrazów.
-    public static ImmutableArray<ParamTimeTerm> Derivative(IEnumerable<ParamTimeTerm> terms)
+    public static ImmutableArray<ParamTimeTerm> Derivative(IEnumerable<ParamTimeTerm> terms) =>
+        // Rozpisana reguła iloczynu, potem uproszczona suma.
+        Combine(ProductRule(terms));
+
+    /// <summary>
+    /// The derivative written out by the product rule, before like terms are added:
+    /// (c tⁿ e^(pt))′ = c n tⁿ⁻¹ e^(pt) + c p tⁿ e^(pt), and the same for sine and cosine (LRR-007).
+    /// </summary>
+    // Pochodna rozpisana regułą iloczynu (bez łączenia wyrazów).
+    public static ImmutableArray<ParamTimeTerm> ProductRule(IEnumerable<ParamTimeTerm> terms)
     {
         // Nie null.
         ArgumentNullException.ThrowIfNull(terms);
@@ -71,8 +80,8 @@ public static class TimeCalculus
             }
         }
 
-        // Uproszczona suma.
-        return Combine(result);
+        // Bez wyrazów zerowych, w kolejności reguły.
+        return [.. result.Where(term => !term.Coefficient.IsZero)];
     }
 
     /// <summary>The derivative of the given order (0 gives the terms combined).</summary>
