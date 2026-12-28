@@ -108,7 +108,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: okno skrótów działu (F1), krótkie powitanie działu przy pierwszym otwarciu (3 slajdy: jak wpisać zadanie, jak czytać kroki, ćwiczenia), Pomoc → „Jak zapisywać zadania” z tabelą zapisu z LWE-001.
   Gotowe, gdy: testy (każdy skrót z okna działa; powitanie pokazuje się raz).
 
-- [ ] **LDZ-027** Wygląd i dostępność działu — M14 — po: LDZ-012
+- [x] **LDZ-027** Wygląd i dostępność działu — M14 — po: LDZ-012
   Zrób: ciemny motyw, wysoki kontrast, 100–200% DPI bez ucinania, praca samą klawiaturą (Tab po polach, kroki czytane przez czytnik ekranu jako tekst ze wzorem w zapisie mówionym, np. „x od t równa się dwa e do minus dwa t”).
   Gotowe, gdy: testy (motywy, nazwy dostępności, zapis mówiony wzoru dla 5 przykładów).
 

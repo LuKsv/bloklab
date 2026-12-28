@@ -287,7 +287,7 @@ public sealed class StepCheckBar : Panel, IThemed
             foreach (MathNode formula in step.Formulas)
             {
                 // …wzór.
-                feedback.Controls.Add(new MathView(WindowsClipboard.SetText) { Node = formula, Block = true, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(formula) });
+                feedback.Controls.Add(new MathView(WindowsClipboard.SetText) { Node = formula, Block = true, AccessibleRole = AccessibleRole.Graphic });
             }
         }
     }

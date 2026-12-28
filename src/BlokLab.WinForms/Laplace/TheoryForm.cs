@@ -200,7 +200,7 @@ public sealed partial class TheoryForm : Form
         foreach (MathNode formula in formulas)
         {
             // …jako blok z opisem dla czytników ekranu.
-            content.Controls.Add(new MathView(WindowsClipboard.SetText) { Node = formula, Block = true, FitWidth = true, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(formula) });
+            content.Controls.Add(new MathView(WindowsClipboard.SetText) { Node = formula, Block = true, FitWidth = true, AccessibleRole = AccessibleRole.Graphic });
         }
     }
 

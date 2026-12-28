@@ -72,7 +72,8 @@ public sealed class GdiMathRenderingTests : IDisposable
 
         Assert.Equal((int)MathF.Ceiling(view.Box!.Width), preferred.Width);
         Assert.Equal(MathView.BlockPoints * view.DeviceDpi / 72F, view.FormulaPixels, 0.01F);
-        Assert.Equal("1/(s + 1)", view.AccessibleName);
+        Assert.Equal("ułamek, licznik: jeden, mianownik: s plus jeden", view.AccessibleName);
+        Assert.Equal("1/(s + 1)", view.AccessibleDescription);
     }
 
     private static IEnumerable<Color> Pixels(Bitmap image)

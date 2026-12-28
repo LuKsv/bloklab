@@ -197,8 +197,10 @@ public sealed class MathView : Control, IThemed
     {
         // Zapominamy ułożenie.
         _box = null;
-        // Nazwa dla czytników ekranu.
-        AccessibleName = _node is null ? null : UnicodeFormatter.Format(_node);
+        // Nazwa dla czytników ekranu: wzór w zapisie mówionym (LDZ-027).
+        AccessibleName = _node is null ? null : SpokenFormatter.Format(_node);
+        // Opis: ten sam wzór w zapisie z tablicy.
+        AccessibleDescription = _node is null ? null : UnicodeFormatter.Format(_node);
         // Rodzic układa na nowo.
         Parent?.PerformLayout(this, nameof(Node));
         // Odświeżamy.

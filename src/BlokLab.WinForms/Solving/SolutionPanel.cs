@@ -1054,7 +1054,7 @@ public sealed class SolutionPanel : Panel, IThemed
 
     // Kontrolka wzoru.
     private MathView Formula(MathNode node, bool block) =>
-        new(_copy) { Node = node, Block = block, FitWidth = true, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
+        new(_copy) { Node = node, Block = block, FitWidth = true, AccessibleRole = AccessibleRole.Graphic };
 
     // Dodaje kontrolkę.
     private static void Add(StackPanel content, Control control) => content.Controls.Add(control);

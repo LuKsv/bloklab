@@ -96,7 +96,7 @@ public sealed partial class LaplaceStepCard : BorderedCard
             // Część rachunku: podpis…
             _work.Add(caption);
             // …i wzór.
-            _work.Add(new MathView(copy) { Node = step.Formulas[i], Block = true, FitWidth = true, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(step.Formulas[i]) });
+            _work.Add(new MathView(copy) { Node = step.Formulas[i], Block = true, FitWidth = true, AccessibleRole = AccessibleRole.Graphic });
         }
 
         // Dodajemy rachunek.

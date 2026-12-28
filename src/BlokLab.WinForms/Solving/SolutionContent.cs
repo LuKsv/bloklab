@@ -62,7 +62,7 @@ internal static class SolutionContent
             // …nagłówek…
             content.Controls.Add(Heading($"{step.Number}. {step.Title}"));
             // …treść…
-            var body = new RichTextView { Content = step.Body, AccessibleName = string.Concat(step.Body.Segments.Select(SegmentText)) };
+            var body = new RichTextView { Content = step.Body, AccessibleName = string.Concat(step.Body.Segments.Select(SpokenText)) };
             // …najechanie na odwołania…
             if (hover is not null)
             {
@@ -172,7 +172,11 @@ internal static class SolutionContent
         _ => "",
     };
 
+    /// <summary>A part of a description for screen readers: text as it is, a formula in spoken words (LDZ-027).</summary>
+    // Kawałek opisu dla czytnika ekranu.
+    public static string SpokenText(RichText.Segment segment) => segment is RichText.MathSegment math ? Algebra.Display.SpokenFormatter.Format(math.Node) : SegmentText(segment);
+
     // Kontrolka wzoru.
     private static MathView Formula(MathNode node, Func<string, bool> copy, bool fitWidth) =>
-        new(copy) { Node = node, Block = true, FitWidth = fitWidth, AccessibleRole = AccessibleRole.Graphic, AccessibleName = TextFormatter.Format(node) };
+        new(copy) { Node = node, Block = true, FitWidth = fitWidth, AccessibleRole = AccessibleRole.Graphic };
 }
