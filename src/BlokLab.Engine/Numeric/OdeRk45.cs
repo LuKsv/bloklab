@@ -64,12 +64,16 @@ public static class OdeRk45
         ArgumentNullException.ThrowIfNull(ode);
         // Warunki nie mogą być null.
         ArgumentNullException.ThrowIfNull(conditions);
-        // Liczby: współczynniki, warunki, wymuszenie…
-        if (!ode.Shifted.IsEmpty || Numbers(ode.Coefficients) is not { } a || Numbers(conditions) is not { } start || start.Length != ode.Order || Waves(ode.Forcing) is not { } forcing)
+        // Liczby: współczynniki, warunki, wymuszenie; skoki opóźnione tak, impulsy nie…
+        if (ode.Shifted.Any(s => s.Impulse) || Numbers(ode.Coefficients) is not { } a || Numbers(conditions) is not { } start || start.Length != ode.Order || Waves(ode.Forcing) is not { } forcing
+            || Numbers(ode.Shifted.Select(s => s.Coefficient)) is not { } stepSizes)
         {
-            // …z parametrami albo opóźnieniem: nie symulujemy.
+            // …z parametrami albo impulsem: nie symulujemy.
             return null;
         }
+
+        // Chwile włączenia skoków 1(t − τ).
+        double[] stepTimes = [.. ode.Shifted.Select(s => s.Delay.ToDouble())];
 
         // Rząd.
         int n = ode.Order;
@@ -86,7 +90,7 @@ public static class OdeRk45
             }
 
             // Najwyższa pochodna z równania.
-            rate[n - 1] = (forcing.Sum(wave => wave.At(t)) - Enumerable.Range(0, n).Sum(k => a[k] * y[k])) / a[n];
+            rate[n - 1] = (forcing.Sum(wave => wave.At(t)) + stepTimes.Select((tau, i) => t >= tau ? stepSizes[i] : 0).Sum() - Enumerable.Range(0, n).Sum(k => a[k] * y[k])) / a[n];
             // Wynik.
             return rate;
         }
@@ -105,8 +109,8 @@ public static class OdeRk45
             // …kroki z kontrolą błędu aż do końca odcinka…
             while (t < end)
             {
-                // …krok nie dalej niż koniec…
-                double step = Math.Min(h, end - t);
+                // …krok nie dalej niż koniec ani niż najbliższe włączenie skoku (nieciągłość)…
+                double step = Math.Min(h, Math.Min(end, stepTimes.Where(tau => tau > t + 1e-15).DefaultIfEmpty(end).Min()) - t);
                 // …próba…
                 (double[] next, double error) = Try(Rate, t, state, step);
                 // …błąd w normie…

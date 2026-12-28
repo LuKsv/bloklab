@@ -42,9 +42,9 @@ public sealed partial class SolutionPlotForm : Form
         // Podpisy osi.
         (chart.XLabel, chart.YLabel) = (Ui.SolutionPlotTime, name);
         // Zakres czasu.
-        End = OdePlot.EndTime(solution.Result) ?? 10;
-        // Krzywa dokładna.
-        IReadOnlyList<(double Time, double Value)> curve = OdePlot.Curve(solution.Result, End) ?? [];
+        End = OdePlot.EndTime(solution) ?? 10;
+        // Krzywa dokładna (z częściami opóźnionymi).
+        IReadOnlyList<(double Time, double Value)> curve = OdePlot.Curve(solution, End) ?? [];
         // Punkty symulacji.
         Simulated = OdeRk45.Simulate(ode, conditions, End, OdePlot.SimulationPoints) ?? [];
         // Serie: linia i punkty.
@@ -68,7 +68,7 @@ public sealed partial class SolutionPlotForm : Form
         }
 
         // Wartość końcowa…
-        if (OdePlot.Final(solution.Result) is { } final)
+        if (OdePlot.Final(solution) is { } final)
         {
             // …linia z podpisem.
             notes.Add(PlotAnnotation.AtY(final, string.Format(CultureInfo.CurrentCulture, Ui.SolutionPlotFinalFormat, ode.Unknown, final)));

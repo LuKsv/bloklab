@@ -141,7 +141,12 @@ internal static class ShiftedOdeSolver
         // x(t).
         MathNode unknownOfTime = new MathNode.Evaluated(ode.UnknownSymbol, Time);
         // Krok wyniku.
-        steps.Add(new SolutionStep(steps.Count + 1, "Wynik", "wynik", new RichTextBuilder().AddText("Dodajemy części. Wynik dla t ≥ 0:").Build(), [MathNode.EquationOf(unknownOfTime, new MathNode.Boxed(whole))]));
+        steps.Add(new SolutionStep(
+            steps.Count + 1,
+            "Wynik",
+            "wynik",
+            new RichTextBuilder().AddText(parts.Count > 0 ? "Dodajemy części. Wynik dla t ≥ 0, a pod nim ten sam wynik przedziałami (1(t − τ) jest zerem przed τ i jedynką od τ):" : "Dodajemy części. Wynik dla t ≥ 0:").Build(),
+            [MathNode.EquationOf(unknownOfTime, new MathNode.Boxed(whole)), .. Intervals(unknownOfTime, main.Result, parts)]));
 
         // Impuls w chwili 0: uwaga o warunkach w 0⁻ i 0⁺ (LRR-012).
         if (!jump.IsZero)
@@ -418,6 +423,46 @@ internal static class ShiftedOdeSolver
             leaf => leaf == Time ? argument : leaf is MathNode.Function { Argument: var inner } f && inner == Time ? f with { Argument = Shifted(part.Delay) } : null);
         // Razy 1(t − τ).
         return MathNode.ProductOf(g is MathNode.Sum ? new MathNode.Group(g) : g, LinearOde.ShiftedNode(part.Delay, impulse: false));
+    }
+
+    // Wynik przedziałami (LRR-013): „dla 0 ≤ t < τ₁: x(t) = …”, „dla τ₁ ≤ t < τ₂: …”, „dla t ≥ τₙ: …”.
+    private static IEnumerable<MathNode> Intervals(MathNode unknownOfTime, ImmutableArray<ParamTimeTerm> main, List<ShiftedPart> parts)
+    {
+        // Granice przedziałów.
+        BigRational[] delays = [.. parts.Select(p => p.Delay).Distinct().Order()];
+        // Dla każdego przedziału…
+        for (int k = 0; k <= delays.Length && delays.Length > 0; k++)
+        {
+            // …opis przedziału…
+            string range = k == 0
+                ? $"dla 0 ≤ t < {delays[0]}: "
+                : k == delays.Length ? $"dla t ≥ {delays[k - 1]}: " : $"dla {delays[k - 1]} ≤ t < {delays[k]}: ";
+            // …składniki: część główna i części już włączone…
+            var terms = new List<MathNode.SumTerm>(main.Select(TimeDisplay.Term));
+            // …części z opóźnieniem do początku przedziału…
+            terms.AddRange(parts.Where(p => k > 0 && p.Delay <= delays[k - 1]).Select(p => MathNode.Plus(Argument(p) is MathNode.Sum sum ? new MathNode.Group(sum) : Argument(p))));
+            // …wiersz.
+            yield return MathNode.RowOf(new MathNode.Text(range), MathNode.EquationOf(unknownOfTime, terms switch
+            {
+                // Zero.
+                [] => new MathNode.Number(BigRational.Zero),
+                // Jeden dodatni (bez zbędnego nawiasu).
+                [{ Negative: false } single] => single.Node is MathNode.Group group ? group.Inner : single.Node,
+                // Suma.
+                _ => MathNode.SumOf(terms),
+            }));
+        }
+    }
+
+    // g(t − τ) bez czynnika 1(t − τ).
+    private static MathNode Argument(ShiftedPart part)
+    {
+        // Argument.
+        MathNode argument = new MathNode.Group(Shifted(part.Delay));
+        // g z argumentem t − τ.
+        return MathNodeMap.Map(
+            TimeDisplay.Folded(part.Terms) ?? TimeDisplay.Sum(part.Terms),
+            leaf => leaf == Time ? argument : leaf is MathNode.Function { Argument: var inner } f && inner == Time ? f with { Argument = Shifted(part.Delay) } : null);
     }
 
     // Cały wynik jako wzór.

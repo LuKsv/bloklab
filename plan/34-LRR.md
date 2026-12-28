@@ -59,7 +59,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: pełna obsługa i testy: 1(t), δ(t) (różnica warunków 0⁻ i 0⁺ wyjaśniona w „Uwagach”), t, e^(at), sin, cos, iloczyny z modelu; wymuszenie o częstotliwości własnej → wynik z t·sin (biegun podwójny zespolony, LTR-014).
   Gotowe, gdy: testy po 2 równania każdego rodzaju (wyniki z LWZ-004).
 
-- [ ] **LRR-013** Wymuszenia opóźnione i przedziałami — M14 — po: LRR-012, LTR-017
+- [x] **LRR-013** Wymuszenia opóźnione i przedziałami — M14 — po: LRR-012, LTR-017
   Zrób: prawa strona z 1(t − τ) lub przedziałami: X(s) z czynnikiem e^(−sτ), odwrotna z opóźnieniem; wynik przedziałami („dla 0 ≤ t < τ”, „dla t ≥ τ”) i na wykresie.
   Gotowe, gdy: testy 4 równań (impuls prostokątny, włączenie po czasie).
 

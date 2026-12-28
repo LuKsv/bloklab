@@ -39,6 +39,20 @@ public sealed class SolutionPlotFormTests
     }
 
     [Fact]
+    public void ARectangularPulse_IsPlottedWithItsDelay()
+    {
+        using LaplaceForm form = new(Theme.Light);
+        form.EquationBox.Text = "x' + x = 1(t) - 1(t-2), x(0) = 0";
+        Assert.True(form.Solve());
+
+        using SolutionPlotForm plot = form.ShowPlot()!;
+
+        Assert.True(plot.End >= 7, $"{plot.End}");
+        Assert.NotEmpty(plot.Simulated);
+        Assert.Equal(["x(0⁺) = 0", "x(∞) = 0"], plot.Chart.Annotations.Select(note => note.Label));
+    }
+
+    [Fact]
     public void WithoutAnEquation_ThereIsNoPlot()
     {
         using LaplaceForm form = new(Theme.Light);

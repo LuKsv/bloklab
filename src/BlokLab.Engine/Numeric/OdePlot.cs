@@ -65,6 +65,55 @@ public static class OdePlot
         return longest == 0 ? 10 : Math.Clamp(longest, 0.1, 10000);
     }
 
+    /// <summary>Like the other overload for a whole solution: a delayed part adds its delay to its own time range (LRR-013).</summary>
+    // Koniec osi czasu dla rozwiązania z częściami opóźnionymi.
+    public static double? EndTime(OdeSolution solution)
+    {
+        // Rozwiązanie nie może być null.
+        ArgumentNullException.ThrowIfNull(solution);
+        // Część główna (pusta: bez ograniczenia).
+        double? end = solution.Result.IsEmpty ? 0 : EndTime(solution.Result);
+        // Każda część opóźniona…
+        foreach (ShiftedPart part in solution.Shifted)
+        {
+            // …jej zakres po opóźnieniu.
+            end = end is { } e && EndTime(part.Terms) is { } own ? Math.Max(e, part.Delay.ToDouble() + own) : null;
+        }
+
+        // Koniec (bez niczego: 10 s).
+        return end is 0 ? 10 : end;
+    }
+
+    /// <summary>The exact curve of a whole solution: the main part plus every delayed part from its delay on.</summary>
+    // Krzywa dokładna z częściami opóźnionymi.
+    public static IReadOnlyList<(double Time, double Value)>? Curve(OdeSolution solution, double end)
+    {
+        // Rozwiązanie nie może być null.
+        ArgumentNullException.ThrowIfNull(solution);
+        // Liczby: część główna i części…
+        if (Numbers(solution.Result) is not { } main || solution.Shifted.Select(p => Numbers(p.Terms)).ToArray() is var parts && parts.Any(p => p is null))
+        {
+            // …parametry.
+            return null;
+        }
+
+        // Punkty: część główna i włączone części.
+        return [.. Enumerable.Range(0, CurvePoints + 1).Select(i => i * end / CurvePoints).Select(t => (t, Value(main, t)
+            + solution.Shifted.Select((p, k) => t >= p.Delay.ToDouble() ? Value(parts[k]!.Value, t - p.Delay.ToDouble()) : 0).Sum()))];
+    }
+
+    /// <summary>x(∞) of a whole solution: the main part and every delayed part must have a limit.</summary>
+    // Wartość końcowa z częściami opóźnionymi.
+    public static double? Final(OdeSolution solution)
+    {
+        // Rozwiązanie nie może być null.
+        ArgumentNullException.ThrowIfNull(solution);
+        // Granice części.
+        double?[] limits = [Final(solution.Result), .. solution.Shifted.Select(p => Final(p.Terms))];
+        // Wszystkie istnieją: suma.
+        return limits.All(l => l is not null) ? limits.Sum() : null;
+    }
+
     /// <summary>The exact curve at <see cref="CurvePoints"/> + 1 evenly spaced times from 0 to <paramref name="end"/>; null with parameters.</summary>
     // Krzywa dokładna.
     public static IReadOnlyList<(double Time, double Value)>? Curve(IEnumerable<ParamTimeTerm> result, double end)
