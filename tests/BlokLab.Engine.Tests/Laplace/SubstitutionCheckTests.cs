@@ -67,7 +67,7 @@ public sealed class SubstitutionCheckTests
 
         SolutionStep full = detailed.Single(step => step.RuleId == "sprawdzenie.rownanie");
         Assert.DoesNotContain(normal, step => step.RuleId == "sprawdzenie.rownanie");
-        Assert.Equal(normal.Length + 1, detailed.Length);
+        Assert.Equal(normal.Length + 1, detailed.Count(step => step.RuleId != "sprawdzenie.klasyczna"));
         Assert.Equal("zgodne z równaniem dla każdego t > 0", full.Verdict);
         Assert.Contains(full.Formulas.Select(TextFormatter.Format), line => line.StartsWith("v''(t) + 4*v'(t) + 4*v(t) = (", StringComparison.Ordinal));
     }

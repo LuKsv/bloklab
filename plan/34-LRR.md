@@ -43,7 +43,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: x(t) podstawione do lewej strony (pochodne z LTR-004), porównanie z prawą stroną symbolicznie dla wszystkich t > 0 (tożsamość w modelu `TimeExpr`); pokazane w poziomie „Bardzo szczegółowo”, w innych jako pozycja odznaki.
   Gotowe, gdy: testy (wszystkie równania z LWZ-004 dają tożsamość; celowo zepsuty wynik jest wykryty).
 
-- [ ] **LRR-009** Druga metoda: metoda klasyczna — M14 — po: LRR-008
+- [x] **LRR-009** Druga metoda: metoda klasyczna — M14 — po: LRR-008
   Zrób: równanie charakterystyczne, pierwiastki (LAL-003), rozwiązanie ogólne jednorodnego, całka szczególna metodą przewidywań (w tym rezonans: mnożenie przez t), stałe z warunków początkowych (układ równań); wynik porównany z metodą operatorową dokładnie.
   Gotowe, gdy: testy (zgodność dla wszystkich równań z LWZ-004).
 

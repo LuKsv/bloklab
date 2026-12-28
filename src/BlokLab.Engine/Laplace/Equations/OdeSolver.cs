@@ -179,6 +179,29 @@ public static class OdeSolver
             // …pełne podstawienie wyniku do równania.
             steps.Add(OdeSubstitution.Step(steps.Count + 1, typed, result));
         }
+
+        // Druga metoda: klasyczna (LRR-009), gdy się da…
+        if (OdeClassical.TrySolve(ode, conditions, steps.Count + 1, out ImmutableArray<ParamTimeTerm> classical, out SolutionStep? classicalStep, out _))
+        {
+            // …dokładne porównanie z metodą operatorową…
+            bool same = TimeCalculus.Combine(classical.Concat(result.Select(t => t.WithCoefficient(-t.Coefficient)))).All(t => Surds.Reduce(t.Coefficient).IsZero);
+            // …krok z werdyktem…
+            SolutionStep judged = new(classicalStep.Number, classicalStep.Title, classicalStep.RuleId, classicalStep.Body, classicalStep.Formulas, kind: StepKind.Check,
+                verdict: same ? "zgodne z metodą operatorową" : "niezgodne z metodą operatorową: to błąd programu");
+            // …pokazany przy „Bardzo szczegółowo”, a zawsze przy niezgodności (wtedy wynik jest ukryty)…
+            if (level == DetailLevel.Detailed || !same)
+            {
+                // …dodajemy.
+                steps.Add(judged);
+            }
+
+            // …zgodne przy „Bardzo szczegółowo”: pozycja odznaki.
+            if (same && level == DetailLevel.Detailed)
+            {
+                // Metoda.
+                verified.Add("metoda klasyczna");
+            }
+        }
         // Wynik końcowy.
         MathNode final = Surds.Rewrite(MathNode.EquationOf(context.UnknownOfTime(), TimeDisplay.Folded(result) ?? TimeDisplay.Shared(result) ?? TimeDisplay.Sum(result)));
         // Rozwiązanie.
