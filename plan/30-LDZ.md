@@ -128,7 +128,15 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: użytkownik rozwiązuje w programie swoje zestawy z zajęć i ogląda PDF; uwagi trafiają do plan/INBOX.md, agent rozpisuje poprawki jako nowe kroki LDZ/LTR/LRR.
   Gotowe, gdy: lista uwag zapisana w plan/INBOX.md.
 
-- [ ] **LDZ-032** Układ rozwiązania „jak w zeszycie” — M14 — po: LDZ-012, LTR-025, LTR-027
+- [ ] **LDZ-037** Zeszyt w oknie: widok i przełącznik — M14 — po: LDZ-012, LTR-025, LTR-027
+  Zrób: widok „Zeszyt” w oknie działu: nagłówek „Zadanie N”, dane wzorem, zapowiedzi metody jako zwykły tekst, linie rachunku jedna pod drugą bez kart i numerów, „Wynik” w ramce, „Uwagi”, „Sprawdzenie” z werdyktami; Widok → „Zeszyt” / „Karty kroków”, wybór zapamiętany w ustawieniach okna (domyślnie karty, dopóki użytkownik nie zatwierdzi nowych migawek).
+  Gotowe, gdy: testy (kolejność bloków dla zadań 1 i 5, ramka wyniku, przełącznik zapamiętany).
+
+- [ ] **LDZ-038** Zeszyt w PDF — M14 — po: LDZ-037, LDZ-018
+  Zrób: PDF zestawu w układzie „Zeszyt” (te same bloki co w oknie), gdy w oknie wybrano zeszyt.
+  Gotowe, gdy: testy (bloki PDF dla zadań 1–6 w kolejności z docs/STYL.md, ramka wyniku).
+
+- [ ] **LDZ-032** Układ rozwiązania „jak w zeszycie” — M14 — po: LDZ-012, LTR-025, LTR-027, LDZ-037, LDZ-038
   Zrób: widok rozwiązania w toku z docs/STYL.md, a nie jako lista kart: nagłówek „Zadanie N”, zadanie przepisane wzorem i „f(t) = ?”, kolejne linie rachunku jedna pod drugą (łańcuch „=” i „⇒”), zapowiedzi metody („Zastosujemy metodę residuów: s₁ = 0, n₁ = 2 …”, „Rozpiszemy każdy element po kolei”), przekreślenia skracanych czynników, wynik w ramce, „Uwagi”, „Sprawdzenie” z „zgodne z warunkiem początkowym”; przełącznik „Zeszyt / Karty kroków”; ten sam układ w PDF.
   Gotowe, gdy: testy (dla zadań 1–6 kolejność i treść bloków jak w docs/STYL.md; ramka wyniku; przełącznik zapamiętany). Sprawdź: zadania 1–6 obok rozwiązań odręcznych użytkownika.
 
