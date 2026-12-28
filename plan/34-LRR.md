@@ -55,7 +55,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: explainer metody klasycznej krok po kroku (te same zasady kroków), dostępny przyciskiem „Rozwiąż metodą klasyczną”; przydatny do porównania metod na zajęciach.
   Gotowe, gdy: testy zadań 5–6 (kroki z nazwą, wzorem i wynikiem).
 
-- [ ] **LRR-012** Wymuszenia: skok, impuls, rampa, wykładnicze, sinusoidalne, rezonans — M14 — po: LRR-006
+- [x] **LRR-012** Wymuszenia: skok, impuls, rampa, wykładnicze, sinusoidalne, rezonans — M14 — po: LRR-006
   Zrób: pełna obsługa i testy: 1(t), δ(t) (różnica warunków 0⁻ i 0⁺ wyjaśniona w „Uwagach”), t, e^(at), sin, cos, iloczyny z modelu; wymuszenie o częstotliwości własnej → wynik z t·sin (biegun podwójny zespolony, LTR-014).
   Gotowe, gdy: testy po 2 równania każdego rodzaju (wyniki z LWZ-004).
 

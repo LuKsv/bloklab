@@ -143,6 +143,13 @@ internal static class ShiftedOdeSolver
         // Krok wyniku.
         steps.Add(new SolutionStep(steps.Count + 1, "Wynik", "wynik", new RichTextBuilder().AddText("Dodajemy części. Wynik dla t ≥ 0:").Build(), [MathNode.EquationOf(unknownOfTime, new MathNode.Boxed(whole))]));
 
+        // Impuls w chwili 0: uwaga o warunkach w 0⁻ i 0⁺ (LRR-012).
+        if (!jump.IsZero)
+        {
+            // Krok uwag.
+            steps.Add(ImpulseNote(ode, conditions, jump, lead, steps.Count + 1));
+        }
+
         // Wszystkie części.
         OdeSolution[] all = [main, .. new[] { step, impulse }.OfType<OdeSolution>()];
         // Ostrzeżenia.
@@ -166,6 +173,34 @@ internal static class ShiftedOdeSolver
         error = null;
         // Sukces.
         return true;
+    }
+
+    // „Uwagi”: impuls b·δ(t) zmienia skokowo tylko najwyższą pochodną, x⁽ⁿ⁻¹⁾(0⁺) = x⁽ⁿ⁻¹⁾(0⁻) + b/aₙ; reszta warunków bez zmian.
+    private static SolutionStep ImpulseNote(LinearOde ode, IReadOnlyList<RationalFunction> conditions, RationalFunction jump, RationalFunction lead, int number)
+    {
+        // Rząd.
+        int order = ode.Order;
+        // Najwyższa pochodna warunków.
+        MathNode top = order == 1 ? ode.UnknownSymbol : new MathNode.Derivative(ode.UnknownSymbol, order - 1);
+        // Warunek w 0⁻ i w 0⁺.
+        MathNode before = new MathNode.Evaluated(top, new MathNode.OneSided(new MathNode.Number(BigRational.Zero), FromRight: false));
+        // Warunek w 0⁺.
+        MathNode after = new MathNode.Evaluated(top, new MathNode.OneSided(new MathNode.Number(BigRational.Zero)));
+        // Skok b/aₙ.
+        RationalFunction size = jump / lead;
+        // Wzór: x⁽ⁿ⁻¹⁾(0⁺) = x⁽ⁿ⁻¹⁾(0⁻) + b/aₙ = wartość.
+        MathNode formula = MathNode.EquationOf(
+            after,
+            MathNode.SumOf(MathNode.Plus(before), new MathNode.SumTerm(ParamValue.IsNegative(size), ParamValue.Factor(ParamValue.Abs(size)))),
+            ParamValue.Signed(conditions[order - 1] + size));
+        // Opis.
+        RichText body = new RichTextBuilder()
+            .AddText("Impuls δ(t) działa w samej chwili 0, więc warunki tuż przed nim (0⁻, z zadania) i tuż po nim (0⁺) są różne. ")
+            .AddText($"Całkujemy równanie od 0⁻ do 0⁺: całki z ograniczonych wyrazów znikają, zostaje skok najwyższej pochodnej o b/aₙ, gdzie b to mnożnik impulsu. ")
+            .AddText(order == 1 ? "Przy równaniu rzędu 1 skacze sam wynik." : "Niższe pochodne i sam wynik są ciągłe, więc ich warunki w 0⁻ i 0⁺ są równe.")
+            .Build();
+        // Krok uwag.
+        return new SolutionStep(number, "Uwagi: impuls i warunki w 0⁻ oraz 0⁺", "uwagi.impuls", body, [formula], kind: StepKind.Notes);
     }
 
     // The data of the whole task (the equation with 1(t − τ), δ(t − τ)); the rest as for the part without them.
