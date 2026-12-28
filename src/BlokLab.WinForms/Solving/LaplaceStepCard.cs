@@ -45,8 +45,10 @@ public sealed partial class LaplaceStepCard : BorderedCard
         // …jest…
         if (Reference is not null)
         {
-            // …znaczek.
-            ReferenceBadge = new WrapLabel(Reference) { Tag = "strong", AccessibleName = string.Format(Ui.LaplaceReferenceBadge, Reference) };
+            // …znaczek (klik otwiera tablicę na tym wierszu).
+            ReferenceBadge = new WrapLabel(Reference) { Tag = "strong", Cursor = Cursors.Hand, AccessibleName = string.Format(Ui.LaplaceReferenceBadge, Reference) };
+            // Klik.
+            ReferenceBadge.Click += (_, _) => OpenReference();
             // Dodajemy.
             Controls.Add(ReferenceBadge);
         }
@@ -102,6 +104,22 @@ public sealed partial class LaplaceStepCard : BorderedCard
     /// <summary>The badge with <see cref="Reference"/>, or null.</summary>
     // Znaczek odwołania.
     public WrapLabel? ReferenceBadge { get; }
+
+    /// <summary>The badge was clicked: the table should open at <see cref="Reference"/>.</summary>
+    // Zdarzenie: klik w odwołanie.
+    public event EventHandler<string>? ReferenceClicked;
+
+    /// <summary>Asks for the table at <see cref="Reference"/> (as a click on the badge does).</summary>
+    // Otwiera odwołanie.
+    public void OpenReference()
+    {
+        // Jest odwołanie…
+        if (Reference is not null)
+        {
+            // …zdarzenie.
+            ReferenceClicked?.Invoke(this, Reference);
+        }
+    }
 
     /// <summary>The captions of the formula rows, in their order („Wzór ogólny”, „Podstawiamy”, „Wynik”).</summary>
     // Podpisy wierszy.

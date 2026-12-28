@@ -36,6 +36,7 @@ namespace BlokLab.WinForms.Laplace
             pasteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             selectAllMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            tableMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             reportProblemMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpSeparator = new System.Windows.Forms.ToolStripSeparator();
             statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
@@ -246,7 +247,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // helpMenu: pozycja menu „Pomoc”
             //
-            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, reportProblemMenuItem, helpSeparator, aboutMenuItem, projectMenuItem });
+            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, tableMenuItem, reportProblemMenuItem, helpSeparator, aboutMenuItem, projectMenuItem });
             helpMenu.Name = "helpMenu";
             helpMenu.Text = Ui.MenuHelpWindows;
             //
@@ -306,6 +307,13 @@ namespace BlokLab.WinForms.Laplace
             shortcutsMenuItem.Name = "shortcutsMenuItem";
             shortcutsMenuItem.Text = Ui.LaplaceMenuShortcuts;
             shortcutsMenuItem.Click += shortcutsMenuItem_Click;
+            //
+            // tableMenuItem: pozycja menu „Tablica transformat” (F2)
+            //
+            tableMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F2;
+            tableMenuItem.Name = "tableMenuItem";
+            tableMenuItem.Text = Ui.LaplaceMenuTable;
+            tableMenuItem.Click += tableMenuItem_Click;
             //
             // reportProblemMenuItem: pozycja menu „Zgłoś problem…”
             //
@@ -1001,6 +1009,7 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem pasteMenuItem;
         private System.Windows.Forms.ToolStripMenuItem selectAllMenuItem;
         private System.Windows.Forms.ToolStripMenuItem shortcutsMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem tableMenuItem;
         private System.Windows.Forms.ToolStripMenuItem reportProblemMenuItem;
         private System.Windows.Forms.ToolStripSeparator helpSeparator;
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;

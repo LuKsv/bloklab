@@ -36,7 +36,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: część wzoru zmieniona w kroku (podstawiony warunek początkowy, nowy współczynnik, wynik residuum) rysowana kolorem `HlNew`, a znikająca część w poprzednim wierszu `HlReplaced`; dane z `MathNode.Highlight`; w wysokim kontraście podkreślenie zamiast koloru.
   Gotowe, gdy: testy renderera (wyróżniony fragment ma kolor z palety; w wysokim kontraście podkreślenie).
 
-- [ ] **LDZ-009** Tablica transformat w oknie — M14 — po: LDZ-007, LTR-001
+- [x] **LDZ-009** Tablica transformat w oknie — M14 — po: LDZ-007, LTR-001
   Zrób: okno niemodalne „Tablica transformat” (projektant): pozycje T1… i własności W1… z docs/MATH.md §12 jako wzory; kliknięcie znaczka „T7” w kroku otwiera tablicę i podświetla wiersz; wyszukiwanie po nazwie („sinus”, „opóźnienie”); F2 otwiera tablicę.
   Gotowe, gdy: testy (każda pozycja tablicy silnika ma wiersz, odwołanie podświetla właściwy wiersz).
 

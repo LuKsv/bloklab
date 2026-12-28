@@ -150,6 +150,30 @@ public static class Ui
     public const string LaplaceStatusOrderFormat = "Równanie rzędu {0}: uzupełnij warunki początkowe i naciśnij Enter.";
     public const string LaplaceStatusSolved = "Rozwiązane i sprawdzone.";
 
+    // Okno „Tablica transformat” (LDZ-009): tytuł, pole wyszukiwania i kolumny.
+    public const string TransformTableTitle = "Tablica transformat";
+    // Pole wyszukiwania.
+    public const string TransformTableSearch = "Szukaj w tablicy (np. sinus, opóźnienie, splot)";
+    // Kolumna z odwołaniem.
+    public const string TransformTableLabelColumn = "Poz.";
+    // Kolumna z nazwą.
+    public const string TransformTableNameColumn = "Nazwa";
+    // Kolumna z oryginałem albo wzorem własności.
+    public const string TransformTableOriginalColumn = "Oryginał f(t) / własność";
+    // Kolumna z transformatą.
+    public const string TransformTableTransformColumn = "Transformata F(s)";
+    // Pozycja menu Pomoc.
+    public const string LaplaceMenuTable = "Tablica transformat";
+
+    // Nazwy pozycji T1…T20 tablicy transformat (do wyszukiwania po nazwie).
+    public static readonly IReadOnlyList<string> TransformTableNames =
+    [
+        "impuls Diraca (delta)", "skok jednostkowy", "rampa (funkcja liniowa)", "potęga t", "wykładnicza",
+        "potęga razy wykładnicza", "sinus", "cosinus", "sinus tłumiony", "cosinus tłumiony",
+        "sinus hiperboliczny", "cosinus hiperboliczny", "t razy sinus (rezonans)", "t razy cosinus (rezonans)", "skok opóźniony (opóźnienie)",
+        "impuls opóźniony (opóźnienie)", "sinus minus t·cosinus (rezonans)", "sinus hiperboliczny tłumiony", "cosinus hiperboliczny tłumiony", "różnica wykładniczych (dwa bieguny)",
+    ];
+
     // Karta kroku Laplace’a (LDZ-007): podpisy wierszy i przycisk rachunku pomocniczego.
     public const string LaplaceStepGeneral = "Wzór ogólny";
     // Wiersz z podstawieniem.

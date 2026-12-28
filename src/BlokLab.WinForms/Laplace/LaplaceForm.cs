@@ -550,7 +550,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Treść.
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // Karty kroków (pomocnicze zwinięte) z wynikiem przypiętym nad nimi.
-        SolutionContent.AddCards(content, solution, WindowsClipboard.SetText);
+        SolutionContent.AddCards(content, solution, WindowsClipboard.SetText, label => ShowTable(label));
         // Wynik na pasku.
         ShowResultBar(solution.Result);
         // Kroki.
@@ -1181,6 +1181,38 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
 
     // Menu „Skróty”.
     private void shortcutsMenuItem_Click(object? sender, EventArgs e) => ShowShortcutHelp();
+
+    // Menu „Tablica transformat” (F2).
+    private void tableMenuItem_Click(object? sender, EventArgs e) => ShowTable(null);
+
+    // Otwarta tablica transformat.
+    private TransformTableForm? _table;
+
+    /// <summary>Opens the non-modal window „Tablica transformat” (F2, LDZ-009); with <paramref name="label"/> („T7”) that row is lit.</summary>
+    // Pokazuje tablicę transformat.
+    public TransformTableForm ShowTable(string? label)
+    {
+        // Okno zamknięte albo jeszcze nie ma…
+        if (_table is not { IsDisposed: false })
+        {
+            // …nowe…
+            _table = new TransformTableForm(Palette);
+            // …niemodalne, nad tym oknem.
+            _table.Show(this);
+        }
+
+        // Jest odwołanie…
+        if (label is not null)
+        {
+            // …podświetlamy wiersz.
+            _table.Light(label);
+        }
+
+        // Na wierzch.
+        _table.Activate();
+        // Okno.
+        return _table;
+    }
 
     /// <summary>Opens the window „Skróty klawiszowe” with <see cref="Shortcuts"/> (F1); a second F1 closes it.</summary>
     /// <returns>The window, or null when it was closed.</returns>
