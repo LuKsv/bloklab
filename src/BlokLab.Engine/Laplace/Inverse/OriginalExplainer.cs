@@ -17,6 +17,25 @@ namespace BlokLab.Engine.Laplace.Inverse;
 // Oryginał funkcji F(s) krok po kroku, metodą wybraną jak na zajęciach.
 public static class OriginalExplainer
 {
+    /// <summary>Like the other overload, with only the steps of <paramref name="level"/> (LTR-023); the result does not change.</summary>
+    // Rozwiązanie na wybranym poziomie szczegółowości.
+    public static bool TryExplain(SFunctionTask task, DetailLevel level, [NotNullWhen(true)] out Solution? solution, [NotNullWhen(false)] out string? message)
+    {
+        // Pełne rozwiązanie…
+        if (!TryExplain(task, out Solution? full, out message))
+        {
+            // …nie wyszło.
+            solution = null;
+            // Porażka.
+            return false;
+        }
+
+        // …przycięte do poziomu.
+        solution = SolutionDetail.Apply(full, level);
+        // Sukces.
+        return true;
+    }
+
     /// <summary>The steps of the inverse transform of <paramref name="task"/>; false with a Polish message when no method explains it.</summary>
     // Rozwiązanie zadania „znajdź oryginał”.
     public static bool TryExplain(SFunctionTask task, [NotNullWhen(true)] out Solution? solution, [NotNullWhen(false)] out string? message)

@@ -92,7 +92,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: `DecompositionStrategy` według docs/STYL.md: domyślnie metoda residuów z e^(st) (LTR-011/012) dla biegunów rzeczywistych; gdy składnik od razu pasuje do tablicy (1/(s+a), 1/(s+a)², (s+a)/((s+a)²+ω²)) — tablica bez rachunku; bieguny zespolone — dopełnienie do kwadratu i tablica (jak zadanie 6); w równaniach różniczkowych każdy składnik X(s) osobno (jak zadanie 4); ułamki proste z zasłanianiem i porównanie współczynników jako druga metoda i wybór użytkownika; opis w docs/MATH.md §12 zgodny z kodem.
   Gotowe, gdy: testy wyboru metody dla 15 typowych mianowników i dla zadań 1–6 (wybór taki jak w rozwiązaniach użytkownika).
 
-- [ ] **LTR-023** Czytelność kroków transformaty — M14 — po: LTR-021, LAL-007
+- [x] **LTR-023** Czytelność kroków transformaty — M14 — po: LTR-021, LAL-007
   Zrób: nazwy reguł po polsku („Rozkład na ułamki proste”, „Współczynnik przy biegunie s = −2 (zasłanianie)”, „Pozycja T5 tablicy”), łańcuchy równości (LAL-007), wyróżnienia podstawianych wartości (`Highlight`), kroki pomocnicze (rachunek pochodnej, układ równań) oznaczone jako zwijane; poziom szczegółowości (LDZ-020) jako parametr explainera.
   Gotowe, gdy: testy (każdy krok ma nazwę, wzór ogólny i wynik; trzy poziomy dają różną liczbę kroków przy tym samym wyniku).
 
