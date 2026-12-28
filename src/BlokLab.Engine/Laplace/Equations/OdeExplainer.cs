@@ -34,8 +34,8 @@ public static class OdeExplainer
         IEnumerable<SolutionStep> numbered = ordered.Select((step, i) => new SolutionStep(i + 1, step.Title, step.RuleId, step.Body, step.Formulas, step.Snapshot, step.Highlights, step.Legend, step.Kind, step.Verdict));
         // Całe rozwiązanie.
         var whole = new Solution(full.Solution.Title, full.Solution.Method, numbered, full.Solution.Result, full.Solution.Warnings, full.Solution.VerifiedBy);
-        // Przycięte do poziomu.
-        solution = full with { Solution = SolutionDetail.Apply(whole, level) };
+        // Niezgodne sprawdzenie widać zawsze (wtedy okno ukrywa wynik), inaczej przycięte do poziomu.
+        solution = full with { Solution = whole.Steps.Any(step => step.Verdict?.StartsWith("niezgodne", StringComparison.Ordinal) == true) ? whole : SolutionDetail.Apply(whole, level) };
         // Sukces.
         return true;
     }

@@ -1,4 +1,5 @@
-// Biblioteki: atrybuty projektanta, kultura; potem przestrzenie nazw projektu i zdarzenia systemu.
+// Biblioteki: kolekcje niezmienne, atrybuty projektanta, kultura; potem przestrzenie nazw projektu i zdarzenia systemu.
+using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Globalization;
 using BlokLab.Algebra;
@@ -21,7 +22,7 @@ namespace BlokLab.WinForms.Laplace;
 /// <summary>
 /// The window of the section „Transformata Laplace’a”: the user types a linear differential equation of any order, fills
 /// in the initial conditions (one field per order, made from the equation as it is typed) and presses Enter; the solution
-/// appears on the right step by step as in the classes (<see cref="OdeSolver"/>). The toolbox above the equation inserts
+/// appears on the right step by step as in the classes (<see cref="OdeExplainer"/>). The toolbox above the equation inserts
 /// fractions, powers, functions and derivatives like the equation editor of Word; the preview shows how the program reads
 /// the equation and which letter is the unknown and which are parameters. The menu „Przykłady” holds the tasks of the set.
 /// Built in the Visual Studio form designer (<c>LaplaceForm.Designer.cs</c>); this file holds the behaviour.
@@ -489,8 +490,10 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             values.Add(value);
         }
 
-        // Nie da się rozwiązać…
-        if (!OdeSolver.TrySolve(task.Equation, values, notGiven, out OdeSolution? solution, out string? solveError))
+        // Zadanie z warunkami z pól (niepodane: zero).
+        OdeTask typed = task with { Conditions = Enumerable.Range(0, values.Count).Where(k => !notGiven.Contains(k)).ToImmutableSortedDictionary(k => k, k => values[k]) };
+        // Nie da się rozwiązać (bloki jak na zajęciach, LDZ-012)…
+        if (!OdeExplainer.TryExplain(typed, DetailLevel.Normal, out OdeSolution? solution, out string? solveError))
         {
             // …komunikat…
             ShowProblem(solveError);

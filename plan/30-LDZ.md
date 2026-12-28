@@ -48,7 +48,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: zakładka „Wykres” w panelu rozwiązania: f(t) analitycznie (linia) i z symulacji (punkty), zakres czasu dobrany do najwolniejszego bieguna (5 stałych czasowych, a dla oscylacji co najmniej 3 okresy), kursor z odczytem wartości, wartości f(0⁺) i f(∞) zaznaczone; reużycie kontrolek z `Plots`.
   Gotowe, gdy: testy doboru zakresu (biegun −1/3 → około 15 s, oscylacja ω=3 → co najmniej 6,3 s) i zgodności punktów.
 
-- [ ] **LDZ-012** Równanie różniczkowe w oknie — M14 — po: LDZ-007, LRR-019
+- [x] **LDZ-012** Równanie różniczkowe w oknie — M14 — po: LDZ-007, LRR-019
   Zrób: rodzaj „Równanie różniczkowe” korzysta z `OdeExplainer`: kroki od transformaty obu stron do x(t) i sprawdzenia; nad krokami zadanie przepisane ładnie (z warunkami początkowymi); przycisk „Rozwiąż metodą klasyczną” pokazuje drugi tok (LRR-011) obok.
   Gotowe, gdy: testy (zadania 3–6 z PDF użytkownika dają wyniki z LWZ-002). Sprawdź: zadanie 6 (oscylacje tłumione) z wykresem.
 
