@@ -67,7 +67,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: równania typu x″ + 3x′ + 2x = u′ + u: transformata prawej strony z warunkami u(0⁺) (dla 1(t) wyjaśnienie w „Uwagach”), wynik i sprawdzenie.
   Gotowe, gdy: testy 3 równań.
 
-- [ ] **LRR-015** Układy równań różniczkowych — M14 — po: LRR-006, LWE-007
+- [x] **LRR-015** Układy równań różniczkowych — M14 — po: LRR-006, LWE-007
   Zrób: każde równanie „rozpisane po kolei”, układ algebraiczny w s zapisany macierzowo, rozwiązanie wzorami Cramera (`RationalMatrix`, wyznaczniki krok po kroku) albo podstawianiem (mniejszy rachunek), odwrotne dla każdej niewiadomej, sprawdzenie każdego równania.
   Gotowe, gdy: testy układów 2×2 i 3×3 z LWZ-004.
 
