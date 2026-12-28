@@ -84,7 +84,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: rodzaj zadania i krok sprawdzający w każdym rozwiązaniu: f(0⁺) = lim sF(s) dla s → ∞, f(∞) = lim sF(s) dla s → 0 z warunkiem stosowalności (bieguny sF(s) w lewej półpłaszczyźnie; inaczej komunikat, że twierdzenie nie działa, i dlaczego); porównanie z wartościami z wyniku (LTR-005); reużycie `ValueTheorems`.
   Gotowe, gdy: testy (zgodność dla wszystkich zadań wzorcowych, poprawny komunikat dla biegunów na osi j i w prawej półpłaszczyźnie).
 
-- [ ] **LTR-021** Explainer transformaty odwrotnej z weryfikacją — M14 — po: LTR-013, LTR-015, LTR-016, LTR-017, LTR-020
+- [x] **LTR-021** Explainer transformaty odwrotnej z weryfikacją — M14 — po: LTR-013, LTR-015, LTR-016, LTR-017, LTR-020
   Zrób: `InverseLaplaceExplainer` → `Solution`: przygotowanie, rozkład mianownika, postać rozkładu, współczynniki (metoda według strategii), dopasowanie do tablicy, wynik f(t)·1(t); sprawdzenia: (1) ℒ{f} = F dokładnie, (2) współczynniki drugą metodą (LTR-013/015), (3) wartość początkowa i końcowa; niezgodność = błąd programu, wynik nie jest pokazywany.
   Gotowe, gdy: testy (zadania 1–2 z docs/STYL.md §4 i funkcje z obecnych testów transformaty odwrotnej zgodne trzema metodami; zgodność zadań wzorcowych sprawdza LWZ-006, D32).
 

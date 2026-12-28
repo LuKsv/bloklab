@@ -164,6 +164,8 @@ public static class CompletingSquare
         bool transform = PropertyTransform.TryTransform(original, out DelayedImage? image) && image.Delay.IsZero && Surds.Reduce(image.Function - function).IsZero;
         // Krok sprawdzenia transformatą.
         steps.Add(SolutionBlocks.Check(steps.Count + 1, "transformata wyniku", SolutionBlocks.Transform, transform, "Liczymy ℒ[f(t)] z tablicy i porównujemy z F(s)."));
+        // Metody, którymi wynik sprawdzono.
+        var verified = new List<string> { "transformata wyniku" };
         // Drugie sprawdzenie: residua (domyślnie zgodne, gdy metoda nie działa).
         bool residues = true;
         // Liczymy wynik metodą residuów.
@@ -174,10 +176,14 @@ public static class CompletingSquare
             // Krok sprawdzenia residuami.
             steps.Add(SolutionBlocks.Check(steps.Count + 1, "metoda residuów", "wynikiem metody residuów", residues, "Ten sam oryginał liczymy residuami.",
                 MathNode.EquationOf(name, second.ToMathNode())));
+            // Zapisujemy metodę.
+            verified.Add("metoda residuów");
         }
 
+        // Wartości początkowa i końcowa z twierdzeń granicznych (W10, W11).
+        ValueCheck values = InverseChecks.AddValues(steps, function, original, verified);
         // Gdy sprawdzenie nie przeszło, nie pokazujemy wyniku.
-        if (!transform || !residues)
+        if (!transform || !residues || !values.Agrees)
         {
             // Komunikat o błędzie programu.
             message = "Sprawdzenie wyniku nie przeszło: to błąd programu, wynik nie jest pokazywany.";
@@ -186,7 +192,7 @@ public static class CompletingSquare
         }
 
         // Gotowe rozwiązanie.
-        solution = new Solution("Transformata odwrotna", "ułamki proste i tablica", steps, MathNode.EquationOf(name, original.ToMathNode()), verifiedBy: ["transformata wyniku", "metoda residuów"]);
+        solution = new Solution("Transformata odwrotna", "ułamki proste i tablica", steps, MathNode.EquationOf(name, original.ToMathNode()), verifiedBy: verified);
         // Udało się.
         return true;
     }

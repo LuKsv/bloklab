@@ -216,9 +216,13 @@ public static class ResidueInverse
             steps.Add(SolutionBlocks.Notes(steps.Count + 1, Notes(poles)));
         }
 
+        // Metody, którymi wynik sprawdzono.
+        var verified = new List<string> { "transformata wyniku" };
         // Druga droga: ułamki proste i tablica.
         if (TableInverse.TryOf(function, out TimeExpr? second))
         {
+            // Zapisujemy metodę.
+            verified.Add("ułamki proste i tablica");
             // Krok sprawdzenia drugą drogą.
             steps.Add(SolutionBlocks.Check(steps.Count + 1, "druga droga: ułamki proste i tablica", "wynikiem metody residuów", second == original,
                 "Rozkładamy F(s) na ułamki proste, każdy z tablicy (T5, T6, T9, T10), i porównujemy z wynikiem residuów.",
@@ -227,6 +231,8 @@ public static class ResidueInverse
         // Trzecie sprawdzenie: współczynniki z porównania współczynników.
         if (!prepared.Numerator.IsZero && CoefficientComparison.TrySolve(prepared.Numerator, prepared.Denominator, out ImmutableArray<FractionPart>? parts))
         {
+            // Zapisujemy metodę.
+            verified.Add("porównanie współczynników");
             // Krok sprawdzenia porównaniem współczynników.
             steps.Add(SolutionBlocks.Check(steps.Count + 1, "współczynniki metodą porównania", "residuami", CoefficientComparison.AgreesWithResidues(prepared, parts.Value),
                 "Współczynniki rozkładu na ułamki proste liczymy drugi raz, porównując współczynniki przy potęgach s, i porównujemy z residuami."));
@@ -237,15 +243,8 @@ public static class ResidueInverse
         // Krok sprawdzenia transformatą.
         steps.Add(SolutionBlocks.Check(steps.Count + 1, "transformata wyniku", SolutionBlocks.Transform, transformAgrees,
             "Liczymy ℒ[f(t)] z tablicy i porównujemy z F(s).", MathNode.EquationOf(MathNode.RowOf(new MathNode.Text("ℒ"), new MathNode.Group(Name("f", new MathNode.Symbol("t")))), DisplayBuilder.FromRational(function))));
-        // Wartości początkowa i końcowa z twierdzeń granicznych.
-        ValueCheck values = LimitValues.Check(function, original);
-        // Twierdzenie o wartości początkowej ma zastosowanie.
-        if (values.Initial.Applicable == true)
-        {
-            // Krok sprawdzenia wartości początkowej.
-            steps.Add(SolutionBlocks.Check(steps.Count + 1, "wartość początkowa", SolutionBlocks.InitialValueTheorem, values.Initial.Value == values.AtZero,
-                $"Z wyniku f(0⁺) = {Text(values.AtZero)}; lim sF(s) dla s → ∞ = {Text(values.Initial.Value!)}."));
-        }
+        // Wartości początkowa i końcowa z twierdzeń granicznych (W10, W11).
+        ValueCheck values = InverseChecks.AddValues(steps, function, original, verified);
 
         // Gdy któreś sprawdzenie nie przeszło (także werdykt „niezgodne”), nie pokazujemy wyniku.
         if (!transformAgrees || !hyperbolicAgrees || !values.Agrees || steps.Any(step => step.Verdict?.StartsWith("niezgodne", StringComparison.Ordinal) == true))
@@ -258,7 +257,7 @@ public static class ResidueInverse
 
         // Gotowe rozwiązanie.
         solution = new Solution("Transformata odwrotna", "metoda residuów", steps, MathNode.EquationOf(Name("f", new MathNode.Symbol("t")), original.ToMathNode()),
-            verifiedBy: ["transformata wyniku", "twierdzenie o wartości początkowej"]);
+            verifiedBy: verified);
         // Udało się.
         return true;
     }

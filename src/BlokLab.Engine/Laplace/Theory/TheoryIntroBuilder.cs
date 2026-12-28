@@ -135,7 +135,7 @@ public static partial class TheoryIntroBuilder
         }
 
         // Twierdzenie o wartości początkowej ze sprawdzenia.
-        if (checks.Contains("wartości początkowej", StringComparison.Ordinal) && checks.Contains("lim", StringComparison.Ordinal))
+        if ((checks.Contains("wartości początkowej", StringComparison.Ordinal) || checks.Contains("W10: ", StringComparison.Ordinal)) && checks.Contains("lim", StringComparison.Ordinal))
         {
             // Sam wzór W10.
             parts.Add(new Part(LaplaceTheory.Section("value-theorems"), [LaplaceTheory.PropertyFormula(10)], []));
