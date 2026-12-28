@@ -40,7 +40,7 @@ public class LaplaceFormTests
 
         Assert.IsAssignableFrom<SectionShell>(form);
         Assert.Equal(
-            [Ui.MenuFile, Ui.MenuEdit, Ui.LaplaceMenuExamples, Ui.LaplaceMenuTask, Ui.MenuHelpWindows],
+            [Ui.MenuFile, Ui.MenuEdit, Ui.MenuView, Ui.LaplaceMenuExamples, Ui.LaplaceMenuTask, Ui.MenuHelpWindows],
             form.MenuBar.Items.Cast<ToolStripItem>().Select(item => item.Text));
         Assert.Same(form.EquationBox.Parent, form.ContentArea);
         Assert.Contains(Descendants(form.ContentArea), control => control.Text == Ui.LaplaceToolFraction);

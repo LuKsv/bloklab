@@ -255,6 +255,20 @@ public static class Ui
     public const string LaplacePdfNoFonts = "Brak czcionki Arial w systemie, więc PDF nie powstał. Zainstaluj czcionki Windows i spróbuj ponownie.";
     // Pasek stanu po zapisie PDF ({0} nazwa pliku).
     public const string LaplaceStatusPdfSavedFormat = "Zapisano PDF „{0}”.";
+    // Postać wyniku (LDZ-021): podmenu Widok → Postać wyniku.
+    public const string LaplaceMenuResultForm = "&Postać wyniku";
+    // Postać dla biegunów zespolonych (jedyna, D28).
+    public const string LaplaceResultComplexForm = "e^(σt)(A cos ωt + B sin ωt)";
+    // Ułamki zwykłe.
+    public const string LaplaceResultFractions = "Ułamki &zwykłe";
+    // Ułamki dziesiętne.
+    public const string LaplaceResultDecimals = "Ułamki &dziesiętne";
+    // Bez dopisku.
+    public const string LaplaceResultPlain = "&Bez dopisku";
+    // Z 1(t).
+    public const string LaplaceResultWithStep = "Z &1(t)";
+    // Dla t ≥ 0.
+    public const string LaplaceResultPositiveTime = "Dla &t ≥ 0";
     // Szczegółowość kroków (LDZ-020): napis przełącznika ({0} poziom).
     public const string LaplaceDetailFormat = "Kroki: {0}";
     // Podpowiedź przełącznika.

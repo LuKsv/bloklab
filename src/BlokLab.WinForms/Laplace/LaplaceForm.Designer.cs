@@ -89,6 +89,20 @@ namespace BlokLab.WinForms.Laplace
             exampleInertiaMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             examplesSeparator = new System.Windows.Forms.ToolStripSeparator();
             examplesMenu = new System.Windows.Forms.ToolStripMenuItem();
+            // Menu „Widok” z podmenu „Postać wyniku” (LDZ-021).
+            viewMenu = new System.Windows.Forms.ToolStripMenuItem();
+            resultFormMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Postać dla biegunów zespolonych (jedyna, D28) i kreska.
+            complexFormMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            resultFormSeparator = new System.Windows.Forms.ToolStripSeparator();
+            // Ułamki zwykłe i dziesiętne, kreska.
+            fractionsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            decimalsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            resultDomainSeparator = new System.Windows.Forms.ToolStripSeparator();
+            // Dopisek: brak, 1(t), t ≥ 0.
+            plainResultMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            stepResultMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            positiveTimeMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             toolTip = new System.Windows.Forms.ToolTip();
             toolboxPanel = new System.Windows.Forms.FlowLayoutPanel();
             fractionButton = new System.Windows.Forms.Button();
@@ -149,7 +163,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // menuStrip: menu okna (pole z okna bazowego SectionShell)
             //
-            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, examplesMenu, taskMenu, helpMenu });
+            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, viewMenu, examplesMenu, taskMenu, helpMenu });
             //
             // fileMenu: pozycja menu „Plik”
             //
@@ -330,6 +344,69 @@ namespace BlokLab.WinForms.Laplace
             body.Panel1.Controls.Add(solveAllButton);
             // Nagłówek nad listą.
             body.Panel1.Controls.Add(setLabel);
+            //
+            // viewMenu: pozycja menu „Widok”
+            //
+            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { resultFormMenuItem });
+            // Nazwa i napis.
+            viewMenu.Name = "viewMenu";
+            viewMenu.Text = Ui.MenuView;
+            //
+            // resultFormMenuItem: podmenu „Postać wyniku”
+            //
+            resultFormMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { complexFormMenuItem, resultFormSeparator, fractionsMenuItem, decimalsMenuItem, resultDomainSeparator, plainResultMenuItem, stepResultMenuItem, positiveTimeMenuItem });
+            // Nazwa i napis.
+            resultFormMenuItem.Name = "resultFormMenuItem";
+            resultFormMenuItem.Text = Ui.LaplaceMenuResultForm;
+            //
+            // complexFormMenuItem: postać e^(σt)(A cos ωt + B sin ωt), zawsze zaznaczona (D28)
+            //
+            complexFormMenuItem.Checked = true;
+            // Nie do zmiany.
+            complexFormMenuItem.Enabled = false;
+            // Nazwa i napis.
+            complexFormMenuItem.Name = "complexFormMenuItem";
+            complexFormMenuItem.Text = Ui.LaplaceResultComplexForm;
+            //
+            // resultFormSeparator, resultDomainSeparator: kreski między grupami
+            //
+            resultFormSeparator.Name = "resultFormSeparator";
+            resultDomainSeparator.Name = "resultDomainSeparator";
+            //
+            // fractionsMenuItem: „Ułamki zwykłe”
+            //
+            fractionsMenuItem.Name = "fractionsMenuItem";
+            // Napis i kliknięcie.
+            fractionsMenuItem.Text = Ui.LaplaceResultFractions;
+            fractionsMenuItem.Click += resultFormMenuItem_Click;
+            //
+            // decimalsMenuItem: „Ułamki dziesiętne”
+            //
+            decimalsMenuItem.Name = "decimalsMenuItem";
+            // Napis i kliknięcie.
+            decimalsMenuItem.Text = Ui.LaplaceResultDecimals;
+            decimalsMenuItem.Click += resultFormMenuItem_Click;
+            //
+            // plainResultMenuItem: „Bez dopisku”
+            //
+            plainResultMenuItem.Name = "plainResultMenuItem";
+            // Napis i kliknięcie.
+            plainResultMenuItem.Text = Ui.LaplaceResultPlain;
+            plainResultMenuItem.Click += resultFormMenuItem_Click;
+            //
+            // stepResultMenuItem: „Z 1(t)”
+            //
+            stepResultMenuItem.Name = "stepResultMenuItem";
+            // Napis i kliknięcie.
+            stepResultMenuItem.Text = Ui.LaplaceResultWithStep;
+            stepResultMenuItem.Click += resultFormMenuItem_Click;
+            //
+            // positiveTimeMenuItem: „Dla t ≥ 0”
+            //
+            positiveTimeMenuItem.Name = "positiveTimeMenuItem";
+            // Napis i kliknięcie.
+            positiveTimeMenuItem.Text = Ui.LaplaceResultPositiveTime;
+            positiveTimeMenuItem.Click += resultFormMenuItem_Click;
             //
             // examplesMenu: pozycja menu „Przykłady”
             //
@@ -1325,6 +1402,20 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem exampleInertiaMenuItem;
         private System.Windows.Forms.ToolStripSeparator examplesSeparator;
         private System.Windows.Forms.ToolStripMenuItem examplesMenu;
+        // Pola menu „Widok” i podmenu „Postać wyniku”.
+        private System.Windows.Forms.ToolStripMenuItem viewMenu;
+        private System.Windows.Forms.ToolStripMenuItem resultFormMenuItem;
+        // Postać dla biegunów zespolonych i kreska.
+        private System.Windows.Forms.ToolStripMenuItem complexFormMenuItem;
+        private System.Windows.Forms.ToolStripSeparator resultFormSeparator;
+        // Ułamki i kreska.
+        private System.Windows.Forms.ToolStripMenuItem fractionsMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem decimalsMenuItem;
+        private System.Windows.Forms.ToolStripSeparator resultDomainSeparator;
+        // Dopiski.
+        private System.Windows.Forms.ToolStripMenuItem plainResultMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem stepResultMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem positiveTimeMenuItem;
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.FlowLayoutPanel toolboxPanel;
         private System.Windows.Forms.Button fractionButton;

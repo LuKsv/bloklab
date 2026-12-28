@@ -112,6 +112,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         UpdateSolveState();
         // Napis przełącznika szczegółowości.
         ShowDetail();
+        // Zaznaczenia postaci wyniku.
+        ShowResultForm();
         // Zmiana rozmiaru: dopasowanie tekstów.
         canvasArea.Resize += (_, _) => FitTexts();
         // Dopasowanie.
@@ -1280,14 +1282,16 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Pokazuje pasek wyniku.
     private void ShowResultBar(MathNode? result)
     {
-        // Zapamiętujemy.
-        PinnedResult = result;
+        // Wynik bez zmienionej postaci.
+        _rawResult = result;
+        // Zapamiętujemy w wybranej postaci.
+        PinnedResult = result is null ? null : ResultForm.Apply(result);
         // Wzór.
-        resultView.Node = result;
+        resultView.Node = PinnedResult;
         // Nazwa dla czytników ekranu.
         resultView.AccessibleName ??= Ui.LaplaceResultBar;
         // Opis.
-        resultView.AccessibleDescription = result is null ? null : TextFormatter.Format(result);
+        resultView.AccessibleDescription = PinnedResult is null ? null : TextFormatter.Format(PinnedResult);
         // Jest wynik…
         if (result is not null)
         {
@@ -1315,7 +1319,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         }
 
         // Kopiujemy tekst.
-        bool copied = CopyToClipboard(TextFormatter.Format(LastSolution.Solution.Result));
+        bool copied = CopyToClipboard(TextFormatter.Format(PinnedResult ?? LastSolution.Solution.Result));
         // Komunikat.
         statusLabel.Text = copied ? Ui.Copied : Ui.CopyFailedWindows;
         // Czy się udało.

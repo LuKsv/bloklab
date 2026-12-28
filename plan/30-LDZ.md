@@ -84,7 +84,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: przełącznik w pasku: „Krótko” (tylko główne kroki), „Jak na zajęciach” (domyślnie), „Bardzo szczegółowo” (każde przekształcenie algebraiczne, np. sprowadzanie do wspólnego mianownika i rachunek residuum w całości); zapamiętany w ustawieniach; PDF używa wybranego poziomu.
   Gotowe, gdy: testy (liczba kroków rośnie z poziomem, wynik ten sam, ustawienie zapisane).
 
-- [ ] **LDZ-021** Ustawienia postaci wyniku — M14 — po: LDZ-012, LTR-002
+- [x] **LDZ-021** Ustawienia postaci wyniku — M14 — po: LDZ-012, LTR-002
   Zrób: Widok → Postać wyniku: wariant z decyzji LTR-002 (np. „e^(at)(A cos ωt + B sin ωt)” albo „C e^(at) sin(ωt + φ)”), „ułamki zwykłe / dziesiętne”, „z 1(t) / dla t ≥ 0”; zmiana przelicza tylko wyświetlanie.
   Gotowe, gdy: testy (ta sama funkcja w obu postaciach jest równoważna — sprawdzenie przez transformatę).
 

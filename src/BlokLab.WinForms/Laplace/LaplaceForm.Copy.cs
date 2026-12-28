@@ -1,5 +1,6 @@
 // Biblioteki: atrybuty projektanta, rozwiązania i drukowanie.
 using System.ComponentModel;
+using BlokLab.Algebra.Display;
 using BlokLab.Engine.Solutions;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Printing;
@@ -203,6 +204,58 @@ public partial class LaplaceForm
 
     // Wybór poziomu w przełączniku: poziom według klikniętej pozycji.
     private void detailMenuItem_Click(object? sender, EventArgs e) => Detail = sender == detailBriefMenuItem ? DetailLevel.Brief : sender == detailDetailedMenuItem ? DetailLevel.Detailed : DetailLevel.Normal;
+
+    // Postać wyniku (LDZ-021).
+    private ResultDisplay _resultForm = ResultDisplay.Default;
+    // Wynik bez zmienionej postaci.
+    private MathNode? _rawResult;
+
+    /// <summary>
+    /// The form of the result above the steps (Widok → Postać wyniku, LDZ-021): fractions or decimals, no note, „·1(t)” or
+    /// „t ≥ 0”; a change redraws only the result, the solution stays.
+    /// </summary>
+    // Atrybut: projektant tego nie zapisuje (postać wyniku).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ResultDisplay ResultForm
+    {
+        // Bieżąca postać.
+        get => _resultForm;
+        // Nowa postać…
+        set
+        {
+            // …nie null…
+            _resultForm = value ?? throw new ArgumentNullException(nameof(value));
+            // …zaznaczenia w menu…
+            ShowResultForm();
+            // …wynik w nowej postaci (bez nowego rozwiązania).
+            ShowResultBar(_rawResult);
+        }
+    }
+
+    /// <summary>The submenu Widok → Postać wyniku.</summary>
+    // Atrybut: projektant tego nie zapisuje (podmenu).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ToolStripMenuItem ResultFormMenu => resultFormMenuItem;
+
+    // Zaznaczenia w podmenu postaci wyniku.
+    private void ShowResultForm()
+    {
+        // Ułamki.
+        (fractionsMenuItem.Checked, decimalsMenuItem.Checked) = (_resultForm.Numbers == ResultNumbers.Fractions, _resultForm.Numbers == ResultNumbers.Decimals);
+        // Dopisek.
+        (plainResultMenuItem.Checked, stepResultMenuItem.Checked, positiveTimeMenuItem.Checked) = (_resultForm.Domain == ResultDomain.Plain, _resultForm.Domain == ResultDomain.WithStep, _resultForm.Domain == ResultDomain.ForPositiveTime);
+    }
+
+    // Kliknięcie pozycji postaci wyniku.
+    private void resultFormMenuItem_Click(object? sender, EventArgs e)
+    {
+        // Liczby: według ułamków albo bez zmian.
+        ResultNumbers numbers = sender == fractionsMenuItem ? ResultNumbers.Fractions : sender == decimalsMenuItem ? ResultNumbers.Decimals : _resultForm.Numbers;
+        // Dopisek: według pozycji albo bez zmian.
+        ResultDomain domain = sender == plainResultMenuItem ? ResultDomain.Plain : sender == stepResultMenuItem ? ResultDomain.WithStep : sender == positiveTimeMenuItem ? ResultDomain.ForPositiveTime : _resultForm.Domain;
+        // Nowa postać.
+        ResultForm = _resultForm with { Numbers = numbers, Domain = domain };
+    }
 
     // Menu „Kopiuj rozwiązanie”.
     private void copySolutionMenuItem_Click(object? sender, EventArgs e) => CopySolution();
