@@ -63,7 +63,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: prawa strona z 1(t − τ) lub przedziałami: X(s) z czynnikiem e^(−sτ), odwrotna z opóźnieniem; wynik przedziałami („dla 0 ≤ t < τ”, „dla t ≥ τ”) i na wykresie.
   Gotowe, gdy: testy 4 równań (impuls prostokątny, włączenie po czasie).
 
-- [ ] **LRR-014** Pochodne wymuszenia po prawej stronie — M14 — po: LRR-012
+- [x] **LRR-014** Pochodne wymuszenia po prawej stronie — M14 — po: LRR-012
   Zrób: równania typu x″ + 3x′ + 2x = u′ + u: transformata prawej strony z warunkami u(0⁺) (dla 1(t) wyjaśnienie w „Uwagach”), wynik i sprawdzenie.
   Gotowe, gdy: testy 3 równań.
 

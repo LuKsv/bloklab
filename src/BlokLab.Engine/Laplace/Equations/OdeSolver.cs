@@ -169,6 +169,13 @@ public static class OdeSolver
 
         // Wynik.
         steps.Add(context.ResultStep(steps.Count + 1, result));
+        // Pochodna sygnału wejściowego (LRR-014)…
+        if (OdeInputNote.Step(steps.Count + 1, typed) is { } inputNote)
+        {
+            // …uwagi przed sprawdzeniem.
+            steps.Add(inputNote);
+        }
+
         // Sprawdzenie.
         (SolutionStep check, List<string> verified, List<string> warnings) = context.CheckStep(steps.Count + 1, result, transform);
         // Dodajemy.

@@ -114,6 +114,10 @@ public sealed class LinearOde
     // Tożsamości do pokazania.
     public ImmutableArray<MathNode> Identities { get; init; } = [];
 
+    /// <summary>The named input signals used on the right side (<c>u = 1(t)</c> with <c>u′ + u</c>), sorted by name (LRR-014).</summary>
+    // Sygnały wejściowe (posortowane po nazwie).
+    public ImmutableArray<OdeInput> Inputs { get; init; } = [];
+
     /// <summary>The terms of the left side as typed.</summary>
     // Wyrazy lewej strony.
     public ImmutableArray<OdeTerm> Left { get; }
@@ -141,7 +145,7 @@ public sealed class LinearOde
     /// <summary>The same equation without delayed steps and impulses (the part solved by the table).</summary>
     // Równanie bez sygnałów przesuniętych.
     public LinearOde WithoutShifted() =>
-        Shifted.IsEmpty ? this : new LinearOde(Unknown, Left.Where(t => !t.IsShifted), Right.Where(t => !t.IsShifted), Notation) { Identities = Identities };
+        Shifted.IsEmpty ? this : new LinearOde(Unknown, Left.Where(t => !t.IsShifted), Right.Where(t => !t.IsShifted), Notation) { Identities = Identities, Inputs = Inputs };
 
     /// <summary>The names of the parameters (letters other than the unknown and t), in the symbolic order.</summary>
     // Parametry.

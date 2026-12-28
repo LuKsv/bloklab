@@ -174,8 +174,18 @@ public static partial class OdeParser
         // Próbujemy czytać…
         try
         {
-            // …pierwsza część, która nie jest warunkiem, to równanie…
-            int equationIndex = segments.FindIndex(s => !LooksLikeCondition(s));
+            // …części, które nie są warunkami…
+            List<int> candidates = [.. Enumerable.Range(0, segments.Count).Where(i => !LooksLikeCondition(segments[i]))];
+            // …definicje sygnałów wejściowych (u = 1(t), LRR-014)…
+            SortedDictionary<int, string> definitions = InputDefinitions(segments, candidates);
+            // …u(t) jako sygnał, a nie skok jednostkowy, gdy u jest określone…
+            if (definitions.ContainsValue("u"))
+            {
+                // …zamieniamy tokeny skoku „u” na nazwę.
+                segments = [.. segments.Select(s => s.Select(t => t is { Kind: TaskTokenKind.UnitStep, Text: "u" } ? t with { Kind = TaskTokenKind.Name, Name = "u" } : t).ToList())];
+            }
+            // …pierwsza pozostała część to równanie…
+            int equationIndex = candidates.FirstOrDefault(i => !definitions.ContainsKey(i), -1);
             // …brak…
             if (equationIndex < 0)
             {
@@ -184,7 +194,21 @@ public static partial class OdeParser
             }
 
             // Stan z niewiadomą.
-            var state = new State { Unknown = FindUnknown(segments[equationIndex]) };
+            var state = new State { Unknown = FindUnknown(segments[equationIndex], definitions.Values) };
+            // Każda definicja sygnału…
+            foreach ((int index, string name) in definitions)
+            {
+                // …nazwa powtórzona…
+                if (state.Inputs.ContainsKey(name))
+                {
+                    // …błąd.
+                    throw new SyntaxException(segments[index][0].Position, $"Sygnał {name} jest określony dwa razy. Zostaw jedną definicję.");
+                }
+
+                // …czytamy sygnał.
+                state.Inputs[name] = new Parser(segments[index], state, text.Length).ParseSignal();
+            }
+
             // Czytamy równanie.
             LinearOde equation = new Parser(segments[equationIndex], state, text.Length).ParseEquation();
             // Warunki.
@@ -192,8 +216,8 @@ public static partial class OdeParser
             // Dla każdej części…
             for (int i = 0; i < segments.Count; i++)
             {
-                // …poza równaniem…
-                if (i != equationIndex)
+                // …poza równaniem i definicjami sygnałów…
+                if (i != equationIndex && !definitions.ContainsKey(i))
                 {
                     // …czytamy warunek…
                     (int order, RationalFunction value, int position) = new Parser(segments[i], state, text.Length).ParseCondition();
@@ -211,6 +235,13 @@ public static partial class OdeParser
                         throw new SyntaxException(position, "Ten warunek początkowy jest wpisany dwa razy. Zostaw jeden.");
                     }
                 }
+            }
+
+            // Warunki w 0⁻, a pochodna sygnału ze skokiem w 0 (impuls)…
+            if (state.BeforeStart && equation.Inputs.FirstOrDefault(JumpsAtZero) is { } jumping)
+            {
+                // …błąd: warunki w 0⁺.
+                throw new SyntaxException(0, $"Sygnał {jumping.Name} ma skok w chwili 0, więc jego pochodna zawiera impuls δ(t). Podaj warunki w 0⁺ (np. {equation.Unknown}(0+) = 0) albo wpisz impuls wprost w równanie.");
             }
 
             // Zadanie.
@@ -336,11 +367,68 @@ public static partial class OdeParser
     }
 
     // The unknown: the one name written as a function (x', x(t), dx/dt); null when there is none.
-    private static string? FindUnknown(List<TaskToken> tokens) => FindUnknowns(tokens, single: true).FirstOrDefault();
+    private static string? FindUnknown(List<TaskToken> tokens, IEnumerable<string>? inputs = null) => FindUnknowns(tokens, single: true, inputs).FirstOrDefault();
+
+    // The parts u = … (or u(t) = …) that define a signal used in another part: index → name (LRR-014).
+    private static SortedDictionary<int, string> InputDefinitions(List<List<TaskToken>> segments, List<int> candidates)
+    {
+        // Wynik.
+        var found = new SortedDictionary<int, string>();
+        // Dla każdej części…
+        foreach (int i in candidates)
+        {
+            // …tokeny…
+            List<TaskToken> segment = segments[i];
+            // …nie zaczyna się nazwą (u(t) czytane jako skok też)…
+            if (segment is not [{ Kind: TaskTokenKind.Name or TaskTokenKind.UnitStep } first, ..] || InputName(first) is not { } name)
+            {
+                // …pomijamy.
+                continue;
+            }
+
+            // …pozycja „=” (po u albo po u(t))…
+            int equals = segment.Count > 4 && segment[1].Kind == TaskTokenKind.LeftParenthesis && segment[2] is { Kind: TaskTokenKind.Variable, Name: "t" } && segment[3].Kind == TaskTokenKind.RightParenthesis ? 4 : 1;
+            // …to nie „u = …” albo nazwa jest też po prawej…
+            if (equals >= segment.Count || segment[equals].Kind != TaskTokenKind.Equals || segment.Skip(equals + 1).Any(t => t.Kind is TaskTokenKind.Name or TaskTokenKind.Derivative && t.Name == name || InputName(t) == name))
+            {
+                // …pomijamy.
+                continue;
+            }
+
+            // …nazwa użyta w innej części…
+            // (a w tej części zostaje inna niewiadoma: „x(t) = 2” przy x′ + x = 0 to zły warunek, nie sygnał)…
+            if (candidates.Any(j => j != i && segments[j].Any(t => t.Kind is TaskTokenKind.Derivative && t.Name == name || InputName(t) == name)
+                && FindUnknowns(segments[j], single: false, [name]).Count > 0))
+            {
+                // …definicja.
+                found[i] = name;
+            }
+        }
+
+        // Wynik.
+        return found;
+    }
+
+    // Nazwa tokenu jako sygnału: nazwa albo „u” czytane jako skok; inaczej null.
+    private static string? InputName(TaskToken token) => token switch
+    {
+        // Nazwa.
+        { Kind: TaskTokenKind.Name } => token.Name,
+        // u(t) czytane jako skok.
+        { Kind: TaskTokenKind.UnitStep, Text: "u" } => "u",
+        // Inne.
+        _ => null,
+    };
+
+    // Czy pochodna sygnału użyta w równaniu ma w 0 impuls (sygnał albo niższa pochodna ma skok).
+    private static bool JumpsAtZero(OdeInput input) =>
+        Enumerable.Range(0, input.Order).Any(j => !TimeCalculus.ValueAtZero(TimeCalculus.Derivative(input.Signal, j)).IsZero);
 
     // The names written as functions, in the order of the text; with single, a second name is an error.
-    private static List<string> FindUnknowns(List<TaskToken> tokens, bool single)
+    private static List<string> FindUnknowns(List<TaskToken> tokens, bool single, IEnumerable<string>? inputs = null)
     {
+        // Nazwy sygnałów wejściowych (nie są niewiadomymi).
+        HashSet<string> skipped = [.. inputs ?? []];
         // Znalezione nazwy.
         List<string> found = [];
         // Dla każdego tokenu…
@@ -362,8 +450,8 @@ public static partial class OdeParser
                 // …inne nie.
                 _ => false,
             };
-            // …nieoznaczony…
-            if (!marked)
+            // …nieoznaczony albo sygnał wejściowy…
+            if (!marked || skipped.Contains(token.Name))
             {
                 // …pomijamy.
                 continue;
@@ -455,6 +543,12 @@ public static partial class OdeParser
 
         // Czy któryś warunek podano w 0⁻.
         public bool BeforeStart { get; set; }
+
+        // Sygnały wejściowe: nazwa → sygnał (LRR-014).
+        public Dictionary<string, ImmutableArray<ParamTimeTerm>> Inputs { get; } = new(StringComparer.Ordinal);
+
+        // Najwyższa użyta pochodna każdego sygnału (posortowane po nazwie).
+        public SortedDictionary<string, int> InputOrders { get; } = new(StringComparer.Ordinal);
     }
 
     // A linear combination of the derivatives of the unknown and of known functions of time.
@@ -525,8 +619,10 @@ public static partial class OdeParser
                 // …zbudować równanie…
                 return new LinearOde(state.Unknown, left.Terms, right.Terms, state.Leibniz ? DerivativeNotation.Leibniz : DerivativeNotation.Prime)
                 {
-                    // …z tożsamościami.
+                    // …z tożsamościami…
                     Identities = [.. state.Identities.Distinct()],
+                    // …i sygnałami wejściowymi.
+                    Inputs = [.. state.InputOrders.Select(p => new OdeInput(p.Key, state.Inputs[p.Key], p.Value))],
                 };
             }
             // Brak pochodnej…
@@ -1078,6 +1174,10 @@ public static partial class OdeParser
                 case TaskTokenKind.Variable:
                     // …błąd.
                     throw new SyntaxException(token.Position, "W równaniu różniczkowym zmienną jest czas t, a nie s. Transformatę program policzy sam.");
+                // …sygnał wejściowy (u, u′, u″)…
+                case TaskTokenKind.Name when state.Inputs.ContainsKey(token.Name):
+                    // …jego pochodna.
+                    return Input(token, 0);
                 // …niewiadoma…
                 case TaskTokenKind.Name when state.IsUnknown(token.Name):
                     // …wyraz z niewiadomą.
@@ -1086,6 +1186,10 @@ public static partial class OdeParser
                 case TaskTokenKind.Name:
                     // …parametr.
                     return Parameter(token);
+                // …du/dt sygnału wejściowego…
+                case TaskTokenKind.Derivative when state.Inputs.ContainsKey(token.Name):
+                    // …jego pochodna.
+                    return Input(token, token.Order);
                 // …dx/dt…
                 case TaskTokenKind.Derivative when token.Name.Length > 0:
                     // …zapis Leibniza…
@@ -1182,6 +1286,81 @@ public static partial class OdeParser
 
             // Wynik.
             return form;
+        }
+
+        // The k-th derivative of a named input signal (u′ of u = 1 − e^(−t) is e^(−t)), for t > 0.
+        private Form Input(TaskToken token, int order)
+        {
+            // Za nazwę.
+            _index++;
+            // Prim…
+            if (order == 0 && Current is { Kind: TaskTokenKind.Prime } prime)
+            {
+                // …rząd…
+                order = prime.Order;
+                // …dalej.
+                _index++;
+            }
+
+            // (t) po nazwie…
+            if (Current is { Kind: TaskTokenKind.LeftParenthesis } && Peek(1) is { Kind: TaskTokenKind.Variable, Name: "t" } && Peek(2) is { Kind: TaskTokenKind.RightParenthesis })
+            {
+                // …pomijamy.
+                _index += 3;
+            }
+
+            // Za wysoki rząd…
+            if (order > MaxOrder)
+            {
+                // …błąd.
+                throw new SyntaxException(token.Position, $"Program liczy pochodne do rzędu {MaxOrder}, a tu jest pochodna rzędu {order}. Sprawdź liczbę primów.");
+            }
+
+            // Najwyższa użyta pochodna.
+            state.InputOrders[token.Name] = Math.Max(order, state.InputOrders.GetValueOrDefault(token.Name));
+            // Pochodna jako suma znanych sygnałów.
+            return TimeCalculus.Derivative(state.Inputs[token.Name], order).Aggregate(new Form([]), (sum, term) => sum.Plus(Form.Known(term)));
+        }
+
+        // Czyta definicję sygnału wejściowego „u = 1(t)”: znana funkcja czasu bez opóźnień.
+        public ImmutableArray<ParamTimeTerm> ParseSignal()
+        {
+            // Nazwa sygnału.
+            TaskToken name = tokens[0];
+            // Za „=”.
+            _index = tokens.FindIndex(t => t.Kind == TaskTokenKind.Equals) + 1;
+            // Pusto…
+            if (Current is null)
+            {
+                // …błąd.
+                throw new SyntaxException(textLength, $"Po „{name.Name} =” brakuje sygnału, np. {name.Name} = 1(t).");
+            }
+
+            // Sygnał.
+            Form signal = ParseSum();
+            // Coś zostało…
+            if (Current is { } extra)
+            {
+                // …błąd.
+                throw Unexpected(extra);
+            }
+
+            // Z niewiadomą…
+            if (signal.HasUnknown)
+            {
+                // …błąd.
+                throw new SyntaxException(name.Position, $"Sygnał {name.Name} musi być znaną funkcją czasu, bez niewiadomej {state.Unknown}.");
+            }
+
+            // Z opóźnieniem albo impulsem…
+            if (signal.HasShifted)
+            {
+                // …błąd.
+                throw new SyntaxException(name.Position, $"Sygnał {name.Name} z opóźnieniem 1(t − τ) albo z impulsem δ wpisz wprost w równanie.");
+            }
+
+            // Sygnał jako suma wyrazów.
+            return TimeCalculus.Combine(signal.Terms.Select(t => t.KnownWithCoefficient!));
         }
 
         // A constant such as A, R_1, ω.
