@@ -76,7 +76,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: Plik → Zapisz PDF: strona tytułowa (tytuł zestawu, data), dla każdego zadania treść, wszystkie kroki z wzorami (reużycie `Engine/Pdf`, `MathPdfLayout`), wynik w ramce, wykres; opcja „tylko wyniki” (ściąga do sprawdzenia); polskie znaki i wzory jak w oknie.
   Gotowe, gdy: testy (PDF ma tyle sekcji co zadań, każdy wzór złożony bez błędów, plik otwiera się w czytniku — nagłówek i liczba stron). Sprawdź: PDF zestawu 1.
 
-- [ ] **LDZ-019** Kopiowanie i druk — M14 — po: LDZ-018
+- [x] **LDZ-019** Kopiowanie i druk — M14 — po: LDZ-018
   Zrób: Edycja → Kopiuj rozwiązanie (tekst Unicode, LaTeX, MathML do Worda), Kopiuj wynik, Kopiuj wykres (obraz); Plik → Drukuj i Podgląd wydruku z tym samym układem co PDF.
   Gotowe, gdy: testy zawartości schowka (atrapa) i liczby stron wydruku.
 

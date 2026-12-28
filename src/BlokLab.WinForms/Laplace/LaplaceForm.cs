@@ -434,6 +434,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Rozwiązuje równanie.
     public bool Solve()
     {
+        // Bez starego toku metody klasycznej.
+        LastClassical = null;
         // Podgląd z ostatnimi klawiszami.
         _previewRefresh.Flush();
         // Puste miejsce w równaniu…

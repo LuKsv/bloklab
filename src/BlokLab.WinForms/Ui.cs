@@ -255,6 +255,24 @@ public static class Ui
     public const string LaplacePdfNoFonts = "Brak czcionki Arial w systemie, więc PDF nie powstał. Zainstaluj czcionki Windows i spróbuj ponownie.";
     // Pasek stanu po zapisie PDF ({0} nazwa pliku).
     public const string LaplaceStatusPdfSavedFormat = "Zapisano PDF „{0}”.";
+    // Kopiowanie (LDZ-019): Edycja → Kopiuj rozwiązanie.
+    public const string LaplaceMenuCopySolution = "Kopiuj &rozwiązanie";
+    // Edycja → Kopiuj rozwiązanie jako LaTeX.
+    public const string LaplaceMenuCopyLatex = "Kopiuj rozwiązanie jako &LaTeX";
+    // Edycja → Kopiuj wykres.
+    public const string LaplaceMenuCopyPlot = "Kopiuj &wykres";
+    // Gdy nie ma czego kopiować.
+    public const string LaplaceCopyNothing = "Najpierw rozwiąż zadanie (Enter), potem skopiuj rozwiązanie.";
+    // Gdy nie ma wykresu.
+    public const string LaplaceCopyPlotNothing = "Wykres jest dla równania różniczkowego albo układu równań: najpierw je rozwiąż (Enter).";
+    // Pasek stanu po skopiowaniu rozwiązania.
+    public const string LaplaceStatusCopiedSolution = "Skopiowano rozwiązanie: tekst i wzory MathML (Word wkleja je jako równania).";
+    // Pasek stanu po skopiowaniu LaTeX.
+    public const string LaplaceStatusCopiedLatex = "Skopiowano rozwiązanie w zapisie LaTeX.";
+    // Pasek stanu po skopiowaniu wykresu.
+    public const string LaplaceStatusCopiedPlot = "Skopiowano wykres jako obraz.";
+    // Nazwa dokumentu wydruku.
+    public const string LaplacePrintDocumentName = "Rozwiązania zadań BlokLab";
     // Pasek stanu po przywróceniu kopii.
     public const string LaplaceStatusRecovered = "Przywrócono kopię niezapisanych zadań. Zapisz je (Ctrl+S), żeby ich nie stracić.";
     // Rodzaj: inny albo nieznany.

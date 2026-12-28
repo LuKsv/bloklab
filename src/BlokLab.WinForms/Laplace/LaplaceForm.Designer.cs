@@ -51,6 +51,13 @@ namespace BlokLab.WinForms.Laplace
             savePdfMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Zapisz PDF: tylko wyniki…” (LDZ-018).
             savePdfResultsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „Podgląd wydruku…” (LDZ-019).
+            printPreviewMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Kopiowanie rozwiązania: kreska i trzy pozycje (LDZ-019).
+            copySeparator = new System.Windows.Forms.ToolStripSeparator();
+            copySolutionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            copyLatexMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            copyPlotMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             printMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             copyResultMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             fileSeparator = new System.Windows.Forms.ToolStripSeparator();
@@ -141,7 +148,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // fileMenu: pozycja menu „Plik”
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newTaskMenuItem, openTaskMenuItem, saveTaskMenuItem, saveTaskAsMenuItem, recentTaskMenuItem, taskFileSeparator, savePdfMenuItem, savePdfResultsMenuItem, printMenuItem, copyResultMenuItem, fileSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newTaskMenuItem, openTaskMenuItem, saveTaskMenuItem, saveTaskAsMenuItem, recentTaskMenuItem, taskFileSeparator, savePdfMenuItem, savePdfResultsMenuItem, printMenuItem, printPreviewMenuItem, copyResultMenuItem, fileSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
@@ -165,7 +172,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // editMenu: pozycja menu „Edycja”
             //
-            editMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { undoMenuItem, redoMenuItem, editSeparator, cutMenuItem, copyMenuItem, pasteMenuItem, selectAllMenuItem });
+            editMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { undoMenuItem, redoMenuItem, editSeparator, cutMenuItem, copyMenuItem, pasteMenuItem, selectAllMenuItem, copySeparator, copySolutionMenuItem, copyLatexMenuItem, copyPlotMenuItem });
             editMenu.Name = "editMenu";
             editMenu.Text = Ui.MenuEdit;
             //
@@ -421,9 +428,50 @@ namespace BlokLab.WinForms.Laplace
             //
             // printMenuItem: pozycja menu „Drukuj…”
             //
-            printMenuItem.Available = false;
+            printMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.P;
+            // Nazwa pozycji.
             printMenuItem.Name = "printMenuItem";
+            // Napis i kliknięcie: wydruk zadań (LDZ-019).
             printMenuItem.Text = Ui.MenuPrint;
+            printMenuItem.Click += printMenuItem_Click;
+            //
+            // printPreviewMenuItem: pozycja menu „Podgląd wydruku…”
+            //
+            printPreviewMenuItem.Name = "printPreviewMenuItem";
+            // Napis i kliknięcie: podgląd wydruku.
+            printPreviewMenuItem.Text = Ui.MenuPrintPreview;
+            printPreviewMenuItem.Click += printPreviewMenuItem_Click;
+            //
+            // copySeparator: kreska przed kopiowaniem rozwiązania
+            //
+            copySeparator.Name = "copySeparator";
+            //
+            // copySolutionMenuItem: pozycja menu „Kopiuj rozwiązanie”
+            //
+            copySolutionMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.C;
+            // Nazwa pozycji.
+            copySolutionMenuItem.Name = "copySolutionMenuItem";
+            // Napis i kliknięcie: tekst i MathML do schowka.
+            copySolutionMenuItem.Text = Ui.LaplaceMenuCopySolution;
+            copySolutionMenuItem.Click += copySolutionMenuItem_Click;
+            //
+            // copyLatexMenuItem: pozycja menu „Kopiuj rozwiązanie jako LaTeX”
+            //
+            copyLatexMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.L;
+            // Nazwa pozycji.
+            copyLatexMenuItem.Name = "copyLatexMenuItem";
+            // Napis i kliknięcie: LaTeX do schowka.
+            copyLatexMenuItem.Text = Ui.LaplaceMenuCopyLatex;
+            copyLatexMenuItem.Click += copyLatexMenuItem_Click;
+            //
+            // copyPlotMenuItem: pozycja menu „Kopiuj wykres”
+            //
+            copyPlotMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.G;
+            // Nazwa pozycji.
+            copyPlotMenuItem.Name = "copyPlotMenuItem";
+            // Napis i kliknięcie: obraz wykresu do schowka.
+            copyPlotMenuItem.Text = Ui.LaplaceMenuCopyPlot;
+            copyPlotMenuItem.Click += copyPlotMenuItem_Click;
             //
             // copyResultMenuItem: pozycja menu „Kopiuj wynik”
             //
@@ -1204,6 +1252,13 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
         // Pole pozycji „Zapisz PDF: tylko wyniki…”.
         private System.Windows.Forms.ToolStripMenuItem savePdfResultsMenuItem;
+        // Pole pozycji „Podgląd wydruku…”.
+        private System.Windows.Forms.ToolStripMenuItem printPreviewMenuItem;
+        // Pola kopiowania rozwiązania: kreska i trzy pozycje.
+        private System.Windows.Forms.ToolStripSeparator copySeparator;
+        private System.Windows.Forms.ToolStripMenuItem copySolutionMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem copyLatexMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem copyPlotMenuItem;
         private System.Windows.Forms.ToolStripMenuItem printMenuItem;
         private System.Windows.Forms.ToolStripMenuItem copyResultMenuItem;
         private System.Windows.Forms.ToolStripSeparator fileSeparator;

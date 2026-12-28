@@ -28,6 +28,26 @@ internal static class WindowsClipboard
         }
     }
 
+    /// <summary>Copies <paramref name="data"/> in all its formats at once; false when the clipboard is busy, instead of failing.</summary>
+    // Zapisuje dane w kilku formatach.
+    public static bool SetData(IDataObject data)
+    {
+        // Próbujemy…
+        try
+        {
+            // …zapisać (zostają po zamknięciu programu)…
+            Clipboard.SetDataObject(data, copy: true);
+            // …sukces.
+            return true;
+        }
+        // Schowek zajęty…
+        catch (ExternalException)
+        {
+            // …porażka.
+            return false;
+        }
+    }
+
     /// <summary>The text on the clipboard, or null when there is none or another program holds the clipboard.</summary>
     // Odczytuje tekst.
     public static string? GetText()
