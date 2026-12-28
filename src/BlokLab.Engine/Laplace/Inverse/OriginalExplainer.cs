@@ -42,6 +42,17 @@ public static class OriginalExplainer
     {
         // Zadanie musi być podane.
         ArgumentNullException.ThrowIfNull(task);
+        // Poza limitami (stopień, krotność, liczba składników)…
+        if (InverseLimits.Check(task.Function) is { } tooLarge)
+        {
+            // …bez rozwiązania…
+            solution = null;
+            // …z powodem.
+            message = tooLarge;
+            // Porażka.
+            return false;
+        }
+
         // Z opóźnieniem e^(−as)…
         if (!task.Delay.IsZero)
         {

@@ -1,4 +1,5 @@
-// Biblioteki: kolekcje niezmienne, duże liczby całkowite i wyświetlanie wzorów.
+// Biblioteki: kolekcje współbieżne i niezmienne, duże liczby całkowite i wyświetlanie wzorów.
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Numerics;
 using BlokLab.Algebra.Display;
@@ -48,6 +49,33 @@ public sealed class ExactFactorization
     {
         // Wielomian nie może być null.
         ArgumentNullException.ThrowIfNull(polynomial);
+        // Rozkład już policzony (wynik jest niezmienny)…
+        if (Cache.TryGetValue(polynomial, out ExactFactorization? known))
+        {
+            // …zwracamy go.
+            return known;
+        }
+
+        // Pamięć pełna…
+        if (Cache.Count >= CacheSize)
+        {
+            // …czyścimy ją.
+            Cache.Clear();
+        }
+
+        // Liczymy i zapamiętujemy.
+        return Cache[polynomial] = Compute(polynomial);
+    }
+
+    // Ile rozkładów pamiętamy (wybór metody, residua i sprawdzenia rozkładają ten sam mianownik).
+    private const int CacheSize = 256;
+
+    // Policzone rozkłady.
+    private static readonly ConcurrentDictionary<UnivariatePolynomial, ExactFactorization> Cache = new();
+
+    // Rozkład bez pamięci.
+    private static ExactFactorization Compute(UnivariatePolynomial polynomial)
+    {
         // Najpierw rozkład nad liczbami wymiernymi.
         FactoredPolynomial rational = FactoredPolynomial.Of(polynomial);
         // Znalezione czynniki z rangą rodzaju i numerem (do sortowania).

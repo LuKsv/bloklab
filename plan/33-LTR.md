@@ -96,7 +96,7 @@ Kod: `BlokLab.Engine.Laplace` (rozbudowa LAP-001…006). Dokumenty: docs/MATH.md
   Zrób: nazwy reguł po polsku („Rozkład na ułamki proste”, „Współczynnik przy biegunie s = −2 (zasłanianie)”, „Pozycja T5 tablicy”), łańcuchy równości (LAL-007), wyróżnienia podstawianych wartości (`Highlight`), kroki pomocnicze (rachunek pochodnej, układ równań) oznaczone jako zwijane; poziom szczegółowości (LDZ-020) jako parametr explainera.
   Gotowe, gdy: testy (każdy krok ma nazwę, wzór ogólny i wynik; trzy poziomy dają różną liczbę kroków przy tym samym wyniku).
 
-- [ ] **LTR-024** Limity i wydajność — M14 — po: LTR-021
+- [x] **LTR-024** Limity i wydajność — M14 — po: LTR-021
   Zrób: stopień mianownika do 12, krotność do 6, liczba składników do 30: < 200 ms; powyżej — polski komunikat z powodem; brak operacji wykładniczych bez limitu.
   Gotowe, gdy: testy czasu i komunikatów.
 

@@ -1,4 +1,5 @@
-// Biblioteki: kolekcje niezmienne, liczby zespolone i wyświetlanie wzorów.
+// Biblioteki: kolekcje współbieżne i niezmienne, liczby zespolone i wyświetlanie wzorów.
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Numerics;
 using BlokLab.Algebra.Display;
@@ -45,6 +46,34 @@ public sealed class FactoredPolynomial
             // …nie da się rozłożyć: błąd.
             throw new ArgumentException("Wielomianu zerowego nie rozkłada się na czynniki.", nameof(polynomial));
         }
+
+        // Rozkład już policzony (wynik jest niezmienny)…
+        if (Cache.TryGetValue(polynomial, out FactoredPolynomial? known))
+        {
+            // …zwracamy go.
+            return known;
+        }
+
+        // Pamięć pełna…
+        if (Cache.Count >= CacheSize)
+        {
+            // …czyścimy ją.
+            Cache.Clear();
+        }
+
+        // Liczymy i zapamiętujemy.
+        return Cache[polynomial] = Compute(polynomial);
+    }
+
+    // Ile rozkładów pamiętamy.
+    private const int CacheSize = 256;
+
+    // Policzone rozkłady.
+    private static readonly ConcurrentDictionary<UnivariatePolynomial, FactoredPolynomial> Cache = new();
+
+    // Rozkład bez pamięci.
+    private static FactoredPolynomial Compute(UnivariatePolynomial polynomial)
+    {
 
         // Znalezione czynniki z pierwiastkiem i informacją, czy są liniowe.
         List<(PolynomialFactor Factor, BigRational Root, bool Linear)> found = [];

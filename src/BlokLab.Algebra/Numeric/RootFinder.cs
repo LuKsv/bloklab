@@ -185,12 +185,54 @@ public static class RootFinder
                     }
                 }
             }
+            // …duże liczby (np. 12! przy dwunastu biegunach)…
+            else
+            {
+                // …kandydaci z pierwiastków przybliżonych, sprawdzani dokładnie.
+                current = RoundedRoots(current, first, found);
+            }
         }
 
         // Zwracamy resztę przez parametr ref.
         polynomial = current;
         // Znalezione pierwiastki.
         return found;
+    }
+
+    // Rational roots of a polynomial with large coefficients: each real approximate root, times a divisor q of the leading
+    // coefficient (or 1), rounded to p/q and checked exactly; the found ones are divided out.
+    // Pierwiastki wymierne z zaokrąglenia pierwiastków przybliżonych.
+    private static UnivariatePolynomial RoundedRoots(UnivariatePolynomial current, BigInteger first, List<BigRational> found)
+    {
+        // Pierwiastki przybliżone.
+        var approximate = new List<PolynomialRoot>();
+        // Metoda Abertha.
+        AddAberth(current, 1, approximate);
+        // Mianowniki kandydatów.
+        BigInteger[] denominators = first <= DivisorSearchLimit ? [.. Divisors((int)first)] : [BigInteger.One];
+        // Dla każdego pierwiastka rzeczywistego…
+        foreach (Complex root in approximate.Select(r => r.Value).Where(v => Math.Abs(v.Imaginary) <= 1e-6 * (1 + Math.Abs(v.Real))))
+        {
+            // …i każdego mianownika…
+            foreach (BigInteger denominator in denominators)
+            {
+                // …zaokrąglony licznik…
+                var candidate = new BigRational(new BigInteger(Math.Round(root.Real * (double)denominator)), denominator);
+                // …dokładnie pierwiastek…
+                if (current.Degree >= 1 && current.Evaluate(candidate).IsZero)
+                {
+                    // …dodajemy go…
+                    found.Add(candidate);
+                    // …i dzielimy wielomian przez (x − kandydat)…
+                    current = current.DivideWithRemainder(UnivariatePolynomial.FromCoefficients([BigRational.One, -candidate]), out _);
+                    // …następny pierwiastek.
+                    break;
+                }
+            }
+        }
+
+        // Reszta.
+        return current;
     }
 
     // Dodatnie dzielniki liczby (leniwie, przez yield).
