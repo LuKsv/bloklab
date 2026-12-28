@@ -38,6 +38,7 @@ public static class LaplaceShortcuts
             ("laplace-solve", "Enter / F5", Ui.LaplaceSolve, ShortcutGroup.Solving),
             ("laplace-help", "F1", Ui.LaplaceMenuShortcuts, ShortcutGroup.Help),
             ("laplace-table", "F2", Ui.LaplaceMenuTable, ShortcutGroup.Help),
+            ("laplace-theory", "F3", Ui.TheoryTitle, ShortcutGroup.Help),
         ];
         // Dla każdego skrótu…
         foreach ((string id, string keys, string description, ShortcutGroup group) in lines)

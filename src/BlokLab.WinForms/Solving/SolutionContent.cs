@@ -115,7 +115,7 @@ internal static class SolutionContent
     /// <see cref="LaplaceStepCard"/> per step (helper steps collapsed); the result is pinned by the window, not repeated.
     /// </summary>
     // Dodaje rozwiązanie Laplace’a jako karty kroków.
-    public static void AddCards(StackPanel content, Solution solution, Func<string, bool> copy, Action<string>? openReference = null)
+    public static void AddCards(StackPanel content, Solution solution, Func<string, bool> copy, Action<string>? openReference = null, Action<string>? openTheory = null)
     {
         // Panel nie może być null.
         ArgumentNullException.ThrowIfNull(content);
@@ -142,6 +142,13 @@ internal static class SolutionContent
             {
                 // …podpinamy.
                 card.ReferenceClicked += (_, label) => openReference(label);
+            }
+
+            // …klik „dlaczego?” otwiera rozdział teorii…
+            if (openTheory is not null)
+            {
+                // …podpinamy.
+                card.TheoryClicked += (_, section) => openTheory(section);
             }
 
             // …dodajemy.

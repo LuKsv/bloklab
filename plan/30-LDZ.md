@@ -136,6 +136,6 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: pole wyboru „Dodaj wstęp teoretyczny” i lista poziomu („Same wzory”, „Wzory z wyjaśnieniem”, „Z wyprowadzeniami”, „Pełny”) w pasku rozwiązania; wstęp zwijany nad rozwiązaniem; w PDF zestawu wstęp raz na początku (wspólny dla wszystkich zadań) albo przy każdym zadaniu — do wyboru w oknie zapisu PDF; ustawienie zapamiętane.
   Gotowe, gdy: testy (wstęp pojawia się i znika, PDF ma rozdział „Wstęp teoretyczny” z wzorami, wariant „raz na początku” nie powtarza treści). Sprawdź: PDF zestawu 1 z pełnym wstępem.
 
-- [ ] **LDZ-034** Okno „Teoria” i odnośniki „dlaczego?” — M14 — po: LDZ-009, LTR-028
+- [x] **LDZ-034** Okno „Teoria” i odnośniki „dlaczego?” — M14 — po: LDZ-009, LTR-028
   Zrób: Pomoc → „Teoria transformaty Laplace’a” (F3): okno z rozdziałami kompendium (spis treści po lewej, wzory i wyprowadzenia po prawej, wyszukiwanie), połączone z oknem tablicy; przy każdym kroku rozwiązania mały odnośnik „dlaczego?” otwierający właściwy rozdział (np. przy ℒ[dz/dt] rozdział „Transformata pochodnej” z wyprowadzeniem).
   Gotowe, gdy: testy (każdy rodzaj kroku ma rozdział, odnośnik otwiera właściwy, wyszukiwanie znajduje „residuum”, „splot”, „pochodna”).

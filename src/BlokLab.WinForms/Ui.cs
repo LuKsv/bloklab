@@ -165,6 +165,25 @@ public static class Ui
     // Pozycja menu Pomoc.
     public const string LaplaceMenuTable = "Tablica transformat";
 
+    // Okno „Teoria” (LDZ-034): tytuł okna i pozycja menu Pomoc.
+    public const string TheoryTitle = "Teoria transformaty Laplace’a";
+    // Pole wyszukiwania.
+    public const string TheorySearch = "Szukaj w teorii (np. residuum, splot, pochodna)";
+    // Spis treści dla czytników ekranu.
+    public const string TheoryContents = "Spis treści";
+    // Treść rozdziału dla czytników ekranu.
+    public const string TheoryChapter = "Rozdział";
+    // Przycisk otwierający tablicę.
+    public const string TheoryOpenTable = "Tablica transformat (F2)";
+    // Nagłówek wyprowadzenia ({0} to np. W5).
+    public const string TheoryDerivationFormat = "Wyprowadzenie: {0}";
+    // Nagłówek przykładu.
+    public const string TheoryExample = "Przykład";
+    // Odnośnik przy kroku.
+    public const string TheoryWhy = "dlaczego?";
+    // Opis odnośnika dla czytników ekranu ({0} to tytuł rozdziału).
+    public const string TheoryWhyFormat = "Dlaczego? Rozdział „{0}”";
+
     // Nazwy pozycji T1…T20 tablicy transformat (do wyszukiwania po nazwie).
     public static readonly IReadOnlyList<string> TransformTableNames =
     [

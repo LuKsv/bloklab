@@ -37,6 +37,8 @@ namespace BlokLab.WinForms.Laplace
             selectAllMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             tableMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „Teoria” i dalsze pozycje menu.
+            theoryMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             reportProblemMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpSeparator = new System.Windows.Forms.ToolStripSeparator();
             statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
@@ -248,7 +250,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // helpMenu: pozycja menu „Pomoc”
             //
-            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, tableMenuItem, reportProblemMenuItem, helpSeparator, aboutMenuItem, projectMenuItem });
+            helpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutsMenuItem, tableMenuItem, theoryMenuItem, reportProblemMenuItem, helpSeparator, aboutMenuItem, projectMenuItem });
             helpMenu.Name = "helpMenu";
             helpMenu.Text = Ui.MenuHelpWindows;
             //
@@ -315,6 +317,13 @@ namespace BlokLab.WinForms.Laplace
             tableMenuItem.Name = "tableMenuItem";
             tableMenuItem.Text = Ui.LaplaceMenuTable;
             tableMenuItem.Click += tableMenuItem_Click;
+            //
+            // theoryMenuItem: pozycja menu „Teoria transformaty Laplace’a” (F3)
+            //
+            theoryMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F3;
+            theoryMenuItem.Name = "theoryMenuItem";
+            theoryMenuItem.Text = Ui.TheoryTitle;
+            theoryMenuItem.Click += theoryMenuItem_Click;
             //
             // reportProblemMenuItem: pozycja menu „Zgłoś problem…”
             //
@@ -1022,6 +1031,8 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem selectAllMenuItem;
         private System.Windows.Forms.ToolStripMenuItem shortcutsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem tableMenuItem;
+        // Pole pozycji „Teoria” i dalsze pola menu.
+        private System.Windows.Forms.ToolStripMenuItem theoryMenuItem;
         private System.Windows.Forms.ToolStripMenuItem reportProblemMenuItem;
         private System.Windows.Forms.ToolStripSeparator helpSeparator;
         private System.Windows.Forms.ToolStripStatusLabel statusLabel;

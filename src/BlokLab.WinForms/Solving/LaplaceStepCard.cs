@@ -1,6 +1,8 @@
 // Przestrzenie nazw: wyrażenia regularne, wzory, rozwiązania, kontrolki, wzory w oknie i motywy.
 using System.Text.RegularExpressions;
 using BlokLab.Algebra.Display;
+// Kompendium teorii (rozdziały do odnośników).
+using BlokLab.Engine.Laplace.Theory;
 using BlokLab.Engine.Solutions;
 using BlokLab.WinForms.Controls;
 using BlokLab.WinForms.Formulas;
@@ -54,6 +56,20 @@ public sealed partial class LaplaceStepCard : BorderedCard
         }
 
         // Pomocniczy krok startuje zwinięty.
+        // Rozdział teorii, który wyjaśnia ten rodzaj kroku…
+        if (TheoryIndex.TryFindSection(step, out string section))
+        {
+            // …zapamiętujemy…
+            TheorySection = section;
+            // …odnośnik „dlaczego?”…
+            WhyLink = new LinkLabel { Text = Ui.TheoryWhy, AutoSize = true, AccessibleName = string.Format(Ui.TheoryWhyFormat, LaplaceTheory.Section(section).Title) };
+            // …klik otwiera rozdział…
+            WhyLink.LinkClicked += (_, _) => OpenTheory();
+            // …w karcie.
+            Controls.Add(WhyLink);
+        }
+
+        // Czy krok jest pomocniczy (zwinięty na start).
         IsHelper = SolutionDetail.IsHelper(step);
         // Pomocniczy…
         if (IsHelper)
@@ -124,6 +140,30 @@ public sealed partial class LaplaceStepCard : BorderedCard
     /// <summary>The captions of the formula rows, in their order („Wzór ogólny”, „Podstawiamy”, „Wynik”).</summary>
     // Podpisy wierszy.
     public IReadOnlyList<WrapLabel> RowCaptions => _captions;
+
+    /// <summary>The key of the chapter of the theory that explains this step („derivative”), or null.</summary>
+    // Rozdział teorii.
+    public string? TheorySection { get; }
+
+    /// <summary>The link „dlaczego?” to that chapter, or null.</summary>
+    // Odnośnik „dlaczego?”.
+    public LinkLabel? WhyLink { get; }
+
+    /// <summary>Raised by the link „dlaczego?” with the key of the chapter.</summary>
+    // Zdarzenie: klik „dlaczego?”.
+    public event EventHandler<string>? TheoryClicked;
+
+    /// <summary>Asks for the chapter of the theory, as a click on „dlaczego?” does.</summary>
+    // Otwiera rozdział teorii.
+    public void OpenTheory()
+    {
+        // Jest rozdział…
+        if (TheorySection is not null)
+        {
+            // …zgłaszamy.
+            TheoryClicked?.Invoke(this, TheorySection);
+        }
+    }
 
     /// <summary>True for a helper step (a second method, notes), which can be collapsed.</summary>
     // Czy krok pomocniczy.

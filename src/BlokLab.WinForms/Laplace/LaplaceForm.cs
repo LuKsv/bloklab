@@ -575,7 +575,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         // Treść.
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // Karty kroków (pomocnicze zwinięte) z wynikiem przypiętym nad nimi.
-        SolutionContent.AddCards(content, solution, WindowsClipboard.SetText, label => ShowTable(label));
+        SolutionContent.AddCards(content, solution, WindowsClipboard.SetText, label => ShowTable(label), section => ShowTheory(section));
         // Odznaka sprawdzeń pod wynikiem.
         ShowVerified(solution.VerifiedBy);
         // Wynik na pasku.
@@ -1266,6 +1266,40 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
 
     // Menu „Tablica transformat” (F2).
     private void tableMenuItem_Click(object? sender, EventArgs e) => ShowTable(null);
+
+    // Teoria z menu.
+    private void theoryMenuItem_Click(object? sender, EventArgs e) => ShowTheory(null);
+
+    // Otwarte okno teorii.
+    private TheoryForm? _theory;
+
+    /// <summary>Opens the non-modal window „Teoria transformaty Laplace’a” (F3, LDZ-034); with <paramref name="section"/> that chapter.</summary>
+    // Pokazuje teorię.
+    public TheoryForm ShowTheory(string? section)
+    {
+        // Okno zamknięte albo jeszcze nie ma…
+        if (_theory is not { IsDisposed: false })
+        {
+            // …nowe…
+            _theory = new TheoryForm(Palette);
+            // …przycisk tablicy otwiera okno tablicy…
+            _theory.TableRequested += (_, _) => ShowTable(null);
+            // …niemodalne, nad tym oknem.
+            _theory.Show(this);
+        }
+
+        // Jest rozdział…
+        if (section is not null)
+        {
+            // …otwieramy go.
+            _theory.Open(section);
+        }
+
+        // Na wierzch.
+        _theory.Activate();
+        // Okno.
+        return _theory;
+    }
 
     // Otwarta tablica transformat.
     private TransformTableForm? _table;
