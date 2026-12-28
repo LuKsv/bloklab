@@ -45,7 +45,7 @@ public class ElectricalFormTests
         Assert.Same(form.ScriptBox.Parent, form.ContentArea);
         Assert.True(form.ToolSplit.Panel1Collapsed);
         Assert.Contains(Descendants(form.SidePanelHost), control => control.Text == Ui.ElectricalEmpty);
-        Assert.Equal(4, form.Questions.Count);
+        Assert.DoesNotContain(Descendants(form), control => control is CheckBox);
     }
 
     [Fact]
@@ -78,19 +78,29 @@ public class ElectricalFormTests
     }
 
     [Fact]
-    public void TheChecks_ReplaceTheLineOfQuestions()
+    public void TheWindow_AlwaysAsksForEverything_InOrder()
     {
         using ElectricalForm form = new(Theme.Light);
-        form.ScriptText = Ui.ElectricalExample5Task;
-        form.Questions[0].Checked = true;
-        form.Questions[1].Checked = true;
+        form.ScriptText = "e 1 0\r\nC 1 2\r\nR 2 3\r\nL 3 0\r\nwyjście: uR\r\npolicz: transmitancja\r\n";
 
-        string text = form.TaskText();
+        Assert.EndsWith("policz: równanie, transmitancja, stan\n", form.TaskText(), StringComparison.Ordinal);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(form.TaskText(), "policz:"));
 
-        Assert.EndsWith("policz: równanie, transmitancja", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("stan", text, StringComparison.Ordinal);
+        form.ScriptText = Ui.ElectricalExample2Task;
+        Assert.EndsWith("policz: równanie, transmitancja, odpowiedź, stan\n", form.TaskText(), StringComparison.Ordinal);
         Assert.True(form.Solve());
         Assert.Single(form.LastResult!.Solutions);
+    }
+
+    [Fact]
+    public void ALineOfQuestions_IsNotShown()
+    {
+        using ElectricalForm form = new(Theme.Light);
+
+        form.LoadExample(Ui.ElectricalExample2Task);
+
+        Assert.DoesNotContain("policz", form.ScriptText, StringComparison.Ordinal);
+        Assert.Equal("a\r\nb", ElectricalForm.WithoutAsk("a\r\npolicz: stan\r\nb"));
     }
 
     [Fact]

@@ -70,6 +70,6 @@ public class CircuitHistoryTests
 
         form.HandleDrawingKey(Keys.Control | Keys.Z);
 
-        Assert.Equal(typed.Replace("\n", "\r\n", StringComparison.Ordinal), form.ScriptText);
+        Assert.Equal(ElectricalForm.WithoutAsk(typed.Replace("\n", "\r\n", StringComparison.Ordinal)), form.ScriptText);
     }
 }

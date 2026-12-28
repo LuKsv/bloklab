@@ -60,6 +60,8 @@ public partial class ElectricalForm : SectionShell
         ArgumentNullException.ThrowIfNull(palette);
         // Kontrolki z projektanta.
         InitializeComponent();
+        // Okno wartości modalnie nad tym oknem.
+        ShowValues = dialog => dialog.ShowDialog(this);
         // Motyw.
         Palette = palette;
         // Ikona.
@@ -149,11 +151,6 @@ public partial class ElectricalForm : SectionShell
     [Browsable(false)]
     public ContextMenuStrip PartMenu => partMenu;
 
-    /// <summary>The choice „co policzyć”: equation, transfer function, response, state equations.</summary>
-    // Pola wyboru w kolejności.
-    [Browsable(false)]
-    public IReadOnlyList<CheckBox> Questions => [equationCheckBox, transferCheckBox, responseCheckBox, stateCheckBox];
-
     /// <summary>The examples of the menu with their texts.</summary>
     // Przykłady z menu.
     [Browsable(false)]
@@ -196,31 +193,60 @@ public partial class ElectricalForm : SectionShell
         _ => control.Text,
     }).Where(text => !string.IsNullOrEmpty(text));
 
-    /// <summary>The text that goes to the solver: the circuit with „policz:” from the checked boxes (when any is checked).</summary>
-    // Tekst dla rozwiązania: zapis z linią „policz:” z pól wyboru.
-    public string TaskText()
+    /// <summary>
+    /// The text that goes to the solver: the circuit without any „policz:” line of the text, and a line asking for
+    /// everything in order (the equation, the transfer function, the response when there is a forcing, and, when
+    /// <paramref name="withState"/>, the state equations). The window does not show this line.
+    /// </summary>
+    // Tekst dla rozwiązania: zawsze wszystko po kolei.
+    public string TaskText(bool withState = true)
     {
-        // Linie zapisu bez „policz:”, gdy jest wybór.
-        string[] lines = ScriptText.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
-        // Zaznaczone pola.
-        string[] asked = [.. Questions.Zip(Ui.ElectricalAskWords.Split(',')).Where(pair => pair.First.Checked).Select(pair => pair.Second)];
-        // Bez wyboru: zapis bez zmian.
-        if (asked.Length == 0)
-        {
-            // Tekst.
-            return string.Join("\n", lines);
-        }
-
-        // Linie bez „policz:” i z nową linią wyboru.
-        return string.Join("\n", lines.Where(line => !line.TrimStart().StartsWith(Ui.ElectricalAskKeyword, StringComparison.OrdinalIgnoreCase)).Append(Ui.ElectricalAskKeyword + ": " + string.Join(", ", asked)));
+        // Linie zapisu bez „policz:”.
+        string body = WithoutAsk(ScriptText).Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n');
+        // Słowa pytań: równanie, transmitancja, odpowiedź, stan.
+        string[] words = Ui.ElectricalAskWords.Split(',');
+        // Wymuszenie podane?
+        bool forced = CircuitScript.Parse(body, out _) is { Forcing: not null };
+        // Pytania po kolei.
+        IEnumerable<string> asked = [words[0], words[1], .. forced ? [words[2]] : Array.Empty<string>(), .. withState ? [words[3]] : Array.Empty<string>()];
+        // Zapis z linią pytań.
+        return body + "\n" + Ui.ElectricalAskKeyword + ": " + string.Join(", ", asked) + "\n";
     }
+
+    /// <summary>The text without its „policz:” lines (the window always computes everything), with the line ends of <paramref name="text"/>.</summary>
+    // Zapis bez linii „policz:”.
+    public static string WithoutAsk(string text)
+    {
+        // Tekst musi być podany.
+        ArgumentNullException.ThrowIfNull(text);
+        // Koniec linii jak w tekście.
+        string end = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        // Linie bez „policz:”.
+        IEnumerable<string> lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').Where(line => !line.TrimStart().StartsWith(Ui.ElectricalAskKeyword, StringComparison.OrdinalIgnoreCase));
+        // Złożone z powrotem.
+        return string.Join(end, lines);
+    }
+
+    // Tekst ostatniego rozwiązania (dla PDF).
+    private string? _solvedText;
 
     /// <summary>Solves the circuit and shows the steps or the mistakes; true when solved.</summary>
     // Rozwiązuje obwód i pokazuje kroki albo błędy.
     public bool Solve()
     {
-        // Rozwiązanie.
-        TaskResult result = _type.Solve(TaskText());
+        // Rozwiązanie z równaniami stanu.
+        string text = TaskText();
+        // Liczymy.
+        TaskResult result = _type.Solve(text);
+        // Bez równań stanu, gdy z nimi się nie da (np. obwód bez C i L)…
+        if (!result.Succeeded && _type.Solve(TaskText(withState: false)) is { Succeeded: true } simpler)
+        {
+            // …wynik bez nich.
+            (text, result) = (TaskText(withState: false), simpler);
+        }
+
+        // Tekst rozwiązania.
+        _solvedText = text;
         // Zapamiętujemy.
         LastResult = result;
         // Nowa treść panelu.
@@ -248,7 +274,7 @@ public partial class ElectricalForm : SectionShell
             }
 
             // Wykres odpowiedzi, gdy zadanie ją liczy.
-            if (ResponsePlotOf(TaskText()) is { } plot)
+            if (ResponsePlotOf(text) is { } plot)
             {
                 // Pod rozwiązaniem.
                 content.Controls.Add(plot);
@@ -261,6 +287,47 @@ public partial class ElectricalForm : SectionShell
         statusLabel.Text = result.Succeeded ? Ui.ElectricalSolved : Ui.ElectricalFailed;
         // Wynik.
         return result.Succeeded;
+    }
+
+    /// <summary>Shows the window of the values (the program: a dialog over this window; tests: a fake).</summary>
+    // Atrybut: projektant tego nie zapisuje (pokazanie okna wartości).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal Func<CircuitValuesForm, DialogResult> ShowValues { get; set; }
+
+    /// <summary>
+    /// „Rozwiąż”: first the window with the values of all the elements (R, L, C), then the solution with these values; an
+    /// empty field keeps the symbol. False when the window was cancelled or the circuit was not solved.
+    /// </summary>
+    // Okno wartości, potem rozwiązanie.
+    public bool AskValuesAndSolve()
+    {
+        // Elementy z wartościami (R, L, C) w kolejności rysunku.
+        PassivePart[] parts = [.. _editor.Sketch.Parts.Select(part => part.Part).OfType<PassivePart>()];
+        // Bez nich: od razu rozwiązanie.
+        if (parts.Length == 0)
+        {
+            // Rozwiązanie.
+            return Solve();
+        }
+
+        // Okno wartości.
+        using var dialog = new CircuitValuesForm(parts, Palette);
+        // Anulowane…
+        if (ShowValues(dialog) != DialogResult.OK)
+        {
+            // …bez rozwiązania.
+            return false;
+        }
+
+        // Każda zmieniona wartość…
+        foreach (PassivePart part in parts.Where(part => !dialog.Values[part.Name].Equals(part.Value)))
+        {
+            // …do rysunku (i tekstu).
+            _ = _editor.SetValue(part.Name, dialog.Values[part.Name]);
+        }
+
+        // Rozwiązanie.
+        return Solve();
     }
 
     /// <summary>The plot of the response of the task text, or null when the task does not ask for the response.</summary>
@@ -295,7 +362,7 @@ public partial class ElectricalForm : SectionShell
         // Ścieżka musi być podana.
         ArgumentNullException.ThrowIfNull(path);
         // Bez rozwiązania albo bez poprawnego zapisu nic.
-        if (LastResult is not { Succeeded: true } result || CircuitScript.Parse(TaskText(), out _) is not { } task)
+        if (LastResult is not { Succeeded: true } result || CircuitScript.Parse(_solvedText ?? TaskText(), out _) is not { } task)
         {
             // Komunikat.
             statusLabel.Text = Ui.ElectricalPdfNothing;
@@ -392,15 +459,8 @@ public partial class ElectricalForm : SectionShell
     {
         // Wynik musi być podany.
         ArgumentNullException.ThrowIfNull(recognized);
-        // Pytania z zapisu, nie z pól wyboru.
-        foreach (CheckBox box in Questions)
-        {
-            // Odznaczamy.
-            box.Checked = false;
-        }
-
-        // Tekst (płótno odświeży się samo).
-        ScriptText = recognized.Script.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\r\n", StringComparison.Ordinal);
+        // Tekst bez „policz:” (płótno odświeży się samo).
+        ScriptText = WithoutAsk(recognized.Script).Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\r\n", StringComparison.Ordinal);
         // Niepewne elementy.
         ImmutableSortedSet<string> uncertain = recognized.UncertainParts;
         // Zaznaczenie na płótnie.
@@ -434,15 +494,8 @@ public partial class ElectricalForm : SectionShell
     {
         // Tekst musi być podany.
         ArgumentNullException.ThrowIfNull(task);
-        // Wybór czyścimy: liczy linia „policz:” przykładu.
-        foreach (CheckBox box in Questions)
-        {
-            // Odznaczamy.
-            box.Checked = false;
-        }
-
-        // Tekst.
-        ScriptText = task;
+        // Tekst bez „policz:” (okno zawsze liczy wszystko).
+        ScriptText = WithoutAsk(task);
         // Kursor w polu.
         scriptTextBox.Focus();
     }
@@ -533,8 +586,8 @@ public partial class ElectricalForm : SectionShell
         // Skrót.
         if (keyData == (Keys.Control | Keys.Enter))
         {
-            // Rozwiązujemy.
-            _ = Solve();
+            // Wartości i rozwiązanie.
+            _ = AskValuesAndSolve();
             // Obsłużony.
             return true;
         }
@@ -689,7 +742,7 @@ public partial class ElectricalForm : SectionShell
         // Przepisujemy rysunek do tekstu.
         _syncing = true;
         // Zapis z końcami linii okna.
-        ScriptText = _editor.Text.Replace("\n", "\r\n", StringComparison.Ordinal);
+        ScriptText = WithoutAsk(_editor.Text).Replace("\n", "\r\n", StringComparison.Ordinal);
         // Koniec przepisywania.
         _syncing = false;
     }
@@ -719,7 +772,7 @@ public partial class ElectricalForm : SectionShell
     }
 
     // Przycisk „Rozwiąż”.
-    private void solveButton_Click(object? sender, EventArgs e) => Solve();
+    private void solveButton_Click(object? sender, EventArgs e) => AskValuesAndSolve();
 
     // Zmiana rozmiaru panelu kroków.
     private void resultsPanel_Resize(object? sender, EventArgs e) => ArrangeResults();

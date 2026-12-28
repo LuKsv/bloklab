@@ -55,7 +55,7 @@ public class CircuitDrawingTests
         CircuitTask? expected = CircuitScript.Parse("e1 1 0\nR1 1 2\nC1 2 0\nwyjście: uC1", out ImmutableArray<CircuitScriptError> errors);
         Assert.Empty(errors);
 
-        Assert.Equal(CircuitScript.Print(expected!).Replace("\n", "\r\n", StringComparison.Ordinal), form.ScriptText);
+        Assert.Equal(ElectricalForm.WithoutAsk(CircuitScript.Print(expected!).Replace("\n", "\r\n", StringComparison.Ordinal)), form.ScriptText);
         Assert.True(form.Solve(), string.Join("\n", form.LastResult!.Errors));
         Assert.Empty(form.Canvas.Drawing!.Problems());
     }

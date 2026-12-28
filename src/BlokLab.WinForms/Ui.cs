@@ -1236,16 +1236,6 @@ public static class Ui
     public const string ElectricalScriptLabel = "Obwód (zapis tekstowy)";
     // Podpowiedź pod polem.
     public const string ElectricalHint = "Element: nazwa i dwa węzły (0 to masa), np. „e 1 0”, „R 1 2”, „C 2 0”. Dalej: „e(t) = …”, „wyjście: uC”, „uC(0) = 0”.";
-    // Grupa wyboru.
-    public const string ElectricalQuestions = "Co policzyć (bez zaznaczenia: jak w linii „policz:”)";
-    // Pole: równanie.
-    public const string ElectricalAskEquation = "Równanie";
-    // Pole: transmitancja.
-    public const string ElectricalAskTransfer = "Transmitancja";
-    // Pole: odpowiedź.
-    public const string ElectricalAskResponse = "Odpowiedź";
-    // Pole: równania stanu.
-    public const string ElectricalAskState = "Równania stanu";
     // Przycisk.
     public const string ElectricalSolve = "Rozwiąż (Ctrl+Enter)";
     // Nagłówek panelu kroków.
@@ -1438,6 +1428,16 @@ public static class Ui
     public const string ElectricalValueOk = "Ustaw";
     // Przycisk „Anuluj”.
     public const string ElectricalValueCancel = "Anuluj";
+    // Okno wartości wszystkich elementów przed „Rozwiąż”: tytuł.
+    public const string ElectricalValuesTitle = "Wartości elementów";
+    // Okno wartości: objaśnienie nad tabelą.
+    public const string ElectricalValuesHint = "Podaj wartości elementów: liczba z jednostką (np. 10, 4,7 k, 100 µ, 1/2) albo symbol. Puste pole albo sama nazwa (np. C1) to rachunek na symbolu.";
+    // Okno wartości: podpis wiersza (nazwa, jednostka).
+    public const string ElectricalValuesRowFormat = "{0} [{1}]";
+    // Okno wartości: zły tekst w wierszu (nazwa, opis).
+    public const string ElectricalValuesErrorFormat = "{0}: {1}";
+    // Okno wartości: przycisk „Rozwiąż”.
+    public const string ElectricalValuesSolve = "Rozwiąż";
     // Okno wymuszenia: zły wzór (tekst, opis).
     public const string ElectricalForcingErrorFormat = "Nie rozumiem wzoru „{0}”: {1}";
     // Okno warunku: zła wartość.

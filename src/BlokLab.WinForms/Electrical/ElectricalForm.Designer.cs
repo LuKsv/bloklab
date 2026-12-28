@@ -108,16 +108,6 @@ namespace BlokLab.WinForms.Electrical
             wireToolButton = new System.Windows.Forms.ToolStripButton();
             // Pasek wyboru i przycisku.
             questionsPanel = new System.Windows.Forms.FlowLayoutPanel();
-            // Etykieta wyboru.
-            questionsLabel = new System.Windows.Forms.Label();
-            // Pole „Równanie”.
-            equationCheckBox = new System.Windows.Forms.CheckBox();
-            // Pole „Transmitancja”.
-            transferCheckBox = new System.Windows.Forms.CheckBox();
-            // Pole „Odpowiedź”.
-            responseCheckBox = new System.Windows.Forms.CheckBox();
-            // Pole „Równania stanu”.
-            stateCheckBox = new System.Windows.Forms.CheckBox();
             // Przycisk „Rozwiąż”.
             solveButton = new System.Windows.Forms.Button();
             // Nagłówek panelu rozwiązania.
@@ -608,23 +598,13 @@ namespace BlokLab.WinForms.Electrical
             // Bez zawijania.
             scriptTextBox.WordWrap = false;
             //
-            // questionsPanel: wybór i przycisk
+            // questionsPanel: pasek z przyciskiem „Rozwiąż”
             //
-            questionsPanel.AccessibleName = Ui.ElectricalQuestions;
+            questionsPanel.AccessibleName = Ui.ElectricalSolve;
             // Rozmiar do treści.
             questionsPanel.AutoSize = true;
             // Na dole.
             questionsPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
-            // Kontrolki.
-            questionsPanel.Controls.Add(questionsLabel);
-            // Równanie.
-            questionsPanel.Controls.Add(equationCheckBox);
-            // Transmitancja.
-            questionsPanel.Controls.Add(transferCheckBox);
-            // Odpowiedź.
-            questionsPanel.Controls.Add(responseCheckBox);
-            // Stan.
-            questionsPanel.Controls.Add(stateCheckBox);
             // Przycisk.
             questionsPanel.Controls.Add(solveButton);
             // Nazwa.
@@ -634,66 +614,6 @@ namespace BlokLab.WinForms.Electrical
             // Kolejność tabulacji.
             questionsPanel.TabIndex = 1;
             //
-            // questionsLabel: „Co policzyć”
-            //
-            questionsLabel.AccessibleName = Ui.ElectricalQuestions;
-            // Rozmiar do treści.
-            questionsLabel.AutoSize = true;
-            // Pełna linia (przenosi pola do następnej).
-            questionsPanel.SetFlowBreak(questionsLabel, true);
-            // Nazwa.
-            questionsLabel.Name = "questionsLabel";
-            // Napis.
-            questionsLabel.Text = Ui.ElectricalQuestions;
-            //
-            // equationCheckBox: „Równanie”
-            //
-            equationCheckBox.AccessibleName = Ui.ElectricalAskEquation;
-            // Rozmiar do treści.
-            equationCheckBox.AutoSize = true;
-            // Nazwa.
-            equationCheckBox.Name = "equationCheckBox";
-            // Kolejność.
-            equationCheckBox.TabIndex = 1;
-            // Napis.
-            equationCheckBox.Text = Ui.ElectricalAskEquation;
-            //
-            // transferCheckBox: „Transmitancja”
-            //
-            transferCheckBox.AccessibleName = Ui.ElectricalAskTransfer;
-            // Rozmiar do treści.
-            transferCheckBox.AutoSize = true;
-            // Nazwa.
-            transferCheckBox.Name = "transferCheckBox";
-            // Kolejność.
-            transferCheckBox.TabIndex = 2;
-            // Napis.
-            transferCheckBox.Text = Ui.ElectricalAskTransfer;
-            //
-            // responseCheckBox: „Odpowiedź”
-            //
-            responseCheckBox.AccessibleName = Ui.ElectricalAskResponse;
-            // Rozmiar do treści.
-            responseCheckBox.AutoSize = true;
-            // Nazwa.
-            responseCheckBox.Name = "responseCheckBox";
-            // Kolejność.
-            responseCheckBox.TabIndex = 3;
-            // Napis.
-            responseCheckBox.Text = Ui.ElectricalAskResponse;
-            //
-            // stateCheckBox: „Równania stanu”
-            //
-            stateCheckBox.AccessibleName = Ui.ElectricalAskState;
-            // Rozmiar do treści.
-            stateCheckBox.AutoSize = true;
-            // Nazwa.
-            stateCheckBox.Name = "stateCheckBox";
-            // Kolejność.
-            stateCheckBox.TabIndex = 4;
-            // Napis.
-            stateCheckBox.Text = Ui.ElectricalAskState;
-            //
             // solveButton: „Rozwiąż”
             //
             solveButton.AccessibleName = Ui.ElectricalSolve;
@@ -702,7 +622,7 @@ namespace BlokLab.WinForms.Electrical
             // Nazwa.
             solveButton.Name = "solveButton";
             // Kolejność.
-            solveButton.TabIndex = 5;
+            solveButton.TabIndex = 0;
             // Napis.
             solveButton.Text = Ui.ElectricalSolve;
             // Zdarzenie.
@@ -891,16 +811,6 @@ namespace BlokLab.WinForms.Electrical
         private System.Windows.Forms.ToolStripButton wireToolButton;
         // Pasek wyboru.
         private System.Windows.Forms.FlowLayoutPanel questionsPanel;
-        // Etykieta wyboru.
-        private System.Windows.Forms.Label questionsLabel;
-        // Pole „Równanie”.
-        private System.Windows.Forms.CheckBox equationCheckBox;
-        // Pole „Transmitancja”.
-        private System.Windows.Forms.CheckBox transferCheckBox;
-        // Pole „Odpowiedź”.
-        private System.Windows.Forms.CheckBox responseCheckBox;
-        // Pole „Równania stanu”.
-        private System.Windows.Forms.CheckBox stateCheckBox;
         // Przycisk.
         private System.Windows.Forms.Button solveButton;
         // Nagłówek panelu.
