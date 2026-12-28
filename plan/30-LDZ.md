@@ -139,3 +139,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
 - [x] **LDZ-034** Okno „Teoria” i odnośniki „dlaczego?” — M14 — po: LDZ-009, LTR-028
   Zrób: Pomoc → „Teoria transformaty Laplace’a” (F3): okno z rozdziałami kompendium (spis treści po lewej, wzory i wyprowadzenia po prawej, wyszukiwanie), połączone z oknem tablicy; przy każdym kroku rozwiązania mały odnośnik „dlaczego?” otwierający właściwy rozdział (np. przy ℒ[dz/dt] rozdział „Transformata pochodnej” z wyprowadzeniem).
   Gotowe, gdy: testy (każdy rodzaj kroku ma rozdział, odnośnik otwiera właściwy, wyszukiwanie znajduje „residuum”, „splot”, „pochodna”).
+
+- [ ] **LDZ-035** Karty, odznaka i „dlaczego?” w rozwiązaniu równania (wymaga użytkownika) — M14 — po: LDZ-010, LDZ-034
+  Zrób: rozwiązanie równania różniczkowego pokazuje kroki jako `LaplaceStepCard` (jak „znajdź oryginał”), odznakę „Sprawdzone N metodami” pod wynikiem i odnośniki „dlaczego?”; to zmienia obraz okna, więc wymaga zatwierdzenia nowego wzorca `laplace-solution-light` przez użytkownika.
+  Gotowe, gdy: testy (karty, odznaka i odnośniki w rozwiązaniu równania) i nowy wzorzec zatwierdzony przez użytkownika.
