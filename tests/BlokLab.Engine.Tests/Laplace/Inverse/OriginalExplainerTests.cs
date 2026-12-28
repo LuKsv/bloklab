@@ -43,7 +43,7 @@ public sealed class OriginalExplainerTests
     {
         Solution solution = Explain("Y(s) = 2/((s+2)(s-3)^2)");
 
-        Assert.Equal("f (t) = 2/5*t*e^(3*t) - 2/25*e^(3*t) + 2/25*e^(-2*t)", TextFormatter.Format(solution.Result!));
+        Assert.Equal("y (t) = 2/5*t*e^(3*t) - 2/25*e^(3*t) + 2/25*e^(-2*t)", TextFormatter.Format(solution.Result!));
         Assert.True(PropertyTransform.TryTransform(Time("2/25 e^(-2t) + 2/5 t e^(3t) - 2/25 e^(3t)"), out DelayedImage? image));
         Assert.Equal(Task("2/((s+2)(s-3)^2)").Function, image.Function);
     }

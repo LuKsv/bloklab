@@ -157,6 +157,6 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: Shift+Enter w polu równania okna Laplace’a wstawia nową linię (układ równań i warunki w osobnych liniach, jak na kartce); Enter dalej rozwiązuje; podgląd wzoru pokazuje linie jedna pod drugą.
   Gotowe, gdy: testy (układ 2×2 wpisany w dwóch liniach daje ten sam wynik co po średnikach).
 
-- [ ] **LDZ-039** Dane oryginału jak w zadaniu — M14 — po: LDZ-032
+- [x] **LDZ-039** Dane oryginału jak w zadaniu — M14 — po: LDZ-032
   Zrób: w kroku „Dane” szukania oryginału funkcja przepisana tak, jak ją wpisano (2/(s²(3s+1)), a nie 2/(3s³ + s²)), także w sprawdzeniu ℒ[f(t)]; nazwa oryginału z nazwy transformaty (Y(s) → y(t), X(s) → x(t)), jak w docs/STYL.md §1 i §4.
   Gotowe, gdy: testy (zadania 1–2 zestawu 1: dane w postaci z zadania, zadanie 2 z y(t) w krokach i w wyniku).

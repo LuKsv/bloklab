@@ -1,6 +1,7 @@
-// Atrybuty null; potem przestrzenie nazw algebry.
+// Atrybuty null; potem przestrzenie nazw algebry, wzorów i parsera.
 using System.Diagnostics.CodeAnalysis;
 using BlokLab.Algebra;
+using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
 
 // Przestrzeń nazw zapisu zadań Laplace’a.
@@ -59,6 +60,8 @@ public static class TaskSFunctionParser
             var parser = new Parser(tokens, text.Length);
             // …zadanie…
             task = parser.ParseTask();
+            // Postać wpisana (prawa strona „F(s) =”), gdy da się ją zapisać wzorem.
+            task = task with { Given = GivenOf(task.Name.Length > 0 ? text[(text.IndexOf('=', StringComparison.Ordinal) + 1)..] : text, task) };
             // …bez błędu…
             error = null;
             // …sukces.
@@ -72,6 +75,22 @@ public static class TaskSFunctionParser
             // …porażka.
             return false;
         }
+    }
+
+    // The typed function as a formula (LDZ-039): only without a delay and when it reads to the same function.
+    private static MathNode? GivenOf(string text, SFunctionTask task)
+    {
+        // Z opóźnieniem…
+        if (!task.Delay.IsZero)
+        {
+            // …bez postaci wpisanej.
+            return null;
+        }
+
+        // Wyrażenie z tekstu.
+        ParseResult parsed = ExprParser.Parse(text);
+        // Czytelne i ta sama funkcja: wzór z wpisanego wyrażenia, inaczej null.
+        return parsed.Value is { } expr && expr.ToRationalFunction().Equals(task.Function) ? DisplayBuilder.FromExpr(expr) : null;
     }
 
     // Wartość: funkcja i opóźnienie.

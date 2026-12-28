@@ -47,15 +47,15 @@ public sealed class NotebookStyleTests
     }
 
     [Theory]
-    [InlineData(1, "s₁ = 0, n₁ = 2; s₂ = −1/3, n₂ = 1", "⟦f (t) = 6((1/3)t − 1 + e^(−t/3))⟧")]
-    [InlineData(2, "s₁ = 3, n₁ = 2; s₂ = −2, n₂ = 1", "⟦f (t) = (2/25)(e^(−2t) + e^(3t)(5t − 1))⟧")]
-    public void TheOriginals_FollowStyleSection1(int number, string poles, string result)
+    [InlineData(1, "F", "s₁ = 0, n₁ = 2; s₂ = −1/3, n₂ = 1", "⟦f (t) = 6((1/3)t − 1 + e^(−t/3))⟧")]
+    [InlineData(2, "Y", "s₁ = 3, n₁ = 2; s₂ = −2, n₂ = 1", "⟦y (t) = (2/25)(e^(−2t) + e^(3t)(5t − 1))⟧")]
+    public void TheOriginals_FollowStyleSection1(int number, string image, string poles, string result)
     {
         List<string> texts = Texts(number);
 
         Assert.Equal($"# Zadanie {number}", texts[0]);
-        Assert.StartsWith("= F (s) = ", texts[1], StringComparison.Ordinal);
-        InOrder(texts, "f(t) = ?", "Zastosujemy metodę residuów: " + poles, "Res", "# Wynik", result, "# Uwagi", "1/(n−1)!", "# Sprawdzenie", "W10", "→ zgodne");
+        Assert.StartsWith($"= {image} (s) = ", texts[1], StringComparison.Ordinal);
+        InOrder(texts, $"{image.ToLowerInvariant()}(t) = ?", "Zastosujemy metodę residuów: " + poles, "Res", "# Wynik", result, "# Uwagi", "1/(n−1)!", "# Sprawdzenie", "W10", "→ zgodne");
         Assert.Contains(texts, text => text.Contains('̸', StringComparison.Ordinal));
         Assert.Single(texts, text => text.Contains('⟦', StringComparison.Ordinal));
     }

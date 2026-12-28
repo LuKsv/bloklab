@@ -56,8 +56,12 @@ public static class OriginalExplainer
         // Z opóźnieniem e^(−as)…
         if (!task.Delay.IsZero)
         {
-            // …przez twierdzenie o przesunięciu.
-            return DelayedInverse.TryExplain([new DelayedImage(task.Function, task.Delay)], out solution, out message);
+            // …przez twierdzenie o przesunięciu, z nazwami z zadania.
+            bool delayed = DelayedInverse.TryExplain([new DelayedImage(task.Function, task.Delay)], out solution, out message);
+            // Nazwy zadania.
+            solution = solution is null ? null : OriginalNames.Apply(solution, task);
+            // Wynik.
+            return delayed;
         }
 
         // Wybór metody jak na zajęciach.
@@ -70,6 +74,8 @@ public static class OriginalExplainer
             // …udało się…
             if (TryExplain(method, task.Function, out solution, out string? why))
             {
+                // …postać i nazwy z zadania…
+                solution = OriginalNames.Apply(solution, task);
                 // …bez komunikatu…
                 message = null;
                 // …sukces.
