@@ -18,19 +18,20 @@ public class LaplaceMenuTests
         using LaplaceForm form = new(Theme.Light);
 
         Assert.Equal([Ui.MenuFile, Ui.MenuEdit, Ui.LaplaceMenuExamples, Ui.LaplaceMenuTask, Ui.MenuHelpWindows], form.MainMenuStrip!.Items.Cast<ToolStripItem>().Select(item => item.Text));
-        Assert.Equal([Ui.LaplaceMenuNew, Ui.LaplaceMenuOpen, Ui.LaplaceMenuSave, Ui.LaplaceMenuSaveAs, Ui.MenuRecent, "—", Ui.LaplaceMenuCopyResult, "—", Ui.MenuSettings, Ui.MenuChangeSection, Ui.MenuExit], Shown(Menu(form, Ui.MenuFile)));
+        Assert.Equal([Ui.LaplaceMenuNew, Ui.LaplaceMenuOpen, Ui.LaplaceMenuSave, Ui.LaplaceMenuSaveAs, Ui.MenuRecent, "—", Ui.MenuSavePdf, Ui.LaplaceMenuSavePdfResults, Ui.LaplaceMenuCopyResult, "—", Ui.MenuSettings, Ui.MenuChangeSection, Ui.MenuExit], Shown(Menu(form, Ui.MenuFile)));
         Assert.Equal([Ui.ShortcutUndo, Ui.ShortcutRedo, "—", Ui.EquationMenuCut, Ui.ShortcutCopy, Ui.ShortcutPaste, Ui.EquationMenuSelectAll], Shown(Menu(form, Ui.MenuEdit)));
         Assert.Equal([Ui.LaplaceSolve, Ui.LaplaceSolveClassical, Ui.SolutionPlotTitle, Ui.LaplacePasteSet, Ui.LaplaceMenuClear], Shown(Menu(form, Ui.LaplaceMenuTask)));
         Assert.Equal([Ui.LaplaceMenuShortcuts, Ui.LaplaceMenuTable, Ui.TheoryTitle, Ui.MenuReportProblem, "—", Ui.LaplaceMenuAbout, Ui.MenuAbout], Shown(Menu(form, Ui.MenuHelpWindows)));
     }
 
     [Fact]
-    public void ThePdfAndThePrint_AreHidden_UntilThereIsAnEngineForThem()
+    public void ThePdfIsShown_AndThePrintIsHidden_UntilThereIsAnEngineForIt()
     {
         using LaplaceForm form = new(Theme.Light);
         ToolStripItem[] file = [.. Menu(form, Ui.MenuFile).DropDownItems.Cast<ToolStripItem>()];
 
-        Assert.False(file.Single(item => item.Text == Ui.MenuSavePdf).Available);
+        Assert.True(file.Single(item => item.Text == Ui.MenuSavePdf).Available);
+        Assert.True(file.Single(item => item.Text == Ui.LaplaceMenuSavePdfResults).Available);
         Assert.False(file.Single(item => item.Text == Ui.MenuPrint).Available);
     }
 

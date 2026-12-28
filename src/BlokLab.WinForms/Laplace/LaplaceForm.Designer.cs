@@ -49,6 +49,8 @@ namespace BlokLab.WinForms.Laplace
             projectMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Dalsze kontrolki okna.
             savePdfMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „Zapisz PDF: tylko wyniki…” (LDZ-018).
+            savePdfResultsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             printMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             copyResultMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             fileSeparator = new System.Windows.Forms.ToolStripSeparator();
@@ -139,7 +141,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // fileMenu: pozycja menu „Plik”
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newTaskMenuItem, openTaskMenuItem, saveTaskMenuItem, saveTaskAsMenuItem, recentTaskMenuItem, taskFileSeparator, savePdfMenuItem, printMenuItem, copyResultMenuItem, fileSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newTaskMenuItem, openTaskMenuItem, saveTaskMenuItem, saveTaskAsMenuItem, recentTaskMenuItem, taskFileSeparator, savePdfMenuItem, savePdfResultsMenuItem, printMenuItem, copyResultMenuItem, fileSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
@@ -403,9 +405,19 @@ namespace BlokLab.WinForms.Laplace
             //
             // savePdfMenuItem: pozycja menu „Zapisz rozwiązanie jako PDF…”
             //
-            savePdfMenuItem.Available = false;
             savePdfMenuItem.Name = "savePdfMenuItem";
+            // Napis pozycji.
             savePdfMenuItem.Text = Ui.MenuSavePdf;
+            // Kliknięcie: PDF z pełnym rozwiązaniem (LDZ-018).
+            savePdfMenuItem.Click += savePdfMenuItem_Click;
+            //
+            // savePdfResultsMenuItem: pozycja menu „Zapisz PDF: tylko wyniki…”
+            //
+            savePdfResultsMenuItem.Name = "savePdfResultsMenuItem";
+            // Napis pozycji.
+            savePdfResultsMenuItem.Text = Ui.LaplaceMenuSavePdfResults;
+            // Kliknięcie: ściąga z wynikami.
+            savePdfResultsMenuItem.Click += savePdfResultsMenuItem_Click;
             //
             // printMenuItem: pozycja menu „Drukuj…”
             //
@@ -1190,6 +1202,8 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem projectMenuItem;
         // Dalsze pola kontrolek.
         private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
+        // Pole pozycji „Zapisz PDF: tylko wyniki…”.
+        private System.Windows.Forms.ToolStripMenuItem savePdfResultsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem printMenuItem;
         private System.Windows.Forms.ToolStripMenuItem copyResultMenuItem;
         private System.Windows.Forms.ToolStripSeparator fileSeparator;

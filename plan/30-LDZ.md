@@ -72,7 +72,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: Plik → Nowy / Otwórz / Zapisz / Zapisz jako (`.zad`), ostatnio otwierane, pytanie o niezapisane zmiany, autozapis kopii co 30 s i przywrócenie po awarii; tytuł okna z nazwą pliku i gwiazdką.
   Gotowe, gdy: testy round-trip zestawu i przywracania kopii (folder tymczasowy).
 
-- [ ] **LDZ-018** PDF z pełnym rozwiązaniem zestawu — M14 — po: LDZ-015, LDZ-011
+- [x] **LDZ-018** PDF z pełnym rozwiązaniem zestawu — M14 — po: LDZ-015, LDZ-011
   Zrób: Plik → Zapisz PDF: strona tytułowa (tytuł zestawu, data), dla każdego zadania treść, wszystkie kroki z wzorami (reużycie `Engine/Pdf`, `MathPdfLayout`), wynik w ramce, wykres; opcja „tylko wyniki” (ściąga do sprawdzenia); polskie znaki i wzory jak w oknie.
   Gotowe, gdy: testy (PDF ma tyle sekcji co zadań, każdy wzór złożony bez błędów, plik otwiera się w czytniku — nagłówek i liczba stron). Sprawdź: PDF zestawu 1.
 

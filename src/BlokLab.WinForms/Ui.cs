@@ -231,6 +231,30 @@ public static class Ui
     public const string LaplaceStatusOpenedFormat = "Otwarto plik „{0}”.";
     // Pasek stanu po zapisie ({0} nazwa pliku).
     public const string LaplaceStatusSavedFormat = "Zapisano plik „{0}”.";
+    // PDF zestawu (LDZ-018): pozycja menu „tylko wyniki”.
+    public const string LaplaceMenuSavePdfResults = "Zapisz PDF: &tylko wyniki…";
+    // Tytuł strony tytułowej PDF zestawu.
+    public const string LaplacePdfTitle = "Rozwiązania zestawu zadań";
+    // Tytuł ściągi z samymi wynikami.
+    public const string LaplacePdfResultsTitle = "Wyniki zestawu zadań";
+    // Opis na stronie tytułowej ({0} nazwa zestawu, {1} liczba zadań).
+    public const string LaplacePdfCoverTaskFormat = "{0} · liczba zadań: {1}";
+    // Nazwa zestawu bez pliku.
+    public const string LaplacePdfUntitled = "Zestaw zadań";
+    // Nagłówek zadania ({0} numer).
+    public const string LaplacePdfTaskFormat = "Zadanie {0}";
+    // Treść zadania ({0} tekst).
+    public const string LaplacePdfTaskTextFormat = "Treść: {0}";
+    // Zadanie nierozwiązane ({0} powód).
+    public const string LaplacePdfNotSolvedFormat = "Nie rozwiązano: {0}";
+    // Oś czasu na wykresie.
+    public const string LaplacePdfPlotTime = "t [s]";
+    // Gdy w oknie nie ma żadnego zadania.
+    public const string LaplacePdfNothing = "Nie ma zadań do zapisania w PDF. Wpisz zadanie albo wklej zestaw (Ctrl+Shift+V).";
+    // Gdy brak czcionek systemu.
+    public const string LaplacePdfNoFonts = "Brak czcionki Arial w systemie, więc PDF nie powstał. Zainstaluj czcionki Windows i spróbuj ponownie.";
+    // Pasek stanu po zapisie PDF ({0} nazwa pliku).
+    public const string LaplaceStatusPdfSavedFormat = "Zapisano PDF „{0}”.";
     // Pasek stanu po przywróceniu kopii.
     public const string LaplaceStatusRecovered = "Przywrócono kopię niezapisanych zadań. Zapisz je (Ctrl+S), żeby ich nie stracić.";
     // Rodzaj: inny albo nieznany.

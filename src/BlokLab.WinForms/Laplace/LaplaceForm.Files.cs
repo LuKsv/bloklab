@@ -118,6 +118,8 @@ public partial class LaplaceForm
         PickOpenPath = PickWithDialog<OpenFileDialog>;
         // Wybór pliku do zapisu.
         PickSavePath = PickWithDialog<SaveFileDialog>;
+        // Wybór pliku PDF.
+        PickPdfPath = PickPdfWithDialog;
         // Po pokazaniu okna: kopia po awarii.
         Shown += (_, _) => RecoverAutosave();
         // To okno.
@@ -533,6 +535,101 @@ public partial class LaplaceForm
             MessageBox.Show(this, message, Ui.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
+
+    /// <summary>Picks the PDF file to write (null: cancelled); the program sets a dialog, tests set a path.</summary>
+    // Atrybut: projektant tego nie zapisuje (wybór pliku PDF).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Func<string?>? PickPdfPath { get; set; }
+
+    /// <summary>The tasks of the window as tasks of a set (their numbers kept), solved one by one as in the window (LDZ-018).</summary>
+    // Bieżące zadania rozwiązane.
+    public IReadOnlyList<SolvedSetTask> SolvedTasks()
+    {
+        // Teksty (zmiany otwartego zadania zapisane w zestawie).
+        IReadOnlyList<string> texts = CurrentTasks();
+        // Zadania: z zestawu albo jedno z numerem 1.
+        IEnumerable<SetTask> tasks = _set.Count > 0 ? _set : texts.Select(text => new SetTask(1, text, 0, text.Length, null, TaskClassifier.Classify(text)));
+        // Rozwiązane.
+        return SetTaskSolver.SolveAll(tasks);
+    }
+
+    /// <summary>
+    /// Writes the PDF of the tasks (File → Zapisz PDF, LDZ-018) to <paramref name="path"/>: every step and the plot, or only
+    /// the results; false with a message in the status bar when there are no tasks, no fonts, or the file cannot be written.
+    /// </summary>
+    // Zapisuje PDF zadań.
+    public bool SavePdf(string path, bool resultsOnly)
+    {
+        // Ścieżka nie może być pusta.
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        // Rozwiązane zadania.
+        IReadOnlyList<SolvedSetTask> tasks = SolvedTasks();
+        // Brak…
+        if (tasks.Count == 0)
+        {
+            // …komunikat.
+            statusLabel.Text = Ui.LaplacePdfNothing;
+            // Porażka.
+            return false;
+        }
+
+        // Nazwa zestawu: plik bez rozszerzenia albo „Zestaw zadań”.
+        string name = _document.Path is { } file ? Path.GetFileNameWithoutExtension(file) : Ui.LaplacePdfUntitled;
+        // Plik PDF…
+        if (Printing.TaskSetPdfExporter.Render(name, tasks, resultsOnly) is not { } pdf)
+        {
+            // …bez czcionek.
+            statusLabel.Text = Ui.LaplacePdfNoFonts;
+            // Porażka.
+            return false;
+        }
+
+        // Próbujemy…
+        try
+        {
+            // …zapisać.
+            File.WriteAllBytes(path, pdf);
+        }
+        // Nie da się…
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // …komunikat.
+            statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceSaveFailedFormat, path);
+            // Porażka.
+            return false;
+        }
+
+        // Pasek stanu.
+        statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceStatusPdfSavedFormat, Path.GetFileName(path));
+        // Sukces.
+        return true;
+    }
+
+    // Wybór pliku i zapis PDF.
+    private void SavePdfWithDialog(bool resultsOnly)
+    {
+        // Wybrano plik…
+        if (PickPdfPath?.Invoke() is { Length: > 0 } path)
+        {
+            // …zapis.
+            SavePdf(path, resultsOnly);
+        }
+    }
+
+    // Okno wyboru pliku PDF; null: anulowano.
+    private string? PickPdfWithDialog()
+    {
+        // Okno zapisu.
+        using var dialog = new SaveFileDialog { Filter = Ui.PdfFilter, DefaultExt = ".pdf", FileName = (_document.Path is { } file ? Path.GetFileNameWithoutExtension(file) : Ui.LaplacePdfUntitled) + ".pdf" };
+        // Wybrano: ścieżka, inaczej null.
+        return dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
+    }
+
+    // Menu „Zapisz rozwiązanie jako PDF…”.
+    private void savePdfMenuItem_Click(object? sender, EventArgs e) => SavePdfWithDialog(resultsOnly: false);
+
+    // Menu „Zapisz PDF: tylko wyniki…”.
+    private void savePdfResultsMenuItem_Click(object? sender, EventArgs e) => SavePdfWithDialog(resultsOnly: true);
 
     // Menu „Nowe zadania”.
     private void newTaskMenuItem_Click(object? sender, EventArgs e) => NewTasks();
