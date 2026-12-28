@@ -56,7 +56,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: pozostałe rodzaje z LDZ-003 dostają swoje explainery; dla wartości granicznych krok z warunkami stosowalności (bieguny sF(s) w lewej półpłaszczyźnie).
   Gotowe, gdy: testy (po jednym zadaniu każdego rodzaju, wyniki z LWZ).
 
-- [ ] **LDZ-014** Układy równań różniczkowych w oknie — M14 — po: LDZ-012, LRR-015
+- [x] **LDZ-014** Układy równań różniczkowych w oknie — M14 — po: LDZ-012, LRR-015
   Zrób: kilka równań w polu (każde w osobnej linii), kroki z macierzą układu w s i wzorami Cramera (`MathNode.Matrix`), wynik dla każdej niewiadomej osobno z wykresami na jednym wykresie.
   Gotowe, gdy: test układu 2×2 z wynikiem z LWZ-004.
 
@@ -144,3 +144,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: rozwiązanie równania różniczkowego pokazuje kroki jako `LaplaceStepCard` (jak „znajdź oryginał”), odznakę „Sprawdzone N metodami” pod wynikiem i odnośniki „dlaczego?”; to zmienia obraz okna, więc wymaga zatwierdzenia nowego wzorca `laplace-solution-light` przez użytkownika.
   Gotowe, gdy: testy (karty, odznaka i odnośniki w rozwiązaniu równania) i nowy wzorzec zatwierdzony przez użytkownika.
   Blokada: zmienia obraz okna rozwiązania równania; potrzebna zgoda użytkownika na nowy wzorzec laplace-solution-light
+
+- [ ] **LDZ-036** Kilka linii w polu równania — M14 — po: LDZ-014
+  Zrób: Shift+Enter w polu równania okna Laplace’a wstawia nową linię (układ równań i warunki w osobnych liniach, jak na kartce); Enter dalej rozwiązuje; podgląd wzoru pokazuje linie jedna pod drugą.
+  Gotowe, gdy: testy (układ 2×2 wpisany w dwóch liniach daje ten sam wynik co po średnikach).

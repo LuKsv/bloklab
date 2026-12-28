@@ -6,6 +6,7 @@ using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Laplace.Inverse;
 using BlokLab.Engine.Laplace.Notation;
+using BlokLab.Engine.Laplace.Time;
 using BlokLab.Engine.Solutions;
 
 // Przestrzeń nazw równań różniczkowych.
@@ -25,8 +26,16 @@ public static class OdeSystemSolver
 
     /// <summary>The steps and the result; false with a Polish message when the system is singular or an inverse fails.</summary>
     // Rozwiązuje układ; przy niepowodzeniu podaje powód po polsku.
-    public static bool TrySolve(OdeSystem system, [NotNullWhen(true)] out Solution? solution, [NotNullWhen(false)] out string? error)
+    public static bool TrySolve(OdeSystem system, [NotNullWhen(true)] out Solution? solution, [NotNullWhen(false)] out string? error) =>
+        // Bez oryginałów do wykresu.
+        TrySolve(system, out solution, out _, out error);
+
+    /// <summary>Like the other overload, with the original of every unknown for the plot (empty when one cannot be given as a function of time).</summary>
+    // Rozwiązuje układ i podaje oryginały niewiadomych (do wykresu).
+    public static bool TrySolve(OdeSystem system, [NotNullWhen(true)] out Solution? solution, out ImmutableArray<(string Unknown, TimeExpr Original)> originals, [NotNullWhen(false)] out string? error)
     {
+        // Na razie bez oryginałów.
+        originals = [];
         // Układ nie może być null.
         ArgumentNullException.ThrowIfNull(system);
         // Na razie brak rozwiązania.
@@ -100,6 +109,19 @@ public static class OdeSystemSolver
             inverted &= inverse.VerifiedBy.Length > 0;
         }
 
+        // Oryginały do wykresu (wszystkie albo żaden).
+        List<(string Unknown, TimeExpr Original)> times = [];
+        // Dla każdej niewiadomej…
+        for (int i = 0; i < n; i++)
+        {
+            // …oryginał metodą residuów…
+            if (ResidueInverse.TrySolve(x[i], out _, out _, out TimeExpr? original, out _))
+            {
+                // …zapisany.
+                times.Add((unknowns[i], original));
+            }
+        }
+
         // Sprawdzenie każdego równania.
         (SolutionStep check, bool holds) = CheckStep(steps.Count + 1, unknowns, a, b, x);
         // Dodajemy.
@@ -123,6 +145,8 @@ public static class OdeSystemSolver
             MathNode.RowOf(Separated(results)),
             [],
             verified);
+        // Oryginały, gdy są wszystkie.
+        originals = times.Count == n ? [.. times] : [];
         // Bez błędu.
         error = null;
         // Sukces.

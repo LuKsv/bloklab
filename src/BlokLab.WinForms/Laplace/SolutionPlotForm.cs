@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Globalization;
 // Wyrazy w czasie i równania.
 using BlokLab.Engine.Laplace.Equations;
+using BlokLab.Engine.Laplace.Time;
 // Dane wykresu i symulacja.
 using BlokLab.Engine.Numeric;
 // Wykresy.
@@ -76,6 +77,35 @@ public sealed partial class SolutionPlotForm : Form
 
         // Zaznaczenia.
         chart.Annotations = notes;
+        // Legenda.
+        chart.ShowLegend = true;
+        // Kolory.
+        Theme.Apply(this, palette);
+    }
+
+    /// <summary>Builds the plot of the unknowns of a system on one chart (LDZ-014), one line each.</summary>
+    // Konstruktor dla układu równań: kilka krzywych na jednym wykresie.
+    public SolutionPlotForm(ThemePalette palette, IReadOnlyList<(string Unknown, TimeExpr Original)> originals)
+    {
+        // Paleta nie może być null.
+        ArgumentNullException.ThrowIfNull(palette);
+        // Oryginały nie mogą być null.
+        ArgumentNullException.ThrowIfNull(originals);
+        // Czcionka okna.
+        Font = new Font(Theme.UiFontFamily, 10F);
+        // Kontrolki z projektanta.
+        InitializeComponent();
+        // Ikona.
+        Icon = AppIcon.Load();
+        // Podpisy osi.
+        (chart.XLabel, chart.YLabel) = (Ui.SolutionPlotTime, string.Join(", ", originals.Select(o => o.Unknown + "(t)")));
+        // Zakres czasu: najdłuższy z niewiadomych.
+        End = originals.Count == 0 ? 10 : originals.Max(o => ResponsePlot.EndTime(o.Original, new Dictionary<string, double>()));
+        // Bez symulacji.
+        Simulated = [];
+        // Seria każdej niewiadomej.
+        chart.Series = [.. originals.Select(o => (o.Unknown, Points: TimeSamples.Sample(o.Original, End, OdePlot.CurvePoints)))
+            .Select(o => new PlotSeries(o.Unknown + "(t)", [.. o.Points.Select(p => p.Time)], [.. o.Points.Select(p => p.Value)]))];
         // Legenda.
         chart.ShowLegend = true;
         // Kolory.

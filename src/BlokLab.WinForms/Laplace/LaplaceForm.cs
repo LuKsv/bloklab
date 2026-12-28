@@ -448,6 +448,13 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             return SolveOriginal(original);
         }
 
+        // Układ równań (rozdzielonych średnikami, LDZ-014)…
+        if (!OdeParser.TryParse(equationEditor.Text, out _, out _) && OdeParser.TryParseSystem(equationEditor.Text, out OdeSystem? system, out _) && system.Equations.Length > 1)
+        {
+            // …macierz w s i wzory Cramera.
+            return SolveSystem(system);
+        }
+
         // Warunki do pól.
         MoveConditionsToFields();
         // Błąd zapisu…
@@ -515,6 +522,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         HideProblem();
         // Zapamiętujemy.
         LastSolution = solution;
+        // Bez układu.
+        LastSystem = null;
         // Równanie i warunki do wykresu.
         (_plotEquation, _plotConditions) = (task.Equation, values);
         // Rozwiązanie równania ma linię „Sprawdzone” w kroku wyniku, bez odznaki.
@@ -559,6 +568,55 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         return ShowOriginal(solution);
     }
 
+    /// <summary>The last solved system of equations (LDZ-014); null after another task.</summary>
+    // Atrybut: projektant tego nie zapisuje (ostatni układ).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Solution? LastSystem { get; private set; }
+
+    // Oryginały niewiadomych ostatniego układu (do wykresu).
+    private ImmutableArray<(string Unknown, Engine.Laplace.Time.TimeExpr Original)> _systemOriginals = [];
+
+    // Rozwiązuje układ równań różniczkowych: kroki z macierzą układu w s, wzory Cramera, wynik każdej niewiadomej.
+    private bool SolveSystem(OdeSystem system)
+    {
+        // Nie da się…
+        if (!OdeSystemSolver.TrySolve(system, out Solution? solution, out ImmutableArray<(string Unknown, Engine.Laplace.Time.TimeExpr Original)> originals, out string? message))
+        {
+            // …komunikat…
+            ShowProblem(message);
+            // …porażka.
+            return false;
+        }
+
+        // Metody się nie zgadzają…
+        if (!ShowConsistent(solution))
+        {
+            // …porażka.
+            return false;
+        }
+
+        // Bez komunikatu.
+        HideProblem();
+        // Bez równania i oryginału.
+        (LastSolution, LastOriginal, _plotEquation) = (null, null, null);
+        // Zapamiętujemy układ i oryginały.
+        (LastSystem, _systemOriginals) = (solution, originals);
+        // Treść.
+        var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
+        // Karty kroków z wynikiem nad nimi.
+        SolutionContent.AddCards(content, solution, WindowsClipboard.SetText, label => ShowTable(label), section => ShowTheory(section));
+        // Odznaka sprawdzeń.
+        ShowVerified(solution.VerifiedBy);
+        // Wynik na pasku.
+        ShowResultBar(solution.Result);
+        // Kroki.
+        ShowResults(content);
+        // Pasek stanu.
+        statusLabel.Text = Ui.LaplaceStatusSolved;
+        // Sukces.
+        return true;
+    }
+
     // Pokazuje rozwiązanie „znajdź oryginał” albo, gdy metody się nie zgadzają, komunikat o błędzie programu.
     internal bool ShowOriginal(Solution solution)
     {
@@ -577,6 +635,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         LastSolution = null;
         // Zapamiętujemy.
         LastOriginal = solution;
+        // Bez układu.
+        LastSystem = null;
         // Treść.
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // Karty kroków (pomocnicze zwinięte) z wynikiem przypiętym nad nimi.
@@ -1189,8 +1249,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             return true;
         }
 
-        // Bez rozwiązania równania.
-        LastSolution = null;
+        // Bez rozwiązania równania ani układu.
+        (LastSolution, LastSystem) = (null, null);
         // Bez odznaki.
         ShowVerified([]);
         // Bez wyniku.
@@ -1342,6 +1402,17 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Pokazuje wykres rozwiązania.
     public SolutionPlotForm? ShowPlot()
     {
+        // Układ z oryginałami…
+        if (LastSolution is null && LastSystem is not null && !_systemOriginals.IsEmpty)
+        {
+            // …wszystkie niewiadome na jednym wykresie…
+            var lines = new SolutionPlotForm(Palette, _systemOriginals);
+            // …niemodalne, nad tym oknem…
+            lines.Show(this);
+            // …okno.
+            return lines;
+        }
+
         // Bez rozwiązanego równania…
         if (LastSolution is null || _plotEquation is null)
         {
