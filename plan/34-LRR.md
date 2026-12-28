@@ -31,7 +31,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: strategia z docs/STYL.md §2 pkt 5: rozdzielenie na część od warunków początkowych i od wymuszenia, gdy tak wyszło z przekształceń (zadanie 4: trzy składniki odwracane osobno); przepisanie licznika pod mianownik ((2s+12) = 2(s+2) + 8); dopełnienie do kwadratu z mnożnikiem ω/ω (⅔ · 3/((s+2)² + 3²)); sprowadzenie do jednego ułamka tylko wtedy, gdy upraszcza dalsze kroki.
   Gotowe, gdy: testy zadań 3–6 i 10 innych (części takie jak w rozwiązaniach użytkownika, suma równa X(s)).
 
-- [ ] **LRR-006** Transformata odwrotna każdej części — M14 — po: LRR-005, LTR-021
+- [x] **LRR-006** Transformata odwrotna każdej części — M14 — po: LRR-005, LTR-021
   Zrób: dla każdej części: tablica, gdy pasuje wprost (z numerem pozycji i własnością przesunięcia w s), inaczej metoda residuów (LTR-011/012); złożenie x(t) z części; wynik rozwinięty i zwinięty (LTR-027) w ramce.
   Gotowe, gdy: testy zadań 3–6 (wyniki z docs/STYL.md §4).
 
