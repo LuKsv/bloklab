@@ -466,6 +466,42 @@ public static class Ui
     public const string LaplaceNotebookCheck = "Sprawdzenie";
     // Zeszyt: tytuł kroku z danymi zadania.
     public const string LaplaceNotebookData = "Dane";
+    // Wstęp teoretyczny: napis przełącznika w pasku stanu ({0}: poziom albo „brak”).
+    public const string LaplaceTheoryDropDownFormat = "Wstęp: {0}";
+    // Wstęp teoretyczny: wyłączony.
+    public const string LaplaceTheoryNone = "brak";
+    // Wstęp teoretyczny: napis przełącznika, gdy wstęp jest wyłączony.
+    public const string LaplaceTheoryOff = "Wstęp: brak";
+    // Wstęp teoretyczny: podpowiedź przełącznika.
+    public const string LaplaceTheoryHint = "Wstęp teoretyczny nad rozwiązaniem: definicja, pozycje tablicy, własności i wzory użyte w rozwiązaniu";
+    // Wstęp teoretyczny: pole wyboru.
+    public const string LaplaceTheoryIntro = "&Dodaj wstęp teoretyczny";
+    // Poziom wstępu: same wzory.
+    public const string LaplaceTheoryFormulas = "Same wzory";
+    // Poziom wstępu: wzory z wyjaśnieniem.
+    public const string LaplaceTheoryExplained = "Wzory z wyjaśnieniem";
+    // Poziom wstępu: z wyprowadzeniami.
+    public const string LaplaceTheoryDerivations = "Z wyprowadzeniami";
+    // Poziom wstępu: całe kompendium.
+    public const string LaplaceTheoryFull = "Pełny";
+    // Tytuł wstępu.
+    public const string LaplaceTheoryTitle = "Wstęp teoretyczny";
+    // Wstęp rozwinięty (kliknięcie zwija).
+    public const string LaplaceTheoryExpanded = "▾ Wstęp teoretyczny";
+    // Wstęp zwinięty (kliknięcie rozwija).
+    public const string LaplaceTheoryCollapsed = "▸ Wstęp teoretyczny";
+    // Okno zapisu PDF: tytuł.
+    public const string LaplacePdfIntroTitle = "Wstęp teoretyczny w PDF";
+    // Okno zapisu PDF: objaśnienie.
+    public const string LaplacePdfIntroHint = "Gdzie wstawić wstęp teoretyczny w PDF zestawu?";
+    // Okno zapisu PDF: raz na początku.
+    public const string LaplacePdfIntroOnce = "&Raz na początku (wspólny dla wszystkich zadań)";
+    // Okno zapisu PDF: przy każdym zadaniu.
+    public const string LaplacePdfIntroEach = "&Przy każdym zadaniu";
+    // Okno zapisu PDF: dalej.
+    public const string LaplacePdfIntroSave = "Zapisz PDF";
+    // Okno zapisu PDF: anuluj.
+    public const string LaplacePdfIntroCancel = "Anuluj";
 
     // Formulas (on the website: MathView)
     public const string CopyAsText = "Kopiuj jako tekst";

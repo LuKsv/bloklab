@@ -31,11 +31,18 @@ public partial class LaplaceForm
             // …zaznaczenie w menu…
             (notebookMenuItem.Checked, cardsMenuItem.Checked) = (value, !value);
             // …rozwiązane zadanie pokazujemy jeszcze raz.
-            if (LastClassical is null && (LastSolution is not null || LastOriginal is not null || LastSystem is not null))
-            {
-                // Ponownie.
-                Solve();
-            }
+            ShowSolvedAgain();
+        }
+    }
+
+    // Pokazuje rozwiązane zadanie jeszcze raz (po zmianie widoku albo wstępu).
+    private void ShowSolvedAgain()
+    {
+        // Rozwiązane metodą operatorową…
+        if (LastClassical is null && (LastSolution is not null || LastOriginal is not null || LastSystem is not null))
+        {
+            // …ponownie.
+            Solve();
         }
     }
 
@@ -50,6 +57,8 @@ public partial class LaplaceForm
     // Dodaje rozwiązanie w wybranym widoku: zeszyt, ciągłe kroki równania albo karty.
     private void AddSolution(StackPanel content, Solution solution, bool equation)
     {
+        // Wstęp teoretyczny nad rozwiązaniem (gdy włączony).
+        AddTheoryIntro(content, solution);
         // Zeszyt…
         if (_notebook)
         {
