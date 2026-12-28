@@ -198,6 +198,41 @@ public static class Ui
     public const string LaplaceKindEquation = "równanie różniczkowe";
     // Rodzaj: układ.
     public const string LaplaceKindSystem = "układ równań";
+
+    // Pliki zadań (LDZ-017): pozycja menu Plik → Nowe zadania.
+    public const string LaplaceMenuNew = "&Nowe zadania";
+    // Plik → Otwórz zadania.
+    public const string LaplaceMenuOpen = "&Otwórz zadania…";
+    // Plik → Zapisz zadania.
+    public const string LaplaceMenuSave = "&Zapisz zadania";
+    // Plik → Zapisz zadania jako.
+    public const string LaplaceMenuSaveAs = "Zapisz zadania &jako…";
+    // Filtr okien wyboru pliku.
+    public const string LaplaceFileFilter = "Zadania BlokLab (*.zad)|*.zad|Wszystkie pliki|*.*";
+    // Nazwa dokumentu, który nie był jeszcze zapisany.
+    public const string LaplaceUntitled = "Bez nazwy";
+    // Tytuł okna ({0} nazwa pliku, {1} gwiazdka przy zmianach, {2} tytuł okna).
+    public const string LaplaceDocumentTitleFormat = "{0}{1} · {2}";
+    // Pytanie o niezapisane zmiany.
+    public const string LaplaceUnsavedQuestion = "Zadania mają niezapisane zmiany. Zapisać je przed dalszą pracą?";
+    // Pytanie o kopię po awarii.
+    public const string LaplaceRecoverQuestion = "Program nie został poprawnie zamknięty, a została kopia niezapisanych zadań. Przywrócić ją?";
+    // Tytuł pytania o kopię.
+    public const string LaplaceRecoverTitle = "Kopia zadań";
+    // Gdy plik się nie otwiera ({0} ścieżka, {1} powód).
+    public const string LaplaceOpenFailedFormat = "Nie udało się otworzyć pliku „{0}”: {1} Sprawdź, czy to plik zadań BlokLab (.zad).";
+    // Gdy pliku nie da się zapisać ({0} ścieżka).
+    public const string LaplaceSaveFailedFormat = "Nie udało się zapisać pliku „{0}”. Wybierz inny folder albo zamknij program, który go używa.";
+    // Powód: pliku nie ma.
+    public const string LaplaceFileMissing = "takiego pliku nie ma (mógł zostać przeniesiony albo usunięty).";
+    // Powód: brak dostępu.
+    public const string LaplaceFileDenied = "brak dostępu do pliku albo używa go inny program.";
+    // Pasek stanu po otwarciu ({0} nazwa pliku).
+    public const string LaplaceStatusOpenedFormat = "Otwarto plik „{0}”.";
+    // Pasek stanu po zapisie ({0} nazwa pliku).
+    public const string LaplaceStatusSavedFormat = "Zapisano plik „{0}”.";
+    // Pasek stanu po przywróceniu kopii.
+    public const string LaplaceStatusRecovered = "Przywrócono kopię niezapisanych zadań. Zapisz je (Ctrl+S), żeby ich nie stracić.";
     // Rodzaj: inny albo nieznany.
     public const string LaplaceKindOther = "zadanie";
 

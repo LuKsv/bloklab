@@ -68,7 +68,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: Plik → Przykłady: „Zestaw 1 (z zajęć)” oraz grupy z LWZ (oryginały, równania 1. i 2. rzędu, układy, opóźnienia); wybór wczytuje zadanie do pola; pusty stan okna proponuje przykład (jak `EmptyStatePanel`).
   Gotowe, gdy: testy (każdy przykład wczytuje się i rozwiązuje bez błędu).
 
-- [ ] **LDZ-017** Zapis i otwieranie zadań — M14 — po: LDZ-015, LWE-013
+- [x] **LDZ-017** Zapis i otwieranie zadań — M14 — po: LDZ-015, LWE-013
   Zrób: Plik → Nowy / Otwórz / Zapisz / Zapisz jako (`.zad`), ostatnio otwierane, pytanie o niezapisane zmiany, autozapis kopii co 30 s i przywrócenie po awarii; tytuł okna z nazwą pliku i gwiazdką.
   Gotowe, gdy: testy round-trip zestawu i przywracania kopii (folder tymczasowy).
 

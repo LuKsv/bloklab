@@ -107,7 +107,7 @@ internal static class Program
                 // A remembered section skips the choice (UX-019); Plik → „Zmień dział…” brings the choice back.
                 string? remembered = Settings.WindowSettingsStore.ForCurrentUser().Load()?.AlwaysSection;
                 // Rejestr działów.
-                Start.SectionRegistry sections = Start.SectionRegistry.Default(static () => new MainForm(), () => new Laplace.LaplaceForm(palette, Settings.LaplaceWindowSettingsStore.ForCurrentUser()) { ThemeChoice = ThemeMode.System }, () => new Electrical.ElectricalForm(palette));
+                Start.SectionRegistry sections = Start.SectionRegistry.Default(static () => new MainForm(), () => new Laplace.LaplaceForm(palette, Settings.LaplaceWindowSettingsStore.ForCurrentUser()) { ThemeChoice = ThemeMode.System }.UseUserFiles(), () => new Electrical.ElectricalForm(palette));
                 // Zapamiętany dział jest dostępny…
                 if (!forceStart && remembered is not null && sections.Find(remembered) is { IsAvailable: true } rememberedSection)
                 {

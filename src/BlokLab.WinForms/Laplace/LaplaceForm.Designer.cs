@@ -27,6 +27,15 @@ namespace BlokLab.WinForms.Laplace
             classicalMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Wklej zestaw zadań” (LDZ-015).
             pasteSetMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycje plików zadań (LDZ-017): nowe, otwórz.
+            newTaskMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            openTaskMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Zapisz, zapisz jako.
+            saveTaskMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            saveTaskAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Ostatnio otwierane i kreska.
+            recentTaskMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            taskFileSeparator = new System.Windows.Forms.ToolStripSeparator();
             // Nagłówek listy zestawu.
             setLabel = new System.Windows.Forms.Label();
             // Lista zadań zestawu.
@@ -130,7 +139,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // fileMenu: pozycja menu „Plik”
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { savePdfMenuItem, printMenuItem, copyResultMenuItem, fileSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newTaskMenuItem, openTaskMenuItem, saveTaskMenuItem, saveTaskAsMenuItem, recentTaskMenuItem, taskFileSeparator, savePdfMenuItem, printMenuItem, copyResultMenuItem, fileSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
@@ -205,6 +214,52 @@ namespace BlokLab.WinForms.Laplace
             pasteSetMenuItem.Text = Ui.LaplacePasteSet;
             // Kliknięcie wkleja zestaw.
             pasteSetMenuItem.Click += pasteSetMenuItem_Click;
+            //
+            // newTaskMenuItem: pozycja menu „Nowe zadania” (Ctrl+N)
+            //
+            newTaskMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.N;
+            // Nazwa i napis pozycji.
+            newTaskMenuItem.Name = "newTaskMenuItem";
+            newTaskMenuItem.Text = Ui.LaplaceMenuNew;
+            // Kliknięcie: nowe zadania.
+            newTaskMenuItem.Click += newTaskMenuItem_Click;
+            //
+            // openTaskMenuItem: pozycja menu „Otwórz zadania…” (Ctrl+O)
+            //
+            openTaskMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O;
+            // Nazwa i napis pozycji.
+            openTaskMenuItem.Name = "openTaskMenuItem";
+            openTaskMenuItem.Text = Ui.LaplaceMenuOpen;
+            // Kliknięcie: wybór pliku.
+            openTaskMenuItem.Click += openTaskMenuItem_Click;
+            //
+            // saveTaskMenuItem: pozycja menu „Zapisz zadania” (Ctrl+S)
+            //
+            saveTaskMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S;
+            // Nazwa i napis pozycji.
+            saveTaskMenuItem.Name = "saveTaskMenuItem";
+            saveTaskMenuItem.Text = Ui.LaplaceMenuSave;
+            // Kliknięcie: zapis.
+            saveTaskMenuItem.Click += saveTaskMenuItem_Click;
+            //
+            // saveTaskAsMenuItem: pozycja menu „Zapisz zadania jako…” (Ctrl+Shift+S)
+            //
+            saveTaskAsMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.S;
+            // Nazwa i napis pozycji.
+            saveTaskAsMenuItem.Name = "saveTaskAsMenuItem";
+            saveTaskAsMenuItem.Text = Ui.LaplaceMenuSaveAs;
+            // Kliknięcie: zapis pod nową nazwą.
+            saveTaskAsMenuItem.Click += saveTaskAsMenuItem_Click;
+            //
+            // recentTaskMenuItem: podmenu „Ostatnio otwierane” (pozycje dopisuje kod)
+            //
+            recentTaskMenuItem.Name = "recentTaskMenuItem";
+            // Napis podmenu.
+            recentTaskMenuItem.Text = Ui.MenuRecent;
+            //
+            // taskFileSeparator: kreska po pozycjach plików
+            //
+            taskFileSeparator.Name = "taskFileSeparator";
             //
             // setLabel: etykieta „Zestaw zadań”
             //
@@ -1113,6 +1168,15 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem classicalMenuItem;
         // Pole pozycji „Wklej zestaw zadań”.
         private System.Windows.Forms.ToolStripMenuItem pasteSetMenuItem;
+        // Pola pozycji plików zadań: nowe, otwórz.
+        private System.Windows.Forms.ToolStripMenuItem newTaskMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem openTaskMenuItem;
+        // Zapisz, zapisz jako.
+        private System.Windows.Forms.ToolStripMenuItem saveTaskMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem saveTaskAsMenuItem;
+        // Ostatnio otwierane i kreska.
+        private System.Windows.Forms.ToolStripMenuItem recentTaskMenuItem;
+        private System.Windows.Forms.ToolStripSeparator taskFileSeparator;
         // Pole nagłówka listy zestawu.
         private System.Windows.Forms.Label setLabel;
         // Pole listy zestawu.

@@ -303,11 +303,15 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Przed zamknięciem…
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        // …niezapisane zadania: pytanie (Anuluj zostawia okno)…
+        e.Cancel = e.Cancel || !ConfirmDiscard();
         // …metoda bazowa…
         base.OnFormClosing(e);
         // …nie anulowano…
         if (!e.Cancel)
         {
+            // …okno zamknięte poprawnie: kopia niepotrzebna…
+            _autosave?.Clear();
             // …zapisujemy ustawienia.
             _settings?.Save(CurrentSettings());
         }
@@ -791,6 +795,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             // …zegar podglądu…
             _previewRefresh.Dispose();
+            // …zegar autozapisu…
+            _autosaveTimer?.Dispose();
             // …ikona…
             Icon?.Dispose();
             // …podpowiedzi…
@@ -818,6 +824,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // The preview and the fields of the conditions follow the equation: 150 ms after the last key, at once for any other change.
     private void equationEditor_TextChanged(object? sender, EventArgs e)
     {
+        // Zmiana zadań (gwiazdka w tytule).
+        MarkChanged();
         // Zmiana z klawiatury…
         if (equationEditor.ChangingFromKeyboard)
         {
@@ -1382,6 +1390,23 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             return false;
         }
 
+        // Wklejone zadania nie mają oczekiwanych wyników.
+        _setExpected = [];
+        // Na liście (wpisuje program).
+        Loading(() => ShowSet(tasks));
+        // Wklejenie to zmiana zadań (samo zadanie jeszcze bez zmian).
+        _document.Change();
+        // Tytuł z gwiazdką.
+        UpdateTitle();
+        // Sukces.
+        return true;
+    }
+
+    // Shows the tasks of a set on the left and opens the first.
+    private void ShowSet(IReadOnlyList<SetTask> tasks)
+    {
+        // Bez otwartego zadania.
+        _openSetIndex = -1;
         // Zadania i stany.
         (_set, _setStates) = ([.. tasks], [.. tasks.Select(_ => (bool?)null)]);
         // Lista od nowa.
@@ -1396,8 +1421,6 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         body.Panel1Collapsed = false;
         // Pierwsze zadanie (otwiera je).
         setList.SelectedIndex = 0;
-        // Sukces.
-        return true;
     }
 
     /// <summary>Solves every task of the set in turn, marks its state and goes back to the first; returns how many were solved.</summary>
@@ -1435,10 +1458,18 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
     // Otwiera zadanie zestawu: tekst do pola, rozwiązanie, stan w liście.
     private void OpenSetTask(int index)
     {
-        // Tekst zadania.
-        EquationText = _set[index].Text;
-        // Rozwiązanie i stan.
-        _setStates[index] = Solve();
+        // Zmiany poprzedniego zadania do zestawu.
+        StoreOpenTask();
+        // Tekst zadania i rozwiązanie wpisuje program.
+        Loading(() =>
+        {
+            // Tekst zadania.
+            EquationText = _set[index].Text;
+            // Rozwiązanie i stan.
+            _setStates[index] = Solve();
+        });
+        // Otwarte, jeszcze bez zmian.
+        (_openSetIndex, _openTaskEdited) = (index, false);
         // Odświeżenie pozycji bez otwierania.
         _refreshingSet = true;
         // Nowy napis.
@@ -1834,6 +1865,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
                 box.Text = k < kept.Count ? kept[k] : "";
                 // …klawisze…
                 box.KeyDown += field_KeyDown;
+                // …zmiana wartości to zmiana zadań…
+                box.TextChanged += (_, _) => MarkChanged();
                 // …kopiowanie nieudane…
                 box.CopyFailed += equationEditor_CopyFailed;
                 // …wysokość etykiety…
