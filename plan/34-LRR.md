@@ -39,7 +39,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: blok „Sprawdzenie”: x(0⁺) z wyniku, dla rzędu ≥ 2 pochodna wyniku wypisana jawnie (z regułą iloczynu) i x′(0⁺); przy każdym „zgodne z warunkiem początkowym”; niezgodność = błąd programu (wynik ukryty).
   Gotowe, gdy: testy zadań 3–6 (treść bloku sprawdzenia).
 
-- [ ] **LRR-008** Sprawdzenie pełne: podstawienie wyniku do równania — M14 — po: LRR-007
+- [x] **LRR-008** Sprawdzenie pełne: podstawienie wyniku do równania — M14 — po: LRR-007
   Zrób: x(t) podstawione do lewej strony (pochodne z LTR-004), porównanie z prawą stroną symbolicznie dla wszystkich t > 0 (tożsamość w modelu `TimeExpr`); pokazane w poziomie „Bardzo szczegółowo”, w innych jako pozycja odznaki.
   Gotowe, gdy: testy (wszystkie równania z LWZ-004 dają tożsamość; celowo zepsuty wynik jest wykryty).
 

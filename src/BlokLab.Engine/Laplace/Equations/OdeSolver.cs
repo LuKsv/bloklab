@@ -39,7 +39,16 @@ public static class OdeSolver
     /// </summary>
     /// <exception cref="ArgumentException">The number of values is not the order of the equation.</exception>
     // Rozwiązanie; notGiven to warunki przyjęte jako 0.
-    public static bool TrySolve(LinearOde ode, IReadOnlyList<RationalFunction> conditions, IReadOnlyCollection<int> notGiven, [NotNullWhen(true)] out OdeSolution? solution, [NotNullWhen(false)] out string? error)
+    public static bool TrySolve(LinearOde ode, IReadOnlyList<RationalFunction> conditions, IReadOnlyCollection<int> notGiven, [NotNullWhen(true)] out OdeSolution? solution, [NotNullWhen(false)] out string? error) =>
+        // Poziom „Jak na zajęciach”.
+        TrySolve(ode, conditions, notGiven, DetailLevel.Normal, out solution, out error);
+
+    /// <summary>
+    /// Like the other overloads with the level of detail (LRR-008): „Bardzo szczegółowo” adds the step „Podstawienie wyniku do
+    /// równania” with every derivative put in; the other levels keep only the short substitution and the method on the badge.
+    /// </summary>
+    // Rozwiązanie z poziomem szczegółowości.
+    public static bool TrySolve(LinearOde ode, IReadOnlyList<RationalFunction> conditions, IReadOnlyCollection<int> notGiven, DetailLevel level, [NotNullWhen(true)] out OdeSolution? solution, [NotNullWhen(false)] out string? error)
     {
         // Równanie nie może być null.
         ArgumentNullException.ThrowIfNull(ode);
@@ -164,6 +173,12 @@ public static class OdeSolver
         (SolutionStep check, List<string> verified, List<string> warnings) = context.CheckStep(steps.Count + 1, result, transform);
         // Dodajemy.
         steps.Add(check);
+        // Bardzo szczegółowo…
+        if (level == DetailLevel.Detailed)
+        {
+            // …pełne podstawienie wyniku do równania.
+            steps.Add(OdeSubstitution.Step(steps.Count + 1, typed, result));
+        }
         // Wynik końcowy.
         MathNode final = Surds.Rewrite(MathNode.EquationOf(context.UnknownOfTime(), TimeDisplay.Folded(result) ?? TimeDisplay.Shared(result) ?? TimeDisplay.Sum(result)));
         // Rozwiązanie.
@@ -183,7 +198,7 @@ public static class OdeSolver
         // Opis z pierwiastkami.
         RichText body = new([.. step.Body.Segments.Select(segment => segment is RichText.MathSegment math ? math with { Node = Surds.Rewrite(math.Node) } : segment)]);
         // Krok z pierwiastkami.
-        return new SolutionStep(step.Number, step.Title, step.RuleId, body, [.. step.Formulas.Select(Surds.Rewrite)], step.Snapshot, step.Highlights, step.Legend);
+        return new SolutionStep(step.Number, step.Title, step.RuleId, body, [.. step.Formulas.Select(Surds.Rewrite)], step.Snapshot, step.Highlights, step.Legend, step.Kind, step.Verdict);
     }
 
     // Different factors must stay different: two real poles must not meet (a ≠ b), two pairs with one σ must not have one ω.
@@ -1246,16 +1261,15 @@ public static class OdeSolver
                 residual.AddRange(TimeCalculus.Derivative(result, k).Select(t => t.WithCoefficient(t.Coefficient * typed.Coefficients[k])));
             }
 
+            // Tożsamość dla każdego t (LRR-008).
+            bool equationHolds = OdeSubstitution.Holds(typed, result);
+
             // The substitution as in the classes: the highest derivative, then the left side simplified, equal to the right side.
             ImmutableArray<ParamTimeTerm> highest = TimeCalculus.Derivative(result, typed.Order);
             // Najwyższa pochodna.
             formulas.Add(MathNode.EquationOf(new MathNode.Evaluated(new MathNode.Derivative(ode.UnknownSymbol, typed.Order), Time), TimeDisplay.Sum(highest)));
             // Lewa strona uproszczona.
             MathNode leftSide = TimeDisplay.Sum(TimeCalculus.Combine(residual));
-            // Minus wymuszenie.
-            residual.AddRange(typed.Forcing.Select(t => t.WithCoefficient(-t.Coefficient)));
-            // Czy reszta zero.
-            bool equationHolds = TimeCalculus.Combine(residual).IsEmpty;
             // Podstawienie.
             List<MathNode.SumTerm> substituted = [.. Enumerable.Range(0, typed.Order + 1).Reverse()
                 .Where(k => !typed.Coefficients[k].IsZero)
