@@ -1,10 +1,11 @@
-// Biblioteki: liczby, wzory, wykres numeryczny, zadania zestawu i zapis PDF.
+// Biblioteki: liczby, wzory, wykres numeryczny, zadania zestawu, zapis PDF i bloki zeszytu.
 using System.Globalization;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Laplace.Equations;
 using BlokLab.Engine.Laplace.Notation;
 using BlokLab.Engine.Numeric;
 using BlokLab.Engine.Pdf;
+using BlokLab.WinForms.Solving;
 
 // Przestrzeń nazw drukowania i PDF.
 namespace BlokLab.WinForms.Printing;
@@ -32,10 +33,12 @@ public static class TaskSetPdfExporter
 
     /// <summary>
     /// The blocks of the PDF: for every task a heading „Zadanie n” (level 1), its text, then the steps, the framed result and
-    /// the plot (or only the framed result when <paramref name="resultsOnly"/>); a task not solved shows why.
+    /// the plot (or only the framed result when <paramref name="resultsOnly"/>); a task not solved shows why. With
+    /// <paramref name="notebook"/> the steps are written „jak w zeszycie” (LDZ-038): the same <see cref="NotebookBlock"/>s
+    /// as in the window.
     /// </summary>
     // Bloki PDF zestawu.
-    public static IReadOnlyList<PdfBlock> Blocks(IReadOnlyList<SolvedSetTask> tasks, bool resultsOnly)
+    public static IReadOnlyList<PdfBlock> Blocks(IReadOnlyList<SolvedSetTask> tasks, bool resultsOnly, bool notebook = false)
     {
         // Zadania nie mogą być null.
         ArgumentNullException.ThrowIfNull(tasks);
@@ -57,12 +60,12 @@ public static class TaskSetPdfExporter
                 continue;
             }
 
-            // Kroki: wszystkie z wzorami albo żadne (ściąga).
-            IReadOnlyList<PdfBlock> steps = resultsOnly ? [] : SolutionPdfBlocks.Of(solution);
+            // Kroki: żadne (ściąga), jak w zeszycie albo wszystkie z wzorami.
+            IReadOnlyList<PdfBlock> steps = resultsOnly ? [] : notebook ? NotebookPdf(solution, task.Task.Number) : SolutionPdfBlocks.Of(solution);
             // Kroki do PDF.
             blocks.AddRange(steps);
-            // Wynik w ramce, gdy kroki go jeszcze nie mają…
-            if (!steps.OfType<PdfBlock.Formula>().Any(formula => formula.Node is MathNode.Boxed))
+            // Wynik w ramce, gdy kroki go jeszcze nie mają (w zeszycie ramka bywa też wewnątrz wzoru)…
+            if (!steps.OfType<PdfBlock.Formula>().Any(formula => formula.Node is MathNode.Boxed || (notebook && UnicodeFormatter.Format(formula.Node).Contains('⟦', StringComparison.Ordinal))))
             {
                 // …nagłówek…
                 blocks.Add(new PdfBlock.Heading(Ui.PdfCoverResult, 4));
@@ -80,6 +83,27 @@ public static class TaskSetPdfExporter
         // Bloki.
         return blocks;
     }
+
+    // Bloki zeszytu jako bloki PDF (bez nagłówka zadania, który PDF ma już wyżej).
+    private static List<PdfBlock> NotebookPdf(Engine.Solutions.Solution solution, int number) =>
+    [
+        // Każdy blok zeszytu poza nagłówkiem zadania…
+        .. NotebookBlock.Of(solution, number).Where(block => block is not NotebookBlock.Heading { Level: 1 }).Select(block => block switch
+        {
+            // …nagłówek „Wynik”, „Uwagi”, „Sprawdzenie”…
+            NotebookBlock.Heading heading => (PdfBlock)new PdfBlock.Heading(heading.Text, 4),
+            // …linia tekstu z wzorami…
+            NotebookBlock.Line line => new PdfBlock.Prose(line.Content),
+            // …zwykły tekst…
+            NotebookBlock.Remark remark => new PdfBlock.Line(remark.Text),
+            // …werdykt sprawdzenia po strzałce…
+            NotebookBlock.Verdict verdict => new PdfBlock.Line("→ " + verdict.Text, Muted: true),
+            // …linia rachunku.
+            NotebookBlock.Formula formula => new PdfBlock.Formula(formula.Node),
+            // Inny blok: błąd programu.
+            _ => throw new InvalidOperationException($"Unknown notebook block {block.GetType().Name}."),
+        }),
+    ];
 
     /// <summary>The plot of the solution of an equation as a vector drawing (axes, values at the ends, the curve), or null without a curve.</summary>
     // Wykres rozwiązania równania.
@@ -153,10 +177,11 @@ public static class TaskSetPdfExporter
 
     /// <summary>
     /// The PDF file of the set: a title page (<paramref name="name"/>, the number of tasks, the results, the date) and the
-    /// blocks of <see cref="Blocks"/>; null when the fonts of the system are missing.
+    /// blocks of <see cref="Blocks"/> (as in the notebook with <paramref name="notebook"/>); null when the fonts of the
+    /// system are missing.
     /// </summary>
     // Plik PDF zestawu albo null bez czcionek.
-    public static byte[]? Render(string name, IReadOnlyList<SolvedSetTask> tasks, bool resultsOnly)
+    public static byte[]? Render(string name, IReadOnlyList<SolvedSetTask> tasks, bool resultsOnly, bool notebook = false)
     {
         // Nazwa nie może być null.
         ArgumentNullException.ThrowIfNull(name);
@@ -184,7 +209,7 @@ public static class TaskSetPdfExporter
         // Czcionka pogrubiona.
         PdfFont bold = document.AddFont(new TrueTypeFont(File.ReadAllBytes(boldFile)), "ArialBold");
         // Strony ze stroną tytułową i nazwą zestawu w nagłówku.
-        new PdfFlowComposer(regular, bold, Ui.PrintPageNumber).Compose(document, Blocks(tasks, resultsOnly), CoverOf(title, name, tasks), name);
+        new PdfFlowComposer(regular, bold, Ui.PrintPageNumber).Compose(document, Blocks(tasks, resultsOnly, notebook), CoverOf(title, name, tasks), name);
         // Bajty pliku.
         return document.ToBytes();
     }

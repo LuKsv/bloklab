@@ -132,7 +132,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: widok „Zeszyt” w oknie działu: nagłówek „Zadanie N”, dane wzorem, zapowiedzi metody jako zwykły tekst, linie rachunku jedna pod drugą bez kart i numerów, „Wynik” w ramce, „Uwagi”, „Sprawdzenie” z werdyktami; Widok → „Zeszyt” / „Karty kroków”, wybór zapamiętany w ustawieniach okna (domyślnie karty, dopóki użytkownik nie zatwierdzi nowych migawek).
   Gotowe, gdy: testy (kolejność bloków dla zadań 1 i 5, ramka wyniku, przełącznik zapamiętany).
 
-- [ ] **LDZ-038** Zeszyt w PDF — M14 — po: LDZ-037, LDZ-018
+- [x] **LDZ-038** Zeszyt w PDF — M14 — po: LDZ-037, LDZ-018
   Zrób: PDF zestawu w układzie „Zeszyt” (te same bloki co w oknie), gdy w oknie wybrano zeszyt.
   Gotowe, gdy: testy (bloki PDF dla zadań 1–6 w kolejności z docs/STYL.md, ramka wyniku).
 
