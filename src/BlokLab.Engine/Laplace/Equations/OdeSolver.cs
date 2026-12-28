@@ -89,6 +89,17 @@ public static class OdeSolver
         var context = new Context(ode, typed, conditions, [.. notGiven.Where(k => k >= 0 && k < ode.Order).Distinct().Order()]);
         // Transformata X(s).
         RationalFunction transform = context.Transform();
+        // Ponad limity (LRR-020)…
+        if (OdeLimits.Check(transform) is { } tooLarge)
+        {
+            // …bez rozwiązania…
+            solution = null;
+            // …z powodem.
+            error = tooLarge;
+            // Porażka.
+            return false;
+        }
+
         // Licznik.
         ParamPolynomial numerator = ParamPolynomial.FromPolynomial(transform.Numerator);
         // Mianownik.
@@ -1422,12 +1433,28 @@ public static class OdeSolver
             return ParamValue.Of(new BigRational(lcm));
         }
 
+        // Names of the constants: A…Z, then A₁…Z₁, A₂… (a long decomposition does not run out of letters, LRR-020); enough for
+        // count constants even when the names of the task are left out.
+        private static IEnumerable<string> ConstantNames(int count)
+        {
+            // Kolejne rundy alfabetu…
+            for (int round = 0; round <= (count / 20) + 1; round++)
+            {
+                // …każda litera…
+                for (char letter = 'A'; letter <= 'Z'; letter++)
+                {
+                    // …bez indeksu w pierwszej rundzie, potem z indeksem dolnym.
+                    yield return round == 0 ? letter.ToString() : letter + string.Concat(round.ToString(System.Globalization.CultureInfo.InvariantCulture).Select(digit => (char)('₀' + (digit - '0'))));
+                }
+            }
+        }
+
         // As on the classes: the form with letters (A/s + B/s² + C/(s + 4/3)), every letter by the residue formula with the
         // substitution shown, then the sum with the values. Quadratic factors get (Ds + E) and are found by comparing numerators.
         private void Residues(ParamPolynomial top, IReadOnlyList<(ParamFactor Factor, int Power)> factors, List<ParamFraction> fractions, List<MathNode> formulas, RichTextBuilder body)
         {
             // Wolne litery na stałe.
-            Queue<string> letters = new(Enumerable.Range('A', 26).Select(c => ((char)c).ToString()).Where(l => !ode.Parameters.Contains(l) && l != ode.TransformName && l != "X"));
+            Queue<string> letters = new(ConstantNames(factors.Sum(f => f.Power * (f.Factor.IsQuadratic ? 2 : 1))).Where(l => !ode.Parameters.Contains(l) && l != ode.TransformName && l != "X"));
             // Postać z literami.
             var form = new List<MathNode.SumTerm>();
             // Wyliczone stałe.

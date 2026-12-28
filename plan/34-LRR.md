@@ -87,7 +87,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: `OdeExplainer` → `Solution` w kolejności docs/STYL.md §2 (Dane, Rozpiszemy każdy element po kolei, Równanie w s, X(s), Proste części, Transformata odwrotna, Wynik, Uwagi, Sprawdzenie) + odznaka trzech metod; poziomy szczegółowości.
   Gotowe, gdy: testy zadań 3–6 (kolejność i nazwy bloków, wyniki) i wszystkich z LWZ-004.
 
-- [ ] **LRR-020** Równania wyższych rzędów i limity — M14 — po: LRR-019
+- [x] **LRR-020** Równania wyższych rzędów i limity — M14 — po: LRR-019
   Zrób: rząd 3–6 (bieguny mieszane), limity czasu jak LTR-024, komunikaty po polsku przy przekroczeniu.
   Gotowe, gdy: testy 4 równań rzędu 3–4 i testy limitów.
 
