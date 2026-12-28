@@ -296,6 +296,18 @@ Dodatkowo: warunki początkowe (x(0⁺), x′(0⁺), …) i twierdzenie o warto�
 10. Zapomniany składnik z wymuszenia (4/s, 1/(s + 1)) po prawej stronie albo zły znak po przeniesieniu.
 11. Pomieszanie 0⁻ i 0⁺ przy wymuszeniu skokowym i impulsowym.
 
+Rozpoznawanie błędów w wyniku (LRR-021, `MistakeDiagnosis`): program rozwiązuje zadanie jeszcze raz, „psując” je w znany sposób, i porównuje f(t) studenta dokładnie (różnica równa zero) z każdym zepsutym wynikiem. Rozpoznaje:
+- zgubiony warunek początkowy (każdy x⁽ʲ⁾(0⁺) ≠ 0 po kolei zastąpiony zerem w X(s));
+- zły znak przy x(0⁺) (x(0⁺) → −x(0⁺));
+- zamienione s·x(0⁺) i x′(0⁺) przy pochodnej rzędu ≥ 2;
+- stałą z wymuszenia bez 1/s (ℒ{c} zapisane jako c);
+- zły znak bieguna (e^(at) → e^(−at) we wszystkich składnikach wyniku);
+- pominięte 1/(n − 1)! w residuum bieguna n-krotnego (n ≥ 3; dla n = 2 czynnik równa się 1);
+- zgubioną stałą wyciągniętą przed ℒ⁻¹ (sama suma residuów);
+- błąd w dopełnieniu do kwadratu (sinus bez czynnika 1/ω albo zgubiona część licznika przy sinusie).
+
+Błędy w X(s) dotyczą zwykłego równania (bez całki, sygnałów przesuniętych i pochodnych wymuszenia); zepsute X(s) odwracamy metodą residuów. Wynik, który nie pasuje do żadnego wzoru, jest tylko „różny od poprawnego”: program nie zgaduje przyczyny.
+
 ### 12.11 Zgodność dokumentu z kodem
 Numery T1…T20 i W1…W12 z §12.2 i §12.3 są jedynym źródłem numeracji. Test (LTR-006) czyta tabele z tego dokumentu i sprawdza, że `LaplaceTable` ma te same numery, oryginały i transformaty. Zmiana tabeli wymaga zmiany obu naraz.
 

@@ -91,7 +91,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: rząd 3–6 (bieguny mieszane), limity czasu jak LTR-024, komunikaty po polsku przy przekroczeniu.
   Gotowe, gdy: testy 4 równań rzędu 3–4 i testy limitów.
 
-- [ ] **LRR-021** Typowe błędy studentów: wykrywanie — M14 — po: LRR-019
+- [x] **LRR-021** Typowe błędy studentów: wykrywanie — M14 — po: LRR-019
   Zrób: `MistakeDiagnosis`: zgubiony warunek początkowy, zły znak przy x(0⁺), s·x(0⁺) zamienione z x′(0⁺), brak mnożnika przy transformacie stałej (4 zamiast 4/s), zły znak bieguna (e^(2t) zamiast e^(−2t)), pominięte 1/(n−1)!, zgubiony czynnik wyciągnięty przed ℒ⁻¹, błąd w dopełnieniu do kwadratu; każdy błąd: rozpoznanie z porównania wyniku studenta z wynikami „zepsutymi” w znany sposób; opis błędów w docs/MATH.md §12.
   Gotowe, gdy: testy (każdy błąd wstrzyknięty w zadania 1–6 jest rozpoznany i opisany po polsku).
 
