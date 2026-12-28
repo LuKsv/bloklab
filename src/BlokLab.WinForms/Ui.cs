@@ -149,6 +149,19 @@ public static class Ui
     public const string LaplaceStatusReady = "Wpisz równanie i warunki początkowe, potem Enter.";
     public const string LaplaceStatusOrderFormat = "Równanie rzędu {0}: uzupełnij warunki początkowe i naciśnij Enter.";
     public const string LaplaceStatusSolved = "Rozwiązane i sprawdzone.";
+
+    // Karta kroku Laplace’a (LDZ-007): podpisy wierszy i przycisk rachunku pomocniczego.
+    public const string LaplaceStepGeneral = "Wzór ogólny";
+    // Wiersz z podstawieniem.
+    public const string LaplaceStepSubstitute = "Podstawiamy";
+    // Wiersz z wynikiem kroku.
+    public const string LaplaceStepResult = "Wynik";
+    // Przycisk rozwijający krok pomocniczy.
+    public const string LaplaceShowWork = "Pokaż rachunek";
+    // Przycisk zwijający krok pomocniczy.
+    public const string LaplaceHideWork = "Ukryj rachunek";
+    // Opis znaczka odwołania dla czytników ekranu ({0} to np. T7 albo W3).
+    public const string LaplaceReferenceBadge = "Odwołanie: {0}";
     public const string LaplaceStatusOriginal = "Funkcja F(s): Enter albo „Rozwiąż” znajdzie jej oryginał f(t).";
     public const string LaplaceConditionHint = "Wartość warunku: liczba, ułamek (klawisz /) albo parametr, np. 1/2 albo E/R. Enter rozwiązuje, Tab przechodzi do następnego pola.";
     public const string LaplaceStatusConditionsMovedFormat = "Warunki przeniesione do pól: {0}. Dalej zmieniaj je w polach (Ctrl+Z cofa).";

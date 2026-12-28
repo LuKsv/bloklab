@@ -28,7 +28,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: „Rozwiąż” dla rodzaju „Oryginał” wywołuje istniejący `PartialFractionsExplainer` i `InverseLaplace` (LAP-001…002) i pokazuje kroki w panelu rozwiązania (`StepCard`, `RichTextView`); błędy silnika jako komunikat po polsku; później kroki zastępuje pełny explainer z LTR-021.
   Gotowe, gdy: test (zadanie 1 z zestawu użytkownika daje f(t) = −6 + 2t + 6e^(−t/3)). Sprawdź: zadanie 1 i 2 z PDF.
 
-- [ ] **LDZ-007** Karta kroku Laplace’a: reguła, wzór ogólny, podstawienie, wynik — M14 — po: LDZ-006, LTR-023
+- [x] **LDZ-007** Karta kroku Laplace’a: reguła, wzór ogólny, podstawienie, wynik — M14 — po: LDZ-006, LTR-023
   Zrób: `LaplaceStepCard` (dziedziczy wygląd `StepCard`): tytuł reguły, numer kroku, trzy wiersze „Wzór ogólny / Podstawiamy / Wynik” z łańcuchem równości wyrównanym do znaku „=” (LAL-007), odwołanie do pozycji tablicy (np. „T7”) lub własności („W3”) jako znaczek; zwijanie kroków pomocniczych (rachunki obok głównego toku).
   Gotowe, gdy: testy (kolejność wierszy, znaczek odwołania, zwinięty krok pomocniczy ma przycisk „Pokaż rachunek”).
 

@@ -15,11 +15,9 @@ namespace BlokLab.WinForms.Solving;
 /// One step of the solution (the twin of the website's <c>StepCards.razor</c>): the name of the rule, its description,
 /// the formulas and a picture of the diagram after the step, with new and changed elements marked.
 /// </summary>
-// Karta kroku rozwiązania; dziedziczy po StackPanel i realizuje IThemed.
-public sealed class StepCard : StackPanel, IThemed
+// Karta kroku rozwiązania; dziedziczy wygląd (ramkę i motyw) po BorderedCard.
+public sealed class StepCard : BorderedCard
 {
-    // Kolor ramki.
-    private Color _border = Theme.Light.Border;
     // Podpisy wzorów.
     private readonly List<WrapLabel> _captions = [];
 
@@ -37,10 +35,6 @@ public sealed class StepCard : StackPanel, IThemed
         AccessibleName = title;
         // Rola: pozycja listy.
         AccessibleRole = AccessibleRole.ListItem;
-        // Wypełnienie.
-        Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3)));
-        // Odświeżanie przy zmianie rozmiaru.
-        SetStyle(ControlStyles.ResizeRedraw | ControlStyles.OptimizedDoubleBuffer, true);
 
         // Nagłówek.
         Header = new StepHeader(step.Number, step.Title);
@@ -159,31 +153,6 @@ public sealed class StepCard : StackPanel, IThemed
     /// <summary>The mouse entered or left a name of an element in the description.</summary>
     // Zdarzenie: najechano na odwołanie.
     public event EventHandler<ReferenceHoverEventArgs>? ReferenceHover;
-
-    /// <inheritdoc/>
-    // Stosuje motyw.
-    public void ApplyTheme(ThemePalette palette)
-    {
-        // Paleta nie może być null.
-        ArgumentNullException.ThrowIfNull(palette);
-        // Kolor ramki.
-        _border = palette.Border;
-        // Odświeżamy.
-        Invalidate();
-    }
-
-    // Rysowanie.
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        // Argument nie może być null.
-        ArgumentNullException.ThrowIfNull(e);
-        // Metoda bazowa.
-        base.OnPaint(e);
-        // Pióro.
-        using var pen = new Pen(_border);
-        // Ramka.
-        e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
-    }
 
     // Kontrolka wzoru.
     private static MathView Formula(MathNode node, Func<string, bool> copy, bool block) =>

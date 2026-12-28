@@ -110,6 +110,36 @@ internal static class SolutionContent
         }
     }
 
+    /// <summary>
+    /// Like <see cref="Add"/> for a Laplace solution (LDZ-007): the title, the method, the line „Sprawdzono” and one
+    /// <see cref="LaplaceStepCard"/> per step (helper steps collapsed); the result is pinned by the window, not repeated.
+    /// </summary>
+    // Dodaje rozwiązanie Laplace’a jako karty kroków.
+    public static void AddCards(StackPanel content, Solution solution, Func<string, bool> copy)
+    {
+        // Panel nie może być null.
+        ArgumentNullException.ThrowIfNull(content);
+        // Rozwiązanie nie może być null.
+        ArgumentNullException.ThrowIfNull(solution);
+        // Tytuł.
+        content.Controls.Add(new WrapLabel(solution.Title) { Tag = "strong", Font = new Font(Theme.UiFontFamily, TitlePoints, FontStyle.Bold) });
+        // Metoda.
+        content.Controls.Add(new WrapLabel(solution.Method) { Tag = "muted" });
+        // Sprawdzono inną metodą…
+        if (!solution.VerifiedBy.IsEmpty)
+        {
+            // …linia „Sprawdzono”.
+            content.Controls.Add(new WrapLabel(VerifiedText.Line(solution.VerifiedBy)) { Tag = "muted" });
+        }
+
+        // Dla każdego kroku…
+        foreach (SolutionStep step in solution.Steps)
+        {
+            // …karta.
+            content.Controls.Add(new LaplaceStepCard(step, copy));
+        }
+    }
+
     /// <summary>The plain text of a segment of rich text.</summary>
     // Tekst kawałka (dla czytników ekranu).
     public static string SegmentText(RichText.Segment segment) => segment switch

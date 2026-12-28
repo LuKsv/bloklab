@@ -549,8 +549,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         LastOriginal = solution;
         // Treść.
         var content = new StackPanel { AccessibleName = Ui.LaplaceSolutionLabel, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
-        // Kroki z wynikiem przypiętym nad nimi.
-        SolutionContent.Add(content, solution, WindowsClipboard.SetText, null, resultAtTheEnd: false);
+        // Karty kroków (pomocnicze zwinięte) z wynikiem przypiętym nad nimi.
+        SolutionContent.AddCards(content, solution, WindowsClipboard.SetText);
         // Wynik na pasku.
         ShowResultBar(solution.Result);
         // Kroki.
