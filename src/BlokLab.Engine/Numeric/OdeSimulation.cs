@@ -37,7 +37,7 @@ public static class OdeSimulation
         // Wynik dokładny.
         Wave[]? result = Waves(exact);
         // Parametry: bez symulacji.
-        if (a is null || start is null || forcing is null || result is null || start.Length != ode.Order)
+        if (a is null || start is null || forcing is null || result is null || start.Length != ode.Order || !ode.Integral.IsZero)
         {
             // Brak.
             return null;

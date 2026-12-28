@@ -1,5 +1,6 @@
-// Atrybuty null; potem przestrzenie nazw algebry.
+// Atrybuty null i wyrażenia regularne; potem przestrzenie nazw algebry.
 using System.Diagnostics.CodeAnalysis;
+using System.Text.RegularExpressions;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Parsing;
 
@@ -13,8 +14,12 @@ namespace BlokLab.Engine.Laplace.Notation;
 /// It does not interpret the tokens (that is the parser's work).
 /// </summary>
 // Podział tekstu zadania na tokeny; klasa statyczna.
-public static class TaskTokenizer
+public static partial class TaskTokenizer
 {
+    // ∫ z granicami 0 i t (opcjonalnie), nazwa funkcji, (t) albo (τ), dt albo dτ.
+    [GeneratedRegex(@"\G∫\s*(?:(?:_\{?0\}?|₀)\s*(?:\^\{?t\}?|ᵗ))?\s*([A-Za-z](?:_[A-Za-z0-9]+)?)\s*(?:\(\s*[tτ]\s*\))?\s*(?:d[tτ](?![A-Za-z0-9]))?")]
+    private static partial Regex IntegralPattern();
+
     // Cyfry w indeksie górnym.
     private const string SuperscriptDigits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
@@ -91,6 +96,25 @@ public static class TaskTokenizer
             {
                 // …primy.
                 ReadPrimes(text, ref i, result);
+            }
+            // …całka ∫x dt…
+            else if (c == '∫')
+            {
+                // …dopasowanie…
+                Match integral = IntegralPattern().Match(text, i);
+                // …bez nazwy funkcji…
+                if (!integral.Success)
+                {
+                    // …błąd…
+                    error = new ParseError(i, "Po znaku ∫ wpisz niewiadomą funkcję, np. ∫x dt albo ∫₀ᵗ x(τ)dτ: program liczy całkę od 0 do t.");
+                    // …porażka.
+                    return false;
+                }
+
+                // …token z nazwą…
+                result.Add(new TaskToken(TaskTokenKind.Integral, i, integral.Value.TrimEnd(), Name: integral.Groups[1].Value));
+                // …dalej.
+                i += integral.Length;
             }
             // …litera…
             else if (char.IsLetter(c))

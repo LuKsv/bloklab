@@ -441,6 +441,8 @@ public static partial class OdeParser
             {
                 // …dx/dt…
                 { Kind: TaskTokenKind.Derivative, Name.Length: > 0 } => true,
+                // …∫x dt…
+                { Kind: TaskTokenKind.Integral } => true,
                 // …nazwa po d/dt…
                 { Kind: TaskTokenKind.Name } when i > 0 && (tokens[i - 1] is { Kind: TaskTokenKind.Derivative, Name.Length: 0 }
                     || (i > 1 && tokens[i - 1].Kind == TaskTokenKind.LeftParenthesis && tokens[i - 2] is { Kind: TaskTokenKind.Derivative, Name.Length: 0 })) => true,
@@ -640,6 +642,13 @@ public static partial class OdeParser
             (Form left, Form right, int equalsPosition) = ParseSides();
             // Wyrazy z niewiadomymi: lewa z plusem, prawa z minusem.
             var unknown = left.Terms.Where(t => t.IsUnknown).Concat(right.Terms.Where(t => t.IsUnknown).Select(t => t.Negated())).ToList();
+            // Całka w układzie…
+            if (left.Terms.Concat(right.Terms).Any(t => t.IsIntegral))
+            {
+                // …błąd.
+                throw new SyntaxException(equalsPosition, "W układzie równań całka ∫ nie jest jeszcze obsługiwana. Zróżniczkuj równanie albo wprowadź nową niewiadomą q = ∫x dt (q′ = x).");
+            }
+
             // Przesunięte wymuszenie…
             if (left.Terms.Concat(right.Terms).Any(t => t.IsShifted))
             {
@@ -977,7 +986,7 @@ public static partial class OdeParser
 
         // Czy token zaczyna czynnik.
         private static bool StartsFactor(TaskToken token) => token.Kind is TaskTokenKind.LeftParenthesis or TaskTokenKind.Variable
-            or TaskTokenKind.Name or TaskTokenKind.Function or TaskTokenKind.Derivative or TaskTokenKind.UnitStep or TaskTokenKind.Delta or TaskTokenKind.Pi;
+            or TaskTokenKind.Name or TaskTokenKind.Function or TaskTokenKind.Derivative or TaskTokenKind.UnitStep or TaskTokenKind.Delta or TaskTokenKind.Pi or TaskTokenKind.Integral;
 
         // Znak przed czynnikiem.
         private Form ParseUnary()
@@ -1196,6 +1205,16 @@ public static partial class OdeParser
                     state.Leibniz = true;
                     // …wyraz z niewiadomą.
                     return Unknown(token, token.Name, token.Order, primesAllowed: false);
+                // …całka niewiadomej…
+                case TaskTokenKind.Integral when state.IsUnknown(token.Name):
+                    // …dalej…
+                    _index++;
+                    // …wyraz rzędu −1 (W6).
+                    return new Form([new OdeTerm(RationalFunction.One, -1, null) { Function = token.Name }]);
+                // …całka innej funkcji…
+                case TaskTokenKind.Integral:
+                    // …błąd.
+                    throw new SyntaxException(token.Position, $"Całkę ∫ można wziąć tylko z niewiadomej funkcji {state.Unknown}, a tu jest „{token.Name}”.");
                 // …samo d/dt…
                 case TaskTokenKind.Derivative:
                     // …operator.

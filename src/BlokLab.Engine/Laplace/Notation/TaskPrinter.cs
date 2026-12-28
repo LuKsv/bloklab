@@ -60,6 +60,13 @@ public static class TaskPrinter
             }
         }
 
+        // Całka…
+        if (!ode.Integral.IsZero)
+        {
+            // …wyraz ∫x dt.
+            left.Add((ode.Integral, "∫" + ode.Unknown + " dt"));
+        }
+
         // Lewa strona.
         text.Append(Sum(left));
         // Znak równości.

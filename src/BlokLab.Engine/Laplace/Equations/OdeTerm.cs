@@ -35,6 +35,10 @@ public sealed record OdeTerm(RationalFunction Coefficient, int Order, ParamTimeT
     // Czy przesunięty.
     public bool IsShifted => Delay is not null;
 
+    /// <summary>True for the integral of the unknown from 0 to t (<see cref="Order"/> is −1, LRR-016).</summary>
+    // Czy całka niewiadomej.
+    public bool IsIntegral => IsUnknown && Order < 0;
+
     /// <summary>The known function with its coefficient; null for the unknown.</summary>
     // Znany sygnał razy współczynnik.
     public ParamTimeTerm? KnownWithCoefficient => Known?.WithCoefficient(Coefficient * Known.Coefficient);

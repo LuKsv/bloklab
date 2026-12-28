@@ -70,8 +70,8 @@ public static class OdeClassical
         ArgumentNullException.ThrowIfNull(conditions);
         // Na razie nic.
         work = null;
-        // Sygnały opóźnione: tylko metoda operatorowa.
-        if (!ode.Shifted.IsEmpty || conditions.Count != ode.Order)
+        // Sygnały opóźnione i całka: tylko metoda operatorowa.
+        if (!ode.Shifted.IsEmpty || !ode.Integral.IsZero || conditions.Count != ode.Order)
         {
             // Powód.
             error = "Metoda klasyczna nie obejmuje sygnałów opóźnionych.";

@@ -65,6 +65,13 @@ public static class OdeSolver
 
         // Na razie brak rozwiązania.
         solution = null;
+        // Całka niewiadomej (LRR-016)…
+        if (!ode.Integral.IsZero)
+        {
+            // …W6 i sprawdzenie pochodną równania.
+            return IntegralOdeSolver.TrySolve(ode, conditions, out solution, out error);
+        }
+
         // Są sygnały przesunięte…
         if (!ode.Shifted.IsEmpty)
         {

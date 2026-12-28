@@ -71,7 +71,7 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: każde równanie „rozpisane po kolei”, układ algebraiczny w s zapisany macierzowo, rozwiązanie wzorami Cramera (`RationalMatrix`, wyznaczniki krok po kroku) albo podstawianiem (mniejszy rachunek), odwrotne dla każdej niewiadomej, sprawdzenie każdego równania.
   Gotowe, gdy: testy układów 2×2 i 3×3 z LWZ-004.
 
-- [ ] **LRR-016** Równania całkowo-różniczkowe — M14 — po: LRR-006
+- [x] **LRR-016** Równania całkowo-różniczkowe — M14 — po: LRR-006
   Zrób: składnik ∫₀ᵗ x(τ)dτ → X(s)/s (własność W6), także w obwodach (LRR-018); wynik i sprawdzenie (pochodna równania).
   Gotowe, gdy: testy 3 równań.
 

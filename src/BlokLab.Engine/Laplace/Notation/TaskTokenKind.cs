@@ -25,6 +25,10 @@ public enum TaskTokenKind
     // π.
     Pi,
 
+    /// <summary>The integral of an unknown from 0 to t: <c>∫x dt</c>, <c>∫₀ᵗ x(τ)dτ</c>, <c>∫_0^t x(τ)dτ</c>; <see cref="TaskToken.Name"/> is the function (LRR-016).</summary>
+    // Całka ∫₀ᵗ x(τ)dτ.
+    Integral,
+
     /// <summary>The unit step: <c>1</c>, <c>u</c> or <c>h</c> directly before <c>(t</c> (the parentheses are separate tokens).</summary>
     // Skok 1(t).
     UnitStep,

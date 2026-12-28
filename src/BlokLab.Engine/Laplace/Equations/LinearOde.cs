@@ -44,23 +44,26 @@ public sealed class LinearOde
         // …na zero.
         Array.Fill(coefficients, RationalFunction.Zero);
         // Wyrazy z niewiadomą po lewej…
-        foreach (OdeTerm term in Left.Where(t => t.IsUnknown))
+        foreach (OdeTerm term in Left.Where(t => t.IsUnknown && !t.IsIntegral))
         {
             // …dodajemy.
             coefficients[term.Order] += term.Coefficient;
         }
 
         // Po prawej…
-        foreach (OdeTerm term in Right.Where(t => t.IsUnknown))
+        foreach (OdeTerm term in Right.Where(t => t.IsUnknown && !t.IsIntegral))
         {
             // …odejmujemy (przenosimy na lewo).
             coefficients[term.Order] -= term.Coefficient;
         }
 
+        // Współczynnik przy całce ∫₀ᵗ x dτ (lewa minus prawa).
+        Integral = Left.Where(t => t.IsIntegral).Aggregate(RationalFunction.Zero, (sum, t) => sum + t.Coefficient)
+            - Right.Where(t => t.IsIntegral).Aggregate(RationalFunction.Zero, (sum, t) => sum + t.Coefficient);
         // Rząd równania.
         int order = Array.FindLastIndex(coefficients, c => !c.IsZero);
-        // Brak pochodnej…
-        if (order < 1)
+        // Brak pochodnej (z całką wystarczy sama niewiadoma)…
+        if (order < (Integral.IsZero ? 1 : 0))
         {
             // …błąd.
             throw new ArgumentException("The equation has no derivative of the unknown.", nameof(left));
@@ -105,6 +108,10 @@ public sealed class LinearOde
         // Niezerowe, posortowane.
         Shifted = [.. shifted.Where(s => !s.Coefficient.IsZero).OrderBy(s => s.Delay).ThenBy(s => s.Impulse)];
     }
+
+    /// <summary>The coefficient of the integral ∫₀ᵗ x(τ)dτ moved to the left side; zero for a differential equation (LRR-016).</summary>
+    // Współczynnik przy całce (zero: zwykłe równanie różniczkowe).
+    public RationalFunction Integral { get; }
 
     /// <summary>The name of the unknown function.</summary>
     // Nazwa niewiadomej.
@@ -176,8 +183,20 @@ public sealed class LinearOde
 
     /// <summary>The derivative of the given order of the unknown as written in the task (<c>x″</c>, <c>d²x/dt²</c>, <c>x</c>).</summary>
     // Wzór pochodnej danego rzędu.
-    public MathNode DerivativeNode(int order) =>
-        order == 0 ? UnknownSymbol : new MathNode.Derivative(UnknownSymbol, order, Notation);
+    public MathNode DerivativeNode(int order) => order switch
+    {
+        // Całka ∫₀ᵗ x(τ)dτ.
+        < 0 => IntegralNode(UnknownSymbol),
+        // Sama niewiadoma.
+        0 => UnknownSymbol,
+        // Pochodna.
+        _ => new MathNode.Derivative(UnknownSymbol, order, Notation),
+    };
+
+    /// <summary>The integral <c>∫₀ᵗ x(τ)dτ</c> of a function given by its symbol.</summary>
+    // Wzór całki od 0 do t.
+    public static MathNode IntegralNode(MathNode symbol) =>
+        MathNode.RowOf(new MathNode.Text("∫₀ᵗ"), new MathNode.Evaluated(symbol, new MathNode.Symbol("τ")), new MathNode.Text("dτ"));
 
     /// <summary>The equation as typed: <c>3x′ + e^(−t) + x = 4</c>.</summary>
     // Równanie jako wzór.

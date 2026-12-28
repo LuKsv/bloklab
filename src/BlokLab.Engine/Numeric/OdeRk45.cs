@@ -65,7 +65,7 @@ public static class OdeRk45
         // Warunki nie mogą być null.
         ArgumentNullException.ThrowIfNull(conditions);
         // Liczby: współczynniki, warunki, wymuszenie; skoki opóźnione tak, impulsy nie…
-        if (ode.Shifted.Any(s => s.Impulse) || Numbers(ode.Coefficients) is not { } a || Numbers(conditions) is not { } start || start.Length != ode.Order || Waves(ode.Forcing) is not { } forcing
+        if (ode.Shifted.Any(s => s.Impulse) || !ode.Integral.IsZero || Numbers(ode.Coefficients) is not { } a || Numbers(conditions) is not { } start || start.Length != ode.Order || Waves(ode.Forcing) is not { } forcing
             || Numbers(ode.Shifted.Select(s => s.Coefficient)) is not { } stepSizes)
         {
             // …z parametrami albo impulsem: nie symulujemy.
