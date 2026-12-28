@@ -58,6 +58,78 @@ public sealed class TaskSetPdfTests
     }
 
     [Fact]
+    public void TheNotebook_HasTheSameBlocksAsTheWindow_InTheOrderOfTheNotebook()
+    {
+        IReadOnlyList<SolvedSetTask> tasks = Solved();
+        List<List<PdfBlock>> sections = Sections(TaskSetPdfExporter.Blocks(tasks, resultsOnly: false, notebook: true));
+
+        Assert.Equal(6, sections.Count);
+        for (int i = 0; i < 6; i++)
+        {
+            List<PdfBlock> section = sections[i];
+            Assert.Equal($"Zadanie {i + 1}", ((PdfBlock.Heading)section[0]).Text);
+            Assert.IsType<PdfBlock.Line>(section[1]);
+            Assert.IsType<PdfBlock.Formula>(section[2]);
+            List<string> headings = [.. section.OfType<PdfBlock.Heading>().Skip(1).Select(heading => heading.Text)];
+            Assert.Equal(Ui.SolutionResultTitle, headings[0]);
+            Assert.Single(headings, text => text == Ui.LaplaceNotebookCheck);
+            Assert.True(headings.IndexOf(Ui.SolutionResultTitle) < headings.IndexOf(Ui.LaplaceNotebookCheck));
+            Assert.Single(section.OfType<PdfBlock.Formula>(), formula => BlokLab.Algebra.Display.UnicodeFormatter.Format(formula.Node).Contains('⟦', StringComparison.Ordinal));
+            Assert.DoesNotContain(section, block => block is PdfBlock.Heading { Level: 2 });
+            var notebook = NotebookBlockTexts(tasks[i]);
+            Assert.Equal(notebook, section.Skip(2).Where(block => block is not PdfBlock.Drawing).Select(Text));
+        }
+
+        Assert.Equal(4, sections.Sum(section => section.OfType<PdfBlock.Drawing>().Count()));
+    }
+
+    private static List<string> NotebookBlockTexts(SolvedSetTask task) =>
+    [
+        .. BlokLab.WinForms.Solving.NotebookBlock.Of(task.Solution!, task.Task.Number).Skip(1).Select(block => block switch
+        {
+            BlokLab.WinForms.Solving.NotebookBlock.Heading heading => heading.Text,
+            BlokLab.WinForms.Solving.NotebookBlock.Line line => line.Content.ToPlainText(),
+            BlokLab.WinForms.Solving.NotebookBlock.Remark remark => remark.Text,
+            BlokLab.WinForms.Solving.NotebookBlock.Verdict verdict => "→ " + verdict.Text,
+            BlokLab.WinForms.Solving.NotebookBlock.Formula formula => BlokLab.Algebra.Display.UnicodeFormatter.Format(formula.Node),
+            _ => "?",
+        }),
+    ];
+
+    private static string Text(PdfBlock block) => block switch
+    {
+        PdfBlock.Heading heading => heading.Text,
+        PdfBlock.Prose prose => prose.Content.ToPlainText(),
+        PdfBlock.Line line => line.Text,
+        PdfBlock.Formula formula => BlokLab.Algebra.Display.UnicodeFormatter.Format(formula.Node),
+        _ => "?",
+    };
+
+    [Fact]
+    public void TheWindow_WritesTheNotebook_WhenTheNotebookIsChosen()
+    {
+        using var form = new LaplaceForm(Theme.Light);
+        Assert.True(form.LoadSet(Set1));
+        string path = Path.Combine(Path.GetTempPath(), "bloklab-notebook-" + Guid.NewGuid().ToString("N") + ".pdf");
+        try
+        {
+            Assert.True(form.SavePdf(path, resultsOnly: false));
+            byte[] cards = File.ReadAllBytes(path);
+            form.Notebook = true;
+            Assert.True(form.SavePdf(path, resultsOnly: false));
+            byte[] notebook = File.ReadAllBytes(path);
+
+            Assert.StartsWith("%PDF-", Encoding.Latin1.GetString(notebook), StringComparison.Ordinal);
+            Assert.True(Pages(notebook) > 1);
+            Assert.NotEqual(cards.Length, notebook.Length);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void EveryFormula_IsLaidOutWithoutAnError()
     {
         string fonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);

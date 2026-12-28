@@ -590,8 +590,8 @@ public partial class LaplaceForm
 
         // Nazwa zestawu: plik bez rozszerzenia albo „Zestaw zadań”.
         string name = _document.Path is { } file ? Path.GetFileNameWithoutExtension(file) : Ui.LaplacePdfUntitled;
-        // Plik PDF…
-        if (Printing.TaskSetPdfExporter.Render(name, tasks, resultsOnly) is not { } pdf)
+        // Plik PDF (jak w zeszycie, gdy w oknie wybrano zeszyt)…
+        if (Printing.TaskSetPdfExporter.Render(name, tasks, resultsOnly, _notebook) is not { } pdf)
         {
             // …bez czcionek.
             statusLabel.Text = Ui.LaplacePdfNoFonts;
