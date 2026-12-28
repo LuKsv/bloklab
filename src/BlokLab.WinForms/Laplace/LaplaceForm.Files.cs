@@ -322,6 +322,9 @@ public partial class LaplaceForm
         }
 
         // Puste okno.
+        // Bez oznaczeń niepewnych zadań ze zdjęcia.
+        _uncertainTasks = [];
+        // Zadania do okna.
         ShowTasks([], []);
         // Bez pliku i zmian.
         _document.Reset(null);
@@ -371,6 +374,9 @@ public partial class LaplaceForm
             return message;
         }
 
+        // Zadania do okna.
+        // Bez oznaczeń niepewnych zadań ze zdjęcia.
+        _uncertainTasks = [];
         // Zadania do okna.
         ShowTasks([.. read.Select(item => item.Task)], [.. read.Select(item => item.Expected)]);
         // Plik bez zmian.
@@ -453,6 +459,9 @@ public partial class LaplaceForm
             return false;
         }
 
+        // Zadania do okna.
+        // Bez oznaczeń niepewnych zadań ze zdjęcia.
+        _uncertainTasks = [];
         // Zadania do okna.
         ShowTasks([.. tasks.Value.Select(item => item.Task)], [.. tasks.Value.Select(item => item.Expected)]);
         // Bez pliku, ale z niezapisanymi zmianami.

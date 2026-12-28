@@ -1332,6 +1332,18 @@ public static class Ui
     public const string ElectricalPhotoLoaded = "Wczytano obwód ze zdjęcia. Sprawdź rysunek z oryginałem i popraw go przed rozwiązaniem.";
     // Stan po wczytaniu z miejscami niepewnymi; {0}: nazwy elementów.
     public const string ElectricalPhotoUncertainFormat = "Wczytano obwód ze zdjęcia. Model nie był pewien: {0}. Te elementy są zaznaczone; sprawdź je i popraw przed rozwiązaniem.";
+    // Zadania ze zdjęcia (LDZ-025): tytuł okna.
+    public const string LaplacePhotoTitle = "Zadania ze zdjęcia";
+    // Przycisk rozpoznania zadań.
+    public const string LaplacePhotoRecognize = "Rozpoznaj zadania";
+    // Pozycja menu „Plik”.
+    public const string LaplacePhotoMenu = "Zadania z &obrazu…";
+    // Stan po wczytaniu (bez niepewnych miejsc).
+    public const string LaplacePhotoLoaded = "Wczytano zadania ze zdjęcia. Porównaj je z kartką i popraw przed rozwiązaniem.";
+    // Stan z niepewnymi zadaniami ({0} numery).
+    public const string LaplacePhotoUncertainFormat = "Wczytano zadania ze zdjęcia. Model nie był pewien zadań: {0}. Są oznaczone na liście; sprawdź je z kartką i popraw.";
+    // Znacznik niepewnego zadania na liście.
+    public const string LaplaceSetUncertain = " (sprawdź z kartką)";
     // Pasek elementów obwodu.
     public const string ElectricalToolbar = "Elementy obwodu";
     // Narzędzie zaznaczania.

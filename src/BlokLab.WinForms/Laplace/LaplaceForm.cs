@@ -1402,6 +1402,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
 
         // Wklejone zadania nie mają oczekiwanych wyników.
         _setExpected = [];
+        // Bez oznaczeń niepewnych zadań ze zdjęcia.
+        _uncertainTasks = [];
         // Na liście (wpisuje program).
         Loading(() => ShowSet(tasks));
         // Wklejenie to zmiana zadań (samo zadanie jeszcze bez zmian).
@@ -1498,7 +1500,7 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             false => Ui.LaplaceSetError,
             // Jeszcze nie.
             null => Ui.LaplaceSetWaiting,
-        });
+        }) + (_uncertainTasks.Contains(_set[index].Number) ? Ui.LaplaceSetUncertain : "");
 
     // Nazwa rodzaju zadania po polsku.
     private static string KindName(Engine.Laplace.LaplaceTaskKind? kind) => kind switch

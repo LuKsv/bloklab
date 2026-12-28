@@ -57,6 +57,16 @@ public sealed partial class PhotoForm : Form
             // …przycisk rozpoznania.
             recognizeButton.Text = Ui.ElectricalPhotoRecognize;
         }
+        // Zdjęcie kartki z zadaniami (LDZ-025)…
+        else if (_reading is TaskPhotoReading)
+        {
+            // …tytuł okna…
+            Text = Ui.LaplacePhotoTitle;
+            // …nagłówek…
+            headingLabel.Text = Ui.LaplacePhotoTitle;
+            // …przycisk rozpoznania.
+            recognizeButton.Text = Ui.LaplacePhotoRecognize;
+        }
         // Ikona.
         Icon = AppIcon.Load();
         // Czcionka nagłówka.

@@ -27,6 +27,8 @@ namespace BlokLab.WinForms.Laplace
             classicalMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycja „Wklej zestaw zadań” (LDZ-015).
             pasteSetMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „Zadania z obrazu…” (LDZ-025).
+            photoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Pozycje plików zadań (LDZ-017): nowe, otwórz.
             newTaskMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             openTaskMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -167,7 +169,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // fileMenu: pozycja menu „Plik”
             //
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newTaskMenuItem, openTaskMenuItem, saveTaskMenuItem, saveTaskAsMenuItem, recentTaskMenuItem, taskFileSeparator, savePdfMenuItem, savePdfResultsMenuItem, printMenuItem, printPreviewMenuItem, copyResultMenuItem, fileSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newTaskMenuItem, openTaskMenuItem, saveTaskMenuItem, saveTaskAsMenuItem, recentTaskMenuItem, photoMenuItem, taskFileSeparator, savePdfMenuItem, savePdfResultsMenuItem, printMenuItem, printPreviewMenuItem, copyResultMenuItem, fileSeparator, settingsMenuItem, changeSectionMenuItem, exitMenuItem });
             fileMenu.Name = "fileMenu";
             fileMenu.Text = Ui.MenuFile;
             //
@@ -284,6 +286,15 @@ namespace BlokLab.WinForms.Laplace
             recentTaskMenuItem.Name = "recentTaskMenuItem";
             // Napis podmenu.
             recentTaskMenuItem.Text = Ui.MenuRecent;
+            //
+            // photoMenuItem: pozycja menu „Zadania z obrazu…” (Ctrl+Shift+O)
+            //
+            photoMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.O;
+            // Nazwa i napis pozycji.
+            photoMenuItem.Name = "photoMenuItem";
+            photoMenuItem.Text = Ui.LaplacePhotoMenu;
+            // Kliknięcie: okno zdjęcia.
+            photoMenuItem.Click += photoMenuItem_Click;
             //
             // taskFileSeparator: kreska po pozycjach plików
             //
@@ -1340,6 +1351,8 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem classicalMenuItem;
         // Pole pozycji „Wklej zestaw zadań”.
         private System.Windows.Forms.ToolStripMenuItem pasteSetMenuItem;
+        // Pole pozycji „Zadania z obrazu…”.
+        private System.Windows.Forms.ToolStripMenuItem photoMenuItem;
         // Pola pozycji plików zadań: nowe, otwórz.
         private System.Windows.Forms.ToolStripMenuItem newTaskMenuItem;
         private System.Windows.Forms.ToolStripMenuItem openTaskMenuItem;

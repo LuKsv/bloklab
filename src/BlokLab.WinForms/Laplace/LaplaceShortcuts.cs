@@ -46,6 +46,7 @@ public static class LaplaceShortcuts
             ("laplace-copy-latex", "Ctrl+Shift+L", Ui.LaplaceMenuCopyLatex.Replace("&", "", StringComparison.Ordinal), ShortcutGroup.Editing),
             ("laplace-copy-plot", "Ctrl+Shift+G", Ui.LaplaceMenuCopyPlot.Replace("&", "", StringComparison.Ordinal), ShortcutGroup.Editing),
             ("laplace-print", "Ctrl+P", Ui.MenuPrint, ShortcutGroup.Editing),
+            ("laplace-photo", "Ctrl+Shift+O", Ui.LaplacePhotoMenu.Replace("&", "", StringComparison.Ordinal), ShortcutGroup.Editing),
             ("laplace-save-as", "Ctrl+Shift+S", Ui.LaplaceMenuSaveAs.Replace("&", "", StringComparison.Ordinal), ShortcutGroup.Editing),
             ("laplace-help", "F1", Ui.LaplaceMenuShortcuts, ShortcutGroup.Help),
             ("laplace-table", "F2", Ui.LaplaceMenuTable, ShortcutGroup.Help),

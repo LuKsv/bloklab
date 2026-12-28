@@ -100,7 +100,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: przycisk „Podpowiedź” mówi, co zrobić dalej (nazwa reguły i wzór ogólny), bez podstawienia i wyniku; trzy poziomy podpowiedzi przy kolejnych kliknięciach.
   Gotowe, gdy: testy (podpowiedź nie zawiera wyniku kroku).
 
-- [ ] **LDZ-025** Zdjęcie zadania → tekst zadania (AI) — M14 — po: LDZ-015, WIN-046
+- [x] **LDZ-025** Zdjęcie zadania → tekst zadania (AI) — M14 — po: LDZ-015, WIN-046
   Zrób: Plik → Z obrazu…: zdjęcie lub PDF strony zadań (jak plik użytkownika) wysyłane przez istniejący klient (`IDiagramRecognizer` uogólniony do `ITaskRecognizer`) z poleceniem „przepisz zadania w zapisie BlokLab” (przykłady z LWE-012); wynik trafia do pola zadania do poprawienia, niepewne miejsca podświetlone; klucz jak w WIN-046.
   Gotowe, gdy: test na atrapie AI (odpowiedź z 6 zadaniami wypełnia zestaw; błąd sieci daje polski komunikat). Sprawdź: zdjęcie strony z zadaniami.
 
