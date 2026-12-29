@@ -1,5 +1,7 @@
 using BlokLab.Algebra.Display;
 using BlokLab.Algebra.Parsing;
+using BlokLab.Engine.Laplace;
+using BlokLab.Engine.Laplace.Equations;
 using BlokLab.Engine.Laplace.Notation;
 using BlokLab.Engine.Laplace.Time;
 
@@ -28,13 +30,23 @@ public sealed class LaplaceExampleFilesTests
         return function;
     }
 
-    // The result of the program as a function of time.
-    private static TimeExpr ResultOf(SolvedSetTask solved, string where)
+    // The result of the program as a function of time; for a system, the original of the unknown <paramref name="name"/>.
+    private static TimeExpr ResultOf(SetTask task, SolvedSetTask solved, string name, string where)
     {
         Assert.True(solved.Solution is not null, $"{where}: {solved.Error}");
-        return solved.Equation is { } equation
-            ? TimeExpr.From(equation.Result)
-            : Parse(TextFormatter.Format(Assert.IsType<MathNode.Equation>(solved.Solution.Result).Sides[^1]), where);
+        if (solved.Equation is { } equation)
+        {
+            return TimeExpr.From(equation.Result);
+        }
+
+        if (task.Classification.Kind == LaplaceTaskKind.EquationSystem)
+        {
+            Assert.True(OdeParser.TryParseSystem(task.Text, out OdeSystem? system, out _), where);
+            Assert.True(OdeSystemSolver.TrySolve(system, out _, out var originals, out string? error), $"{where}: {error}");
+            return Assert.Single(originals, original => original.Unknown == name).Original;
+        }
+
+        return Parse(TextFormatter.Format(Assert.IsType<MathNode.Equation>(solved.Solution.Result).Sides[^1]), where);
     }
 
     /// <summary>True when the transform of <paramref name="difference"/> is zero, so the two functions are the same for t &gt; 0.</summary>
@@ -58,11 +70,14 @@ public sealed class LaplaceExampleFilesTests
         foreach (FileTask task in file.Tasks)
         {
             string where = $"{name}, zadanie {task.Task.Number}";
-            TimeExpr result = ResultOf(SetTaskSolver.Solve(task.Task), where);
+            SolvedSetTask solved = SetTaskSolver.Solve(task.Task);
+            Assert.True(solved.Solution is not null, $"{where}: {solved.Error}");
             foreach (string line in task.Expected)
             {
                 int equals = line.IndexOf('=', StringComparison.Ordinal);
-                Assert.True(equals > 0 && line[..equals].TrimEnd().EndsWith("(t)", StringComparison.Ordinal), $"{where}: linia „oczekiwane: {line}” powinna mieć postać „f(t) = …”.");
+                string left = equals > 0 ? line[..equals].TrimEnd() : "";
+                Assert.True(left.EndsWith("(t)", StringComparison.Ordinal), $"{where}: linia „oczekiwane: {line}” powinna mieć postać „f(t) = …”.");
+                TimeExpr result = ResultOf(task.Task, solved, left[..^3].Trim(), where);
                 TimeExpr expected = Parse(line[(equals + 1)..].Trim(), where);
                 if (!TransformIsZero(result - expected))
                 {

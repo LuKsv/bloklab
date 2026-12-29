@@ -399,6 +399,24 @@ public static class Ui
     public const string LaplaceExampleOscillatorTask = "x'' + ω^2 x = 0, x(0) = A, x'(0) = 0";
     public const string LaplaceExampleInertia = "Człon inercyjny:  T y′ + y = K·1(t)";
     public const string LaplaceExampleInertiaTask = "T y' + y = K 1(t), y(0) = 0";
+
+    // Przykłady z plików examples/laplace (LDZ-016).
+    // Zestaw z zajęć.
+    public const string LaplaceExampleSet = "Zestaw 1 (z zajęć)";
+    // Grupa: oryginały.
+    public const string LaplaceExampleOriginals = "Oryginały F(s) → f(t)";
+    // Grupa: równania rzędu 1.
+    public const string LaplaceExampleFirstOrder = "Równania 1. rzędu";
+    // Grupa: równania rzędu 2 i wyższych.
+    public const string LaplaceExampleSecondOrder = "Równania 2. rzędu i wyższych";
+    // Grupa: układy.
+    public const string LaplaceExampleSystems = "Układy równań";
+    // Grupa: opóźnienia.
+    public const string LaplaceExampleDelays = "Opóźnienia";
+    // Odnośnik w pustym oknie.
+    public const string LaplaceExampleSetLink = "Wczytaj przykład: Zestaw 1 (z zajęć)";
+    // Pasek stanu po wczytaniu zestawu.
+    public const string LaplaceStatusExampleSet = "Wczytano Zestaw 1 (z zajęć): wybierz zadanie z listy po lewej.";
     public const string SectionBlocks = "Schematy blokowe";
     public const string SectionBlocksLead = "Rysuj schemat jak w Simulinku i rozwiąż go krok po kroku: przekształcenia, wzór Masona, równania, wyniki liczbowe.";
     public const string SectionElectrical = "Układy elektryczne";
