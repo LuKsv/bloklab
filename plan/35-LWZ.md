@@ -3,7 +3,7 @@
 Cel: dział Laplace’a sprawdzony na dużym zbiorze zadań z wynikami policzonymi niezależnie (dwiema metodami), z generatorem zadań do ćwiczeń i z testami losowymi. Wzorce chronione tak jak `examples/*.blok` (AGENTS.md §5: linii `oczekiwane` nie zmieniamy, żeby test przeszedł).
 Dokumenty: docs/TESTING.md, docs/STYL.md §4.
 
-- [ ] **LWZ-001** Pliki wzorcowe `examples/laplace/*.zad` i test zbiorczy — M14 — po: LWE-013, LTR-021
+- [x] **LWZ-001** Pliki wzorcowe `examples/laplace/*.zad` i test zbiorczy — M14 — po: LWE-013, LTR-021
   Zrób: katalog `examples/laplace/`, w każdym pliku zadania z liniami `oczekiwane: f(t) = …`; test zbiorczy rozwiązuje każde zadanie i porównuje wynik przez równoważność (transformata różnicy = 0), nie przez napis; README katalogu z opisem formatu.
   Gotowe, gdy: test zbiorczy działa na pierwszym pliku.
 
