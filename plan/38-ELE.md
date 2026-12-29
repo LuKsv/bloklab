@@ -87,7 +87,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: źródło napięcia e(t) rysowane jak w materiałach z zajęć (koło ze strzałką w środku), źródło prądu innym symbolem (koło z kreską w poprzek i strzałką obok); zapis tekstowy obwodu ukryty przed użytkownikiem (pole tylko w menu Widok → „Zapis tekstowy”); w kroku „Dane” bez opisu „Obwód: R1 (rezystor, węzły…)”, tylko wejście, wyjście, wymuszenie i warunki; po wstawieniu R, L albo C okno wartości: pole nieobowiązkowe (puste = symbol) i lista jednostek (Ω, kΩ, MΩ; H, mH, µH; F, mF, µF, nF, pF).
   Gotowe, gdy: testy (symbol źródła napięcia ze strzałką, pole zapisu ukryte, „Dane” bez „Obwód:”, okno po wstawieniu: puste daje symbol, 4,7 i kΩ daje 4700).
 
-- [ ] **ELE-022** Równanie i transmitancja tokiem z zajęć — M16 — po: ELE-021
+- [x] **ELE-022** Równanie i transmitancja tokiem z zajęć — M16 — po: ELE-021
   Zrób: obwód jednooczkowy ze źródłem napięcia dokładnie jak w PDF użytkownika (zadania 2–5): prawo napięciowe e(t) = U_C + U_R + U_L z „wejście e(t), wyjście U_R(t)”, równania elementów w zapisie z pochodnymi d/dt (i = U_R/R, di/dt = (1/R)·dU_R/dt, U_L = (L/R)·dU_R/dt, dU_C/dt = U_R/(C·R)), pochodna całego równania, gdy jest kondensator, równanie różniczkowe wejścia-wyjścia, transformata przy zerowych warunkach (s·E(s) = …), U(s)(…) = E(s) i transmitancja operatorowa w postaci z PDF (s/((L/R)s² + s + 1/(CR))); sprawdzenie dzielnikiem impedancji zostaje jako krok sprawdzenia.
   Gotowe, gdy: testy zadań 2–5 (kolejne wzory jak w PDF) i zgodność transmitancji z obu dróg dla 10 obwodów.
 

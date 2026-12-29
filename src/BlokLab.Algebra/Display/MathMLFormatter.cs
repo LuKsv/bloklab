@@ -263,6 +263,8 @@ public static class MathMLFormatter
         {
             // …ℒ⁻¹ jako msup z wykładnikiem −1…
             FormulaWords.InverseLaplace => M("msup", M("mi", FormulaWords.Laplace), M("mrow", Mo(MinusSign), M("mn", "1"))),
+            // …nazwa z indeksem (U_R, E_1) jako msub, jak w zeszycie…
+            [var letter, '_', .. var index] when index.Length > 0 => M("msub", M("mi", letter.ToString()), M("mi", index)),
             // …inne nazwy jako mi.
             _ => M("mi", function.Name),
         };

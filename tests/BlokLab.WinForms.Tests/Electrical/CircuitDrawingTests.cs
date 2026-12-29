@@ -61,6 +61,33 @@ public class CircuitDrawingTests
     }
 
     [Fact]
+    public void ACapacitorWiredTheOtherWay_StillGivesOnlyPluses_AndThePositiveTransfer()
+    {
+        using ElectricalForm form = new(Theme.Light);
+        CircuitCanvas canvas = form.Canvas;
+        canvas.PressKey(Keys.E);
+        Click(canvas, new(100, 200));
+        canvas.PressKey(Keys.R);
+        Click(canvas, new(200, 120));
+        canvas.PressKey(Keys.C);
+        Click(canvas, new(300, 200));
+        canvas.PressKey(Keys.Space);
+        canvas.PressKey(Keys.G);
+        Click(canvas, new(200, 300));
+        canvas.PressKey(Keys.Escape);
+        Drag(canvas, At(Part(form, "e1").Plus), At(Part(form, "R1").Plus));
+        Drag(canvas, At(Part(form, "R1").Minus), At(Part(form, "C1").Minus));
+        Drag(canvas, At(Part(form, "e1").Minus), new(200, 300));
+        Drag(canvas, At(Part(form, "C1").Plus), new(200, 300));
+        form.Editor.SetOutput(CircuitOutput.VoltageOf("C1"));
+
+        Assert.True(form.Solve(), string.Join("\n", form.LastResult!.Errors));
+
+        Assert.Contains(form.StepTexts, text => text.Contains("e_1(t) = u_R1 + u_C1", StringComparison.Ordinal));
+        Assert.Contains(form.StepTexts, text => text.Contains("G(s) = U_C1(s)/E_1(s) = 1/(R1*C1*s + 1)", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ThePlacedElement_OpensTheValueWindow_WithUnits_AndTheValueGoesIn()
     {
         using ElectricalForm form = new(Theme.Light);

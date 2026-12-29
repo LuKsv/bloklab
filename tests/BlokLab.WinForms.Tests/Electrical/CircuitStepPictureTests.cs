@@ -45,9 +45,9 @@ public class CircuitStepPictureTests
     [Fact]
     public void TheStateStep_MarksTheCapacitorAndTheInductor()
     {
-        List<CircuitCanvas> pictures = StepPictures(Ui.ElectricalExample5Task);
+        CircuitTask task = CircuitScript.Parse(ElectricalForm.WithoutAsk(Ui.ElectricalExample5Task).TrimEnd('\n') + "\npolicz: stan\n", out _)!;
 
-        Assert.Contains(pictures, picture => !picture.Snapshot!.Operator && picture.Marked.SetEquals(["C", "L"]));
+        Assert.Contains(CircuitSolutionBuilder.Build(task).Steps, step => step.Snapshot is CircuitSnapshot { Operator: false } snapshot && snapshot.MarkedParts.Order().SequenceEqual(["C", "L"]));
     }
 
     [Fact]

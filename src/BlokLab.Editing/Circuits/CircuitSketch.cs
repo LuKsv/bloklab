@@ -243,8 +243,8 @@ public sealed record CircuitSketch
         };
         // Wejście, gdy źródło jest.
         string? input = Input is not null && Find(Input) is SketchPart ? Input : null;
-        // Obwód.
-        return Circuit.Of(parts, output, input);
+        // Obwód; w jednym oczku napięcia elementów zgodne z obiegiem (rysunek nie ustala strzałek, ELE-022).
+        return CircuitLoopTransfer.AlongTheLoop(Circuit.Of(parts, output, input));
     }
 
     /// <summary>The task of the sketch: the circuit with the forcing, the initial values and the questions.</summary>
