@@ -1,0 +1,141 @@
+# BlokLab zadania 1
+tytuł: 40 zadań „znajdź oryginał” (LWZ-003)
+# Każdy wynik policzony ręcznie dwiema drogami: (R) residua funkcji F(s)e^(st), (U) ułamki proste i tablica (T…).
+# Dodatkowo f(0⁺) = lim sF(s) (W10). Linii „oczekiwane” nie zmieniamy, żeby test przeszedł (AGENTS.md §5).
+
+Znaleźć oryginał:
+# — bieguny pojedyncze wymierne —
+# R: Res₋₃ = e^(−3t). U: T5.
+1. F(s) = 1/(s+3)
+oczekiwane: f(t) = e^(-3t)
+# R: Res₀ = 5. U: T2.
+2. F(s) = 5/s
+oczekiwane: f(t) = 5
+# R: Res₋₁ = e^(−t)/1, Res₋₂ = e^(−2t)/(−1). U: 1/(s+1) − 1/(s+2).
+3. F(s) = 1/((s+1)(s+2))
+oczekiwane: f(t) = e^(-t) - e^(-2t)
+# R: Res₋₁ = (−1)e^(−t)/1, Res₋₂ = (−2)e^(−2t)/(−1). U: −1/(s+1) + 2/(s+2); f(0⁺) = 1 = lim sF.
+4. F(s) = s/((s+1)(s+2))
+oczekiwane: f(t) = -e^(-t) + 2e^(-2t)
+# R: Res₀ = 1/2, Res₋₁ = 1/((−1)·1) = −1, Res₋₂ = 1/((−2)(−1)) = 1/2. U: (1/2)/s − 1/(s+1) + (1/2)/(s+2).
+5. F(s) = 1/(s(s+1)(s+2))
+oczekiwane: f(t) = 1/2 - e^(-t) + 1/2·e^(-2t)
+# R: mianownik (s+2)(s+3): Res₋₂ = 3/1, Res₋₃ = 2/(−1). U: 3/(s+2) − 2/(s+3); f(0⁺) = 1.
+6. F(s) = (s+5)/(s^2+5s+6)
+oczekiwane: f(t) = 3e^(-2t) - 2e^(-3t)
+# R: Res₁ = 1/2, Res₋₁ = −1/2. U: (1/2)/(s−1) − (1/2)/(s+1).
+7. F(s) = 1/(s^2-1)
+oczekiwane: f(t) = 1/2·e^(t) - 1/2·e^(-t)
+# R: 3/(2(s+1/2)(s+1)): Res₋₁/₂ = 3/(2·1/2) = 3, Res₋₁ = 3/(2·(−1/2)) = −3. U: 3/(s+1/2) − 3/(s+1).
+8. F(s) = 3/((2s+1)(s+1))
+oczekiwane: f(t) = 3e^(-t/2) - 3e^(-t)
+
+# — bieguny wielokrotne (do 4) —
+# R: d/ds e^(st) w 0 = t. U: T3.
+9. F(s) = 1/s^2
+oczekiwane: f(t) = t
+# R: (1/2!)·d²/ds² e^(st) w −1 = (1/2)t²e^(−t). U: T6 z n = 2.
+10. F(s) = 1/(s+1)^3
+oczekiwane: f(t) = 1/2·t^2·e^(-t)
+# R: (6/3!)·t³. U: T4: 3!/s⁴ ↔ t³.
+11. F(s) = 6/s^4
+oczekiwane: f(t) = t^3
+# R: (1/3!)·t³e^(−2t). U: T6 z n = 3.
+12. F(s) = 1/(s+2)^4
+oczekiwane: f(t) = 1/6·t^3·e^(-2t)
+# R: Res₀ = d/ds[e^(st)/(s+1)] = t − 1, Res₋₁ = e^(−t). U: 1/s² − 1/s + 1/(s+1).
+13. F(s) = 1/(s^2(s+1))
+oczekiwane: f(t) = t - 1 + e^(-t)
+# R: Res₀ = 1, Res₋₁ = d/ds[e^(st)/s] = te^(−t)/(−1) − e^(−t)/1. U: 1/s − 1/(s+1) − 1/(s+1)².
+14. F(s) = 1/(s(s+1)^2)
+oczekiwane: f(t) = 1 - e^(-t) - t·e^(-t)
+# R: Res₁ = e^t; Res₀ = współczynnik przy s² w e^(st)/(s − 1) = −(1 + t + t²/2). U: f(0⁺) = f′(0⁺) = f″(0⁺) = 0, f‴(0⁺) = 1.
+15. F(s) = 1/(s^3(s-1))
+oczekiwane: f(t) = e^(t) - 1 - t - 1/2·t^2
+# R: Res₋₃ = 2/4 = 1/2; Res₋₁ = d/ds[2e^(st)/(s+3)] = te^(−t) − (1/2)e^(−t). U: −(1/2)/(s+1) + 1/(s+1)² + (1/2)/(s+3); f(0⁺) = 0.
+16. F(s) = 2/((s+1)^2(s+3))
+oczekiwane: f(t) = t·e^(-t) - 1/2·e^(-t) + 1/2·e^(-3t)
+
+# — bieguny zespolone, ω wymierne —
+# U: T9 z ω = 2: 2/(s² + 4) ↔ sin 2t. R: para ±2j.
+17. F(s) = 1/(s^2+4)
+oczekiwane: f(t) = 1/2·sin(2t)
+# U: T10. R: Res₃ⱼ + Res₋₃ⱼ = (e^(3jt) + e^(−3jt))/2.
+18. F(s) = s/(s^2+9)
+oczekiwane: f(t) = cos(3t)
+# U: (s + 1)² + 2², W2 z T9. R: para −1 ± 2j.
+19. F(s) = 1/(s^2+2s+5)
+oczekiwane: f(t) = 1/2·e^(-t)·sin(2t)
+# U: (s + 1)/((s+1)² + 4) + 2/((s+1)² + 4). R: para −1 ± 2j; f(0⁺) = 1.
+20. F(s) = (s+3)/(s^2+2s+5)
+oczekiwane: f(t) = e^(-t)·cos(2t) + e^(-t)·sin(2t)
+# U: 2(s + 2) − 3 nad (s + 2)² + 3²: 2cos − (3/3)sin. R: para −2 ± 3j; f(0⁺) = 2.
+21. F(s) = (2s+1)/(s^2+4s+13)
+oczekiwane: f(t) = 2e^(-2t)·cos(3t) - e^(-2t)·sin(3t)
+# U: 1/s − s/(s² + 1). R: Res₀ = 1, para ±j daje −cos t.
+22. F(s) = 1/(s(s^2+1))
+oczekiwane: f(t) = 1 - cos(t)
+# U: 1/s² − 1/(s² + 1). R: Res₀ = t, para ±j daje −sin t.
+23. F(s) = 1/(s^2(s^2+1))
+oczekiwane: f(t) = t - sin(t)
+# U: tablica: ℒ{sin t − t cos t} = 2/(s² + 1)². R: bieguny podwójne ±j.
+24. F(s) = 1/(s^2+1)^2
+oczekiwane: f(t) = 1/2·sin(t) - 1/2·t·cos(t)
+# U: ℒ{t sin ωt} = 2ωs/(s² + ω²)², ω = 2: s/(s² + 4)² = (1/4)·4s/(s² + 4)². R: bieguny podwójne ±2j.
+25. F(s) = s/(s^2+4)^2
+oczekiwane: f(t) = 1/4·t·sin(2t)
+
+# — bieguny zespolone, ω z pierwiastkiem —
+# U: T9 z ω = √2: 1/(s² + 2) = (1/√2)·√2/(s² + 2). R: para ±√2 j.
+26. F(s) = 1/(s^2+2)
+oczekiwane: f(t) = sqrt(2)/2·sin(sqrt(2)t)
+# U: T10 z ω = √3. R: para ±√3 j.
+27. F(s) = s/(s^2+3)
+oczekiwane: f(t) = cos(sqrt(3)t)
+# U: (s + 1)² + (√2)², W2 z T9. R: para −1 ± √2 j.
+28. F(s) = 1/(s^2+2s+3)
+oczekiwane: f(t) = sqrt(2)/2·e^(-t)·sin(sqrt(2)t)
+# U: s/(s² + 2) + 1/(s² + 2). R: para ±√2 j; f(0⁺) = 1.
+29. F(s) = (s+1)/(s^2+2)
+oczekiwane: f(t) = cos(sqrt(2)t) + sqrt(2)/2·sin(sqrt(2)t)
+
+# — bieguny rzeczywiste niewymierne —
+# R: Res w ±√2 to ±1/(2√2) = ±√2/4. U: (√2/4)/(s − √2) − (√2/4)/(s + √2).
+30. F(s) = 1/(s^2-2)
+oczekiwane: f(t) = sqrt(2)/4·e^(sqrt(2)t) - sqrt(2)/4·e^(-sqrt(2)t)
+# R: s/(2s) = 1/2 w obu biegunach ±√3. U: (1/2)/(s − √3) + (1/2)/(s + √3); f(0⁺) = 1.
+31. F(s) = s/(s^2-3)
+oczekiwane: f(t) = 1/2·e^(sqrt(3)t) + 1/2·e^(-sqrt(3)t)
+# R: bieguny −1 ± √2, Res = 1/(2s + 2) = ±1/(2√2). U: (√2/4)/(s + 1 − √2) − (√2/4)/(s + 1 + √2).
+32. F(s) = 1/(s^2+2s-1)
+oczekiwane: f(t) = sqrt(2)/4·e^((sqrt(2)-1)t) - sqrt(2)/4·e^(-(sqrt(2)+1)t)
+
+# — bieguny mieszane —
+# R: Res₀ = 1/2, para −1 ± j. U: (1/2)/s − (1/2)((s + 1) + 1)/((s + 1)² + 1); f(0⁺) = f′(0⁺) = 0.
+33. F(s) = 1/(s(s^2+2s+2))
+oczekiwane: f(t) = 1/2 - 1/2·e^(-t)·cos(t) - 1/2·e^(-t)·sin(t)
+# U: A/(s+1) + B/(s+1)² + (Cs + D)/(s² + 1): B = 1/2, A = −2s/(s² + 1)² w −1 = 1/2, w s = j: Cj + D = 1/(2j) ⇒ C = −1/2, D = 0. R: to samo; f(0⁺) = f′(0⁺) = f″(0⁺) = 0.
+34. F(s) = 1/((s+1)^2(s^2+1))
+oczekiwane: f(t) = 1/2·e^(-t) + 1/2·t·e^(-t) - 1/2·cos(t)
+# R: Res₋₁ = 5/5 = 1; reszta (1 − s)/(s² + 4). U: 1/(s+1) − s/(s² + 4) + (1/2)·2/(s² + 4); f(0⁺) = 0.
+35. F(s) = 5/((s+1)(s^2+4))
+oczekiwane: f(t) = e^(-t) - cos(2t) + 1/2·sin(2t)
+
+# — ułamki niewłaściwe (δ) —
+# Dzielenie: 1 + 1/(s+1); ℒ⁻¹[1] = δ(t) (T1). R dla części właściwej: e^(−t).
+36. F(s) = (s+2)/(s+1)
+oczekiwane: f(t) = δ(t) + e^(-t)
+# Dzielenie: 1 + 1/((s+1)(s+2)); część właściwa jak w zadaniu 3.
+37. F(s) = (s^2+3s+3)/(s^2+3s+2)
+oczekiwane: f(t) = δ(t) + e^(-t) - e^(-2t)
+
+# — opóźnienia —
+# W3 z T2: 3/s ↔ 3, opóźnione o 1. R: Res₀ funkcji 3e^(s(t − 1))/s = 3 dla t > 1.
+38. F(s) = 3e^(-s)/s
+oczekiwane: f(t) = 3·1(t-1)
+# W3 z T9: 1/(s² + 1) ↔ sin t, opóźnione o 2. R: para ±j funkcji e^(s(t − 2))/(s² + 1).
+39. F(s) = e^(-2s)/(s^2+1)
+oczekiwane: f(t) = sin(t-2)·1(t-2)
+# W3: 1/(s(s+1)) = 1/s − 1/(s+1) ↔ 1 − e^(−t), opóźnione o 1. R: Res₀ = 1, Res₋₁ = −e^(−(t−1)).
+40. F(s) = e^(-s)/(s(s+1))
+oczekiwane: f(t) = 1(t-1) - e^(-(t-1))·1(t-1)
