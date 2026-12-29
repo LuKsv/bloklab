@@ -34,7 +34,8 @@ public sealed class LaplaceExampleFilesTests
     private static TimeExpr ResultOf(SetTask task, SolvedSetTask solved, string name, string where)
     {
         Assert.True(solved.Solution is not null, $"{where}: {solved.Error}");
-        if (solved.Equation is { } equation)
+        // A delayed input (1(t − τ)) is only in the text of the result, by intervals.
+        if (solved.Equation is { } equation && OdeParser.TryParse(task.Text, out OdeTask? ode, out _) && ode.Equation.Shifted.IsEmpty)
         {
             return TimeExpr.From(equation.Result);
         }
@@ -106,6 +107,16 @@ public sealed class LaplaceExampleFilesTests
         Assert.Equal(40, file.Tasks.Length);
         Assert.All(file.Tasks, task => Assert.Equal(LaplaceTaskKind.Inverse, task.Task.Classification.Kind));
         Assert.All(file.Tasks, task => Assert.Single(task.Expected));
+    }
+
+    [Fact]
+    public void TheEquations_AreFortyEquationsAndSixSystems()
+    {
+        TaskFile file = Read("04-rownania.zad");
+
+        Assert.Equal(40, file.Tasks.Count(task => task.Task.Classification.Kind == LaplaceTaskKind.DifferentialEquation));
+        Assert.Equal(6, file.Tasks.Count(task => task.Task.Classification.Kind == LaplaceTaskKind.EquationSystem));
+        Assert.All(file.Tasks, task => Assert.NotEmpty(task.Expected));
     }
 
     [Fact]

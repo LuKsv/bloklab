@@ -15,7 +15,7 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Zrób: wszystkie rodzaje biegunów: pojedyncze wymierne, wielokrotne (do 4), zespolone (ω wymierne i z √), niewymierne rzeczywiste, mieszane, ułamki niewłaściwe (δ), opóźnienia; wynik każdego policzony ręcznie i sprawdzony drugą metodą (ułamki proste + tablica) — w pliku komentarz z obiema drogami w skrócie.
   Gotowe, gdy: 40 zadań zielonych.
 
-- [ ] **LWZ-004** 40 równań i 6 układów — M14 — po: LWZ-001
+- [x] **LWZ-004** 40 równań i 6 układów — M14 — po: LWZ-001
   Zrób: rzędy 1–4, warunki zerowe i niezerowe, wymuszenia z LRR-012…014, rezonans, opóźnienia, równania całkowo-różniczkowe, układy 2×2 i 3×3; wyniki sprawdzone metodą klasyczną ręcznie.
   Gotowe, gdy: 46 zadań zielonych.
 
