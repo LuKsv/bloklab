@@ -95,6 +95,15 @@ public sealed class ConvolutionTests
     }
 
     [Fact]
+    public void DoubleComplexPoles_AreInvertedByResidues_SoBothWaysAgree()
+    {
+        Assert.True(Convolution.TryByTransform(F("sin(t)"), F("cos(t)"), out TimeExpr? byTransform));
+        Assert.Equal(F("1/2·t·sin(t)"), byTransform);
+        Assert.True(Convolution.TryExplain(F("sin(t)"), F("cos(t)"), out Solution? solution));
+        Assert.Equal(4, solution.Steps.Length);
+    }
+
+    [Fact]
     public void ADelayedPolynomial_IsNotConvolvedByTheIntegral() =>
         Assert.Null(Convolution.TryOf(F("1(t-1)"), F("t")));
 }

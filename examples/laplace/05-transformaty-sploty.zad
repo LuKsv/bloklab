@@ -1,0 +1,78 @@
+# BlokLab zadania 1
+tytuł: 15 transformat prostych i 8 splotów (LWZ-005)
+# Transformaty: tablica (T…) i własności (W…) policzone ręcznie; dla porównania całka ∫₀^∞ f(t)e^(−st)dt.
+# Sploty obiema drogami: z całki ∫₀ᵗ f(τ)g(t − τ)dτ i z twierdzenia o splocie (W9) z odwrotną transformatą iloczynu.
+# Linii „oczekiwane” nie zmieniamy, żeby test przeszedł (AGENTS.md §5).
+
+Znaleźć transformatę:
+# T2: ℒ{1} = 1/s.
+1. f(t) = 5
+oczekiwane: F(s) = 5/s
+# T4: ℒ{tⁿ} = n!/sⁿ⁺¹.
+2. f(t) = t^3
+oczekiwane: F(s) = 6/s^4
+# T5: ℒ{e^(at)} = 1/(s − a).
+3. f(t) = e^(-3t)
+oczekiwane: F(s) = 1/(s+3)
+# T9: ℒ{sin ωt} = ω/(s² + ω²).
+4. f(t) = 3sin(2t)
+oczekiwane: F(s) = 6/(s^2+4)
+# T6 albo W2 z T3: ℒ{te^(at)} = 1/(s − a)².
+5. f(t) = t·e^(-2t)
+oczekiwane: F(s) = 1/(s+2)^2
+# W2 (przesunięcie w s) z T9: s → s + 1.
+6. f(t) = e^(-t)·sin(2t)
+oczekiwane: F(s) = 2/(s^2+2s+5)
+# W2 z T10: s → s − 2.
+7. f(t) = e^(2t)·cos(t)
+oczekiwane: F(s) = (s-2)/(s^2-4s+5)
+# W7 (mnożenie przez t): −d/ds[1/(s² + 1)] = 2s/(s² + 1)².
+8. f(t) = t·sin(t)
+oczekiwane: F(s) = 2s/(s^2+1)^2
+# W2 z T4: 2/s³ z s → s − 1.
+9. f(t) = t^2·e^(t)
+oczekiwane: F(s) = 2/(s-1)^3
+# W1 (liniowość) z T2, T3, T5.
+10. f(t) = 2 - 3e^(-t) + t
+oczekiwane: F(s) = 2/s - 3/(s+1) + 1/s^2
+# W3 (przesunięcie w czasie) z T2.
+11. f(t) = 1(t-2)
+oczekiwane: F(s) = e^(-2s)/s
+# W3 z T3.
+12. f(t) = (t-1)·1(t-1)
+oczekiwane: F(s) = e^(-s)/s^2
+# T1 i W3: ℒ{δ(t − τ)} = e^(−τs).
+13. f(t) = δ(t) + 2δ(t-1)
+oczekiwane: F(s) = 1 + 2e^(-s)
+# przedziałami: 2·1(t) − 2·1(t − 3).
+14. f(t) = 2 dla 0 ≤ t < 3, 0 dla t ≥ 3
+oczekiwane: F(s) = 2/s - 2e^(-3s)/s
+# jeden okres piły: t − t·1(t − 1) = t − (t − 1)·1(t − 1) − 1(t − 1).
+15. f(t) = t dla 0 ≤ t < 1, 0 dla t ≥ 1
+oczekiwane: F(s) = 1/s^2 - e^(-s)/s^2 - e^(-s)/s
+
+Obliczyć splot:
+# ∫₀ᵗ dτ = t; W9: 1/s · 1/s = 1/s².
+16. f(t) = 1 ∗ 1
+oczekiwane: f(t) = t
+# ∫₀ᵗ e^(−(t − τ))dτ = 1 − e^(−t); W9: 1/(s(s + 1)).
+17. f(t) = 1 ∗ e^(-t)
+oczekiwane: f(t) = 1 - e^(-t)
+# e^(−2t)∫₀ᵗ e^(τ)dτ = e^(−t) − e^(−2t); W9: 1/((s + 1)(s + 2)).
+18. f(t) = e^(-t) ∗ e^(-2t)
+oczekiwane: f(t) = e^(-t) - e^(-2t)
+# ∫₀ᵗ τ(t − τ)dτ = t³/2 − t³/3; W9: 1/s⁴.
+19. f(t) = t ∗ t
+oczekiwane: f(t) = 1/6·t^3
+# ∫₀ᵗ sin τ cos(t − τ)dτ = (t/2) sin t; W9: s/(s² + 1)².
+20. f(t) = sin(t) ∗ cos(t)
+oczekiwane: f(t) = 1/2·t·sin(t)
+# ∫₀ᵗ sin τ dτ = 1 − cos t; W9: 1/(s(s² + 1)).
+21. f(t) = 1 ∗ sin(t)
+oczekiwane: f(t) = 1 - cos(t)
+# e^(−t)∫₀ᵗ dτ = te^(−t); W9: 1/(s + 1)².
+22. f(t) = e^(-t) ∗ e^(-t)
+oczekiwane: f(t) = t·e^(-t)
+# ∫₀ᵗ τe^(−(t − τ))dτ = t − 1 + e^(−t); W9: 1/(s²(s + 1)).
+23. f(t) = t ∗ e^(-t)
+oczekiwane: f(t) = t - 1 + e^(-t)

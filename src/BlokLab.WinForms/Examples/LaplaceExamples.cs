@@ -1,5 +1,6 @@
-// Biblioteka kolekcji niezmiennych; potem równania i zapis zadań.
+// Biblioteka kolekcji niezmiennych; potem rodzaje zadań, równania i zapis zadań.
 using System.Collections.Immutable;
+using BlokLab.Engine.Laplace;
 using BlokLab.Engine.Laplace.Equations;
 using BlokLab.Engine.Laplace.Notation;
 
@@ -22,6 +23,9 @@ public static class LaplaceExamples
     // Liczba zadań na kartce (plik ma je w czterech zapisach).
     private const int SetSize = 6;
 
+    // Rodzaje zadań, które okno rozwiązuje w polu równania (transformata prosta i splot jeszcze nie: LTR-009).
+    private static readonly LaplaceTaskKind[] Solvable = [LaplaceTaskKind.Inverse, LaplaceTaskKind.DifferentialEquation, LaplaceTaskKind.EquationSystem];
+
     /// <summary>The file names of the model files, in name order.</summary>
     // Nazwy plików w kolejności.
     public static ImmutableArray<string> FileNames { get; } = [.. typeof(LaplaceExamples).Assembly.GetManifestResourceNames()
@@ -33,7 +37,10 @@ public static class LaplaceExamples
     // Zestaw 1 z zajęć: sześć zadań jak na kartce.
     public static ImmutableArray<FileTask> ClassSet => [.. Read(SetFile).Take(SetSize)];
 
-    /// <summary>The groups of the other files (not the set 1), in the order of <see cref="LaplaceExampleKind"/>; an empty group is left out.</summary>
+    /// <summary>
+    /// The groups of the other files (not the set 1), in the order of <see cref="LaplaceExampleKind"/>; an empty group is left
+    /// out, and so are the tasks the window does not solve yet (a forward transform, a convolution).
+    /// </summary>
     // Grupy przykładów z pozostałych plików.
     public static ImmutableArray<LaplaceExampleGroup> Groups()
     {
@@ -41,6 +48,7 @@ public static class LaplaceExamples
         List<(LaplaceExampleKind Kind, FileTask Task)> tasks = [.. FileNames
             .Where(name => name != SetFile)
             .SelectMany(name => Read(name))
+            .Where(task => task.Task.Classification.Kind is { } kind && Solvable.Contains(kind))
             .Select(task => (KindOf(task.Task.Text), task))];
         // Grupy w kolejności rodzajów, bez pustych.
         return [.. Enum.GetValues<LaplaceExampleKind>()

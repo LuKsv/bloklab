@@ -4,6 +4,7 @@ using System.Numerics;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Laplace.Equations;
+using BlokLab.Engine.Laplace.Inverse;
 using BlokLab.Engine.Solutions;
 
 // Przestrzeń nazw funkcji czasu.
@@ -52,7 +53,7 @@ public static class Convolution
         return TimeExpr.Of(parts);
     }
 
-    /// <summary>f ∗ g by the transform: ℒ⁻¹[F(s)·G(s)] (numbers only; false for parameters, delays or poles that the inverse table does not take).</summary>
+    /// <summary>f ∗ g by the transform: ℒ⁻¹[F(s)·G(s)] from the table or by residues (numbers only; false for parameters or delays).</summary>
     // Splot przez transformatę: ℒ⁻¹[F·G].
     public static bool TryByTransform(TimeExpr f, TimeExpr g, [NotNullWhen(true)] out TimeExpr? result)
     {
@@ -70,8 +71,10 @@ public static class Convolution
             return false;
         }
 
-        // Odwrotna iloczynu.
-        return TableInverse.TryOf(Surds.Reduce(first.Function * second.Function), out result);
+        // Iloczyn transformat.
+        RationalFunction product = Surds.Reduce(first.Function * second.Function);
+        // Odwrotna iloczynu z tablicy, a gdy ta nie wystarcza: residua albo ułamki proste z dopełnieniem do kwadratu (s/(s² + 1)², LWZ-005).
+        return TableInverse.TryOf(product, out result) || ResidueInverse.TrySolve(product, out _, out _, out result, out _) || CompletingSquare.TrySolve(product, out result);
     }
 
     /// <summary>ℒ⁻¹[F(s)·G(s)] „przez splot”: f = ℒ⁻¹[F], g = ℒ⁻¹[G], then f ∗ g by the integral.</summary>
