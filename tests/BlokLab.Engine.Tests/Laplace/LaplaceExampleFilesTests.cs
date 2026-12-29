@@ -1,0 +1,96 @@
+using BlokLab.Algebra.Display;
+using BlokLab.Algebra.Parsing;
+using BlokLab.Engine.Laplace.Notation;
+using BlokLab.Engine.Laplace.Time;
+
+namespace BlokLab.Engine.Tests.Laplace;
+
+/// <summary>
+/// The collective test of the model tasks (LWZ-001): every <c>examples/laplace/*.zad</c> file is read, every task is
+/// solved and its result is compared with each line <c>oczekiwane: f(t) = …</c> by equivalence: the Laplace transform of
+/// the difference is zero (not by the text). A task without such a line (zestaw-1.zad before LWZ-002) must still be solved.
+/// </summary>
+public sealed class LaplaceExampleFilesTests
+{
+    private static string Folder => RepositoryFiles.PathOf("examples/laplace");
+
+    public static TheoryData<string> Files() => [.. Directory.GetFiles(Folder, "*.zad").Select(path => Path.GetFileName(path)).Order(StringComparer.Ordinal)];
+
+    private static TaskFile Read(string name)
+    {
+        Assert.True(TaskFileFormat.TryRead(File.ReadAllText(Path.Combine(Folder, name)), out TaskFile? file, out ParseError? error), $"{name}: {error?.Message}");
+        return file;
+    }
+
+    private static TimeExpr Parse(string text, string where)
+    {
+        Assert.True(TimeExprParser.TryParse(text, out TimeExpr? function, out ParseError? error), $"{where}: „{text}”: {error?.Message}");
+        return function;
+    }
+
+    // The result of the program as a function of time.
+    private static TimeExpr ResultOf(SolvedSetTask solved, string where)
+    {
+        Assert.True(solved.Solution is not null, $"{where}: {solved.Error}");
+        return solved.Equation is { } equation
+            ? TimeExpr.From(equation.Result)
+            : Parse(TextFormatter.Format(Assert.IsType<MathNode.Equation>(solved.Solution.Result).Sides[^1]), where);
+    }
+
+    /// <summary>True when the transform of <paramref name="difference"/> is zero, so the two functions are the same for t &gt; 0.</summary>
+    internal static bool TransformIsZero(TimeExpr difference)
+    {
+        if (difference.IsZero)
+        {
+            return true;
+        }
+
+        return ForwardTransform.TryMatch(difference, out var matches, out _) && ForwardTransform.Sum(matches).All(image => image.Function.IsZero);
+    }
+
+    [Theory]
+    [MemberData(nameof(Files))]
+    public void EveryTask_GivesTheExpectedResult(string name)
+    {
+        TaskFile file = Read(name);
+        var problems = new List<string>();
+
+        foreach (FileTask task in file.Tasks)
+        {
+            string where = $"{name}, zadanie {task.Task.Number}";
+            TimeExpr result = ResultOf(SetTaskSolver.Solve(task.Task), where);
+            foreach (string line in task.Expected)
+            {
+                int equals = line.IndexOf('=', StringComparison.Ordinal);
+                Assert.True(equals > 0 && line[..equals].TrimEnd().EndsWith("(t)", StringComparison.Ordinal), $"{where}: linia „oczekiwane: {line}” powinna mieć postać „f(t) = …”.");
+                TimeExpr expected = Parse(line[(equals + 1)..].Trim(), where);
+                if (!TransformIsZero(result - expected))
+                {
+                    problems.Add($"{where}: oczekiwane {expected}, program dał {result}");
+                }
+            }
+        }
+
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Fact]
+    public void TheFirstFile_HasEveryTaskWithAnExpectedResult()
+    {
+        TaskFile file = Read("01-podstawowe.zad");
+
+        Assert.Equal(8, file.Tasks.Length);
+        Assert.All(file.Tasks, task => Assert.Single(task.Expected));
+    }
+
+    [Fact]
+    public void TheComparison_IsByEquivalence_NotByText()
+    {
+        TimeExpr folded = Parse("2e^(-2t)·(1 + 4t)", "test");
+        TimeExpr expanded = Parse("2e^(-2t) + 8t·e^(-2t)", "test");
+        TimeExpr other = Parse("2e^(-2t) + 7t·e^(-2t)", "test");
+
+        Assert.True(TransformIsZero(folded - expanded));
+        Assert.False(TransformIsZero(folded - other));
+    }
+}

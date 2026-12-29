@@ -1,0 +1,33 @@
+# BlokLab zadania 1
+tytuł: Wzorce podstawowe (LWZ-001)
+# Każdy wynik policzony ręcznie dwiema drogami (residua oraz ułamki proste z tablicą); skrót obu dróg w komentarzu.
+# Test zbiorczy (LaplaceExampleFilesTests) porównuje wynik programu z linią „oczekiwane” przez równoważność:
+# transformata różnicy musi być zerem. Linii „oczekiwane” nie zmieniamy, żeby test przeszedł (AGENTS.md §5).
+
+Znaleźć oryginał:
+# Res₀ = 1, Res₋₁ = −1; ułamki: 1/s − 1/(s+1).
+1. F(s) = 1/(s(s+1))
+oczekiwane: f(t) = 1 - e^(-t)
+# biegun −2 podwójny: d/ds[e^(st)] w −2 = te^(−2t); tablica T6: 1/(s+a)² ↔ te^(−at).
+2. F(s) = 1/(s+2)^2
+oczekiwane: f(t) = t·e^(-2t)
+# (s+4)/((s+2)² + 3²) = (s+2)/((s+2)²+9) + (2/3)·3/((s+2)²+9); residua w −2 ± 3j dają to samo.
+3. F(s) = (s+4)/(s^2+4s+13)
+oczekiwane: f(t) = e^(-2t)·cos(3t) + 2/3·e^(-2t)·sin(3t)
+# K = 2/3, bieguny 0 (n = 2) i −1/3; ułamki: 2/s² − 6/s + 6/(s+1/3).
+4. F(s) = 2/(s^2(3s+1))
+oczekiwane: f(t) = 2t - 6 + 6e^(-t/3)
+# Res₋₂ = 2/25 e^(−2t), Res₃ = d/ds[2e^(st)/(s+2)] = (2/5)te^(3t) − (2/25)e^(3t).
+5. Y(s) = 2/((s+2)(s-3)^2)
+oczekiwane: y(t) = 2/25·e^(-2t) + 2/5·t·e^(3t) - 2/25·e^(3t)
+
+Rozwiązać równania różniczkowe:
+# X(s) = (4/s + 1)/(s + 2) = 2/s − 1/(s+2); klasycznie: x = 2 + Ce^(−2t), x(0) = 1 ⇒ C = −1.
+6. x' + 2x = 4, x(0+) = 1
+oczekiwane: x(t) = 2 - e^(-2t)
+# X(s) = 1/(s² + 1); klasycznie: x = A cos t + B sin t, A = 0, B = 1.
+7. x'' + x = 0, x(0+) = 0, x'(0+) = 1
+oczekiwane: x(t) = sin(t)
+# X(s) = (2s + 12)/(s+2)² = 2/(s+2) + 8/(s+2)²; klasycznie: (A + Bt)e^(−2t), A = 2, B − 2A = 4.
+8. v'' + 4v' + 4v = 0, v(0+) = 2, v'(0+) = 4
+oczekiwane: v(t) = 2e^(-2t) + 8t·e^(-2t)
