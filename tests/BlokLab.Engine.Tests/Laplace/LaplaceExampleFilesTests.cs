@@ -99,6 +99,16 @@ public sealed class LaplaceExampleFilesTests
     }
 
     [Fact]
+    public void TheOriginals_AreFortyInverseTasks_EachWithAResult()
+    {
+        TaskFile file = Read("03-oryginaly.zad");
+
+        Assert.Equal(40, file.Tasks.Length);
+        Assert.All(file.Tasks, task => Assert.Equal(LaplaceTaskKind.Inverse, task.Task.Classification.Kind));
+        Assert.All(file.Tasks, task => Assert.Single(task.Expected));
+    }
+
+    [Fact]
     public void TheComparison_IsByEquivalence_NotByText()
     {
         TimeExpr folded = Parse("2e^(-2t)·(1 + 4t)", "test");

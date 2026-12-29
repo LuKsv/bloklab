@@ -11,7 +11,7 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Zrób: `examples/laplace/zestaw-1.zad` (6 zadań z PDF) z wynikami z docs/STYL.md §4; dodatkowo test kroków: lista biegunów, wiersze „rozpiszemy każdy element”, X(s) i części jak w rozwiązaniach użytkownika.
   Gotowe, gdy: test zielony dla zadań 1–2 (po LTR-021) i 3–6 (po LRR-019; do tego czasu te zadania czekają w teście z wyjaśnieniem, nie `Skip`).
 
-- [ ] **LWZ-003** 40 zadań „znajdź oryginał” — M14 — po: LWZ-001
+- [x] **LWZ-003** 40 zadań „znajdź oryginał” — M14 — po: LWZ-001
   Zrób: wszystkie rodzaje biegunów: pojedyncze wymierne, wielokrotne (do 4), zespolone (ω wymierne i z √), niewymierne rzeczywiste, mieszane, ułamki niewłaściwe (δ), opóźnienia; wynik każdego policzony ręcznie i sprawdzony drugą metodą (ułamki proste + tablica) — w pliku komentarz z obiema drogami w skrócie.
   Gotowe, gdy: 40 zadań zielonych.
 
