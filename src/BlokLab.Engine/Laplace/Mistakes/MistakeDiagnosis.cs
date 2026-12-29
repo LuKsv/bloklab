@@ -109,7 +109,28 @@ public static class MistakeDiagnosis
     private static bool Same(TimeExpr left, TimeExpr right) => (left - right).IsZero;
 
     // Błędy w transformacie równania: X(s) z zepsutymi warunkami albo wymuszeniem, potem oryginał.
-    private static IEnumerable<(MistakeKind Kind, TimeExpr Result)> EquationCandidates(OdeTask task, RationalFunction transform)
+    private static IEnumerable<(MistakeKind Kind, TimeExpr Result)> EquationCandidates(OdeTask task, RationalFunction transform) =>
+        // Każde zepsute X(s), które da się odwrócić.
+        TransformCandidates(task, transform).Select(candidate => (candidate.Kind, Result: Original(candidate.Transform))).Where(candidate => candidate.Result is not null).Select(candidate => (candidate.Kind, candidate.Result!));
+
+    /// <summary>
+    /// The transforms X(s) that the typical mistakes give for the equation <paramref name="task"/> whose correct transform is
+    /// <paramref name="transform"/> (a lost or negated condition, swapped s·x(0⁺) and x′(0⁺), a constant without 1/s); empty
+    /// for an equation with an integral, delayed signals or derivatives of the input.
+    /// </summary>
+    // Zepsute X(s) dla typowych błędów (także do sprawdzania kroku).
+    public static IEnumerable<(MistakeKind Kind, RationalFunction Transform)> TransformCandidates(OdeTask task, RationalFunction transform)
+    {
+        // Zadanie nie może być null.
+        ArgumentNullException.ThrowIfNull(task);
+        // Transformata nie może być null.
+        ArgumentNullException.ThrowIfNull(transform);
+        // Kandydaci.
+        return TransformCandidatesOf(task, transform);
+    }
+
+    // Zepsute X(s) (iterator po sprawdzeniu argumentów).
+    private static IEnumerable<(MistakeKind Kind, RationalFunction Transform)> TransformCandidatesOf(OdeTask task, RationalFunction transform)
     {
         // Równanie.
         LinearOde ode = task.Equation;
@@ -135,34 +156,34 @@ public static class MistakeDiagnosis
         for (int j = 0; j < conditions.Length; j++)
         {
             // Niezerowy…
-            if (!conditions[j].IsZero && Original(TransformOf(ode, forcing, conditions.SetItem(j, RationalFunction.Zero), swap: false)) is { } lost)
+            if (!conditions[j].IsZero)
             {
                 // …bez niego.
-                yield return (MistakeKind.LostCondition, lost);
+                yield return (MistakeKind.LostCondition, TransformOf(ode, forcing, conditions.SetItem(j, RationalFunction.Zero), swap: false));
             }
         }
 
         // Zły znak przy x(0⁺).
-        if (conditions.Length > 0 && !conditions[0].IsZero && Original(TransformOf(ode, forcing, conditions.SetItem(0, -conditions[0]), swap: false)) is { } sign)
+        if (conditions.Length > 0 && !conditions[0].IsZero)
         {
             // Z plusem.
-            yield return (MistakeKind.ConditionSign, sign);
+            yield return (MistakeKind.ConditionSign, TransformOf(ode, forcing, conditions.SetItem(0, -conditions[0]), swap: false));
         }
 
         // Zamienione s·x(0⁺) i x′(0⁺) (rząd ≥ 2).
-        if (ode.Order >= 2 && Original(TransformOf(ode, forcing, conditions, swap: true)) is { } swapped)
+        if (ode.Order >= 2)
         {
             // Zamienione.
-            yield return (MistakeKind.SwappedConditions, swapped);
+            yield return (MistakeKind.SwappedConditions, TransformOf(ode, forcing, conditions, swap: true));
         }
 
         // Stała z wymuszenia bez 1/s.
         RationalFunction constants = ode.Forcing.Where(term => term.Power == 0 && term.Rate.IsZero && term.Shape == TimeShape.Plain).Aggregate(RationalFunction.Zero, (sum, term) => sum + term.Coefficient);
         // Jest stała…
-        if (!constants.IsZero && Original(TransformOf(ode, forcing - (constants / S) + constants, conditions, swap: false)) is { } constant)
+        if (!constants.IsZero)
         {
             // …zapisana bez 1/s.
-            yield return (MistakeKind.ConstantWithoutS, constant);
+            yield return (MistakeKind.ConstantWithoutS, TransformOf(ode, forcing - (constants / S) + constants, conditions, swap: false));
         }
     }
 
@@ -231,8 +252,9 @@ public static class MistakeDiagnosis
     // n!.
     private static BigRational Factorial(int n) => Enumerable.Range(1, Math.Max(0, n)).Aggregate(BigRational.One, (product, k) => product * new BigRational(k));
 
+    /// <summary>The Polish description of the mistake <paramref name="kind"/> (what is wrong and the right rule).</summary>
     // Opis błędu po polsku: co jest nie tak i jak to poprawić.
-    private static string Describe(MistakeKind kind) => kind switch
+    public static string Describe(MistakeKind kind) => kind switch
     {
         // Zgubiony warunek.
         MistakeKind.LostCondition => "Zgubiony warunek początkowy: ℒ{x′} = sX(s) − x(0⁺), a przy wyższych pochodnych odejmujemy każdy warunek z kolejną niższą potęgą s (W5).",

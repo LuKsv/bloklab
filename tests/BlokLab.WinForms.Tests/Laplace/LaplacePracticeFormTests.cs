@@ -116,4 +116,38 @@ public sealed class LaplacePracticeFormTests
 
         Assert.Equal(Ui.LaplacePracticeNoTask, practice.Verdict);
     }
+
+    [Fact]
+    public void CheckStep_SaysGood_OrNamesTheDifference_OrAsksForAReadableStep()
+    {
+        using var practice = new LaplacePracticeForm(Theme.Light);
+        practice.NewTask();
+        practice.NewTask();
+        Assert.Equal(LaplaceStepKind.Transform, practice.StepKind);
+        Assert.True(Engine.Laplace.Equations.OdeParser.TryParse(practice.TaskText, out var ode, out _));
+        Assert.True(Engine.Laplace.Equations.OdeSolver.TrySolve(ode.Equation, ode.ConditionsOrZero(), out var solution, out _));
+
+        practice.Step = "X(s) = " + solution.Transform;
+        practice.CheckStep();
+        Assert.StartsWith("Dobrze", practice.StepVerdict, StringComparison.Ordinal);
+
+        practice.Step = "X(s) = 1/(s + 17)";
+        practice.CheckStep();
+        Assert.Contains("X(s) różni się", practice.StepVerdict, StringComparison.Ordinal);
+
+        practice.Step = "X(s) = (s + 1/(";
+        practice.CheckStep();
+        Assert.StartsWith("Nie rozumiem zapisu kroku", practice.StepVerdict, StringComparison.Ordinal);
+        Assert.Equal(Ui.LaplacePracticeCheckStep, practice.CheckStepButton.Text);
+    }
+
+    [Fact]
+    public void AnOriginalTask_StartsWithTheDecomposition()
+    {
+        using var practice = new LaplacePracticeForm(Theme.Light);
+
+        practice.NewTask();
+
+        Assert.Equal(LaplaceStepKind.Decomposition, practice.StepKind);
+    }
 }

@@ -449,6 +449,20 @@ public static class Ui
     public const string LaplacePracticeSolutionShown = " Rozwiązanie było już pokazane, więc punkt się nie liczy.";
     // Licznik poprawnych.
     public const string LaplacePracticeScore = "Poprawne: {0} z {1}";
+    // „Sprawdź mój krok” (LDZ-023): rodzaje kroku, pole, przycisk.
+    public const string LaplacePracticeStepKind = "Rodzaj kroku";
+    // X(s).
+    public const string LaplacePracticeStepTransform = "X(s) po transformacie obu stron";
+    // Rozkład.
+    public const string LaplacePracticeStepDecomposition = "Rozkład na ułamki proste";
+    // Dopełnienie.
+    public const string LaplacePracticeStepSquare = "Postać po dopełnieniu do kwadratu";
+    // Pole kroku.
+    public const string LaplacePracticeStepBox = "Twój krok";
+    // Podpowiedź w polu kroku.
+    public const string LaplacePracticeStepPlaceholder = "np. X(s) = (2s + 12)/(s + 2)^2 albo 2/(s + 2) + 8/(s + 2)^2";
+    // Przycisk kroku.
+    public const string LaplacePracticeCheckStep = "Sprawdź krok";
     public const string SectionBlocks = "Schematy blokowe";
     public const string SectionBlocksLead = "Rysuj schemat jak w Simulinku i rozwiąż go krok po kroku: przekształcenia, wzór Masona, równania, wyniki liczbowe.";
     public const string SectionElectrical = "Układy elektryczne";

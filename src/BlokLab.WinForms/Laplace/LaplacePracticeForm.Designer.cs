@@ -43,6 +43,12 @@ partial class LaplacePracticeForm
         buttonsPanel = new System.Windows.Forms.FlowLayoutPanel();
         checkButton = new System.Windows.Forms.Button();
         solutionButton = new System.Windows.Forms.Button();
+        // Pasek kroku: rodzaj, pole, przycisk i werdykt (LDZ-023).
+        stepPanel = new System.Windows.Forms.TableLayoutPanel();
+        stepKindComboBox = new System.Windows.Forms.ComboBox();
+        stepTextBox = new System.Windows.Forms.TextBox();
+        checkStepButton = new System.Windows.Forms.Button();
+        stepVerdictLabel = new System.Windows.Forms.Label();
         // Werdykt i licznik.
         verdictLabel = new System.Windows.Forms.Label();
         scoreLabel = new System.Windows.Forms.Label();
@@ -51,6 +57,7 @@ partial class LaplacePracticeForm
         levelPanel.SuspendLayout();
         answerPanel.SuspendLayout();
         buttonsPanel.SuspendLayout();
+        stepPanel.SuspendLayout();
         SuspendLayout();
         //
         // layoutPanel: wiersze okna od góry
@@ -64,13 +71,17 @@ partial class LaplacePracticeForm
         layoutPanel.Controls.Add(answerPanel, 0, 3);
         layoutPanel.Controls.Add(buttonsPanel, 0, 4);
         layoutPanel.Controls.Add(verdictLabel, 0, 5);
-        layoutPanel.Controls.Add(scoreLabel, 0, 6);
+        layoutPanel.Controls.Add(stepPanel, 0, 6);
+        layoutPanel.Controls.Add(stepVerdictLabel, 0, 7);
+        layoutPanel.Controls.Add(scoreLabel, 0, 8);
         // Wypełnia okno, z marginesem.
         layoutPanel.Dock = System.Windows.Forms.DockStyle.Fill;
         layoutPanel.Padding = new System.Windows.Forms.Padding(16);
         layoutPanel.Name = "layoutPanel";
-        // Siedem wierszy: werdykt rośnie, reszta na zawartość.
-        layoutPanel.RowCount = 7;
+        // Dziewięć wierszy: werdykt kroku rośnie, reszta na zawartość.
+        layoutPanel.RowCount = 9;
+        layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+        layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
         layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
         layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
         layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
@@ -187,9 +198,60 @@ partial class LaplacePracticeForm
         solutionButton.TabIndex = 1;
         solutionButton.Click += solutionButton_Click;
         //
+        // stepPanel: „Sprawdź mój krok”: rodzaj kroku, pole i przycisk
+        //
+        stepPanel.AutoSize = true;
+        stepPanel.ColumnCount = 3;
+        stepPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
+        stepPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+        stepPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
+        stepPanel.Controls.Add(stepKindComboBox, 0, 0);
+        stepPanel.Controls.Add(stepTextBox, 1, 0);
+        stepPanel.Controls.Add(checkStepButton, 2, 0);
+        // Szerokość okna.
+        stepPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+        stepPanel.Margin = new System.Windows.Forms.Padding(0, 16, 0, 4);
+        stepPanel.Name = "stepPanel";
+        stepPanel.RowCount = 1;
+        stepPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+        stepPanel.TabIndex = 3;
+        //
+        // stepKindComboBox: X(s), rozkład na ułamki proste, dopełnienie do kwadratu
+        //
+        stepKindComboBox.AccessibleName = Ui.LaplacePracticeStepKind;
+        stepKindComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        stepKindComboBox.Items.AddRange(new object[] { Ui.LaplacePracticeStepTransform, Ui.LaplacePracticeStepDecomposition, Ui.LaplacePracticeStepSquare });
+        stepKindComboBox.Name = "stepKindComboBox";
+        stepKindComboBox.Size = new System.Drawing.Size(300, 28);
+        stepKindComboBox.TabIndex = 0;
+        //
+        // stepTextBox: wynik pośredni studenta
+        //
+        stepTextBox.AccessibleName = Ui.LaplacePracticeStepBox;
+        stepTextBox.Dock = System.Windows.Forms.DockStyle.Fill;
+        stepTextBox.Name = "stepTextBox";
+        stepTextBox.PlaceholderText = Ui.LaplacePracticeStepPlaceholder;
+        stepTextBox.TabIndex = 1;
+        //
+        // checkStepButton: „Sprawdź krok”
+        //
+        checkStepButton.AutoSize = true;
+        checkStepButton.Name = "checkStepButton";
+        checkStepButton.Text = Ui.LaplacePracticeCheckStep;
+        checkStepButton.TabIndex = 2;
+        checkStepButton.Click += checkStepButton_Click;
+        //
+        // stepVerdictLabel: „dobrze” albo różnica
+        //
+        stepVerdictLabel.AutoSize = true;
+        stepVerdictLabel.MaximumSize = new System.Drawing.Size(840, 0);
+        stepVerdictLabel.Name = "stepVerdictLabel";
+        stepVerdictLabel.Text = "";
+        //
         // verdictLabel: werdykt i diagnoza
         //
         verdictLabel.AutoSize = true;
+        verdictLabel.Margin = new System.Windows.Forms.Padding(0, 4, 0, 4);
         verdictLabel.MaximumSize = new System.Drawing.Size(840, 0);
         verdictLabel.Name = "verdictLabel";
         verdictLabel.Text = "";
@@ -213,6 +275,8 @@ partial class LaplacePracticeForm
         StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
         Text = Ui.LaplacePracticeTitle;
         // Wznawiamy układ.
+        stepPanel.ResumeLayout(false);
+        stepPanel.PerformLayout();
         buttonsPanel.ResumeLayout(false);
         buttonsPanel.PerformLayout();
         answerPanel.ResumeLayout(false);
@@ -242,6 +306,12 @@ partial class LaplacePracticeForm
     private System.Windows.Forms.FlowLayoutPanel buttonsPanel;
     private System.Windows.Forms.Button checkButton;
     private System.Windows.Forms.Button solutionButton;
+    // Sprawdzanie kroku.
+    private System.Windows.Forms.TableLayoutPanel stepPanel;
+    private System.Windows.Forms.ComboBox stepKindComboBox;
+    private System.Windows.Forms.TextBox stepTextBox;
+    private System.Windows.Forms.Button checkStepButton;
+    private System.Windows.Forms.Label stepVerdictLabel;
     // Werdykt i licznik.
     private System.Windows.Forms.Label verdictLabel;
     private System.Windows.Forms.Label scoreLabel;

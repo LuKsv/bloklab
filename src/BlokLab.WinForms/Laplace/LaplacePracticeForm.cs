@@ -34,8 +34,12 @@ public sealed partial class LaplacePracticeForm : Form
         taskLabel.Font = new Font(Theme.CodeFontFamily, 13F);
         // Czcionka odpowiedzi.
         answerTextBox.Font = new Font(Theme.CodeFontFamily, 11F);
+        // Czcionka kroku.
+        stepTextBox.Font = new Font(Theme.CodeFontFamily, 11F);
         // Poziom łatwy.
         levelComboBox.SelectedIndex = 0;
+        // Pierwszy rodzaj kroku.
+        stepKindComboBox.SelectedIndex = 0;
         // Zmiana poziomu zmienia następne zadania.
         levelComboBox.SelectedIndexChanged += (_, _) => Session.Level = Level;
         // Paleta.
@@ -85,6 +89,40 @@ public sealed partial class LaplacePracticeForm : Form
         // Zapis.
         set => answerTextBox.Text = value;
     }
+
+    /// <summary>The kind of the intermediate result chosen in the list.</summary>
+    // Atrybuty: projektant nie pokazuje i nie zapisuje (rodzaj kroku).
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public LaplaceStepKind StepKind
+    {
+        // Odczyt.
+        get => (LaplaceStepKind)Math.Max(0, stepKindComboBox.SelectedIndex);
+        // Zapis.
+        set => stepKindComboBox.SelectedIndex = (int)value;
+    }
+
+    /// <summary>The intermediate result typed in the step box.</summary>
+    // Atrybuty: projektant nie pokazuje i nie zapisuje (krok).
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string Step
+    {
+        // Odczyt.
+        get => stepTextBox.Text;
+        // Zapis.
+        set => stepTextBox.Text = value;
+    }
+
+    /// <summary>The verdict on the step (empty before the first check).</summary>
+    // Atrybut: projektant tego nie pokazuje (werdykt kroku).
+    [Browsable(false)]
+    public string StepVerdict => stepVerdictLabel.Text;
+
+    /// <summary>The „Sprawdź krok” button.</summary>
+    // Atrybut: projektant tego nie pokazuje (przycisk kroku).
+    [Browsable(false)]
+    public Button CheckStepButton => checkStepButton;
 
     /// <summary>The text of the task shown.</summary>
     // Atrybut: projektant tego nie pokazuje (zadanie).
@@ -137,6 +175,12 @@ public sealed partial class LaplacePracticeForm : Form
         answerTextBox.Clear();
         // Bez werdyktu.
         verdictLabel.Text = "";
+        // Bez kroku.
+        stepTextBox.Clear();
+        // Bez werdyktu kroku.
+        stepVerdictLabel.Text = "";
+        // Równanie zaczyna się od X(s), oryginał od rozkładu.
+        StepKind = task.Kind == GeneratedTaskKind.Equation ? LaplaceStepKind.Transform : LaplaceStepKind.Decomposition;
         // Licznik.
         UpdateScore();
         // Kursor w polu odpowiedzi.
@@ -166,6 +210,27 @@ public sealed partial class LaplacePracticeForm : Form
         UpdateScore();
     }
 
+    /// <summary>Checks the intermediate result typed in the step box (LDZ-023): „dobrze” or the difference, not the next step.</summary>
+    // Sprawdza krok.
+    public void CheckStep()
+    {
+        // Bez zadania…
+        if (Session.Current is not { } task)
+        {
+            // …podpowiedź.
+            stepVerdictLabel.Text = Ui.LaplacePracticeNoTask;
+            // Koniec.
+            return;
+        }
+
+        // Sprawdzenie.
+        LaplaceStepCheck check = LaplaceStepChecker.Check(task, StepKind, Step);
+        // Werdykt.
+        stepVerdictLabel.Text = check.Message;
+        // Kolor: dobrze, źle.
+        stepVerdictLabel.ForeColor = check.IsCorrect ? Palette.Text : Palette.ErrorText;
+    }
+
     /// <summary>Marks the solution as shown and asks the section window to solve the task.</summary>
     // Pokazuje rozwiązanie.
     public void ShowSolution()
@@ -193,6 +258,9 @@ public sealed partial class LaplacePracticeForm : Form
 
     // Kliknięcie „Sprawdź” (także Enter).
     private void checkButton_Click(object? sender, EventArgs e) => CheckAnswer();
+
+    // Kliknięcie „Sprawdź krok”.
+    private void checkStepButton_Click(object? sender, EventArgs e) => CheckStep();
 
     // Kliknięcie „Pokaż rozwiązanie”.
     private void solutionButton_Click(object? sender, EventArgs e) => ShowSolution();
