@@ -92,7 +92,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: Zadanie → Ćwiczenia: zadanie z generatora (poziom: łatwy / średni / trudny), pole „Twój wynik f(t) = …”, „Sprawdź”: równoważność przez transformatę (dokładnie), przy błędzie diagnoza z LRR-021 („zgubiony warunek x(0)”, „zły znak residuum przy s = −2”) i przycisk „Pokaż rozwiązanie”; licznik poprawnych w sesji.
   Gotowe, gdy: testy (poprawny wynik w innej, równoważnej postaci jest uznany; trzy typowe błędy dają właściwą diagnozę).
 
-- [ ] **LDZ-023** Sprawdź mój krok — M14 — po: LDZ-022
+- [x] **LDZ-023** Sprawdź mój krok — M14 — po: LDZ-022
   Zrób: użytkownik wpisuje wynik pośredni (X(s) po transformacie obu stron, współczynniki rozkładu A, B, C, postać po dopełnieniu do kwadratu); program porównuje z krokiem z rozwiązania i odpowiada „dobrze” albo wskazuje różnicę; nie zdradza następnego kroku.
   Gotowe, gdy: testy dla trzech rodzajów kroków (dobrze, błąd z diagnozą, zapis niezrozumiały — polski komunikat).
 
