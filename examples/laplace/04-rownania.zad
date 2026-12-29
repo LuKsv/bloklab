@@ -1,0 +1,165 @@
+# BlokLab zadania 1
+tytuł: 40 równań i 6 układów (LWZ-004)
+# Każdy wynik policzony ręcznie metodą klasyczną: x = xₕ + xₚ, stałe z warunków (skrót w komentarzu).
+# Linii „oczekiwane” nie zmieniamy, żeby test przeszedł (AGENTS.md §5).
+
+Rozwiązać równania różniczkowe:
+# — rząd 1 —
+# xₕ = Ce^(−3t), C = 2.
+1. x' + 3x = 0, x(0+) = 2
+oczekiwane: x(t) = 2e^(-3t)
+# xₚ = 1/2, C = −1/2.
+2. x' + 2x = 1(t), x(0+) = 0
+oczekiwane: x(t) = 1/2 - 1/2·e^(-2t)
+# xₚ = 4, xₕ = Ce^(−t/2), C = −4.
+3. 2x' + x = 4, x(0+) = 0
+oczekiwane: x(t) = 4 - 4e^(-t/2)
+# xₚ = t − 1, C = 1.
+4. x' + x = t, x(0+) = 0
+oczekiwane: x(t) = t - 1 + e^(-t)
+# xₚ = Ae^(−2t): −2A + A = 1 ⇒ A = −1; C = 2.
+5. x' + x = e^(-2t), x(0+) = 1
+oczekiwane: x(t) = 2e^(-t) - e^(-2t)
+# xₚ = A cos t + B sin t: A + B = 0, B − A = 1 ⇒ A = −1/2, B = 1/2; C = 1/2.
+6. x' + x = sin(t), x(0+) = 0
+oczekiwane: x(t) = 1/2·e^(-t) - 1/2·cos(t) + 1/2·sin(t)
+# rezonans: xₚ = Ate^(−2t), A = 1; C = 0.
+7. x' + 2x = e^(-2t), x(0+) = 0
+oczekiwane: x(t) = t·e^(-2t)
+# xₚ = at + b: 3a = 6, a + 3b = 0 ⇒ a = 2, b = −2/3; C = 2/3.
+8. x' + 3x = 6t, x(0+) = 0
+oczekiwane: x(t) = 2t - 2/3 + 2/3·e^(-3t)
+# xₚ = A cos t + B sin t: A + B = 1, B − A = 0 ⇒ A = B = 1/2; C = 1/2.
+9. x' + x = cos(t), x(0+) = 1
+oczekiwane: x(t) = 1/2·e^(-t) + 1/2·cos(t) + 1/2·sin(t)
+
+# — rząd 2 —
+# A cos t + B sin t: A = 1, B = 0.
+10. x'' + x = 0, x(0+) = 1, x'(0+) = 0
+oczekiwane: x(t) = cos(t)
+# A cos 2t + B sin 2t: A = 0, 2B = 2.
+11. x'' + 4x = 0, x(0+) = 0, x'(0+) = 2
+oczekiwane: x(t) = sin(2t)
+# Ae^(−t) + Be^(−2t): A + B = 1, −A − 2B = 0 ⇒ A = 2, B = −1.
+12. x'' + 3x' + 2x = 0, x(0+) = 1, x'(0+) = 0
+oczekiwane: x(t) = 2e^(-t) - e^(-2t)
+# xₚ = 1/2: A + B = −1/2, −A − 2B = 0 ⇒ A = −1, B = 1/2.
+13. x'' + 3x' + 2x = 1(t), x(0+) = 0, x'(0+) = 0
+oczekiwane: x(t) = 1/2 - e^(-t) + 1/2·e^(-2t)
+# (A + Bt)e^(−t): A = 1, B − A = 0.
+14. x'' + 2x' + x = 0, x(0+) = 1, x'(0+) = 0
+oczekiwane: x(t) = e^(-t) + t·e^(-t)
+# xₚ = 1: A = −1, B − A = 0 ⇒ B = −1.
+15. x'' + 2x' + x = 1, x(0+) = 0, x'(0+) = 0
+oczekiwane: x(t) = 1 - e^(-t) - t·e^(-t)
+# e^(−t)(A cos 2t + B sin 2t): A = 1, −A + 2B = −1 ⇒ B = 0.
+16. x'' + 2x' + 5x = 0, x(0+) = 1, x'(0+) = -1
+oczekiwane: x(t) = e^(-t)·cos(2t)
+# xₚ = 1, e^(−t)(A cos t + B sin t): A = −1, −A + B = 0 ⇒ B = −1.
+17. x'' + 2x' + 2x = 2, x(0+) = 0, x'(0+) = 0
+oczekiwane: x(t) = 1 - e^(-t)·cos(t) - e^(-t)·sin(t)
+# Ae^t + Be^(−t): A + B = 0, A − B = 2.
+18. x'' - x = 0, x(0+) = 0, x'(0+) = 2
+oczekiwane: x(t) = e^(t) - e^(-t)
+# xₚ = t, A cos t + B sin t: A = 0, B + 1 = 0.
+19. x'' + x = t, x(0+) = 0, x'(0+) = 0
+oczekiwane: x(t) = t - sin(t)
+# rezonans: xₚ = (t/6) sin 3t; A = 0, 3B = 0.
+20. x'' + 9x = cos(3t), x(0+) = 0, x'(0+) = 0
+oczekiwane: x(t) = 1/6·t·sin(3t)
+# rezonans: xₚ = −(t/2) cos t; A = 1, B − 1/2 = 0.
+21. x'' + x = sin(t), x(0+) = 1, x'(0+) = 0
+oczekiwane: x(t) = cos(t) + 1/2·sin(t) - 1/2·t·cos(t)
+# xₚ = e^t/6; A + B = −1/6, −A − 2B = −1/6 ⇒ A = −1/2, B = 1/3.
+22. x'' + 3x' + 2x = e^(t), x(0+) = 0, x'(0+) = 0
+oczekiwane: x(t) = 1/6·e^(t) - 1/2·e^(-t) + 1/3·e^(-2t)
+# rezonans podwójny: xₚ = (1/2)t²e^(−2t); A = 0, B − 2A = 0.
+23. x'' + 4x' + 4x = e^(-2t), x(0+) = 0, x'(0+) = 0
+oczekiwane: x(t) = 1/2·t^2·e^(-2t)
+# xₚ = 1: A + B = −1, −2A − 3B = 0 ⇒ A = −3, B = 2.
+24. x'' + 5x' + 6x = 6, x(0+) = 0, x'(0+) = 0
+oczekiwane: x(t) = 1 - 3e^(-2t) + 2e^(-3t)
+# A + Be^(−2t): A + B = 1, −2B = 2 ⇒ B = −1, A = 2.
+25. x'' + 2x' = 0, x(0+) = 1, x'(0+) = 2
+oczekiwane: x(t) = 2 - e^(-2t)
+# xₚ = 2: A = −2, 2B = 0.
+26. x'' + 4x = 8, x(0+) = 0, x'(0+) = 0
+oczekiwane: x(t) = 2 - 2cos(2t)
+# xₚ = 0, e^(−2t)(A cos 3t + B sin 3t): A = 1, −2A + 3B = 0 ⇒ B = 2/3.
+27. x'' + 4x' + 13x = 0, x(0+) = 1, x'(0+) = 0
+oczekiwane: x(t) = e^(-2t)·cos(3t) + 2/3·e^(-2t)·sin(3t)
+
+# — rząd 3 i 4 —
+# Ae^(−t) + Be^(−2t) + Ce^(−3t): A + B + C = 1, −A − 2B − 3C = 0, A + 4B + 9C = 0 ⇒ A = 3, B = −3, C = 1.
+28. x''' + 6x'' + 11x' + 6x = 0, x(0+) = 1, x'(0+) = 0, x''(0+) = 0
+oczekiwane: x(t) = 3e^(-t) - 3e^(-2t) + e^(-3t)
+# trzy całkowania przy zerowych warunkach.
+29. x''' = 6, x(0+) = 0, x'(0+) = 0, x''(0+) = 0
+oczekiwane: x(t) = t^3
+# A + B cos t + C sin t: A + B = 0, C = 1, −B = 0.
+30. x''' + x' = 0, x(0+) = 0, x'(0+) = 1, x''(0+) = 0
+oczekiwane: x(t) = sin(t)
+# xₚ = 1, (A + Bt + Ct²)e^(−t): A = −1, B − A = 0, 2C − 2B + A = 0 ⇒ B = −1, C = −1/2.
+31. x''' + 3x'' + 3x' + x = 1, x(0+) = 0, x'(0+) = 0, x''(0+) = 0
+oczekiwane: x(t) = 1 - e^(-t) - t·e^(-t) - 1/2·t^2·e^(-t)
+# Ae^t + Be^(−t) + C cos t + D sin t: D = 0, A = B, C = 1/2, A + B = 1/2.
+32. x'''' - x = 0, x(0+) = 1, x'(0+) = 0, x''(0+) = 0, x'''(0+) = 0
+oczekiwane: x(t) = 1/4·e^(t) + 1/4·e^(-t) + 1/2·cos(t)
+# A cos t + B cos 2t (sinusy zerowe): A + B = 1, −A − 4B = 0 ⇒ A = 4/3, B = −1/3.
+33. x'''' + 5x'' + 4x = 0, x(0+) = 1, x'(0+) = 0, x''(0+) = 0, x'''(0+) = 0
+oczekiwane: x(t) = 4/3·cos(t) - 1/3·cos(2t)
+
+# — wymuszenia opóźnione —
+# dla t ≥ 1 odpowiedź skokowa (1/2)(1 − e^(−2τ)) z τ = t − 1.
+34. x' + 2x = 1(t-1), x(0+) = 0
+oczekiwane: x(t) = 1/2·1(t-1) - 1/2·e^(-2(t-1))·1(t-1)
+# 1 − e^(−t) minus ta sama odpowiedź opóźniona o 2.
+35. x' + x = 1(t) - 1(t-2), x(0+) = 0
+oczekiwane: x(t) = 1 - e^(-t) - 1(t-2) + e^(-(t-2))·1(t-2)
+# odpowiedź skokowa x″ + x = 1: 1 − cos t, opóźniona o 1.
+36. x'' + x = 1(t-1), x(0+) = 0, x'(0+) = 0
+oczekiwane: x(t) = 1(t-1) - cos(t-1)·1(t-1)
+
+# — równania całkowo-różniczkowe —
+# pochodna równania: x″ + 2x′ + x = 0, x(0) = 0, x′(0) = 1 − 2x(0) = 1 ⇒ (A + Bt)e^(−t), A = 0, B = 1.
+37. x' + 2x + ∫x dt = 1, x(0+) = 0
+oczekiwane: x(t) = t·e^(-t)
+# pochodna: x′ + 2x = 0, x(0) = 4.
+38. x + 2∫x dt = 4
+oczekiwane: x(t) = 4e^(-2t)
+
+# — pochodna wymuszenia i impuls —
+# prawa strona u′ + u = 1 + t: xₚ = t/2 + 1/4, C = −1/4.
+39. x' + 2x = u' + u, u(t) = t, x(0+) = 0
+oczekiwane: x(t) = 1/4 + 1/2·t - 1/4·e^(-2t)
+# impuls: x(0⁺) = x(0⁻) + 1 = 1, dalej x′ + 2x = 0.
+40. x' + 2x = δ(t), x(0-) = 0
+oczekiwane: x(t) = e^(-2t)
+
+Rozwiązać układy równań:
+# x = e^(−2t); y′ + y = e^(−2t): yₚ = −e^(−2t), C = 1.
+41. x' = -2x; y' = x - y; x(0) = 1; y(0) = 0
+oczekiwane: x(t) = e^(-2t)
+oczekiwane: y(t) = e^(-t) - e^(-2t)
+# x″ = x: x = A e^t + Be^(−t), x(0) = 1, x′(0) = y(0) = 0 ⇒ A = B = 1/2; y = x′.
+42. x' = y; y' = x; x(0) = 1; y(0) = 0
+oczekiwane: x(t) = 1/2·e^(t) + 1/2·e^(-t)
+oczekiwane: y(t) = 1/2·e^(t) - 1/2·e^(-t)
+# z = x + jy: z′ = (1 − j)z, z(0) = 1 ⇒ z = e^t(cos t − j sin t).
+43. x' = x + y; y' = -x + y; x(0) = 1; y(0) = 0
+oczekiwane: x(t) = e^(t)·cos(t)
+oczekiwane: y(t) = -e^(t)·sin(t)
+# x″ = −x, x(0) = 0, x′(0) = −y(0) + 1 = 1 ⇒ x = sin t; y = ∫x = 1 − cos t.
+44. x' = -y + 1; y' = x; x(0) = 0; y(0) = 0
+oczekiwane: x(t) = sin(t)
+oczekiwane: y(t) = 1 - cos(t)
+# łańcuch: x′ + x = 1 ⇒ x = 1 − e^(−t); y′ + 2y = x; z′ + 3z = y (każdy krok jak równanie rzędu 1).
+45. x' = -x + 1; y' = x - 2y; z' = y - 3z
+oczekiwane: x(t) = 1 - e^(-t)
+oczekiwane: y(t) = 1/2 - e^(-t) + 1/2·e^(-2t)
+oczekiwane: z(t) = 1/6 - 1/2·e^(-t) + 1/2·e^(-2t) - 1/6·e^(-3t)
+# x‴ + 6x″ + 11x′ + 6x = 0 jak w zadaniu 28 (x(0) = 1, x′(0) = y(0) = 0, x″(0) = z(0) = 0); y = x′, z = x″.
+46. x' = y; y' = z; z' = -6x - 11y - 6z; x(0) = 1; y(0) = 0; z(0) = 0
+oczekiwane: x(t) = 3e^(-t) - 3e^(-2t) + e^(-3t)
+oczekiwane: y(t) = -3e^(-t) + 6e^(-2t) - 3e^(-3t)
+oczekiwane: z(t) = 3e^(-t) - 12e^(-2t) + 9e^(-3t)

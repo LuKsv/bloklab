@@ -68,6 +68,18 @@ public sealed class LaplaceExamplesMenuTests
     }
 
     [Fact]
+    public void TheDefinitionOfAnInput_StaysInTheEquation_WhenTheConditionsMoveToTheFields()
+    {
+        using var form = new LaplaceForm(Theme.Light);
+
+        Assert.True(form.ShowExample("x' + 2x = u' + u, u(t) = t, x(0+) = 1"));
+
+        Assert.Equal("x' + 2x = u' + u, u(t) = t", form.EquationText);
+        Assert.Equal("1", form.ConditionBoxes[0].Text);
+        Assert.Equal("", form.Problem);
+    }
+
+    [Fact]
     public void TheEmptyWindow_OffersTheSet_ByALink()
     {
         using var form = new LaplaceForm(Theme.Light);

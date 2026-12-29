@@ -2017,12 +2017,57 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
             Flash(_conditionBoxes[k]);
         }
 
+        // Tekst przed usunięciem.
+        string before = equationEditor.Text;
         // Usuwamy z równania.
         equationEditor.Document.RemoveEndFrom(start);
+        // Definicje sygnałów wejściowych (u = …, LRR-014) to nie warunki: wracają do równania tak, jak je wpisano.
+        string[] inputs = [.. InputDefinitions(before[Math.Min(equationEditor.Text.Length, before.Length)..], task.Equation.Inputs.Select(input => input.Name))];
+        // Są…
+        if (inputs.Length > 0)
+        {
+            // …dopisane po przecinku.
+            equationEditor.Document.TypeText(", " + string.Join(", ", inputs));
+        }
+
         // Pasek stanu.
         statusLabel.Text = string.Format(CultureInfo.CurrentCulture, Ui.LaplaceStatusConditionsMovedFormat, string.Join("; ", moved));
         // Sukces.
         return true;
+    }
+
+    // Części końca równania (po przecinkach i średnikach poza nawiasami), które definiują sygnał wejściowy: „u = …”, „u(t) = …”.
+    private static IEnumerable<string> InputDefinitions(string tail, IEnumerable<string> names)
+    {
+        // Nazwy sygnałów.
+        string[] known = [.. names];
+        // Głębokość nawiasów.
+        int depth = 0;
+        // Początek bieżącej części.
+        int from = 0;
+        // Każdy znak i koniec tekstu…
+        for (int i = 0; i <= tail.Length; i++)
+        {
+            // …znak (na końcu: separator)…
+            char c = i < tail.Length ? tail[i] : ',';
+            // …głębokość nawiasów…
+            depth += c == '(' ? 1 : c == ')' ? -1 : 0;
+            // …separator poza nawiasami…
+            if (depth == 0 && c is ',' or ';' or '\n')
+            {
+                // …zamyka część…
+                string part = tail[from..i].Trim();
+                // …definicja sygnału (nazwa, potem „(t)” albo od razu „=”)…
+                if (known.Any(name => part.StartsWith(name, StringComparison.Ordinal) && part[name.Length..].TrimStart() is var rest && (rest.StartsWith('=') || rest.StartsWith("(t)", StringComparison.Ordinal))))
+                {
+                    // …zostaje.
+                    yield return part;
+                }
+
+                // Następna część.
+                from = i + 1;
+            }
+        }
     }
 
     // A filled field lights up in the accent colour for a moment, so the eye follows the value that moved.
