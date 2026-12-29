@@ -27,7 +27,7 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Zrób: test, który dla każdego zadania wzorcowego sprawdza zgodność wszystkich metod (residua, ułamki proste, klasyczna, symulacja) i warunków początkowych; raport różnic przy błędzie.
   Gotowe, gdy: wszystkie wzorce zgodne.
 
-- [ ] **LWZ-007** Generator zadań do ćwiczeń — M14 — po: LWZ-006
+- [x] **LWZ-007** Generator zadań do ćwiczeń — M14 — po: LWZ-006
   Zrób: `LaplaceTaskGenerator` (ziarno, poziom, rodzaj): zadanie budowane od wyniku (wybór biegunów i współczynników „ładnych”: małe liczby całkowite, ułamki o mianowniku ≤ 6), potem F(s) lub równanie; poziomy: łatwy (bieguny pojedyncze), średni (wielokrotne, rząd 2), trudny (zespolone, wymuszenie, opóźnienie).
   Gotowe, gdy: testy (to samo ziarno = to samo zadanie; 500 zadań każdego poziomu rozwiązanych zgodnie trzema metodami).
 

@@ -53,7 +53,7 @@ public sealed class LaplaceMethodsAgreementTests
     }
 
     // The transform, the classical method, the simulation, the substitution and the conditions.
-    private static IEnumerable<string> Equation(string text, string where)
+    internal static IEnumerable<string> Equation(string text, string where)
     {
         Assert.True(OdeParser.TryParse(text, out OdeTask? task, out ParseError? error), $"{where}: {error?.Message}");
         LinearOde ode = task.Equation;
@@ -162,7 +162,7 @@ public sealed class LaplaceMethodsAgreementTests
     }
 
     // Every method of the inverse that can be used gives the same original, and its transform is F(s) again.
-    private static IEnumerable<string> Original(string text, string where)
+    internal static IEnumerable<string> Original(string text, string where)
     {
         Assert.True(TaskSFunctionParser.TryParse(text, out SFunctionTask? task, out ParseError? error), $"{where}: {error?.Message}");
         if (!task.Delay.IsZero)
