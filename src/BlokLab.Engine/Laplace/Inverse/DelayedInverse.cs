@@ -32,8 +32,8 @@ public static class DelayedInverse
         // Dla każdej grupy opóźnienia…
         foreach (DelayedImage part in Grouped(parts))
         {
-            // …odwrotna; nie wyszło…
-            if (!ResidueInverse.TrySolve(part.Function, out _, out _, out TimeExpr? piece, out message))
+            // …odwrotna residuami, a gdy ich nie da się użyć (bieguny zespolone wielokrotne), ułamkami prostymi i tablicą (LWZ-006); nie wyszło…
+            if (!ResidueInverse.TrySolve(part.Function, out _, out _, out TimeExpr? piece, out message) && !CompletingSquare.TrySolve(part.Function, out piece))
             {
                 // …porażka.
                 return false;
@@ -45,6 +45,8 @@ public static class DelayedInverse
 
         // Wynik.
         original = sum;
+        // Bez komunikatu (residua mogły odmówić, a tablica dała wynik).
+        message = null;
         // Sukces.
         return true;
     }

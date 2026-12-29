@@ -46,6 +46,14 @@ public sealed class DelayedInverseTests
     }
 
     [Fact]
+    public void DoubleComplexPoles_AreInvertedByTheTable_WhenResiduesCannotBeUsed()
+    {
+        Assert.True(DelayedInverse.TrySolve([new DelayedImage(BlockValues.Parse("2*s/(s^2+1)^2"), 0), new DelayedImage(BlockValues.Parse("s/(s^2+1)^2"), 1)], out TimeExpr? original, out string? message), message);
+
+        Assert.Equal(T("t·sin(t)") + DelayedInverse.Shift(T("1/2·t·sin(t)"), 1), original);
+    }
+
+    [Fact]
     public void TheRectangularPulse_IsOneThenZero()
     {
         Assert.True(DelayedInverse.TrySolve(Parse("1/s @ 0; -1/s @ 1"), out TimeExpr? original, out _));

@@ -23,7 +23,7 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Zrób: funkcje z tablicy, iloczyny wymagające własności, funkcje przedziałami, impulsy, okresowe (jeden okres); sploty obiema drogami.
   Gotowe, gdy: 23 zadania zielone.
 
-- [ ] **LWZ-006** Trzy metody na każdym wzorcu — M14 — po: LWZ-003, LWZ-004, LRR-010
+- [x] **LWZ-006** Trzy metody na każdym wzorcu — M14 — po: LWZ-003, LWZ-004, LRR-010
   Zrób: test, który dla każdego zadania wzorcowego sprawdza zgodność wszystkich metod (residua, ułamki proste, klasyczna, symulacja) i warunków początkowych; raport różnic przy błędzie.
   Gotowe, gdy: wszystkie wzorce zgodne.
 
