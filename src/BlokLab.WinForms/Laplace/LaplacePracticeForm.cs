@@ -14,6 +14,9 @@ namespace BlokLab.WinForms.Laplace;
 // Okno ćwiczeń działu Laplace’a; klasa częściowa, dziedziczy po Form.
 public sealed partial class LaplacePracticeForm : Form
 {
+    // Ile podpowiedzi pokazano przy bieżącym zadaniu.
+    private int _hints;
+
     /// <summary>A window in <paramref name="palette"/> whose tasks start at <paramref name="startSeed"/>.</summary>
     // Konstruktor.
     public LaplacePracticeForm(ThemePalette palette, int startSeed = 1)
@@ -119,6 +122,16 @@ public sealed partial class LaplacePracticeForm : Form
     [Browsable(false)]
     public string StepVerdict => stepVerdictLabel.Text;
 
+    /// <summary>The hint shown (empty before „Podpowiedź”).</summary>
+    // Atrybut: projektant tego nie pokazuje (podpowiedź).
+    [Browsable(false)]
+    public string Hint => hintLabel.Text;
+
+    /// <summary>The „Podpowiedź” button.</summary>
+    // Atrybut: projektant tego nie pokazuje (przycisk podpowiedzi).
+    [Browsable(false)]
+    public Button HintButton => hintButton;
+
     /// <summary>The „Sprawdź krok” button.</summary>
     // Atrybut: projektant tego nie pokazuje (przycisk kroku).
     [Browsable(false)]
@@ -175,6 +188,8 @@ public sealed partial class LaplacePracticeForm : Form
         answerTextBox.Clear();
         // Bez werdyktu.
         verdictLabel.Text = "";
+        // Bez podpowiedzi.
+        (_hints, hintLabel.Text) = (0, "");
         // Bez kroku.
         stepTextBox.Clear();
         // Bez werdyktu kroku.
@@ -231,6 +246,25 @@ public sealed partial class LaplacePracticeForm : Form
         stepVerdictLabel.ForeColor = check.IsCorrect ? Palette.Text : Palette.ErrorText;
     }
 
+    /// <summary>Shows the next level of the hint (1, 2, 3; then the last stays): the rule and its general formula, no result.</summary>
+    // Następna podpowiedź.
+    public void ShowHint()
+    {
+        // Bez zadania…
+        if (Session.Current is not { } task)
+        {
+            // …podpowiedź, co zrobić.
+            hintLabel.Text = Ui.LaplacePracticeNoTask;
+            // Koniec.
+            return;
+        }
+
+        // Następny poziom (najwyżej ostatni).
+        _hints = Math.Min(_hints + 1, LaplaceHints.Levels);
+        // Treść z poziomem.
+        hintLabel.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Ui.LaplacePracticeHintText, _hints, LaplaceHints.Levels, LaplaceHints.For(task, _hints));
+    }
+
     /// <summary>Marks the solution as shown and asks the section window to solve the task.</summary>
     // Pokazuje rozwiązanie.
     public void ShowSolution()
@@ -261,6 +295,9 @@ public sealed partial class LaplacePracticeForm : Form
 
     // Kliknięcie „Sprawdź krok”.
     private void checkStepButton_Click(object? sender, EventArgs e) => CheckStep();
+
+    // Kliknięcie „Podpowiedź”.
+    private void hintButton_Click(object? sender, EventArgs e) => ShowHint();
 
     // Kliknięcie „Pokaż rozwiązanie”.
     private void solutionButton_Click(object? sender, EventArgs e) => ShowSolution();
