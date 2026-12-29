@@ -38,11 +38,11 @@ public class CircuitSolutionPdfTests
     [Fact]
     public void Task5_HasTheMatricesOfTheStateEquations()
     {
-        (ElectricalForm form, IReadOnlyList<PdfBlock> blocks) = Solved(Ui.ElectricalExample5Task);
-        using (form)
-        {
-            Assert.Contains(blocks.OfType<PdfBlock.Formula>(), formula => LatexFormatter.Format(formula.Node).Contains("matrix", StringComparison.Ordinal));
-            Assert.Contains(blocks.OfType<PdfBlock.Heading>(), heading => heading.Text.Contains("Równania stanu", StringComparison.Ordinal));
-        }
+        string text = ElectricalForm.WithoutAsk(Ui.ElectricalExample5Task).TrimEnd('\n') + "\npolicz: stan\n";
+        CircuitTask task = CircuitScript.Parse(text, out _)!;
+        IReadOnlyList<PdfBlock> blocks = CircuitPdfExporter.Blocks(task, new BlokLab.Engine.Tasks.ElectricalCircuitTaskType().Solve(text).Solutions, Ui.ElectricalPdfTitle);
+
+        Assert.Contains(blocks.OfType<PdfBlock.Formula>(), formula => LatexFormatter.Format(formula.Node).Contains("matrix", StringComparison.Ordinal));
+        Assert.Contains(blocks.OfType<PdfBlock.Heading>(), heading => heading.Text.Contains("Równania stanu", StringComparison.Ordinal));
     }
 }

@@ -47,9 +47,9 @@ public sealed class CircuitSolutionBuilderTests
         Solution solution = Solve(CircuitScriptTests.Task3);
 
         AssertBlocks(solution);
-        Assert.Equal(["Równanie", "Transmitancja", "Odpowiedź"], Parts(solution));
+        Assert.Equal(["Transmitancja", "Odpowiedź"], Parts(solution));
         Assert.Contains("podstawienie do równania", solution.VerifiedBy);
-        Assert.Contains("metoda potencjałów węzłowych", solution.VerifiedBy);
+        Assert.Contains("impedancje elementów", solution.VerifiedBy);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class CircuitSolutionBuilderTests
         Solution solution = Solve(CircuitScriptTests.Task4);
 
         AssertBlocks(solution);
-        Assert.Equal(["Równanie", "Transmitancja", "Odpowiedź"], Parts(solution));
+        Assert.Equal(["Transmitancja", "Odpowiedź"], Parts(solution));
         Assert.Contains(solution.Steps[^1].Formulas, formula => UnicodeFormatter.Format(formula).StartsWith("u_L(t) = 5e", StringComparison.Ordinal));
     }
 

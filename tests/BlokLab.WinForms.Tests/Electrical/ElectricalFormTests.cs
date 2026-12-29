@@ -99,16 +99,16 @@ public class ElectricalFormTests
     }
 
     [Fact]
-    public void TheWindow_AlwaysAsksForEverything_InOrder()
+    public void TheWindow_AsksForTheTransferFunctionOfTheOutput_AndTheResponseWithAForcing()
     {
         using ElectricalForm form = new(Theme.Light);
-        form.ScriptText = "e 1 0\r\nC 1 2\r\nR 2 3\r\nL 3 0\r\nwyjście: uR\r\npolicz: transmitancja\r\n";
+        form.ScriptText = "e 1 0\r\nC 1 2\r\nR 2 3\r\nL 3 0\r\nwyjście: uR\r\npolicz: stan\r\n";
 
-        Assert.EndsWith("policz: równanie, transmitancja, stan\n", form.TaskText(), StringComparison.Ordinal);
+        Assert.EndsWith("policz: transmitancja\n", form.TaskText(), StringComparison.Ordinal);
         Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(form.TaskText(), "policz:"));
 
         form.ScriptText = Ui.ElectricalExample2Task;
-        Assert.EndsWith("policz: równanie, transmitancja, odpowiedź, stan\n", form.TaskText(), StringComparison.Ordinal);
+        Assert.EndsWith("policz: transmitancja, odpowiedź\n", form.TaskText(), StringComparison.Ordinal);
         Assert.True(form.Solve());
         Assert.Single(form.LastResult!.Solutions);
     }

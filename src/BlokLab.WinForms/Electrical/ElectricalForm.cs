@@ -198,12 +198,12 @@ public partial class ElectricalForm : SectionShell
     }).Where(text => !string.IsNullOrEmpty(text));
 
     /// <summary>
-    /// The text that goes to the solver: the circuit without any „policz:” line of the text, and a line asking for
-    /// everything in order (the equation, the transfer function, the response when there is a forcing, and, when
-    /// <paramref name="withState"/>, the state equations). The window does not show this line.
+    /// The text that goes to the solver: the circuit without any „policz:” line of the text, and a line asking for the
+    /// transfer function of the marked output (as in the classes, ELE-022), the response when there is a forcing and, when
+    /// <paramref name="withState"/>, the state equations. The window does not show this line.
     /// </summary>
-    // Tekst dla rozwiązania: zawsze wszystko po kolei.
-    public string TaskText(bool withState = true)
+    // Tekst dla rozwiązania: transmitancja wyjścia (i odpowiedź przy wymuszeniu).
+    public string TaskText(bool withState = false)
     {
         // Linie zapisu bez „policz:”.
         string body = WithoutAsk(ScriptText).Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n');
@@ -212,7 +212,7 @@ public partial class ElectricalForm : SectionShell
         // Wymuszenie podane?
         bool forced = CircuitScript.Parse(body, out _) is { Forcing: not null };
         // Pytania po kolei.
-        IEnumerable<string> asked = [words[0], words[1], .. forced ? [words[2]] : Array.Empty<string>(), .. withState ? [words[3]] : Array.Empty<string>()];
+        IEnumerable<string> asked = [words[1], .. forced ? [words[2]] : Array.Empty<string>(), .. withState ? [words[3]] : Array.Empty<string>()];
         // Zapis z linią pytań.
         return body + "\n" + Ui.ElectricalAskKeyword + ": " + string.Join(", ", asked) + "\n";
     }
@@ -238,16 +238,10 @@ public partial class ElectricalForm : SectionShell
     // Rozwiązuje obwód i pokazuje kroki albo błędy.
     public bool Solve()
     {
-        // Rozwiązanie z równaniami stanu.
+        // Transmitancja zaznaczonego wyjścia (i odpowiedź przy wymuszeniu).
         string text = TaskText();
         // Liczymy.
         TaskResult result = _type.Solve(text);
-        // Bez równań stanu, gdy z nimi się nie da (np. obwód bez C i L)…
-        if (!result.Succeeded && _type.Solve(TaskText(withState: false)) is { Succeeded: true } simpler)
-        {
-            // …wynik bez nich.
-            (text, result) = (TaskText(withState: false), simpler);
-        }
 
         // Tekst rozwiązania.
         _solvedText = text;

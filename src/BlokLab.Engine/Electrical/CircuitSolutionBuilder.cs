@@ -33,8 +33,10 @@ public static class CircuitSolutionBuilder
 
         // Części rozwiązania: tytuł części i rozwiązanie.
         List<(string Part, Solution Solution)> parts = [];
-        // Równanie.
-        if (task.Questions.HasFlag(CircuitQuestion.Equation))
+        // Transmitancja jednego oczka tokiem z zajęć (zawiera też równanie wejścia-wyjścia).
+        Solution? loop = task.Questions.HasFlag(CircuitQuestion.Transfer) ? CircuitLoopTransfer.Explain(circuit) : null;
+        // Równanie osobno tylko bez toku z oczka.
+        if (task.Questions.HasFlag(CircuitQuestion.Equation) && loop is null)
         {
             // Część.
             parts.Add(("Równanie", CircuitEquation.Explain(circuit)));
@@ -43,8 +45,8 @@ public static class CircuitSolutionBuilder
         // Transmitancja.
         if (task.Questions.HasFlag(CircuitQuestion.Transfer))
         {
-            // Część.
-            parts.Add(("Transmitancja", CircuitTransfer.Explain(circuit)));
+            // Część: tok z oczka albo metoda ogólna (dzielnik, węzły).
+            parts.Add(("Transmitancja", loop ?? CircuitTransfer.Explain(circuit)));
         }
 
         // Odpowiedź.

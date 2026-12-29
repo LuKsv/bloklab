@@ -141,6 +141,15 @@ public class MathMLFormatterTests
     }
 
     [Fact]
+    public void Format_AFunctionNameWithAnIndex_HasTheIndexBelow()
+    {
+        string markup = MathMLFormatter.Format(new MathNode.Function("U_R1", new MathNode.Symbol("s")));
+
+        Assert.Contains("<msub><mi>U</mi><mi>R1</mi></msub>", markup, StringComparison.Ordinal);
+        Assert.Contains("<mi>G</mi>", MathMLFormatter.Format(new MathNode.Function("G", new MathNode.Symbol("s"))), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Format_InlineAndBlock_DisplayAttribute()
     {
         Assert.Equal("<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>K</mi></math>", MathMLFormatter.Format(new MathNode.Symbol("K")));
