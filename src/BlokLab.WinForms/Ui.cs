@@ -417,6 +417,38 @@ public static class Ui
     public const string LaplaceExampleSetLink = "Wczytaj przykład: Zestaw 1 (z zajęć)";
     // Pasek stanu po wczytaniu zestawu.
     public const string LaplaceStatusExampleSet = "Wczytano Zestaw 1 (z zajęć): wybierz zadanie z listy po lewej.";
+    // Okno ćwiczeń działu Laplace’a (LDZ-022): pozycja menu, tytuł, poziomy, przyciski, pola i komunikaty.
+    public const string LaplaceMenuPractice = "Ć&wiczenia…";
+    // Tytuł okna ćwiczeń.
+    public const string LaplacePracticeTitle = "Ćwiczenia: transformata Laplace’a · BlokLab";
+    // Nagłówek okna ćwiczeń.
+    public const string LaplacePracticeHeading = "Ćwiczenia: sprawdź mój wynik";
+    // Etykieta poziomu.
+    public const string LaplacePracticeLevel = "Poziom:";
+    // Poziom łatwy.
+    public const string LaplacePracticeEasy = "Łatwy (bieguny pojedyncze)";
+    // Poziom średni.
+    public const string LaplacePracticeMedium = "Średni (bieguny wielokrotne, rząd 2)";
+    // Poziom trudny.
+    public const string LaplacePracticeHard = "Trudny (zespolone, wymuszenie, opóźnienie)";
+    // Przycisk nowego zadania.
+    public const string LaplacePracticeNew = "Nowe zadanie";
+    // Przycisk sprawdzenia.
+    public const string LaplacePracticeCheck = "Sprawdź";
+    // Przycisk rozwiązania.
+    public const string LaplacePracticeSolution = "Pokaż rozwiązanie";
+    // Etykieta wyniku przy oryginale.
+    public const string LaplacePracticeAnswerOriginal = "Twój wynik f(t) =";
+    // Etykieta wyniku przy równaniu.
+    public const string LaplacePracticeAnswerEquation = "Twój wynik x(t) =";
+    // Pole zadania przed pierwszym zadaniem.
+    public const string LaplacePracticeEmpty = "Wybierz poziom i naciśnij „Nowe zadanie”.";
+    // Sprawdzenie bez zadania.
+    public const string LaplacePracticeNoTask = "Najpierw wylosuj zadanie przyciskiem „Nowe zadanie”.";
+    // Poprawny po obejrzeniu rozwiązania.
+    public const string LaplacePracticeSolutionShown = " Rozwiązanie było już pokazane, więc punkt się nie liczy.";
+    // Licznik poprawnych.
+    public const string LaplacePracticeScore = "Poprawne: {0} z {1}";
     public const string SectionBlocks = "Schematy blokowe";
     public const string SectionBlocksLead = "Rysuj schemat jak w Simulinku i rozwiąż go krok po kroku: przekształcenia, wzór Masona, równania, wyniki liczbowe.";
     public const string SectionElectrical = "Układy elektryczne";

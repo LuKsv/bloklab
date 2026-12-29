@@ -88,7 +88,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: Widok → Postać wyniku: wariant z decyzji LTR-002 (np. „e^(at)(A cos ωt + B sin ωt)” albo „C e^(at) sin(ωt + φ)”), „ułamki zwykłe / dziesiętne”, „z 1(t) / dla t ≥ 0”; zmiana przelicza tylko wyświetlanie.
   Gotowe, gdy: testy (ta sama funkcja w obu postaciach jest równoważna — sprawdzenie przez transformatę).
 
-- [ ] **LDZ-022** Tryb ćwiczeń: sprawdź mój wynik — M14 — po: LDZ-012, LWZ-007, LRR-021
+- [x] **LDZ-022** Tryb ćwiczeń: sprawdź mój wynik — M14 — po: LDZ-012, LWZ-007, LRR-021
   Zrób: Zadanie → Ćwiczenia: zadanie z generatora (poziom: łatwy / średni / trudny), pole „Twój wynik f(t) = …”, „Sprawdź”: równoważność przez transformatę (dokładnie), przy błędzie diagnoza z LRR-021 („zgubiony warunek x(0)”, „zły znak residuum przy s = −2”) i przycisk „Pokaż rozwiązanie”; licznik poprawnych w sesji.
   Gotowe, gdy: testy (poprawny wynik w innej, równoważnej postaci jest uznany; trzy typowe błędy dają właściwą diagnozę).
 

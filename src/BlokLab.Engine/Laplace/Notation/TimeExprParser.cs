@@ -765,6 +765,21 @@ public static class TimeExprParser
         {
             // Iloczyn albo błąd.
             TimeExpr product = left.TryMultiply(right) ?? throw new SyntaxException(position, "Tego iloczynu nie da się zapisać dokładnie: skok 1(t − τ) przesuwa tylko wielomiany i funkcje z argumentem (t − τ), np. t·1(t-2) albo e^(-(t-2))·1(t-2); impuls mnoży się tylko przez stałą.");
+            // Iloczyn dwóch funkcji z tym samym (t − τ) to mniej wyrazów do pomnożenia przez skok: nadmiar ostrzeżeń usuwamy.
+            foreach (BigRational delay in _shifted.Select(entry => entry.Delay).Distinct().ToList())
+            {
+                // …przed: wyrazy przesunięte obu czynników (bez skoków)…
+                int before = left.Terms.Count(term => IsShiftedFunction(term, delay)) + right.Terms.Count(term => IsShiftedFunction(term, delay));
+                // …po: w iloczynie…
+                int after = product.Terms.Count(term => IsShiftedFunction(term, delay));
+                // …nadmiar…
+                for (int i = 0; i < before - after && _shifted.FindIndex(p => p.Delay == delay) is var at && at >= 0; i++)
+                {
+                    // …usuwamy.
+                    _shifted.RemoveAt(at);
+                }
+            }
+
             // W obie strony…
             foreach ((TimeExpr step, TimeExpr other) in new[] { (left, right), (right, left) })
             {
@@ -785,6 +800,11 @@ public static class TimeExprParser
             // Wynik.
             return product;
         }
+
+        // Wyraz z argumentem (t − τ), który nie jest samym skokiem.
+        private static bool IsShiftedFunction(TimeExprTerm term, BigRational delay) =>
+            // Fala z tym przesunięciem, ale nie stała (skok).
+            term.Delay == delay && term is TimeWave wave && !(wave is { Power: 0, Shape: WaveShape.Plain } && wave.Rate.IsZero);
 
         // Wymaga „)”.
         private void ExpectRight()
