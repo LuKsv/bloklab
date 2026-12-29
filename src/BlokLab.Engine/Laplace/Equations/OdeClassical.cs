@@ -107,6 +107,10 @@ public static class OdeClassical
         ImmutableArray<ParamTimeTerm> xp = TimeCalculus.Combine(trial.Select((term, i) => term.WithCoefficient(particular[i])));
         // Układ na stałe C₁…Cₙ: x⁽ᵏ⁾(0⁺) = warunek.
         var matrix = new RationalFunction[ode.Order, ode.Order + 1];
+        // Pochodne funkcji bazy i całki szczególnej, liczone raz (LRR-022).
+        ImmutableArray<ImmutableArray<ParamTimeTerm>>[] basis = [.. homogeneous.Select(term => TimeCalculus.Derivatives([term], ode.Order))];
+        // Pochodne całki szczególnej.
+        ImmutableArray<ImmutableArray<ParamTimeTerm>> particularDerivatives = TimeCalculus.Derivatives(xp, ode.Order);
         // Dla każdego warunku…
         for (int k = 0; k < ode.Order; k++)
         {
@@ -114,11 +118,11 @@ public static class OdeClassical
             for (int j = 0; j < homogeneous.Count; j++)
             {
                 // …wartość pochodnej w zerze…
-                matrix[k, j] = TimeCalculus.ValueAtZero(TimeCalculus.Derivative([homogeneous[j]], k));
+                matrix[k, j] = TimeCalculus.ValueAtZero(basis[j][k]);
             }
 
             // …prawa strona: warunek minus to, co daje całka szczególna.
-            matrix[k, ode.Order] = conditions[k] - TimeCalculus.ValueAtZero(TimeCalculus.Derivative(xp, k));
+            matrix[k, ode.Order] = conditions[k] - TimeCalculus.ValueAtZero(particularDerivatives[k]);
         }
 
         // Stałe…
@@ -333,9 +337,13 @@ public static class OdeClassical
         (term.Power, term.Rate, term.Shape, term.Shape == TimeShape.Plain ? RationalFunction.Zero : term.Frequency);
 
     // Lewa strona równania dla funkcji: Σ aₖ φ⁽ᵏ⁾.
-    private static ImmutableArray<ParamTimeTerm> Apply(LinearOde ode, ParamTimeTerm function) => TimeCalculus.Combine(
-        // Każda pochodna razy współczynnik.
-        Enumerable.Range(0, ode.Order + 1).SelectMany(k => TimeCalculus.Derivative([function], k).Select(t => t.WithCoefficient(t.Coefficient * ode.Coefficients[k]))));
+    private static ImmutableArray<ParamTimeTerm> Apply(LinearOde ode, ParamTimeTerm function)
+    {
+        // Pochodne liczone raz.
+        ImmutableArray<ImmutableArray<ParamTimeTerm>> derivatives = TimeCalculus.Derivatives([function], ode.Order);
+        // Każda pochodna razy współczynnik, zebrane.
+        return TimeCalculus.Combine(Enumerable.Range(0, ode.Order + 1).SelectMany(k => derivatives[k].Select(t => t.WithCoefficient(t.Coefficient * ode.Coefficients[k]))));
+    }
 
     // Współczynniki całki szczególnej: porównanie wyrazów po obu stronach.
     private static bool TryMatch(LinearOde ode, List<ParamTimeTerm> trial, [NotNullWhen(true)] out RationalFunction[]? coefficients)
