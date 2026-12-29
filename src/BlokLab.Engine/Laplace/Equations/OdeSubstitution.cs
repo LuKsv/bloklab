@@ -26,22 +26,26 @@ public static class OdeSubstitution
         ArgumentNullException.ThrowIfNull(ode);
         // Wynik nie może być null.
         ArgumentNullException.ThrowIfNull(result);
-        // Wynik jako tablica.
-        ImmutableArray<ParamTimeTerm> x = [.. result];
-        // Wyrazy lewej strony minus prawej.
-        var residual = new List<ParamTimeTerm>();
-        // Dla każdego rzędu…
-        for (int k = 0; k <= ode.Order; k++)
-        {
-            // …pochodna razy współczynnik.
-            residual.AddRange(TimeCalculus.Derivative(x, k).Select(t => t.WithCoefficient(t.Coefficient * ode.Coefficients[k])));
-        }
-
-        // Minus prawa strona.
-        residual.AddRange(ode.Forcing.Select(t => t.WithCoefficient(-t.Coefficient)));
-        // Po zebraniu wyrazów.
-        return TimeCalculus.Combine(residual);
+        // Reszta z pochodnych liczonych raz.
+        return Residual(ode, TimeCalculus.Derivatives(result, ode.Order));
     }
+
+    /// <summary>The residual from the derivatives of orders 0 … order of the result (<see cref="TimeCalculus.Derivatives"/>).</summary>
+    // Reszta z gotowych pochodnych.
+    public static ImmutableArray<ParamTimeTerm> Residual(LinearOde ode, IReadOnlyList<ImmutableArray<ParamTimeTerm>> derivatives)
+    {
+        // Równanie nie może być null.
+        ArgumentNullException.ThrowIfNull(ode);
+        // Pochodne nie mogą być null.
+        ArgumentNullException.ThrowIfNull(derivatives);
+        // Lewa strona minus prawa, po zebraniu wyrazów.
+        return TimeCalculus.Combine(LeftTerms(ode, derivatives).Concat(ode.Forcing.Select(t => t.WithCoefficient(-t.Coefficient))));
+    }
+
+    // Wyrazy lewej strony: Σ aₖ x⁽ᵏ⁾ (bez zbierania).
+    private static IEnumerable<ParamTimeTerm> LeftTerms(LinearOde ode, IReadOnlyList<ImmutableArray<ParamTimeTerm>> derivatives) =>
+        // Każda pochodna razy współczynnik.
+        Enumerable.Range(0, ode.Order + 1).SelectMany(k => derivatives[k].Select(t => t.WithCoefficient(t.Coefficient * ode.Coefficients[k])));
 
     /// <summary>True when <paramref name="result"/> makes <paramref name="ode"/> an identity for every t &gt; 0.</summary>
     // Czy równanie jest spełnione dla każdego t.
@@ -58,37 +62,30 @@ public static class OdeSubstitution
         ArgumentNullException.ThrowIfNull(ode);
         // Wynik nie może być null.
         ArgumentNullException.ThrowIfNull(result);
-        // Wynik jako tablica.
-        ImmutableArray<ParamTimeTerm> x = [.. result];
+        // Pochodne od rzędu 0 do najwyższego, liczone raz.
+        ImmutableArray<ImmutableArray<ParamTimeTerm>> d = TimeCalculus.Derivatives(result, ode.Order);
         // Wzory.
         var formulas = new List<MathNode>();
         // Pochodne od x(t) do najwyższej…
         for (int k = 0; k <= ode.Order; k++)
         {
             // …każda w osobnym wierszu.
-            formulas.Add(MathNode.EquationOf(Unknown(ode, k), TimeDisplay.Sum(TimeCalculus.Derivative(x, k))));
+            formulas.Add(MathNode.EquationOf(Unknown(ode, k), TimeDisplay.Sum(d[k])));
         }
 
         // Lewa strona z podstawionymi pochodnymi (od najwyższej), każda w nawiasie.
         List<MathNode.SumTerm> substituted = [.. Enumerable.Range(0, ode.Order + 1).Reverse()
             .Where(k => !ode.Coefficients[k].IsZero)
-            .Select(k => ParamValue.Term(ode.Coefficients[k], new MathNode.Group(TimeDisplay.Sum(TimeCalculus.Derivative(x, k)))))];
+            .Select(k => ParamValue.Term(ode.Coefficients[k], new MathNode.Group(TimeDisplay.Sum(d[k]))))];
         // Lewa strona po zebraniu wyrazów.
-        var left = new List<ParamTimeTerm>();
-        // Dla każdego rzędu…
-        for (int k = 0; k <= ode.Order; k++)
-        {
-            // …pochodna razy współczynnik.
-            left.AddRange(TimeCalculus.Derivative(x, k).Select(t => t.WithCoefficient(t.Coefficient * ode.Coefficients[k])));
-        }
-
+        ImmutableArray<ParamTimeTerm> left = TimeCalculus.Combine(LeftTerms(ode, d));
         // Tożsamość?
-        bool holds = Holds(ode, x);
+        bool holds = Residual(ode, d).IsEmpty;
         // Wiersz: L = podstawienie = zebrane, a obok prawa strona.
         formulas.Add(MathNode.EquationOf(
             LeftSide(ode),
             substituted is [{ Negative: false } one] ? one.Node : MathNode.SumOf(substituted),
-            TimeDisplay.Sum(TimeCalculus.Combine(left))));
+            TimeDisplay.Sum(left)));
         // Prawa strona.
         formulas.Add(MathNode.EquationOf(new MathNode.Text("prawa strona"), TimeDisplay.Sum(ode.Forcing)));
         // Opis.

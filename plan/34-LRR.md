@@ -95,6 +95,6 @@ Kod: `BlokLab.Engine.Laplace.Ode`. Dokumenty: docs/STYL.md, docs/MATH.md §12.
   Zrób: `MistakeDiagnosis`: zgubiony warunek początkowy, zły znak przy x(0⁺), s·x(0⁺) zamienione z x′(0⁺), brak mnożnika przy transformacie stałej (4 zamiast 4/s), zły znak bieguna (e^(2t) zamiast e^(−2t)), pominięte 1/(n−1)!, zgubiony czynnik wyciągnięty przed ℒ⁻¹, błąd w dopełnieniu do kwadratu; każdy błąd: rozpoznanie z porównania wyniku studenta z wynikami „zepsutymi” w znany sposób; opis błędów w docs/MATH.md §12.
   Gotowe, gdy: testy (każdy błąd wstrzyknięty w zadania 1–6 jest rozpoznany i opisany po polsku).
 
-- [ ] **LRR-022** Wydajność — M14 — po: LRR-020
+- [x] **LRR-022** Wydajność — M14 — po: LRR-020
   Zrób: równanie do rzędu 6 z sprawdzeniami < 500 ms, układ 3×3 < 1 s; symulacja z limitem kroków.
   Gotowe, gdy: testy czasu.

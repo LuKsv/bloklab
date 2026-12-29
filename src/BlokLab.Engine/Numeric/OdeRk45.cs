@@ -19,6 +19,13 @@ public static class OdeRk45
     // Próg zgodności (względny).
     public const double Threshold = 1e-8;
 
+    /// <summary>
+    /// The most steps (accepted and rejected) of one simulation (LRR-022); a stiff equation that needs more is not simulated
+    /// (null), so the check takes a bounded time.
+    /// </summary>
+    // Limit kroków jednej symulacji.
+    public const int MaxSteps = 20_000;
+
     // Tolerancja względna kroku.
     private const double RelativeTolerance = 1e-12;
 
@@ -89,8 +96,35 @@ public static class OdeRk45
                 rate[k] = y[k + 1];
             }
 
+            // Wymuszenie w chwili t.
+            double input = 0;
+            // Każda fala…
+            foreach (var wave in forcing)
+            {
+                // …dodana.
+                input += wave.At(t);
+            }
+
+            // Włączone skoki.
+            double steps = 0;
+            // Każdy skok…
+            for (int i = 0; i < stepTimes.Length; i++)
+            {
+                // …po swojej chwili dodany.
+                steps += t >= stepTimes[i] ? stepSizes[i] : 0;
+            }
+
+            // Σ aₖyₖ.
+            double left = 0;
+            // Każdy rząd…
+            for (int k = 0; k < n; k++)
+            {
+                // …współczynnik razy stan.
+                left += a[k] * y[k];
+            }
+
             // Najwyższa pochodna z równania.
-            rate[n - 1] = (forcing.Sum(wave => wave.At(t)) + stepTimes.Select((tau, i) => t >= tau ? stepSizes[i] : 0).Sum() - Enumerable.Range(0, n).Sum(k => a[k] * y[k])) / a[n];
+            rate[n - 1] = (input + steps - left) / a[n];
             // Wynik.
             return rate;
         }
@@ -101,6 +135,8 @@ public static class OdeRk45
         double[] state = [.. start];
         // Pierwszy krok.
         double h = horizon / points / 10;
+        // Licznik prób kroku.
+        int tries = 0;
         // Od punktu do punktu…
         for (int i = 1; i <= points; i++)
         {
@@ -109,6 +145,13 @@ public static class OdeRk45
             // …kroki z kontrolą błędu aż do końca odcinka…
             while (t < end)
             {
+                // …za dużo kroków (równanie sztywne): bez symulacji…
+                if (++tries > MaxSteps)
+                {
+                    // …nie da się w rozsądnym czasie.
+                    return null;
+                }
+
                 // …krok nie dalej niż koniec ani niż najbliższe włączenie skoku (nieciągłość)…
                 double step = Math.Min(h, Math.Min(end, stepTimes.Where(tau => tau > t + 1e-15).DefaultIfEmpty(end).Min()) - t);
                 // …próba…
@@ -162,27 +205,59 @@ public static class OdeRk45
     {
         // Etapy.
         double[][] k = new double[7][];
-        // Dla każdego etapu…
+        // Rozmiar stanu.
+        int n = y.Length;
+        // Dla każdego etapu (pętle zamiast LINQ: siedem wywołań na krok, LRR-022)…
         for (int stage = 0; stage < 7; stage++)
         {
             // …punkt pośredni…
-            double[] point = [.. y.Select((value, j) => value + (h * Enumerable.Range(0, stage).Sum(m => A[stage][m] * k[m][j])))];
+            double[] point = new double[n];
+            // …każda współrzędna…
+            for (int j = 0; j < n; j++)
+            {
+                // …suma poprzednich nachyleń z wagami…
+                double sum = 0;
+                // …po kolei…
+                for (int m = 0; m < stage; m++)
+                {
+                    // …waga razy nachylenie.
+                    sum += A[stage][m] * k[m][j];
+                }
+
+                // …współrzędna punktu.
+                point[j] = y[j] + (h * sum);
+            }
+
             // …nachylenie.
             k[stage] = rate(t + (C[stage] * h), point);
         }
 
         // Stan rzędu 5.
-        double[] next = [.. y.Select((value, j) => value + (h * Enumerable.Range(0, 7).Sum(m => B5[m] * k[m][j])))];
-        // Błąd: różnica rzędów 5 i 4 względem tolerancji.
-        double error = y.Select((value, j) =>
+        double[] next = new double[n];
+        // Błąd: największy względem tolerancji.
+        double error = 0;
+        // Każda współrzędna…
+        for (int j = 0; j < n; j++)
         {
-            // Różnica.
-            double difference = h * Enumerable.Range(0, 7).Sum(m => (B5[m] - B4[m]) * k[m][j]);
+            // …sumy rzędu 5 i różnicy rzędów 5 i 4…
+            (double fifth, double difference) = (0, 0);
+            // …po etapach…
+            for (int m = 0; m < 7; m++)
+            {
+                // …rząd 5…
+                fifth += B5[m] * k[m][j];
+                // …różnica.
+                difference += (B5[m] - B4[m]) * k[m][j];
+            }
+
+            // Nowa współrzędna.
+            next[j] = y[j] + (h * fifth);
             // Skala.
-            double scale = AbsoluteTolerance + (RelativeTolerance * Math.Max(Math.Abs(value), Math.Abs(next[j])));
-            // Względny błąd.
-            return Math.Abs(difference) / scale;
-        }).Max();
+            double scale = AbsoluteTolerance + (RelativeTolerance * Math.Max(Math.Abs(y[j]), Math.Abs(next[j])));
+            // Największy względny błąd.
+            error = Math.Max(error, Math.Abs(h * difference) / scale);
+        }
+
         // Wynik.
         return (next, error);
     }

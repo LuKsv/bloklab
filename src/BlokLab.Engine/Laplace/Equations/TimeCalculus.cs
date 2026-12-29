@@ -105,6 +105,29 @@ public static class TimeCalculus
         return result;
     }
 
+    /// <summary>The derivatives of orders 0 … <paramref name="order"/>, each from the one before (LRR-022: not from the start every time).</summary>
+    // Pochodne rzędu 0…order, każda z poprzedniej.
+    public static ImmutableArray<ImmutableArray<ParamTimeTerm>> Derivatives(IEnumerable<ParamTimeTerm> terms, int order)
+    {
+        // Nie null.
+        ArgumentNullException.ThrowIfNull(terms);
+        // Rząd nieujemny.
+        ArgumentOutOfRangeException.ThrowIfNegative(order);
+        // Zaczynamy od wyrazów zebranych.
+        var result = ImmutableArray.CreateBuilder<ImmutableArray<ParamTimeTerm>>(order + 1);
+        // Rząd 0.
+        result.Add(Combine(terms));
+        // Każdy następny…
+        for (int i = 1; i <= order; i++)
+        {
+            // …pochodna poprzedniego.
+            result.Add(Derivative(result[i - 1]));
+        }
+
+        // Wynik.
+        return result.MoveToImmutable();
+    }
+
     /// <summary>The value at t = 0⁺: the coefficients of the terms without t, sines give 0.</summary>
     // Wartość w t = 0⁺.
     public static RationalFunction ValueAtZero(IEnumerable<ParamTimeTerm> terms)

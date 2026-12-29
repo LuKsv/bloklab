@@ -9,6 +9,7 @@ namespace BlokLab.Engine.Tests.Laplace;
 /// Equations of order 3–6 with mixed poles (LRR-020): exact results checked by substitution, the classical method and the
 /// simulation; a long decomposition does not run out of letters; above <see cref="OdeLimits"/> a Polish message, quickly.
 /// </summary>
+[Collection(PerfCollection.Name)]
 public sealed class OdeHigherOrderTests
 {
     private static (OdeSolution Solution, long Milliseconds) Solve(string text)

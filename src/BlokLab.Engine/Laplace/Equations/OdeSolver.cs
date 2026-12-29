@@ -1245,11 +1245,13 @@ public static class OdeSolver
             bool conditionsAgree = true;
             // Czy pochodną rozpisano regułą iloczynu.
             bool productRule = false;
+            // Pochodne wyniku od rzędu 0 do najwyższego, liczone raz (LRR-022).
+            ImmutableArray<ImmutableArray<ParamTimeTerm>> derivatives = TimeCalculus.Derivatives(result, typed.Order);
             // Dla każdego rzędu…
             for (int k = 0; k < typed.Order; k++)
             {
                 // …pochodna…
-                ImmutableArray<ParamTimeTerm> derivative = TimeCalculus.Derivative(result, k);
+                ImmutableArray<ParamTimeTerm> derivative = derivatives[k];
                 // …wartość w 0…
                 RationalFunction value = TimeCalculus.ValueAtZero(derivative);
                 // …porównanie…
@@ -1258,7 +1260,7 @@ public static class OdeSolver
                 if (k > 0)
                 {
                     // …poprzednia pochodna (dla k = 1 sam wynik)…
-                    ImmutableArray<ParamTimeTerm> previous = TimeCalculus.Derivative(result, k - 1);
+                    ImmutableArray<ParamTimeTerm> previous = derivatives[k - 1];
                     // …rozpisana regułą iloczynu, gdy jest czynnik tⁿ…
                     ImmutableArray<ParamTimeTerm> expanded = TimeCalculus.ProductRule(previous);
                     // …strony wzoru…
@@ -1319,14 +1321,14 @@ public static class OdeSolver
             for (int k = 0; k <= typed.Order; k++)
             {
                 // …pochodna razy współczynnik.
-                residual.AddRange(TimeCalculus.Derivative(result, k).Select(t => t.WithCoefficient(t.Coefficient * typed.Coefficients[k])));
+                residual.AddRange(derivatives[k].Select(t => t.WithCoefficient(t.Coefficient * typed.Coefficients[k])));
             }
 
             // Tożsamość dla każdego t (LRR-008).
-            bool equationHolds = OdeSubstitution.Holds(typed, result);
+            bool equationHolds = OdeSubstitution.Residual(typed, derivatives).IsEmpty;
 
             // The substitution as in the classes: the highest derivative, then the left side simplified, equal to the right side.
-            ImmutableArray<ParamTimeTerm> highest = TimeCalculus.Derivative(result, typed.Order);
+            ImmutableArray<ParamTimeTerm> highest = derivatives[typed.Order];
             // Najwyższa pochodna.
             formulas.Add(MathNode.EquationOf(new MathNode.Evaluated(new MathNode.Derivative(ode.UnknownSymbol, typed.Order), Time), TimeDisplay.Sum(highest)));
             // Lewa strona uproszczona.
