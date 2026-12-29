@@ -20,7 +20,7 @@ public class LaplaceMenuTests
         Assert.Equal([Ui.MenuFile, Ui.MenuEdit, Ui.MenuView, Ui.LaplaceMenuExamples, Ui.LaplaceMenuTask, Ui.MenuHelpWindows], form.MainMenuStrip!.Items.Cast<ToolStripItem>().Select(item => item.Text));
         Assert.Equal([Ui.LaplaceMenuNew, Ui.LaplaceMenuOpen, Ui.LaplaceMenuSave, Ui.LaplaceMenuSaveAs, Ui.MenuRecent, Ui.LaplacePhotoMenu, "—", Ui.MenuSavePdf, Ui.LaplaceMenuSavePdfResults, Ui.MenuPrint, Ui.MenuPrintPreview, Ui.LaplaceMenuCopyResult, "—", Ui.MenuSettings, Ui.MenuChangeSection, Ui.MenuExit], Shown(Menu(form, Ui.MenuFile)));
         Assert.Equal([Ui.ShortcutUndo, Ui.ShortcutRedo, "—", Ui.EquationMenuCut, Ui.ShortcutCopy, Ui.ShortcutPaste, Ui.EquationMenuSelectAll, "—", Ui.LaplaceMenuCopySolution, Ui.LaplaceMenuCopyLatex, Ui.LaplaceMenuCopyPlot], Shown(Menu(form, Ui.MenuEdit)));
-        Assert.Equal([Ui.LaplaceSolve, Ui.LaplaceSolveClassical, Ui.SolutionPlotTitle, Ui.LaplacePasteSet, Ui.LaplaceMenuClear], Shown(Menu(form, Ui.LaplaceMenuTask)));
+        Assert.Equal([Ui.LaplaceSolve, Ui.LaplaceSolveClassical, Ui.SolutionPlotTitle, Ui.LaplacePasteSet, Ui.LaplaceMenuClear, "—", Ui.LaplaceMenuPractice], Shown(Menu(form, Ui.LaplaceMenuTask)));
         Assert.Equal([Ui.LaplaceMenuShortcuts, Ui.LaplaceMenuNotation, Ui.LaplaceMenuTable, Ui.TheoryTitle, Ui.MenuReportProblem, "—", Ui.LaplaceMenuAbout, Ui.MenuAbout], Shown(Menu(form, Ui.MenuHelpWindows)));
     }
 

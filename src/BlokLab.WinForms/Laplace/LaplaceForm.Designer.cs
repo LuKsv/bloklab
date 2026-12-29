@@ -46,6 +46,9 @@ namespace BlokLab.WinForms.Laplace
             solveAllButton = new System.Windows.Forms.Button();
             taskMenu = new System.Windows.Forms.ToolStripMenuItem();
             solveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Ćwiczenia (LDZ-022) i kreska przed nimi.
+            practiceSeparator = new System.Windows.Forms.ToolStripSeparator();
+            practiceMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             helpMenu = new System.Windows.Forms.ToolStripMenuItem();
             aboutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             projectMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -240,6 +243,16 @@ namespace BlokLab.WinForms.Laplace
             // editSeparator: kreska oddzielająca
             //
             editSeparator.Name = "editSeparator";
+            //
+            // practiceSeparator: kreska przed ćwiczeniami
+            //
+            practiceSeparator.Name = "practiceSeparator";
+            //
+            // practiceMenuItem: pozycja menu „Ćwiczenia…” (okno ćwiczeń)
+            //
+            practiceMenuItem.Name = "practiceMenuItem";
+            practiceMenuItem.Text = Ui.LaplaceMenuPractice;
+            practiceMenuItem.Click += practiceMenuItem_Click;
             //
             // clearMenuItem: pozycja menu „Wyczyść zadanie”
             //
@@ -564,7 +577,7 @@ namespace BlokLab.WinForms.Laplace
             //
             // taskMenu: pozycja menu „Zadanie”
             //
-            taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem, classicalMenuItem, plotMenuItem, pasteSetMenuItem, clearMenuItem });
+            taskMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { solveMenuItem, classicalMenuItem, plotMenuItem, pasteSetMenuItem, clearMenuItem, practiceSeparator, practiceMenuItem });
             taskMenu.Name = "taskMenu";
             taskMenu.Text = Ui.LaplaceMenuTask;
             //
@@ -1504,6 +1517,9 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.ToolStripMenuItem redoMenuItem;
         private System.Windows.Forms.ToolStripSeparator editSeparator;
         private System.Windows.Forms.ToolStripMenuItem clearMenuItem;
+        // Kreska i pozycja „Ćwiczenia…”.
+        private System.Windows.Forms.ToolStripSeparator practiceSeparator;
+        private System.Windows.Forms.ToolStripMenuItem practiceMenuItem;
         // Pole pozycji „Wykres rozwiązania”.
         private System.Windows.Forms.ToolStripMenuItem plotMenuItem;
         // Pole pozycji „Rozwiąż metodą klasyczną”.

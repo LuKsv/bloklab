@@ -254,6 +254,12 @@ public sealed class TimeExpr : IEquatable<TimeExpr>
                     // …przepisany.
                     product.AddRange(shifted);
                 }
+                // …oba z tym samym przesunięciem: f(t − τ)1(t − τ)·g(t − τ)1(t − τ) = (fg)(t − τ)1(t − τ)…
+                else if (x.Delay == y.Delay)
+                {
+                    // …iloczyn bez przesunięcia, potem przesunięty.
+                    product.AddRange(Multiply(x, y).OfType<TimeWave>().Select(w => new TimeWave(w.Coefficient, w.Power, w.Rate, w.Shape, w.Frequency, x.Delay)));
+                }
                 // …inne…
                 else
                 {
