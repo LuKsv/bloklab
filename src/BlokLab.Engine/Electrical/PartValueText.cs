@@ -178,6 +178,41 @@ public static partial class PartValueText
         _ => "1",
     };
 
+    /// <summary>The units offered for <paramref name="part"/> in the value window, the base unit first (Ω, kΩ, MΩ; H, mH, µH; F, mF, µF, nF, pF).</summary>
+    // Jednostki do wyboru dla elementu (pierwsza: podstawowa).
+    public static IReadOnlyList<string> UnitsOf(CircuitPart part) => part switch
+    {
+        // Rezystor.
+        ResistorPart => ["Ω", "kΩ", "MΩ"],
+        // Cewka.
+        InductorPart => ["H", "mH", "µH"],
+        // Kondensator.
+        CapacitorPart => ["F", "mF", "µF", "nF", "pF"],
+        // Inne bez jednostki.
+        _ => [],
+    };
+
+    /// <summary>
+    /// The text with the chosen unit: a bare number („4,7”) gets <paramref name="unit"/> („4,7 kΩ”); a text with its own unit,
+    /// a symbol or an empty text stays as it is.
+    /// </summary>
+    // Doklejenie wybranej jednostki do samej liczby.
+    public static string WithUnit(string text, string unit)
+    {
+        // Tekst i jednostka nie mogą być null.
+        ArgumentNullException.ThrowIfNull(text);
+        // Jednostka.
+        ArgumentNullException.ThrowIfNull(unit);
+        // Bez spacji na brzegach.
+        string trimmed = text.Trim();
+        // Sama liczba i jest jednostka: doklejamy, inaczej bez zmian.
+        return unit.Length > 0 && BareNumber().IsMatch(trimmed) ? $"{trimmed} {unit}" : trimmed;
+    }
+
+    // Sama liczba: 10, 4,7, 1/2.
+    [GeneratedRegex(@"^[0-9]+(?:[.,][0-9]+)?(?:\s*/\s*[0-9]+)?$")]
+    private static partial Regex BareNumber();
+
     // Liczba (z ułamkiem albo przecinkiem), przedrostek, jednostka.
     [GeneratedRegex(@"^([0-9]+(?:[.,][0-9]+)?(?:\s*/\s*[0-9]+)?)\s*([pnuµμmkM]?)\s*(Ω|ohm|Ohm|om|Om|H|F|[A-Za-z]+)?$")]
     private static partial Regex NumberPattern();

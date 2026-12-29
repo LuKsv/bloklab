@@ -83,7 +83,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: rozpoznanie obwodu ze zdjęcia tą samą drogą co schemat blokowy (D18, klucz tylko u użytkownika): model zwraca zapis tekstowy obwodu (ELE-003) i miejsca niepewne; użytkownik poprawia na płótnie przed rozwiązaniem; przykłady promptu z zadań 2–5.
   Gotowe, gdy: testy z udawanym rozpoznawaniem (zapis wczytany na płótno, miejsca niepewne zaznaczone, błąd sieci po polsku).
 
-- [ ] **ELE-021** Rysunek i dane jak na zajęciach — M16 — po: ELE-013
+- [x] **ELE-021** Rysunek i dane jak na zajęciach — M16 — po: ELE-013
   Zrób: źródło napięcia e(t) rysowane jak w materiałach z zajęć (koło ze strzałką w środku), źródło prądu innym symbolem (koło z kreską w poprzek i strzałką obok); zapis tekstowy obwodu ukryty przed użytkownikiem (pole tylko w menu Widok → „Zapis tekstowy”); w kroku „Dane” bez opisu „Obwód: R1 (rezystor, węzły…)”, tylko wejście, wyjście, wymuszenie i warunki; po wstawieniu R, L albo C okno wartości: pole nieobowiązkowe (puste = symbol) i lista jednostek (Ω, kΩ, MΩ; H, mH, µH; F, mF, µF, nF, pF).
   Gotowe, gdy: testy (symbol źródła napięcia ze strzałką, pole zapisu ukryte, „Dane” bez „Obwód:”, okno po wstawieniu: puste daje symbol, 4,7 i kΩ daje 4700).
 

@@ -343,8 +343,8 @@ public sealed partial class CircuitCanvas : Control, IThemed
                 {
                     // Kierunek: do pierwszego zacisku, gdy tam jest plus.
                     int sign = part.PlusFirst ? -1 : 1;
-                    // Źródło prądu: strzałka w środku koła.
-                    if (part.Part is CurrentSourcePart)
+                    // Źródło napięcia: strzałka w środku koła (jak w materiałach z zajęć).
+                    if (part.Part is VoltageSourcePart)
                     {
                         // Wzdłuż osi.
                         if (horizontal)
@@ -359,19 +359,19 @@ public sealed partial class CircuitCanvas : Control, IThemed
                             graphics.DrawLine(arrow, part.Center.X, part.Center.Y - (sign * 10), part.Center.X, part.Center.Y + (sign * 10));
                         }
                     }
-                    // Źródło napięcia: kreska w kole i strzałka obok.
+                    // Źródło prądu: kreska w poprzek koła i strzałka obok.
                     else if (horizontal)
                     {
-                        // Kreska.
-                        graphics.DrawLine(pen, part.Center.X - (size / 2), part.Center.Y, part.Center.X + (size / 2), part.Center.Y);
+                        // Kreska w poprzek osi.
+                        graphics.DrawLine(pen, part.Center.X, part.Center.Y - (size / 2), part.Center.X, part.Center.Y + (size / 2));
                         // Strzałka pod kołem.
                         graphics.DrawLine(arrow, part.Center.X - (sign * 16), part.Center.Y + (size / 2) + 8, part.Center.X + (sign * 16), part.Center.Y + (size / 2) + 8);
                     }
                     // Pionowo.
                     else
                     {
-                        // Kreska.
-                        graphics.DrawLine(pen, part.Center.X, part.Center.Y - (size / 2), part.Center.X, part.Center.Y + (size / 2));
+                        // Kreska w poprzek osi.
+                        graphics.DrawLine(pen, part.Center.X - (size / 2), part.Center.Y, part.Center.X + (size / 2), part.Center.Y);
                         // Strzałka z lewej koła.
                         graphics.DrawLine(arrow, part.Center.X - (size / 2) - 8, part.Center.Y - (sign * 16), part.Center.X - (size / 2) - 8, part.Center.Y + (sign * 16));
                     }

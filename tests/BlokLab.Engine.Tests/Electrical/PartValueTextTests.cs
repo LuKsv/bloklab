@@ -71,4 +71,25 @@ public sealed class PartValueTextTests
         Assert.Equal("F", PartValueText.UnitOf(C));
         Assert.Equal(string.Empty, PartValueText.UnitOf(new VoltageSourcePart("e", 1, 0)));
     }
+
+    [Fact]
+    public void TheUnitLists_StartWithTheBaseUnit()
+    {
+        Assert.Equal(["Ω", "kΩ", "MΩ"], PartValueText.UnitsOf(R));
+        Assert.Equal(["H", "mH", "µH"], PartValueText.UnitsOf(L));
+        Assert.Equal(["F", "mF", "µF", "nF", "pF"], PartValueText.UnitsOf(C));
+        Assert.Empty(PartValueText.UnitsOf(new VoltageSourcePart("e", 1, 0)));
+    }
+
+    [Theory]
+    [InlineData("4,7", "kΩ", "4,7 kΩ")]
+    [InlineData(" 1/2 ", "mH", "1/2 mH")]
+    [InlineData("10 µF", "F", "10 µF")]
+    [InlineData("R1", "Ω", "R1")]
+    [InlineData("", "Ω", "")]
+    [InlineData("5", "", "5")]
+    public void TheChosenUnit_GoesOnlyToABareNumber(string text, string unit, string expected)
+    {
+        Assert.Equal(expected, PartValueText.WithUnit(text, unit));
+    }
 }

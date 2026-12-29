@@ -62,6 +62,8 @@ public partial class ElectricalForm : SectionShell
         InitializeComponent();
         // Okno wartości modalnie nad tym oknem.
         ShowValues = dialog => dialog.ShowDialog(this);
+        // Okno wartości nowego elementu (tylko w widocznym oknie, testy bez okien).
+        ShowPartValue = dialog => Visible ? dialog.ShowDialog(this) : DialogResult.Cancel;
         // Motyw.
         Palette = palette;
         // Ikona.
@@ -76,6 +78,8 @@ public partial class ElectricalForm : SectionShell
         circuitCanvas.ToolChanged += circuitCanvas_ToolChanged;
         // Prawy przycisk na elemencie otwiera jego menu.
         circuitCanvas.PartMenuRequested += circuitCanvas_PartMenuRequested;
+        // Nowy element: okno wartości z jednostką.
+        circuitCanvas.PartPlaced += circuitCanvas_PartPlaced;
         // Przyciski: narzędzie i podpowiedź z klawiszem.
         foreach ((ToolStripButton button, CircuitTool tool) in ToolButtons)
         {
@@ -89,8 +93,8 @@ public partial class ElectricalForm : SectionShell
         circuitCanvas_ToolChanged(this, EventArgs.Empty);
         // Kolory.
         ApplyTheme();
-        // Kursor w polu zapisu.
-        ActiveControl = scriptTextBox;
+        // Kursor na płótnie (zapis tekstowy ukryty).
+        ActiveControl = circuitCanvas;
     }
 
     /// <summary>The theme.</summary>
@@ -294,6 +298,11 @@ public partial class ElectricalForm : SectionShell
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Func<CircuitValuesForm, DialogResult> ShowValues { get; set; }
 
+    /// <summary>Shows the value window of a new element (the program: a dialog when the window is visible; tests: a fake).</summary>
+    // Atrybut: projektant tego nie zapisuje (pokazanie okna wartości elementu).
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal Func<PartValueForm, DialogResult> ShowPartValue { get; set; }
+
     /// <summary>
     /// „Rozwiąż”: first the window with the values of all the elements (R, L, C), then the solution with these values; an
     /// empty field keeps the symbol. False when the window was cancelled or the circuit was not solved.
@@ -496,8 +505,8 @@ public partial class ElectricalForm : SectionShell
         ArgumentNullException.ThrowIfNull(task);
         // Tekst bez „policz:” (okno zawsze liczy wszystko).
         ScriptText = WithoutAsk(task);
-        // Kursor w polu.
-        scriptTextBox.Focus();
+        // Kursor na płótnie.
+        circuitCanvas.Focus();
     }
 
     /// <summary>Prepares the menu of the element: only the items that fit it are visible; false when there is no such part.</summary>
@@ -809,12 +818,15 @@ public partial class ElectricalForm : SectionShell
     private bool Apply(PartValueKind kind, string name, RationalFunction? value, TimeExpr? forcing) => kind switch
     {
         // Wartość elementu.
-        PartValueKind.Value => value is not null && _editor.SetValue(name, value),
+        PartValueKind.Value => (value ?? SymbolOf(name)) is { } given && _editor.SetValue(name, given),
         // Wymuszenie.
         PartValueKind.Forcing => _editor.SetForcing(name, forcing),
         // Warunek początkowy.
         _ => _editor.SetInitialValue(name, value),
     };
+
+    // Symbol z nazwy elementu (puste pole wartości przywraca symbol), albo null.
+    private static RationalFunction? SymbolOf(string name) => Symbol.TryCreate(name, out Symbol? symbol, out _) ? RationalFunction.Of(symbol) : null;
 
     // Otwiera okno wartości dla elementu z menu.
     private void EditPart(PartValueKind kind)
@@ -843,6 +855,55 @@ public partial class ElectricalForm : SectionShell
         {
             // Ustawiamy.
             _ = Apply(kind, part.Name, dialog.Value, dialog.Forcing);
+        }
+    }
+
+    /// <summary>Shows or hides the text of the circuit (hidden by default; menu Widok → „Zapis tekstowy”).</summary>
+    // Pokazuje albo ukrywa zapis tekstowy.
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool ScriptVisible
+    {
+        // Odczyt.
+        get => scriptViewMenuItem.Checked;
+        // Zapis: zaznaczenie pozycji menu.
+        set => scriptViewMenuItem.Checked = value;
+    }
+
+    // Menu Widok → „Zapis tekstowy”: pole, etykieta i podpowiedź.
+    private void scriptViewMenuItem_CheckedChanged(object? sender, EventArgs e)
+    {
+        // Stan pozycji.
+        bool shown = scriptViewMenuItem.Checked;
+        // Pole zapisu.
+        scriptTextBox.Visible = shown;
+        // Etykieta.
+        scriptLabel.Visible = shown;
+        // Podpowiedź.
+        hintLabel.Visible = shown;
+        // Płótno: górna część nad zapisem albo całe miejsce.
+        circuitCanvas.Dock = shown ? DockStyle.Top : DockStyle.Fill;
+        // Kolejność dokowania: pod paskiem elementów albo na końcu (wypełnia resztę).
+        canvasArea.Controls.SetChildIndex(circuitCanvas, shown ? canvasArea.Controls.Count - 2 : 0);
+    }
+
+    // Nowy element R, L albo C: okno wartości (nieobowiązkowej) z jednostką.
+    private void circuitCanvas_PartPlaced(object? sender, PartPlacedEventArgs e)
+    {
+        // Tylko elementy z wartością.
+        if (_editor.Sketch.Find(e.Element) is not SketchPart { Part: PassivePart passive })
+        {
+            // Koniec.
+            return;
+        }
+
+        // Okno wartości z pustym polem.
+        using PartValueForm dialog = new(PartValueKind.Value, passive, string.Empty, Palette);
+        // Zatwierdzone z liczbą: ustawiamy (puste zostawia symbol).
+        if (ShowPartValue(dialog) == DialogResult.OK && dialog.Value is { } value)
+        {
+            // Wartość elementu.
+            _ = Apply(PartValueKind.Value, e.Element, value, null);
         }
     }
 

@@ -45,6 +45,30 @@ public class CircuitValuesTests
     }
 
     [Fact]
+    public void EveryRow_HasAUnitList_AndABareNumberTakesTheChosenUnit()
+    {
+        using ElectricalForm form = new(Theme.Light);
+        form.ScriptText = Circuit;
+        string[]? units = null;
+        form.ShowValues = dialog =>
+        {
+            units = [.. dialog.UnitList("C").Items.Cast<string>()];
+            dialog.Field("R").Text = "1";
+            dialog.UnitList("R").SelectedItem = "kΩ";
+            dialog.Field("C").Text = "1";
+            dialog.UnitList("C").SelectedItem = "mF";
+            return dialog.TryRead() ? DialogResult.OK : DialogResult.Cancel;
+        };
+
+        Assert.True(form.AskValuesAndSolve());
+
+        Assert.Equal(["F", "mF", "µF", "nF", "pF"], units!);
+        Assert.Contains("R = 1000", form.ScriptText, StringComparison.Ordinal);
+        Assert.Contains("C = 1/1000", form.ScriptText, StringComparison.Ordinal);
+        Assert.Contains(form.StepTexts, text => text.Contains("G(s) = 1/(s + 1)", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Cancel_SolvesNothing()
     {
         using ElectricalForm form = new(Theme.Light);

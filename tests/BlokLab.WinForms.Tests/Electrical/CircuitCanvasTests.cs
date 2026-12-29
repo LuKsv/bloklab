@@ -61,6 +61,29 @@ public class CircuitCanvasTests
         }
     }
 
+    [Theory]
+    [InlineData("e 1 0\nR 1 2\nC 2 0\nwyjście: uC", "e", true)]
+    [InlineData("j 1 0\nR1 1 0\nL1 1 2\nC1 2 0\nwyjście: i(C1)", "j", false)]
+    public void AVoltageSource_HasAnArrowInsideTheCircle_ACurrentSource_ALineAcross(string script, string source, bool arrowInside)
+    {
+        using CircuitCanvas canvas = new();
+        canvas.ApplyTheme(Theme.Light);
+        canvas.Circuit = Parse(script);
+        using Bitmap picture = canvas.Render();
+        BlokLab.Editing.Circuits.PlacedPart part = canvas.Drawing!.Parts.Single(item => item.Part.Name == source);
+        bool horizontal = part.Orientation == BlokLab.Editing.Circuits.PartOrientation.Horizontal;
+
+        bool Inked(int along, int across)
+        {
+            Color pixel = picture.GetPixel(part.Center.X + (horizontal ? along : across), part.Center.Y + (horizontal ? across : along));
+            Color back = Theme.Light.Surface;
+            return Math.Abs(pixel.R - back.R) + Math.Abs(pixel.G - back.G) + Math.Abs(pixel.B - back.B) > 60;
+        }
+
+        Assert.Equal(arrowInside, Inked(5, 0) && Inked(-5, 0));
+        Assert.Equal(!arrowInside, Inked(0, 7) && Inked(0, -7));
+    }
+
     [Fact]
     public void AnEmptyCanvas_ShowsTheHint()
     {

@@ -14,6 +14,8 @@ namespace BlokLab.WinForms.Electrical
             promptLabel = new System.Windows.Forms.Label();
             // Pole wartości.
             valueTextBox = new System.Windows.Forms.TextBox();
+            // Lista jednostek (ELE-021).
+            unitComboBox = new System.Windows.Forms.ComboBox();
             // Podgląd wzoru.
             previewView = new BlokLab.WinForms.Formulas.MathView();
             // Opis błędu.
@@ -51,6 +53,22 @@ namespace BlokLab.WinForms.Electrical
             // Zmiana tekstu odświeża podgląd.
             valueTextBox.TextChanged += valueTextBox_TextChanged;
             //
+            // unitComboBox: jednostka liczby (Ω, kΩ, MΩ; H, mH, µH; F, µF, nF, pF)
+            //
+            unitComboBox.Dock = System.Windows.Forms.DockStyle.Top;
+            // Tylko wybór z listy.
+            unitComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            // Nazwa dla czytnika ekranu.
+            unitComboBox.AccessibleName = Ui.ElectricalValueUnit;
+            // Nazwa.
+            unitComboBox.Name = "unitComboBox";
+            // Rozmiar.
+            unitComboBox.Size = new System.Drawing.Size(396, 23);
+            // Kolejność.
+            unitComboBox.TabIndex = 2;
+            // Zmiana jednostki odświeża podgląd.
+            unitComboBox.SelectedIndexChanged += valueTextBox_TextChanged;
+            //
             // previewView: podgląd wzoru
             //
             previewView.Dock = System.Windows.Forms.DockStyle.Top;
@@ -59,7 +77,7 @@ namespace BlokLab.WinForms.Electrical
             // Rozmiar.
             previewView.Size = new System.Drawing.Size(396, 48);
             // Kolejność.
-            previewView.TabIndex = 2;
+            previewView.TabIndex = 3;
             //
             // errorLabel: opis błędu
             //
@@ -69,7 +87,7 @@ namespace BlokLab.WinForms.Electrical
             // Rozmiar.
             errorLabel.Size = new System.Drawing.Size(396, 40);
             // Kolejność.
-            errorLabel.TabIndex = 3;
+            errorLabel.TabIndex = 4;
             //
             // buttonsPanel: przyciski od prawej
             //
@@ -85,7 +103,7 @@ namespace BlokLab.WinForms.Electrical
             // Rozmiar.
             buttonsPanel.Size = new System.Drawing.Size(396, 36);
             // Kolejność.
-            buttonsPanel.TabIndex = 4;
+            buttonsPanel.TabIndex = 5;
             //
             // cancelButton: „Anuluj”
             //
@@ -117,11 +135,13 @@ namespace BlokLab.WinForms.Electrical
             // Esc zamyka.
             CancelButton = cancelButton;
             // Rozmiar wnętrza.
-            ClientSize = new System.Drawing.Size(420, 220);
+            ClientSize = new System.Drawing.Size(420, 252);
             // Kontrolki w kolejności dokowania.
             Controls.Add(errorLabel);
             // Podgląd.
             Controls.Add(previewView);
+            // Jednostka.
+            Controls.Add(unitComboBox);
             // Pole.
             Controls.Add(valueTextBox);
             // Pytanie.
@@ -158,6 +178,8 @@ namespace BlokLab.WinForms.Electrical
         private System.Windows.Forms.Label promptLabel;
         // Pole wartości.
         private System.Windows.Forms.TextBox valueTextBox;
+        // Lista jednostek.
+        private System.Windows.Forms.ComboBox unitComboBox;
         // Podgląd wzoru.
         private BlokLab.WinForms.Formulas.MathView previewView;
         // Opis błędu.

@@ -34,6 +34,10 @@ public sealed partial class CircuitCanvas
     // Zdarzenie menu elementu.
     public event EventHandler<PartMenuEventArgs>? PartMenuRequested;
 
+    /// <summary>Raised after an element was placed with a tool (the window opens the value window).</summary>
+    // Zdarzenie wstawienia elementu.
+    public event EventHandler<PartPlacedEventArgs>? PartPlaced;
+
     /// <summary>The equation of the element under the mouse (shown in a tip), or empty.</summary>
     // Równanie elementu pod myszą.
     [Browsable(false)]
@@ -125,7 +129,9 @@ public sealed partial class CircuitCanvas
         if (CircuitTools.PartOf(Tool) is { } kind)
         {
             // Wstawienie.
-            editor.Place(kind, at);
+            string placed = editor.Place(kind, at);
+            // Powiadomienie okna (okno wartości).
+            PartPlaced?.Invoke(this, new PartPlacedEventArgs(placed));
             // Koniec.
             return;
         }
