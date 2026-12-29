@@ -88,6 +88,15 @@ namespace BlokLab.WinForms.Laplace
             theoryExplainedMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             theoryDerivationsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             theoryFullMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Przykłady z plików wzorcowych (LDZ-016).
+            exampleSetMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleSetSeparator = new System.Windows.Forms.ToolStripSeparator();
+            exampleOriginalsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleFirstOrderMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleSecondOrderMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleSystemsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleDelaysMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exampleGroupsSeparator = new System.Windows.Forms.ToolStripSeparator();
             example3MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             example4MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Dalsze kontrolki okna.
@@ -168,6 +177,8 @@ namespace BlokLab.WinForms.Laplace
             solutionLabel = new System.Windows.Forms.Label();
             resultsPanel = new System.Windows.Forms.Panel();
             solutionEmptyLabel = new System.Windows.Forms.Label();
+            // Odnośnik do przykładu w pustym oknie (LDZ-016).
+            solutionExampleLink = new System.Windows.Forms.LinkLabel();
             // Wstrzymujemy układ kontrolek na czas ustawiania (szybciej i bez migotania).
             menuStrip.SuspendLayout();
             toolStrip.SuspendLayout();
@@ -450,9 +461,48 @@ namespace BlokLab.WinForms.Laplace
             //
             // examplesMenu: pozycja menu „Przykłady”
             //
-            examplesMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { example3MenuItem, example4MenuItem, example5MenuItem, example6MenuItem, exampleForcedMenuItem, exampleThirdMenuItem, examplesSeparator, exampleRlMenuItem, exampleOscillatorMenuItem, exampleInertiaMenuItem });
+            examplesMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { exampleSetMenuItem, exampleSetSeparator, exampleOriginalsMenuItem, exampleFirstOrderMenuItem, exampleSecondOrderMenuItem, exampleSystemsMenuItem, exampleDelaysMenuItem, exampleGroupsSeparator, example3MenuItem, example4MenuItem, example5MenuItem, example6MenuItem, exampleForcedMenuItem, exampleThirdMenuItem, examplesSeparator, exampleRlMenuItem, exampleOscillatorMenuItem, exampleInertiaMenuItem });
             examplesMenu.Name = "examplesMenu";
             examplesMenu.Text = Ui.LaplaceMenuExamples;
+            //
+            // exampleSetMenuItem: pozycja menu „Zestaw 1 (z zajęć)”
+            //
+            exampleSetMenuItem.Name = "exampleSetMenuItem";
+            exampleSetMenuItem.Text = Ui.LaplaceExampleSet;
+            exampleSetMenuItem.Click += exampleSetMenuItem_Click;
+            //
+            // exampleSetSeparator: kreska oddzielająca
+            //
+            exampleSetSeparator.Name = "exampleSetSeparator";
+            //
+            // exampleOriginalsMenuItem: podmenu „Oryginały F(s) → f(t)” (zadania z plików wzorcowych)
+            //
+            exampleOriginalsMenuItem.Name = "exampleOriginalsMenuItem";
+            exampleOriginalsMenuItem.Text = Ui.LaplaceExampleOriginals;
+            //
+            // exampleFirstOrderMenuItem: podmenu „Równania 1. rzędu”
+            //
+            exampleFirstOrderMenuItem.Name = "exampleFirstOrderMenuItem";
+            exampleFirstOrderMenuItem.Text = Ui.LaplaceExampleFirstOrder;
+            //
+            // exampleSecondOrderMenuItem: podmenu „Równania 2. rzędu i wyższych”
+            //
+            exampleSecondOrderMenuItem.Name = "exampleSecondOrderMenuItem";
+            exampleSecondOrderMenuItem.Text = Ui.LaplaceExampleSecondOrder;
+            //
+            // exampleSystemsMenuItem: podmenu „Układy równań”
+            //
+            exampleSystemsMenuItem.Name = "exampleSystemsMenuItem";
+            exampleSystemsMenuItem.Text = Ui.LaplaceExampleSystems;
+            //
+            // exampleDelaysMenuItem: podmenu „Opóźnienia”
+            //
+            exampleDelaysMenuItem.Name = "exampleDelaysMenuItem";
+            exampleDelaysMenuItem.Text = Ui.LaplaceExampleDelays;
+            //
+            // exampleGroupsSeparator: kreska oddzielająca
+            //
+            exampleGroupsSeparator.Name = "exampleGroupsSeparator";
             //
             // example3MenuItem: pozycja menu „Zad. 3:  ½(z′ + z) = e^(−t)”
             //
@@ -1387,6 +1437,7 @@ namespace BlokLab.WinForms.Laplace
             resultsPanel.AutoScroll = true;
             // Kontrolki umieszczone w resultsPanel.
             resultsPanel.Controls.Add(solutionEmptyLabel);
+            resultsPanel.Controls.Add(solutionExampleLink);
             // Dalsze ustawienia resultsPanel: położenie, rozmiar, napisy.
             resultsPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             resultsPanel.Name = "resultsPanel";
@@ -1402,6 +1453,18 @@ namespace BlokLab.WinForms.Laplace
             solutionEmptyLabel.TabIndex = 0;
             solutionEmptyLabel.Tag = "muted";
             solutionEmptyLabel.Text = Ui.LaplaceSolutionEmpty;
+            //
+            // solutionExampleLink: odnośnik „Wczytaj przykład: Zestaw 1 (z zajęć)” nad podpowiedzią
+            //
+            solutionExampleLink.AccessibleName = Ui.LaplaceExampleSetLink;
+            solutionExampleLink.AutoSize = true;
+            solutionExampleLink.Dock = System.Windows.Forms.DockStyle.Top;
+            solutionExampleLink.Name = "solutionExampleLink";
+            solutionExampleLink.Padding = new System.Windows.Forms.Padding(12, 12, 12, 0);
+            solutionExampleLink.TabIndex = 1;
+            solutionExampleLink.TabStop = true;
+            solutionExampleLink.Text = Ui.LaplaceExampleSetLink;
+            solutionExampleLink.LinkClicked += solutionExampleLink_LinkClicked;
             //
             // LaplaceForm: całe okno, tytuł „Transformata Laplace’a · BlokLab”
             //
@@ -1593,5 +1656,14 @@ namespace BlokLab.WinForms.Laplace
         private System.Windows.Forms.Label solutionLabel;
         private System.Windows.Forms.Panel resultsPanel;
         private System.Windows.Forms.Label solutionEmptyLabel;
+        private System.Windows.Forms.LinkLabel solutionExampleLink;
+        private System.Windows.Forms.ToolStripMenuItem exampleSetMenuItem;
+        private System.Windows.Forms.ToolStripSeparator exampleSetSeparator;
+        private System.Windows.Forms.ToolStripMenuItem exampleOriginalsMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exampleFirstOrderMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exampleSecondOrderMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exampleSystemsMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exampleDelaysMenuItem;
+        private System.Windows.Forms.ToolStripSeparator exampleGroupsSeparator;
     }
 }

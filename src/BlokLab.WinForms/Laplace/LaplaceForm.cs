@@ -102,6 +102,8 @@ public partial class LaplaceForm : SectionShell, Settings.ISettingsHost
         resultView.AccessibleName = Ui.LaplaceResultBar;
         // Menu liter greckich.
         GreekMenu = BuildGreekMenu();
+        // Grupy przykładów z plików wzorcowych (LDZ-016).
+        FillExampleGroups();
         // Motyw.
         ApplyTheme();
         // Fokus w edytorze.

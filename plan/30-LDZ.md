@@ -64,7 +64,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: wklejenie całego zestawu („1. F(s) = … 2. Y(s) = … Rozwiązać równania: 3. …”) rozpoznaje zadania i ich rodzaje; lista zadań po lewej (numer, rodzaj, stan: rozwiązane / błąd zapisu); „Rozwiąż wszystkie”; przechodzenie między zadaniami strzałkami.
   Gotowe, gdy: test (tekst zestawu z PDF użytkownika daje 6 zadań: 2 oryginały i 4 równania, wszystkie rozwiązane).
 
-- [ ] **LDZ-016** Przykłady w menu — M14 — po: LDZ-015, LWZ-002
+- [x] **LDZ-016** Przykłady w menu — M14 — po: LDZ-015, LWZ-002
   Zrób: Plik → Przykłady: „Zestaw 1 (z zajęć)” oraz grupy z LWZ (oryginały, równania 1. i 2. rzędu, układy, opóźnienia); wybór wczytuje zadanie do pola; pusty stan okna proponuje przykład (jak `EmptyStatePanel`).
   Gotowe, gdy: testy (każdy przykład wczytuje się i rozwiązuje bez błędu).
 
