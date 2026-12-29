@@ -89,4 +89,16 @@ public sealed class CircuitSolutionBuilderTests
         Assert.Contains(result.Errors, error => error.StartsWith("Linia 2:", StringComparison.Ordinal));
         Assert.False(Type.Solve("   ").Succeeded);
     }
+
+    [Fact]
+    public void TheData_HaveNoTextOfTheCircuit_OnlyTheInputTheOutputAndTheQuestions()
+    {
+        Solution solution = Solve("e 1 0\nR 1 2\nC 2 0\nwyjście: uC");
+        string data = solution.Steps[1].Body.ToPlainText();
+
+        Assert.DoesNotContain("Obwód:", data, StringComparison.Ordinal);
+        Assert.DoesNotContain("węzły", data, StringComparison.Ordinal);
+        Assert.Contains("Wejście: e(t)", data, StringComparison.Ordinal);
+        Assert.Contains("Szukamy:", data, StringComparison.Ordinal);
+    }
 }

@@ -63,17 +63,17 @@ public static class CircuitToolIcons
                 graphics.DrawLine(pen, 12, 3, 12, Size - 3);
                 // Koniec.
                 break;
-            // Źródła: koło z kreską albo strzałką.
+            // Źródła: koło ze strzałką albo z kreską.
             case CircuitTool.VoltageSource or CircuitTool.CurrentSource:
                 // Koło.
                 graphics.DrawEllipse(pen, 3, 3, 14, 14);
-                // Napięcie: kreska; prąd: strzałka w górę.
-                if (tool == CircuitTool.VoltageSource)
+                // Napięcie: strzałka w górę (jak na zajęciach); prąd: kreska w poprzek.
+                if (tool == CircuitTool.CurrentSource)
                 {
                     // Kreska.
-                    graphics.DrawLine(pen, Middle, 3, Middle, 17);
+                    graphics.DrawLine(pen, 3, Middle, 17, Middle);
                 }
-                // Źródło prądu.
+                // Źródło napięcia.
                 else
                 {
                     // Strzałka.

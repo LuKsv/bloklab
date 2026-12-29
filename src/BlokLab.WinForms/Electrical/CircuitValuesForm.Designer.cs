@@ -45,11 +45,13 @@ namespace BlokLab.WinForms.Electrical
             // Przewijanie przy wielu elementach.
             valuesTable.AutoScroll = true;
             // Dwie kolumny.
-            valuesTable.ColumnCount = 2;
+            valuesTable.ColumnCount = 3;
             // Kolumna nazw do treści.
             valuesTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
             // Kolumna pól na resztę.
             valuesTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            // Trzecia kolumna: jednostka.
+            valuesTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
             // Wypełnia środek.
             valuesTable.Dock = System.Windows.Forms.DockStyle.Fill;
             // Nazwa.

@@ -32,6 +32,10 @@ namespace BlokLab.WinForms.Electrical
             deleteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Menu „Przykłady”.
             examplesMenu = new System.Windows.Forms.ToolStripMenuItem();
+            // Menu „Widok”.
+            viewMenu = new System.Windows.Forms.ToolStripMenuItem();
+            // Pozycja „Zapis tekstowy”.
+            scriptViewMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Zadanie 2.
             example2MenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Zadanie 3.
@@ -135,7 +139,7 @@ namespace BlokLab.WinForms.Electrical
             //
             // menuStrip: menu okna
             //
-            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, examplesMenu });
+            menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileMenu, editMenu, viewMenu, examplesMenu });
             //
             // fileMenu: menu „Plik”
             //
@@ -227,6 +231,24 @@ namespace BlokLab.WinForms.Electrical
             photoMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.O;
             photoMenuItem.Text = Ui.ElectricalPhotoMenu;
             photoMenuItem.Click += photoMenuItem_Click;
+            //
+            // viewMenu: menu „Widok”
+            //
+            viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { scriptViewMenuItem });
+            // Nazwa.
+            viewMenu.Name = "viewMenu";
+            // Napis.
+            viewMenu.Text = Ui.MenuView;
+            //
+            // scriptViewMenuItem: pokazuje albo ukrywa zapis tekstowy
+            //
+            scriptViewMenuItem.CheckOnClick = true;
+            // Nazwa.
+            scriptViewMenuItem.Name = "scriptViewMenuItem";
+            // Napis.
+            scriptViewMenuItem.Text = Ui.ElectricalScriptView;
+            // Zdarzenie.
+            scriptViewMenuItem.CheckedChanged += scriptViewMenuItem_CheckedChanged;
             //
             // examplesMenu: menu „Przykłady”
             //
@@ -358,15 +380,15 @@ namespace BlokLab.WinForms.Electrical
             //
             // canvasArea: pole zapisu i wybór
             //
+            canvasArea.Controls.Add(circuitCanvas);
+            // Ukryte pole zapisu (ELE-021: zapis tekstowy niewidoczny).
             canvasArea.Controls.Add(scriptTextBox);
             // Pasek wyboru.
             canvasArea.Controls.Add(questionsPanel);
-            // Podpowiedź.
+            // Ukryta podpowiedź zapisu.
             canvasArea.Controls.Add(hintLabel);
-            // Etykieta.
+            // Ukryta etykieta zapisu.
             canvasArea.Controls.Add(scriptLabel);
-            // Płótno pod paskiem elementów.
-            canvasArea.Controls.Add(circuitCanvas);
             // Pasek elementów na samej górze.
             canvasArea.Controls.Add(toolsStrip);
             // Margines.
@@ -545,8 +567,8 @@ namespace BlokLab.WinForms.Electrical
             // circuitCanvas: rysunek obwodu
             //
             circuitCanvas.AccessibleName = Ui.ElectricalCanvas;
-            // Na górze.
-            circuitCanvas.Dock = System.Windows.Forms.DockStyle.Top;
+            // Wypełnia miejsce nad paskiem wyboru.
+            circuitCanvas.Dock = System.Windows.Forms.DockStyle.Fill;
             // Nazwa.
             circuitCanvas.Name = "circuitCanvas";
             // Rozmiar.
@@ -565,6 +587,8 @@ namespace BlokLab.WinForms.Electrical
             scriptLabel.Size = new System.Drawing.Size(416, 24);
             // Napis.
             scriptLabel.Text = Ui.ElectricalScriptLabel;
+            // Niewidoczna (zapis tekstowy ukryty).
+            scriptLabel.Visible = false;
             //
             // hintLabel: podpowiedź zapisu
             //
@@ -579,6 +603,8 @@ namespace BlokLab.WinForms.Electrical
             hintLabel.Tag = "muted";
             // Napis.
             hintLabel.Text = Ui.ElectricalHint;
+            // Niewidoczna (zapis tekstowy ukryty).
+            hintLabel.Visible = false;
             //
             // scriptTextBox: zapis obwodu
             //
@@ -597,6 +623,8 @@ namespace BlokLab.WinForms.Electrical
             scriptTextBox.TabIndex = 0;
             // Bez zawijania.
             scriptTextBox.WordWrap = false;
+            // Niewidoczne: obwód tylko na rysunku.
+            scriptTextBox.Visible = false;
             //
             // questionsPanel: pasek z przyciskiem „Rozwiąż”
             //
@@ -735,6 +763,10 @@ namespace BlokLab.WinForms.Electrical
         private System.Windows.Forms.ToolStripMenuItem deleteMenuItem;
         // Menu „Przykłady”.
         private System.Windows.Forms.ToolStripMenuItem examplesMenu;
+        // Menu „Widok”.
+        private System.Windows.Forms.ToolStripMenuItem viewMenu;
+        // „Zapis tekstowy”.
+        private System.Windows.Forms.ToolStripMenuItem scriptViewMenuItem;
         // Zadanie 2.
         private System.Windows.Forms.ToolStripMenuItem example2MenuItem;
         // Zadanie 3.

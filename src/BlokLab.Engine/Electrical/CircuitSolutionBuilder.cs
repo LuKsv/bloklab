@@ -172,8 +172,6 @@ public static class CircuitSolutionBuilder
     {
         // Obwód.
         Circuit circuit = task.Circuit;
-        // Opis elementów.
-        string parts = string.Join(", ", circuit.Parts.Select(part => string.Create(CultureInfo.InvariantCulture, $"{part.Name} ({part.KindName}, węzły {part.Plus}–{part.Minus})")));
         // Pytania.
         string asked = string.Join(", ", new[]
         {
@@ -210,7 +208,8 @@ public static class CircuitSolutionBuilder
         }
 
         // Krok danych.
-        return SolutionBlocks.Data(number, $"Obwód: {parts}. Wyjście: {circuit.Output!.Label}. Szukamy: {asked}.", [.. given]);
+        // Bez zapisu tekstowego obwodu (ELE-021): wejście, wyjście i pytania.
+        return SolutionBlocks.Data(number, $"Wejście: {circuit.InputSource!.Name}(t). Wyjście: {circuit.Output!.Label}. Szukamy: {asked}.", [.. given]);
     }
 
     // Symbol nazwy elementu (gdy nazwa jest poprawnym symbolem).

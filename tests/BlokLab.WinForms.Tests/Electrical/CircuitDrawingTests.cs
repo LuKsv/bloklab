@@ -61,6 +61,46 @@ public class CircuitDrawingTests
     }
 
     [Fact]
+    public void ThePlacedElement_OpensTheValueWindow_WithUnits_AndTheValueGoesIn()
+    {
+        using ElectricalForm form = new(Theme.Light);
+        string[]? units = null;
+        form.ShowPartValue = dialog =>
+        {
+            units = [.. dialog.Units];
+            dialog.InputText = "4,7";
+            dialog.Unit = "kΩ";
+            return dialog.TryRead() ? DialogResult.OK : DialogResult.Cancel;
+        };
+
+        form.Canvas.PressKey(Keys.R);
+        Click(form.Canvas, new(200, 120));
+
+        Assert.Equal(["Ω", "kΩ", "MΩ"], units!);
+        Assert.Contains("R1 = 4700", form.ScriptText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnEmptyValueWindow_KeepsTheSymbol_AndASourceAsksNothing()
+    {
+        using ElectricalForm form = new(Theme.Light);
+        int asked = 0;
+        form.ShowPartValue = dialog =>
+        {
+            asked++;
+            return dialog.TryRead() ? DialogResult.OK : DialogResult.Cancel;
+        };
+
+        form.Canvas.PressKey(Keys.E);
+        Click(form.Canvas, new(100, 200));
+        form.Canvas.PressKey(Keys.C);
+        Click(form.Canvas, new(300, 200));
+
+        Assert.Equal(1, asked);
+        Assert.DoesNotContain("C1 =", form.ScriptText, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheLetters_ChooseTheTool_AndTheBarFollows()
     {
         using ElectricalForm form = new(Theme.Light);

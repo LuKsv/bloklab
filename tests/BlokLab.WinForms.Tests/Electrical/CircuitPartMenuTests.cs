@@ -103,7 +103,9 @@ public class CircuitPartMenuTests
     public void TheValueWindow_ShowsAPreview_AndAMessage()
     {
         using PartValueForm dialog = new(PartValueKind.Value, new InductorPart("L", 1, 2), string.Empty, Theme.Dark);
-        Assert.False(dialog.TryRead());
+        Assert.True(dialog.TryRead());
+        Assert.Null(dialog.Value);
+        Assert.Contains("symbol L", dialog.Error, StringComparison.Ordinal);
 
         dialog.InputText = "10 mH";
         Assert.True(dialog.TryRead());
@@ -113,6 +115,22 @@ public class CircuitPartMenuTests
         dialog.InputText = "10 F";
         Assert.False(dialog.TryRead());
         Assert.Contains("H", dialog.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheValueWindow_OffersUnits_AndAppendsTheChosenOne_ToABareNumber()
+    {
+        using PartValueForm dialog = new(PartValueKind.Value, new ResistorPart("R", 1, 2), string.Empty, Theme.Light);
+        Assert.Equal(["Ω", "kΩ", "MΩ"], dialog.Units);
+
+        dialog.InputText = "4,7";
+        dialog.Unit = "kΩ";
+        Assert.True(dialog.TryRead());
+        Assert.Equal("4700", TextFormatter.Format(dialog.Preview!));
+
+        using PartValueForm capacitor = new(PartValueKind.Value, new CapacitorPart("C", 1, 2), "100", Theme.Light) { Unit = "µF" };
+        Assert.True(capacitor.TryRead());
+        Assert.Equal("1/10000", TextFormatter.Format(capacitor.Preview!));
     }
 
     [Fact]

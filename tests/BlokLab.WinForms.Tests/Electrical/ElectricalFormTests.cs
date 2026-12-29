@@ -36,13 +36,34 @@ public class ElectricalFormTests
     }
 
     [Fact]
+    public void TheTextOfTheCircuit_IsHidden_AndTheViewMenuShowsIt()
+    {
+        using ElectricalForm form = new(Theme.Light);
+        form.Show();
+        Assert.False(form.ScriptVisible);
+        Assert.False(form.ScriptBox.Visible);
+
+        form.ScriptVisible = true;
+        Assert.True(form.ScriptBox.Visible);
+        Assert.Equal(DockStyle.Top, form.Canvas.Dock);
+        Assert.True(form.Canvas.Height > 0);
+
+        form.ScriptVisible = false;
+        Assert.False(form.ScriptBox.Visible);
+        Assert.Equal(DockStyle.Fill, form.Canvas.Dock);
+        form.Close();
+    }
+
+    [Fact]
     public void TheWindow_IsTheCommonFrame()
     {
         using ElectricalForm form = new(Theme.Light);
 
         Assert.IsAssignableFrom<SectionShell>(form);
-        Assert.Equal([Ui.MenuFile, Ui.MenuEdit, Ui.MenuExamples], form.MenuBar.Items.Cast<ToolStripItem>().Select(item => item.Text));
+        Assert.Equal([Ui.MenuFile, Ui.MenuEdit, Ui.MenuView, Ui.MenuExamples], form.MenuBar.Items.Cast<ToolStripItem>().Select(item => item.Text));
         Assert.Same(form.ScriptBox.Parent, form.ContentArea);
+        Assert.False(form.ScriptBox.Visible);
+        Assert.Equal(DockStyle.Fill, form.Canvas.Dock);
         Assert.True(form.ToolSplit.Panel1Collapsed);
         Assert.Contains(Descendants(form.SidePanelHost), control => control.Text == Ui.ElectricalEmpty);
         Assert.DoesNotContain(Descendants(form), control => control is CheckBox);

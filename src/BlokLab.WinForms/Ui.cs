@@ -1360,6 +1360,8 @@ public static class Ui
     public const string ElectricalTitle = "BlokLab · Układy elektryczne";
     // Etykieta pola zapisu.
     public const string ElectricalScriptLabel = "Obwód (zapis tekstowy)";
+    // Menu Widok: pokazanie ukrytego zapisu tekstowego.
+    public const string ElectricalScriptView = "&Zapis tekstowy";
     // Podpowiedź pod polem.
     public const string ElectricalHint = "Element: nazwa i dwa węzły (0 to masa), np. „e 1 0”, „R 1 2”, „C 2 0”. Dalej: „e(t) = …”, „wyjście: uC”, „uC(0) = 0”.";
     // Przycisk.
@@ -1543,13 +1545,17 @@ public static class Ui
     // Okno warunku początkowego: tytuł.
     public const string ElectricalInitialTitle = "Warunek początkowy";
     // Okno wartości: pytanie (nazwa, jednostka).
-    public const string ElectricalValuePromptFormat = "Wartość elementu {0}: liczba z jednostką {1} (np. 10, 4,7 k, 100 µ) albo symbol (np. {0}, 2*{0}).";
+    public const string ElectricalValuePromptFormat = "Wartość elementu {0} (nieobowiązkowa): liczba i jednostka z listy ({1}, np. 10 albo 4,7) albo symbol (np. {0}, 2*{0}); puste pole zostawia symbol {0}.";
     // Okno wymuszenia: pytanie (nazwa).
     public const string ElectricalForcingPromptFormat = "Wymuszenie {0}(t): wzór funkcji czasu, np. 5, u0*e^(-t/(R*C)), sin(2*t). Puste pole usuwa wymuszenie.";
     // Okno warunku: pytanie (wielkość).
     public const string ElectricalInitialPromptFormat = "Warunek początkowy {0}(0): liczba albo symbol. Puste pole oznacza zero.";
     // Okno wartości: podgląd pustego pola.
     public const string ElectricalValueEmpty = "Pole jest puste.";
+    // Jednostka w oknie wartości (ELE-021).
+    public const string ElectricalValueUnit = "Jednostka";
+    // Pusta wartość: zostaje symbol.
+    public const string ElectricalValueSymbolFormat = "Bez liczby: w rozwiązaniu zostaje symbol {0}.";
     // Przycisk „Ustaw”.
     public const string ElectricalValueOk = "Ustaw";
     // Przycisk „Anuluj”.
@@ -1557,9 +1563,7 @@ public static class Ui
     // Okno wartości wszystkich elementów przed „Rozwiąż”: tytuł.
     public const string ElectricalValuesTitle = "Wartości elementów";
     // Okno wartości: objaśnienie nad tabelą.
-    public const string ElectricalValuesHint = "Podaj wartości elementów: liczba z jednostką (np. 10, 4,7 k, 100 µ, 1/2) albo symbol. Puste pole albo sama nazwa (np. C1) to rachunek na symbolu.";
-    // Okno wartości: podpis wiersza (nazwa, jednostka).
-    public const string ElectricalValuesRowFormat = "{0} [{1}]";
+    public const string ElectricalValuesHint = "Wartości są nieobowiązkowe: wpisz liczbę i wybierz jednostkę (np. 4,7 i kΩ). Puste pole zostawia w rozwiązaniu symbol elementu (np. C1).";
     // Okno wartości: zły tekst w wierszu (nazwa, opis).
     public const string ElectricalValuesErrorFormat = "{0}: {1}";
     // Okno wartości: przycisk „Rozwiąż”.

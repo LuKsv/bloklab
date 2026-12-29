@@ -55,6 +55,17 @@ public partial class PartValueForm : Form
             // Warunek początkowy.
             _ => (Ui.ElectricalInitialTitle, string.Format(CultureInfo.CurrentCulture, Ui.ElectricalInitialPromptFormat, InitialName(part))),
         };
+        // Jednostki elementu (tylko przy wartości).
+        unitComboBox.Items.AddRange([.. (kind == PartValueKind.Value ? PartValueText.UnitsOf(part) : []).Cast<object>()]);
+        // Lista widoczna, gdy są jednostki.
+        unitComboBox.Visible = unitComboBox.Items.Count > 0;
+        // Podstawowa jednostka.
+        if (unitComboBox.Items.Count > 0)
+        {
+            // Pierwsza.
+            unitComboBox.SelectedIndex = 0;
+        }
+
         // Kolory.
         Theme.Apply(this, palette);
         // Błędy w kolorze ostrzeżenia.
@@ -126,6 +137,13 @@ public partial class PartValueForm : Form
         {
             // Wartość elementu.
             case PartValueKind.Value:
+                // Puste: zostaje symbol (wartość nieobowiązkowa).
+                if (trimmed.Length == 0)
+                {
+                    // Bez wartości.
+                    return true;
+                }
+
                 // Wartość z jednostką.
                 return PartValueText.TryParse(trimmed, part, out value, out error);
             // Wymuszenie.
@@ -182,16 +200,33 @@ public partial class PartValueForm : Form
     // Tekst pola dla bieżącej wartości.
     public static string TextOf(RationalFunction? value) => value is null ? string.Empty : TextFormatter.Format(CircuitTransfer.Display(value));
 
+    /// <summary>The unit chosen in the list (empty when the element has none).</summary>
+    // Atrybuty: projektant nie pokazuje i nie zapisuje (jednostka).
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string Unit
+    {
+        // Odczyt.
+        get => unitComboBox.SelectedItem as string ?? string.Empty;
+        // Zapis: pozycja z listy.
+        set => unitComboBox.SelectedItem = value;
+    }
+
+    /// <summary>The units of the list.</summary>
+    // Atrybut: projektant tego nie pokazuje (jednostki).
+    [Browsable(false)]
+    public IEnumerable<string> Units => unitComboBox.Items.Cast<string>();
+
     /// <summary>Reads the field: sets <see cref="Value"/> or <see cref="Forcing"/>, the preview and the message; true when right.</summary>
     // Odczytuje pole i odświeża podgląd.
     public bool TryRead()
     {
         // Odczyt.
-        bool right = TryRead(Kind, Part, InputText, out RationalFunction? value, out TimeExpr? forcing, out string? error);
+        bool right = TryRead(Kind, Part, Kind == PartValueKind.Value ? PartValueText.WithUnit(InputText, Unit) : InputText, out RationalFunction? value, out TimeExpr? forcing, out string? error);
         // Wyniki.
         (Value, Forcing) = (value, forcing);
-        // Komunikat.
-        errorLabel.Text = error ?? (InputText.Trim().Length == 0 ? Ui.ElectricalValueEmpty : string.Empty);
+        // Komunikat: przy pustej wartości zostaje symbol.
+        errorLabel.Text = error ?? (InputText.Trim().Length == 0 ? (Kind == PartValueKind.Value ? string.Format(CultureInfo.CurrentCulture, Ui.ElectricalValueSymbolFormat, Part.Name) : Ui.ElectricalValueEmpty) : string.Empty);
         // Podgląd: wymuszenie, wartość albo nic.
         previewView.Node = forcing?.ToMathNode() ?? (value is null ? null : CircuitTransfer.Display(value));
         // Wynik.
