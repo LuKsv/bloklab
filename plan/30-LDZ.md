@@ -96,7 +96,7 @@ Dokumenty: docs/MATH.md §12 (powstaje w LTR-001), docs/UX.md §9–§11, docs/D
   Zrób: użytkownik wpisuje wynik pośredni (X(s) po transformacie obu stron, współczynniki rozkładu A, B, C, postać po dopełnieniu do kwadratu); program porównuje z krokiem z rozwiązania i odpowiada „dobrze” albo wskazuje różnicę; nie zdradza następnego kroku.
   Gotowe, gdy: testy dla trzech rodzajów kroków (dobrze, błąd z diagnozą, zapis niezrozumiały — polski komunikat).
 
-- [ ] **LDZ-024** Podpowiedź — M14 — po: LDZ-023
+- [x] **LDZ-024** Podpowiedź — M14 — po: LDZ-023
   Zrób: przycisk „Podpowiedź” mówi, co zrobić dalej (nazwa reguły i wzór ogólny), bez podstawienia i wyniku; trzy poziomy podpowiedzi przy kolejnych kliknięciach.
   Gotowe, gdy: testy (podpowiedź nie zawiera wyniku kroku).
 

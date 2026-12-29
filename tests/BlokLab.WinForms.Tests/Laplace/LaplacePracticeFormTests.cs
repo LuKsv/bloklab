@@ -150,4 +150,30 @@ public sealed class LaplacePracticeFormTests
 
         Assert.Equal(LaplaceStepKind.Decomposition, practice.StepKind);
     }
+
+    [Fact]
+    public void Hint_GoesThroughThreeLevels_AndStartsAgainWithANewTask()
+    {
+        using var practice = new LaplacePracticeForm(Theme.Light);
+        practice.NewTask();
+        GeneratedLaplaceTask task = Assert.IsType<GeneratedLaplaceTask>(practice.Session.Current);
+
+        var shown = new List<string>();
+        for (int i = 0; i < 4; i++)
+        {
+            practice.ShowHint();
+            shown.Add(practice.Hint);
+        }
+
+        Assert.Equal(string.Format(Ui.LaplacePracticeHintText, 1, 3, LaplaceHints.For(task, 1)), shown[0]);
+        Assert.StartsWith("Podpowiedź 3 z 3", shown[2], StringComparison.Ordinal);
+        Assert.Equal(shown[2], shown[3]);
+        Assert.All(shown, hint => Assert.DoesNotContain(task.Answer.ToString(), hint, StringComparison.Ordinal));
+        Assert.Equal(Ui.LaplacePracticeHint, practice.HintButton.Text);
+
+        practice.NewTask();
+        Assert.Empty(practice.Hint);
+        practice.ShowHint();
+        Assert.StartsWith("Podpowiedź 1 z 3", practice.Hint, StringComparison.Ordinal);
+    }
 }
