@@ -10,8 +10,12 @@ namespace BlokLab.Engine.Tests.Laplace;
 /// </summary>
 public sealed class ZadSetNotationTests
 {
-    private static IReadOnlyList<SetTask> Tasks() =>
-        TaskSetParser.Split(File.ReadAllText(RepositoryFiles.PathOf("examples/laplace/zestaw-1.zad")));
+    // Read as a .zad file, so the lines „oczekiwane” (LWZ-002) are not a part of the tasks.
+    private static IReadOnlyList<SetTask> Tasks()
+    {
+        Assert.True(TaskFileFormat.TryRead(File.ReadAllText(RepositoryFiles.PathOf("examples/laplace/zestaw-1.zad")), out TaskFile? file, out var error), error?.Message);
+        return [.. file.Tasks.Select(task => task.Task)];
+    }
 
     [Fact]
     public void TheFile_HasSixTasksInFourNotations()
