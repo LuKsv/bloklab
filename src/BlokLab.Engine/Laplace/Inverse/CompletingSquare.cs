@@ -85,6 +85,45 @@ public static class CompletingSquare
         return true;
     }
 
+    /// <summary>The original of F(s) by simple fractions and the table, without the steps (e.g. s/(s² + 1)² ↔ (t/2) sin t); false when it cannot be done.</summary>
+    // Sam oryginał przez ułamki proste i tablicę (bez kroków).
+    public static bool TrySolve(RationalFunction function, [NotNullWhen(true)] out TimeExpr? original)
+    {
+        // Funkcja musi być podana.
+        ArgumentNullException.ThrowIfNull(function);
+        // Na start brak oryginału.
+        original = null;
+        // Przygotowanie i rozkład na ułamki…
+        if (!InversePreparation.TryPrepare(function, out PreparedInverse? prepared, out _)
+            || prepared.Numerator.IsZero
+            || !CoefficientComparison.TrySolve(prepared.Numerator, prepared.Denominator, out ImmutableArray<FractionPart>? found))
+        {
+            // …nie wyszło.
+            return false;
+        }
+
+        // Suma oryginałów ułamków.
+        TimeExpr sum = TimeExpr.Zero;
+        // Każdy niezerowy ułamek…
+        foreach (FractionPart part in found.Value.Where(part => !part.Numerator.IsZero))
+        {
+            // …spoza tablicy…
+            if (!TryInvert(part, out TimeExpr? piece))
+            {
+                // …koniec.
+                return false;
+            }
+
+            // …dodany.
+            sum += piece;
+        }
+
+        // Impulsy plus suma razy stała.
+        original = prepared.Impulses + sum.Times(ParamValue.Of(prepared.Constant));
+        // Sukces.
+        return true;
+    }
+
     /// <summary>The solution „Ułamki proste i tablica” of F(s); false with a Polish message when it cannot be done or a check fails.</summary>
     // Tłumaczy odwrotną transformatę krok po kroku przez ułamki proste i tablicę.
     public static bool TryExplain(RationalFunction function, [NotNullWhen(true)] out Solution? solution, [NotNullWhen(false)] out string? message)

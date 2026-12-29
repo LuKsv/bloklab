@@ -19,7 +19,7 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Zrób: rzędy 1–4, warunki zerowe i niezerowe, wymuszenia z LRR-012…014, rezonans, opóźnienia, równania całkowo-różniczkowe, układy 2×2 i 3×3; wyniki sprawdzone metodą klasyczną ręcznie.
   Gotowe, gdy: 46 zadań zielonych.
 
-- [ ] **LWZ-005** 15 zadań transformaty prostej i 8 splotów — M14 — po: LWZ-001
+- [x] **LWZ-005** 15 zadań transformaty prostej i 8 splotów — M14 — po: LWZ-001
   Zrób: funkcje z tablicy, iloczyny wymagające własności, funkcje przedziałami, impulsy, okresowe (jeden okres); sploty obiema drogami.
   Gotowe, gdy: 23 zadania zielone.
 
