@@ -82,3 +82,19 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
 - [x] **ELE-015** Zdjęcie zadania → obwód — M16 — po: ELE-011, FOT-004
   Zrób: rozpoznanie obwodu ze zdjęcia tą samą drogą co schemat blokowy (D18, klucz tylko u użytkownika): model zwraca zapis tekstowy obwodu (ELE-003) i miejsca niepewne; użytkownik poprawia na płótnie przed rozwiązaniem; przykłady promptu z zadań 2–5.
   Gotowe, gdy: testy z udawanym rozpoznawaniem (zapis wczytany na płótno, miejsca niepewne zaznaczone, błąd sieci po polsku).
+
+- [ ] **ELE-021** Rysunek i dane jak na zajęciach — M16 — po: ELE-013
+  Zrób: źródło napięcia e(t) rysowane jak w materiałach z zajęć (koło ze strzałką w środku), źródło prądu innym symbolem (koło z kreską w poprzek i strzałką obok); zapis tekstowy obwodu ukryty przed użytkownikiem (pole tylko w menu Widok → „Zapis tekstowy”); w kroku „Dane” bez opisu „Obwód: R1 (rezystor, węzły…)”, tylko wejście, wyjście, wymuszenie i warunki; po wstawieniu R, L albo C okno wartości: pole nieobowiązkowe (puste = symbol) i lista jednostek (Ω, kΩ, MΩ; H, mH, µH; F, mF, µF, nF, pF).
+  Gotowe, gdy: testy (symbol źródła napięcia ze strzałką, pole zapisu ukryte, „Dane” bez „Obwód:”, okno po wstawieniu: puste daje symbol, 4,7 i kΩ daje 4700).
+
+- [ ] **ELE-022** Równanie i transmitancja tokiem z zajęć — M16 — po: ELE-021
+  Zrób: obwód jednooczkowy ze źródłem napięcia dokładnie jak w PDF użytkownika (zadania 2–5): prawo napięciowe e(t) = U_C + U_R + U_L z „wejście e(t), wyjście U_R(t)”, równania elementów w zapisie z pochodnymi d/dt (i = U_R/R, di/dt = (1/R)·dU_R/dt, U_L = (L/R)·dU_R/dt, dU_C/dt = U_R/(C·R)), pochodna całego równania, gdy jest kondensator, równanie różniczkowe wejścia-wyjścia, transformata przy zerowych warunkach (s·E(s) = …), U(s)(…) = E(s) i transmitancja operatorowa w postaci z PDF (s/((L/R)s² + s + 1/(CR))); sprawdzenie dzielnikiem impedancji zostaje jako krok sprawdzenia.
+  Gotowe, gdy: testy zadań 2–5 (kolejne wzory jak w PDF) i zgodność transmitancji z obu dróg dla 10 obwodów.
+
+- [ ] **ELE-023** Odpowiedź tokiem z zajęć — M16 — po: ELE-022
+  Zrób: jak w PDF: dla e(t) = 5 V: E(s) = 5/s, U(s) = G(s)·E(s), residua z lim (s → sₖ); dla wymuszenia w równaniu z pochodną e: ℒ{de/dt} = sE(s) − e(0) i ℒ{dU/dt} = sU(s) − U(0), skrócenie wartości początkowych z e(0) = U_R(0) + U_C(0), U(s), rozkład i wynik; napięcie drugiego elementu z prawa Kirchhoffa (U_L = e − U_R).
+  Gotowe, gdy: testy zadań 2, 3, 4 (wzory i wyniki jak w PDF), wynik zgodny z dotychczasową metodą.
+
+- [ ] **ELE-024** Równania stanu tokiem z zajęć — M16 — po: ELE-022
+  Zrób: jak w zadaniu 5 z PDF: x₁ = U_C, ẋ₁ = dU_C/dt = i/C = (1/C)·x₂, x₂ = i_L, prawo napięciowe e(t) = U_C + L·di/dt + i·R ⇒ ẋ₂ = −(1/L)x₁ − (R/L)x₂ + e(t)/L, macierze z podpisami „równanie stanu” i „równanie wyjścia” (y = [0 R]x + [0]u); obwody wielooczkowe zostają przy obecnym toku.
+  Gotowe, gdy: test zadania 5 (kolejne wzory jak w PDF) i zgodność z transmitancją dla 8 obwodów.

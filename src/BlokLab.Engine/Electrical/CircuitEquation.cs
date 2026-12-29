@@ -110,7 +110,11 @@ public sealed class CircuitEquation
         // Lewa strona: aₖ·y⁽ᵏ⁾.
         OdeTerm[] left = [.. OutputCoefficients.Select((value, order) => new OdeTerm(value, order, null)).Where(term => !term.Coefficient.IsZero)];
         // Równanie.
-        return new LinearOde(Unknown, left, terms.Select(term => new OdeTerm(RationalFunction.One, 0, term)));
+        return new LinearOde(Unknown, left, terms.Select(term => ParamValue.IsNegative(term.Coefficient)
+            // Znak w współczynniku wyrazu, funkcja dodatnia (jak z parsera: „= u₀ − u₀e^(…)”).
+            ? new OdeTerm(-RationalFunction.One, 0, term.WithCoefficient(-term.Coefficient))
+            // Dodatni bez zmian.
+            : new OdeTerm(RationalFunction.One, 0, term)));
     }
 
     /// <summary>The equation as a formula: the highest derivative first (LC·u_R″ + RC·u_R′ + u_R = RC·e′).</summary>
