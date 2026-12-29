@@ -31,7 +31,7 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Zrób: `LaplaceTaskGenerator` (ziarno, poziom, rodzaj): zadanie budowane od wyniku (wybór biegunów i współczynników „ładnych”: małe liczby całkowite, ułamki o mianowniku ≤ 6), potem F(s) lub równanie; poziomy: łatwy (bieguny pojedyncze), średni (wielokrotne, rząd 2), trudny (zespolone, wymuszenie, opóźnienie).
   Gotowe, gdy: testy (to samo ziarno = to samo zadanie; 500 zadań każdego poziomu rozwiązanych zgodnie trzema metodami).
 
-- [ ] **LWZ-008** Ładność zadań z generatora — M14 — po: LWZ-007
+- [x] **LWZ-008** Ładność zadań z generatora — M14 — po: LWZ-007
   Zrób: kryteria: współczynniki w zadaniu i wyniku o liczniku i mianowniku ≤ 50, wynik ma ≤ 5 składników, warunki początkowe całkowite; zadania niespełniające są losowane ponownie (limit prób).
   Gotowe, gdy: testy (100% z 1000 zadań spełnia kryteria).
 
