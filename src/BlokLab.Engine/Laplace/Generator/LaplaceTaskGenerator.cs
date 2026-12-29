@@ -1,6 +1,8 @@
-// Biblioteki: kolekcje niezmienne, tekst; potem algebra, równania, odwrotna transformata, zapis zadań i funkcje czasu.
+// Biblioteki: kolekcje niezmienne, duże liczby, tekst, wyrażenia regularne; potem algebra, równania, odwrotna transformata, zapis zadań i funkcje czasu.
 using System.Collections.Immutable;
+using System.Numerics;
 using System.Text;
+using System.Text.RegularExpressions;
 using BlokLab.Algebra;
 using BlokLab.Engine.Laplace.Equations;
 using BlokLab.Engine.Laplace.Inverse;
@@ -17,8 +19,20 @@ namespace BlokLab.Engine.Laplace.Generator;
 /// (complex poles, an input, a delay). The same seed, level and kind always give the same task (an explicit seed, AGENTS.md §4).
 /// </summary>
 // Generator zadań Laplace’a budowanych od wyniku (klasa statyczna).
-public static class LaplaceTaskGenerator
+public static partial class LaplaceTaskGenerator
 {
+    /// <summary>The largest numerator and denominator of a number in a nice task and its result (LWZ-008).</summary>
+    // Największy licznik i mianownik liczby w ładnym zadaniu.
+    public const int MaxNumber = 50;
+
+    /// <summary>The most terms of the result of a nice task.</summary>
+    // Najwięcej składników wyniku.
+    public const int MaxTerms = 5;
+
+    /// <summary>How many times a task that is not nice is drawn again.</summary>
+    // Limit prób losowania.
+    public const int MaxAttempts = 200;
+
     // s jako funkcja wymierna.
     private static readonly RationalFunction S = RationalFunction.Of(Symbol.S);
 
@@ -31,11 +45,83 @@ public static class LaplaceTaskGenerator
     {
         // Losowanie z jawnym ziarnem.
         var random = new Random(seed);
-        // Oryginał albo równanie.
-        (string text, TimeExpr answer) = kind == GeneratedTaskKind.Original ? Original(random, level) : Equation(random, level);
-        // Zadanie.
-        return new GeneratedLaplaceTask(seed, level, kind, text, answer);
+        // Ostatnie zadanie.
+        GeneratedLaplaceTask? task = null;
+        // Do skutku (z limitem prób)…
+        for (int attempt = 0; attempt < MaxAttempts; attempt++)
+        {
+            // …oryginał albo równanie…
+            (string text, TimeExpr answer) = kind == GeneratedTaskKind.Original ? Original(random, level) : Equation(random, level);
+            // …zadanie…
+            task = new GeneratedLaplaceTask(seed, level, kind, text, answer);
+            // …ładne: gotowe.
+            if (IsNice(task))
+            {
+                // Zadanie.
+                return task;
+            }
+        }
+
+        // Limit wyczerpany: ostatnie (testy pilnują, by się nie zdarzało).
+        return task!;
     }
+
+    /// <summary>
+    /// True when <paramref name="task"/> is nice (LWZ-008): every number in its text and in its result has a numerator and a
+    /// denominator of at most <see cref="MaxNumber"/>, the result has at most <see cref="MaxTerms"/> terms, and the initial
+    /// conditions are whole numbers.
+    /// </summary>
+    // Czy zadanie jest ładne.
+    public static bool IsNice(GeneratedLaplaceTask task)
+    {
+        // Zadanie nie może być null.
+        ArgumentNullException.ThrowIfNull(task);
+        // Liczby w tekście zadania (to, co widzi student)…
+        foreach (Match number in Number().Matches(task.Text))
+        {
+            // …licznik i mianownik…
+            if (!IsSmall(BigRational.Parse(number.Groups["top"].Value), number.Groups["bottom"].Success ? BigRational.Parse(number.Groups["bottom"].Value) : BigRational.One))
+            {
+                // …za duże.
+                return false;
+            }
+        }
+
+        // Warunki początkowe całkowite.
+        if (Condition().Matches(task.Text).Any(condition => condition.Value.Contains('/', StringComparison.Ordinal)))
+        {
+            // Ułamek w warunku.
+            return false;
+        }
+
+        // Za dużo składników wyniku.
+        if (task.Answer.Terms.Length > MaxTerms)
+        {
+            // Nieładne.
+            return false;
+        }
+
+        // Liczby wyniku: współczynnik, wykładnik, częstość, opóźnienie.
+        return task.Answer.Terms.All(term => IsSmallValue(term.Coefficient) && IsSmall(term.Delay)
+            && (term is not TimeWave wave || (IsSmallValue(wave.Rate) && IsSmallValue(wave.Frequency))));
+    }
+
+    // Liczba (współczynnik bez parametrów) o małym liczniku i mianowniku.
+    private static bool IsSmallValue(RationalFunction value) => ParamValue.AsNumber(value) is { } number && IsSmall(number);
+
+    // Mały licznik i mianownik liczby.
+    private static bool IsSmall(BigRational value) => BigInteger.Abs(value.Numerator) <= MaxNumber && value.Denominator <= MaxNumber;
+
+    // Mały licznik i mianownik ułamka a/b.
+    private static bool IsSmall(BigRational top, BigRational bottom) => IsSmall(top) && IsSmall(bottom);
+
+    // Liczba w tekście: 12 albo 3/4.
+    [GeneratedRegex(@"(?<top>\d+)(?:/(?<bottom>\d+))?")]
+    private static partial Regex Number();
+
+    // Warunek początkowy: „(0+) = wartość”.
+    [GeneratedRegex(@"\(0\+\) = [^,]+")]
+    private static partial Regex Condition();
 
     // Zadanie „znajdź oryginał”: części F(s), ich oryginały, tekst; trudne czasem z opóźnieniem.
     private static (string Text, TimeExpr Answer) Original(Random random, LaplaceTaskLevel level)

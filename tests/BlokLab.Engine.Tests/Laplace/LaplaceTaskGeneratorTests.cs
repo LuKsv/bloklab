@@ -98,4 +98,37 @@ public sealed class LaplaceTaskGeneratorTests
         Assert.Contains(Enumerable.Range(0, 40).Where(seed => seed % 2 == 0), seed => Task(seed, LaplaceTaskLevel.Hard).Text.Contains("e^(-", StringComparison.Ordinal));
         Assert.Contains(Enumerable.Range(0, 40).Where(seed => seed % 2 == 1), seed => Task(seed, LaplaceTaskLevel.Hard).Text.Contains("sin", StringComparison.Ordinal));
     }
+
+    [Theory]
+    [InlineData(LaplaceTaskLevel.Easy)]
+    [InlineData(LaplaceTaskLevel.Medium)]
+    [InlineData(LaplaceTaskLevel.Hard)]
+    public void AThousandTasks_AreAllNice(LaplaceTaskLevel level)
+    {
+        string[] notNice = [.. Enumerable.Range(0, 1000).Select(seed => Task(seed, level)).Where(task => !LaplaceTaskGenerator.IsNice(task)).Select(task => $"{task.Seed}: {task.Text} → {task.Answer}")];
+
+        Assert.True(notNice.Length == 0, string.Join('\n', notNice.Take(10)));
+    }
+
+    [Theory]
+    [InlineData("F(s) = 51/(s + 1)", "51*e^(-t)")]
+    [InlineData("F(s) = 1/(s + 1)", "1/51*e^(-t)")]
+    [InlineData("x' + x = 0, x(0+) = 1/2", "1/2*e^(-t)")]
+    [InlineData("F(s) = 1/(s + 1)", "e^(-t) + e^(-2t) + e^(-3t) + e^(-4t) + e^(-5t) + e^(-6t)")]
+    [InlineData("F(s) = 1/(s + 60)", "e^(-60t)")]
+    public void ATaskWithBigNumbers_OrAFractionInACondition_OrManyTerms_IsNotNice(string text, string answer)
+    {
+        Assert.True(TimeExprParser.TryParse(answer, out TimeExpr? result, out _));
+        var task = new GeneratedLaplaceTask(0, LaplaceTaskLevel.Easy, text.StartsWith('F') ? GeneratedTaskKind.Original : GeneratedTaskKind.Equation, text, result);
+
+        Assert.False(LaplaceTaskGenerator.IsNice(task));
+    }
+
+    [Fact]
+    public void ANiceTask_IsNice()
+    {
+        Assert.True(TimeExprParser.TryParse("2e^(-t) - 3/2*e^(-2t)", out TimeExpr? result, out _));
+
+        Assert.True(LaplaceTaskGenerator.IsNice(new GeneratedLaplaceTask(0, LaplaceTaskLevel.Easy, GeneratedTaskKind.Equation, "x'' + 3x' + 2x = 0, x(0+) = 1, x'(0+) = 1", result)));
+    }
 }
