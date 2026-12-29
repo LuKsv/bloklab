@@ -29,6 +29,19 @@ public sealed class CircuitResponseTests
     }
 
     [Fact]
+    public void Task2_TheForcingWithAMinus_IsShownWithTheMinus_InEveryStep()
+    {
+        CircuitResponse response = CircuitResponse.Solve(Parse(CircuitScriptTests.Task2));
+
+        string text = SolutionTextWriter.Write(response.Solution);
+
+        Assert.Contains("= u₀ − u₀e^(−t/(CR))", text, StringComparison.Ordinal);
+        Assert.Contains("= u₀/s − CRu₀/(CRs + 1)", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("u₀ + u₀e^(", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("u₀/s + CRu₀/(CRs + 1)", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Task2_TheVoltageOfTheCapacitor()
     {
         CircuitResponse response = CircuitResponse.Solve(Parse(CircuitScriptTests.Task2));
