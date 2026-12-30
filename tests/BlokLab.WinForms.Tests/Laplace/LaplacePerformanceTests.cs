@@ -7,7 +7,10 @@ namespace BlokLab.WinForms.Tests.Laplace;
 /// <summary>
 /// The speed of the section (LDZ-029): a task of degree 10 is solved and drawn within 1 s, a set of 20 tasks within 5 s
 /// in the background (the window keeps answering), and „Anuluj” stops the set. The limits have a margin for a slow computer.
+/// The tests run alone (other tests of the process would take the thread pool), and the set is measured by the processor time
+/// of the process, which other test projects running at the same time hardly change (WIN-049).
 /// </summary>
+[Collection(TimingCollection.Name)]
 public class LaplacePerformanceTests
 {
     // Margin for a slow or busy computer (the tests run in parallel).
@@ -65,10 +68,12 @@ public class LaplacePerformanceTests
         Assert.True(form.LoadSet(SetOf(20)));
 
         var watch = Stopwatch.StartNew();
+        TimeSpan cpuBefore = Process.GetCurrentProcess().TotalProcessorTime;
         Task<int> solving = form.SolveAllAsync(TestContext.Current.CancellationToken);
         bool answeredAtOnce = !solving.IsCompleted && form.IsSolvingAll && form.SolveAllButton.Text == Ui.LaplaceSolveAllCancel;
         int solved = Wait(form, solving);
         watch.Stop();
+        TimeSpan cpu = Process.GetCurrentProcess().TotalProcessorTime - cpuBefore;
 
         Assert.True(answeredAtOnce, "The window waited for the whole set.");
         Assert.Equal(20, solved);
@@ -77,6 +82,8 @@ public class LaplacePerformanceTests
         Assert.Equal(Ui.LaplaceSolveAll, form.SolveAllButton.Text);
         Assert.Equal(0, form.SetList.SelectedIndex);
         Assert.True(watch.ElapsedMilliseconds < 5000 * Margin, $"{watch.ElapsedMilliseconds} ms");
+        // Alone the set takes about 0,3 s of the processor: three times slower breaks the test.
+        Assert.True(cpu.TotalMilliseconds < 1000, $"czas procesora {cpu.TotalMilliseconds:F0} ms");
     }
 
     [Fact]
