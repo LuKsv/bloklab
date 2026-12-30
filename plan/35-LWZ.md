@@ -52,6 +52,6 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Zrób: każda pozycja tablicy i każda własność z kompendium sprawdzona automatycznie: transformata z definicji (całka numeryczna) dla kilku parametrów, własności (pochodna, przesunięcia, splot, twierdzenia graniczne) na losowych funkcjach z modelu; błąd we wzorze kompendium psuje test.
   Gotowe, gdy: testy wszystkich wzorów kompendium zielone (ziarno stałe).
 
-- [ ] **LWZ-013** Rozkład mianownika na trzy czynniki kwadratowe — M14 — po: LWZ-009
+- [x] **LWZ-013** Rozkład mianownika na trzy czynniki kwadratowe — M14 — po: LWZ-009
   Zrób: mianownik będący iloczynem trzech (i więcej) różnych nierozkładalnych czynników (s − σ)² + ω² o całkowitych σ, ω rozkładany dokładnie (dziś „bieguny tylko przybliżone”); test losowy LWZ-009 bez ograniczenia do dwóch składników z sin/cos.
   Gotowe, gdy: test ℒ⁻¹{ℒ{f}} = f zielony dla 1000 przypadków z trzema składnikami z sin/cos.

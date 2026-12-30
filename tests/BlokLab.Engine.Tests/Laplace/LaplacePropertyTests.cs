@@ -9,7 +9,7 @@ namespace BlokLab.Engine.Tests.Laplace;
 /// <summary>
 /// Random properties of the Laplace section (LWZ-009), 1000 cases each with a fixed seed: ℒ{ℒ⁻¹{F}} = F for random F(s)
 /// (also with a delay), the result of a random equation satisfies the equation and its conditions, and ℒ⁻¹{ℒ{f}} = f for random
-/// functions of time (t·sin and t·cos at most: a triple complex pole is not in the table). On a failure the seed of the case and its smallest failing part list are reported.
+/// functions of time (t·sin and t·cos at most: a triple complex pole is not in the table; also three oscillating parts at once, LWZ-013). On a failure the seed of the case and its smallest failing part list are reported.
 /// </summary>
 [Collection(PerfCollection.Name)]
 public sealed class LaplacePropertyTests
@@ -258,15 +258,22 @@ public sealed class LaplacePropertyTests
     }
 
     [Fact]
-    public void TheInverseOfTheTransform_IsTheFunction_ForRandomFunctionsOfTime()
+    public void TheInverseOfTheTransform_IsTheFunction_ForRandomFunctionsOfTime() =>
+        TransformAndBack(30_000, random => random.Next(1, 5), (random, _) => (WaveShape)Pick(random, (int)WaveShape.Plain, (int)WaveShape.Plain, (int)WaveShape.Cosine, (int)WaveShape.Sine));
+
+    [Fact]
+    public void TheInverseOfTheTransform_IsTheFunction_WithThreeOscillatingParts() =>
+        TransformAndBack(50_000, _ => 3, (random, _) => (WaveShape)Pick(random, (int)WaveShape.Cosine, (int)WaveShape.Sine));
+
+    // ℒ⁻¹{ℒ{f}} = f for random sums of terms: the number of terms and the shape of each are chosen by the caller.
+    private static void TransformAndBack(int baseSeed, Func<Random, int> count, Func<Random, int, WaveShape> shapeOf)
     {
         Check<TimeWave>(
-            baseSeed: 30_000,
+            baseSeed: baseSeed,
             keep: 0,
-            generate: random => [.. Enumerable.Range(0, random.Next(1, 5)).Select(TimeWave (index) =>
+            generate: random => [.. Enumerable.Range(0, count(random)).Select(index =>
             {
-                // At most two oscillating parts: three different quadratic factors are not factored yet (LWZ-013).
-                WaveShape shape = index >= 2 ? WaveShape.Plain : (WaveShape)Pick(random, (int)WaveShape.Plain, (int)WaveShape.Plain, (int)WaveShape.Cosine, (int)WaveShape.Sine);
+                WaveShape shape = shapeOf(random, index);
                 RationalFunction frequency = shape == WaveShape.Plain ? RationalFunction.Zero : Number(random.Next(1, 4));
                 BigRational delay = random.Next(5) == 0 ? random.Next(1, 3) : BigRational.Zero;
                 return new TimeWave(Number(Pick(random, -3, -2, -1, 1, 2, 3, 5)), random.Next(0, shape == WaveShape.Plain ? 3 : 2), Number(random.Next(-3, 3)), shape, frequency, delay);
