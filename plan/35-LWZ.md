@@ -43,9 +43,10 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Zrób: wszystkie wzorce (ok. 110 zadań) rozwiązane z trzema metodami < 30 s w CI; pojedyncze zadanie < 1 s.
   Gotowe, gdy: testy czasu zielone w CI.
 
-- [ ] **LWZ-011** Kolejne zestawy z zajęć (wymaga użytkownika) — M14 — po: LWZ-002
+- [!] **LWZ-011** Kolejne zestawy z zajęć (wymaga użytkownika) — M14 — po: LWZ-002
   Zrób: użytkownik przesyła kolejne zestawy zadań i swoje rozwiązania (PDF lub zdjęcia); agent przepisuje je do `examples/laplace/zestaw-N.zad` z wynikami sprawdzonymi dwiema metodami, a różnice w toku rozwiązania dopisuje do docs/STYL.md (za zgodą użytkownika).
   Gotowe, gdy: co najmniej 2 nowe zestawy w repozytorium i zielone.
+  Blokada: potrzebne kolejne zestawy zadań z zajęć z rozwiązaniami użytkownika (PDF lub zdjęcia), co najmniej 2.
 
 - [ ] **LWZ-012** Wzory z teorii sprawdzone przez silnik — M14 — po: LTR-028, LWZ-009
   Zrób: każda pozycja tablicy i każda własność z kompendium sprawdzona automatycznie: transformata z definicji (całka numeryczna) dla kilku parametrów, własności (pochodna, przesunięcia, splot, twierdzenia graniczne) na losowych funkcjach z modelu; błąd we wzorze kompendium psuje test.
