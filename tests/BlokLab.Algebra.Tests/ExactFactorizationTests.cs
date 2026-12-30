@@ -181,4 +181,48 @@ public class ExactFactorizationTests
                 }
             });
     }
+
+    private static UnivariatePolynomial Product(params UnivariatePolynomial[] factors) =>
+        factors.Aggregate(P(1), (product, factor) => product * factor);
+
+    [Fact]
+    public void ThreeQuadraticFactors_AreFoundExactly()
+    {
+        // (s² + 1)(s² + 2s + 5)(s² − 2s + 10)
+        UnivariatePolynomial polynomial = Product(P(1, 0, 1), P(1, 2, 5), P(1, -2, 10));
+
+        ExactFactorization factorization = ExactFactorization.Of(polynomial);
+
+        Assert.True(factorization.IsExact);
+        Assert.All(factorization.Factors, factor => Assert.Equal(ExactFactorKind.ComplexPair, factor.Kind));
+        Assert.Equal(
+            [P(1, -2, 10), P(1, 0, 1), P(1, 2, 5)],
+            factorization.Factors.Select(factor => factor.Polynomial).OrderBy(factor => factor.Coefficients[1]).ToArray());
+        Assert.Equal(polynomial, factorization.Expand());
+    }
+
+    [Fact]
+    public void QuadraticFactorsWithFractions_AndAnIrreducibleCubic_AreSplitOff()
+    {
+        // (2s² + s + 3)(s² + 3)(s³ + s + 1): the cubic has no rational roots and stays approximate.
+        UnivariatePolynomial polynomial = Product(P(2, 1, 3), P(1, 0, 3), P(1, 0, 1, 1));
+
+        ExactFactorization factorization = ExactFactorization.Of(polynomial);
+
+        Assert.Equal(polynomial, factorization.Expand());
+        Assert.Contains(factorization.Factors, factor => factor.Polynomial == UnivariatePolynomial.FromCoefficients([Q(1), Q(1, 2), Q(3, 2)]));
+        Assert.Contains(factorization.Factors, factor => factor.Polynomial == P(1, 0, 3));
+        Assert.Single(factorization.Factors, factor => factor.Kind == ExactFactorKind.Approximate && factor.Polynomial.Degree == 3);
+    }
+
+    [Fact]
+    public void AnIrreducibleSextic_StaysWhole()
+    {
+        // s⁶ + s + 1 has no quadratic factor over the rationals.
+        ExactFactorization factorization = Of(1, 0, 0, 0, 0, 1, 1);
+
+        ExactFactor factor = Assert.Single(factorization.Factors);
+        Assert.Equal(6, factor.Polynomial.Degree);
+        Assert.Equal(ExactFactorKind.Approximate, factor.Kind);
+    }
 }
