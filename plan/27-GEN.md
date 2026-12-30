@@ -14,3 +14,7 @@ Kroki rozpisane wstępnie; przed startem kamienia M12 agent może je doprecyzowa
 - [x] **GEN-003** Arkusz zadań do druku — M12 — po: GEN-001, SOL-018
   Zrób: zestaw N zadań do druku i osobny klucz odpowiedzi.
   Gotowe, gdy: Sprawdź: podgląd wydruku.
+
+- [ ] **GEN-004** Generator schematów niezależny od czasu — M12 — po: GEN-001
+  Zrób: `ProblemGenerator` odrzuca kandydata, gdy redukcja nie zmieści się w 300 ms, więc pod obciążeniem to samo ziarno daje inne zadanie (test `PracticeSessionTests.TheLevel_CanChangeBetweenTasks_AndTheSequenceIsRepeatable` czasem pada); limit przez `MaxStates` zamiast czasu, czas tylko jako bezpiecznik.
+  Gotowe, gdy: test powtarzalności zielony 20 razy z rzędu przy równoległych testach; to samo ziarno = to samo zadanie niezależnie od szybkości komputera.

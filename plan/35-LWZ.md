@@ -48,7 +48,7 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Gotowe, gdy: co najmniej 2 nowe zestawy w repozytorium i zielone.
   Blokada: potrzebne kolejne zestawy zadań z zajęć z rozwiązaniami użytkownika (PDF lub zdjęcia), co najmniej 2.
 
-- [ ] **LWZ-012** Wzory z teorii sprawdzone przez silnik — M14 — po: LTR-028, LWZ-009
+- [x] **LWZ-012** Wzory z teorii sprawdzone przez silnik — M14 — po: LTR-028, LWZ-009
   Zrób: każda pozycja tablicy i każda własność z kompendium sprawdzona automatycznie: transformata z definicji (całka numeryczna) dla kilku parametrów, własności (pochodna, przesunięcia, splot, twierdzenia graniczne) na losowych funkcjach z modelu; błąd we wzorze kompendium psuje test.
   Gotowe, gdy: testy wszystkich wzorów kompendium zielone (ziarno stałe).
 
