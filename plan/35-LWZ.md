@@ -35,7 +35,7 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Zrób: kryteria: współczynniki w zadaniu i wyniku o liczniku i mianowniku ≤ 50, wynik ma ≤ 5 składników, warunki początkowe całkowite; zadania niespełniające są losowane ponownie (limit prób).
   Gotowe, gdy: testy (100% z 1000 zadań spełnia kryteria).
 
-- [ ] **LWZ-009** Testy losowe własności — M14 — po: LWZ-006
+- [x] **LWZ-009** Testy losowe własności — M14 — po: LWZ-006
   Zrób: losowe F(s): ℒ{ℒ⁻¹{F}} = F; losowe równania: wynik spełnia równanie i warunki; losowe funkcje czasu: ℒ⁻¹{ℒ{f}} = f; ziarno stałe, przy błędzie ziarno i najmniejszy przypadek.
   Gotowe, gdy: 3 × 1000 przypadków zielonych.
 
@@ -50,3 +50,7 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
 - [ ] **LWZ-012** Wzory z teorii sprawdzone przez silnik — M14 — po: LTR-028, LWZ-009
   Zrób: każda pozycja tablicy i każda własność z kompendium sprawdzona automatycznie: transformata z definicji (całka numeryczna) dla kilku parametrów, własności (pochodna, przesunięcia, splot, twierdzenia graniczne) na losowych funkcjach z modelu; błąd we wzorze kompendium psuje test.
   Gotowe, gdy: testy wszystkich wzorów kompendium zielone (ziarno stałe).
+
+- [ ] **LWZ-013** Rozkład mianownika na trzy czynniki kwadratowe — M14 — po: LWZ-009
+  Zrób: mianownik będący iloczynem trzech (i więcej) różnych nierozkładalnych czynników (s − σ)² + ω² o całkowitych σ, ω rozkładany dokładnie (dziś „bieguny tylko przybliżone”); test losowy LWZ-009 bez ograniczenia do dwóch składników z sin/cos.
+  Gotowe, gdy: test ℒ⁻¹{ℒ{f}} = f zielony dla 1000 przypadków z trzema składnikami z sin/cos.
