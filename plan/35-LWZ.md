@@ -39,7 +39,7 @@ Dokumenty: docs/TESTING.md, docs/STYL.md §4.
   Zrób: losowe F(s): ℒ{ℒ⁻¹{F}} = F; losowe równania: wynik spełnia równanie i warunki; losowe funkcje czasu: ℒ⁻¹{ℒ{f}} = f; ziarno stałe, przy błędzie ziarno i najmniejszy przypadek.
   Gotowe, gdy: 3 × 1000 przypadków zielonych.
 
-- [ ] **LWZ-010** Testy wydajności zbioru — M14 — po: LWZ-006
+- [x] **LWZ-010** Testy wydajności zbioru — M14 — po: LWZ-006
   Zrób: wszystkie wzorce (ok. 110 zadań) rozwiązane z trzema metodami < 30 s w CI; pojedyncze zadanie < 1 s.
   Gotowe, gdy: testy czasu zielone w CI.
 
