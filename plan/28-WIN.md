@@ -203,3 +203,7 @@ Kroki rozłożone na kamienie M1 i M3–M7 razem z resztą planu; od D16 wersja 
 - [ ] **WIN-048** Od zdjęcia do PDF jednym przepływem — M8 — po: WIN-047, WIN-043
   Zrób: kreator „Zdjęcie → schemat → popraw → Rozwiąż → PDF”: po poprawieniu schematu przycisk „Rozwiąż i zapisz PDF”; zapis rozpoznanego schematu jako `.blok` obok PDF.
   Gotowe, gdy: test przepływu na atrapie AI; Sprawdź: całość na zdjęciu zadania od użytkownika.
+
+- [ ] **WIN-049** Test czasu zestawu Laplace’a odporny na pełne `dotnet test` — M12 — po: WIN-040
+  Zrób: `LaplacePerformanceTests.ASetOf20Tasks_IsSolvedInTheBackgroundWithinFiveSeconds` pada przy pełnym `dotnet test` na 4 rdzeniach (np. 17,4 s przy limicie 15 s), bo równolegle liczą się cztery projekty testów; sam przechodzi w 5 s. Mierzyć czas pracy wątku liczącego (albo zadania na zestaw), a nie zegar ścienny, albo uruchamiać testy czasu osobno (`Category=Perf`) — bez podnoszenia limitu.
+  Gotowe, gdy: pełne `dotnet test` zielone 5 razy z rzędu, a test nadal wykrywa 3-krotne spowolnienie liczenia zestawu.
