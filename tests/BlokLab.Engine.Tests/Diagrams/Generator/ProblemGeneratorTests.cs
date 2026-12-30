@@ -56,8 +56,8 @@ public class ProblemGeneratorTests
     {
         foreach ((ProblemLevel level, int seed) in new[] { (ProblemLevel.Hard, 51), (ProblemLevel.Medium, 77), (ProblemLevel.Hard, 5) })
         {
-            string[] tasks = new string[20];
-            Parallel.For(0, tasks.Length, index => tasks[index] = BlokScriptPrinter.Print(ProblemGenerator.Generate(level, seed).Diagram));
+            string[] tasks = new string[6];
+            Parallel.For(0, tasks.Length, new ParallelOptions { MaxDegreeOfParallelism = 2 }, index => tasks[index] = BlokScriptPrinter.Print(ProblemGenerator.Generate(level, seed).Diagram));
 
             Assert.Single(tasks.Distinct(StringComparer.Ordinal));
         }

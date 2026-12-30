@@ -50,9 +50,12 @@ public sealed record ReductionOptions
     // Limit stanów.
     public int MaxStates { get; init; } = 20_000;
 
-    /// <summary>Time limit of the search of moves, in milliseconds.</summary>
-    // Limit czasu.
-    public int TimeLimitMilliseconds { get; init; } = 2_000;
+    /// <summary>
+    /// Time limit of the search of moves, in milliseconds: only a safety net well above the time of <see cref="MaxStates"/> states,
+    /// so the steps do not depend on the speed of the computer (RED-031).
+    /// </summary>
+    // Limit czasu: tylko bezpiecznik, o wyniku decyduje limit stanów.
+    public int TimeLimitMilliseconds { get; init; } = 15_000;
 
     /// <summary>When the reduction does not finish, give the result by Mason's formula with a message (docs/MATH.md §8, point 6).</summary>
     // Czy wzór Masona, gdy brak drogi.

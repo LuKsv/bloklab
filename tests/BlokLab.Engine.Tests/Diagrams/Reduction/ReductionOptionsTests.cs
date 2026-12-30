@@ -20,7 +20,7 @@ public class ReductionOptionsTests
         Assert.True(options.AvoidInverseBlocks);
         Assert.True(options.UseBranchThroughSum);
         Assert.Equal(3, options.MaxMoves);
-        Assert.Equal(2_000, options.TimeLimitMilliseconds);
+        Assert.Equal(15_000, options.TimeLimitMilliseconds);
         Assert.True(options.MasonFallback);
     }
 

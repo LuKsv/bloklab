@@ -183,4 +183,17 @@ public class StepSpineLayoutTests
         Assert.Equal(g1, merged.Position.X);
         Assert.Equal(first.Before.Diagram.FindByName("Y")!.Position, first.After.Diagram.FindByName("Y")!.Position);
     }
+
+    [Fact]
+    public void TheSteps_AreTheSame_WhenTwentyCopiesAreSolvedAtOnce()
+    {
+        Diagram diagram = Load("22-kolokwium-b-sumator-w-sprzezeniu.blok");
+        DiagramExpectation pair = diagram.Expectations[0];
+        string[] steps = new string[20];
+
+        Parallel.For(0, steps.Length, new ParallelOptions { MaxDegreeOfParallelism = 2 }, index => steps[index] = string.Join('\n', ReductionEngine.Solve(diagram, pair.InputName, pair.OutputName, Shown).Steps
+            .Select(step => step.RuleId + ": " + BlokScriptPrinter.Print(step.After.Diagram))));
+
+        Assert.Single(steps.Distinct(StringComparer.Ordinal));
+    }
 }
