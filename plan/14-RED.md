@@ -124,3 +124,7 @@ Każda reguła: osobna klasa, testy „przed/po” na małych schematach i kontr
 - [x] **RED-030** Przewody w krokach się nie krzyżują — M7 — po: RED-029
   Zrób: router omija cudze przewody (naprawa tras, gdy się krzyżują); każdy krok jest rysowany w tym z dwóch układów (obecny albo `AutoLayout`), który ma mniej skrzyżowań (`CrossingFreeLayout`, opcja `ClearerLayout`, włączona w `ReductionSolution`); zasada w AGENTS.md, docs/UX.md i D22.
   Gotowe, gdy: test `StepCrossingTests` przechodzi (przykłady 01–32, razem najwyżej 3 nieuniknione skrzyżowania), a zatwierdzone kroki się nie zmieniły.
+
+- [ ] **RED-031** Kroki redukcji niezależne od szybkości komputera — M7 — po: RED-030
+  Zrób: `TransferSearch` przerywa szukanie po `TimeLimitMilliseconds` (domyślnie 2 s), więc pod obciążeniem ten sam schemat dostaje inne kroki (test `StepSpineLayoutTests` czasem pada na `22-kolokwium-b-sumator-w-sprzezeniu.blok`); o wyniku ma decydować tylko `MaxStates`, czas jako bezpiecznik wyraźnie większy (jak GEN-004).
+  Gotowe, gdy: pełne `dotnet test` zielone 5 razy z rzędu; test: te same kroki przy równoległym liczeniu 20 kopii.

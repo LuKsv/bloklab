@@ -52,6 +52,18 @@ public class ProblemGeneratorTests
     }
 
     [Fact]
+    public void TheSameSeed_GivesTheSameTask_AlsoWhenTheComputerIsBusy()
+    {
+        foreach ((ProblemLevel level, int seed) in new[] { (ProblemLevel.Hard, 51), (ProblemLevel.Medium, 77), (ProblemLevel.Hard, 5) })
+        {
+            string[] tasks = new string[20];
+            Parallel.For(0, tasks.Length, index => tasks[index] = BlokScriptPrinter.Print(ProblemGenerator.Generate(level, seed).Diagram));
+
+            Assert.Single(tasks.Distinct(StringComparer.Ordinal));
+        }
+    }
+
+    [Fact]
     public void TheLayoutKeepsTheNamesAndTheStructure()
     {
         GeneratedProblem problem = ProblemGenerator.Generate(ProblemLevel.Hard, 5);
