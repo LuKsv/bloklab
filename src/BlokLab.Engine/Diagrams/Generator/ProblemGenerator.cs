@@ -10,7 +10,8 @@ namespace BlokLab.Engine.Diagrams.Generator;
 /// <summary>
 /// Makes block-diagram practice tasks of a chosen level. Candidates come from <see cref="RandomDiagramGenerator"/> and are kept only
 /// when the step-by-step reduction finishes by itself (no fallback to Mason's formula) and agrees with Mason, so every task has a full answer key.
-/// The same level and seed always give the same task.
+/// The same level and seed always give the same task, also on a slow or busy computer: a candidate is limited by the number of
+/// states of the search, not by the time.
 /// </summary>
 // Generator zadań do ćwiczeń; klasa statyczna.
 public static class ProblemGenerator
@@ -21,6 +22,10 @@ public static class ProblemGenerator
     private const string Input = "U";
     // Nazwa wyjścia.
     private const string Output = "Y";
+    // Limit stanów przeszukiwania: kandydat zbyt trudny jest odrzucany niezależnie od szybkości komputera.
+    private const int SearchStates = 2_000;
+    // Czas tylko jako bezpiecznik, znacznie powyżej czasu przeszukania tylu stanów.
+    private const int SafetyMilliseconds = 30_000;
 
     /// <summary>The task for the level and seed.</summary>
     /// <exception cref="InvalidOperationException">No suitable diagram was found in the allowed number of attempts (should not happen).</exception>
@@ -48,7 +53,7 @@ public static class ProblemGenerator
             }
 
             // …klucz (przekształcenia)…
-            ReductionResult key = ReductionEngine.Solve(candidate, Input, Output, new ReductionOptions { TimeLimitMilliseconds = 300 });
+            ReductionResult key = ReductionEngine.Solve(candidate, Input, Output, new ReductionOptions { MaxStates = SearchStates, TimeLimitMilliseconds = SafetyMilliseconds });
             // …niepełny albo inny niż Mason…
             if (!key.IsComplete || key.UsedMasonFallback || key.Transfer != mason.Result)
             {
