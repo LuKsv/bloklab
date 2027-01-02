@@ -73,3 +73,29 @@ Tok rozwiązania obwodu (reguły w docs/MATH.md §13):
 | 5. szeregowy RLC, wyjście u_R | LC·u_R″ + RC·u_R′ + u_R = RC·e′ | RCs/(LCs² + RCs + 1) | x₁ = u_C, x₂ = i: A = [0 1/C; −1/L −R/L], B = [0; 1/L], C = [0 R], D = 0 |
 
 Wyniki policzone dwiema metodami: równanie różniczkowe metodą operatorową i podstawienie wyniku do równania (zadania 2–4), transmitancja z dzielnika impedancji i z równań stanu C(sI − A)⁻¹B + D (zadanie 5).
+
+## 6. Układy mechaniczne (zeszyt użytkownika: zad. 18, zestaw zad. 1, 6, 7, 15 cd., 3, kolokwium nr 2, zad. 3 TMS)
+
+Tok rozwiązania (reguły w docs/MATH.md §14), jak w zeszycie:
+1. **Dane:** rysunek układu, wejście (przemieszczenie, prędkość albo siła), wyjście, wymuszenie; pytania zadania.
+2. **Uwolnienie od więzów:** siła każdego elementu ze zwrotem (F₁ = k(h₁ − h₂), F₂ = k·h₂, F_b = b·ẏ).
+3. **Równanie ruchu:** m·ḧ₂ = F₁ − F₂; przy zerowych masach ΣF = 0; pręt: równowaga momentów i y = φ·l.
+4. **Równanie wejścia-wyjścia** po podzieleniu przez m: ḧ₂ + 2(k/m)h₂ = (k/m)h₁.
+5. **Transmitancja** przy zerowych warunkach: H₂(s)(s² + 2k/m) = (k/m)H₁(s), G(s) = H₂(s)/H₁(s).
+6. **Odpowiedź:** X(s) z tablicy, Y(s) = G(s)·X(s), residua, wynik w ramce.
+7. **Równania stanu:** x₁ = h, x₂ = ḣ, ẋ₁ = x₂, ẋ₂ z równania ruchu; „równanie stanu” i „równanie wyjścia” w postaci macierzowej.
+8. **Sprawdzenie:** transmitancja z równań stanu, podstawienie wyniku do równania, wartość początkowa.
+
+| Zadanie | Równanie | Transmitancja | Wynik |
+|---|---|---|---|
+| zad. 18: masa m, sprężyna k do ściany, sprężyna k do h₁; wejście h₁, wyjście h₂ | m·ḧ₂ + 2k·h₂ = k·h₁ | k/(ms² + 2k) | h₁ = h₀·1(t): h₂ = (h₀/2)(1 − cos(√(2k/m)·t)); A = [0 1; −2k/m 0], B = [0; k/m], C = [1 0], D = 0 |
+| zestaw zad. 1: sprężyna k od x do y, tłumik b od y do ściany, masy pominięte | b·ẏ + k·y = k·x | k/(bs + k) | x = x₀e^(−kt/b): y = x₀(k/b)·t·e^(−kt/b) |
+| zad. 6: pręt l, tłumik b do ściany, sprężyna k do z; wyjście φ | b·l·φ̇ + k·l·φ = k·z | k/(bls + kl) | — |
+| zad. 15 cd.: masa m, tłumik b i dwie sprężyny k do ścian, siła F | m·ḧ + b·ḣ + 2k·h = F | 1/(ms² + bs + 2k) | A = [0 1; −2k/m −b/m], B = [0; 1/m], C = [1 0], D = 0 |
+| zad. 3: masy m₁, m₂, tłumik b przy m₁, sprężyna k między masami, siła F na m₂; wyjścia h₁, h₂ | m₁ḧ₁ = k(h₂ − h₁) − b·ḣ₁, m₂ḧ₂ = −k(h₂ − h₁) + F | H₁/F = k/Δ, H₂/F = (m₁s² + bs + k)/Δ, Δ = (m₁s² + bs + k)(m₂s² + k) − k² | A = [0 1 0 0; −k/m₁ −b/m₁ k/m₁ 0; 0 0 0 1; k/m₂ 0 −k/m₂ 0], B = [0; 0; 0; 1/m₂], C = [1 0 0 0; 0 0 1 0] |
+| kolokwium zad. 1: pręt l, sprężyna k do ściany, tłumik b do x; k = 3, b = 12, l = 2, x = 2t | b·l·φ̇ + k·l·φ = b·ẋ | bs/(bls + kl) | φ = 4(1 − e^(−t/4)), siła sprężyny F = k·l·φ = 24(1 − e^(−t/4)) |
+| kolokwium zad. 2: wózek m, tłumik b do ściany, tłumik b do u (prędkość); wyjście v | m·v̇ + 2b·v = b·u | b/(ms + 2b) | u = 2e^(−t/2): v = 2b/(m(s + 2b/m)(s + 1/2)) odwrócone residuami |
+| zad. 3 TMS: masa m, tłumiki 2b i b, sprężyna k do ścian, siła F | m·ḧ + 3b·ḣ + k·h = F | 1/(ms² + 3bs + k) | A = [0 1; −k/m −3b/m], B = [0; 1/m], C = [1 0], D = 0 |
+| zestaw zad. 7: pojazd m, opór b·v, siła F₀(1 − e^(−bt/m)) | m·v̇ + b·v = F | 1/(ms + b) | v = (F₀/b)(1 − e^(−bt/m)) − (F₀/m)·t·e^(−bt/m), v(m/b) = (F₀/b)(1 − 2/e) |
+
+Dwie uwagi do zeszytu: w zestawie zad. 1 znak siły sprężyny jest odwrócony (w zeszycie G = k/(k − bs)); w kolokwium zad. 1 siła sprężyny wychodzi 24(1 − e^(−t/4)), a nie 12(…), jeśli sprężyna jest zaczepiona w tym samym punkcie pręta co tłumik (y = φ·l).
