@@ -27,7 +27,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: `MechanicalResponse`: transformata wymuszenia z tablicy, Y(s) = G(s)·X(s) przy zerowych warunkach, rozkład i wynik metodą operatorową (jak ELE-023), siła w wybranym elemencie (kolokwium zad. 1: siła sprężyny dla x = 2t), sprawdzenie podstawieniem do równania i wartością początkową.
   Gotowe, gdy: testy zad. 18 (h₂ = ½h₀(1 − cos 2t) przy k/m = 2), zestaw zad. 1 (y = x₀(k/b)·t·e^(−kt/b)), kolokwium zad. 1 i 2, zadanie 7 z zestawu (pojazd).
 
-- [ ] **MEC-007** Równania stanu i równanie wyjścia — M17 — po: MEC-004
+- [x] **MEC-007** Równania stanu i równanie wyjścia — M17 — po: MEC-004
   Zrób: `MechanicalStateSpace`: zmienne stanu x₁ = h, x₂ = ḣ dla każdej masy (kolejno), położenie punktu bez masy z tłumikiem (rząd 1); ẋ z równań ruchu, macierze A, B, C, D z podpisami „równanie stanu”, „równanie wyjścia”, kilka wyjść (zad. 3: h₁, h₂); sprawdzenie C(sI − A)⁻¹B + D = G(s).
   Gotowe, gdy: testy zad. 18, zad. 15 cd., zad. 3 (dwie masy), zad. 3 TMS (macierze jak w zeszycie) i zgodność z transmitancją dla 8 układów.
 
