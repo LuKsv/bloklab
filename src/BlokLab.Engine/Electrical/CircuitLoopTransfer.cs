@@ -1,4 +1,5 @@
-// Biblioteki: algebra, wzory, nazwy równań i rozwiązania.
+// Biblioteki: kolekcje niezmienne, algebra, wzory, nazwy równań i rozwiązania.
+using System.Collections.Immutable;
 using BlokLab.Algebra;
 using BlokLab.Algebra.Display;
 using BlokLab.Engine.Laplace.Equations;
@@ -23,43 +24,29 @@ public static class CircuitLoopTransfer
     // Rozwiązanie albo null, gdy obwód nie jest takim oczkiem.
     public static Solution? Explain(Circuit circuit)
     {
-        // Obwód musi być podany.
-        ArgumentNullException.ThrowIfNull(circuit);
-        // Oczko z elementami zgodnymi z obiegiem.
-        if (CircuitEquation.LoopOf(circuit) is not { } loop || loop.Any(item => item.Sign < 0))
+        // Model oczka albo null.
+        if (ModelOf(circuit) is not { } model)
         {
             // Inny obwód.
             return null;
         }
 
-        // Wyjście: napięcie albo prąd elementu oczka.
-        if (circuit.Output is not { Kind: OutputKind.PartVoltage or OutputKind.PartCurrent } output || loop.FirstOrDefault(item => item.Part.Name == output.Part).Part is not { } target)
-        {
-            // Inne wyjście.
-            return null;
-        }
-
         // Elementy po kolei.
-        PassivePart[] parts = [.. loop.Select(item => item.Part)];
-        // Prąd przez wyjście: i⁽ᵏ⁾ = c·y (rząd prądu może być ujemny dla cewki).
-        (int currentOrder, RationalFunction currentValue) = Current(target, output.Kind);
-        // Napięcie każdego elementu przez wyjście: rząd pochodnej wyjścia i współczynnik.
-        (PassivePart Part, int Order, RationalFunction Value)[] terms = [.. parts.Select(part => Voltage(part, currentOrder, currentValue) is var term ? (part, term.Order, term.Value) : default)];
-        // Ile razy różniczkujemy prawo napięciowe (całka napięcia kondensatora).
-        int shift = Math.Max(0, -terms.Min(term => term.Order));
-        // Transmitancja z oczka: sᵏ·E = Σ c·s^(rząd+k)·Y.
-        RationalFunction denominator = terms.Aggregate(RationalFunction.Zero, (sum, term) => sum + (term.Value * S.Pow(term.Order + shift)));
+        PassivePart[] parts = [.. model.Parts];
+        // Element wyjściowy.
+        PassivePart target = model.Target;
+        // Wyjście.
+        CircuitOutput output = model.Output;
+        // Wyrazy oczka przez wyjście.
+        (PassivePart Part, int Order, RationalFunction Value)[] terms = [.. model.Terms];
+        // Ile razy różniczkujemy prawo napięciowe.
+        int shift = model.Shift;
+        // Mianownik transmitancji.
+        RationalFunction denominator = model.Denominator;
         // G(s).
-        RationalFunction transfer = S.Pow(shift) / denominator;
-        // Wynik sprawdzający (impedancje i węzły).
-        RationalFunction check = CircuitTransfer.Compute(circuit);
-        // Inny wynik: tok z oczka się nie nadaje (zostaje metoda ogólna).
-        if (transfer != check)
-        {
-            // Bez tego toku.
-            return null;
-        }
-
+        RationalFunction transfer = model.Transfer;
+        // Wynik sprawdzający (impedancje i węzły): ten sam, bo model sprawdza zgodność.
+        RationalFunction check = model.Transfer;
         // Wejście.
         CircuitPart source = circuit.InputSource!;
         // e.
@@ -143,6 +130,49 @@ public static class CircuitLoopTransfer
             new CircuitSnapshot(circuit, Operator: true, output.Part ?? string.Empty), kind: StepKind.Check, verdict: "Wyniki obu metod są równe."));
         // Rozwiązanie.
         return new Solution($"Transmitancja operatorowa G(s) = {CircuitTransfer.OutputName(output)}(s)/{CircuitTransfer.InputName(source)}(s)", MethodName, steps, result, [], ["impedancje elementów"]);
+    }
+
+    /// <summary>The single loop of the circuit through its output (parts, their voltages as c·y⁽ᵏ⁾, derivatives of the law, G(s)); null for other circuits.</summary>
+    // Model oczka: elementy, wyrazy przez wyjście, przesunięcie i transmitancja; null dla innych obwodów.
+    internal static LoopModel? ModelOf(Circuit circuit)
+    {
+        // Obwód musi być podany.
+        ArgumentNullException.ThrowIfNull(circuit);
+        // Oczko z elementami zgodnymi z obiegiem.
+        if (CircuitEquation.LoopOf(circuit) is not { } loop || loop.Any(item => item.Sign < 0))
+        {
+            // Inny obwód.
+            return null;
+        }
+
+        // Wyjście: napięcie albo prąd elementu oczka.
+        if (circuit.Output is not { Kind: OutputKind.PartVoltage or OutputKind.PartCurrent } output || loop.FirstOrDefault(item => item.Part.Name == output.Part).Part is not { } target)
+        {
+            // Inne wyjście.
+            return null;
+        }
+
+        // Elementy po kolei.
+        PassivePart[] parts = [.. loop.Select(item => item.Part)];
+        // Prąd przez wyjście: i⁽ᵏ⁾ = c·y (rząd prądu może być ujemny dla cewki).
+        (int currentOrder, RationalFunction currentValue) = Current(target, output.Kind);
+        // Napięcie każdego elementu przez wyjście: rząd pochodnej wyjścia i współczynnik.
+        (PassivePart Part, int Order, RationalFunction Value)[] terms = [.. parts.Select(part => Voltage(part, currentOrder, currentValue) is var term ? (part, term.Order, term.Value) : default)];
+        // Ile razy różniczkujemy prawo napięciowe (całka napięcia kondensatora).
+        int shift = Math.Max(0, -terms.Min(term => term.Order));
+        // Transmitancja z oczka: sᵏ·E = Σ c·s^(rząd+k)·Y.
+        RationalFunction denominator = terms.Aggregate(RationalFunction.Zero, (sum, term) => sum + (term.Value * S.Pow(term.Order + shift)));
+        // G(s).
+        RationalFunction transfer = S.Pow(shift) / denominator;
+        // Inny wynik niż z impedancji: tok z oczka się nie nadaje (zostaje metoda ogólna).
+        if (transfer != CircuitTransfer.Compute(circuit))
+        {
+            // Bez tego toku.
+            return null;
+        }
+
+        // Model.
+        return new LoopModel(circuit.InputSource!, output, target, [.. parts], [.. terms], shift, denominator, transfer);
     }
 
     /// <summary>
@@ -243,7 +273,7 @@ public static class CircuitLoopTransfer
     }
 
     // sᵏ razy wyraz (k = 0: sam wyraz).
-    private static MathNode SPower(int power, MathNode node) => power switch
+    internal static MathNode SPower(int power, MathNode node) => power switch
     {
         // Bez s.
         0 => node,
@@ -254,7 +284,7 @@ public static class CircuitLoopTransfer
     };
 
     // Pochodna w zapisie d/dt (rząd 0: sam wyraz, ujemny: całka).
-    private static MathNode Leibniz(MathNode node, int order) => order switch
+    internal static MathNode Leibniz(MathNode node, int order) => order switch
     {
         // Bez pochodnej.
         0 => node,
@@ -265,23 +295,23 @@ public static class CircuitLoopTransfer
     };
 
     // Nazwa funkcji czasu z indeksem: e → e, e1 → e_1 (wzór rysuje indeks na dole).
-    private static string FunctionName(string name) => name.Length > 1 ? $"{name[..1]}_{name[1..].TrimStart('_')}" : name;
+    internal static string FunctionName(string name) => name.Length > 1 ? $"{name[..1]}_{name[1..].TrimStart('_')}" : name;
 
     // Napięcie elementu u_nazwa.
-    private static MathNode VoltageOf(PassivePart part) => new MathNode.Symbol("u", part.Name);
+    internal static MathNode VoltageOf(PassivePart part) => new MathNode.Symbol("u", part.Name);
 
     // Nazwa elementu jako symbol.
     private static MathNode Name(PassivePart part) => Symbol.TryCreate(part.Name, out Symbol? symbol, out _) ? MathNode.FromSymbol(symbol) : new MathNode.Text(part.Name);
 
     // Jak Times, ale 1/(RC)·u_R zapisane jako u_R/(RC) (jak w zeszycie).
-    private static MathNode Over(RationalFunction value, MathNode node) => value.Numerator == Polynomial.One && value.Denominator != Polynomial.One
+    internal static MathNode Over(RationalFunction value, MathNode node) => value.Numerator == Polynomial.One && value.Denominator != Polynomial.One
         // Wyraz nad mianownikiem.
         ? new MathNode.Fraction(node, CircuitTransfer.PolynomialNode(value.Denominator))
         // Zwykły iloczyn.
         : Times(value, node);
 
     // Współczynnik razy wyraz: 1 bez liczby, ułamek L/R jako ułamek (licznik nad mianownikiem).
-    private static MathNode Times(RationalFunction value, MathNode node)
+    internal static MathNode Times(RationalFunction value, MathNode node)
     {
         // Jedynka.
         if (value == RationalFunction.One)
@@ -306,7 +336,7 @@ public static class CircuitLoopTransfer
     }
 
     // Wielomian w s o współczynnikach z ułamkami (L/R·s² + s + 1/(RC)), od najwyższej potęgi.
-    private static MathNode SPolynomial(RationalFunction polynomial)
+    internal static MathNode SPolynomial(RationalFunction polynomial)
     {
         // Wspólny mianownik współczynników.
         Polynomial common = polynomial.Denominator;
@@ -337,4 +367,9 @@ public static class CircuitLoopTransfer
         // Jeden wyraz bez sumy.
         return terms is [var single] ? single.Node : MathNode.SumOf(terms);
     }
+
+    /// <summary>The loop: source, output, output part, parts in order, voltages as c·y⁽ᵏ⁾, derivatives of the law and G(s).</summary>
+    // Model oczka.
+    internal sealed record LoopModel(CircuitPart Source, CircuitOutput Output, PassivePart Target, ImmutableArray<PassivePart> Parts,
+        ImmutableArray<(PassivePart Part, int Order, RationalFunction Value)> Terms, int Shift, RationalFunction Denominator, RationalFunction Transfer);
 }

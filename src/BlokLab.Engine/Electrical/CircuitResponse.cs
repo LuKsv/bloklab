@@ -60,33 +60,45 @@ public sealed class CircuitResponse
         List<SolutionStep> steps = [];
         // Nazwa wyjścia.
         MathNode y = LinearOde.SymbolOf(answer.Equation.Unknown);
-        // Krok 1: równanie i wymuszenie.
-        List<MathNode> first = [answer.Equation.ToMathNode(), MathNode.EquationOf(Of(LinearOde.SymbolOf(answer.Equation.Input)), forcing.ToMathNode())];
-        // Równanie z pochodnymi wymuszenia policzonymi.
-        if (answer.Ode is { } ode)
+        // Tok z zajęć dla jednego oczka przy stanie zerowym (ELE-023).
+        List<SolutionStep>? loop = answer.Ode is null ? null : CircuitLoopResponse.Steps(task, forcing, answer.Steps, answer.Output);
+        // Jest tok z oczka.
+        if (loop is not null)
         {
-            // Dla t > 0.
-            first.Add(ode.ToMathNode());
+            // Kroki oczka.
+            steps.AddRange(loop);
         }
-
-        // Opis.
-        RichTextBuilder intro = new RichTextBuilder().AddText("Do równania wejścia-wyjścia obwodu podstawiamy zadane wymuszenie. ");
-        // Pochodne wymuszenia.
-        if (answer.Equation.InputCoefficients.Length > 1)
+        // Tok ogólny: równanie, warunki i metoda operatorowa.
+        else
         {
-            // Opis pochodnych.
-            intro.AddText("Pochodne wymuszenia liczymy dla t > 0, więc warunki początkowe bierzemy w chwili 0⁺.");
-        }
+            // Krok 1: równanie i wymuszenie.
+            List<MathNode> first = [answer.Equation.ToMathNode(), MathNode.EquationOf(Of(LinearOde.SymbolOf(answer.Equation.Input)), forcing.ToMathNode())];
+            // Równanie z pochodnymi wymuszenia policzonymi.
+            if (answer.Ode is { } ode)
+            {
+                // Dla t > 0.
+                first.Add(ode.ToMathNode());
+            }
 
-        // Krok.
-        steps.Add(new SolutionStep(1, "Równanie obwodu i wymuszenie", "circuit.response.equation", intro.Build(), first, new CircuitSnapshot(circuit, Operator: false)));
-        // Krok 2: warunki początkowe.
-        steps.Add(InitialStep(steps.Count + 1, task, answer, y));
-        // Tok metody operatorowej.
-        if (answer.Ode is not null)
-        {
-            // Kroki rozwiązania równania z nowymi numerami.
-            steps.AddRange(answer.Steps.Select(step => Renumber(step, steps.Count + 1)));
+            // Opis.
+            RichTextBuilder intro = new RichTextBuilder().AddText("Do równania wejścia-wyjścia obwodu podstawiamy zadane wymuszenie. ");
+            // Pochodne wymuszenia.
+            if (answer.Equation.InputCoefficients.Length > 1)
+            {
+                // Opis pochodnych.
+                intro.AddText("Pochodne wymuszenia liczymy dla t > 0, więc warunki początkowe bierzemy w chwili 0⁺.");
+            }
+
+            // Krok.
+            steps.Add(new SolutionStep(1, "Równanie obwodu i wymuszenie", "circuit.response.equation", intro.Build(), first, new CircuitSnapshot(circuit, Operator: false)));
+            // Krok 2: warunki początkowe.
+            steps.Add(InitialStep(steps.Count + 1, task, answer, y));
+            // Tok metody operatorowej.
+            if (answer.Ode is not null)
+            {
+                // Kroki rozwiązania równania z nowymi numerami.
+                steps.AddRange(answer.Steps.Select(step => Renumber(step, steps.Count + 1)));
+            }
         }
 
         // Pozostałe elementy.

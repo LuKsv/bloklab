@@ -36,9 +36,9 @@ public sealed class CircuitResponseTests
         string text = SolutionTextWriter.Write(response.Solution);
 
         Assert.Contains("= u₀ − u₀e^(−t/(CR))", text, StringComparison.Ordinal);
-        Assert.Contains("= u₀/s − CRu₀/(CRs + 1)", text, StringComparison.Ordinal);
+        Assert.Contains("= u₀/s − RCu₀/(RCs + 1)", text, StringComparison.Ordinal);
         Assert.DoesNotContain("u₀ + u₀e^(", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("u₀/s + CRu₀/(CRs + 1)", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("u₀/s + RCu₀/(RCs + 1)", text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -54,13 +54,13 @@ public sealed class CircuitResponseTests
     }
 
     [Fact]
-    public void Task3_TheVoltageOfTheResistor_StartsAtU0()
+    public void Task3_TheVoltageOfTheResistor_AndItsInitialValueCancels()
     {
         CircuitResponse response = CircuitResponse.Solve(Parse(CircuitScriptTests.Task3));
 
         Assert.Equal(Time("u0*(1 - t/(R*C))*e^(-t/(R*C))"), response.Output);
-        SolutionStep initial = Assert.Single(response.Solution.Steps, step => step.RuleId == "circuit.response.initial");
-        Assert.Contains("u0", Algebra.Display.TextFormatter.Format(initial.Formulas[0]), StringComparison.Ordinal);
+        SolutionStep initial = Assert.Single(response.Solution.Steps, step => step.RuleId == "circuit.response.loop.initial");
+        Assert.Contains("e(0) = u_R(0)", initial.Formulas.Select(Algebra.Display.TextFormatter.Format), StringComparer.Ordinal);
         AssertChecked(response, simulated: false);
     }
 

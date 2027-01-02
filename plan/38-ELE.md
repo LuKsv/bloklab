@@ -91,7 +91,7 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: obwód jednooczkowy ze źródłem napięcia dokładnie jak w PDF użytkownika (zadania 2–5): prawo napięciowe e(t) = U_C + U_R + U_L z „wejście e(t), wyjście U_R(t)”, równania elementów w zapisie z pochodnymi d/dt (i = U_R/R, di/dt = (1/R)·dU_R/dt, U_L = (L/R)·dU_R/dt, dU_C/dt = U_R/(C·R)), pochodna całego równania, gdy jest kondensator, równanie różniczkowe wejścia-wyjścia, transformata przy zerowych warunkach (s·E(s) = …), U(s)(…) = E(s) i transmitancja operatorowa w postaci z PDF (s/((L/R)s² + s + 1/(CR))); sprawdzenie dzielnikiem impedancji zostaje jako krok sprawdzenia.
   Gotowe, gdy: testy zadań 2–5 (kolejne wzory jak w PDF) i zgodność transmitancji z obu dróg dla 10 obwodów.
 
-- [ ] **ELE-023** Odpowiedź tokiem z zajęć — M16 — po: ELE-022
+- [x] **ELE-023** Odpowiedź tokiem z zajęć — M16 — po: ELE-022
   Zrób: jak w PDF: dla e(t) = 5 V: E(s) = 5/s, U(s) = G(s)·E(s), residua z lim (s → sₖ); dla wymuszenia w równaniu z pochodną e: ℒ{de/dt} = sE(s) − e(0) i ℒ{dU/dt} = sU(s) − U(0), skrócenie wartości początkowych z e(0) = U_R(0) + U_C(0), U(s), rozkład i wynik; napięcie drugiego elementu z prawa Kirchhoffa (U_L = e − U_R).
   Gotowe, gdy: testy zadań 2, 3, 4 (wzory i wyniki jak w PDF), wynik zgodny z dotychczasową metodą.
 
