@@ -23,7 +23,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: `MechanicalExplainer`: „uwalniamy od więzów”: siła każdego elementu (F_k = k(x − y), F_b = b·(ẋ − ẏ)), równanie ruchu punktu (m·ḧ = ΣF albo ΣF = 0 przy zerowej masie, pręt: równowaga momentów i y = φ·l), podzielenie przez m, równanie wejścia-wyjścia, transformata przy zerowych warunkach, Y(s)(…) = …·X(s) i transmitancja; układ z kilkoma punktami: równania wszystkich punktów, wynik z MEC-004 i sprawdzenie.
   Gotowe, gdy: testy (kolejne wzory zad. 18, zestaw zad. 1 i 6, kolokwium zad. 1 i 2 jak w zeszycie, z poprawnym znakiem w zad. 1).
 
-- [ ] **MEC-006** Odpowiedź na wymuszenie i siły w elementach — M17 — po: MEC-005
+- [x] **MEC-006** Odpowiedź na wymuszenie i siły w elementach — M17 — po: MEC-005
   Zrób: `MechanicalResponse`: transformata wymuszenia z tablicy, Y(s) = G(s)·X(s) przy zerowych warunkach, rozkład i wynik metodą operatorową (jak ELE-023), siła w wybranym elemencie (kolokwium zad. 1: siła sprężyny dla x = 2t), sprawdzenie podstawieniem do równania i wartością początkową.
   Gotowe, gdy: testy zad. 18 (h₂ = ½h₀(1 − cos 2t) przy k/m = 2), zestaw zad. 1 (y = x₀(k/b)·t·e^(−kt/b)), kolokwium zad. 1 i 2, zadanie 7 z zestawu (pojazd).
 
