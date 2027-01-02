@@ -43,7 +43,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: `MechanicalLayout` (Editing): punkty w rzędzie od lewej ściany, masy jako prostokąty z kołami, sprężyny zygzakiem, tłumiki, ściany z kreskowaniem, strzałki przemieszczeń i siły wejścia z podpisami; elementy równoległe jeden nad drugim; żaden element nie leży na innym.
   Gotowe, gdy: testy układu (pozycje, brak nakładania) dla wszystkich przykładów.
 
-- [ ] **MEC-011** Okno działu „Układy mechaniczne” — M17 — po: MEC-008, MEC-010
+- [x] **MEC-011** Okno działu „Układy mechaniczne” — M17 — po: MEC-008, MEC-010
   Zrób: `MechanicalForm` (SectionShell, `*.Designer.cs`): rysunek układu, zapis tekstowy, „Rozwiąż” (Ctrl+Enter), kroki z wynikiem, wykres odpowiedzi, menu „Przykłady”, „Zmień dział”; dział odblokowany na ekranie startowym; napisy w `Ui.cs`.
   Gotowe, gdy: testy okna (przykład → rozwiązanie, błąd po polsku, dział dostępny na starcie). Sprawdź: otwórz dział i rozwiąż zad. 18.
 

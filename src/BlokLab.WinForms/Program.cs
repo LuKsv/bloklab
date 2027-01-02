@@ -107,7 +107,7 @@ internal static class Program
                 // A remembered section skips the choice (UX-019); Plik → „Zmień dział…” brings the choice back.
                 string? remembered = Settings.WindowSettingsStore.ForCurrentUser().Load()?.AlwaysSection;
                 // Rejestr działów.
-                Start.SectionRegistry sections = Start.SectionRegistry.Default(static () => new MainForm(), () => new Laplace.LaplaceForm(palette, Settings.LaplaceWindowSettingsStore.ForCurrentUser()) { ThemeChoice = ThemeMode.System }.UseUserFiles(), () => new Electrical.ElectricalForm(palette));
+                Start.SectionRegistry sections = Start.SectionRegistry.Default(static () => new MainForm(), () => new Laplace.LaplaceForm(palette, Settings.LaplaceWindowSettingsStore.ForCurrentUser()) { ThemeChoice = ThemeMode.System }.UseUserFiles(), () => new Electrical.ElectricalForm(palette), () => new Mechanical.MechanicalForm(palette));
                 // Zapamiętany dział jest dostępny…
                 if (!forceStart && remembered is not null && sections.Find(remembered) is { IsAvailable: true } rememberedSection)
                 {
@@ -124,7 +124,7 @@ internal static class Program
                     // …płynne pojawienie…
                     Animation.WindowFade.In(start);
                     // …anulowano albo zły dział…
-                    if (start.ShowDialog() != DialogResult.OK || start.Chosen is not (Start.StartSection.Blocks or Start.StartSection.Laplace or Start.StartSection.Electrical))
+                    if (start.ShowDialog() != DialogResult.OK || start.Chosen is not (Start.StartSection.Blocks or Start.StartSection.Laplace or Start.StartSection.Electrical or Start.StartSection.Mechanical))
                     {
                         // …koniec.
                         return;
@@ -162,6 +162,37 @@ internal static class Program
                     // …zapamiętujemy.
                     _ = welcome.MarkShown();
                 }
+            }
+
+            // Dział „Układy mechaniczne”…
+            if (chosen == Start.StartSection.Mechanical)
+            {
+                // …zapamiętany wybór…
+                if (sectionChosen)
+                {
+                    // …zapisujemy.
+                    RememberSection(alwaysSection);
+                }
+
+                // …okno działu…
+                using Mechanical.MechanicalForm mechanical = new(palette);
+                // …pojawia się płynnie…
+                Animation.WindowFade.In(mechanical);
+                // …ekran startowy znika…
+                splash.Finish();
+                // …okno działa…
+                Application.Run(mechanical);
+                // …bez zmiany działu koniec…
+                if (!mechanical.ChangeSectionRequested)
+                {
+                    // Koniec.
+                    return;
+                }
+
+                // …inaczej ekran startowy od początku pętli.
+                forceStart = true;
+                // Od początku.
+                continue;
             }
 
             // Dział „Układy elektryczne”…
