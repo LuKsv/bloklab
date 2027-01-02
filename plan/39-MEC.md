@@ -15,7 +15,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: `MechanicalScript`: `k 0 h2` (sprężyna od ściany do punktu h2), `b h1 0`, `m h2`, nazwy z indeksem (`k1`, `b2`, `m1`), wartości (`k = 3`, brak → symbol), `wejście: x` (przemieszczenie punktu), `wejście: v(u)` (prędkość), `wejście: F(h)` (siła w punkcie), `wyjście: y`, `wyjście: v(h)`, `wyjście: φ(y, l)`, `wyjście: F(k)`, wymuszenie `x(t) = 2*t`, warunki początkowe (domyślnie zerowe), `policz: równanie, transmitancja, odpowiedź, stan`; parser z komunikatami i miejscem błędu, drukarka, obieg tekst → model → tekst.
   Gotowe, gdy: testy zadań z zeszytu zapisanych tekstem, obieg dla 15 układów, 12 błędnych zapisów z komunikatem.
 
-- [ ] **MEC-004** Transmitancja z równań punktów — M17 — po: MEC-002
+- [x] **MEC-004** Transmitancja z równań punktów — M17 — po: MEC-002
   Zrób: `MechanicalTransfer`: dla każdego ruchomego punktu Σ (k + bs)(X_i − X_j) + ms²·X_i = F_i, wejście ruchowe jako znany punkt, rozwiązanie dokładne (Cramer), G(s) = wyjście/wejście (prędkość: s·X, kąt: X/l, siła: (k + bs)·ΔX); sprawdzenie drugą metodą (eliminacja kolejnych punktów).
   Gotowe, gdy: testy zadań z zeszytu (G(s) jak w docs/STYL.md §6) i zgodność obu metod dla 10 układów.
 
