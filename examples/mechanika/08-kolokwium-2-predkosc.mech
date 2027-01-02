@@ -1,0 +1,10 @@
+# tytuł: Kolokwium nr 2, zadanie 2: wózek z prędkością na wejściu
+# oczekiwane G(s) = b/(m*s + 2*b)
+# oczekiwane y(t) = (4*b/(4*b - m))*(e^(-t/2) - e^(-2*b*t/m))
+b1 u h b
+b2 h 0 b
+m h
+wejście: v(u)
+v(t) = 2*e^(-t/2)
+wyjście: v(h)
+policz: równanie, transmitancja, odpowiedź, stan

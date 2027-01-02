@@ -1,0 +1,9 @@
+# tytuł: Zestaw, zadanie 7: pojazd z oporem ruchu
+# oczekiwane G(s) = 1/(m*s + b)
+# oczekiwane y(t) = F0/b*(1 - e^(-b*t/m)) - F0/m*t*e^(-b*t/m)
+b h 0
+m h
+wejście: F(h)
+F(t) = F0*(1 - e^(-b*t/m))
+wyjście: v(h)
+policz: równanie, transmitancja, odpowiedź
