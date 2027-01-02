@@ -1,6 +1,9 @@
 // Biblioteki: projektant, wzory, rysunek, dział mechaniczny, rozwiązania i kontrolki.
+using System.Collections.Immutable;
 using System.ComponentModel;
+using System.Globalization;
 using BlokLab.Algebra.Display;
+using BlokLab.Editing.Circuits;
 using BlokLab.Editing.Mechanics;
 using BlokLab.Engine.Mechanical;
 using BlokLab.Engine.Solutions;
@@ -29,6 +32,9 @@ public partial class MechanicalForm : SectionShell
 
     // Zapis rozwiązanego zadania (dla PDF).
     private string? _solvedText;
+
+    // Element pod menu na rysunku.
+    private string? _menuPart;
 
     /// <summary>Creates the window in the theme of the system.</summary>
     // Konstruktor domyślny (dla projektanta).
@@ -254,6 +260,176 @@ public partial class MechanicalForm : SectionShell
         return true;
     }
 
+    /// <summary>The part the menu on the drawing speaks about (after a right click on it), or null.</summary>
+    // Element menu na rysunku.
+    [Browsable(false)]
+    public string? MenuPart => _menuPart;
+
+    /// <summary>The menu of a part on the drawing.</summary>
+    // Menu elementu.
+    [Browsable(false)]
+    public ContextMenuStrip PartMenu => partMenu;
+
+    /// <summary>The bar of the parts.</summary>
+    // Pasek elementów.
+    [Browsable(false)]
+    public ToolStrip PartsBar => partsToolStrip;
+
+    /// <summary>Adds a mass (kind <see cref="MechanicalNotation.Mass"/>), a spring or a damper to the notation; the name of the new part.</summary>
+    // Dodaje element do zapisu.
+    public string InsertPart(char kind, string first, string? second, string? value)
+    {
+        // Nowy zapis.
+        ScriptText = MechanicalNotation.AddPart(ScriptText, kind, first, second, value, out string name);
+        // Stan.
+        AfterEdit(string.Format(CultureInfo.CurrentCulture, Ui.MechanicalAddedFormat, name));
+        // Nazwa.
+        return name;
+    }
+
+    /// <summary>Sets the value of a part (empty: the symbol of its name).</summary>
+    // Zmienia wartość elementu.
+    public void ChangeValue(string name, string? value)
+    {
+        // Nowy zapis.
+        ScriptText = MechanicalNotation.SetValue(ScriptText, name, value);
+        // Stan.
+        AfterEdit(string.Format(CultureInfo.CurrentCulture, Ui.MechanicalValueChangedFormat, name));
+    }
+
+    /// <summary>Removes a part from the notation and the drawing.</summary>
+    // Usuwa element.
+    public void DeletePart(string name)
+    {
+        // Nowy zapis.
+        ScriptText = MechanicalNotation.Remove(ScriptText, name);
+        // Stan.
+        AfterEdit(string.Format(CultureInfo.CurrentCulture, Ui.MechanicalRemovedFormat, name));
+    }
+
+    /// <summary>Sets the input of the system („x”, „v(u)”, „F(h)”).</summary>
+    // Ustawia wejście.
+    public void SetInput(string notation)
+    {
+        // Nowy zapis.
+        ScriptText = MechanicalNotation.SetInput(ScriptText, notation);
+        // Stan.
+        AfterEdit(Ui.MechanicalReady);
+    }
+
+    /// <summary>Sets the output of the system („y”, „v(h)”, „φ(y, l)”, „F(k)”).</summary>
+    // Ustawia wyjście.
+    public void SetOutput(string notation)
+    {
+        // Nowy zapis.
+        ScriptText = MechanicalNotation.SetOutput(ScriptText, notation);
+        // Stan.
+        AfterEdit(Ui.MechanicalReady);
+    }
+
+    /// <summary>Opens the menu of the part under the point of the canvas; false when no part is there.</summary>
+    // Otwiera menu elementu pod punktem płótna.
+    public bool OpenPartMenu(Point location, bool show = true)
+    {
+        // Rysunek.
+        if (mechanicalCanvas.Drawing is not { } layout)
+        {
+            // Brak.
+            return false;
+        }
+
+        // Skala rysunku.
+        float scale = mechanicalCanvas.DrawingScale;
+        // Element pod punktem (w jednostkach rysunku).
+        _menuPart = layout.PartAt(new LayoutPoint((int)(location.X / scale), (int)(location.Y / scale)));
+        // Brak elementu.
+        if (_menuPart is null)
+        {
+            // Nic.
+            return false;
+        }
+
+        // Pokazujemy menu.
+        if (show)
+        {
+            // Menu przy kursorze.
+            partMenu.Show(mechanicalCanvas, location);
+        }
+
+        // Jest element.
+        return true;
+    }
+
+    /// <summary>Applies a closed window of a part to the notation: adds the part, sets the value, the input or the output.</summary>
+    // Stosuje okno elementu.
+    public void Apply(MechanicalPartForm window)
+    {
+        // Okno musi być podane.
+        ArgumentNullException.ThrowIfNull(window);
+        // Według rodzaju.
+        switch (window.Kind)
+        {
+            // Masa.
+            case MechanicalPartKind.Mass:
+                // Dodajemy.
+                _ = InsertPart(MechanicalNotation.Mass, window.First, null, window.ValueText);
+                // Koniec.
+                break;
+            // Sprężyna.
+            case MechanicalPartKind.Spring:
+                // Dodajemy.
+                _ = InsertPart(MechanicalNotation.Spring, window.First, window.Second, window.ValueText);
+                // Koniec.
+                break;
+            // Tłumik.
+            case MechanicalPartKind.Damper:
+                // Dodajemy.
+                _ = InsertPart(MechanicalNotation.Damper, window.First, window.Second, window.ValueText);
+                // Koniec.
+                break;
+            // Wejście.
+            case MechanicalPartKind.Input:
+                // Ustawiamy.
+                SetInput(window.Notation);
+                // Koniec.
+                break;
+            // Wyjście.
+            case MechanicalPartKind.Output:
+                // Ustawiamy.
+                SetOutput(window.Notation);
+                // Koniec.
+                break;
+            // Wartość.
+            default:
+                // Zmieniamy.
+                ChangeValue(window.PartName, window.ValueText);
+                // Koniec.
+                break;
+        }
+    }
+
+    /// <summary>The window of a part of the kind for the current notation (for a new part with its first free name).</summary>
+    // Okno elementu dla bieżącego zapisu.
+    public MechanicalPartForm PartWindow(MechanicalPartKind kind, string? part = null)
+    {
+        // Nazwa: nowa, istniejąca albo brak.
+        string name = kind switch
+        {
+            // Nowa masa.
+            MechanicalPartKind.Mass => MechanicalNotation.FreeName(ScriptText, MechanicalNotation.Mass),
+            // Nowa sprężyna.
+            MechanicalPartKind.Spring => MechanicalNotation.FreeName(ScriptText, MechanicalNotation.Spring),
+            // Nowy tłumik.
+            MechanicalPartKind.Damper => MechanicalNotation.FreeName(ScriptText, MechanicalNotation.Damper),
+            // Istniejący element.
+            MechanicalPartKind.Value => part ?? string.Empty,
+            // Wejście i wyjście.
+            _ => string.Empty,
+        };
+        // Okno.
+        return new MechanicalPartForm(kind, name, MechanicalNotation.Points(ScriptText), MechanicalNotation.PartNames(ScriptText), kind == MechanicalPartKind.Value ? MechanicalNotation.ValueOf(ScriptText, name) : string.Empty, Palette);
+    }
+
     /// <summary>Loads the task of an example.</summary>
     // Wczytuje przykład.
     public void LoadExample(string task)
@@ -354,6 +530,30 @@ public partial class MechanicalForm : SectionShell
         _results.Location = new Point(resultsPanel.AutoScrollPosition.X, resultsPanel.AutoScrollPosition.Y);
     }
 
+    // Po zmianie zapisu: stan albo brak w zapisie.
+    private void AfterEdit(string done)
+    {
+        // Poprawny zapis albo pierwszy błąd.
+        statusLabel.Text = MechanicalScript.Parse(ScriptText, out ImmutableArray<MechanicalScriptError> errors) is not null || errors.IsEmpty
+            // Gotowe.
+            ? done
+            // Czego brakuje.
+            : string.Format(CultureInfo.CurrentCulture, Ui.MechanicalNotationProblemFormat, errors[0].Message);
+    }
+
+    // Pokazuje okno elementu i stosuje wynik.
+    private void ShowPartWindow(MechanicalPartKind kind, string? part = null)
+    {
+        // Okno.
+        using MechanicalPartForm window = PartWindow(kind, part);
+        // Zatwierdzone.
+        if (window.ShowDialog(this) == DialogResult.OK)
+        {
+            // Stosujemy.
+            Apply(window);
+        }
+    }
+
     // Wszystkie kontrolki w głąb.
     private static IEnumerable<Control> Descendants(Control root)
     {
@@ -379,6 +579,54 @@ public partial class MechanicalForm : SectionShell
         {
             // Rysunek.
             mechanicalCanvas.Drawing = MechanicalLayout.Of(task.System);
+        }
+    }
+
+    // Przycisk: masa.
+    private void massToolButton_Click(object? sender, EventArgs e) => ShowPartWindow(MechanicalPartKind.Mass);
+
+    // Przycisk: sprężyna.
+    private void springToolButton_Click(object? sender, EventArgs e) => ShowPartWindow(MechanicalPartKind.Spring);
+
+    // Przycisk: tłumik.
+    private void damperToolButton_Click(object? sender, EventArgs e) => ShowPartWindow(MechanicalPartKind.Damper);
+
+    // Przycisk: wejście.
+    private void inputToolButton_Click(object? sender, EventArgs e) => ShowPartWindow(MechanicalPartKind.Input);
+
+    // Przycisk: wyjście.
+    private void outputToolButton_Click(object? sender, EventArgs e) => ShowPartWindow(MechanicalPartKind.Output);
+
+    // Prawy przycisk na rysunku: menu elementu.
+    private void mechanicalCanvas_MouseUp(object? sender, MouseEventArgs e)
+    {
+        // Tylko prawy przycisk.
+        if (e.Button == MouseButtons.Right)
+        {
+            // Menu elementu pod kursorem.
+            _ = OpenPartMenu(e.Location);
+        }
+    }
+
+    // Menu: zmiana wartości.
+    private void partValueMenuItem_Click(object? sender, EventArgs e)
+    {
+        // Element menu.
+        if (_menuPart is { } part)
+        {
+            // Okno wartości.
+            ShowPartWindow(MechanicalPartKind.Value, part);
+        }
+    }
+
+    // Menu: usunięcie.
+    private void partDeleteMenuItem_Click(object? sender, EventArgs e)
+    {
+        // Element menu.
+        if (_menuPart is { } part)
+        {
+            // Usuwamy.
+            DeletePart(part);
         }
     }
 
