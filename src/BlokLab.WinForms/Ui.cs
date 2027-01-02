@@ -1604,4 +1604,73 @@ public static class Ui
     public const string ElectricalPdfTitle = "Obwód elektryczny: rozwiązanie";
     // PDF obwodu: brak rozwiązania.
     public const string ElectricalPdfNothing = "Najpierw rozwiąż zadanie (Ctrl+Enter), potem zapisz PDF.";
+
+    // Okno działu mechanicznego: tytuł.
+    public const string MechanicalTitle = "BlokLab · Układy mechaniczne";
+    // Okno działu mechanicznego: przycisk rozwiązania.
+    public const string MechanicalSolve = "Rozwiąż (Ctrl+Enter)";
+    // Okno działu mechanicznego: nagłówek kroków.
+    public const string MechanicalSolution = "Rozwiązanie";
+    // Okno działu mechanicznego: pusty panel kroków.
+    public const string MechanicalEmpty = "Tu pojawi się rozwiązanie krok po kroku. Wpisz układ i naciśnij Ctrl+Enter albo wybierz zadanie z menu Przykłady.";
+    // Okno działu mechanicznego: stan początkowy.
+    public const string MechanicalReady = "Wpisz układ albo wybierz przykład.";
+    // Okno działu mechanicznego: rozwiązane.
+    public const string MechanicalSolved = "Rozwiązane: kroki są w panelu po prawej.";
+    // Okno działu mechanicznego: błąd zapisu.
+    public const string MechanicalFailed = "Popraw zapis układu: opis błędu jest w panelu po prawej.";
+    // Okno działu mechanicznego: podpis pola zapisu.
+    public const string MechanicalScriptLabel = "Zapis układu";
+    // Okno działu mechanicznego: podpowiedź zapisu.
+    public const string MechanicalHint = "Elementy: „k 0 h” (sprężyna od ściany 0 do punktu h), „b h 0” (tłumik), „m h” (masa w punkcie h). Wejście: „wejście: x”, „wejście: v(u)” albo „wejście: F(h)”. Wyjście: „wyjście: h”, „v(h)”, „φ(y, l)”, „F(k)”. Wymuszenie: „x(t) = 2*t”.";
+    // Okno działu mechanicznego: nazwa płótna.
+    public const string MechanicalCanvasName = "Rysunek układu mechanicznego";
+    // Okno działu mechanicznego: puste płótno.
+    public const string MechanicalCanvasEmpty = "Tu pojawi się rysunek układu, gdy zapis będzie poprawny.";
+    // Okno działu mechanicznego: nazwa wykresu odpowiedzi.
+    public const string MechanicalPlot = "Wykres odpowiedzi";
+    // PDF układu mechanicznego: tytuł dokumentu.
+    public const string MechanicalPdfTitle = "Układ mechaniczny: rozwiązanie";
+    // PDF układu mechanicznego: brak rozwiązania.
+    public const string MechanicalPdfNothing = "Najpierw rozwiąż zadanie (Ctrl+Enter), potem zapisz PDF.";
+    // Przykład mechaniczny 1: nazwa w menu.
+    public const string MechanicalExample1 = "Zadanie 18: masa między dwiema sprężynami";
+    // Przykład mechaniczny 1: zapis zadania.
+    public const string MechanicalExample1Task = "k1 h1 h2 k\r\nk2 h2 0 k\r\nm h2\r\nwejście: h1\r\nwyjście: h2\r\npolicz: równanie, transmitancja, stan\r\n";
+    // Przykład mechaniczny 2: nazwa w menu.
+    public const string MechanicalExample2 = "Zadanie 18: odpowiedź na skok przy k/m = 2";
+    // Przykład mechaniczny 2: zapis zadania.
+    public const string MechanicalExample2Task = "k1 h1 h2 k\r\nk2 h2 0 k\r\nm h2\r\nk = 2\r\nm = 1\r\nwejście: h1\r\nh1(t) = h0\r\nwyjście: h2\r\npolicz: transmitancja, odpowiedź\r\n";
+    // Przykład mechaniczny 3: nazwa w menu.
+    public const string MechanicalExample3 = "Zestaw, zadanie 1: sprężyna i tłumik";
+    // Przykład mechaniczny 3: zapis zadania.
+    public const string MechanicalExample3Task = "k x y\r\nb y 0\r\nwejście: x\r\nx(t) = x0*e^(-k*t/b)\r\nwyjście: y\r\npolicz: równanie, transmitancja, odpowiedź, stan\r\n";
+    // Przykład mechaniczny 4: nazwa w menu.
+    public const string MechanicalExample4 = "Zestaw, zadanie 6: pręt z tłumikiem i sprężyną";
+    // Przykład mechaniczny 4: zapis zadania.
+    public const string MechanicalExample4Task = "k x y\r\nb y 0\r\nwejście: x\r\nwyjście: φ(y, l)\r\npolicz: równanie, transmitancja, stan\r\n";
+    // Przykład mechaniczny 5: nazwa w menu.
+    public const string MechanicalExample5 = "Zadanie 15 cd.: siła na masie";
+    // Przykład mechaniczny 5: zapis zadania.
+    public const string MechanicalExample5Task = "k1 h 0 k\r\nk2 h 0 k\r\nb h 0\r\nm h\r\nwejście: F(h)\r\nwyjście: h\r\npolicz: równanie, transmitancja, stan\r\n";
+    // Przykład mechaniczny 6: nazwa w menu.
+    public const string MechanicalExample6 = "Zadanie 3: dwie masy";
+    // Przykład mechaniczny 6: zapis zadania.
+    public const string MechanicalExample6Task = "k h1 h2\r\nb h1 0\r\nm1 h1\r\nm2 h2\r\nwejście: F(h2)\r\nwyjście: h1, h2\r\npolicz: transmitancja, stan\r\n";
+    // Przykład mechaniczny 7: nazwa w menu.
+    public const string MechanicalExample7 = "Kolokwium nr 2, zadanie 1: pręt i siła sprężyny";
+    // Przykład mechaniczny 7: zapis zadania.
+    public const string MechanicalExample7Task = "b x y\r\nk 0 y\r\nk = 3\r\nb = 12\r\nl = 2\r\nwejście: x\r\nx(t) = 2*t\r\nwyjście: φ(y, l), F(k)\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
+    // Przykład mechaniczny 8: nazwa w menu.
+    public const string MechanicalExample8 = "Kolokwium nr 2, zadanie 2: wózek z prędkością na wejściu";
+    // Przykład mechaniczny 8: zapis zadania.
+    public const string MechanicalExample8Task = "b1 u h b\r\nb2 h 0 b\r\nm h\r\nwejście: v(u)\r\nv(t) = 2*e^(-t/2)\r\nwyjście: v(h)\r\npolicz: równanie, transmitancja, odpowiedź, stan\r\n";
+    // Przykład mechaniczny 9: nazwa w menu.
+    public const string MechanicalExample9 = "Zadanie 3 (TMS): masa, dwa tłumiki i sprężyna";
+    // Przykład mechaniczny 9: zapis zadania.
+    public const string MechanicalExample9Task = "k h 0\r\nb1 h 0 2*b\r\nb2 h 0 b\r\nm h\r\nwejście: F(h)\r\nwyjście: h\r\npolicz: równanie, transmitancja, stan\r\n";
+    // Przykład mechaniczny 10: nazwa w menu.
+    public const string MechanicalExample10 = "Zestaw, zadanie 7: pojazd z oporem ruchu";
+    // Przykład mechaniczny 10: zapis zadania.
+    public const string MechanicalExample10Task = "b h 0\r\nm h\r\nwejście: F(h)\r\nF(t) = F0*(1 - e^(-b*t/m))\r\nwyjście: v(h)\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
 }
