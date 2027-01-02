@@ -61,6 +61,28 @@ namespace BlokLab.WinForms.Mechanical
             menuStrip.SuspendLayout();
             // Wstrzymanie układu: statusStrip.
             statusStrip.SuspendLayout();
+            // Pasek elementów.
+            partsToolStrip = new System.Windows.Forms.ToolStrip();
+            // Przycisk: masa.
+            massToolButton = new System.Windows.Forms.ToolStripButton();
+            // Przycisk: sprężyna.
+            springToolButton = new System.Windows.Forms.ToolStripButton();
+            // Przycisk: tłumik.
+            damperToolButton = new System.Windows.Forms.ToolStripButton();
+            // Przycisk: wejście.
+            inputToolButton = new System.Windows.Forms.ToolStripButton();
+            // Przycisk: wyjście.
+            outputToolButton = new System.Windows.Forms.ToolStripButton();
+            // Menu elementu na rysunku.
+            partMenu = new System.Windows.Forms.ContextMenuStrip();
+            // Zmiana wartości.
+            partValueMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Usunięcie.
+            partDeleteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Wstrzymanie układu: pasek elementów.
+            partsToolStrip.SuspendLayout();
+            // Wstrzymanie układu: menu elementu.
+            partMenu.SuspendLayout();
             // Wstrzymanie układu: canvasArea.
             canvasArea.SuspendLayout();
             // Wstrzymanie układu: questionsPanel.
@@ -250,10 +272,115 @@ namespace BlokLab.WinForms.Mechanical
             canvasArea.Controls.Add(hintLabel);
             // Podpis pola.
             canvasArea.Controls.Add(scriptLabel);
-            // Rysunek na górze.
+            // Rysunek pod paskiem.
             canvasArea.Controls.Add(mechanicalCanvas);
+            // Pasek elementów na samej górze.
+            canvasArea.Controls.Add(partsToolStrip);
             // Margines.
             canvasArea.Padding = new System.Windows.Forms.Padding(12);
+            //
+            // partsToolStrip: pasek elementów układu
+            //
+            // Nazwa dostępna.
+            partsToolStrip.AccessibleName = Ui.MechanicalTools;
+            // Bez uchwytu.
+            partsToolStrip.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
+            // Przyciski.
+            partsToolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { massToolButton, springToolButton, damperToolButton, inputToolButton, outputToolButton });
+            // Nazwa.
+            partsToolStrip.Name = "partsToolStrip";
+            // Kolejność.
+            partsToolStrip.TabIndex = 4;
+            //
+            // massToolButton: masa
+            //
+            // Tylko napis.
+            massToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            // Nazwa.
+            massToolButton.Name = "massToolButton";
+            // Napis.
+            massToolButton.Text = Ui.MechanicalToolMass;
+            // Podpowiedź.
+            massToolButton.ToolTipText = Ui.MechanicalToolMassTip;
+            // Zdarzenie.
+            massToolButton.Click += massToolButton_Click;
+            //
+            // springToolButton: sprężyna
+            //
+            // Tylko napis.
+            springToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            // Nazwa.
+            springToolButton.Name = "springToolButton";
+            // Napis.
+            springToolButton.Text = Ui.MechanicalToolSpring;
+            // Podpowiedź.
+            springToolButton.ToolTipText = Ui.MechanicalToolSpringTip;
+            // Zdarzenie.
+            springToolButton.Click += springToolButton_Click;
+            //
+            // damperToolButton: tłumik
+            //
+            // Tylko napis.
+            damperToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            // Nazwa.
+            damperToolButton.Name = "damperToolButton";
+            // Napis.
+            damperToolButton.Text = Ui.MechanicalToolDamper;
+            // Podpowiedź.
+            damperToolButton.ToolTipText = Ui.MechanicalToolDamperTip;
+            // Zdarzenie.
+            damperToolButton.Click += damperToolButton_Click;
+            //
+            // inputToolButton: wejście
+            //
+            // Tylko napis.
+            inputToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            // Nazwa.
+            inputToolButton.Name = "inputToolButton";
+            // Napis.
+            inputToolButton.Text = Ui.MechanicalToolInput;
+            // Podpowiedź.
+            inputToolButton.ToolTipText = Ui.MechanicalToolInputTip;
+            // Zdarzenie.
+            inputToolButton.Click += inputToolButton_Click;
+            //
+            // outputToolButton: wyjście
+            //
+            // Tylko napis.
+            outputToolButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            // Nazwa.
+            outputToolButton.Name = "outputToolButton";
+            // Napis.
+            outputToolButton.Text = Ui.MechanicalToolOutput;
+            // Podpowiedź.
+            outputToolButton.ToolTipText = Ui.MechanicalToolOutputTip;
+            // Zdarzenie.
+            outputToolButton.Click += outputToolButton_Click;
+            //
+            // partMenu: menu elementu na rysunku
+            //
+            // Pozycje.
+            partMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { partValueMenuItem, partDeleteMenuItem });
+            // Nazwa.
+            partMenu.Name = "partMenu";
+            //
+            // partValueMenuItem: zmiana wartości
+            //
+            // Nazwa.
+            partValueMenuItem.Name = "partValueMenuItem";
+            // Napis.
+            partValueMenuItem.Text = Ui.MechanicalMenuValue;
+            // Zdarzenie.
+            partValueMenuItem.Click += partValueMenuItem_Click;
+            //
+            // partDeleteMenuItem: usunięcie
+            //
+            // Nazwa.
+            partDeleteMenuItem.Name = "partDeleteMenuItem";
+            // Napis.
+            partDeleteMenuItem.Text = Ui.MechanicalMenuDelete;
+            // Zdarzenie.
+            partDeleteMenuItem.Click += partDeleteMenuItem_Click;
             //
             // mechanicalCanvas
             //
@@ -267,6 +394,8 @@ namespace BlokLab.WinForms.Mechanical
             mechanicalCanvas.Size = new System.Drawing.Size(456, 280);
             // Kolejność.
             mechanicalCanvas.TabIndex = 3;
+            // Prawy przycisk: menu elementu.
+            mechanicalCanvas.MouseUp += mechanicalCanvas_MouseUp;
             //
             // scriptLabel
             //
@@ -418,7 +547,11 @@ namespace BlokLab.WinForms.Mechanical
             questionsPanel.ResumeLayout(false);
             // Przeliczenie układu: questionsPanel.
             questionsPanel.PerformLayout();
-            // Wznowienie układu: canvasArea.
+            // Wznowienie: pasek elementów.
+            partsToolStrip.ResumeLayout(false);
+            // Wznowienie: menu elementu.
+            partMenu.ResumeLayout(false);
+            // Wznowienie: canvasArea.
             canvasArea.ResumeLayout(false);
             // Przeliczenie układu: canvasArea.
             canvasArea.PerformLayout();
@@ -432,6 +565,24 @@ namespace BlokLab.WinForms.Mechanical
 
         #endregion
 
+        // Pasek elementów.
+        private System.Windows.Forms.ToolStrip partsToolStrip;
+        // Przycisk: masa.
+        private System.Windows.Forms.ToolStripButton massToolButton;
+        // Przycisk: sprężyna.
+        private System.Windows.Forms.ToolStripButton springToolButton;
+        // Przycisk: tłumik.
+        private System.Windows.Forms.ToolStripButton damperToolButton;
+        // Przycisk: wejście.
+        private System.Windows.Forms.ToolStripButton inputToolButton;
+        // Przycisk: wyjście.
+        private System.Windows.Forms.ToolStripButton outputToolButton;
+        // Menu elementu na rysunku.
+        private System.Windows.Forms.ContextMenuStrip partMenu;
+        // Zmiana wartości.
+        private System.Windows.Forms.ToolStripMenuItem partValueMenuItem;
+        // Usunięcie.
+        private System.Windows.Forms.ToolStripMenuItem partDeleteMenuItem;
         // Menu Plik.
         private System.Windows.Forms.ToolStripMenuItem fileMenu;
         // Zmiana działu.

@@ -1673,4 +1673,102 @@ public static class Ui
     public const string MechanicalExample10 = "Zestaw, zadanie 7: pojazd z oporem ruchu";
     // Przykład mechaniczny 10: zapis zadania.
     public const string MechanicalExample10Task = "b h 0\r\nm h\r\nwejście: F(h)\r\nF(t) = F0*(1 - e^(-b*t/m))\r\nwyjście: v(h)\r\npolicz: równanie, transmitancja, odpowiedź\r\n";
+    // Pasek elementów działu mechanicznego: nazwa dostępna.
+    public const string MechanicalTools = "Elementy układu";
+    // Przycisk: masa.
+    public const string MechanicalToolMass = "Masa";
+    // Przycisk: sprężyna.
+    public const string MechanicalToolSpring = "Sprężyna";
+    // Przycisk: tłumik.
+    public const string MechanicalToolDamper = "Tłumik";
+    // Przycisk: wejście.
+    public const string MechanicalToolInput = "Wejście";
+    // Przycisk: wyjście.
+    public const string MechanicalToolOutput = "Wyjście";
+    // Podpowiedź przycisku masy.
+    public const string MechanicalToolMassTip = "Wstaw masę w punkcie (kg)";
+    // Podpowiedź przycisku sprężyny.
+    public const string MechanicalToolSpringTip = "Wstaw sprężynę między dwa punkty (N/m)";
+    // Podpowiedź przycisku tłumika.
+    public const string MechanicalToolDamperTip = "Wstaw tłumik między dwa punkty (N·s/m)";
+    // Podpowiedź przycisku wejścia.
+    public const string MechanicalToolInputTip = "Ustaw wejście: zadane przemieszczenie, prędkość albo siła";
+    // Podpowiedź przycisku wyjścia.
+    public const string MechanicalToolOutputTip = "Ustaw wyjście: przemieszczenie, prędkość, kąt albo siła w elemencie";
+    // Okno elementu: tytuł.
+    public const string MechanicalPartTitle = "Element układu";
+    // Okno elementu: pytanie o masę.
+    public const string MechanicalPartMassPrompt = "Nowa masa {0}: wybierz punkt, w którym leży, i podaj wartość.";
+    // Okno elementu: pytanie o sprężynę.
+    public const string MechanicalPartSpringPrompt = "Nowa sprężyna {0}: wybierz jej końce (0 to ściana albo podłoże) i podaj sztywność.";
+    // Okno elementu: pytanie o tłumik.
+    public const string MechanicalPartDamperPrompt = "Nowy tłumik {0}: wybierz jego końce (0 to ściana albo podłoże) i podaj współczynnik tłumienia.";
+    // Okno elementu: pytanie o wejście.
+    public const string MechanicalPartInputPrompt = "Wejście układu: wybierz rodzaj i punkt.";
+    // Okno elementu: pytanie o wyjście.
+    public const string MechanicalPartOutputPrompt = "Wyjście układu: wybierz rodzaj i punkt albo element (dla kąta podaj ramię).";
+    // Okno elementu: pytanie o nową wartość.
+    public const string MechanicalPartValuePrompt = "Nowa wartość elementu {0}.";
+    // Okno elementu: rodzaj.
+    public const string MechanicalPartKind = "Rodzaj";
+    // Okno elementu: punkt.
+    public const string MechanicalPartPoint = "Punkt (np. h1; nowa nazwa tworzy nowy punkt)";
+    // Okno elementu: pierwszy koniec.
+    public const string MechanicalPartFirst = "Pierwszy koniec";
+    // Okno elementu: drugi koniec.
+    public const string MechanicalPartSecond = "Drugi koniec";
+    // Okno elementu: element (dla siły).
+    public const string MechanicalPartTarget = "Punkt albo element (dla siły: sprężyna lub tłumik)";
+    // Okno elementu: wartość z jednostką.
+    public const string MechanicalPartValueFormat = "Wartość [{0}] (puste pole: symbol {1})";
+    // Okno elementu: ramię kąta.
+    public const string MechanicalPartArm = "Ramię (tylko dla kąta), np. l";
+    // Okno elementu: „Ustaw”.
+    public const string MechanicalPartOk = "Ustaw";
+    // Okno elementu: „Anuluj”.
+    public const string MechanicalPartCancel = "Anuluj";
+    // Jednostka masy.
+    public const string MechanicalUnitMass = "kg";
+    // Jednostka sztywności.
+    public const string MechanicalUnitSpring = "N/m";
+    // Jednostka tłumienia.
+    public const string MechanicalUnitDamper = "N·s/m";
+    // Rodzaj wejścia: przemieszczenie.
+    public const string MechanicalInputDisplacement = "zadane przemieszczenie x(t)";
+    // Rodzaj wejścia: prędkość.
+    public const string MechanicalInputVelocity = "zadana prędkość v(t)";
+    // Rodzaj wejścia: siła.
+    public const string MechanicalInputForce = "siła F(t) przyłożona w punkcie";
+    // Rodzaj wyjścia: przemieszczenie.
+    public const string MechanicalOutputDisplacement = "przemieszczenie punktu";
+    // Rodzaj wyjścia: prędkość.
+    public const string MechanicalOutputVelocity = "prędkość punktu";
+    // Rodzaj wyjścia: kąt.
+    public const string MechanicalOutputAngle = "kąt pręta (przemieszczenie / ramię)";
+    // Rodzaj wyjścia: siła.
+    public const string MechanicalOutputForce = "siła w sprężynie albo tłumiku";
+    // Błąd: brak punktu.
+    public const string MechanicalPartNoPoint = "Wybierz punkt z listy albo wpisz jego nazwę, np. h1.";
+    // Błąd: zła nazwa punktu.
+    public const string MechanicalPartBadPointFormat = "„{0}” nie może być nazwą punktu. Wpisz literę z numerem, np. h1, albo 0 dla ściany.";
+    // Błąd: te same końce.
+    public const string MechanicalPartSamePoints = "Końce elementu muszą być w różnych punktach.";
+    // Błąd: zła wartość.
+    public const string MechanicalPartBadValueFormat = "Nie rozumiem wartości „{0}”. Wpisz liczbę albo wzór z symbolami, np. 3, 1/2 albo k/2.";
+    // Błąd: brak ramienia.
+    public const string MechanicalPartNoArm = "Dla kąta podaj ramię pręta, np. l albo 2.";
+    // Błąd: siła w nieznanym elemencie.
+    public const string MechanicalPartNoTargetFormat = "W układzie nie ma sprężyny ani tłumika „{0}”.";
+    // Menu elementu na rysunku: zmiana wartości.
+    public const string MechanicalMenuValue = "Zmień &wartość…";
+    // Menu elementu na rysunku: usunięcie.
+    public const string MechanicalMenuDelete = "&Usuń element";
+    // Pasek stanu: element dodany.
+    public const string MechanicalAddedFormat = "Dodano {0}. Zapis i rysunek są zmienione.";
+    // Pasek stanu: wartość zmieniona.
+    public const string MechanicalValueChangedFormat = "Zmieniono wartość {0}.";
+    // Pasek stanu: element usunięty.
+    public const string MechanicalRemovedFormat = "Usunięto {0}.";
+    // Pasek stanu: zapis z błędem po zmianie.
+    public const string MechanicalNotationProblemFormat = "Zapis jeszcze nie jest kompletny: {0}";
 }

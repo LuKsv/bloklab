@@ -262,6 +262,27 @@ public sealed class MechanicalLayout
         return new MechanicalLayout([.. links], [.. boxes], [.. walls], [.. arrows], X(columns.Length) + Margin, bottom);
     }
 
+    /// <summary>The name of the part under the point of the drawing (a spring, a damper or a mass), or null.</summary>
+    // Element pod punktem rysunku albo null.
+    public string? PartAt(LayoutPoint point)
+    {
+        // Najbliższy element dwupunktowy w promieniu 14.
+        MechanicalLink? link = Links.Where(item => Distance(item, point) <= 14).OrderBy(item => Distance(item, point)).FirstOrDefault();
+        // Element albo masa pod punktem.
+        return link?.Name ?? Boxes.FirstOrDefault(box => box.IsMass && box.Contains(point))?.Mass;
+    }
+
+    // Odległość punktu od odcinka elementu (największa z różnic współrzędnych).
+    private static long Distance(MechanicalLink link, LayoutPoint point)
+    {
+        // Odcinek poziomy albo pionowy: rzut na odcinek.
+        int x = Math.Clamp(point.X, Math.Min(link.Start.X, link.End.X), Math.Max(link.Start.X, link.End.X));
+        // Rzut w pionie.
+        int y = Math.Clamp(point.Y, Math.Min(link.Start.Y, link.End.Y), Math.Max(link.Start.Y, link.End.Y));
+        // Odległość (wystarczy maksimum współrzędnych).
+        return Math.Max(Math.Abs(point.X - x), Math.Abs(point.Y - y));
+    }
+
     // Pasy elementów: krótsze najpierw, najniższy wolny pas; element nad punktem wyżej niż elementy tego punktu.
     private static Dictionary<TwoPointPart, int> Lanes(List<(TwoPointPart Part, int From, int To)> spans)
     {

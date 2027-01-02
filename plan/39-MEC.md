@@ -51,6 +51,6 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: „Plik → Zapisz rozwiązanie jako PDF…” w dziale mechanicznym: rysunek układu na początku, kroki, wzory i macierze (istniejący eksport PDF).
   Gotowe, gdy: test (PDF przykładu powstaje i ma obraz oraz tekst kroków).
 
-- [ ] **MEC-013** Wstawianie elementów z okna — M17 — po: MEC-011
+- [x] **MEC-013** Wstawianie elementów z okna — M17 — po: MEC-011
   Zrób: pasek elementów (masa, sprężyna, tłumik, wejście, wyjście) z oknem wyboru punktów i wartości z jednostką (N/m, N·s/m, kg), usuwanie i zmiana wartości elementu z menu na rysunku; zapis tekstowy i rysunek zmieniają się razem.
   Gotowe, gdy: testy (dodanie sprężyny między punktami, zmiana wartości, usunięcie, zapis zgodny z rysunkiem).
