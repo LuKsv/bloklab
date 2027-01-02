@@ -39,7 +39,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: `examples/mechanika/*.mech`: zadania z zeszytu (zad. 18, zestaw zad. 1, 6, 15 cd., 3, kolokwium nr 2 zad. 1 i 2, zad. 3 TMS, zestaw zad. 7) z liniami `# oczekiwane`, wyniki policzone dwiema metodami; testy end-to-end od tekstu do wyniku.
   Gotowe, gdy: wszystkie przykłady rozwiązane, wyniki zgodne z oczekiwanymi.
 
-- [ ] **MEC-010** Rysunek układu mechanicznego — M17 — po: MEC-003
+- [x] **MEC-010** Rysunek układu mechanicznego — M17 — po: MEC-003
   Zrób: `MechanicalLayout` (Editing): punkty w rzędzie od lewej ściany, masy jako prostokąty z kołami, sprężyny zygzakiem, tłumiki, ściany z kreskowaniem, strzałki przemieszczeń i siły wejścia z podpisami; elementy równoległe jeden nad drugim; żaden element nie leży na innym.
   Gotowe, gdy: testy układu (pozycje, brak nakładania) dla wszystkich przykładów.
 
