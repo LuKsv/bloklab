@@ -1,0 +1,12 @@
+# tytuł: Zadanie 18: odpowiedź na skok przy k/m = 2
+# oczekiwane G(s) = 2/(s^2 + 4)
+# oczekiwane y(t) = h0/2*(1 - cos(2*t))
+k1 h1 h2 k
+k2 h2 0 k
+m h2
+k = 2
+m = 1
+wejście: h1
+h1(t) = h0
+wyjście: h2
+policz: transmitancja, odpowiedź

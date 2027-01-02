@@ -1,0 +1,9 @@
+# tytuł: Zestaw, zadanie 1: sprężyna i tłumik
+# oczekiwane G(s) = k/(b*s + k)
+# oczekiwane y(t) = x0*(k/b)*t*e^(-k*t/b)
+k x y
+b y 0
+wejście: x
+x(t) = x0*e^(-k*t/b)
+wyjście: y
+policz: równanie, transmitancja, odpowiedź, stan

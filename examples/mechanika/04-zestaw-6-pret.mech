@@ -1,0 +1,7 @@
+# tytuł: Zestaw, zadanie 6: pręt z tłumikiem i sprężyną
+# oczekiwane G(s) = k/(b*l*s + k*l)
+k x y
+b y 0
+wejście: x
+wyjście: φ(y, l)
+policz: równanie, transmitancja, stan

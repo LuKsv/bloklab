@@ -1,0 +1,9 @@
+# tytuł: Zadanie 3 (TMS): masa, dwa tłumiki i sprężyna
+# oczekiwane G(s) = 1/(m*s^2 + 3*b*s + k)
+k h 0
+b1 h 0 2*b
+b2 h 0 b
+m h
+wejście: F(h)
+wyjście: h
+policz: równanie, transmitancja, stan

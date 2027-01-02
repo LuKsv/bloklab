@@ -1,0 +1,10 @@
+# tytuł: Zadanie 3: dwie masy
+# oczekiwane G(s) = k/((m1*s^2 + b*s + k)*(m2*s^2 + k) - k^2)
+# oczekiwane G2(s) = (m1*s^2 + b*s + k)/((m1*s^2 + b*s + k)*(m2*s^2 + k) - k^2)
+k h1 h2
+b h1 0
+m1 h1
+m2 h2
+wejście: F(h2)
+wyjście: h1, h2
+policz: transmitancja, stan

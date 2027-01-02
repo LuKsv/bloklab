@@ -1,0 +1,8 @@
+# tytuł: Zadanie 18: masa między dwiema sprężynami
+# oczekiwane G(s) = k/(m*s^2 + 2*k)
+k1 h1 h2 k
+k2 h2 0 k
+m h2
+wejście: h1
+wyjście: h2
+policz: równanie, transmitancja, stan

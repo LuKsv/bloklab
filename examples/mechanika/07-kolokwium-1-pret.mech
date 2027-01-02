@@ -1,0 +1,14 @@
+# tytuł: Kolokwium nr 2, zadanie 1: pręt i siła sprężyny
+# oczekiwane G(s) = 2*s/(4*s + 1)
+# oczekiwane G2(s) = 12*s/(4*s + 1)
+# oczekiwane y(t) = 4*(1 - e^(-t/4))
+# oczekiwane y2(t) = 24*(1 - e^(-t/4))
+b x y
+k 0 y
+k = 3
+b = 12
+l = 2
+wejście: x
+x(t) = 2*t
+wyjście: φ(y, l), F(k)
+policz: równanie, transmitancja, odpowiedź

@@ -35,7 +35,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: `MechanicalSolutionBuilder`: wstęp teoretyczny (elementy, zasada d’Alemberta, transmitancja, równania stanu), „Dane”, części w kolejności zajęć, „Wynik”; `MechanicalTaskType` (zapis → rozwiązanie albo polskie błędy).
   Gotowe, gdy: testy (kroki każdej części, błędy po polsku).
 
-- [ ] **MEC-009** Przykłady z zeszytu i zestawu — M17 — po: MEC-008
+- [x] **MEC-009** Przykłady z zeszytu i zestawu — M17 — po: MEC-008
   Zrób: `examples/mechanika/*.mech`: zadania z zeszytu (zad. 18, zestaw zad. 1, 6, 15 cd., 3, kolokwium nr 2 zad. 1 i 2, zad. 3 TMS, zestaw zad. 7) z liniami `# oczekiwane`, wyniki policzone dwiema metodami; testy end-to-end od tekstu do wyniku.
   Gotowe, gdy: wszystkie przykłady rozwiązane, wyniki zgodne z oczekiwanymi.
 
