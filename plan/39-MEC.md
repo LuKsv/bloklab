@@ -47,7 +47,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: `MechanicalForm` (SectionShell, `*.Designer.cs`): rysunek układu, zapis tekstowy, „Rozwiąż” (Ctrl+Enter), kroki z wynikiem, wykres odpowiedzi, menu „Przykłady”, „Zmień dział”; dział odblokowany na ekranie startowym; napisy w `Ui.cs`.
   Gotowe, gdy: testy okna (przykład → rozwiązanie, błąd po polsku, dział dostępny na starcie). Sprawdź: otwórz dział i rozwiąż zad. 18.
 
-- [ ] **MEC-012** PDF rozwiązania z rysunkiem — M17 — po: MEC-011
+- [x] **MEC-012** PDF rozwiązania z rysunkiem — M17 — po: MEC-011
   Zrób: „Plik → Zapisz rozwiązanie jako PDF…” w dziale mechanicznym: rysunek układu na początku, kroki, wzory i macierze (istniejący eksport PDF).
   Gotowe, gdy: test (PDF przykładu powstaje i ma obraz oraz tekst kroków).
 

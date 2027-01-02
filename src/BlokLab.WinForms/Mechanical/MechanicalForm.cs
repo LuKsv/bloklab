@@ -27,6 +27,9 @@ public partial class MechanicalForm : SectionShell
     // Panel wyników.
     private StackPanel _results = new();
 
+    // Zapis rozwiązanego zadania (dla PDF).
+    private string? _solvedText;
+
     /// <summary>Creates the window in the theme of the system.</summary>
     // Konstruktor domyślny (dla projektanta).
     public MechanicalForm()
@@ -162,6 +165,8 @@ public partial class MechanicalForm : SectionShell
         TaskResult result = _type.Solve(text);
         // Zapamiętujemy.
         LastResult = result;
+        // Zapis rozwiązanego zadania.
+        _solvedText = result.Succeeded ? text : null;
         // Panel treści.
         StackPanel content = new() { AccessibleName = Ui.MechanicalSolution, Padding = new Padding(LogicalToDeviceUnits(Theme.Space(3))) };
         // Błędy.
@@ -200,6 +205,53 @@ public partial class MechanicalForm : SectionShell
         statusLabel.Text = result.Succeeded ? Ui.MechanicalSolved : Ui.MechanicalFailed;
         // Wynik.
         return result.Succeeded;
+    }
+
+    /// <summary>Writes the PDF of the last solution to the file; false (with a message in the status bar) when it can't.</summary>
+    // Zapisuje PDF ostatniego rozwiązania.
+    public bool SaveSolutionPdf(string path)
+    {
+        // Ścieżka musi być podana.
+        ArgumentNullException.ThrowIfNull(path);
+        // Bez rozwiązania albo bez poprawnego zapisu nic.
+        if (LastResult is not { Succeeded: true } result || MechanicalScript.Parse(_solvedText ?? ScriptText, out _) is not { } task)
+        {
+            // Komunikat.
+            statusLabel.Text = Ui.MechanicalPdfNothing;
+            // Nie zapisano.
+            return false;
+        }
+
+        // Plik PDF.
+        byte[]? bytes = Printing.MechanicalPdfExporter.Render(task, result.Solutions, Ui.MechanicalPdfTitle);
+        // Zapis może się nie udać.
+        try
+        {
+            // Brak czcionek.
+            if (bytes is null)
+            {
+                // Komunikat.
+                statusLabel.Text = Ui.PdfFailed;
+                // Nie zapisano.
+                return false;
+            }
+
+            // Zapis.
+            File.WriteAllBytes(path, bytes);
+        }
+        // Plik zajęty albo brak prawa zapisu.
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Komunikat.
+            statusLabel.Text = Ui.PdfFailed;
+            // Nie zapisano.
+            return false;
+        }
+
+        // Komunikat.
+        statusLabel.Text = Ui.PdfSaved;
+        // Zapisano.
+        return true;
     }
 
     /// <summary>Loads the task of an example.</summary>
@@ -338,6 +390,28 @@ public partial class MechanicalForm : SectionShell
 
     // Zmiana działu.
     private void changeSectionMenuItem_Click(object? sender, EventArgs e) => ChangeSection();
+
+    // Menu „Zapisz rozwiązanie jako PDF…”.
+    private void savePdfMenuItem_Click(object? sender, EventArgs e)
+    {
+        // Bez rozwiązania: komunikat.
+        if (LastResult is not { Succeeded: true })
+        {
+            // Komunikat.
+            statusLabel.Text = Ui.MechanicalPdfNothing;
+            // Koniec.
+            return;
+        }
+
+        // Okno zapisu.
+        using SaveFileDialog dialog = new() { Title = Ui.PdfTitle, Filter = Ui.PdfFilter, DefaultExt = "pdf", AddExtension = true, OverwritePrompt = true };
+        // Wybrany plik.
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            // Zapis.
+            _ = SaveSolutionPdf(dialog.FileName);
+        }
+    }
 
     // Zamknięcie okna.
     private void exitMenuItem_Click(object? sender, EventArgs e) => Close();
