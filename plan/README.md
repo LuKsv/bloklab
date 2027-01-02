@@ -34,6 +34,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | M14 | Dział „Transformata Laplace’a” | pierwszy dział na ekranie startowym: oryginał F(s) → f(t), transformata, równania różniczkowe i ich układy, splot; zapis zadań „jak na kartce”, kroki w stylu zajęć (docs/STYL.md), sprawdzenie trzema metodami, wykres, PDF, ćwiczenia, zdjęcie → zadanie |
 | M15 | Obrona projektu | każda linia programu (src, bez zamrożonej wersji webowej) ma komentarz po polsku, kod skompilowany bajt w bajt taki sam jak przed komentarzami (D29) |
 | M16 | Dział „Układy elektryczne” | obwód rysowany na płótnie albo wpisany tekstem; równanie różniczkowe wejścia-wyjścia, transmitancja operatorowa, odpowiedź na wymuszenie metodą Laplace’a, napięcia na elementach, równania stanu; zadania z zestawu użytkownika rozwiązane i sprawdzone; PDF i zdjęcie (D30) |
+| M17 | Dział „Układy mechaniczne” | układ mas, sprężyn i tłumików (także pręt przy małych kątach) zapisany tekstem i narysowany; równanie ruchu tokiem z zeszytu, transmitancja, odpowiedź metodą Laplace’a, siły w elementach, równania stanu; zadania z zeszytu rozwiązane i sprawdzone; PDF |
 
 ## Kategorie
 
@@ -78,6 +79,7 @@ dotnet run tools/plan.cs -- show RED-016  # jeden krok
 | 36-NAP.md | NAP | Naprawy po audycie (błędy i niedoróbki) | M14 | @LuKsv |
 | 37-KOM.md | KOM | Komentarze w kodzie do obrony projektu | M15 | @LuKsv |
 | 38-ELE.md | ELE | Dział „Układy elektryczne” (Forms) | M16 | @LuKsv |
+| 39-MEC.md | MEC | Dział „Układy mechaniczne” (Forms) | M17 | @LuKsv |
 
 ## Format kroku
 
