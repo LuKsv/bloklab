@@ -114,6 +114,13 @@ public sealed class CircuitStateSpace
     {
         // Model.
         CircuitStateSpace space = Of(circuit);
+        // Jedno oczko: tok z zajęć (ELE-024).
+        if (CircuitLoopStateSpace.Explain(circuit, space) is { } loop)
+        {
+            // Rozwiązanie oczka.
+            return loop;
+        }
+
         // Model.
         StateSpaceModel model = space.Model;
         // Wejście.

@@ -35,7 +35,7 @@ public sealed class CircuitStateSpaceTests
         Solution solution = CircuitStateSpace.Explain(Parse(CircuitScriptTests.Task5));
 
         Assert.Empty(solution.Warnings);
-        Assert.Equal(5, solution.Steps.Length);
+        Assert.Equal(6, solution.Steps.Length);
         Assert.Equal("Transmitancja z równań stanu jest równa transmitancji obwodu.", solution.Steps[^1].Verdict);
     }
 

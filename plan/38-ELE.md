@@ -95,6 +95,6 @@ Kod: silnik `BlokLab.Engine.Electrical` (nowy, ogólny model obwodu; dzielnik z 
   Zrób: jak w PDF: dla e(t) = 5 V: E(s) = 5/s, U(s) = G(s)·E(s), residua z lim (s → sₖ); dla wymuszenia w równaniu z pochodną e: ℒ{de/dt} = sE(s) − e(0) i ℒ{dU/dt} = sU(s) − U(0), skrócenie wartości początkowych z e(0) = U_R(0) + U_C(0), U(s), rozkład i wynik; napięcie drugiego elementu z prawa Kirchhoffa (U_L = e − U_R).
   Gotowe, gdy: testy zadań 2, 3, 4 (wzory i wyniki jak w PDF), wynik zgodny z dotychczasową metodą.
 
-- [ ] **ELE-024** Równania stanu tokiem z zajęć — M16 — po: ELE-022
+- [x] **ELE-024** Równania stanu tokiem z zajęć — M16 — po: ELE-022
   Zrób: jak w zadaniu 5 z PDF: x₁ = U_C, ẋ₁ = dU_C/dt = i/C = (1/C)·x₂, x₂ = i_L, prawo napięciowe e(t) = U_C + L·di/dt + i·R ⇒ ẋ₂ = −(1/L)x₁ − (R/L)x₂ + e(t)/L, macierze z podpisami „równanie stanu” i „równanie wyjścia” (y = [0 R]x + [0]u); obwody wielooczkowe zostają przy obecnym toku.
   Gotowe, gdy: test zadania 5 (kolejne wzory jak w PDF) i zgodność z transmitancją dla 8 obwodów.
