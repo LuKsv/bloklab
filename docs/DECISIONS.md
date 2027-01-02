@@ -174,3 +174,8 @@ Same przewody nie mogą leżeć na sobie (D20), ale ich krzyżowanie też utrudn
 - **Wybór:** gdy odgałęzienie przenosi się przed blok, reguła woli gałąź, która nie prowadzi do wyjścia (gałąź pętli), żeby blok toru głównego został na torze, a kopia trafiła do pętli. Zatwierdzony tekst kroków przykładu 11 (`Approved/11.steps.txt`) zmienia się za zgodą użytkownika.
 - **Dlaczego:** decyzja użytkownika (2026-12-28): czytelniejszy rysunek, tor główny bez kopii.
 - **Konsekwencje:** blokada NAP-079 zdjęta; nowy wzorzec 11 zatwierdzony tą decyzją.
+
+## D34 (2027-01-02) Dział mechaniczny: model punktów i sił
+- **Wybór:** układ mechaniczny opisujemy punktami (przemieszczenia, ściana = 0) i elementami między nimi (sprężyna k, tłumik b) oraz masami w punktach; wymuszenie to ruch punktu (przemieszczenie albo prędkość) albo siła w punkcie; pręt przy małych kątach to punkt y = φ·l. Transmitancja z równań punktów (k + bs, ms²), tok rozwiązania jak w zeszycie użytkownika (docs/STYL.md §6).
+- **Dlaczego:** jeden model obejmuje wszystkie zadania z zeszytu (masy, zerowe masy, pręt, kilka mas, wejście prędkościowe) i daje dokładną transmitancję; decyzja użytkownika (2027-01-02): „zrób dział mechaniczny”, pełna zgoda na plan i kroki.
+- **Konsekwencje:** kategoria MEC (M17), silnik `BlokLab.Engine.Mechanical`, okno `BlokLab.WinForms/Mechanical`.

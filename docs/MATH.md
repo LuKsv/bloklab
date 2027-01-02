@@ -358,3 +358,42 @@ Rozdział dotyczy działu „Układy elektryczne” (M16, D30). Układ rozwiąza
 3. Pominięcie pochodnej wymuszenia po prawej stronie (RC·u_R′ + u_R = RC·e′, nie = e).
 4. Impedancja kondensatora sC zamiast 1/(sC).
 5. Zmienne stanu inne niż napięcia kondensatorów i prądy cewek (np. napięcie rezystora) bez uzasadnienia.
+
+## 14. Układy mechaniczne: równanie ruchu, transmitancja, odpowiedź, równania stanu
+
+Rozdział dotyczy działu „Układy mechaniczne” (M17, D34). Tok rozwiązań jest w docs/STYL.md §6. Układy są liniowe, ruch wzdłuż jednej osi x (w prawo dodatnio), parametry m, k, b, l to liczby albo symbole.
+
+### 14.1 Model: punkty i elementy
+- **Punkt** to miejsce, którego przemieszczenie opisujemy (h, y, h₁). Ściana (podłoże) to punkt „0” o przemieszczeniu 0.
+- **Sprężyna** k między punktami a i b: siła F_k = k·(x_b − x_a) (dodatnia, gdy sprężyna jest rozciągana; a to lewy koniec z zapisu).
+- **Tłumik** b między punktami a i b: F_b = b·(ẋ_b − ẋ_a).
+- **Masa** m w punkcie h: m·ḧ = ΣF (suma sił działających na masę, d’Alembert). **Zerowa masa** (punkt bez masy): ΣF = 0.
+- **Wymuszenia:** przemieszczenie punktu x(t) (punkt o znanym ruchu), prędkość punktu u(t) (to samo, X = U/s), siła F(t) przyłożona w punkcie.
+- **Pręt** obracany wokół osi, przy małych kątach: punkt zaczepienia na ramieniu l przesuwa się o y = φ·l; bez masy pręta równowaga momentów względem osi (ΣM = 0) daje to samo równanie co ΣF = 0 w punkcie y, a wyjście φ = y/l.
+
+### 14.2 Transmitancja operatorowa
+- Przy zerowych warunkach początkowych dla każdego ruchomego punktu i: Σ_j (k_ij + b_ij·s)(X_i − X_j) + m_i·s²·X_i = F_i(s). Punkt z wymuszonym ruchem ma znane X, ściana X = 0.
+- Układ rozwiązujemy dokładnie (Cramer); G(s) = wyjście/wejście: przemieszczenie X_wy, prędkość s·X_wy (przy wejściu prędkościowym U = s·X_we), kąt X_wy/l, siła w elemencie (k + b·s)·(X_b − X_a).
+- **Postać wyniku:** jak w §13.2 (bez ułamków piętrowych, dodatni współczynnik przy najwyższej potędze s).
+- **Sprawdzenie:** drugą metodą — eliminacja kolejnych punktów (podstawianie) albo równania stanu C(sI − A)⁻¹B + D.
+
+### 14.3 Równanie różniczkowe wejścia-wyjścia
+- Z równań ruchu punktów i sił elementów eliminujemy wielkości pośrednie; dla jednego ruchomego punktu równanie ruchu jest już równaniem wejścia-wyjścia (m·ḧ + b·ḣ + k·h = k·x). Równoważnie M(d/dt)y = L(d/dt)x z G(s) = L(s)/M(s).
+- Postać zapisu: jak w zeszycie najpierw równanie sił (m·ḧ = ΣF), potem wyrazy z wyjściem po lewej stronie, po podzieleniu przez m współczynnik 1 przy najwyższej pochodnej.
+
+### 14.4 Odpowiedź i siły w elementach
+- Jak w §13.4: X(s) z tablicy, Y(s) = G(s)·X(s) przy zerowych warunkach, rozkład (residua, ułamki proste), wynik w ramce.
+- Siła w elemencie z jego równania (F_k = k·y dla sprężyny przy ścianie), albo z transmitancji siły.
+- **Sprawdzenie:** podstawienie wyniku do równania, wartość w 0⁺ (twierdzenie o wartości początkowej).
+
+### 14.5 Równania stanu i równanie wyjścia
+- Zmienne stanu: dla każdej masy (w kolejności zapisu) położenie i prędkość (x₁ = h, x₂ = ḣ); dla punktu bez masy, do którego dochodzi tłumik, samo położenie (równanie rzędu 1).
+- ẋ₁ = x₂, ẋ₂ = (ΣF)/m z położeniami i prędkościami zastąpionymi zmiennymi stanu; punkt bez masy: ẋ z ΣF = 0 podzielonego przez sumę współczynników tłumików.
+- Postać macierzowa ẋ = A·x + B·u, y = C·x + D·u; kilka wyjść to kilka wierszy C (zad. 3: y₁ = h₁, y₂ = h₂).
+- **Sprawdzenie:** C(sI − A)⁻¹B + D = G(s) z §14.2 dla każdego wyjścia.
+
+### 14.6 Typowe błędy
+1. Zły znak siły sprężyny: dla punktu y połączonego sprężyną z x siła na y to k(x − y), a nie k(y − x) (zestaw zad. 1: poprawnie b·ẏ + k·y = k·x, G = k/(bs + k)).
+2. Pominięcie drugiej sprężyny przy masie między dwiema ścianami (2k).
+3. Tłumik połączony z ruchomym punktem liczony od ściany (b·ẏ zamiast b·(ẏ − ẋ)).
+4. Przy wejściu prędkościowym wynik w przemieszczeniu zamiast w prędkości.
