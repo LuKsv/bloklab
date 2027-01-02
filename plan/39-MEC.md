@@ -11,7 +11,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: rekordy niezmienne: punkty (nazwy, ściana „0”), elementy dziedziczące po `MechanicalPart` (`Spring`, `Damper` między dwoma punktami, `Mass` w punkcie), wejście (`MotionInput` przemieszczenie albo prędkość punktu, `ForceInput` siła w punkcie), wyjście (przemieszczenie, prędkość, kąt pręta φ = y/l, siła w elemencie); walidacja z polskimi komunikatami (brak wejścia, brak wyjścia, punkt bez elementów, dwie takie same nazwy, element z dwoma końcami w tym samym punkcie, punkt wymuszony i zarazem z masą).
   Gotowe, gdy: testy konstrukcji i każdego komunikatu.
 
-- [ ] **MEC-003** Zapis tekstowy układu — M17 — po: MEC-002
+- [x] **MEC-003** Zapis tekstowy układu — M17 — po: MEC-002
   Zrób: `MechanicalScript`: `k 0 h2` (sprężyna od ściany do punktu h2), `b h1 0`, `m h2`, nazwy z indeksem (`k1`, `b2`, `m1`), wartości (`k = 3`, brak → symbol), `wejście: x` (przemieszczenie punktu), `wejście: v(u)` (prędkość), `wejście: F(h)` (siła w punkcie), `wyjście: y`, `wyjście: v(h)`, `wyjście: φ(y, l)`, `wyjście: F(k)`, wymuszenie `x(t) = 2*t`, warunki początkowe (domyślnie zerowe), `policz: równanie, transmitancja, odpowiedź, stan`; parser z komunikatami i miejscem błędu, drukarka, obieg tekst → model → tekst.
   Gotowe, gdy: testy zadań z zeszytu zapisanych tekstem, obieg dla 15 układów, 12 błędnych zapisów z komunikatem.
 
