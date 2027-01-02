@@ -7,7 +7,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: docs/MATH.md §14 „Układy mechaniczne”: elementy (sprężyna F = k·Δx, tłumik F = b·Δẋ, masa m·ẍ = ΣF), model punktów (ściana = punkt nieruchomy), wymuszenia (przemieszczenie, prędkość, siła), zerowe masy (ΣF = 0), pręt przy małych kątach (y = φ·l, równowaga momentów), transmitancja z równań punktów (k, bs, ms²), równania stanu (położenia i prędkości mas, położenia punktów bez masy), sprawdzenia; docs/STYL.md §6: tok zeszytu i tabela wyników zadań liczonych dwiema metodami; decyzja D34 (model punktów i sił) w docs/DECISIONS.md.
   Gotowe, gdy: rozdziały są w dokumentach, a wyniki z tabeli są w testach MEC-009.
 
-- [ ] **MEC-002** Model układu `MechanicalSystem` — M17 — po: MEC-001
+- [x] **MEC-002** Model układu `MechanicalSystem` — M17 — po: MEC-001
   Zrób: rekordy niezmienne: punkty (nazwy, ściana „0”), elementy dziedziczące po `MechanicalPart` (`Spring`, `Damper` między dwoma punktami, `Mass` w punkcie), wejście (`MotionInput` przemieszczenie albo prędkość punktu, `ForceInput` siła w punkcie), wyjście (przemieszczenie, prędkość, kąt pręta φ = y/l, siła w elemencie); walidacja z polskimi komunikatami (brak wejścia, brak wyjścia, punkt bez elementów, dwie takie same nazwy, element z dwoma końcami w tym samym punkcie, punkt wymuszony i zarazem z masą).
   Gotowe, gdy: testy konstrukcji i każdego komunikatu.
 
