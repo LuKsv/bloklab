@@ -31,7 +31,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: `MechanicalStateSpace`: zmienne stanu x₁ = h, x₂ = ḣ dla każdej masy (kolejno), położenie punktu bez masy z tłumikiem (rząd 1); ẋ z równań ruchu, macierze A, B, C, D z podpisami „równanie stanu”, „równanie wyjścia”, kilka wyjść (zad. 3: h₁, h₂); sprawdzenie C(sI − A)⁻¹B + D = G(s).
   Gotowe, gdy: testy zad. 18, zad. 15 cd., zad. 3 (dwie masy), zad. 3 TMS (macierze jak w zeszycie) i zgodność z transmitancją dla 8 układów.
 
-- [ ] **MEC-008** Całe rozwiązanie i typ zadania — M17 — po: MEC-005, MEC-006, MEC-007
+- [x] **MEC-008** Całe rozwiązanie i typ zadania — M17 — po: MEC-005, MEC-006, MEC-007
   Zrób: `MechanicalSolutionBuilder`: wstęp teoretyczny (elementy, zasada d’Alemberta, transmitancja, równania stanu), „Dane”, części w kolejności zajęć, „Wynik”; `MechanicalTaskType` (zapis → rozwiązanie albo polskie błędy).
   Gotowe, gdy: testy (kroki każdej części, błędy po polsku).
 
