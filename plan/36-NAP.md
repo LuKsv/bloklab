@@ -245,7 +245,7 @@ Zasady: AGENTS.md (poprawność matematyczna ponad wszystko, D20/D22 dla przewod
   Zrób: w krokach 2–6 przykładu 25 łańcuch sprzężenia 5 → G4 → 3 → G5 → … jest szerszy niż odcinek toru między węzłem 5 a sumatorem 4, więc przewody owijają się wokół G4 i wychodzą za wyjście. Odcinek toru głównego między początkiem i końcem pętli ma się rozsunąć tak, żeby łańcuch zmieścił się pod nim (kolumny `StepSpineLayout`).
   Gotowe, gdy: test (w krokach 32 przykładów żaden blok pętli nie wystaje poza odcinek toru między jej końcami, żaden przewód nie wychodzi na prawo od wyjścia).
 
-- [ ] **NAP-079** Kopia bloku na gałęzi, nie na torze głównym (decyzja) — M14 — po: NAP-077
+- [x] **NAP-079** Kopia bloku na gałęzi, nie na torze głównym (decyzja) — M14 — po: NAP-077
   Zrób: przy przenoszeniu odgałęzienia przed blok (przykład 11, krok 1) program przenosi gałąź prowadzącą do wyjścia Y, więc kopia G_z1 staje na torze głównym, a G₃ schodzi do pętli z H₂. Czytelniej: przenosić gałąź pętli (do H₂), żeby G₃ został na torze, a kopia była w pętli. Zmienia zatwierdzony tekst kroków 11 (`Approved/11.steps.txt`), więc wymaga zgody użytkownika.
   Gotowe, gdy: reguła woli gałąź, która nie prowadzi do wyjścia, i wzorce zatwierdzone (zgoda użytkownika, D33).
 
