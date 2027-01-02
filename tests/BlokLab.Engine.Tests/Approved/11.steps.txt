@@ -1,12 +1,13 @@
 Przekształcenia: Y/U
 
 1. Przeniesienie odgałęzienia przed blok
-Odgałęzienie do Y przenosimy przed blok G3 i dodajemy blok G_z1 = G3. Węzeł 4 ma jedno wyjście, więc go usuwamy.
+Odgałęzienie do H2 przenosimy przed blok G3 i dodajemy blok G_z1 = G3. Węzeł 4 ma jedno wyjście, więc go usuwamy.
   G_z1 = G₃
 
 2. Połączenie szeregowe
-Bloki G3 i H2 są połączone szeregowo: zastępujemy je blokiem G_z2.
+Bloki G_z1 i H2 są połączone szeregowo: zastępujemy je blokiem G_z2.
   G = G₁G₂
+  G_z2 = G_z1·H₂
   G_z2 = G₃H₂
 
 3. Sprzężenie zwrotne
@@ -28,9 +29,9 @@ Pętla: z węzła 3 przez blok H1 do węzła 1 ze znakiem − (ujemne sprzężen
   G_z5 = G₁G₂/(1 + G₁G₂H₁ + G₂G₃H₂)
 
 6. Połączenie szeregowe
-Bloki G_z5 i G_z1 są połączone szeregowo: zastępujemy je blokiem G_z6.
+Bloki G_z5 i G3 są połączone szeregowo: zastępujemy je blokiem G_z6.
   G = G₁G₂
-  G_z6 = G_z5·G_z1
+  G_z6 = G_z5·G₃
   G_z6 = G₁G₂G₃/(1 + G₁G₂H₁ + G₂G₃H₂)
 
 7. Postać wyniku

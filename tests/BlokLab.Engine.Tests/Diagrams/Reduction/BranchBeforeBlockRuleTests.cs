@@ -31,6 +31,23 @@ public class BranchBeforeBlockRuleTests
     private const string Plain = "wejścia: U\nwyjścia: Y1, Y2\nU -> G1 -> P1 -> Y1\nP1 -> H1 -> Y2\n";
 
     [Fact]
+    public void TheBranchOfTheLoop_ComesFirst_SoTheCopyGoesIntoTheLoop()
+    {
+        ReductionState state = Start("wejścia: U\nwyjścia: Y\nU -> S1 -> G1 -> S2 -> G2 -> P1 -> G3 -> P2 -> Y\nP1 -> H1 -> -S1\nP2 -> H2 -> -S2\n");
+
+        string p2 = state.Diagram.Elements.Single(e => e.Name == "P2").Id;
+        RuleMatch first = Rule.FindMatches(state).First(match => match.ElementIds[0] == p2);
+        ReductionStep step = Rule.Apply(state, first);
+
+        Assert.Equal("H2", state.Diagram.Elements.First(e => e.Id == first.ElementIds[2]).Name);
+        BlockElement copy = step.After.Diagram.Elements.OfType<BlockElement>().Single(b => b.Name == "G_z1");
+        string h2 = step.After.Diagram.Elements.Single(e => e.Name == "H2").Id;
+        Assert.Contains(step.After.Diagram.Wires, w => w.From == PortRef.Out(copy.Id) && w.To == PortRef.In(h2));
+        Assert.Contains(step.After.Diagram.Wires, w => w.To.ElementId == step.After.Diagram.Elements.Single(e => e.Name == "Y").Id && step.After.Diagram.Elements.First(e => e.Id == w.From.ElementId).Name == "G3");
+        AssertSameTransfers(step);
+    }
+
+    [Fact]
     public void BranchAfterABlock_MovesBeforeIt_WithACompensatingBlock()
     {
         ReductionState state = Start(Plain);

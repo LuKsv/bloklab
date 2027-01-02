@@ -53,8 +53,8 @@ public sealed class BranchBeforeBlockRule : IReductionRule
                 continue;
             }
 
-            // …dla każdego celu…
-            foreach (string target in exits.Select(wire => wire.To.ElementId).Distinct(StringComparer.Ordinal))
+            // …dla każdego celu: najpierw gałęzie pętli (bez drogi do wyjścia z pominięciem węzła, D33), żeby kopia trafiła do pętli…
+            foreach (string target in exits.Select(wire => wire.To.ElementId).Distinct(StringComparer.Ordinal).OrderBy(target => ReachesOutput(diagram, target, branch.Id) ? 1 : 0))
             {
                 // …dopasowanie.
                 yield return new RuleMatch(Id, [branch.Id, block.Id, target]);
@@ -122,6 +122,39 @@ public sealed class BranchBeforeBlockRule : IReductionRule
 
         // Krok.
         return ReductionStepBuilder.Finish(this, state, match, after, description, formulas, added, [], [branch.Id]);
+    }
+
+    // Czy z elementu da się dojść do wyjścia, omijając rozgałęzienie.
+    private static bool ReachesOutput(Diagram diagram, string start, string avoided)
+    {
+        // Odwiedzone.
+        HashSet<string> seen = new(StringComparer.Ordinal) { avoided, start };
+        // Kolejka.
+        Queue<string> queue = new([start]);
+        // Przeszukiwanie wszerz.
+        while (queue.TryDequeue(out string? current))
+        {
+            // Wyjście osiągnięte.
+            if (Find(diagram, current) is OutputElement)
+            {
+                // Tak.
+                return true;
+            }
+
+            // Następniki.
+            foreach (Wire wire in diagram.Wires.Where(wire => wire.From.ElementId == current))
+            {
+                // Nowy element.
+                if (seen.Add(wire.To.ElementId))
+                {
+                    // Do kolejki.
+                    queue.Enqueue(wire.To.ElementId);
+                }
+            }
+        }
+
+        // Nie.
+        return false;
     }
 
     // Element o id.
