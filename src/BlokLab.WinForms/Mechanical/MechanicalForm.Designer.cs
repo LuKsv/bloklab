@@ -11,6 +11,8 @@ namespace BlokLab.WinForms.Mechanical
             fileMenu = new System.Windows.Forms.ToolStripMenuItem();
             // Zmiana działu.
             changeSectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            // Zapis PDF.
+            savePdfMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Zamknięcie okna.
             exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             // Menu Przykłady.
@@ -76,7 +78,7 @@ namespace BlokLab.WinForms.Mechanical
             // fileMenu
             //
             // Pozycje menu Plik.
-            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { changeSectionMenuItem, exitMenuItem });
+            fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { changeSectionMenuItem, savePdfMenuItem, exitMenuItem });
             // Nazwa.
             fileMenu.Name = "fileMenu";
             // Napis.
@@ -90,6 +92,17 @@ namespace BlokLab.WinForms.Mechanical
             changeSectionMenuItem.Text = Ui.MenuChangeSection;
             // Zdarzenie.
             changeSectionMenuItem.Click += changeSectionMenuItem_Click;
+            //
+            // savePdfMenuItem
+            //
+            // Nazwa.
+            savePdfMenuItem.Name = "savePdfMenuItem";
+            // Skrót Ctrl+P.
+            savePdfMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.P;
+            // Napis.
+            savePdfMenuItem.Text = Ui.MenuSavePdf;
+            // Zdarzenie.
+            savePdfMenuItem.Click += savePdfMenuItem_Click;
             //
             // exitMenuItem
             //
@@ -423,6 +436,8 @@ namespace BlokLab.WinForms.Mechanical
         private System.Windows.Forms.ToolStripMenuItem fileMenu;
         // Zmiana działu.
         private System.Windows.Forms.ToolStripMenuItem changeSectionMenuItem;
+        // Zapis PDF.
+        private System.Windows.Forms.ToolStripMenuItem savePdfMenuItem;
         // Zamknięcie okna.
         private System.Windows.Forms.ToolStripMenuItem exitMenuItem;
         // Menu Przykłady.
