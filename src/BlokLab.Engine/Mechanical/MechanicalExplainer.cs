@@ -366,7 +366,7 @@ public static class MechanicalExplainer
     }
 
     // Wzór siły elementu.
-    private static MathNode ForceExpression(TwoPointPart part)
+    internal static MathNode ForceExpression(TwoPointPart part)
     {
         // Rząd pochodnej: 0 sprężyna, 1 tłumik.
         int dots = part.Order;

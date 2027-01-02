@@ -144,7 +144,7 @@ internal static class CircuitLoopResponse
     }
 
     // Suma transformat wyrazów wymuszenia z ich znakami: u₀/s − RCu₀/(RCs + 1).
-    private static MathNode Transforms(IEnumerable<ParamTimeTerm> terms)
+    internal static MathNode Transforms(IEnumerable<ParamTimeTerm> terms)
     {
         // Wyrazy sumy.
         List<MathNode.SumTerm> parts = [];
