@@ -19,7 +19,7 @@ Kod: silnik `BlokLab.Engine.Mechanical`, rysunek w `BlokLab.Editing/Mechanical`,
   Zrób: `MechanicalTransfer`: dla każdego ruchomego punktu Σ (k + bs)(X_i − X_j) + ms²·X_i = F_i, wejście ruchowe jako znany punkt, rozwiązanie dokładne (Cramer), G(s) = wyjście/wejście (prędkość: s·X, kąt: X/l, siła: (k + bs)·ΔX); sprawdzenie drugą metodą (eliminacja kolejnych punktów).
   Gotowe, gdy: testy zadań z zeszytu (G(s) jak w docs/STYL.md §6) i zgodność obu metod dla 10 układów.
 
-- [ ] **MEC-005** Równanie ruchu i transmitancja tokiem z zeszytu — M17 — po: MEC-004
+- [x] **MEC-005** Równanie ruchu i transmitancja tokiem z zeszytu — M17 — po: MEC-004
   Zrób: `MechanicalExplainer`: „uwalniamy od więzów”: siła każdego elementu (F_k = k(x − y), F_b = b·(ẋ − ẏ)), równanie ruchu punktu (m·ḧ = ΣF albo ΣF = 0 przy zerowej masie, pręt: równowaga momentów i y = φ·l), podzielenie przez m, równanie wejścia-wyjścia, transformata przy zerowych warunkach, Y(s)(…) = …·X(s) i transmitancja; układ z kilkoma punktami: równania wszystkich punktów, wynik z MEC-004 i sprawdzenie.
   Gotowe, gdy: testy (kolejne wzory zad. 18, zestaw zad. 1 i 6, kolokwium zad. 1 i 2 jak w zeszycie, z poprawnym znakiem w zad. 1).
 
